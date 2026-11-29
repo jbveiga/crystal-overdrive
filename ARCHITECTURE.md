@@ -188,6 +188,8 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Test Source Inspector Helper** | Reusable file inspection, recursive TS search, line counters | `tests/helpers/SourceInspector.ts` | < 100 lines |
 | **Test Mock DOM Environment** | Lightweight in-memory DOM element/document mock & container reset | `tests/helpers/MockDomEnv.ts` | < 300 lines |
 | **Save State Reconciler** | Save state hydration and save snapshot builder | `src/core/SaveStateReconciler.ts` | < 450 lines |
+| **Untrusted Text Sanitizer** | Strips `< > " &` from every string and key of loaded / imported saves and from typed nicknames | `src/core/textSanitizer.ts` | < 100 lines |
+| **TM/HM ID Utilities** | TM/HM identifier normalization, dedup and sort (re-exported by `BagItemCatalogs`) | `src/core/tmIds.ts` | < 100 lines |
 | **Save Integrity & Anti-Tampering** | Cryptographic HMAC-SHA256 signing and canonical save verification | `src/core/SaveIntegrity.ts` | < 250 lines |
 | **Bag TM Catalog** | Gen 2 TM01-TM50 and HM01-HM07 metadata catalog | `src/ui/bag/BagTMCatalog.ts` | < 350 lines |
 | **Start Menu DOM Setup** | Start Menu Neo-Kanto stylesheet injection, modal container creation, and drawer header HTML builder | `src/ui/start-menu/StartMenuDomSetup.ts` | < 250 lines |
@@ -502,6 +504,7 @@ Every code addition and pull request must strictly honor these five non-negotiab
 3. **Flat, Schema-Pure, JSON-Serializable State:**
    - All state stored in `SaveManager.ts` and defined in `src/types/game.d.ts` must be completely serializable (no circular structures, functions, Map/Set instances, or Pixi object references).
    - Guarantees asynchronous IndexedDB (`idb`) and `localStorage` persistence and compatibility with automated world parsing.
+   - Save data is untrusted input (the HMAC key ships in the client): `SaveManager.loadGame` and `importSaveJson` pass it through `stripMarkupDeep` before it can reach UI templates.
 4. **Authentic Gen 4+ Battle & Catch Formula Fidelity:**
    - Gen 4+ Physical / Special / Status split (`move.category`).
    - Showdown-accurate damage formula with STAB ($1.5\times$), critical hits, weakness/resistance scaling, and deterministic $0.85$–$1.00$ damage rolls.
@@ -634,7 +637,9 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `VermilionGymInteractions.ts` / `pokemon_fan_club.json` / `vermilion_gym.json` | `tests/world/vermilionGymAndSurge.test.ts` | 22 | ✅ Covered | Vermilion Gym Lt. Surge, Electric Trash Can Puzzle & Pokémon Fan Club: 15-can orthogonal neighbor adjacency puzzle matrix, Leader Lt. Surge boss battle (Raichu, Electrode x2, Magneton, Electabuzz), ThunderBadge, TM34 Swagger, Gym Guide, dynamic winning trainer statues, Fan Club Chairman Rare Candy, Clefairy Guy Lost Item, and Vermilion City Cut tree clearance (TICKET-BATTLE-VERMILION-GYM-SURGE-01). |
 | `SaffronAndRoute6Interactions.ts` / `kantoSaffronNpcs.ts` / `saffron_city.json` / `saffron_gym.json` | `tests/world/saffronAndGymSabrina.test.ts` | 24 | ✅ Covered | Saffron City Metropolis, Gym Leader Sabrina, Magnet Train Link & Route 6: Saffron Gym 32-teleport warp network, Sabrina boss battle (Alakazam Lv. 48, Espeon Lv. 46, Mr. Mime Lv. 46), Marsh Badge, Copycat Clefairy Doll exchange for Magnet Train Pass, high-speed rail transit between Saffron and Goldenrod, Silph Co. Up-Grade, Mr. Psychic TM29, Fighting Dojo Focus Band, and Route 6 trainers (TICKET-WORLD-SAFFRON-AND-GYM-SABRINA-01). |
 | `CeladonAndGymErikaInteractions.ts` / `kantoCeladonNpcs.ts` / `celadon_city.json` / `celadon_gym.json` | `tests/world/celadonAndGymErika.test.ts` | 19 | ✅ Covered | Celadon City Hub, Gym Leader Erika, Rainbow Badge & Route 8: Route 7 & 8 Gatehouse reciprocal transit to Saffron City, Celadon City Cut tree at (10, 31), Celadon Gym floral maze, Leader Erika boss battle (Tangela, Jumpluff, Victreebel, Bellossom), Rainbow Badge, TM19 Giga Drain, dynamic winning trainer statues, Cafe Leftovers trash can, Mansion Penthouse Storyteller TM03 Curse, Dept Store 1F-6F & elevator transit, and Route 8 canonical trainers (TICKET-WORLD-CELADON-AND-GYM-ERIKA-01). |
-| **Current Baseline** | **172 Suites** | **1791 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `createNpcsByMap()` / all map JSON | `tests/world/mapEntityInvariants.test.ts` | 5 | ✅ Covered | Every NPC on every map stands on a walkable tile (or allowed water); every warp targets an existing map and has a return warp unless listed as one-way; persisted IDs survive the save sanitizer |
+| `textSanitizer.ts` / `SaveManager.ts` | `tests/SaveTextSanitizer.test.ts` | 3 | ✅ Covered | Hostile signed save import is stripped of markup; canonical name punctuation preserved |
+| **Current Baseline** | **174 Suites** | **1805 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

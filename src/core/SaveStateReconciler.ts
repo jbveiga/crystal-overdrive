@@ -23,7 +23,7 @@ import type {
 } from '../types/game';
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
-import { deduplicateAndSortTms } from '../ui/bag/BagItemCatalogs';
+import { deduplicateAndSortTms } from './tmIds';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveManager, type SaveData } from './SaveManager';

@@ -23,7 +23,8 @@ import type {
 } from '../types/game';
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
-import { deduplicateAndSortTms } from '../ui/bag/BagItemCatalogs';
+import { deduplicateAndSortTms } from './tmIds';
+import { stripMarkupDeep } from './textSanitizer';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveStateReconciler } from './SaveStateReconciler';
@@ -473,6 +474,7 @@ export class SaveManager {
         loaded = memSave ? JSON.parse(JSON.stringify(memSave)) : null;
       }
       if (loaded) {
+        loaded = stripMarkupDeep(loaded);
         try {
           if (Array.isArray(loaded.party)) {
             loaded.party = loaded.party.filter((p) => p && typeof p === 'object' && p.speciesId);
@@ -590,7 +592,7 @@ export class SaveManager {
         console.error('Failed to import save file: signature invalid or missing:', verifyResult.error);
         return false;
       }
-      const parsed: SaveData = verifyResult.data;
+      const parsed: SaveData = stripMarkupDeep(verifyResult.data);
       if (!parsed.player || !parsed.party) {
         throw new Error('Invalid save file format.');
       }
