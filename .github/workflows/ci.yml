@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -35,3 +37,10 @@ jobs:
 
       - name: Verify Production Build
         run: npm run build
+
+      - name: Smoke Check the Built Game
+        run: npm run smoke
+
+      - name: Report Changes to Existing Tests (warning only)
+        if: always() && github.event_name == 'pull_request'
+        run: node scripts/check-test-changes.cjs "origin/${{ github.base_ref }}" HEAD

@@ -190,6 +190,9 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Save State Reconciler** | Save state hydration and save snapshot builder | `src/core/SaveStateReconciler.ts` | < 450 lines |
 | **Untrusted Text Sanitizer** | Strips `< > " &` from every string and key of loaded / imported saves and from typed nicknames | `src/core/textSanitizer.ts` | < 100 lines |
 | **TM/HM ID Utilities** | TM/HM identifier normalization, dedup and sort (re-exported by `BagItemCatalogs`) | `src/core/tmIds.ts` | < 100 lines |
+| **Build Tag** | Commit hash and date written into `index.html` by `vite.config.ts`; shown on the title screen and in bug reports | `src/ui/buildId.ts` | < 50 lines |
+| **Smoke Check** | `npm run smoke` (after build): headless Chrome must boot the game, show the title screen and draw the overworld canvas from a seeded save | `scripts/smoke-check.cjs` | < 150 lines |
+| **Changed-Test Warning** | `npm run check:tests -- <base>`: warn-only report of edits to existing tests; self-test `tests/CheckTestChanges.test.ts` | `scripts/check-test-changes.cjs` | < 400 lines |
 | **Save Integrity & Anti-Tampering** | Cryptographic HMAC-SHA256 signing and canonical save verification | `src/core/SaveIntegrity.ts` | < 250 lines |
 | **Bag TM Catalog** | Gen 2 TM01-TM50 and HM01-HM07 metadata catalog | `src/ui/bag/BagTMCatalog.ts` | < 350 lines |
 | **Start Menu DOM Setup** | Start Menu Neo-Kanto stylesheet injection, modal container creation, and drawer header HTML builder | `src/ui/start-menu/StartMenuDomSetup.ts` | < 250 lines |
@@ -639,7 +642,9 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `CeladonAndGymErikaInteractions.ts` / `kantoCeladonNpcs.ts` / `celadon_city.json` / `celadon_gym.json` | `tests/world/celadonAndGymErika.test.ts` | 19 | ✅ Covered | Celadon City Hub, Gym Leader Erika, Rainbow Badge & Route 8: Route 7 & 8 Gatehouse reciprocal transit to Saffron City, Celadon City Cut tree at (10, 31), Celadon Gym floral maze, Leader Erika boss battle (Tangela, Jumpluff, Victreebel, Bellossom), Rainbow Badge, TM19 Giga Drain, dynamic winning trainer statues, Cafe Leftovers trash can, Mansion Penthouse Storyteller TM03 Curse, Dept Store 1F-6F & elevator transit, and Route 8 canonical trainers (TICKET-WORLD-CELADON-AND-GYM-ERIKA-01). |
 | `createNpcsByMap()` / all map JSON | `tests/world/mapEntityInvariants.test.ts` | 5 | ✅ Covered | Every NPC on every map stands on a walkable tile (or allowed water); every warp targets an existing map and has a return warp unless listed as one-way; persisted IDs survive the save sanitizer |
 | `textSanitizer.ts` / `SaveManager.ts` | `tests/SaveTextSanitizer.test.ts` | 3 | ✅ Covered | Hostile signed save import is stripped of markup; canonical name punctuation preserved |
-| **Current Baseline** | **174 Suites** | **1805 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `buildId.ts` | `tests/BuildId.test.ts` | 2 | ✅ Covered | Build tag read from `index.html`, `dev` fallback |
+| `check-test-changes.cjs` | `tests/CheckTestChanges.test.ts` | 24 | ✅ Covered | Reports weakening edits to tests, stays quiet on moves, comments, reformatting and merged helpers |
+| **Current Baseline** | **176 Suites** | **1831 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

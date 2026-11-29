@@ -2,6 +2,7 @@ import type { GridEntity } from '../world/GridPhysics';
 import type { MapManager } from '../world/MapManager';
 import type { PokemonInstance } from '../types/game';
 import type { BagInventory } from './BagAndMartUI';
+import { getBuildId } from './buildId';
 
 export interface BugReportContext {
   uiOverlay: HTMLElement;
@@ -97,6 +98,7 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
           : '*(Attach or drag-and-drop your downloaded screenshot below)*',
         '',
         '### Game Diagnostics',
+        `- **Build**: \`${getBuildId()}\``,
         `- **Map**: \`${activeMapId}\` (\`${player.x}, ${player.y}\`, facing \`${player.direction}\`)`,
         `- **State**: \`${getGameState()}\``,
         `- **Badges**: ${inventory.badges.length} (${inventory.badges.join(', ') || 'none'})`,
