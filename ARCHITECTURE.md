@@ -646,7 +646,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `check-test-changes.cjs` | `tests/CheckTestChanges.test.ts` | 24 | ✅ Covered | Reports weakening edits to tests, stays quiet on moves, comments, reformatting and merged helpers |
 | `townMapData.ts` / `townMapResolvers.ts` / `route_28.json` | `tests/world/townMapRoute28.test.ts` | 11 | ✅ Covered | Landmarks have unique grid cells and valid links, no link runs through an unrelated landmark, and `victory_road-route_28` / `route_28-silver_cave_outside` touch no unrelated links; Route 28 and Mt. Silver resolution, links and wild species follow their map files; Route 28 sign at its pokecrystal position |
 | `townMapData.ts` / `townMapResolvers.ts` / `MapClassificationAndWarpRules.ts` / all map JSON | `tests/world/townMapWildSpecies.test.ts` | 46 | ✅ Covered | Every landmark with a `wildSpecies` list matches the distinct species from maps resolving to it (counting grass/water tables only when matching tiles exist and `canTriggerWildEncounter` allows them) plus proved special-encounter exceptions (`lapras`, `sudowoodo`, `tyrogue`, `lugia`), renders in `TownMapUI`, and resolves via `findHabitatsForSpecies` |
-| **Current Baseline** | **178 Suites** | **1888 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `index.html` / `public/` | `tests/IndexPreloadAssets.test.ts` | 1 | ✅ Covered | Every `<link rel="preload">` `href` in `index.html` resolves to an existing file under `public/` |
+| **Current Baseline** | **179 Suites** | **1889 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:
