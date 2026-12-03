@@ -4,7 +4,7 @@ A high-performance, browser-based recreation of a **Classic 90s Handheld Monster
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
 [![PixiJS](https://img.shields.io/badge/PixiJS-v8-e91e63.svg)](https://pixijs.com/)
-[![Vitest](https://img.shields.io/badge/Tests-177%20Suites-brightgreen.svg)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Tests-178%20Suites-brightgreen.svg)](https://vitest.dev/)
 [![License](https://img.shields.io/badge/License-Non--Commercial%20Fan%20Tribute-yellow.svg)](LICENSE)
 
 ---
