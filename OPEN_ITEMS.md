@@ -11,3 +11,11 @@
 ## agent-queue-kit adoption, 2026-11-29
 - [ ] `SuicuneAndBeastsCutscenes.ts` returns early under test, so its timed sequences are never tested.
 - [ ] Many tests read source text instead of testing behaviour.
+
+## Town map wild species, 2026-12-03
+- [ ] No wild table anywhere contains mareep, flaaffy, girafarig, vulpix, mankey, pinsir or scyther, so they were removed from the town map; decide whether to add them to map encounters.
+- [ ] `WhirlIslandsInteractions.ts` (L34-43) gates Lugia behind `silver_wing` (`has_silver_wing` / `EVENT_GOT_SILVER_WING`), which has no in-game NPC or item giver yet (Pewter City's Silver Wing gift is unimplemented); `lugia` remains in `whirl_islands.wildSpecies` for the existing static encounter and `tests/JohtoAreaBugsAudit.test.ts`.
+- [ ] `tin_tower_2f.json` through `tin_tower_9f.json` have `grassEncounters: []` (canonical Crystal has Rattata/Gastly), leaving `tin_tower.wildSpecies` empty (`[]`).
+- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet; `tohjo_falls.json` and `route_27.json` also have no `waterEncounters`.
+- [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
+- [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).

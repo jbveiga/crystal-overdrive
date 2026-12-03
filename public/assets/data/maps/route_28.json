@@ -2193,7 +2193,16 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 31,
+      "y": 5,
+      "speaker": "🪧 ROUTE 28 SIGN",
+      "pages": [
+        "ROUTE 28"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "tangela",

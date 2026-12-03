@@ -50,7 +50,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 12,
     gridY: 10,
     type: 'route',
-    wildSpecies: ['pidgey', 'rattata', 'sentret', 'hoothoot'],
+    wildSpecies: ['pidgey', 'sentret', 'rattata', 'hoppip', 'hoothoot'],
   },
   cherrygrove_city: {
     id: 'cherrygrove_city',
@@ -68,7 +68,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 10,
     gridY: 8,
     type: 'route',
-    wildSpecies: ['caterpie', 'weedle', 'pidgey', 'spinarak', 'ledyba'],
+    wildSpecies: ['ledyba', 'caterpie', 'pidgey', 'weedle', 'hoppip', 'spinarak', 'hoothoot', 'poliwag', 'zubat', 'poliwhirl'],
   },
   route_31: {
     id: 'route_31',
@@ -77,7 +77,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 9,
     gridY: 6,
     type: 'route',
-    wildSpecies: ['caterpie', 'weedle', 'bellsprout', 'poliwag'],
+    wildSpecies: ['ledyba', 'caterpie', 'bellsprout', 'pidgey', 'weedle', 'hoppip', 'spinarak', 'poliwag', 'hoothoot', 'zubat', 'gastly', 'poliwhirl'],
   },
   violet_city: {
     id: 'violet_city',
@@ -107,7 +107,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 7,
     gridY: 8,
     type: 'dungeon',
-    wildSpecies: ['unown'],
+    wildSpecies: ['unown', 'wooper', 'quagsire'],
   },
   route_32: {
     id: 'route_32',
@@ -116,7 +116,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 8,
     gridY: 8,
     type: 'route',
-    wildSpecies: ['mareep', 'wooper', 'bellsprout', 'zubat'],
+    wildSpecies: ['ekans', 'rattata', 'bellsprout', 'hoppip', 'pidgey', 'wooper', 'zubat', 'hoothoot', 'gastly', 'tentacool', 'quagsire', 'tentacruel'],
   },
   union_cave: {
     id: 'union_cave',
@@ -125,7 +125,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 8,
     gridY: 10,
     type: 'dungeon',
-    wildSpecies: ['geodude', 'zubat', 'onix', 'wooper', 'lapras'],
+    wildSpecies: ['geodude', 'sandshrew', 'zubat', 'rattata', 'onix', 'wooper', 'quagsire', 'golbat', 'raticate', 'tentacool', 'tentacruel', 'lapras'],
   },
   route_33: {
     id: 'route_33',
@@ -134,7 +134,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 7,
     gridY: 10,
     type: 'route',
-    wildSpecies: ['rattata', 'spearow', 'geodude', 'zubat'],
+    wildSpecies: ['rattata', 'spearow', 'geodude', 'hoppip', 'ekans', 'zubat'],
   },
   azalea_town: {
     id: 'azalea_town',
@@ -155,7 +155,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 6,
     gridY: 9,
     type: 'dungeon',
-    wildSpecies: ['zubat', 'slowpoke'],
+    wildSpecies: ['zubat', 'slowpoke', 'golbat', 'slowbro'],
   },
   ilex_forest: {
     id: 'ilex_forest',
@@ -164,7 +164,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 10,
     type: 'dungeon',
-    wildSpecies: ['caterpie', 'metapod', 'weedle', 'kakuna', 'zubat', 'paras'],
+    wildSpecies: ['caterpie', 'weedle', 'metapod', 'kakuna', 'pidgey', 'paras', 'oddish', 'venonat', 'psyduck', 'hoothoot', 'golduck'],
   },
   route_34: {
     id: 'route_34',
@@ -173,7 +173,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 8,
     type: 'route',
-    wildSpecies: ['rattata', 'snubbull', 'ditto', 'drowzee'],
+    wildSpecies: ['snubbull', 'rattata', 'pidgey', 'abra', 'jigglypuff', 'ditto', 'drowzee', 'hoothoot', 'tentacool', 'tentacruel'],
   },
   goldenrod_city: {
     id: 'goldenrod_city',
@@ -194,7 +194,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 6,
     type: 'route',
-    wildSpecies: ['pidgey', 'nidoran_f', 'nidoran_m', 'drowzee', 'ditto'],
+    wildSpecies: ['snubbull', 'pidgey', 'growlithe', 'abra', 'jigglypuff', 'ditto', 'yanma', 'drowzee', 'hoothoot', 'psyduck', 'golduck'],
   },
   national_park: {
     id: 'national_park',
@@ -203,7 +203,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 5,
     type: 'landmark',
-    wildSpecies: ['caterpie', 'weedle', 'butterfree', 'beedrill', 'pinsir', 'scyther'],
+    wildSpecies: ['nidoran-m', 'nidoran-f', 'ledyba', 'pidgey', 'caterpie', 'weedle', 'sunkern', 'psyduck', 'hoothoot', 'spinarak', 'venonat'],
   },
   route_36: {
     id: 'route_36',
@@ -212,7 +212,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 6,
     gridY: 5,
     type: 'route',
-    wildSpecies: ['pidgey', 'bellsprout', 'growlithe', 'vulpix', 'sudowoodo'],
+    wildSpecies: ['ledyba', 'pidgey', 'bellsprout', 'growlithe', 'spinarak', 'hoothoot', 'gastly', 'sudowoodo'],
   },
   route_37: {
     id: 'route_37',
@@ -221,7 +221,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 7,
     gridY: 4,
     type: 'route',
-    wildSpecies: ['pidgey', 'pidgeotto', 'stantler', 'spinarak', 'ledyba'],
+    wildSpecies: ['ledyba', 'growlithe', 'pidgey', 'pidgeotto', 'ledian', 'spinarak', 'stantler', 'hoothoot', 'noctowl', 'ariados'],
   },
   ecruteak_city: {
     id: 'ecruteak_city',
@@ -240,18 +240,18 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     name: 'Burned Tower',
     subtitle: 'The Slumbering Place of the Roaming Beasts',
     gridX: 6,
-    gridY: 3,
+    gridY: 2,
     type: 'dungeon',
-    wildSpecies: ['rattata', 'koffing', 'zubat', 'magmar'],
+    wildSpecies: ['rattata', 'koffing', 'zubat', 'raticate', 'weezing', 'magmar'],
   },
   tin_tower: {
     id: 'tin_tower',
     name: 'Tin Tower',
     subtitle: 'Sacred Roost of Ho-Oh',
     gridX: 7,
-    gridY: 2,
+    gridY: 1,
     type: 'dungeon',
-    wildSpecies: ['rattata', 'gastly'],
+    wildSpecies: [],
   },
   route_38: {
     id: 'route_38',
@@ -260,7 +260,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 3,
     type: 'route',
-    wildSpecies: ['rattata', 'raticate', 'meowth', 'magnemite', 'tauros', 'miltank'],
+    wildSpecies: ['rattata', 'raticate', 'magnemite', 'pidgeotto', 'tauros', 'miltank', 'farfetchd', 'meowth', 'noctowl'],
   },
   route_39: {
     id: 'route_39',
@@ -269,7 +269,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 3,
     gridY: 4,
     type: 'route',
-    wildSpecies: ['miltank', 'tauros', 'magnemite', 'meowth'],
+    wildSpecies: ['rattata', 'raticate', 'magnemite', 'pidgeotto', 'miltank', 'tauros', 'farfetchd', 'meowth', 'noctowl'],
   },
   olivine_city: {
     id: 'olivine_city',
@@ -299,7 +299,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 2,
     gridY: 8,
     type: 'route',
-    wildSpecies: ['tentacool', 'mantine'],
+    wildSpecies: ['tentacool', 'tentacruel', 'mantine'],
   },
   cianwood_city: {
     id: 'cianwood_city',
@@ -320,7 +320,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 9,
     gridY: 3,
     type: 'route',
-    wildSpecies: ['mankey', 'mareep', 'flaaffy', 'golbat'],
+    wildSpecies: ['ekans', 'spearow', 'rattata', 'raticate', 'arbok', 'fearow', 'zubat', 'golbat', 'marill', 'goldeen', 'seaking'],
   },
   mahogany_town: {
     id: 'mahogany_town',
@@ -341,7 +341,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 11,
     gridY: 2,
     type: 'route',
-    wildSpecies: ['pidgeotto', 'flaaffy', 'girafarig', 'venonat'],
+    wildSpecies: ['sentret', 'pidgeotto', 'farfetch_d', 'furret', 'raticate', 'venonat', 'noctowl', 'venomoth', 'magikarp'],
   },
   lake_of_rage: {
     id: 'lake_of_rage',
@@ -359,7 +359,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 12,
     gridY: 3,
     type: 'route',
-    wildSpecies: ['bellsprout', 'weepinbell', 'tangela', 'poliwag'],
+    wildSpecies: ['tangela', 'lickitung', 'bellsprout', 'weepinbell', 'poliwag', 'poliwhirl'],
   },
   ice_path: {
     id: 'ice_path',
@@ -368,7 +368,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 13,
     gridY: 3,
     type: 'dungeon',
-    wildSpecies: ['swinub', 'delibird', 'jynx', 'golbat'],
+    wildSpecies: ['swinub', 'zubat', 'golbat', 'delibird', 'jynx', 'sneasel'],
   },
   blackthorn_city: {
     id: 'blackthorn_city',
@@ -389,7 +389,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 14,
     gridY: 3,
     type: 'dungeon',
-    wildSpecies: ['dratini', 'dragonair', 'magikarp'],
+    wildSpecies: ['magikarp', 'dratini'],
   },
   route_45: {
     id: 'route_45',
@@ -398,55 +398,68 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 14,
     gridY: 6,
     type: 'route',
-    wildSpecies: ['graveler', 'gligar', 'skarmory', 'phanpy', 'teddiursa'],
+    wildSpecies: ['geodude', 'graveler', 'gligar', 'donphan', 'phanpy', 'skarmory', 'magikarp'],
   },
   route_46: {
     id: 'route_46',
     name: 'Route 46',
     subtitle: 'Rugged Cliff Pass',
-    gridX: 13,
-    gridY: 8,
+    gridX: 12,
+    gridY: 7,
     type: 'route',
-    wildSpecies: ['rattata', 'spearow', 'geodude', 'phanpy'],
+    wildSpecies: ['geodude', 'spearow', 'rattata', 'phanpy'],
   },
   dark_cave: {
     id: 'dark_cave', name: 'Dark Cave', subtitle: 'Pitch-Black Cavern Linking Route 31, 46 & Blackthorn',
     gridX: 11, gridY: 7, type: 'dungeon',
-    wildSpecies: ['zubat', 'geodude', 'teddiursa', 'dunsparce', 'wobbuffet', 'ursaring', 'graveler', 'golbat'],
+    wildSpecies: ['geodude', 'zubat', 'graveler', 'ursaring', 'teddiursa', 'golbat', 'wobbuffet', 'dunsparce'],
   },
   whirl_islands: {
     id: 'whirl_islands', name: 'Whirl Islands', subtitle: 'Subterranean Maze Home of Silver Wing & Lugia',
     gridX: 1, gridY: 7, type: 'dungeon',
-    wildSpecies: ['zubat', 'golbat', 'seel', 'dewgong', 'krabby', 'kingler', 'lugia'],
+    wildSpecies: ['krabby', 'zubat', 'seel', 'golbat', 'horsea', 'tentacruel', 'seadra', 'tentacool', 'lugia'],
   },
   mount_mortar: {
     id: 'mount_mortar', name: 'Mount Mortar', subtitle: 'Multi-Tiered Cavern Home of the Karate King',
     gridX: 8, gridY: 4, type: 'dungeon',
-    wildSpecies: ['rattata', 'zubat', 'geodude', 'machop', 'marowak', 'tyrogue', 'golbat', 'graveler'],
+    wildSpecies: ['geodude', 'rattata', 'machop', 'raticate', 'zubat', 'golbat', 'marill', 'goldeen', 'seaking', 'graveler', 'machoke', 'tyrogue'],
   },
   tohjo_falls: {
     id: 'tohjo_falls', name: 'Tohjo Falls', subtitle: 'Cascading Link Between Johto and Kanto',
-    gridX: 15, gridY: 10, type: 'dungeon',
-    wildSpecies: ['goldeen', 'seaking', 'magikarp', 'slowpoke', 'zubat'],
+    gridX: 15, gridY: 9, type: 'dungeon',
+    wildSpecies: ['zubat', 'raticate', 'golbat', 'slowpoke', 'rattata'],
   },
   route_27: {
     id: 'route_27', name: 'Route 27', subtitle: 'First Steps on the Road to the Pokémon League',
-    gridX: 15, gridY: 9, type: 'route',
-    wildSpecies: ['doduo', 'dodrio', 'ponyta', 'tentacool', 'quagsire', 'noctowl', 'raticate'],
+    gridX: 15, gridY: 10, type: 'route',
+    wildSpecies: ['doduo', 'arbok', 'raticate', 'ponyta', 'dodrio', 'quagsire', 'noctowl'],
   },
   route_26: {
     id: 'route_26', name: 'Route 26', subtitle: "Champions' Highway to Victory Road",
     gridX: 15, gridY: 8, type: 'route',
-    wildSpecies: ['doduo', 'dodrio', 'ponyta', 'rapidash', 'raticate', 'quagsire', 'noctowl'],
+    wildSpecies: ['doduo', 'sandslash', 'ponyta', 'raticate', 'arbok', 'noctowl', 'quagsire'],
   },
   victory_road: {
     id: 'victory_road', name: 'Victory Road', subtitle: 'Rugged Cavern Test Before Indigo Plateau',
     gridX: 15, gridY: 7, type: 'dungeon',
-    wildSpecies: ['graveler', 'golbat', 'rhyhorn', 'onix', 'ursaring', 'donphan', 'sandslash'],
+    wildSpecies: ['graveler', 'rhyhorn', 'onix', 'golbat', 'sandslash', 'rhydon'],
   },
   indigo_plateau: {
     id: 'indigo_plateau', name: 'Indigo Plateau', subtitle: 'Pokémon League Headquarters',
     gridX: 15, gridY: 6, type: 'landmark', flyable: true,
+  },
+  route_28: {
+    id: 'route_28', name: 'Route 28', subtitle: 'Final Road to Mt. Silver',
+    gridX: 14, gridY: 7, type: 'route',
+    wildSpecies: ['tangela', 'ponyta', 'rapidash', 'arbok', 'doduo', 'dodrio', 'poliwhirl', 'golbat'],
+  },
+  silver_cave_outside: {
+    id: 'silver_cave_outside', name: 'Mt. Silver', subtitle: "Red's Final Battleground",
+    gridX: 13, gridY: 7, type: 'dungeon',
+    wildSpecies: [
+      'tangela', 'ponyta', 'arbok', 'rapidash', 'doduo', 'dodrio', 'poliwhirl', 'golbat', 'poliwag', 'graveler', 'ursaring',
+      'onix', 'magmar', 'larvitar', 'golduck', 'machoke', 'parasect', 'misdreavus', 'seaking', 'goldeen', 'pupitar',
+    ],
   },
 };
 
@@ -477,6 +490,7 @@ export const JOHTO_CONNECTIONS: TownMapConnection[] = [
   { from: 'new_bark_town', to: 'route_27' }, { from: 'route_27', to: 'tohjo_falls' },
   { from: 'tohjo_falls', to: 'route_26' }, { from: 'route_26', to: 'victory_road' },
   { from: 'victory_road', to: 'indigo_plateau' },
+  { from: 'victory_road', to: 'route_28' }, { from: 'route_28', to: 'silver_cave_outside' },
 ];
 
 /**
