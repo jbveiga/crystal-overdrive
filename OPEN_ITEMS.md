@@ -18,3 +18,6 @@
 - [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet; `tohjo_falls.json` and `route_27.json` also have no `waterEncounters`.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
 - [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).
+
+## Preload asset cleanup, 2026-12-03
+- [ ] `public/assets/sprites/pokeballs/` (34 PNGs) is unused at runtime (the game loads Poké Ball sprites from `public/assets/sprites/items/`), though `tests/MapData.test.ts` and `scripts/fetch-pokeballs-and-vfx.cjs` still reference it; decide whether to prune the unused folder.
