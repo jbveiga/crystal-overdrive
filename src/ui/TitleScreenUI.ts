@@ -11,6 +11,7 @@ import type { GameOptions, SavePreview, SpeedMultiplier } from '../types/game';
 import { SaveManager } from '../core/SaveManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { OfflineManager } from './offline/OfflineManager';
+import { getBuildId } from './buildId';
 import { mountOfflinePlaySection } from './offline/OfflinePlaySection';
 import {
   injectTitleScreenStyles,
@@ -665,6 +666,13 @@ export class TitleScreenUI {
     `;
     footerBar.textContent = 'Navigate: W/S or Up/Down • Confirm: Enter / Space / Z / Tap • Back: Esc / X';
     this.rootElement.appendChild(footerBar);
+
+    // Build tag, so a screenshot identifies the running version
+    const buildTag = document.createElement('div');
+    buildTag.id = 'title-build-tag';
+    buildTag.style.cssText = "font: 10px 'Space Mono', monospace; color: #64748b; text-align: center; z-index: 2;";
+    buildTag.textContent = `Build ${getBuildId()}`;
+    this.rootElement.appendChild(buildTag);
 
     // Clicking anywhere on the root while locked unlocks the gate
     this.rootElement.addEventListener('click', () => {

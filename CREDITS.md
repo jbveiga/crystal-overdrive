@@ -58,6 +58,12 @@ This project is made possible thanks to the tireless preservation work, reverse-
 
 ---
 
+## Development Tooling
+* **[playwright-core](https://github.com/microsoft/playwright)** (Apache-2.0): drives the installed Chrome for the smoke check.
+* **agent-queue-kit**: the changed-test warning is a TypeScript port of its Rust checker; the build tag, smoke check and ticket rules follow its playbook.
+
+---
+
 ## 3. Original Game Design, Art & Music Composition
 
 The artistic heritage and musical composition of the classic handheld region belong to the original creators at **GAME FREAK inc.**:

@@ -8,6 +8,7 @@
  */
 
 import { BattleAudio } from '../audio/BattleAudio';
+import { stripMarkupChars } from '../core/textSanitizer';
 
 export interface NamingModalCallbacks {
   onConfirm: (name: string) => void;
@@ -47,7 +48,7 @@ export class NamingModalUI {
 
   public open(callbacks: NamingModalCallbacks, defaultName: string = 'SILVER'): void {
     this.callbacks = callbacks;
-    this.currentName = defaultName.trim().toUpperCase() || 'SILVER';
+    this.currentName = stripMarkupChars(defaultName).trim().toUpperCase() || 'SILVER';
     this.active = true;
     this.render();
   }
@@ -66,7 +67,7 @@ export class NamingModalUI {
   }
 
   public setName(name: string): void {
-    const clean = name.trim().toUpperCase().slice(0, NamingModalUI.MAX_NAME_LENGTH);
+    const clean = stripMarkupChars(name).trim().toUpperCase().slice(0, NamingModalUI.MAX_NAME_LENGTH);
     this.currentName = clean;
     if (this.inputElement) {
       this.inputElement.value = clean;
@@ -91,7 +92,8 @@ export class NamingModalUI {
   }
 
   public confirm(): string {
-    let finalName = this.inputElement ? this.inputElement.value.trim().toUpperCase() : this.currentName;
+    const typed = this.inputElement ? this.inputElement.value : this.currentName;
+    let finalName = stripMarkupChars(typed).trim().toUpperCase();
     if (!finalName) {
       finalName = 'SILVER';
     }

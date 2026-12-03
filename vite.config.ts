@@ -1,6 +1,25 @@
-import { defineConfig } from 'vite';
+import { execSync } from 'node:child_process';
+import { defineConfig, type Plugin } from 'vite';
+
+/** Short commit hash and commit date, marked when built with uncommitted changes; 'dev' without git. */
+function readBuildId(): string {
+  const git = (args: string) => execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  try {
+    const id = git('log -1 --format="%h %cs"');
+    return git('status --porcelain') ? `${id} +changes` : id;
+  } catch {
+    return 'dev';
+  }
+}
+
+/** Written into index.html, not into a JS chunk, so unchanged chunks keep their hashes across deploys. */
+const buildIdMeta = (): Plugin => ({
+  name: 'build-id-meta',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'build-id', content: readBuildId() }, injectTo: 'head' }],
+});
 
 export default defineConfig({
+  plugins: [buildIdMeta()],
   test: { setupFiles: ['./tests/setup/browserGlobals.ts'] },
   base: './',
   server: {

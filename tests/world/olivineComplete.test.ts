@@ -237,18 +237,31 @@ describe('TICKET-WORLD-OLIVINE-COMPLETE-01: Olivine Overworld, Trade, Lore & Por
       expect(dialogText).toContain("not allowed onto the pier without an S.S. TICKET");
     });
 
-    it('allows entry if player has S.S. Ticket in keyItems or storyFlags', () => {
+    const talkToGuardOn = (day: number) => {
       let dialogText = '';
       const ctx: any = {
         storyFlags: new Set<string>(['has_ss_ticket']),
         inventory: { keyItems: [] },
+        gameClock: { getDayOfWeek: () => day },
         openDialogue: (pages: string[]) => {
           dialogText = pages.join(' ');
         },
       };
 
       guardHandler!({ id: 'port_sailor_guard', speaker: '⚓ SAILOR' } as any, cityMap, ctx);
+      return { dialogText, storyFlags: ctx.storyFlags as Set<string> };
+    };
+
+    it.each([1, 5])('allows entry with an S.S. Ticket on sailing day %i (Mon/Fri)', (day) => {
+      const { dialogText, storyFlags } = talkToGuardOn(day);
       expect(dialogText).toContain('Welcome aboard the FAST SHIP S.S. AQUA!');
+      expect(storyFlags.has('port_barrier_cleared')).toBe(true);
+    });
+
+    it.each([0, 2, 3, 4, 6])('turns a ticket holder away on non-sailing day %i', (day) => {
+      const { dialogText, storyFlags } = talkToGuardOn(day);
+      expect(dialogText).toContain('only sails from OLIVINE PORT on Monday and Friday');
+      expect(storyFlags.has('port_barrier_cleared')).toBe(false);
     });
   });
 

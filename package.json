@@ -9,6 +9,8 @@
     "build:maps": "node -e \"if(require('fs').existsSync('scripts/build-world-maps.cjs')) require('child_process').execSync('node scripts/build-world-maps.cjs', {stdio:'inherit'})\"",
     "build": "tsc && vite build && node scripts/build-offline-manifest.cjs",
     "preview": "vite preview",
+    "smoke": "node scripts/smoke-check.cjs",
+    "check:tests": "node scripts/check-test-changes.cjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.reporter=text-summary --coverage.reporter=json-summary",
     "review": "node scripts/project-optimization-review.cjs"
@@ -26,6 +28,7 @@
     "@types/node": "^22.8.0",
     "@types/pngjs": "^6.0.5",
     "@vitest/coverage-v8": "^2.1.9",
+    "playwright-core": "^1.65.1",
     "pngjs": "^7.0.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.10",
