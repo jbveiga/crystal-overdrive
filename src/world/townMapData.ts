@@ -448,6 +448,19 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     id: 'indigo_plateau', name: 'Indigo Plateau', subtitle: 'Pokémon League Headquarters',
     gridX: 15, gridY: 6, type: 'landmark', flyable: true,
   },
+  route_28: {
+    id: 'route_28', name: 'Route 28', subtitle: 'Final Road to Mt. Silver',
+    gridX: 13, gridY: 6, type: 'route',
+    wildSpecies: ['tangela', 'ponyta', 'rapidash', 'arbok', 'doduo', 'dodrio', 'poliwhirl', 'golbat'],
+  },
+  silver_cave_outside: {
+    id: 'silver_cave_outside', name: 'Mt. Silver', subtitle: "Red's Final Battleground",
+    gridX: 12, gridY: 6, type: 'dungeon',
+    wildSpecies: [
+      'tangela', 'ponyta', 'arbok', 'rapidash', 'doduo', 'dodrio', 'poliwhirl', 'golbat', 'poliwag', 'graveler', 'ursaring',
+      'onix', 'magmar', 'larvitar', 'golduck', 'machoke', 'parasect', 'misdreavus', 'seaking', 'goldeen', 'pupitar',
+    ],
+  },
 };
 
 export const JOHTO_CONNECTIONS: TownMapConnection[] = [
@@ -477,6 +490,7 @@ export const JOHTO_CONNECTIONS: TownMapConnection[] = [
   { from: 'new_bark_town', to: 'route_27' }, { from: 'route_27', to: 'tohjo_falls' },
   { from: 'tohjo_falls', to: 'route_26' }, { from: 'route_26', to: 'victory_road' },
   { from: 'victory_road', to: 'indigo_plateau' },
+  { from: 'victory_road', to: 'route_28' }, { from: 'route_28', to: 'silver_cave_outside' },
 ];
 
 /**

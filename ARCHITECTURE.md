@@ -644,7 +644,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `textSanitizer.ts` / `SaveManager.ts` | `tests/SaveTextSanitizer.test.ts` | 3 | ✅ Covered | Hostile signed save import is stripped of markup; canonical name punctuation preserved |
 | `buildId.ts` | `tests/BuildId.test.ts` | 2 | ✅ Covered | Build tag read from `index.html`, `dev` fallback |
 | `check-test-changes.cjs` | `tests/CheckTestChanges.test.ts` | 24 | ✅ Covered | Reports weakening edits to tests, stays quiet on moves, comments, reformatting and merged helpers |
-| **Current Baseline** | **176 Suites** | **1831 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `townMapData.ts` / `townMapResolvers.ts` / `route_28.json` | `tests/world/townMapRoute28.test.ts` | 10 | ✅ Covered | Landmarks have unique grid cells and valid links, and no new link runs through another landmark; Route 28 and Mt. Silver resolution, links and wild species follow their map files; Route 28 sign at its pokecrystal position |
+| **Current Baseline** | **177 Suites** | **1841 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

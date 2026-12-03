@@ -68,6 +68,7 @@ export function resolveCurrentLandmark(mapId: string): TownMapLandmark | null {
   if (clean.startsWith('route_27')) return JOHTO_LANDMARKS.route_27;
   if (clean.startsWith('route_26')) return JOHTO_LANDMARKS.route_26;
   if (clean.startsWith('victory_road')) return JOHTO_LANDMARKS.victory_road;
+  if (clean.startsWith('silver_cave')) return JOHTO_LANDMARKS.silver_cave_outside;
   if (
     clean.startsWith('indigo_plateau') ||
     clean === 'route_23' ||
@@ -76,9 +77,7 @@ export function resolveCurrentLandmark(mapId: string): TownMapLandmark | null {
     clean.includes('brunos_room') ||
     clean.includes('karens_room') ||
     clean.includes('lances_room') ||
-    clean.includes('hall_of_fame') ||
-    clean.startsWith('route_28') ||
-    clean.startsWith('silver_cave')
+    clean.includes('hall_of_fame')
   ) {
     return JOHTO_LANDMARKS.indigo_plateau;
   }

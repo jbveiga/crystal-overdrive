@@ -11,3 +11,9 @@
 ## agent-queue-kit adoption, 2026-11-29
 - [ ] `SuicuneAndBeastsCutscenes.ts` returns early under test, so its timed sequences are never tested.
 - [ ] Many tests read source text instead of testing behaviour.
+
+## Route 28 and town map, 2026-12-03
+- [ ] pokecrystal places a hidden Rare Candy at (25, 2) on Route 28; it is not in the item data.
+- [ ] Town map links drawn through unrelated landmarks: Ecruteak-Route 38 over Burned Tower; Tohjo Falls-Route 26 over Route 27.
+- [ ] Several older town map species lists differ from their map encounters (e.g. Routes 26, 27, 45).
+- [ ] Town map: the Victory Road-Route 28 link crosses the Dark Cave-Route 46 and Route 45-46 links; no placement avoids this without moving older landmarks.
