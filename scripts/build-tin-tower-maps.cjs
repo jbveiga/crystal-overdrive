@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { parseGrassAsm } = require('./sync-canonical-wild-encounters.cjs');
 
 const projectRoot = path.resolve(__dirname, '..');
 const SOURCE_DIR = path.join(__dirname, 'pokecrystal_raw');
@@ -196,6 +197,7 @@ function loadTileset(tsName) {
 
 const towerTileset = loadTileset('tower');
 const generatedTiles = new Set();
+const johtoGrassEncounters = parseGrassAsm(path.join(SOURCE_DIR, 'data__wild__johto_grass.asm'));
 
 function buildQuadrantBuffer(ts, quad8x8) {
   const rgba = Buffer.alloc(64 * 64 * 4);
@@ -246,7 +248,19 @@ function renderQuadrant64(ts, quad8x8) {
   return tileName;
 }
 
-function buildTowerMap({ id, name, blkFile, blocksW, blocksH, warps = [], bgEvents = [] }) {
+function buildTowerMap({
+  id,
+  name,
+  blkFile,
+  blocksW,
+  blocksH,
+  warps = [],
+  bgEvents = [],
+  grassEncounters = johtoGrassEncounters[id] ?? [],
+}) {
+  if (/^tin_tower_[2-9]f$/.test(id) && grassEncounters.length === 0) {
+    throw new Error(`Missing canonical grass encounters for ${id} in data__wild__johto_grass.asm`);
+  }
   const ts = towerTileset;
   const blk = fs.readFileSync(path.join(SOURCE_DIR, blkFile));
   const width = blocksW * 2;
@@ -298,7 +312,7 @@ function buildTowerMap({ id, name, blkFile, blocksW, blocksH, warps = [], bgEven
     connections: {},
     warps,
     bgEvents,
-    grassEncounters: [],
+    grassEncounters,
   };
 
   const outPath = path.join(MAPS_DIR, `${id}.json`);

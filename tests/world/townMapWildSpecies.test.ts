@@ -161,7 +161,7 @@ describe('Town map wildSpecies match map encounter tables and proved exceptions'
     }
   );
 
-  it('excludes grassEncounters on water-only outdoor maps and sees empty tables in Tin Tower', () => {
+  it('excludes grassEncounters on water-only outdoor maps and lists Rattata and Gastly in Tin Tower', () => {
     for (const id of ['route_40', 'route_41']) {
       const map = loadMap(id);
       expect(map.collisionGrid.includes(2)).toBe(false);
@@ -169,7 +169,7 @@ describe('Town map wildSpecies match map encounter tables and proved exceptions'
       expect(canTriggerWildEncounter(id, 3)).toBe(true);
       expect(map.collisionGrid.includes(3)).toBe(true);
     }
-    expect(JOHTO_LANDMARKS.tin_tower.wildSpecies).toEqual([]);
+    expect(JOHTO_LANDMARKS.tin_tower.wildSpecies).toEqual(['rattata', 'gastly']);
   });
 });
 
