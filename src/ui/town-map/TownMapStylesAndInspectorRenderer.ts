@@ -16,6 +16,7 @@ import {
   type TownMapLandmark,
 } from '../../world/townMapData';
 import type { TownMapFilter } from '../TownMapUI';
+import { PokemonFactory } from '../../battle/PokemonFactory';
 
 /**
  * Tactical Blueprint SVG Grid Coordinates (16 x 14 grid matrix)
@@ -411,7 +412,7 @@ export function renderInspectorCard({
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             ${sel.wildSpecies
               .map(
-                (sp) => `<span style="background: #141E33; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 2px 8px; font-family: 'Space Mono', monospace; font-size: 10px; color: #E2E8F0; text-transform: capitalize;">${sp}</span>`
+                (sp) => `<span style="background: #141E33; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 2px 8px; font-family: 'Space Mono', monospace; font-size: 10px; color: #E2E8F0; text-transform: capitalize;">${PokemonFactory.formatSpeciesName(sp).toLowerCase()}</span>`
               )
               .join('')}
           </div>

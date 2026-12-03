@@ -645,7 +645,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `buildId.ts` | `tests/BuildId.test.ts` | 2 | ✅ Covered | Build tag read from `index.html`, `dev` fallback |
 | `check-test-changes.cjs` | `tests/CheckTestChanges.test.ts` | 24 | ✅ Covered | Reports weakening edits to tests, stays quiet on moves, comments, reformatting and merged helpers |
 | `townMapData.ts` / `townMapResolvers.ts` / `route_28.json` | `tests/world/townMapRoute28.test.ts` | 10 | ✅ Covered | Landmarks have unique grid cells and valid links, and no new link runs through another landmark; Route 28 and Mt. Silver resolution, links and wild species follow their map files; Route 28 sign at its pokecrystal position |
-| **Current Baseline** | **177 Suites** | **1841 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `townMapData.ts` / `townMapResolvers.ts` / `MapClassificationAndWarpRules.ts` / all map JSON | `tests/world/townMapWildSpecies.test.ts` | 46 | ✅ Covered | Every landmark with a `wildSpecies` list matches the distinct species from maps resolving to it (counting grass/water tables only when matching tiles exist and `canTriggerWildEncounter` allows them) plus proved special-encounter exceptions (`lapras`, `sudowoodo`, `tyrogue`, `lugia`), renders in `TownMapUI`, and resolves via `findHabitatsForSpecies` |
+| **Current Baseline** | **178 Suites** | **1887 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:
