@@ -240,7 +240,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     name: 'Burned Tower',
     subtitle: 'The Slumbering Place of the Roaming Beasts',
     gridX: 6,
-    gridY: 3,
+    gridY: 2,
     type: 'dungeon',
     wildSpecies: ['rattata', 'koffing', 'zubat', 'raticate', 'weezing', 'magmar'],
   },
@@ -249,7 +249,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     name: 'Tin Tower',
     subtitle: 'Sacred Roost of Ho-Oh',
     gridX: 7,
-    gridY: 2,
+    gridY: 1,
     type: 'dungeon',
     wildSpecies: [],
   },
@@ -404,8 +404,8 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     id: 'route_46',
     name: 'Route 46',
     subtitle: 'Rugged Cliff Pass',
-    gridX: 13,
-    gridY: 8,
+    gridX: 12,
+    gridY: 7,
     type: 'route',
     wildSpecies: ['geodude', 'spearow', 'rattata', 'phanpy'],
   },
@@ -426,12 +426,12 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
   },
   tohjo_falls: {
     id: 'tohjo_falls', name: 'Tohjo Falls', subtitle: 'Cascading Link Between Johto and Kanto',
-    gridX: 15, gridY: 10, type: 'dungeon',
+    gridX: 15, gridY: 9, type: 'dungeon',
     wildSpecies: ['zubat', 'raticate', 'golbat', 'slowpoke', 'rattata'],
   },
   route_27: {
     id: 'route_27', name: 'Route 27', subtitle: 'First Steps on the Road to the Pokémon League',
-    gridX: 15, gridY: 9, type: 'route',
+    gridX: 15, gridY: 10, type: 'route',
     wildSpecies: ['doduo', 'arbok', 'raticate', 'ponyta', 'dodrio', 'quagsire', 'noctowl'],
   },
   route_26: {
@@ -450,12 +450,12 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
   },
   route_28: {
     id: 'route_28', name: 'Route 28', subtitle: 'Final Road to Mt. Silver',
-    gridX: 13, gridY: 6, type: 'route',
+    gridX: 14, gridY: 7, type: 'route',
     wildSpecies: ['tangela', 'ponyta', 'rapidash', 'arbok', 'doduo', 'dodrio', 'poliwhirl', 'golbat'],
   },
   silver_cave_outside: {
     id: 'silver_cave_outside', name: 'Mt. Silver', subtitle: "Red's Final Battleground",
-    gridX: 12, gridY: 6, type: 'dungeon',
+    gridX: 13, gridY: 7, type: 'dungeon',
     wildSpecies: [
       'tangela', 'ponyta', 'arbok', 'rapidash', 'doduo', 'dodrio', 'poliwhirl', 'golbat', 'poliwag', 'graveler', 'ursaring',
       'onix', 'magmar', 'larvitar', 'golduck', 'machoke', 'parasect', 'misdreavus', 'seaking', 'goldeen', 'pupitar',

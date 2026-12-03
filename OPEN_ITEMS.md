@@ -12,10 +12,6 @@
 - [ ] `SuicuneAndBeastsCutscenes.ts` returns early under test, so its timed sequences are never tested.
 - [ ] Many tests read source text instead of testing behaviour.
 
-## Route 28 and town map, 2026-12-03
-- [ ] Town map links drawn through unrelated landmarks: Ecruteak-Route 38 over Burned Tower; Tohjo Falls-Route 26 over Route 27.
-- [ ] Town map: the Victory Road-Route 28 link crosses the Dark Cave-Route 46 and Route 45-46 links; no placement avoids this without moving older landmarks.
-
 ## Town map wild species, 2026-12-03
 - [ ] No wild table anywhere contains mareep, flaaffy, girafarig, vulpix, mankey, pinsir or scyther, so they were removed from the town map; decide whether to add them to map encounters.
 - [ ] `WhirlIslandsInteractions.ts` (L34-43) gates Lugia behind `silver_wing` (`has_silver_wing` / `EVENT_GOT_SILVER_WING`), which has no in-game NPC or item giver yet (Pewter City's Silver Wing gift is unimplemented); `lugia` remains in `whirl_islands.wildSpecies` for the existing static encounter and `tests/JohtoAreaBugsAudit.test.ts`.
