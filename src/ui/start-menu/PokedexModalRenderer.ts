@@ -411,27 +411,27 @@ export class PokedexModalRenderer {
         const dexNum = String(sp.num).padStart(3, '0');
         const bCol = isSelected ? '#FFD028' : isCaught ? 'rgba(74, 222, 128, 0.4)' : isSeen ? 'rgba(56, 189, 248, 0.4)' : '#22324F';
         const bg = isSelected ? '#192846' : '#080E1D';
-        const sCol = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#64748B';
+        const sCol = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#94A3B8';
 
         const thumb = isSeen
           ? `<img src="./assets/sprites/pokemon/${sp.id}_front.png" alt="${sp.name}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width:28px;height:28px;image-rendering:pixelated;object-fit:contain;" />`
-          : '<div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141E33;border-radius:4px;font-family:\'Space Mono\',monospace;font-size:11px;font-weight:700;color:#64748B;">?</div>';
+          : '<div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141E33;border-radius:4px;font-family:\'Space Mono\',monospace;font-size:11px;font-weight:800;color:#94A3B8;">?</div>';
 
         return `
           <div
             data-dex-id="${sp.id}"
             class="neo-kanto-tactile-btn"
-            style="background:${bg};border:1.5px solid ${bCol};box-shadow:${isSelected ? '0 0 10px rgba(255,208,40,0.35), 0 2px 0 0 #070B14' : '0 2px 0 0 #070B14'};border-radius:6px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;opacity:${isSeen ? 1 : 0.6};"
+            style="background:${bg};border:1.5px solid ${bCol};box-shadow:${isSelected ? '0 0 10px rgba(255,208,40,0.35), 0 2px 0 0 #070B14' : '0 2px 0 0 #070B14'};border-radius:6px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;opacity:1;"
           >
             <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#94A3B8;">#${dexNum}</span>
+              <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#94A3B8;white-space:nowrap;">#${dexNum}</span>
               ${thumb}
-              <div>
-                <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:800;color:${isSelected ? '#FFD028' : '#F6F8F3'};">${isSeen ? sp.name.toUpperCase() : '-----'}</div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;color:#94A3B8;">${isSeen ? sp.types.join(' / ') : 'Unknown Species'}</div>
+              <div style="line-height:1.2;">
+                <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:800;color:${isSelected ? '#FFD028' : isSeen ? '#F6F8F3' : '#94A3B8'};">${isSeen ? sp.name.toUpperCase() : '-----'}</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:#94A3B8;">${isSeen ? sp.types.join(' / ') : 'Unknown Species'}</div>
               </div>
             </div>
-            <div style="font-family:'Space Mono',monospace;font-size:10px;font-weight:800;color:${sCol};">
+            <div style="font-family:'Space Mono',monospace;font-size:11px;font-weight:800;color:${sCol};white-space:nowrap;">
               ${isCaught ? '🔴 CAUGHT' : isSeen ? '👁️ SEEN' : '---'}
             </div>
           </div>
