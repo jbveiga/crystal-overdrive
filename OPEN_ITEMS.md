@@ -42,7 +42,6 @@
 - [ ] Start menu position below the BUG button and 9-row fit at `375x700` were proved by CSS/rect evaluation tests only; not yet visually verified in a live browser.
 
 ## Keyboard focus-visible styles, 2026-12-19
-- [ ] `src/ui/BugContestSpecimenSwapModal.ts:330,333` sets `style.outline = this.activeFocusIndex === ... ? '3px solid #F6F8F3' : 'none'` via JS, which writes an inline `outline: none` on the inactive button and can override the global `:focus-visible` rule if tabbed to.
 - [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
 
 ## Reduced motion styles, 2026-12-19
