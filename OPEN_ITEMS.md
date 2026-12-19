@@ -14,7 +14,11 @@
 
 ## Town map wild species, 2026-12-03
 - [ ] No wild table anywhere contains mareep, flaaffy, girafarig, vulpix, mankey, pinsir or scyther, so they were removed from the town map; decide whether to add them to map encounters.
-- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet; `tohjo_falls.json` and `route_27.json` also have no `waterEncounters`.
+- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet.
+
+## Water encounters parity, 2026-12-19
+- [ ] `scripts/pokecrystal_raw/data__wild__kanto_water.asm` is not present in the local snapshot (only `data__wild__johto_water.asm`, `data__wild__johto_grass.asm`, and `data__wild__kanto_grass.asm` exist). `tohjo_falls.json` and `route_27.json` (plus other Kanto water maps such as `route_19`–`route_26`, `pallet_town`, `vermilion_city`, `cerulean_city`, `fuchsia_city`, `cinnabar_island`) have no `waterEncounters` because they are not in `data__wild__johto_water.asm`; `TOHJO_FALLS` and `ROUTE_27` appear in `data__wild__kanto_grass.asm`, so their water tables belong to the missing `kanto_water.asm` rather than `johto_water.asm`.
+- [ ] `dark_cave_violet_entrance.json`, `dark_cave_blackthorn_entrance.json`, and `blackthorn_city.json` have canonical `waterEncounters` from `data__wild__johto_water.asm`, but currently contain `0` water tiles (`collisionGrid === 3`) in their map files.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
 - [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).
 
