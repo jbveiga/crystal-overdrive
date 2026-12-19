@@ -168,12 +168,18 @@ describe('TICKET-WORLD-ROUTE42-AND-MT-MORTAR-01: Route 42 & Mount Mortar Caverns
         },
       };
 
-      StoryCutscenes.triggerRoute42Suicune(mockCtx);
+      vi.useFakeTimers();
+      try {
+        StoryCutscenes.triggerRoute42Suicune(mockCtx);
+        vi.advanceTimersByTime(1400);
 
-      expect(mockCtx.storyFlags.has('EVENT_SAW_SUICUNE_ON_ROUTE_42')).toBe(true);
-      expect(cutsceneLocked).toBe(false);
-      expect(saved).toBe(true);
-      expect(toastText).toContain('Suicune dashed across Route 42');
+        expect(mockCtx.storyFlags.has('EVENT_SAW_SUICUNE_ON_ROUTE_42')).toBe(true);
+        expect(cutsceneLocked).toBe(false);
+        expect(saved).toBe(true);
+        expect(toastText).toContain('Suicune dashed across Route 42');
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('delivers direct dialogue if player talks to Suicune', () => {

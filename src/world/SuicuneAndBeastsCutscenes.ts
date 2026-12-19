@@ -11,15 +11,14 @@ import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { eventBus } from '../core/EventBus';
 import { makeNpc } from './npcs/npcShared';
-import type { StoryCutsceneContext } from './StoryCutscenes';
+import type { CutsceneScheduler, StoryCutsceneContext } from './StoryCutscenes';
 import type { GridEntity } from './GridPhysics';
 
 
-/** True under Vitest/Node test runs, where cutscene timing is skipped. */
-function isTestEnvironment(): boolean {
-  const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
-  const mode = typeof import.meta !== 'undefined' ? (import.meta as { env?: { MODE?: string } }).env?.MODE : undefined;
-  return Boolean(g.process?.env?.VITEST || g.process?.env?.NODE_ENV === 'test') || mode === 'test';
+const defaultSchedule: CutsceneScheduler = (callback, delayMs) => setTimeout(callback, delayMs);
+
+function getScheduler(ctx: StoryCutsceneContext): CutsceneScheduler {
+  return ctx.schedule ?? defaultSchedule;
 }
 
 export class SuicuneAndBeastsCutscenes {
@@ -28,6 +27,7 @@ export class SuicuneAndBeastsCutscenes {
    */
   public static triggerBeastsAwakeningCutscene(ctx: StoryCutsceneContext): void {
     if (ctx.storyFlags.has('beasts_awakened')) return;
+    const schedule = getScheduler(ctx);
     ctx.setCutsceneLocked(true);
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
@@ -56,20 +56,20 @@ export class SuicuneAndBeastsCutscenes {
           raikou.targetX = 6;
           raikou.targetY = 8;
           // Multi-step visual leap animation while preserving synchronous t=0 and t=400 checkpoints
-          setTimeout(() => {
+          schedule(() => {
             raikou.isMoving = true;
             raikou.isJumping = true;
             raikou.progress = 0.4;
             raikou.renderX = 7;
             raikou.renderY = 5;
           }, 60);
-          setTimeout(() => {
+          schedule(() => {
             raikou.direction = 'DOWN';
             raikou.progress = 0.75;
             raikou.renderX = 6;
             raikou.renderY = 7;
           }, 160);
-          setTimeout(() => {
+          schedule(() => {
             raikou.renderX = 6;
             raikou.renderY = 8;
             raikou.isMoving = false;
@@ -78,7 +78,7 @@ export class SuicuneAndBeastsCutscenes {
           }, 280);
         }
 
-        setTimeout(() => {
+        schedule(() => {
           BattleAudio.playCry('entei');
           BattleAudio.playOverworldSound('HOP');
           const entei = (ctx.npcsByMap['burned_tower_b1f'] || []).find((n) => n.id === 'burned_entei');
@@ -92,20 +92,20 @@ export class SuicuneAndBeastsCutscenes {
             entei.gridY = 8;
             entei.targetX = 14;
             entei.targetY = 8;
-            setTimeout(() => {
+            schedule(() => {
               entei.isMoving = true;
               entei.isJumping = true;
               entei.progress = 0.4;
               entei.renderX = 13;
               entei.renderY = 5;
             }, 80);
-            setTimeout(() => {
+            schedule(() => {
               entei.direction = 'DOWN';
               entei.progress = 0.75;
               entei.renderX = 14;
               entei.renderY = 7;
             }, 180);
-            setTimeout(() => {
+            schedule(() => {
               entei.renderX = 14;
               entei.renderY = 8;
               entei.isMoving = false;
@@ -115,7 +115,7 @@ export class SuicuneAndBeastsCutscenes {
           }
         }, 350);
 
-        setTimeout(() => {
+        schedule(() => {
           BattleAudio.playCry('suicune');
           BattleAudio.playOverworldSound('HOP');
           const suicune = (ctx.npcsByMap['burned_tower_b1f'] || []).find((n) => n.id === 'beasts');
@@ -129,12 +129,12 @@ export class SuicuneAndBeastsCutscenes {
             suicune.targetX = 10;
             suicune.targetY = 4;
             suicune.direction = 'DOWN';
-            setTimeout(() => {
+            schedule(() => {
               suicune.isMoving = true;
               suicune.progress = 0.5;
               suicune.renderY = 3.5;
             }, 120);
-            setTimeout(() => {
+            schedule(() => {
               suicune.renderY = 4;
               suicune.isMoving = false;
               suicune.progress = 0;
@@ -142,7 +142,7 @@ export class SuicuneAndBeastsCutscenes {
           }
         }, 700);
 
-        setTimeout(() => {
+        schedule(() => {
           ctx.overworldHUD.openDialogue(
             [
               'RAIKOU and ENTEI roar fiercely and leap into the cavern shafts, scattering across the Johto skies!',
@@ -162,17 +162,17 @@ export class SuicuneAndBeastsCutscenes {
                 suicune.targetX = 10;
                 suicune.targetY = 8;
                 suicune.direction = 'DOWN';
-                setTimeout(() => {
+                schedule(() => {
                   suicune.isMoving = true;
                   suicune.isJumping = true;
                   suicune.progress = 0.4;
                   suicune.renderY = 6;
                 }, 40);
-                setTimeout(() => {
+                schedule(() => {
                   suicune.progress = 0.8;
                   suicune.renderY = 7.5;
                 }, 100);
-                setTimeout(() => {
+                schedule(() => {
                   suicune.renderY = 8;
                   suicune.isMoving = false;
                   suicune.isJumping = false;
@@ -197,12 +197,12 @@ export class SuicuneAndBeastsCutscenes {
                   (n) => n.id !== 'eusine_b1f_cutscene'
                 );
                 ctx.npcsByMap['burned_tower_b1f'].push(eusineB1f);
-                setTimeout(() => {
+                schedule(() => {
                   eusineB1f.isMoving = true;
                   eusineB1f.progress = 0.5;
                   eusineB1f.renderY = eusineTargetY + 0.5;
                 }, 180);
-                setTimeout(() => {
+                schedule(() => {
                   eusineB1f.y = eusineTargetY;
                   eusineB1f.gridY = eusineTargetY;
                   eusineB1f.targetY = eusineTargetY;
@@ -212,7 +212,7 @@ export class SuicuneAndBeastsCutscenes {
                 }, 320);
               }
 
-              setTimeout(() => {
+              schedule(() => {
                 ctx.overworldHUD.openDialogue(
                   [
                     'With a swift, graceful leap across the subterranean pool, SUICUNE vanishes into the mist!',
@@ -351,14 +351,9 @@ export class SuicuneAndBeastsCutscenes {
       );
     };
 
-    const isTestEnv = isTestEnvironment();
+    const schedule = getScheduler(ctx);
 
-    if (isTestEnv) {
-      onSuicuneFinished();
-      return;
-    }
-
-    setTimeout(() => {
+    schedule(() => {
       BattleAudio.playCry('suicune');
       // Hop 1: (11, 14) -> (11, 12)
       BattleAudio.playOverworldSound('HOP');
@@ -367,7 +362,7 @@ export class SuicuneAndBeastsCutscenes {
       suicuneNpc.y = 12;
       suicuneNpc.renderY = 12;
 
-      setTimeout(() => {
+      schedule(() => {
         // Hop 2: (11, 12) -> (11, 9)
         BattleAudio.playOverworldSound('HOP');
         suicuneNpc.isJumping = true;
@@ -375,7 +370,7 @@ export class SuicuneAndBeastsCutscenes {
         suicuneNpc.y = 9;
         suicuneNpc.renderY = 9;
 
-        setTimeout(() => {
+        schedule(() => {
           // Despawn Suicune off-screen into the northern mist
           if (ctx.npcsByMap?.['cianwood_city']) {
             ctx.npcsByMap['cianwood_city'] = ctx.npcsByMap['cianwood_city'].filter(
@@ -438,14 +433,9 @@ export class SuicuneAndBeastsCutscenes {
       );
     };
 
-    const isTestEnv = isTestEnvironment();
+    const schedule = getScheduler(ctx);
 
-    if (isTestEnv) {
-      finishRoute42();
-      return;
-    }
-
-    setTimeout(() => {
+    schedule(() => {
       BattleAudio.playCry('suicune');
       // Leap across water towards eastern mountain
       BattleAudio.playOverworldSound('HOP');
@@ -454,14 +444,14 @@ export class SuicuneAndBeastsCutscenes {
       suicuneNpc.x = 30;
       suicuneNpc.renderX = 30;
 
-      setTimeout(() => {
+      schedule(() => {
         BattleAudio.playOverworldSound('HOP');
         suicuneNpc.isJumping = true;
         suicuneNpc.targetX = 36;
         suicuneNpc.x = 36;
         suicuneNpc.renderX = 36;
 
-        setTimeout(() => {
+        schedule(() => {
           finishRoute42();
         }, 450);
       }, 400);
@@ -521,14 +511,9 @@ export class SuicuneAndBeastsCutscenes {
       );
     };
 
-    const isTestEnv = isTestEnvironment();
+    const schedule = getScheduler(ctx);
 
-    if (isTestEnv) {
-      finishRoute36();
-      return;
-    }
-
-    setTimeout(() => {
+    schedule(() => {
       BattleAudio.playCry('suicune');
       BattleAudio.playOverworldSound('HOP');
       suicuneNpc.isJumping = true;
@@ -536,14 +521,14 @@ export class SuicuneAndBeastsCutscenes {
       suicuneNpc.y = 7;
       suicuneNpc.renderY = 7;
 
-      setTimeout(() => {
+      schedule(() => {
         BattleAudio.playOverworldSound('HOP');
         suicuneNpc.isJumping = true;
         suicuneNpc.targetY = 4;
         suicuneNpc.y = 4;
         suicuneNpc.renderY = 4;
 
-        setTimeout(() => {
+        schedule(() => {
           finishRoute36();
         }, 450);
       }, 400);
@@ -603,14 +588,9 @@ export class SuicuneAndBeastsCutscenes {
       );
     };
 
-    const isTestEnv = isTestEnvironment();
+    const schedule = getScheduler(ctx);
 
-    if (isTestEnv) {
-      finishVermilionPort();
-      return;
-    }
-
-    setTimeout(() => {
+    schedule(() => {
       BattleAudio.playCry('suicune');
       BattleAudio.playOverworldSound('HOP');
       suicuneNpc.isJumping = true;
@@ -618,14 +598,14 @@ export class SuicuneAndBeastsCutscenes {
       suicuneNpc.y = 12;
       suicuneNpc.renderY = 12;
 
-      setTimeout(() => {
+      schedule(() => {
         BattleAudio.playOverworldSound('HOP');
         suicuneNpc.isJumping = true;
         suicuneNpc.targetY = 16;
         suicuneNpc.y = 16;
         suicuneNpc.renderY = 16;
 
-        setTimeout(() => {
+        schedule(() => {
           finishVermilionPort();
         }, 450);
       }, 400);

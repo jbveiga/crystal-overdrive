@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
@@ -190,12 +190,18 @@ describe('Story Arc A: Eusine Quest, Multi-Stage Suicune Sightings & Wise Trio T
         npcsByMap: {},
       } as any;
 
-      StoryCutscenes.triggerRoute36Suicune(cutsceneCtx);
-      expect(cutsceneCtx.storyFlags.has('EVENT_SAW_SUICUNE_ON_ROUTE_36')).toBe(true);
-      expect(lastSpeaker).toContain('SUICUNE');
-      expect(lastDialoguePages[0]).toContain('Route 36');
-      expect(lastToastMessage).toContain('Route 36');
-      expect(savedGameCalled).toBe(true);
+      vi.useFakeTimers();
+      try {
+        StoryCutscenes.triggerRoute36Suicune(cutsceneCtx);
+        vi.advanceTimersByTime(1400);
+        expect(cutsceneCtx.storyFlags.has('EVENT_SAW_SUICUNE_ON_ROUTE_36')).toBe(true);
+        expect(lastSpeaker).toContain('SUICUNE');
+        expect(lastDialoguePages[0]).toContain('Route 36');
+        expect(lastToastMessage).toContain('Route 36');
+        expect(savedGameCalled).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('triggers triggerVermilionPortSuicune cutscene and sets EVENT_SAW_SUICUNE_AT_VERMILION_PORT', () => {
@@ -219,12 +225,18 @@ describe('Story Arc A: Eusine Quest, Multi-Stage Suicune Sightings & Wise Trio T
         npcsByMap: {},
       } as any;
 
-      StoryCutscenes.triggerVermilionPortSuicune(cutsceneCtx);
-      expect(cutsceneCtx.storyFlags.has('EVENT_SAW_SUICUNE_AT_VERMILION_PORT')).toBe(true);
-      expect(lastSpeaker).toContain('SUICUNE');
-      expect(lastDialoguePages[0]).toContain('pier');
-      expect(lastToastMessage).toContain('Vermilion Port');
-      expect(savedGameCalled).toBe(true);
+      vi.useFakeTimers();
+      try {
+        StoryCutscenes.triggerVermilionPortSuicune(cutsceneCtx);
+        vi.advanceTimersByTime(1400);
+        expect(cutsceneCtx.storyFlags.has('EVENT_SAW_SUICUNE_AT_VERMILION_PORT')).toBe(true);
+        expect(lastSpeaker).toContain('SUICUNE');
+        expect(lastDialoguePages[0]).toContain('pier');
+        expect(lastToastMessage).toContain('Vermilion Port');
+        expect(savedGameCalled).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

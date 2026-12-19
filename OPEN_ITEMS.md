@@ -14,7 +14,6 @@
 - [ ] Hygiene: `metadata.json` Gemini capability.
 
 ## agent-queue-kit adoption, 2026-11-29
-- [ ] `SuicuneAndBeastsCutscenes.ts` returns early under test, so its timed sequences are never tested.
 - [ ] Many tests read source text instead of testing behaviour.
 
 ## Town map wild species, 2026-12-03
