@@ -10,10 +10,21 @@
 import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleClairInteraction } from './BlackthornGymAndDragonDenInteractions';
-import {
-  PEWTER_CITY_GRAMPS_GOT_SILVER_WING_TEXT,
-  PEWTER_CITY_GRAMPS_TEXT,
-} from '../npcs/kantoPewterNpcs';
+
+// Canon text from maps__PewterCity.asm. Kept here, not imported from `../npcs/kantoPewterNpcs`:
+// an import from an interaction module into an NPC module changes the bundle's module order and
+// makes `npcsByMap` run before `makeNpc` exists (white screen at boot).
+// `tests/world/pewterCitySilverWing.test.ts` checks these pages against the NPC module's copy.
+const PEWTER_CITY_GRAMPS_TEXT: readonly string[] = [
+  'Ah, you came all the way out here from JOHTO?',
+  'That brings back memories. When I was young, I went to JOHTO to train.',
+  'You remind me so much of what I was like as a young man.',
+  'Here. I want you to have this item I found in JOHTO.',
+];
+const PEWTER_CITY_GRAMPS_GOT_SILVER_WING_TEXT: readonly string[] = [
+  'Going to new, unknown places and seeing new people…',
+  'Those are the joys of travel.',
+];
 
 /**
  * Pewter City Gramps — Silver Wing gift (`scripts/pokecrystal_raw/maps__PewterCity.asm`).
