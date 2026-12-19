@@ -135,6 +135,9 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
 
     const modalCard = document.createElement('div');
     modalCard.id = 'github-report-modal-card';
+    modalCard.setAttribute('role', 'dialog');
+    modalCard.setAttribute('aria-modal', 'true');
+    modalCard.setAttribute('aria-labelledby', 'github-report-modal-title');
     modalCard.style.cssText = `
       position: fixed;
       top: ${BELOW_BUG_REPORT_BUTTON_TOP_CSS};
@@ -156,7 +159,7 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
     `;
     modalCard.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 12px; font-weight: 800; color: #38BDF8; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">📸 SCREENSHOT CAPTURED</span>
+        <span id="github-report-modal-title" style="font-size: 12px; font-weight: 800; color: #38BDF8; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">📸 SCREENSHOT CAPTURED</span>
         <button id="close-report-card-btn" aria-label="Close Report Dialog" style="background: none; border: none; color: #94A3B8; font-size: 14px; cursor: pointer; font-family: 'Space Mono', monospace; font-weight: 800;">✕</button>
       </div>
       ${

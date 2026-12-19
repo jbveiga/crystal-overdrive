@@ -295,26 +295,32 @@ describe('TICKET-WORLD-CIANWOOD-CITY-AND-PHARMACY-01: Cianwood City Overworld & 
         },
       };
 
-      StoryCutscenes.triggerCianwoodSuicuneAndEusine(mockCtx);
+      vi.useFakeTimers();
+      try {
+        StoryCutscenes.triggerCianwoodSuicuneAndEusine(mockCtx);
+        vi.advanceTimersByTime(1500);
 
-      expect(storyFlags.has('EVENT_SAW_SUICUNE_AT_CIANWOOD_CITY')).toBe(true);
-      expect(triggeredBattleOptions).toBeDefined();
-      expect(triggeredBattleOptions.isTrainer).toBe(true);
-      expect(triggeredBattleOptions.trainerName).toBe('Mysticalman Eusine');
+        expect(storyFlags.has('EVENT_SAW_SUICUNE_AT_CIANWOOD_CITY')).toBe(true);
+        expect(triggeredBattleOptions).toBeDefined();
+        expect(triggeredBattleOptions.isTrainer).toBe(true);
+        expect(triggeredBattleOptions.trainerName).toBe('Mysticalman Eusine');
 
-      const team: PokemonInstance[] = triggeredBattleOptions.trainerTeam;
-      expect(team.length).toBe(3);
-      expect(team[0].speciesId).toBe('drowzee');
-      expect(team[0].level).toBe(23);
-      expect(team[1].speciesId).toBe('haunter');
-      expect(team[1].level).toBe(23);
-      expect(team[2].speciesId).toBe('electrode');
-      expect(team[2].level).toBe(25);
+        const team: PokemonInstance[] = triggeredBattleOptions.trainerTeam;
+        expect(team.length).toBe(3);
+        expect(team[0].speciesId).toBe('drowzee');
+        expect(team[0].level).toBe(23);
+        expect(team[1].speciesId).toBe('haunter');
+        expect(team[1].level).toBe(23);
+        expect(team[2].speciesId).toBe('electrode');
+        expect(team[2].level).toBe(25);
 
-      // Simulate player victory
-      triggeredBattleOptions.onVictory();
-      expect(storyFlags.has('EVENT_FOUGHT_EUSINE')).toBe(true);
-      expect(defeatedTrainers.has('eusine_cianwood')).toBe(true);
+        // Simulate player victory
+        triggeredBattleOptions.onVictory();
+        expect(storyFlags.has('EVENT_FOUGHT_EUSINE')).toBe(true);
+        expect(defeatedTrainers.has('eusine_cianwood')).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

@@ -141,8 +141,13 @@ function parseWaterAsm(filePath) {
   return result;
 }
 
-function run() {
-  console.log('--- Syncing Authentic Pokemon Crystal Wild Encounters ---');
+function run(targetMapIds = []) {
+  const filter = targetMapIds.length > 0 ? new Set(targetMapIds.map((id) => id.toLowerCase().trim())) : null;
+  console.log(
+    filter
+      ? `--- Syncing Authentic Pokemon Crystal Wild Encounters (${[...filter].join(', ')}) ---`
+      : '--- Syncing Authentic Pokemon Crystal Wild Encounters ---'
+  );
 
   const johtoGrass = parseGrassAsm(path.join(RAW_DIR, 'data__wild__johto_grass.asm'));
   const kantoGrass = parseGrassAsm(path.join(RAW_DIR, 'data__wild__kanto_grass.asm'));
@@ -154,6 +159,7 @@ function run() {
   let updatedWaterCount = 0;
 
   for (const [mapId, encounters] of Object.entries(allGrass)) {
+    if (filter && !filter.has(mapId)) continue;
     const filePath = path.join(MAPS_DIR, `${mapId}.json`);
     if (fs.existsSync(filePath)) {
       try {
@@ -168,6 +174,7 @@ function run() {
   }
 
   for (const [mapId, encounters] of Object.entries(johtoWater)) {
+    if (filter && !filter.has(mapId)) continue;
     const filePath = path.join(MAPS_DIR, `${mapId}.json`);
     if (fs.existsSync(filePath)) {
       try {
@@ -186,7 +193,7 @@ function run() {
 }
 
 if (require.main === module) {
-  run();
+  run(process.argv.slice(2));
 }
 
 module.exports = {

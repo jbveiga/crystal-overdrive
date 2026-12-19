@@ -138,6 +138,9 @@ export class NamingModalUI {
     const card = document.createElement('div');
     card.id = 'rival-naming-card';
     card.className = 'interactive';
+    card.setAttribute?.('role', 'dialog');
+    card.setAttribute?.('aria-modal', 'true');
+    card.setAttribute?.('aria-labelledby', 'rival-naming-title');
     card.style.cssText = `
       pointer-events: auto !important;
       width: min(560px, 94vw);
@@ -216,7 +219,7 @@ export class NamingModalUI {
           filter: drop-shadow(0 6px 14px rgba(239, 68, 68, 0.45));
         "></div>
         <div style="display: flex; flex-direction: column; gap: 6px; align-items: center; max-width: 100%;">
-          <span style="font-size: 11px; font-weight: 800; color: #f87171; letter-spacing: 1px; font-family: 'Space Mono', monospace;">RIVAL'S NAME (1–15 CHARS)</span>
+          <span id="rival-naming-title" style="font-size: 11px; font-weight: 800; color: #f87171; letter-spacing: 1px; font-family: 'Space Mono', monospace;">RIVAL'S NAME (1–15 CHARS)</span>
           <div id="rival-slots-container" style="display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; max-width: 100%;">${slots}</div>
         </div>
       </div>
@@ -237,7 +240,7 @@ export class NamingModalUI {
             border: 1.5px solid ${preset === this.currentName ? '#fca5a5' : '#22324F'};
             box-shadow: 0 3px 0 0 #070B14;
             font-family: 'Space Mono', monospace;
-            transition: all 0.12s ease;
+            transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
           ">★ ${preset}</button>
         `
         ).join('')}

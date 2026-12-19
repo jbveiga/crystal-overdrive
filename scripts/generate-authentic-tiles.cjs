@@ -4072,7 +4072,7 @@ buildMapFromBlk({
   id: 'blackthorn_city',
   name: "Blackthorn City",
   tileset: 'johto',
-  blkFile: 'maps__unused__BetaBlackthornCity.blk',
+  blkFile: 'maps__BlackthornCity.blk',
   blocksW: 20,
   blocksH: 18,
   roofGroup: 'bt',

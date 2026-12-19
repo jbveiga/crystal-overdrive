@@ -281,6 +281,9 @@ export class DeptStoreElevatorUI {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const card = document.createElement('div');
     card.id = 'dept-store-elevator-container';
+    card.setAttribute?.('role', 'dialog');
+    card.setAttribute?.('aria-modal', 'true');
+    card.setAttribute?.('aria-labelledby', 'dept-store-elevator-title');
     card.style.cssText = isMobile
       ? `
         width: 100vw;
@@ -324,7 +327,7 @@ export class DeptStoreElevatorUI {
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 18px;">🛗</span>
         <div>
-          <div style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
+          <div id="dept-store-elevator-title" style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
             GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY
           </div>
           <div style="font-size: 11px; color: #8A9DBF;">

@@ -329,22 +329,6 @@ describe('TICKET-WORLD-ROUTE38-ROUTE39-COMPLETE-01: Route 38 & Route 39 Canonica
   });
 
   describe('4. Wild Encounters & Signpost Background Events', () => {
-    it('verifies Farfetchd wild encounters in Route 38 and Route 39 in Morning and Day', () => {
-      const r38Morning = route38Json.grassEncounters.find((e) => e.speciesId === 'farfetchd' && e.timeOfDay === 'MORNING');
-      const r38Day = route38Json.grassEncounters.find((e) => e.speciesId === 'farfetchd' && e.timeOfDay === 'DAY');
-      expect(r38Morning).toBeDefined();
-      expect(r38Morning?.minLevel).toBe(16);
-      expect(r38Morning?.weight).toBe(10);
-      expect(r38Day).toBeDefined();
-
-      const r39Morning = route39Json.grassEncounters.find((e) => e.speciesId === 'farfetchd' && e.timeOfDay === 'MORNING');
-      const r39Day = route39Json.grassEncounters.find((e) => e.speciesId === 'farfetchd' && e.timeOfDay === 'DAY');
-      expect(r39Morning).toBeDefined();
-      expect(r39Morning?.minLevel).toBe(16);
-      expect(r39Morning?.weight).toBe(10);
-      expect(r39Day).toBeDefined();
-    });
-
     it('verifies canonical signposts on Route 39', () => {
       const sign39 = route39Json.bgEvents.find((b) => b.x === 15 && b.y === 7);
       expect(sign39).toBeDefined();

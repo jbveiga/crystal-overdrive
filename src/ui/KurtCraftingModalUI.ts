@@ -212,7 +212,7 @@ export class KurtCraftingModalUI {
         }
       </style>
 
-      <div id="kurt-crafting-container" style="
+      <div id="kurt-crafting-container" role="dialog" aria-modal="true" aria-labelledby="kurt-crafting-title" style="
         background: #0D1322;
         border: 2px solid #2A3A5E;
         border-top: 4px solid #E07A5F;
@@ -232,7 +232,7 @@ export class KurtCraftingModalUI {
             <div style="font-size: 11px; color: #E07A5F; font-weight: 700; letter-spacing: 0.08em;">
               AZALEA TOWN // KURT'S WORKSHOP
             </div>
-            <div style="font-size: 16px; font-weight: 700; margin-top: 2px;">
+            <div id="kurt-crafting-title" style="font-size: 16px; font-weight: 700; margin-top: 2px;">
               CUSTOM APRICORN POKé BALL FORGE
             </div>
           </div>

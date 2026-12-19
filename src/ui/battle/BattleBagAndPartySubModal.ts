@@ -344,7 +344,7 @@ export class BattleBagAndPartySubModal {
               return;
             }
           } else if (item.kind === 'CURE_STATUS') {
-            if (useTarget.currentHp <= 0 || !item.curesStatus?.includes(useTarget.status)) {
+            if (useTarget.currentHp <= 0 || !useTarget.status || !item.curesStatus?.includes(useTarget.status)) {
               await ctx.showMessage(`It won't have any effect on ${useTarget.nickname}!`);
               this.showBagMenu(ctx);
               return;

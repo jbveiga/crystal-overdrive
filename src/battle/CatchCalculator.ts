@@ -34,11 +34,9 @@ export interface CatchContext {
 }
 
 export const MOON_STONE_EVOLVERS = new Set([
-  'nidoran_f',
-  'nidoran-f',
+  'nidoranf',
   'nidorina',
-  'nidoran_m',
-  'nidoran-m',
+  'nidoranm',
   'nidorino',
   'clefairy',
   'jigglypuff',
@@ -114,10 +112,8 @@ export class CatchCalculator {
         return context.isFishing ? 3.0 : 1.0;
 
       case 'moon-ball': {
-        const sId = target.speciesId.toLowerCase().replace(/-/g, '_');
-        return MOON_STONE_EVOLVERS.has(sId) || MOON_STONE_EVOLVERS.has(target.speciesId.toLowerCase())
-          ? 4.0
-          : 1.0;
+        const sId = target.speciesId.toLowerCase().replace(/[-_]/g, '');
+        return MOON_STONE_EVOLVERS.has(sId) ? 4.0 : 1.0;
       }
 
       case 'friend-ball':

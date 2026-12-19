@@ -260,7 +260,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 3,
     type: 'route',
-    wildSpecies: ['rattata', 'raticate', 'magnemite', 'pidgeotto', 'tauros', 'miltank', 'farfetchd', 'meowth', 'noctowl'],
+    wildSpecies: ['rattata', 'raticate', 'magnemite', 'pidgeotto', 'tauros', 'miltank', 'meowth', 'noctowl'],
   },
   route_39: {
     id: 'route_39',
@@ -269,7 +269,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 3,
     gridY: 4,
     type: 'route',
-    wildSpecies: ['rattata', 'raticate', 'magnemite', 'pidgeotto', 'miltank', 'tauros', 'farfetchd', 'meowth', 'noctowl'],
+    wildSpecies: ['rattata', 'raticate', 'magnemite', 'pidgeotto', 'miltank', 'tauros', 'meowth', 'noctowl'],
   },
   olivine_city: {
     id: 'olivine_city',

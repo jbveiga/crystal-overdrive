@@ -34,11 +34,11 @@ class MockElement {
       const attrs = match[2];
       if (tag.startsWith('/')) continue;
       const child = new MockElement(tag);
-      const attrRegex = /([a-z0-9_-]+)=["']([^"']*)["']/gi;
+      const attrRegex = /([a-z0-9_-]+)=(?:"([^"]*)"|'([^']*)')/gi;
       let attrMatch;
       while ((attrMatch = attrRegex.exec(attrs)) !== null) {
         const key = attrMatch[1];
-        const aVal = attrMatch[2];
+        const aVal = attrMatch[2] ?? attrMatch[3];
         if (key === 'id') child.id = aVal;
         else if (key === 'class') child.className = aVal;
         else child.setAttribute(key, aVal);

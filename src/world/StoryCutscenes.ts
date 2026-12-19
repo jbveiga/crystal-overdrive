@@ -24,6 +24,9 @@ import { OverworldTrainerSightAndTourController } from './OverworldTrainerSightA
 import { SuicuneAndBeastsCutscenes } from './SuicuneAndBeastsCutscenes';
 import { eventBus } from '../core/EventBus';
 
+/** Optional timer scheduler injected by tests to replace default `setTimeout`. */
+export type CutsceneScheduler = (callback: () => void, delayMs: number) => unknown;
+
 export interface StoryCutsceneContext {
   player: GridEntity;
   storyFlags: Set<string>;
@@ -56,6 +59,7 @@ export interface StoryCutsceneContext {
   handleTrainerDefeatRewards: (entity: GridEntity) => void;
   saveCurrentGame: () => Promise<void> | void;
   setCutsceneLocked: (locked: boolean) => void;
+  schedule?: CutsceneScheduler;
 }
 
 export class StoryCutscenes {

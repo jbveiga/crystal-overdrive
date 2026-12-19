@@ -1,20 +1,19 @@
 # Open items (noticed, not yet queued)
 
 ## Project review, 2026-11-28
-- [ ] Enable TypeScript `strict` (33 errors when measured on 2026-11-28 and 2026-12-19; **5 errors remain in 4 files** after fixing 28 with real types, so `strict` is still off in `tsconfig.json`). All 5 remaining errors are pinned by existing tests that assert the current runtime values:
-  - `src/world/interactions/FastShipAndVermilionInteractions.ts:131` (`p.status = undefined`, TS2322; `tests/world/ssAquaAndVermilion.test.ts:194` expects `toBeUndefined()`, whereas `StatusCondition` uses `'NONE'` and `BattleMoveAndItemExecutor.ts:436` checks `defender.status === 'NONE'`).
-  - `src/world/interactions/MahoganyRocketHideoutInteractions.ts:65` (`p.status = undefined`, TS2322; `tests/world/mahoganyRocketHideout.test.ts:347` expects `toBeUndefined()`).
-  - `src/world/interactions/Route27AndTohjoFallsInteractions.ts:78` (`p.status = undefined`, TS2322; `tests/world/route27AndTohjoFalls.test.ts:269` expects `toBeUndefined()`).
-  - `src/world/interactions/FieldObstacleDispatcher.ts:222` (2 errors: `ctx.inventory.balls['master_ball']`, TS2551; `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:188` expects `balls['master_ball']` to be `1`, whereas `PokeballId` uses `'master-ball'`).
+- [ ] Enable TypeScript `strict` (33 errors when measured on 2026-11-28 and 2026-12-19; 6 errors in 5 files before this task, **3 errors remain in 2 files**, so `strict` is still off in `tsconfig.json`):
+  - Fixed the 3 `p.status = undefined` TS2322 errors (`FastShipAndVermilionInteractions.ts:131`, `MahoganyRocketHideoutInteractions.ts:65`, `Route27AndTohjoFallsInteractions.ts:78`) by widening `PokemonInstance['status']` to `StatusCondition | undefined` in `src/types/pokemon.d.ts:76` (it was required `status: StatusCondition`, neither optional nor `| null`), and guarding `!useTarget.status || ` in `src/ui/battle/BattleBagAndPartySubModal.ts:347` (behavior unchanged; covered by `tests/ui/battleBagCureStatusGuard.test.ts`).
+  - Remaining **2 errors**: `src/world/interactions/FieldObstacleDispatcher.ts:222` (`ctx.inventory.balls['master_ball']`, TS2551; `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:188` expects `balls['master_ball']` to be `1`). Did **not** add `'master_ball'` to `PokeballId` because `FieldObstacleDispatcher.ts:220,222` (and its test) are the only places in the repo using `'master_ball'`; every other place uses `'master-ball'`. Fixing requires updating `FieldObstacleDispatcher.ts` and a written exception for `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:187-188`.
+  - Remaining **1 error** (pre-existing, not in the original 5): `src/ui/start-menu/PokedexModalRenderer.ts:368` (TS2769 on `rosterList?.addEventListener('keydown', (e: KeyboardEvent) => ...)` because `querySelector('#dex-roster-list')` returns `Element | null` instead of `HTMLElement | null`).
+  - Runtime note (unchanged): `FastShipCabins_SW_SSW_NW.asm:73`, `TeamRocketBaseB2F.asm:170`, and `Route26HealHouse.asm:19` call `special HealParty`, while those 3 interaction handlers still assign `p.status = undefined` (pinned by tests) instead of `'NONE'`. Several battle/UI checks compare strictly against `'NONE'` (`BattleMoveAndItemExecutor.ts:261,436`, `BattleBagAndPartySubModal.ts:114,257,335`, `BagPartyTargetRenderer.ts:116`, `partyStylesAndSummary.ts:153`), so a Pokémon healed there has `status === undefined` rather than `'NONE'` until those handlers and tests are aligned.
   - Also noticed while aligning `AudioManager['playSfx']`: `src/world/OverworldItemfinderAndNpcStepper.ts:407` calls `ctx.audioManager?.playSfx?.('sfx_alarm')` (hidden by `OverworldTickerContext.audioManager: any`), and no `sfx_alarm` asset exists in `public/assets/audio/sfx/`.
 - [ ] Type-check `tests/` (about 140 errors when measured).
 - [ ] Dev dependency advisories; fixing needs a major Vitest upgrade.
 - [ ] Confirm two one-way warps: Goldenrod Underground switch room -> Goldenrod City; Underground warehouse -> Dept Store 1F.
 - [ ] Not audited: mobile layout, ticker allocations, algorithm efficiency.
-- [ ] Hygiene: two lockfiles (`bun.lock` was not updated for `playwright-core`), `metadata.json` Gemini capability.
+- [ ] Hygiene: `metadata.json` Gemini capability.
 
 ## agent-queue-kit adoption, 2026-11-29
-- [ ] `SuicuneAndBeastsCutscenes.ts` returns early under test, so its timed sequences are never tested.
 - [ ] Many tests read source text instead of testing behaviour.
 
 ## Town map wild species, 2026-12-03
@@ -23,7 +22,12 @@
 
 ## Water encounters parity, 2026-12-19
 - [ ] `scripts/pokecrystal_raw/data__wild__kanto_water.asm` is not present in the local snapshot (only `data__wild__johto_water.asm`, `data__wild__johto_grass.asm`, and `data__wild__kanto_grass.asm` exist). `tohjo_falls.json` and `route_27.json` (plus other Kanto water maps such as `route_19`–`route_26`, `pallet_town`, `vermilion_city`, `cerulean_city`, `fuchsia_city`, `cinnabar_island`) have no `waterEncounters` because they are not in `data__wild__johto_water.asm`; `TOHJO_FALLS` and `ROUTE_27` appear in `data__wild__kanto_grass.asm`, so their water tables belong to the missing `kanto_water.asm` rather than `johto_water.asm`.
-- [ ] `dark_cave_violet_entrance.json`, `dark_cave_blackthorn_entrance.json`, and `blackthorn_city.json` have canonical `waterEncounters` from `data__wild__johto_water.asm`, but currently contain `0` water tiles (`collisionGrid === 3`) in their map files.
+- [x] `blackthorn_city.json` water tiles fixed (2026-12-19): `scripts/generate-authentic-tiles.cjs` used `maps__unused__BetaBlackthornCity.blk` (0 water tiles) instead of canonical `maps__BlackthornCity.blk` (80 moat water tiles, all reachable from Poké Center, Gym, Dragon's Den, and Ice Path). Regenerated via `node scripts/generate-authentic-tiles.cjs blackthorn_city` and `node scripts/build-world-maps.cjs`, and moved `santos_of_saturday` from `(16, 16)` (wall on canonical map) to canonical `(22, 20)` (`maps__BlackthornCity.asm:345`).
+- [ ] `dark_cave_violet_entrance.json` and `dark_cave_blackthorn_entrance.json` have canonical `waterEncounters` from `data__wild__johto_water.asm` (`MAGIKARP` 15/10/5), but currently contain `0` water tiles (`collisionGrid === 3`) because both are 20x18 placeholder maps not built by `scripts/generate-authentic-tiles.cjs` and `maps__DarkCaveVioletEntrance.{asm,blk}` / `maps__DarkCaveBlackthornEntrance.{asm,blk}` are absent from `scripts/pokecrystal_raw/`. Tracked in `MISSING_CANONICAL_BLK_ALLOWLIST` in `tests/world/waterTileReachability.test.ts`.
+- [ ] `silver_cave_outside.json` has canonical `waterEncounters` from `data__wild__johto_water.asm` (`POLIWHIRL` 35/40, `POLIWAG` 35) and 4 water tiles at `(25..26, 4..5)`, but `0` are reachable from incoming warps or connections: `scripts/pokecrystal_raw/` lacks canonical `maps__SilverCaveOutside.blk`, so `scripts/generate-authentic-tiles.cjs` uses `maps__unused__BetaSilverCaveOutside.blk` whose 4 water tiles are sealed off by walls/ledges even under raw `kanto_collision.asm`. Tracked in `MISSING_CANONICAL_BLK_ALLOWLIST` in `tests/world/waterTileReachability.test.ts`.
+- [ ] `scripts/generate-authentic-tiles.cjs` `isSouthLedgeRim` checks Johto 8x8 tile IDs (`0x4b`/`0x4c`/`0x4d`) for all `ts.isOutdoor` maps including `kanto`, turning Kanto floor tiles into `HOP_DOWN` (`4`) — e.g. `silver_cave_outside.json` has 784 `4` tiles instead of the 2 in raw `kanto_collision.asm`.
+- [ ] `src/world/npcs/mahoganyToIndigoNpcs.ts` gives `santos_of_saturday` dialogue mentioning `SOFT SAND` (ground-type) while `maps__BlackthornCity.asm:242` and `daySiblingsAndElmDialogue.ts:138` use `SPELL TAG` (ghost-type).
+- [ ] `blackthorn_city` visual appearance (Gym/Dragon's Den moat water tiles, animation frames, and Santos at `(22, 20)`) has not been inspected in a live browser yet.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
 
 ## Preload asset cleanup, 2026-12-03
@@ -38,37 +42,65 @@
 - [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, and wild encounter files only (no Pokédex UI/engine asm files).
 
 ## Trainer Card & Save styles, 2026-12-19
-- [ ] `StartMenuUI.openBugContestLeaderboard()` has no button or keyboard shortcut wired in `src/` (only callable programmatically or via tests).
-- [ ] Unused `S` entries (`cardSection`, `telemetryPill`, `subMono`) remain in `src/ui/start-menu/TrainerCardAndSaveRenderer.ts`.
-- [ ] Visual appearance of the Trainer Card, Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.
+- [ ] Visual appearance of the Trainer Card (including the `CONTEST SCORES` button, its 44px rendered height, and `:focus-visible` ring), Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.
 
 ## Start menu & BUG button layout, 2026-12-19
-- [ ] Other panels (`#party-management-modal`, `#bag-modal`, `#pokedex-modal`, `#town-map-modal`) were not checked visually at 375 wide for overlap with `#github-report-issue-btn`. Because `mountGitHubReportButton` appends `#github-report-issue-btn` (`z-index: 50`) to `#ui-overlay` after `#modal-container` (`z-index: 50`), `#modal-container`'s stacking context traps all child modals behind the BUG button even when their own `z-index` is higher (e.g. `55`, `65`, `1000`).
-- [ ] Start menu position below the BUG button and 9-row fit at `375x700` were proved by CSS/rect evaluation tests only; not yet visually verified in a live browser.
+- [ ] Modals mounted outside `#modal-container` inside `#overworld-hud-container` (`z-index: 10` stacking context, below `#github-report-issue-btn`'s `z-index: 50`) are not covered by the `#modal-container:has(...) ~ #github-report-issue-btn` CSS rule: `#rival-naming-modal` (`NamingModalUI.ts`, `z-index: 1000` trapped in `z-index: 10`), `#pokegear-modal` (`OverworldHUDTemplate.ts`), and `#starter-choice-modal` / `#pokecenter-heal-overlay` / `#field-rest-overlay` / `#pokemon-trade-overlay` (`OverworldCutsceneAndPokegearModals.ts`). (`#kyle-trade-confirm-modal` at `z-index: 95` on `document.body` and `#github-report-modal-card` at `z-index: 99` on `#ui-overlay` already paint above the button.)
+- [ ] Start menu position below the BUG button and 9-row fit at `375x700` were proved by CSS/rect evaluation tests only; not yet visually verified in a live full-app browser session (the `#modal-container` hide rule was verified in headless Chrome against real `index.html` CSS + bundled UI components at `375x700` and `1280x800`, not yet inside the full booted app).
 
 ## Keyboard focus-visible styles, 2026-12-19
 - [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
 
 ## Reduced motion styles, 2026-12-19
-- [ ] Non-reduced-motion CSS still contains `transition: all` declarations and layout-property animations across `src/ui` (out of scope for the reduced-motion media override).
+- [ ] Non-reduced-motion CSS still contains 13 `transition: width` bar animations across `src/ui` (`PartyManagementUI.ts`, `battleHudStyles.ts`, `PokedexModalRenderer.ts`) and `index.html` (`#loader-progress-fill`) — out of scope for removing `transition: all`.
 - [ ] Reduced-motion rendering (and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.
+
+## Explicit CSS transitions, 2026-12-19
+- [ ] Live browser visual verification of the 14 converted transitions across the 8 screens has not been performed yet.
+- [ ] `#box-release-btn` in `src/ui/BoxManagementUI.ts:587-598` sets `background`, `color`, and `border` with `!important` inline, overriding its JS `mouseenter`/`mouseleave` color/border hover changes in a real browser (left untouched since only `transition: all` was in scope).
 
 ## Pewter City Silver Wing, 2026-12-19
 - [ ] `tests/world/townMapWildSpecies.test.ts:89` still mentions "no in-game Silver Wing giver yet — see OPEN_ITEMS.md" inside its `mechanism` text (left untouched to avoid editing existing tests).
 - [ ] Pewter City Gramps overworld sprite/dialogue and the `SILVER WING` `KEY ITEM` card in `BagAndMartUI` have not yet been visually inspected in a live browser.
 
 ## Map species ID normalization, 2026-12-19
-- [ ] `src/battle/CatchCalculator.ts` (`MOON_STONE_EVOLVERS`) lists `'nidoran_f'`, `'nidoran-f'`, `'nidoran_m'`, and `'nidoran-m'`, missing the canonical `'nidoranf'` / `'nidoranm'` IDs returned by `PokemonFactory.create`.
-- [ ] `src/world/npcs/violetToUnionCaveNpcs.ts` still uses `'nidoran-f'` / `'nidoran-m'` in trainer team definitions (outside map JSON wild encounter tables).
-- [ ] `route_38.json` and `route_39.json` still contain `farfetchd` (already documented as `KNOWN_EXTRAS` in `tests/world/wildEncounterTimeOfDayCanon.test.ts` and asserted in `tests/world/route38AndRoute39Completion.test.ts`, though absent from `scripts/pokecrystal_raw/data__wild__johto_grass.asm`).
 - [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
+- [ ] Running `scripts/sync-canonical-wild-encounters.cjs` without map ID arguments would also overwrite two unrelated maps: `burned_tower_b1f.json` (removing the documented `magmar` extra asserted by `tests/world/burnedTowerAndEcruteakGym20Bugs.test.ts`) and `ruins_of_alph_outside.json` (replacing its 0 grass encounters with the script's hardcoded `unown` override, whereas `scripts/pokecrystal_raw/data__wild__johto_grass.asm:369-395` lists Natu/Smeargle/Wooper/Quagsire).
+
+## Moon Stone evolvers & trainer species IDs, 2026-12-19
+- [ ] `src/world/npcs/newBarkToSproutTowerNpcs.ts` lines 522 (`sage_troy`, Lv. 7) and 546 (`elder_li`, Lv. 10) still use `'hoot-hoot'` instead of canonical `'hoothoot'`. `tests/MapData.test.ts:607` asserts `speciesId: 'hoot-hoot', level: 10`, so changing `elder_li` requires a written exception to update that test.
+- [ ] `src/world/npcs/goldenrodCityNpcs.ts:147` (`cooltrainer_kate` on `route_34`) has an invalid move `'spikedepp'` on her Cloyster, which throws `Move "spikedepp" does not exist in Dex.` inside `BattleController.buildTrainerTeamInstances`.
+- [ ] `src/ui/start-menu/pokedexData.ts:19` uses `id: 'hoot-hoot'` instead of `'hoothoot'`.
+- [ ] `src/ui/battle/BattleBagAndPartySubModal.ts:367-380` (`allBallMeta`) omits Kurt's custom Apricorn balls (`moon-ball`, `lure-ball`, `level-ball`, `heavy-ball`, `love-ball`, `friend-ball`), so players cannot select a Moon Ball from the Battle Bag UI even though `CatchCalculator` supports it and `KurtCraftingManager` crafts it.
+- [ ] `scripts/pokecrystal_raw/` does not include `data__pokemon__evos_attacks.asm` or item-effect asm files to compare Gen 2 Moon Ball / Moon Stone rules directly against the disassembly (checked via `@pkmn/dex` Gen 2 evolution data instead).
 
 ## Pokédex roster keyboard buttons, 2026-12-19
-- [ ] ArrowUp/ArrowDown keyboard navigation between Pokédex roster rows is not implemented (only `Tab`/`Shift+Tab` through `<button>` rows and the `PREV`/`NEXT` buttons exist).
 - [ ] Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run.
 
 ## MockDomEnv attribute parser, 2026-12-19
-- [ ] 5 legacy test files keep private `MockElement` clones using the old `([a-z0-9_-]+)=["']([^"']*)["']` attribute regex: `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/AgentModularArchitectureSlice4.test.ts`, and `tests/BugContestTournaments.test.ts`.
 - [ ] 5 UI test files keep local quote-aware `parseHtmlTree` / tag-scanner helpers (also needed for nested DOM tree parsing) whose comments still reference the old `MockElement.innerHTML` truncation: `tests/ui/pokedexRosterTypography.test.ts`, `tests/ui/pokedexRosterKeyboard.test.ts`, `tests/ui/pokedexModalTypography.test.ts`, `tests/ui/trainerCardAndSaveStyles.test.ts`, and `tests/ui/pokedexModalStyles.test.ts`.
-- [ ] `MockElement.getAttribute` still returns `this.attributes[attr] || null`, so empty-string attributes (`data-x=""` / `data-x=''`) return `null` from `getAttribute` even though `attributes['data-x']` is `""`.
 - [ ] `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values).
+- [ ] 11 private `MockElement` clones in `tests/` still return `this.attributes[attr] || null` from `getAttribute`: `tests/ui/issue47MenuMissionsKeybind.test.ts`, `tests/ui/issue48SaveExportImportUI.test.ts`, `tests/ui/titleScreenSaveExportImport.test.ts`, `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/MapTileIntegrity.test.ts`, `tests/BugContestTournaments.test.ts`, `tests/BoxManager.test.ts`, `tests/RivalAndAzalea.test.ts`, and `tests/TownMapUI.test.ts`.
+
+## Lockfile sync & bun.lock check, 2026-12-19
+- [ ] `bun.lock` is unused by scripts, README, `package.json`, and `.github/workflows`, and is only read by `tests/PackageDependencies.test.ts:101`. Deleting `bun.lock` requires a written exception to remove the `bun.lock` read/assertion from that test; until then, `playwright-core` (`^1.65.1` / `1.65.1`) was added by hand, while `@vitest/coverage-v8` (`^2.1.9`) and its transitive dependencies remain missing from `bun.lock`.
+
+## Modal dialog ARIA roles (Batch 1), 2026-12-19
+- [ ] Nested release confirmation dialog `#release-confirm-card` in `src/ui/box/BoxStylesAndReleaseModal.ts` (outside the 6 files in Batch 1) still lacks `role="dialog"`, `aria-modal="true"`, and `aria-labelledby`/`aria-label`; include in Batch 2 along with the remaining modals.
+- [ ] `src/ui/DayCareModalUI.ts` uses `card.setAttribute?.(...)` solely because `tests/Route34DayCare.test.ts`'s private `MockElement` omits `setAttribute` (left untouched to avoid editing an existing test); remove `?.` if `tests/Route34DayCare.test.ts` is migrated to `tests/helpers/MockDomEnv.ts`.
+- [ ] Live browser / screen-reader announcement verification of the 6 updated dialogs has not been performed yet (only Vitest DOM tests were run).
+- [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, wild encounters, overworld/bug-contest asm, and palette/gfx files only (no menu/dialog UI asm files).
+
+## Modal dialog ARIA roles (Batch 2), 2026-12-19
+- [ ] Modals still left out (not in Batch 2 scope; still lack `role="dialog"`, `aria-modal="true"`, and accessible names):
+  - `#release-confirm-card` in `src/ui/box/BoxStylesAndReleaseModal.ts`
+  - `#bug-contest-leaderboard-modal` in `src/ui/start-menu/StartMenuDomSetup.ts` / `TrainerCardAndSaveRenderer.ts`
+  - `#save-confirm-modal` in `src/ui/start-menu/StartMenuDomSetup.ts` / `TrainerCardAndSaveRenderer.ts`
+  - `#move-learn-modal` in `src/ui/battle/BattleMoveMenuAndForgetModal.ts`
+  - `#evolution-scene-modal` in `src/ui/EvolutionSceneUI.ts`
+  - `#starter-choice-modal`, `#pokegear-modal`, `#pokecenter-heal-overlay`, `#field-rest-overlay`, and `#pokemon-trade-overlay` in `src/ui/OverworldHUDTemplate.ts` / `src/ui/hud/OverworldCutsceneAndPokegearModals.ts`
+  - `#kyle-trade-confirm-modal` in `src/ui/OverworldModalRegistry.ts`
+  - `#title-overwrite-modal`, `#title-options-modal`, and `#title-save-modal` in `src/ui/TitleScreenUI.ts` / `src/ui/title/TitleScreenModalsAndStyles.ts`
+- [ ] `src/ui/NamingModalUI.ts`, `src/ui/RadioTowerQuizUI.ts`, and `src/ui/DeptStoreElevatorUI.ts` use `card.setAttribute?.(...)` solely because private `MockElement` stubs in `tests/ProgressionNarrative.test.ts` (`NamingModalUI.ts`) and `tests/GoldenrodCity.test.ts` (`RadioTowerQuizUI.ts`, `DeptStoreElevatorUI.ts`) omit `setAttribute` (left untouched to avoid editing existing tests); remove `?.` if those tests are migrated to `tests/helpers/MockDomEnv.ts`.
+- [ ] `src/ui/DeptStoreElevatorUI.ts` displays the hardcoded title `GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY` even when opened inside Celadon Dept. Store (`currentMapId.includes('celadon')`); left unchanged since only ARIA attributes/IDs were in scope.
+- [ ] Live browser / screen-reader announcement verification of the 10 updated dialogs has not been performed yet (only Vitest DOM tests were run).

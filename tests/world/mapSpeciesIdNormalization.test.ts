@@ -172,10 +172,6 @@ describe('Map wild encounter species ID normalization and sprite integrity', () 
       { mapId: 'national_park', timeOfDay: 'MORNING', expectedSpecies: 'nidoranf', expectedDisplayName: 'NIDORAN♀' },
       { mapId: 'national_park', timeOfDay: 'DAY', expectedSpecies: 'nidoranf', expectedDisplayName: 'NIDORAN♀' },
       { mapId: 'national_park', timeOfDay: 'DAY', expectedSpecies: 'nidoranm', expectedDisplayName: 'NIDORAN♂' },
-      { mapId: 'route_38', timeOfDay: 'MORNING', expectedSpecies: 'farfetchd', expectedDisplayName: 'Farfetch’d' },
-      { mapId: 'route_38', timeOfDay: 'DAY', expectedSpecies: 'farfetchd', expectedDisplayName: 'Farfetch’d' },
-      { mapId: 'route_39', timeOfDay: 'MORNING', expectedSpecies: 'farfetchd', expectedDisplayName: 'Farfetch’d' },
-      { mapId: 'route_39', timeOfDay: 'DAY', expectedSpecies: 'farfetchd', expectedDisplayName: 'Farfetch’d' },
       { mapId: 'route_43', timeOfDay: 'MORNING', expectedSpecies: 'farfetchd', expectedDisplayName: 'Farfetch’d' },
       { mapId: 'route_43', timeOfDay: 'DAY', expectedSpecies: 'farfetchd', expectedDisplayName: 'Farfetch’d' },
     ];
@@ -259,16 +255,6 @@ describe('TownMapUI and PokedexModalRenderer resolve normalized species via DOM 
         forbidText: ['nidoran-m', 'nidoran-f', 'nidoranm', 'nidoranf'],
       },
       {
-        landmarkId: 'route_38',
-        expectText: ['farfetch’d'],
-        forbidText: ['farfetch_d'],
-      },
-      {
-        landmarkId: 'route_39',
-        expectText: ['farfetch’d'],
-        forbidText: ['farfetch_d'],
-      },
-      {
         landmarkId: 'route_43',
         expectText: ['farfetch’d'],
         forbidText: ['farfetch_d'],
@@ -316,7 +302,7 @@ describe('TownMapUI and PokedexModalRenderer resolve normalized species via DOM 
     const checks = [
       { id: 'nidoranm', expectedLandmarks: ['national_park'] },
       { id: 'nidoranf', expectedLandmarks: ['national_park'] },
-      { id: 'farfetchd', expectedLandmarks: ['route_38', 'route_39', 'route_43'] },
+      { id: 'farfetchd', expectedLandmarks: ['route_43'] },
     ];
 
     for (const c of checks) {

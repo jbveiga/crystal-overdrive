@@ -67,12 +67,13 @@ class MockElement {
       if (tag.startsWith('/')) continue;
 
       const child = new MockElement(tag);
-      const attrRegex = /([a-z0-9_-]+)=["']([^"']*)["']/gi;
+      const attrRegex = /([a-z0-9_-]+)=(?:"([^"]*)"|'([^']*)')/gi;
       let attrMatch;
       while ((attrMatch = attrRegex.exec(attrs)) !== null) {
-        child.setAttribute(attrMatch[1], attrMatch[2]);
-        if (attrMatch[1].toLowerCase() === 'id') child.id = attrMatch[2];
-        if (attrMatch[1].toLowerCase() === 'class') child.className = attrMatch[2];
+        const attrVal = attrMatch[2] ?? attrMatch[3];
+        child.setAttribute(attrMatch[1], attrVal);
+        if (attrMatch[1].toLowerCase() === 'id') child.id = attrVal;
+        if (attrMatch[1].toLowerCase() === 'class') child.className = attrVal;
       }
 
       const textMatch = val.slice(regex.lastIndex).match(/^([^<]*)/);

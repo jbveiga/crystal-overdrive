@@ -229,7 +229,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     blackthorn_city: [
-      makeNpc('santos_of_saturday', 16, 16, 'DOWN', 'pokefan_m', '🏖️ SANTOS OF SATURDAY', 
+      makeNpc('santos_of_saturday', 22, 20, 'DOWN', 'pokefan_m', '🏖️ SANTOS OF SATURDAY', 
         [
           "SANTOS: It's Saturday! I'm SANTOS of Saturday! Good to see you, trainer!",
           "Take this SOFT SAND! It boosts the power of GROUND-type moves!",

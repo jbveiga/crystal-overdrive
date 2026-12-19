@@ -109,7 +109,7 @@ export class BagPartyTargetRenderer {
         gap: 3px;
         min-width: 124px;
         text-align: left;
-        transition: all 0.1s ease;
+        transition: background-color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
       `;
 
       const statusBadge =

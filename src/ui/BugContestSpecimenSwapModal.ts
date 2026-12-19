@@ -201,7 +201,7 @@ export class BugContestSpecimenSwapModal {
         }
       </style>
 
-      <div id="bug-contest-swap-modal-container" style="
+      <div id="bug-contest-swap-modal-container" role="dialog" aria-modal="true" aria-labelledby="bug-contest-swap-title" style="
         background: #0D1322;
         border: 2px solid #2A3A5E;
         border-top: 4px solid #48C774;
@@ -221,7 +221,7 @@ export class BugContestSpecimenSwapModal {
             <div style="font-size: 11px; color: #48C774; font-weight: 700; letter-spacing: 0.08em;">
               NATIONAL PARK // BUG-CATCHING CONTEST
             </div>
-            <div style="font-size: 16px; font-weight: 700; margin-top: 2px;">
+            <div id="bug-contest-swap-title" style="font-size: 16px; font-weight: 700; margin-top: 2px;">
               HOLDING LIMIT REACHED: SWAP SPECIMEN?
             </div>
           </div>

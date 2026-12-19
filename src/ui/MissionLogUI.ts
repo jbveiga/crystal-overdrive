@@ -92,7 +92,7 @@ export class MissionLogUI {
     this.modalElement.style.pointerEvents = 'auto';
 
     this.modalElement.innerHTML = `
-      <div id="mission-log-card" class="interactive" style="
+      <div id="mission-log-card" class="interactive" role="dialog" aria-modal="true" aria-labelledby="mission-log-title" style="
         width: 840px;
         max-width: 95vw;
         max-height: 88dvh;
@@ -310,7 +310,7 @@ export class MissionLogUI {
         cursor: pointer;
         pointer-events: auto;
         box-shadow: 0 4px 0 0 #070B14;
-        transition: all 0.12s ease;
+        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
       `;
       btn.innerText = `[ ${tab} (${counts[tab]}) ]`;
       btn.addEventListener('click', (e) => {
@@ -368,7 +368,7 @@ export class MissionLogUI {
         flex-direction: column;
         gap: 5px;
         opacity: ${m.status === 'LOCKED' ? '0.68' : '1'};
-        transition: all 0.12s ease;
+        transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
         box-sizing: border-box;
       `;
 

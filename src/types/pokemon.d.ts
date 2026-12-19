@@ -73,7 +73,7 @@ export interface PokemonInstance {
   baseStats: BaseStats;
   stats: BaseStats;
   currentHp: number;
-  status: StatusCondition;
+  status: StatusCondition | undefined;
   sleepTurns?: number;
   statStages?: StatStages;
   exp?: number;

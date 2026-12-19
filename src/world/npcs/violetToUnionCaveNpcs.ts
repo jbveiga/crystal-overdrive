@@ -225,9 +225,9 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Picnicker Liz',
           visionRange: 3,
           challengePages: ['PICNICKER LIZ: Uh-oh, a trainer! My NIDORAN wants to play!'],
-          trainerPokemon: { speciesId: 'nidoran-f', level: 9, moves: ['tackle', 'growl', 'scratch'] },
+          trainerPokemon: { speciesId: 'nidoranf', level: 9, moves: ['tackle', 'growl', 'scratch'] },
           trainerTeam: [
-            { speciesId: 'nidoran-f', level: 9, moves: ['tackle', 'growl', 'scratch'] },
+            { speciesId: 'nidoranf', level: 9, moves: ['tackle', 'growl', 'scratch'] },
           ],
         }
       ),
@@ -239,9 +239,9 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Camper Roland',
           visionRange: 3,
           challengePages: ["CAMPER ROLAND: Hey! Don't sneak up on my campsite! Let's battle!"],
-          trainerPokemon: { speciesId: 'nidoran-m', level: 9, moves: ['tackle', 'leer', 'hornattack'] },
+          trainerPokemon: { speciesId: 'nidoranm', level: 9, moves: ['tackle', 'leer', 'hornattack'] },
           trainerTeam: [
-            { speciesId: 'nidoran-m', level: 9, moves: ['tackle', 'leer', 'hornattack'] },
+            { speciesId: 'nidoranm', level: 9, moves: ['tackle', 'leer', 'hornattack'] },
           ],
         }
       ),

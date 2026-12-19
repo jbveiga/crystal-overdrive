@@ -94,6 +94,13 @@
       #modal-container {
         z-index: 50;
       }
+      /* Hide the floating BUG button while any modal in #modal-container is open.
+         Persistent modals stay mounted with inline display: none when closed, so
+         :not(:empty) alone would hide the button on the overworld too. */
+      #modal-container:has(> :not(style, script, [hidden], [style*="display: none" i], [style*="display:none" i])) ~ #github-report-issue-btn {
+        display: none !important;
+        pointer-events: none !important;
+      }
       .interactive {
         pointer-events: auto;
       }
