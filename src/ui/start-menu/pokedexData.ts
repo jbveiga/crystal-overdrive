@@ -248,18 +248,18 @@ export const CANONICAL_SPECIES_DATA: Record<
 
 export function getNeoKantoTypeColor(type: string): { bg: string; text: string } {
   switch (type.toLowerCase()) {
-    case 'fire': return { bg: '#EE4238', text: '#F6F8F3' };
-    case 'water': return { bg: '#2A75D3', text: '#F6F8F3' };
+    case 'fire': return { bg: '#EE4238', text: '#0D1322' };
+    case 'water': return { bg: '#2A75D3', text: '#FFFFFF' };
     case 'grass': return { bg: '#48C774', text: '#0D1322' };
     case 'electric': return { bg: '#FFD028', text: '#0D1322' };
     case 'ice': return { bg: '#98D8D8', text: '#0D1322' };
     case 'fighting': return { bg: '#C03028', text: '#F6F8F3' };
-    case 'poison': return { bg: '#9B51E0', text: '#F6F8F3' };
+    case 'poison': return { bg: '#9B51E0', text: '#FFFFFF' };
     case 'ground': return { bg: '#E0C068', text: '#0D1322' };
     case 'flying': return { bg: '#74B9FF', text: '#0D1322' };
-    case 'psychic': return { bg: '#F85888', text: '#F6F8F3' };
+    case 'psychic': return { bg: '#F85888', text: '#0D1322' };
     case 'bug': return { bg: '#A8B820', text: '#0D1322' };
-    case 'rock': return { bg: '#B8A038', text: '#F6F8F3' };
+    case 'rock': return { bg: '#B8A038', text: '#0D1322' };
     case 'ghost': return { bg: '#705898', text: '#F6F8F3' };
     case 'dragon': return { bg: '#5E5CE6', text: '#F6F8F3' };
     case 'steel': return { bg: '#8A9BA8', text: '#0D1322' };

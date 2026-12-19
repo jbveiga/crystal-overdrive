@@ -27,11 +27,9 @@
 ## Pokédex modal styles, 2026-12-19
 - [x] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (restored from `6c2e874^` and `KNOWN_STYLE_PLACEHOLDER_FILES` emptied in `tests/ui/pokedexModalStyles.test.ts`).
 - [ ] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`).
-- [ ] Non-`S` inline styles in `src/ui/start-menu/PokedexModalRenderer.ts` outside the roster rows remain at `9px`–`10px` (sort label/select lines 154–155, roster header/count lines 169–170, `#dex-gen-pill`/`#dex-scan-pill` lines 191–192, `BASE STAT CALIBRATION` line 239, habitat header/count lines 299–300, `PROF. OAK FIELD NOTES` line 307, type capsules lines 507/511, habitat status/chips lines 570/572/588) and `#64748B` contrast remains outside roster rows (`#dex-stage-status` unseen line 487, unseen `???` type capsule line 511, `HABITAT ENCRYPTED` line 570).
 
 ## Pokédex roster typography & contrast, 2026-12-19
-- [ ] Live browser visual verification at `1280x800` (actual rendered row count, scrolling, wrapping of long dual-types, and visual dimming of unseen rows without `opacity: 0.6`) has not been performed yet.
-- [ ] Remaining non-roster `9px`–`10px` / `#64748B` declarations in `src/ui/start-menu/PokedexModalRenderer.ts` (listed above) are deferred to the next task.
+- [ ] Live browser visual verification at `1280x800` (actual rendered row count, scrolling, wrapping of long dual-types, and visual dimming of unseen rows without `opacity: 0.6`) and at `375px` (stacked 3-column layout, header pill wrap, filter ribbon scroll, habitat chips, and stage bay pills) has not been performed yet.
 - [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, and wild encounter files only (no Pokédex UI/engine asm files).
 
 ## Trainer Card & Save styles, 2026-12-19

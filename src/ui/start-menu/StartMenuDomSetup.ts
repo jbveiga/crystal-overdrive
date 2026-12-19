@@ -89,9 +89,16 @@ export function injectNeoKantoStartMenuStyles(): void {
           flex: none !important;
           max-height: 200px !important;
         }
+        #dex-stage-column {
+          max-width: 100% !important;
+          flex: none !important;
+          min-height: auto !important;
+          overflow-y: visible !important;
+        }
         #dex-telemetry-column {
           max-width: 100% !important;
           flex: none !important;
+          overflow-y: visible !important;
         }
         #trainer-card-modal {
           width: 95vw !important;
