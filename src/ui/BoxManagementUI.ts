@@ -595,7 +595,7 @@ export class BoxManagementUI {
             box-shadow: none !important;
             border-radius: 4px;
             cursor: pointer;
-            transition: all 0.2s ease !important;
+            transition: all 0.2s ease;
           ">
             🗑️ Release
           </button>

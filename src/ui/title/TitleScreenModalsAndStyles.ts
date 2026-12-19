@@ -386,7 +386,7 @@ export function renderOptionsModal({
           <span>🎵 BGM VOLUME</span>
           <span style="color: #38bdf8;">${Math.round(options.bgmVolume * 100)}%</span>
         </div>
-        <input id="opt-bgm-slider" type="range" min="0" max="100" value="${Math.round(options.bgmVolume * 100)}" style="width: 100%; cursor: pointer;" />
+        <input id="opt-bgm-slider" type="range" min="0" max="100" value="${Math.round(options.bgmVolume * 100)}" aria-label="BGM volume" style="width: 100%; cursor: pointer;" />
       </div>
 
       <!-- SFX Volume -->
@@ -395,7 +395,7 @@ export function renderOptionsModal({
           <span>🔊 SFX VOLUME</span>
           <span style="color: #38bdf8;">${Math.round(options.soundVolume * 100)}%</span>
         </div>
-        <input id="opt-sfx-slider" type="range" min="0" max="100" value="${Math.round(options.soundVolume * 100)}" style="width: 100%; cursor: pointer;" />
+        <input id="opt-sfx-slider" type="range" min="0" max="100" value="${Math.round(options.soundVolume * 100)}" aria-label="SFX volume" style="width: 100%; cursor: pointer;" />
       </div>
 
       <!-- Text Speed -->
@@ -647,15 +647,15 @@ export function renderSaveDataModal({
         <div style="font-size: 12px; font-weight: 800; color: #38bdf8;">📤 EXPORT SAVE FILE</div>
         <div style="font-size: 10px; color: #94a3b8;">Export your current adventure as a downloaded JSON file and copy save text.</div>
         <button id="title-export-save-btn" class="neo-kanto-tactile-btn" style="background: #1e3a8a; color: #f8fafc; border: 1.5px solid #38bdf8; border-radius: 6px; padding: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">📤 EXPORT & DOWNLOAD SAVE JSON</button>
-        <textarea id="title-save-export-textarea" rows="3" readonly placeholder="Exported save JSON will appear here..." style="width: 100%; background: #080e1d; color: #cbd5e1; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-size: 10px; box-sizing: border-box; display: none;"></textarea>
+        <textarea id="title-save-export-textarea" rows="3" readonly aria-label="Exported save JSON" placeholder="Exported save JSON will appear here..." style="width: 100%; background: #080e1d; color: #cbd5e1; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-size: 10px; box-sizing: border-box; display: none;"></textarea>
       </div>
 
       <!-- Import Section -->
       <div style="background: #141e33; border: 1px solid #22324f; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px;">
         <div style="font-size: 12px; font-weight: 800; color: #a78bfa;">📥 IMPORT SAVE FILE</div>
         <div style="font-size: 10px; color: #94a3b8;">Choose a previously exported .json file or paste raw save JSON / CRYSTAL_SAVE_V1 code.</div>
-        <input id="title-import-file-input" type="file" accept=".json,application/json,text/plain" style="font-size: 11px; color: #94a3b8;" />
-        <textarea id="title-save-import-textarea" rows="3" placeholder="Paste exported save JSON or code here..." style="width: 100%; background: #080e1d; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-size: 10px; box-sizing: border-box;"></textarea>
+        <input id="title-import-file-input" type="file" accept=".json,application/json,text/plain" aria-label="Import save file" style="font-size: 11px; color: #94a3b8;" />
+        <textarea id="title-save-import-textarea" rows="3" aria-label="Save data to import" placeholder="Paste exported save JSON or code here..." style="width: 100%; background: #080e1d; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-size: 10px; box-sizing: border-box;"></textarea>
         <button id="title-confirm-import-btn" class="neo-kanto-tactile-btn" style="background: #059669; color: white; border: 1.5px solid #34d399; border-radius: 6px; padding: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">📥 LOAD & RESTORE SAVE</button>
       </div>
     </div>

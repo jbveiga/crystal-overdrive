@@ -27,15 +27,15 @@ export {
 };
 
 const S = {
-  statRow: "${S.statRow}",
-  statLbl: "${S.statLbl}",
-  statTrack: "${S.statTrack}",
-  statVal: "${S.statVal}",
-  vitalsCard: "${S.vitalsCard}",
-  vitalsLbl: "${S.vitalsLbl}",
+  statRow: "display: flex; align-items: center; justify-content: space-between; gap: 8px;",
+  statLbl: "font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #DDE2F7; width: 44px;",
+  statTrack: "flex: 1; height: 6px; background: #141E33; border-radius: 3px; overflow: hidden;",
+  statVal: "font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #DDE2F7; width: 26px; text-align: right;",
+  vitalsCard: "background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px; text-align: center;",
+  vitalsLbl: "font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; font-weight: 700;",
   vitalsVal: "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 2px;",
-  stageNavBtn: "${S.stageNavBtn}",
-  filterBtn: "${S.filterBtn}",
+  stageNavBtn: "background: #080E1D; border: 1px solid #22324F; color: #F6F8F3; border-radius: 4px; padding: 4px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;",
+  filterBtn: "border-radius: 4px; padding: 5px 8px; font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer;",
   paneBox: "background: #141E33; border: 1px solid #22324F; border-radius: 8px; box-shadow: 0 4px 0 0 #070B14;",
 } as const;
 
@@ -134,9 +134,10 @@ export class PokedexModalRenderer {
             autocapitalize="none"
             autocomplete="off"
             spellcheck="false"
-            placeholder="QUERY INDEX BY NAME, ID, OR TYPE..."
+            placeholder="NAME, # OR TYPE"
+            aria-label="Search Pokédex by name, number, or type"
             value="${this.dexSearchQuery}"
-            style="width: 100%; background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; font-family: 'Space Mono', monospace; font-size: 16px; color: #F6F8F3; outline: none; box-sizing: border-box;"
+            style="width: 100%; background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; font-family: 'Space Mono', monospace; font-size: 16px; color: #F6F8F3; box-sizing: border-box;"
           />
         </div>
 
@@ -150,8 +151,8 @@ export class PokedexModalRenderer {
         </div>
 
         <div style="display: flex; align-items: center; gap: 4px;">
-          <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">SORT:</span>
-          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 10px; outline: none; cursor: pointer;">
+          <label for="dex-sort-select" style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">SORT:</label>
+          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 10px; cursor: pointer;">
             <option value="num" ${this.dexSort === 'num' ? 'selected' : ''}>#001 - #251 NUMERICAL</option>
             <option value="bst" ${this.dexSort === 'bst' ? 'selected' : ''}>BASE STAT TOTAL (HIGH-LOW)</option>
             <option value="name" ${this.dexSort === 'name' ? 'selected' : ''}>ALPHABETICAL (A-Z)</option>

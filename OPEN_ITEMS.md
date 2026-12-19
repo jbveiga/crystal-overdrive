@@ -21,3 +21,26 @@
 
 ## Preload asset cleanup, 2026-12-03
 - [ ] `public/assets/sprites/pokeballs/` (34 PNGs) is unused at runtime (the game loads Poké Ball sprites from `public/assets/sprites/items/`), though `tests/MapData.test.ts` and `scripts/fetch-pokeballs-and-vfx.cjs` still reference it; decide whether to prune the unused folder.
+
+## Pokédex modal styles, 2026-12-19
+- [x] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (restored from `6c2e874^` and `KNOWN_STYLE_PLACEHOLDER_FILES` emptied in `tests/ui/pokedexModalStyles.test.ts`).
+- [ ] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`).
+- [ ] Non-`S` inline styles in `src/ui/start-menu/PokedexModalRenderer.ts` (sort label, gen/scan pills, roster meta, habitat header/chips) remain at `9px`–`10px`; outside the 8 restored `S` entries.
+
+## Trainer Card & Save styles, 2026-12-19
+- [ ] `StartMenuUI.openBugContestLeaderboard()` has no button or keyboard shortcut wired in `src/` (only callable programmatically or via tests).
+- [ ] Unused `S` entries (`cardSection`, `telemetryPill`, `subMono`) remain in `src/ui/start-menu/TrainerCardAndSaveRenderer.ts`.
+- [ ] Visual appearance of the Trainer Card, Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.
+
+## Start menu & BUG button layout, 2026-12-19
+- [ ] Other panels (`#party-management-modal`, `#bag-modal`, `#pokedex-modal`, `#town-map-modal`) were not checked visually at 375 wide for overlap with `#github-report-issue-btn`. Because `mountGitHubReportButton` appends `#github-report-issue-btn` (`z-index: 50`) to `#ui-overlay` after `#modal-container` (`z-index: 50`), `#modal-container`'s stacking context traps all child modals behind the BUG button even when their own `z-index` is higher (e.g. `55`, `65`, `1000`).
+- [ ] Start menu position below the BUG button and 9-row fit at `375x700` were proved by CSS/rect evaluation tests only; not yet visually verified in a live browser.
+
+## Keyboard focus-visible styles, 2026-12-19
+- [ ] `src/ui/BugContestSpecimenSwapModal.ts:330,333` sets `style.outline = this.activeFocusIndex === ... ? '3px solid #F6F8F3' : 'none'` via JS, which writes an inline `outline: none` on the inactive button and can override the global `:focus-visible` rule if tabbed to.
+- [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
+
+## Reduced motion styles, 2026-12-19
+- [ ] `#retro-loader` in `index.html` (`pokeballWobble`, `progressStripes`, fade transition) renders before `src/main.ts` injects `#global-neo-kanto-styles`, so it still animates prior to JS startup unless an inline `@media (prefers-reduced-motion: reduce)` rule is added to `index.html`.
+- [ ] Non-reduced-motion CSS still contains `transition: all` declarations and layout-property animations across `src/ui` (out of scope for the reduced-motion media override).
+- [ ] Reduced-motion rendering (and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.

@@ -7,13 +7,15 @@
  * @sections L1-16: Micro-Header | L17-120: Stylesheet Injection | L121-225: Modal Elements & Drawer Shell
  */
 
+import { BELOW_BUG_REPORT_BUTTON_TOP_CSS } from '../BugReportModal';
+
 export function injectNeoKantoStartMenuStyles(): void {
     if (document.getElementById('neo-kanto-startmenu-styles')) return;
     const styleEl = document.createElement('style');
     styleEl.id = 'neo-kanto-startmenu-styles';
     styleEl.textContent = `
       .neo-kanto-tactile-btn {
-        transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease !important;
+        transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
       }
       .neo-kanto-tactile-btn:hover {
         filter: brightness(1.15) !important;
@@ -46,9 +48,18 @@ export function injectNeoKantoStartMenuStyles(): void {
       }
       @media (max-width: 768px) {
         #start-menu-panel {
-          top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+          top: ${BELOW_BUG_REPORT_BUTTON_TOP_CSS} !important;
           right: max(10px, env(safe-area-inset-right, 10px)) !important;
           width: min(220px, calc(100vw - 20px)) !important;
+          padding: 10px !important;
+          gap: 4px !important;
+        }
+        #start-menu-items {
+          gap: 4px !important;
+        }
+        #start-menu-items > button {
+          padding: 7px 10px !important;
+          font-size: 12px !important;
         }
         #save-confirm-modal {
           width: 94vw !important;
@@ -117,7 +128,7 @@ export function createStartMenuModalElements(container: HTMLElement): {
   menuPanel.id = 'start-menu-panel';
   menuPanel.className = 'neo-kanto-scrollbar';
   menuPanel.style.cssText =
-    'position: absolute; top: 64px; right: 18px; width: 236px; background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 29, 0.99) 100%); border: 3px solid #f8fafc; outline: 3px solid #1e293b; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), inset 0 0 0 2px #38bdf8; border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 6px; z-index: 60; pointer-events: auto; color: #f8fafc; box-sizing: border-box;';
+    `position: absolute; top: ${BELOW_BUG_REPORT_BUTTON_TOP_CSS}; right: 18px; width: 236px; background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 29, 0.99) 100%); border: 3px solid #f8fafc; outline: 3px solid #1e293b; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), inset 0 0 0 2px #38bdf8; border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 6px; z-index: 60; pointer-events: auto; color: #f8fafc; box-sizing: border-box;`;
   container.appendChild(menuPanel);
 
   const pokedexModal = document.createElement('div');

@@ -1,3 +1,12 @@
+/**
+ * @fileoverview BugReportModal — Floating BUG report button, shared layout clearance constants, and GitHub diagnostic card modal.
+ * @module ui/BugReportModal
+ * @role Bug Report Button & Diagnostic Modal
+ * @exports BugReportContext, BUG_REPORT_BUTTON_TOP_CSS, BELOW_BUG_REPORT_BUTTON_TOP_CSS, mountGitHubReportButton
+ * @layer ui
+ * @sections L1-8: Micro-Header | L10-36: Types & Layout Constants | L38-219: Report Button & Modal Mounting
+ */
+
 import type { GridEntity } from '../world/GridPhysics';
 import type { MapManager } from '../world/MapManager';
 import type { PokemonInstance } from '../types/game';
@@ -13,6 +22,19 @@ export interface BugReportContext {
   playerParty: PokemonInstance[];
 }
 
+export const BUG_REPORT_BUTTON_TOP_MIN_PX = 88;
+export const BUG_REPORT_BUTTON_TOP_SAFE_OFFSET_PX = 76;
+export const BUG_REPORT_BUTTON_ESTIMATED_HEIGHT_PX = 38;
+export const BUG_REPORT_BUTTON_GAP_PX = 10;
+export const BELOW_BUG_REPORT_TOP_MIN_PX =
+  BUG_REPORT_BUTTON_TOP_MIN_PX + BUG_REPORT_BUTTON_ESTIMATED_HEIGHT_PX + BUG_REPORT_BUTTON_GAP_PX;
+export const BELOW_BUG_REPORT_TOP_SAFE_OFFSET_PX =
+  BUG_REPORT_BUTTON_TOP_SAFE_OFFSET_PX +
+  BUG_REPORT_BUTTON_ESTIMATED_HEIGHT_PX +
+  BUG_REPORT_BUTTON_GAP_PX;
+export const BUG_REPORT_BUTTON_TOP_CSS = `max(${BUG_REPORT_BUTTON_TOP_MIN_PX}px, calc(env(safe-area-inset-top, 12px) + ${BUG_REPORT_BUTTON_TOP_SAFE_OFFSET_PX}px))`;
+export const BELOW_BUG_REPORT_BUTTON_TOP_CSS = `max(${BELOW_BUG_REPORT_TOP_MIN_PX}px, calc(env(safe-area-inset-top, 12px) + ${BELOW_BUG_REPORT_TOP_SAFE_OFFSET_PX}px))`;
+
 export function mountGitHubReportButton(ctx: BugReportContext): void {
   const { uiOverlay, mapManager, player, getGameState, inventory, playerParty } = ctx;
   const existingBtn = document.getElementById('github-report-issue-btn');
@@ -25,7 +47,7 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
   reportBtn.setAttribute('aria-label', 'Report Bug on GitHub');
   reportBtn.style.cssText = `
     position: fixed;
-    top: max(88px, calc(env(safe-area-inset-top, 12px) + 76px));
+    top: ${BUG_REPORT_BUTTON_TOP_CSS};
     right: max(12px, env(safe-area-inset-right, 12px));
     background: rgba(13, 19, 34, 0.92);
     color: #F8FAFC;
@@ -115,7 +137,7 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
     modalCard.id = 'github-report-modal-card';
     modalCard.style.cssText = `
       position: fixed;
-      top: max(136px, calc(env(safe-area-inset-top, 12px) + 124px));
+      top: ${BELOW_BUG_REPORT_BUTTON_TOP_CSS};
       right: max(12px, env(safe-area-inset-right, 12px));
       width: 310px;
       max-width: 90vw;

@@ -4,9 +4,20 @@
  * @layer ui
  */
 
+import { BELOW_BUG_REPORT_BUTTON_TOP_CSS } from '../BugReportModal';
+
 export const GLOBAL_NEO_KANTO_CSS = `
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #FFD028;
+    outline-offset: 2px;
+  }
   .neo-kanto-tactile-btn {
-    transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease !important;
+    transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
   }
   .neo-kanto-tactile-btn:hover {
     filter: brightness(1.15) !important;
@@ -70,9 +81,18 @@ export const GLOBAL_NEO_KANTO_CSS = `
       grid-template-columns: 1fr !important;
     }
     #start-menu-panel {
-      top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+      top: ${BELOW_BUG_REPORT_BUTTON_TOP_CSS} !important;
       right: max(10px, env(safe-area-inset-right, 10px)) !important;
       width: min(220px, calc(100vw - 20px)) !important;
+      padding: 10px !important;
+      gap: 4px !important;
+    }
+    #start-menu-items {
+      gap: 4px !important;
+    }
+    #start-menu-items > button {
+      padding: 7px 10px !important;
+      font-size: 12px !important;
     }
     #save-confirm-modal {
       width: 94vw !important;
@@ -112,6 +132,15 @@ export const GLOBAL_NEO_KANTO_CSS = `
     [data-contest-rank] {
       grid-template-columns: 50px 1fr 1fr !important;
       gap: 6px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
 `;
