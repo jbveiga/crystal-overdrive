@@ -17,7 +17,7 @@ export const GLOBAL_NEO_KANTO_CSS = `
     outline-offset: 2px;
   }
   .neo-kanto-tactile-btn {
-    transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease !important;
+    transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
   }
   .neo-kanto-tactile-btn:hover {
     filter: brightness(1.15) !important;
@@ -132,6 +132,15 @@ export const GLOBAL_NEO_KANTO_CSS = `
     [data-contest-rank] {
       grid-template-columns: 50px 1fr 1fr !important;
       gap: 6px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
 `;

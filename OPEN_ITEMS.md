@@ -37,3 +37,8 @@
 ## Keyboard focus-visible styles, 2026-12-19
 - [ ] `src/ui/BugContestSpecimenSwapModal.ts:330,333` sets `style.outline = this.activeFocusIndex === ... ? '3px solid #F6F8F3' : 'none'` via JS, which writes an inline `outline: none` on the inactive button and can override the global `:focus-visible` rule if tabbed to.
 - [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
+
+## Reduced motion styles, 2026-12-19
+- [ ] `#retro-loader` in `index.html` (`pokeballWobble`, `progressStripes`, fade transition) renders before `src/main.ts` injects `#global-neo-kanto-styles`, so it still animates prior to JS startup unless an inline `@media (prefers-reduced-motion: reduce)` rule is added to `index.html`.
+- [ ] Non-reduced-motion CSS still contains `transition: all` declarations and layout-property animations across `src/ui` (out of scope for the reduced-motion media override).
+- [ ] Reduced-motion rendering (and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.

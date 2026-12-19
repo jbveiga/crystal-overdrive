@@ -15,7 +15,7 @@ export function injectNeoKantoStartMenuStyles(): void {
     styleEl.id = 'neo-kanto-startmenu-styles';
     styleEl.textContent = `
       .neo-kanto-tactile-btn {
-        transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease !important;
+        transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
       }
       .neo-kanto-tactile-btn:hover {
         filter: brightness(1.15) !important;
