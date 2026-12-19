@@ -21,6 +21,11 @@
 - [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).
 
 ## Pokédex modal styles, 2026-12-19
-- [ ] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (currently allowlisted in `KNOWN_STYLE_PLACEHOLDER_FILES` in `tests/ui/pokedexModalStyles.test.ts`; the next task should restore them and empty that list).
+- [x] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (restored from `6c2e874^` and `KNOWN_STYLE_PLACEHOLDER_FILES` emptied in `tests/ui/pokedexModalStyles.test.ts`).
 - [ ] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`).
 - [ ] Non-`S` inline styles in `src/ui/start-menu/PokedexModalRenderer.ts` (sort label, gen/scan pills, roster meta, habitat header/chips) remain at `9px`–`10px`; outside the 8 restored `S` entries.
+
+## Trainer Card & Save styles, 2026-12-19
+- [ ] `StartMenuUI.openBugContestLeaderboard()` has no button or keyboard shortcut wired in `src/` (only callable programmatically or via tests).
+- [ ] Unused `S` entries (`cardSection`, `telemetryPill`, `subMono`) remain in `src/ui/start-menu/TrainerCardAndSaveRenderer.ts`.
+- [ ] Visual appearance of the Trainer Card, Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.

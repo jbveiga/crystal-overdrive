@@ -12,9 +12,7 @@ import { listTsFilesRecursive, readRepoFile } from '../helpers/SourceInspector';
  * Known style-constant placeholder files tracked for follow-up remediation.
  * The next task (TrainerCardAndSaveRenderer.ts) should empty this list.
  */
-const KNOWN_STYLE_PLACEHOLDER_FILES = new Set<string>([
-  'src/ui/start-menu/TrainerCardAndSaveRenderer.ts',
-]);
+const KNOWN_STYLE_PLACEHOLDER_FILES = new Set<string>([]);
 
 const FILTER_BUTTONS = [
   { id: '#dex-filter-all', filter: 'ALL' },

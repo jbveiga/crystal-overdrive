@@ -24,9 +24,9 @@ export const JOHTO_BADGES = [
 ];
 
 const S = {
-  flexBetween: "${S.flexBetween}",
+  flexBetween: "display: flex; justify-content: space-between; align-items: center;",
   cardSection: "background: #141E33; border: 1px solid #22324F; border-radius: 10px; padding: 14px; box-shadow: 0 4px 0 0 #070B14;",
-  backBtn: "${S.backBtn}",
+  backBtn: "background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 12px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 0 #070B14;",
   telemetryPill: "background: #141E33; border: 1px solid #2A75D3; color: #38BDF8; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px;",
   subMono: "font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;",
 } as const;
