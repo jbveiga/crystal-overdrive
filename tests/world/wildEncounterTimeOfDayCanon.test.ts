@@ -8,8 +8,6 @@ const VALID = new Set(['MORNING', 'DAY', 'NIGHT', 'ANY']);
 const KNOWN_EXTRAS: Record<string, string[]> = {
   burned_tower_b1f: ['magmar'],
   union_cave_b2f: ['wooper'],
-  route_38: ['farfetchd'],
-  route_39: ['farfetchd'],
 };
 
 function canon(): Record<string, Record<string, Set<string>>> {

@@ -64,8 +64,8 @@
 - [ ] Pewter City Gramps overworld sprite/dialogue and the `SILVER WING` `KEY ITEM` card in `BagAndMartUI` have not yet been visually inspected in a live browser.
 
 ## Map species ID normalization, 2026-12-19
-- [ ] `route_38.json` and `route_39.json` still contain `farfetchd` (already documented as `KNOWN_EXTRAS` in `tests/world/wildEncounterTimeOfDayCanon.test.ts` and asserted in `tests/world/route38AndRoute39Completion.test.ts`, though absent from `scripts/pokecrystal_raw/data__wild__johto_grass.asm`).
 - [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
+- [ ] Running `scripts/sync-canonical-wild-encounters.cjs` without map ID arguments would also overwrite two unrelated maps: `burned_tower_b1f.json` (removing the documented `magmar` extra asserted by `tests/world/burnedTowerAndEcruteakGym20Bugs.test.ts`) and `ruins_of_alph_outside.json` (replacing its 0 grass encounters with the script's hardcoded `unown` override, whereas `scripts/pokecrystal_raw/data__wild__johto_grass.asm:369-395` lists Natu/Smeargle/Wooper/Quagsire).
 
 ## Moon Stone evolvers & trainer species IDs, 2026-12-19
 - [ ] `src/world/npcs/newBarkToSproutTowerNpcs.ts` lines 522 (`sage_troy`, Lv. 7) and 546 (`elder_li`, Lv. 10) still use `'hoot-hoot'` instead of canonical `'hoothoot'`. `tests/MapData.test.ts:607` asserts `speciesId: 'hoot-hoot', level: 10`, so changing `elder_li` requires a written exception to update that test.
