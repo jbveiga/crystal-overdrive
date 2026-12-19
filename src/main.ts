@@ -53,7 +53,8 @@ import {
 import { TrackedStoryFlagSet, ActiveNpcCache } from './world/ActiveNpcCache';
 import { AdjacentMapPrefetcher } from './world/AdjacentMapPrefetcher';
 export { npcsByMap, createNpcsByMap, DAY_SIBLINGS, GUIDE_GENT_TOUR_LEGS, isNpcActiveForStoryFlags, applyMapNpcStoryMutations } from './world/npcData';
-import { syncGitHubIssues } from './sync/githubSync';
+import type { syncGitHubIssues } from './sync/githubSync';
+import { registerDevGitHubSync } from './sync/registerDevGitHubSync';
 import { StoryCutscenes, type StoryCutsceneContext } from './world/StoryCutscenes';
 import { OverworldWarpAndMapTransitionController } from './world/OverworldWarpAndMapTransitionController';
 import { OverworldTrainerSightAndTourController } from './world/OverworldTrainerSightAndTourController';
@@ -231,7 +232,6 @@ async function bootstrap() {
   const applyMapStoryMutations = (map: MapData | null) => TC.applyMapStoryMutations(getTransitionContext(), map), syncMapOverworldItems = (map: MapData | null) => TC.syncMapOverworldItems(getTransitionContext(), map);
   const populateWorldNpcs = (map: MapData | null) => TC.populateWorldNpcs(getTransitionContext(), map), handleMapTransition = (entity: GridEntity) => TC.handleMapTransition(getTransitionContext(), entity);
   const executeWarpTransition = (warp: WarpEvent) => TC.executeWarpTransition(getTransitionContext(), warp), handleRuinsPuzzleSolve = (puzzleId: string) => TC.handleRuinsPuzzleSolve(getTransitionContext(), puzzleId);
-  // Pre-loads critical maps (standalone/from ./assets/data/world_maps.json)
   const criticalBootMapIds = Array.from(new Set([initialMapId, 'new_bark_town', 'players_house_2f', 'players_house_1f']));
   const bootMapManifest = new AssetManifestQueue();
   for (const mapId of criticalBootMapIds) bootMapManifest.enqueue({ id: `boot_map:${mapId}`, label: `Loading map ${mapId}.json`, category: 'MAP_JSON', execute: async () => { await ensureMapAndNeighborsLoaded(mapId); } });
@@ -582,7 +582,9 @@ async function bootstrap() {
   modalRegistry.mountReportButton({
     uiOverlay: document.getElementById('ui-overlay') || document.body, mapManager, player, getGameState: () => gameState, inventory, playerParty,
   });
-  window.syncGitHubIssues = syncGitHubIssues;
+  if (import.meta.env.DEV) {
+    void registerDevGitHubSync(window);
+  }
   console.log('⚡ Crystal Overdrive Vertical Slice 100% playable & booted!');
 }
 window.addEventListener('DOMContentLoaded', bootstrap);
