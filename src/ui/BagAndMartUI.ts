@@ -109,6 +109,9 @@ export class BagAndMartUI {
   private createUI(): void {
     const modal = document.createElement('div');
     modal.id = 'bag-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'bag-modal-title');
     modal.style.cssText = `
       position: absolute;
       top: 50%;

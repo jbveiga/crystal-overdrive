@@ -386,6 +386,9 @@ export class BoxManagementUI {
     const containerCard = document.createElement('div');
     containerCard.id = 'box-management-card';
     containerCard.className = 'interactive';
+    containerCard.setAttribute('role', 'dialog');
+    containerCard.setAttribute('aria-modal', 'true');
+    containerCard.setAttribute('aria-labelledby', 'box-management-title');
     containerCard.style.cssText = `
       background: #0D1322;
       border: 1.5px solid #22324F;
@@ -412,7 +415,7 @@ export class BoxManagementUI {
       ">
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 16px;">💻</span>
-          <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028;">
+          <span id="box-management-title" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028;">
             BILL'S PC // POKÉMON STORAGE MATRIX
           </span>
           <div style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">

@@ -130,6 +130,9 @@ export class DayCareModalUI {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const card = document.createElement('div');
     card.id = 'daycare-modal-container';
+    card.setAttribute?.('role', 'dialog');
+    card.setAttribute?.('aria-modal', 'true');
+    card.setAttribute?.('aria-labelledby', 'daycare-modal-title');
     card.style.cssText = isMobile
       ? `
         width: 100vw;
@@ -174,7 +177,7 @@ export class DayCareModalUI {
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 20px;">🏡</span>
         <div>
-          <div style="font-weight: 700; font-size: ${isMobile ? '14px' : '16px'}; letter-spacing: 0.08em; color: #F6F8F3;">DAY-CARE NURSERY</div>
+          <div id="daycare-modal-title" style="font-weight: 700; font-size: ${isMobile ? '14px' : '16px'}; letter-spacing: 0.08em; color: #F6F8F3;">DAY-CARE NURSERY</div>
           <div style="font-size: 11px; color: #8A9DBF; font-family: 'Plus Jakarta Sans', sans-serif;">ROUTE 34 // BREEDING MATRIX</div>
         </div>
       </div>

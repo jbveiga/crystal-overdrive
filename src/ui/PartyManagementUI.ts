@@ -74,6 +74,9 @@ export class PartyManagementUI {
   private createUI(): void {
     const modal = document.createElement('div');
     modal.id = 'party-management-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'party-management-title');
     modal.style.cssText = `
       position: absolute;
       top: 50%;
@@ -102,7 +105,7 @@ export class PartyManagementUI {
           <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #48C774; box-shadow: 0 0 8px #48C774;"></span>
           <div>
             <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #48C774; letter-spacing: 1px;">TACTICAL PARTY OS // BATTLE ROSTER</div>
-            <h2 style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">🟢 DEPLOYABLE SQUAD</h2>
+            <h2 id="party-management-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">🟢 DEPLOYABLE SQUAD</h2>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">

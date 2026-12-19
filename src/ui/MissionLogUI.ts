@@ -92,7 +92,7 @@ export class MissionLogUI {
     this.modalElement.style.pointerEvents = 'auto';
 
     this.modalElement.innerHTML = `
-      <div id="mission-log-card" class="interactive" style="
+      <div id="mission-log-card" class="interactive" role="dialog" aria-modal="true" aria-labelledby="mission-log-title" style="
         width: 840px;
         max-width: 95vw;
         max-height: 88dvh;
