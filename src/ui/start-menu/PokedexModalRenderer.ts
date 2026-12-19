@@ -110,6 +110,27 @@ export class PokedexModalRenderer {
     return list;
   }
 
+  private getRosterRows(): HTMLButtonElement[] {
+    const rosterList = this.pokedexModal.querySelector('#dex-roster-list');
+    if (!rosterList) return [];
+    return Array.from(rosterList.querySelectorAll('button[data-dex-id]')) as HTMLButtonElement[];
+  }
+
+  private focusAndSelectRosterRow(
+    row: HTMLButtonElement | undefined,
+    caughtSet: Set<string>,
+    seenSet: Set<string>
+  ): void {
+    if (!row) return;
+    row.focus?.();
+    row.scrollIntoView?.({ block: 'nearest' });
+    const spId = row.getAttribute('data-dex-id');
+    if (spId && spId !== this.selectedDexSpeciesId) {
+      BattleAudio.playMenuSound('CURSOR');
+      this.updatePokedexDetails(spId, caughtSet, seenSet);
+    }
+  }
+
   private renderPokedexModalShell(caughtSet: Set<string>, seenSet: Set<string>): void {
     const activeBtnStyle = 'background: #FFD028; color: #0D1322; font-weight: 800; border: 1px solid #FFD028;';
     const inactiveBtnStyle = 'background: #151B2B; color: #94A3B8; font-weight: 700; border: 1px solid #22324F;';
@@ -331,6 +352,42 @@ export class PokedexModalRenderer {
     searchInput?.addEventListener('input', (e) => {
       this.dexSearchQuery = (e.target as HTMLInputElement).value;
       this.renderPokedexRoster(caughtSet, seenSet);
+    });
+    searchInput?.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const key = e.key || e.code;
+      if (key !== 'ArrowDown') return;
+      const rows = this.getRosterRows();
+      if (rows.length === 0) return;
+      e.preventDefault();
+      this.focusAndSelectRosterRow(rows[0], caughtSet, seenSet);
+    });
+
+    // Delegated Arrow/Home/End keyboard navigation across visible roster rows
+    const rosterList = this.pokedexModal.querySelector('#dex-roster-list');
+    rosterList?.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const key = e.key || e.code;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      const rows = this.getRosterRows();
+      if (rows.length === 0) return;
+      const target = e.target as Node | null;
+      const currentIdx = rows.findIndex((row) => row === target || row.contains?.(target));
+      if (currentIdx === -1) return;
+
+      e.preventDefault();
+      let nextIdx = currentIdx;
+      if (key === 'ArrowDown') {
+        nextIdx = Math.min(rows.length - 1, currentIdx + 1);
+      } else if (key === 'ArrowUp') {
+        nextIdx = Math.max(0, currentIdx - 1);
+      } else if (key === 'Home') {
+        nextIdx = 0;
+      } else if (key === 'End') {
+        nextIdx = rows.length - 1;
+      }
+
+      this.focusAndSelectRosterRow(rows[nextIdx], caughtSet, seenSet);
     });
 
     // Hook Filter Buttons

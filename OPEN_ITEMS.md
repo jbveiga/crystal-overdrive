@@ -67,7 +67,6 @@
 - [ ] `scripts/pokecrystal_raw/` does not include `data__pokemon__evos_attacks.asm` or item-effect asm files to compare Gen 2 Moon Ball / Moon Stone rules directly against the disassembly (checked via `@pkmn/dex` Gen 2 evolution data instead).
 
 ## Pokédex roster keyboard buttons, 2026-12-19
-- [ ] ArrowUp/ArrowDown keyboard navigation between Pokédex roster rows is not implemented (only `Tab`/`Shift+Tab` through `<button>` rows and the `PREV`/`NEXT` buttons exist).
 - [ ] Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run.
 
 ## MockDomEnv attribute parser, 2026-12-19
