@@ -26,7 +26,7 @@
 
 ## Pokédex modal styles, 2026-12-19
 - [x] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (restored from `6c2e874^` and `KNOWN_STYLE_PLACEHOLDER_FILES` emptied in `tests/ui/pokedexModalStyles.test.ts`).
-- [ ] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`).
+- [x] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`). (Fixed via paired quote matching `(?:"([^"]*)"|'([^']*)')`; covered by `tests/helpers/MockDomEnv.test.ts`.)
 
 ## Pokédex roster typography & contrast, 2026-12-19
 - [ ] Live browser visual verification at `1280x800` (actual rendered row count, scrolling, wrapping of long dual-types, and visual dimming of unseen rows without `opacity: 0.6`) and at `375px` (stacked 3-column layout, header pill wrap, filter ribbon scroll, habitat chips, and stage bay pills) has not been performed yet.
@@ -61,3 +61,9 @@
 ## Pokédex roster keyboard buttons, 2026-12-19
 - [ ] ArrowUp/ArrowDown keyboard navigation between Pokédex roster rows is not implemented (only `Tab`/`Shift+Tab` through `<button>` rows and the `PREV`/`NEXT` buttons exist).
 - [ ] Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run.
+
+## MockDomEnv attribute parser, 2026-12-19
+- [ ] 5 legacy test files keep private `MockElement` clones using the old `([a-z0-9_-]+)=["']([^"']*)["']` attribute regex: `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/AgentModularArchitectureSlice4.test.ts`, and `tests/BugContestTournaments.test.ts`.
+- [ ] 5 UI test files keep local quote-aware `parseHtmlTree` / tag-scanner helpers (also needed for nested DOM tree parsing) whose comments still reference the old `MockElement.innerHTML` truncation: `tests/ui/pokedexRosterTypography.test.ts`, `tests/ui/pokedexRosterKeyboard.test.ts`, `tests/ui/pokedexModalTypography.test.ts`, `tests/ui/trainerCardAndSaveStyles.test.ts`, and `tests/ui/pokedexModalStyles.test.ts`.
+- [ ] `MockElement.getAttribute` still returns `this.attributes[attr] || null`, so empty-string attributes (`data-x=""` / `data-x=''`) return `null` from `getAttribute` even though `attributes['data-x']` is `""`.
+- [ ] `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values).
