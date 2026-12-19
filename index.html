@@ -203,6 +203,18 @@
         color: #94a3b8;
         min-height: 16px;
       }
+      @media (prefers-reduced-motion: reduce) {
+        #retro-loader {
+          transition-duration: 0.01ms;
+        }
+        .loader-pokeball {
+          animation: none;
+        }
+        #loader-progress-fill {
+          animation: none;
+          transition-duration: 0.01ms;
+        }
+      }
     </style>
   </head>
   <body>
