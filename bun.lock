@@ -5,6 +5,7 @@
     "": {
       "name": "crystal-overdrive",
       "dependencies": {
+        "@pixi/tilemap": "^5.0.2",
         "@pkmn/dex": "^0.8.0",
         "gsap": "^3.12.5",
         "howler": "^2.2.4",
@@ -74,6 +75,8 @@
     "@napi-rs/lzma-linux-x64-gnu": ["@napi-rs/lzma-linux-x64-gnu@1.5.1", "", { "os": "linux", "cpu": "x64" }, "sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ=="],
 
     "@pixi/colord": ["@pixi/colord@2.9.6", "", {}, "sha512-nezytU2pw587fQstUu1AsJZDVEynjskwOL+kibwcdxsMBFqPsFFNA7xl0ii/gXuDi6M0xj3mfRJj8pBSc2jCfA=="],
+
+    "@pixi/tilemap": ["@pixi/tilemap@5.0.2", "", { "peerDependencies": { "pixi.js": ">=8.5.0" } }, "sha512-J+K1eU7uB58WPVD33d7usXrhKA03IGq3IfPvXBFr1027Bb9ScxrGhH0NomR9VpVVUPiHkK7FcTGuOtJMVGAv6A=="],
 
     "@pkmn/dex": ["@pkmn/dex@0.8.9", "", { "dependencies": { "@pkmn/dex-types": "^0.8.9" } }, "sha512-sVnlFd159yRsoHfCj3QCHMs+3jUp4dO1aUBc9A+6u9AeiCtrYPy0Nmf0HLdujS/m60I+WDhjqOQgpyVH/N5h8A=="],
 
