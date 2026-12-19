@@ -141,7 +141,7 @@ export class MockElement {
   }
 
   getAttribute(attr: string): string | null {
-    return this.attributes[attr] || null;
+    return this.attributes[attr] ?? null;
   }
 
   setAttribute(attr: string, val: string): void {

@@ -173,9 +173,7 @@ describe('MockDomEnv attribute parser', () => {
 
     for (const [attr, expectedVal] of Object.entries(tc.expectedAttrs)) {
       expect(el!.attributes[attr], `attribute "${attr}"`).toBe(expectedVal);
-      if (expectedVal !== '') {
-        expect(el!.getAttribute(attr), `getAttribute("${attr}")`).toBe(expectedVal);
-      }
+      expect(el!.getAttribute(attr), `getAttribute("${attr}")`).toBe(expectedVal);
     }
 
     if (tc.expectedStyles) {
@@ -183,6 +181,51 @@ describe('MockDomEnv attribute parser', () => {
         expect(el!.style[prop], `style.${prop}`).toBe(expectedVal);
       }
     }
+  });
+
+  describe('getAttribute empty-string and missing attribute contract', () => {
+    const ATTR_NAMES = ['data-x', 'aria-label', 'title', 'id', 'class', 'style'] as const;
+
+    const EMPTY_ATTR_CASES: Array<{
+      name: string;
+      attr: (typeof ATTR_NAMES)[number];
+      quote: '"' | "'";
+    }> = ATTR_NAMES.flatMap((attr) => [
+      { name: `${attr}="" (double-quoted empty)`, attr, quote: '"' as const },
+      { name: `${attr}='' (single-quoted empty)`, attr, quote: "'" as const },
+    ]);
+
+    it.each(EMPTY_ATTR_CASES)('returns "" (not null) for $name', ({ attr, quote }) => {
+      const host = new MockElement('div');
+      host.innerHTML = `<button ${attr}=${quote}${quote} data-present="yes">btn</button>`;
+
+      const el = host.querySelector('button');
+      expect(el).not.toBeNull();
+      expect(el!.attributes[attr]).toBe('');
+      expect(el!.getAttribute(attr)).toBe('');
+      expect(el!.getAttribute(attr)).not.toBeNull();
+      expect(el!.getAttribute('data-missing')).toBeNull();
+
+      if (attr.startsWith('data-')) {
+        expect(host.querySelectorAll(`[${attr}]`)).toEqual([el]);
+        expect(host.querySelectorAll(`[${attr}=${quote}${quote}]`)).toEqual([el]);
+      }
+    });
+
+    it('returns "" for setAttribute(attr, "") and null only for missing attributes', () => {
+      const host = new MockElement('div');
+      const el = new MockElement('div');
+      el.setAttribute('data-x', '');
+      host.appendChild(el);
+
+      expect(el.getAttribute('data-x')).toBe('');
+      expect(el.getAttribute('data-x')).not.toBeNull();
+      expect(el.getAttribute('data-absent')).toBeNull();
+      expect(host.querySelectorAll('[data-x]')).toEqual([el]);
+      expect(host.querySelectorAll('[data-x=""]')).toEqual([el]);
+      expect(host.querySelectorAll("[data-x='']")).toEqual([el]);
+      expect(host.querySelectorAll('[data-absent]')).toEqual([]);
+    });
   });
 
   describe('real StartMenuUI rendered markup', () => {
