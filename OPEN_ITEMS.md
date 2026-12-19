@@ -70,7 +70,6 @@
 - [ ] Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run.
 
 ## MockDomEnv attribute parser, 2026-12-19
-- [ ] 5 legacy test files keep private `MockElement` clones using the old `([a-z0-9_-]+)=["']([^"']*)["']` attribute regex: `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/AgentModularArchitectureSlice4.test.ts`, and `tests/BugContestTournaments.test.ts`.
 - [ ] 5 UI test files keep local quote-aware `parseHtmlTree` / tag-scanner helpers (also needed for nested DOM tree parsing) whose comments still reference the old `MockElement.innerHTML` truncation: `tests/ui/pokedexRosterTypography.test.ts`, `tests/ui/pokedexRosterKeyboard.test.ts`, `tests/ui/pokedexModalTypography.test.ts`, `tests/ui/trainerCardAndSaveStyles.test.ts`, and `tests/ui/pokedexModalStyles.test.ts`.
 - [ ] `MockElement.getAttribute` still returns `this.attributes[attr] || null`, so empty-string attributes (`data-x=""` / `data-x=''`) return `null` from `getAttribute` even though `attributes['data-x']` is `""`.
 - [ ] `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values).
