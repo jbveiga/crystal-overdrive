@@ -251,7 +251,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 7,
     gridY: 1,
     type: 'dungeon',
-    wildSpecies: [],
+    wildSpecies: ['rattata', 'gastly'],
   },
   route_38: {
     id: 'route_38',

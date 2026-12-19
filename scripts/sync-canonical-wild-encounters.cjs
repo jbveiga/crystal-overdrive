@@ -184,4 +184,14 @@ function run() {
   console.log(`Successfully updated water encounters for ${updatedWaterCount} maps.`);
 }
 
-run();
+if (require.main === module) {
+  run();
+}
+
+module.exports = {
+  GRASS_WEIGHTS,
+  WATER_WEIGHTS,
+  normalizeSpecies,
+  parseGrassAsm,
+  parseWaterAsm,
+};
