@@ -7,6 +7,15 @@
 import { BELOW_BUG_REPORT_BUTTON_TOP_CSS } from '../BugReportModal';
 
 export const GLOBAL_NEO_KANTO_CSS = `
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #FFD028;
+    outline-offset: 2px;
+  }
   .neo-kanto-tactile-btn {
     transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease !important;
   }

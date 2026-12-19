@@ -136,7 +136,7 @@ export class PokedexModalRenderer {
             spellcheck="false"
             placeholder="QUERY INDEX BY NAME, ID, OR TYPE..."
             value="${this.dexSearchQuery}"
-            style="width: 100%; background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; font-family: 'Space Mono', monospace; font-size: 16px; color: #F6F8F3; outline: none; box-sizing: border-box;"
+            style="width: 100%; background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; font-family: 'Space Mono', monospace; font-size: 16px; color: #F6F8F3; box-sizing: border-box;"
           />
         </div>
 
@@ -151,7 +151,7 @@ export class PokedexModalRenderer {
 
         <div style="display: flex; align-items: center; gap: 4px;">
           <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">SORT:</span>
-          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 10px; outline: none; cursor: pointer;">
+          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 10px; cursor: pointer;">
             <option value="num" ${this.dexSort === 'num' ? 'selected' : ''}>#001 - #251 NUMERICAL</option>
             <option value="bst" ${this.dexSort === 'bst' ? 'selected' : ''}>BASE STAT TOTAL (HIGH-LOW)</option>
             <option value="name" ${this.dexSort === 'name' ? 'selected' : ''}>ALPHABETICAL (A-Z)</option>

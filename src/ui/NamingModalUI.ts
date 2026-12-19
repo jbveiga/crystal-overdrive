@@ -365,7 +365,6 @@ export class NamingModalUI {
         width: 1px;
         height: 1px;
         font-size: 16px;
-        outline: none;
         border: none;
         padding: 0;
         margin: 0;
