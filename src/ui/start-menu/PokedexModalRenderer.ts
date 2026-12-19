@@ -35,9 +35,17 @@ const S = {
   vitalsLbl: "font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; font-weight: 700;",
   vitalsVal: "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 2px;",
   stageNavBtn: "background: #080E1D; border: 1px solid #22324F; color: #F6F8F3; border-radius: 4px; padding: 4px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;",
-  filterBtn: "border-radius: 4px; padding: 5px 8px; font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer;",
+  filterBtn: "border-radius: 4px; padding: 5px 8px; font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer; white-space: nowrap; flex-shrink: 0;",
   paneBox: "background: #141E33; border: 1px solid #22324F; border-radius: 8px; box-shadow: 0 4px 0 0 #070B14;",
 } as const;
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 export class PokedexModalRenderer {
   public selectedDexSpeciesId: string = 'cyndaquil';
@@ -109,15 +117,15 @@ export class PokedexModalRenderer {
     this.pokedexModal.innerHTML = `
       <!-- Pokédex Header Bar -->
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #22324F; padding-bottom: 12px; gap: 12px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
-          <div>
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+          <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
+          <div style="min-width: 0;">
             <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px;">DEXSPHERE OS // KANTO-JOHTO ARCHIVE</div>
             <h2 style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">📕 PROF. OAK DIGITAL POKéDEX</h2>
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%;">
           <span id="dex-seen-pill" style="background: #141E33; border: 1.5px solid #2A75D3; color: #38BDF8; padding: 5px 10px; border-radius: 6px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; box-shadow: 0 2px 0 0 #070B14;">SEEN: ${seenSet.size} / 251</span>
           <span id="dex-owned-pill" style="background: #141E33; border: 1.5px solid #48C774; color: #4ADE80; padding: 5px 10px; border-radius: 6px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; box-shadow: 0 2px 0 0 #070B14;">OWNED: ${caughtSet.size} / 251</span>
           <button id="close-pokedex-btn" class="neo-kanto-tactile-btn" style="background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 12px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 0 #070B14;">← BACK TO MENU</button>
@@ -141,7 +149,7 @@ export class PokedexModalRenderer {
           />
         </div>
 
-        <div style="display: flex; gap: 4px; align-items: center; overflow-x: auto;">
+        <div style="display: flex; gap: 4px; align-items: center; overflow-x: auto; max-width: 100%; min-width: 0;">
           <button id="dex-filter-all" class="neo-kanto-tactile-btn" style="${S.filterBtn} ${this.dexFilter === 'ALL' ? activeBtnStyle : inactiveBtnStyle}">ALL (251)</button>
           <button id="dex-filter-johto" class="neo-kanto-tactile-btn" style="${S.filterBtn} ${this.dexFilter === 'JOHTO' ? activeBtnStyle : inactiveBtnStyle}">JOHTO (#152-251)</button>
           <button id="dex-filter-kanto" class="neo-kanto-tactile-btn" style="${S.filterBtn} ${this.dexFilter === 'KANTO' ? activeBtnStyle : inactiveBtnStyle}">KANTO (#001-151)</button>
@@ -150,9 +158,9 @@ export class PokedexModalRenderer {
           <button id="dex-filter-habitat" class="neo-kanto-tactile-btn" style="${S.filterBtn} ${this.dexFilter === 'HABITAT' ? activeBtnStyle : inactiveBtnStyle}">🗺️ HABITATS</button>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 4px;">
-          <label for="dex-sort-select" style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">SORT:</label>
-          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 10px; cursor: pointer;">
+        <div style="display: flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0;">
+          <label for="dex-sort-select" style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; white-space: nowrap;">SORT:</label>
+          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer; max-width: 100%; min-width: 0;">
             <option value="num" ${this.dexSort === 'num' ? 'selected' : ''}>#001 - #251 NUMERICAL</option>
             <option value="bst" ${this.dexSort === 'bst' ? 'selected' : ''}>BASE STAT TOTAL (HIGH-LOW)</option>
             <option value="name" ${this.dexSort === 'name' ? 'selected' : ''}>ALPHABETICAL (A-Z)</option>
@@ -164,17 +172,17 @@ export class PokedexModalRenderer {
       <!-- 3-Pane Workstation Matrix -->
       <div id="pokedex-modal-workstation" style="display: flex; gap: 12px; flex: 1; min-height: 0; overflow: hidden;">
         <!-- Left: Specimen Roster Column -->
-        <div id="dex-roster-column" style="flex: 0 0 310px; max-width: 330px; display: flex; flex-direction: column; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 8px; box-shadow: 0 4px 0 0 #070B14; min-height: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">SPECIMEN ROSTER</span>
-            <span id="dex-roster-count" style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8; background: #080E1D; padding: 2px 6px; border-radius: 4px;">251</span>
+        <div id="dex-roster-column" style="flex: 0 0 310px; max-width: 330px; min-width: 0; display: flex; flex-direction: column; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 8px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; box-sizing: border-box;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">SPECIMEN ROSTER</span>
+            <span id="dex-roster-count" style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; background: #080E1D; padding: 2px 6px; border-radius: 4px; white-space: nowrap;">251</span>
           </div>
           <div id="dex-roster-list" class="neo-kanto-scrollbar" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px;"></div>
         </div>
 
         <!-- Center: Holographic Stage Bay -->
-        <div id="dex-stage-column" style="flex: 1.1; display: flex; flex-direction: column; gap: 10px; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 12px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; overflow-y: auto;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div id="dex-stage-column" style="flex: 1.1; min-width: 0; display: flex; flex-direction: column; gap: 10px; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 12px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; overflow-y: auto; box-sizing: border-box;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028;">HOLOGRAPHIC SPECIMEN BAY</span>
             </div>
@@ -188,8 +196,8 @@ export class PokedexModalRenderer {
           <div style="position: relative; height: 180px; background: #080E1D; border: 1px solid #22324F; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);">
             <div style="position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(42, 117, 211, 0.22) 0%, rgba(8, 14, 29, 0.95) 70%);"></div>
             <div style="position: absolute; bottom: 20px; width: 140px; height: 26px; border-radius: 50%; background: rgba(255, 208, 40, 0.15); box-shadow: 0 0 16px rgba(255, 208, 40, 0.45); transform: rotateX(60deg);"></div>
-            <span id="dex-gen-pill" style="position: absolute; top: 8px; left: 8px; background: #141E33; border: 1px solid #22324F; color: #94A3B8; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2;">GEN II</span>
-            <span id="dex-scan-pill" style="position: absolute; top: 8px; right: 8px; background: #141E33; border: 1px solid #22324F; color: #FFD028; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2;">SCAN: 100%</span>
+            <span id="dex-gen-pill" style="position: absolute; top: 8px; left: 8px; background: #141E33; border: 1px solid #22324F; color: #94A3B8; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap;">GEN II</span>
+            <span id="dex-scan-pill" style="position: absolute; top: 8px; right: 8px; background: #141E33; border: 1px solid #22324F; color: #FFD028; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap;">SCAN: 100%</span>
 
             <img
               id="dex-stage-sprite"
@@ -202,24 +210,24 @@ export class PokedexModalRenderer {
 
           <!-- Specimen Headline & Type Badges -->
           <div style="display: flex; flex-direction: column; gap: 4px;">
-            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap;">
               <span id="dex-stage-num" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; color: #94A3B8; letter-spacing: 1px;">NO. 155</span>
               <span id="dex-stage-status" style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #4ADE80;">🔴 CAUGHT</span>
             </div>
             <h2 id="dex-stage-name" style="font-family: 'Space Mono', monospace; font-size: 24px; font-weight: 900; color: #FFD028; margin: 0; letter-spacing: -0.5px;">CYNDAQUIL</h2>
             <div id="dex-stage-category" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; color: #DDE2F7;">FIRE MOUSE POKéMON</div>
-            <div id="dex-stage-types" style="display: flex; gap: 6px; margin-top: 4px;"></div>
+            <div id="dex-stage-types" style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;"></div>
           </div>
         </div>
 
         <!-- Right: Biometric Telemetry & Base Stats Column -->
-        <div id="dex-telemetry-column" style="flex: 0 0 290px; max-width: 310px; display: flex; flex-direction: column; gap: 8px; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 12px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; overflow-y: auto;">
+        <div id="dex-telemetry-column" style="flex: 0 0 290px; max-width: 310px; min-width: 0; display: flex; flex-direction: column; gap: 8px; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 12px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; overflow-y: auto; box-sizing: border-box;">
           <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px;">
             BIOMETRIC TELEMETRY
           </div>
 
           <!-- Vitals Bento -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
             <div style="${S.vitalsCard}">
               <div style="${S.vitalsLbl}">HEIGHT</div>
               <div id="dex-height-val" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 2px;">0.5 m</div>
@@ -236,7 +244,7 @@ export class PokedexModalRenderer {
 
           <!-- Base Stats Meters -->
           <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;">
-            <div style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; color: #94A3B8; margin-bottom: 2px;">BASE STAT CALIBRATION</div>
+            <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #94A3B8; margin-bottom: 2px;">BASE STAT CALIBRATION</div>
 
             <!-- HP -->
             <div style="${S.statRow}">
@@ -295,16 +303,16 @@ export class PokedexModalRenderer {
 
           <!-- Regional Habitat Map Tracker Card -->
           <div id="dex-habitat-card" style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; color: #38BDF8;">🗺️ REGIONAL HABITAT TRACKER</span>
-              <span id="dex-habitat-count" style="font-family: 'Space Mono', monospace; font-size: 9px; color: #94A3B8;">0 ZONES</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #38BDF8;">🗺️ REGIONAL HABITAT TRACKER</span>
+              <span id="dex-habitat-count" style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; white-space: nowrap;">0 ZONES</span>
             </div>
             <div id="dex-habitat-list" style="display: flex; flex-wrap: wrap; gap: 4px;"></div>
           </div>
 
           <!-- Lore Observation Card -->
           <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 8px 10px; flex: 1; display: flex; flex-direction: column;">
-            <div style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; color: #FFD028; margin-bottom: 4px;">PROF. OAK FIELD NOTES</div>
+            <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; margin-bottom: 4px;">PROF. OAK FIELD NOTES</div>
             <p id="dex-lore-text" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; line-height: 1.5; color: #DDE2F7; margin: 0;"></p>
           </div>
         </div>
@@ -411,30 +419,40 @@ export class PokedexModalRenderer {
         const dexNum = String(sp.num).padStart(3, '0');
         const bCol = isSelected ? '#FFD028' : isCaught ? 'rgba(74, 222, 128, 0.4)' : isSeen ? 'rgba(56, 189, 248, 0.4)' : '#22324F';
         const bg = isSelected ? '#192846' : '#080E1D';
-        const sCol = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#64748B';
+        const sCol = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#94A3B8';
+
+        const accessibleStatus = isCaught ? 'Caught' : isSeen ? 'Seen' : 'Unregistered';
+        const accessibleName = escapeHtmlAttr(
+          isSeen
+            ? `#${dexNum} ${sp.name}, ${accessibleStatus}`
+            : `#${dexNum} Unknown species, ${accessibleStatus}`
+        );
 
         const thumb = isSeen
           ? `<img src="./assets/sprites/pokemon/${sp.id}_front.png" alt="${sp.name}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width:28px;height:28px;image-rendering:pixelated;object-fit:contain;" />`
-          : '<div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141E33;border-radius:4px;font-family:\'Space Mono\',monospace;font-size:11px;font-weight:700;color:#64748B;">?</div>';
+          : '<span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141E33;border-radius:4px;font-family:\'Space Mono\',monospace;font-size:11px;font-weight:800;color:#94A3B8;">?</span>';
 
         return `
-          <div
+          <button
+            type="button"
             data-dex-id="${sp.id}"
+            aria-label="${accessibleName}"
+            aria-pressed="${isSelected ? 'true' : 'false'}"
             class="neo-kanto-tactile-btn"
-            style="background:${bg};border:1.5px solid ${bCol};box-shadow:${isSelected ? '0 0 10px rgba(255,208,40,0.35), 0 2px 0 0 #070B14' : '0 2px 0 0 #070B14'};border-radius:6px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;opacity:${isSeen ? 1 : 0.6};"
+            style="width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;background:${bg};border:1.5px solid ${bCol};box-shadow:${isSelected ? '0 0 10px rgba(255,208,40,0.35), 0 2px 0 0 #070B14' : '0 2px 0 0 #070B14'};border-radius:6px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;opacity:1;"
           >
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#94A3B8;">#${dexNum}</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#94A3B8;white-space:nowrap;">#${dexNum}</span>
               ${thumb}
-              <div>
-                <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:800;color:${isSelected ? '#FFD028' : '#F6F8F3'};">${isSeen ? sp.name.toUpperCase() : '-----'}</div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;color:#94A3B8;">${isSeen ? sp.types.join(' / ') : 'Unknown Species'}</div>
-              </div>
-            </div>
-            <div style="font-family:'Space Mono',monospace;font-size:10px;font-weight:800;color:${sCol};">
+              <span style="display:block;line-height:1.2;">
+                <span style="display:block;font-family:'Space Mono',monospace;font-size:12px;font-weight:800;color:${isSelected ? '#FFD028' : isSeen ? '#F6F8F3' : '#94A3B8'};">${isSeen ? sp.name.toUpperCase() : '-----'}</span>
+                <span style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:#94A3B8;">${isSeen ? sp.types.join(' / ') : 'Unknown Species'}</span>
+              </span>
+            </span>
+            <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:800;color:${sCol};white-space:nowrap;">
               ${isCaught ? '🔴 CAUGHT' : isSeen ? '👁️ SEEN' : '---'}
-            </div>
-          </div>
+            </span>
+          </button>
         `;
       })
       .join('');
@@ -442,7 +460,7 @@ export class PokedexModalRenderer {
     rosterList.innerHTML = rowsHtml;
 
     // Attach row click listeners
-    const rows = rosterList.querySelectorAll('div[data-dex-id]');
+    const rows = rosterList.querySelectorAll('button[data-dex-id]');
     rows.forEach((row) => {
       row.addEventListener('click', () => {
         const spId = row.getAttribute('data-dex-id');
@@ -494,7 +512,7 @@ export class PokedexModalRenderer {
     const stageStatus = this.pokedexModal.querySelector('#dex-stage-status') as HTMLElement | null;
     if (stageStatus) {
       stageStatus.textContent = isCaught ? '🔴 CAUGHT IN WILD' : isSeen ? '👁️ SEEN IN REGION' : '🔒 UNREGISTERED';
-      stageStatus.style.color = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#64748B';
+      stageStatus.style.color = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#94A3B8';
     }
 
     // Update Type Capsules
@@ -504,11 +522,11 @@ export class PokedexModalRenderer {
         typeBay.innerHTML = sp.types
           .map((t) => {
             const col = getNeoKantoTypeColor(t);
-            return `<span style="background:${col.bg};color:${col.text};padding:3px 10px;border-radius:4px;font-family:'Space Mono',monospace;font-size:10px;font-weight:800;letter-spacing:0.5px;box-shadow:0 2px 0 0 #070B14;">${t.toUpperCase()}</span>`;
+            return `<span style="background:${col.bg};color:${col.text};padding:3px 10px;border-radius:4px;font-family:'Space Mono',monospace;font-size:11px;font-weight:800;letter-spacing:0.5px;box-shadow:0 2px 0 0 #070B14;">${t.toUpperCase()}</span>`;
           })
           .join('');
       } else {
-        typeBay.innerHTML = `<span style="background:#080E1D;border:1px solid #22324F;color:#64748B;padding:3px 8px;border-radius:4px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;">???</span>`;
+        typeBay.innerHTML = `<span style="background:#080E1D;border:1px solid #22324F;color:#94A3B8;padding:3px 8px;border-radius:4px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;">???</span>`;
       }
     }
 
@@ -567,9 +585,9 @@ export class PokedexModalRenderer {
         habitatCountEl.textContent = isSeen ? `${habitats.length} ZONES` : 'UNKNOWN';
       }
       if (!isSeen) {
-        habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #64748B;">🔒 HABITAT ENCRYPTED</span>`;
+        habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">🔒 HABITAT ENCRYPTED</span>`;
       } else if (habitats.length === 0) {
-        habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">🧬 EVOLUTION / SPECIAL GIFT</span>`;
+        habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">🧬 EVOLUTION / SPECIAL GIFT</span>`;
       } else {
         habitatListEl.innerHTML = habitats
           .map(
@@ -585,9 +603,11 @@ export class PokedexModalRenderer {
                   border-radius: 4px;
                   padding: 3px 7px;
                   font-family: 'Space Mono', monospace;
-                  font-size: 10px;
+                  font-size: 11px;
                   font-weight: 700;
                   cursor: pointer;
+                  max-width: 100%;
+                  text-align: left;
                 "
               >📍 ${lm.name}</button>
             `
@@ -613,11 +633,12 @@ export class PokedexModalRenderer {
     // Update selection highlight in roster list without full reload
     const rosterList = this.pokedexModal.querySelector('#dex-roster-list');
     if (rosterList) {
-      const rows = rosterList.querySelectorAll('div[data-dex-id]');
+      const rows = rosterList.querySelectorAll('button[data-dex-id]');
       rows.forEach((r) => {
         const rid = r.getAttribute('data-dex-id');
         const isTarget = rid === sp.id;
         const rowEl = r as HTMLElement;
+        rowEl.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
         if (isTarget) {
           rowEl.style.background = '#192846';
           rowEl.style.borderColor = '#FFD028';

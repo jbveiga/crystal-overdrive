@@ -67,15 +67,17 @@ export class MockElement {
 
       const child = new MockElement(tag);
 
-      // Extract all attributes
-      const attrRegex = /([a-z0-9_-]+)=["']([^"']*)["']/gi;
+      // Extract all attributes (matching quote pairs so embedded opposite quotes stay intact)
+      const attrRegex = /([a-z0-9_-]+)=(?:"([^"]*)"|'([^']*)')/gi;
       let attrMatch;
       while ((attrMatch = attrRegex.exec(attrs)) !== null) {
-        child.setAttribute(attrMatch[1], attrMatch[2]);
-        if (attrMatch[1].toLowerCase() === 'id') child.id = attrMatch[2];
-        if (attrMatch[1].toLowerCase() === 'class') child.className = attrMatch[2];
-        if (attrMatch[1].toLowerCase() === 'style') {
-          const decls = attrMatch[2].split(';');
+        const attrName = attrMatch[1];
+        const attrVal = attrMatch[2] ?? attrMatch[3];
+        child.setAttribute(attrName, attrVal);
+        if (attrName.toLowerCase() === 'id') child.id = attrVal;
+        if (attrName.toLowerCase() === 'class') child.className = attrVal;
+        if (attrName.toLowerCase() === 'style') {
+          const decls = attrVal.split(';');
           for (const decl of decls) {
             const colonIdx = decl.indexOf(':');
             if (colonIdx > 0) {

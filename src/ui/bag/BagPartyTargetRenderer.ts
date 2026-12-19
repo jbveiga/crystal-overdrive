@@ -2,9 +2,9 @@
  * @fileoverview BagPartyTargetRenderer domain module implementation.
  * @module ui/bag/BagPartyTargetRenderer
  * @role BagPartyTargetRenderer Component
- * @exports PartySelectorContext, UseStoneContext, UseMedicineContext
+ * @exports KeyItemCardEntry, PartySelectorContext, UseStoneContext, UseMedicineContext, UseRepelContext, BagPartyTargetRenderer
  * @layer ui
- * @sections L1-15: Micro-Header & Imports | L16-178: Implementation | L179-356: Handlers & Exports
+ * @sections L1-25: Micro-Header & Imports | L26-435: Party/Stone/Medicine/Repel Helpers | L436-499: Key Item Card Renderer
  */
 
 import type { PokemonInstance } from '../../types/game';
@@ -14,12 +14,20 @@ import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import {
+  CARD_STYLE,
   EVOLUTION_STONE_CATALOG,
   type BagInventory,
   type EvolutionStoneItemDef,
   type MedicineItemDef,
   type RepelItemDef,
 } from './BagItemCatalogs';
+
+export interface KeyItemCardEntry {
+  normId: string;
+  label: string;
+  icon: string;
+  desc: string;
+}
 
 export interface PartySelectorContext {
   container: HTMLElement;
@@ -420,5 +428,72 @@ export class BagPartyTargetRenderer {
     reRender();
     if (onInventoryChanged) onInventoryChanged();
     return true;
+  }
+
+  public static getUniqueKeyItems(
+    inventory: BagInventory,
+    excludeItemfinder: boolean = false
+  ): KeyItemCardEntry[] {
+    const rawItems = inventory.keyItems;
+    if (!Array.isArray(rawItems) || rawItems.length === 0) return [];
+
+    const seen = new Set<string>();
+    const out: KeyItemCardEntry[] = [];
+    for (const raw of rawItems) {
+      if (typeof raw !== 'string') continue;
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      const normId = trimmed.toLowerCase().replace(/[\s_-]+/g, '-');
+      if (normId === 'itemfinder' && excludeItemfinder) continue;
+      if (seen.has(normId)) continue;
+      seen.add(normId);
+      const isSilverWing = normId === 'silver-wing';
+      out.push({
+        normId,
+        label: trimmed.replace(/[_-]+/g, ' ').toUpperCase(),
+        icon: isSilverWing ? '🪶' : '🔑',
+        desc: isSilverWing
+          ? 'A mystical silver feather found in Johto.'
+          : 'A special key item stored safely in your Bag.',
+      });
+    }
+    return out;
+  }
+
+  public static renderKeyItemCards(container: HTMLElement, keyItems: KeyItemCardEntry[]): void {
+    for (const keyItem of keyItems) {
+      const keyCard = document.createElement('div');
+      keyCard.style.cssText = CARD_STYLE;
+      keyCard.setAttribute('data-key-item', keyItem.normId);
+
+      const infoWrap = document.createElement('div');
+      infoWrap.style.cssText = 'flex: 1;';
+
+      const headerRow = document.createElement('div');
+      headerRow.style.cssText = 'display: flex; gap: 8px; align-items: center; flex-wrap: wrap;';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'key-item-name';
+      nameEl.style.cssText = 'font-weight: 800; color: #38BDF8; font-size: 14px;';
+      nameEl.textContent = `${keyItem.icon} ${keyItem.label}`;
+
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'key-item-badge';
+      badgeEl.style.cssText =
+        'font-family: Space Mono, monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;';
+      badgeEl.textContent = 'KEY ITEM';
+
+      const descEl = document.createElement('div');
+      descEl.className = 'key-item-desc';
+      descEl.style.cssText = 'font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;';
+      descEl.textContent = keyItem.desc;
+
+      headerRow.appendChild(nameEl);
+      headerRow.appendChild(badgeEl);
+      infoWrap.appendChild(headerRow);
+      infoWrap.appendChild(descEl);
+      keyCard.appendChild(infoWrap);
+      container.appendChild(keyCard);
+    }
   }
 }

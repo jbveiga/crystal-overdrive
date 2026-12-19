@@ -262,7 +262,7 @@ export class OverworldItemfinderAndNpcStepper {
                 trainerTeam: team,
                 onVictory: () => {
                   storyFlags.add('EVENT_RIVAL_GOLDENROD_UNDERGROUND');
-                  defeatedTrainers.add('rival_underground_4');
+                  defeatedTrainers?.add('rival_underground_4');
                   overworldHUD.openDialogue(
                     [`${rName}: …Humph! You got lucky again. But don't think you're better than me!`, "I'll wipe out TEAM ROCKET myself! Just stay out of my way!"],
                     '🔴 RIVAL SILVER',

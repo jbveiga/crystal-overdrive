@@ -203,7 +203,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 5,
     gridY: 5,
     type: 'landmark',
-    wildSpecies: ['nidoran-m', 'nidoran-f', 'ledyba', 'pidgey', 'caterpie', 'weedle', 'sunkern', 'psyduck', 'hoothoot', 'spinarak', 'venonat'],
+    wildSpecies: ['nidoranm', 'nidoranf', 'ledyba', 'pidgey', 'caterpie', 'weedle', 'sunkern', 'psyduck', 'hoothoot', 'spinarak', 'venonat'],
   },
   route_36: {
     id: 'route_36',
@@ -341,7 +341,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 11,
     gridY: 2,
     type: 'route',
-    wildSpecies: ['sentret', 'pidgeotto', 'farfetch_d', 'furret', 'raticate', 'venonat', 'noctowl', 'venomoth', 'magikarp'],
+    wildSpecies: ['sentret', 'pidgeotto', 'farfetchd', 'furret', 'raticate', 'venonat', 'noctowl', 'venomoth', 'magikarp'],
   },
   lake_of_rage: {
     id: 'lake_of_rage',

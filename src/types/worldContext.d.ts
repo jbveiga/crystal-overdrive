@@ -18,6 +18,7 @@ import type { BoxManager } from '../world/BoxManager'; import type { BugContestM
 import type { StadiumArenaManager } from '../battle/StadiumArenaManager'; import type { GameClock } from '../core/GameClock';
 import type { StoryCutsceneContext } from '../world/StoryCutscenes'; import type { AdjacentMapPrefetcher } from '../world/AdjacentMapPrefetcher';
 import type { OverworldHUD } from '../ui/OverworldHUD'; import type { ItemfinderHUD } from '../ui/ItemfinderHUD';
+import type { EventBus } from '../core/EventBus'; import type { AudioManager } from '../audio/AudioManager';
 
 export interface FieldObstacleContext {
   playerName: string; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
@@ -60,7 +61,7 @@ export interface OverworldTransitionContext {
   activeNpcCache: { invalidate: (mapId: string) => void; evictMapsNotIn: (protectedMapIds: Set<string>) => void };
   npcsByMap: Record<string, GridEntity[]>; getActiveMapNpcs: (mapId: string) => GridEntity[];
   defeatedTrainers: Set<string>; lookupMap: (id: string) => MapData | undefined; saveCurrentGame: () => void;
-  roamingManager: RoamingManager; eventBus: { emit: (event: string, payload: any) => void };
+  roamingManager: RoamingManager; eventBus: Pick<EventBus, 'emit'>;
   getLastVisitedPokecenter: () => { mapId: string; x: number; y: number };
   setLastVisitedPokecenter: (loc: { mapId: string; x: number; y: number }) => void;
   triggerAzaleaRivalAmbush: () => void; triggerCanvasEarthquake?: () => void; adjacentMapPrefetcher?: AdjacentMapPrefetcher;
@@ -74,7 +75,7 @@ export interface OverworldTrainerSightContext {
   isCutsceneLocked: () => boolean; setCutsceneLocked: (locked: boolean) => void;
   audioManager: {
     playBattleBgm: (type: 'wild' | 'trainer' | 'gym_leader' | 'suicune') => void;
-    restoreOverworldBgm: (volume?: number) => void; playMapBgm: (mapId: string, volume?: number) => void; playSfx?: (name: string) => void;
+    restoreOverworldBgm: (volume?: number) => void; playMapBgm: (mapId: string, volume?: number) => void; playSfx?: AudioManager['playSfx'];
   };
   overworldRenderer: { renderMap: (map: MapData, lookupMap: (id: string) => MapData | undefined) => void };
   overworldHUD: {
@@ -117,7 +118,7 @@ export interface NpcInteractionContext {
   getRivalName?: () => string; setRivalName?: (name: string) => void;
   audioManager: {
     playBattleBgm: (type: 'wild' | 'trainer' | 'gym_leader' | 'suicune') => void; restoreOverworldBgm: (volume?: number) => void;
-    playMapBgm: (mapId: string, volume?: number) => void; playSfx?: (name: string) => void;
+    playMapBgm: (mapId: string, volume?: number) => void; playSfx?: AudioManager['playSfx'];
   };
   missionManager: MissionManager; bugContestManager: BugContestManager; dayCareManager: DayCareManager;
   kurtCraftingManager?: KurtCraftingManager; boxManager?: BoxManager;

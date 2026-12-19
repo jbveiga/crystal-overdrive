@@ -77,6 +77,9 @@ export const GLOBAL_NEO_KANTO_CSS = `
       max-height: 92dvh !important;
       padding: 12px !important;
     }
+    #pokedex-modal {
+      height: 92dvh !important;
+    }
     #party-slot-grid {
       grid-template-columns: 1fr !important;
     }
@@ -116,9 +119,16 @@ export const GLOBAL_NEO_KANTO_CSS = `
       flex: none !important;
       max-height: 200px !important;
     }
+    #dex-stage-column {
+      max-width: 100% !important;
+      flex: none !important;
+      min-height: auto !important;
+      overflow-y: visible !important;
+    }
     #dex-telemetry-column {
       max-width: 100% !important;
       flex: none !important;
+      overflow-y: visible !important;
     }
     #trainer-card-bento {
       grid-template-columns: 1fr !important;

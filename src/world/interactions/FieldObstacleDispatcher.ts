@@ -599,10 +599,11 @@ export class FieldObstacleDispatcher {
       ctx.openDialogue(bgEvent.pages, bgEvent.speaker, () => {
         if (
           currentMap.id === 'earls_pokemon_academy' &&
-          bgEvent.speaker.includes('BLACKBOARD') &&
+          bgEvent.speaker?.includes('BLACKBOARD') &&
           !ctx.storyFlags.has('earls_academy_graduated')
         ) {
           ctx.storyFlags.add('earls_academy_graduated');
+          if (!ctx.inventory.items) ctx.inventory.items = {};
           ctx.inventory.items['parlyz-heal'] = (ctx.inventory.items['parlyz-heal'] || 0) + 1;
           ctx.inventory.items['antidote'] = (ctx.inventory.items['antidote'] || 0) + 1;
           ctx.inventory.items['awakening'] = (ctx.inventory.items['awakening'] || 0) + 1;

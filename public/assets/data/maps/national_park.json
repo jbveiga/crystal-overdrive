@@ -6553,14 +6553,14 @@
   ],
   "grassEncounters": [
     {
-      "speciesId": "nidoran-m",
+      "speciesId": "nidoranm",
       "minLevel": 12,
       "maxLevel": 12,
       "weight": 30,
       "timeOfDay": "MORNING"
     },
     {
-      "speciesId": "nidoran-f",
+      "speciesId": "nidoranf",
       "minLevel": 12,
       "maxLevel": 12,
       "weight": 30,
@@ -6602,14 +6602,14 @@
       "timeOfDay": "MORNING"
     },
     {
-      "speciesId": "nidoran-f",
+      "speciesId": "nidoranf",
       "minLevel": 12,
       "maxLevel": 12,
       "weight": 30,
       "timeOfDay": "DAY"
     },
     {
-      "speciesId": "nidoran-m",
+      "speciesId": "nidoranm",
       "minLevel": 12,
       "maxLevel": 12,
       "weight": 30,

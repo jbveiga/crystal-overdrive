@@ -1,12 +1,17 @@
 # Open items (noticed, not yet queued)
 
 ## Project review, 2026-11-28
-- [ ] Enable TypeScript `strict` (33 errors when measured).
+- [ ] Enable TypeScript `strict` (33 errors when measured on 2026-11-28 and 2026-12-19; **5 errors remain in 4 files** after fixing 28 with real types, so `strict` is still off in `tsconfig.json`). All 5 remaining errors are pinned by existing tests that assert the current runtime values:
+  - `src/world/interactions/FastShipAndVermilionInteractions.ts:131` (`p.status = undefined`, TS2322; `tests/world/ssAquaAndVermilion.test.ts:194` expects `toBeUndefined()`, whereas `StatusCondition` uses `'NONE'` and `BattleMoveAndItemExecutor.ts:436` checks `defender.status === 'NONE'`).
+  - `src/world/interactions/MahoganyRocketHideoutInteractions.ts:65` (`p.status = undefined`, TS2322; `tests/world/mahoganyRocketHideout.test.ts:347` expects `toBeUndefined()`).
+  - `src/world/interactions/Route27AndTohjoFallsInteractions.ts:78` (`p.status = undefined`, TS2322; `tests/world/route27AndTohjoFalls.test.ts:269` expects `toBeUndefined()`).
+  - `src/world/interactions/FieldObstacleDispatcher.ts:222` (2 errors: `ctx.inventory.balls['master_ball']`, TS2551; `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:188` expects `balls['master_ball']` to be `1`, whereas `PokeballId` uses `'master-ball'`).
+  - Also noticed while aligning `AudioManager['playSfx']`: `src/world/OverworldItemfinderAndNpcStepper.ts:407` calls `ctx.audioManager?.playSfx?.('sfx_alarm')` (hidden by `OverworldTickerContext.audioManager: any`), and no `sfx_alarm` asset exists in `public/assets/audio/sfx/`.
 - [ ] Type-check `tests/` (about 140 errors when measured).
 - [ ] Dev dependency advisories; fixing needs a major Vitest upgrade.
 - [ ] Confirm two one-way warps: Goldenrod Underground switch room -> Goldenrod City; Underground warehouse -> Dept Store 1F.
 - [ ] Not audited: mobile layout, ticker allocations, algorithm efficiency.
-- [ ] Hygiene: unused `@pixi/tilemap`, two lockfiles (`bun.lock` was not updated for `playwright-core`), `window.syncGitHubIssues` shipped to players, `metadata.json` Gemini capability.
+- [ ] Hygiene: two lockfiles (`bun.lock` was not updated for `playwright-core`), `metadata.json` Gemini capability.
 
 ## agent-queue-kit adoption, 2026-11-29
 - [ ] `SuicuneAndBeastsCutscenes.ts` returns early under test, so its timed sequences are never tested.
@@ -14,18 +19,23 @@
 
 ## Town map wild species, 2026-12-03
 - [ ] No wild table anywhere contains mareep, flaaffy, girafarig, vulpix, mankey, pinsir or scyther, so they were removed from the town map; decide whether to add them to map encounters.
-- [ ] `WhirlIslandsInteractions.ts` (L34-43) gates Lugia behind `silver_wing` (`has_silver_wing` / `EVENT_GOT_SILVER_WING`), which has no in-game NPC or item giver yet (Pewter City's Silver Wing gift is unimplemented); `lugia` remains in `whirl_islands.wildSpecies` for the existing static encounter and `tests/JohtoAreaBugsAudit.test.ts`.
-- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet; `tohjo_falls.json` and `route_27.json` also have no `waterEncounters`.
+- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet.
+
+## Water encounters parity, 2026-12-19
+- [ ] `scripts/pokecrystal_raw/data__wild__kanto_water.asm` is not present in the local snapshot (only `data__wild__johto_water.asm`, `data__wild__johto_grass.asm`, and `data__wild__kanto_grass.asm` exist). `tohjo_falls.json` and `route_27.json` (plus other Kanto water maps such as `route_19`–`route_26`, `pallet_town`, `vermilion_city`, `cerulean_city`, `fuchsia_city`, `cinnabar_island`) have no `waterEncounters` because they are not in `data__wild__johto_water.asm`; `TOHJO_FALLS` and `ROUTE_27` appear in `data__wild__kanto_grass.asm`, so their water tables belong to the missing `kanto_water.asm` rather than `johto_water.asm`.
+- [ ] `dark_cave_violet_entrance.json`, `dark_cave_blackthorn_entrance.json`, and `blackthorn_city.json` have canonical `waterEncounters` from `data__wild__johto_water.asm`, but currently contain `0` water tiles (`collisionGrid === 3`) in their map files.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
-- [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).
 
 ## Preload asset cleanup, 2026-12-03
 - [ ] `public/assets/sprites/pokeballs/` (34 PNGs) is unused at runtime (the game loads Poké Ball sprites from `public/assets/sprites/items/`), though `tests/MapData.test.ts` and `scripts/fetch-pokeballs-and-vfx.cjs` still reference it; decide whether to prune the unused folder.
 
 ## Pokédex modal styles, 2026-12-19
 - [x] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (restored from `6c2e874^` and `KNOWN_STYLE_PLACEHOLDER_FILES` emptied in `tests/ui/pokedexModalStyles.test.ts`).
-- [ ] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`).
-- [ ] Non-`S` inline styles in `src/ui/start-menu/PokedexModalRenderer.ts` (sort label, gen/scan pills, roster meta, habitat header/chips) remain at `9px`–`10px`; outside the 8 restored `S` entries.
+- [x] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`). (Fixed via paired quote matching `(?:"([^"]*)"|'([^']*)')`; covered by `tests/helpers/MockDomEnv.test.ts`.)
+
+## Pokédex roster typography & contrast, 2026-12-19
+- [ ] Live browser visual verification at `1280x800` (actual rendered row count, scrolling, wrapping of long dual-types, and visual dimming of unseen rows without `opacity: 0.6`) and at `375px` (stacked 3-column layout, header pill wrap, filter ribbon scroll, habitat chips, and stage bay pills) has not been performed yet.
+- [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, and wild encounter files only (no Pokédex UI/engine asm files).
 
 ## Trainer Card & Save styles, 2026-12-19
 - [ ] `StartMenuUI.openBugContestLeaderboard()` has no button or keyboard shortcut wired in `src/` (only callable programmatically or via tests).
@@ -37,10 +47,28 @@
 - [ ] Start menu position below the BUG button and 9-row fit at `375x700` were proved by CSS/rect evaluation tests only; not yet visually verified in a live browser.
 
 ## Keyboard focus-visible styles, 2026-12-19
-- [ ] `src/ui/BugContestSpecimenSwapModal.ts:330,333` sets `style.outline = this.activeFocusIndex === ... ? '3px solid #F6F8F3' : 'none'` via JS, which writes an inline `outline: none` on the inactive button and can override the global `:focus-visible` rule if tabbed to.
 - [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
 
 ## Reduced motion styles, 2026-12-19
-- [ ] `#retro-loader` in `index.html` (`pokeballWobble`, `progressStripes`, fade transition) renders before `src/main.ts` injects `#global-neo-kanto-styles`, so it still animates prior to JS startup unless an inline `@media (prefers-reduced-motion: reduce)` rule is added to `index.html`.
 - [ ] Non-reduced-motion CSS still contains `transition: all` declarations and layout-property animations across `src/ui` (out of scope for the reduced-motion media override).
 - [ ] Reduced-motion rendering (and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.
+
+## Pewter City Silver Wing, 2026-12-19
+- [ ] `tests/world/townMapWildSpecies.test.ts:89` still mentions "no in-game Silver Wing giver yet — see OPEN_ITEMS.md" inside its `mechanism` text (left untouched to avoid editing existing tests).
+- [ ] Pewter City Gramps overworld sprite/dialogue and the `SILVER WING` `KEY ITEM` card in `BagAndMartUI` have not yet been visually inspected in a live browser.
+
+## Map species ID normalization, 2026-12-19
+- [ ] `src/battle/CatchCalculator.ts` (`MOON_STONE_EVOLVERS`) lists `'nidoran_f'`, `'nidoran-f'`, `'nidoran_m'`, and `'nidoran-m'`, missing the canonical `'nidoranf'` / `'nidoranm'` IDs returned by `PokemonFactory.create`.
+- [ ] `src/world/npcs/violetToUnionCaveNpcs.ts` still uses `'nidoran-f'` / `'nidoran-m'` in trainer team definitions (outside map JSON wild encounter tables).
+- [ ] `route_38.json` and `route_39.json` still contain `farfetchd` (already documented as `KNOWN_EXTRAS` in `tests/world/wildEncounterTimeOfDayCanon.test.ts` and asserted in `tests/world/route38AndRoute39Completion.test.ts`, though absent from `scripts/pokecrystal_raw/data__wild__johto_grass.asm`).
+- [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
+
+## Pokédex roster keyboard buttons, 2026-12-19
+- [ ] ArrowUp/ArrowDown keyboard navigation between Pokédex roster rows is not implemented (only `Tab`/`Shift+Tab` through `<button>` rows and the `PREV`/`NEXT` buttons exist).
+- [ ] Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run.
+
+## MockDomEnv attribute parser, 2026-12-19
+- [ ] 5 legacy test files keep private `MockElement` clones using the old `([a-z0-9_-]+)=["']([^"']*)["']` attribute regex: `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/AgentModularArchitectureSlice4.test.ts`, and `tests/BugContestTournaments.test.ts`.
+- [ ] 5 UI test files keep local quote-aware `parseHtmlTree` / tag-scanner helpers (also needed for nested DOM tree parsing) whose comments still reference the old `MockElement.innerHTML` truncation: `tests/ui/pokedexRosterTypography.test.ts`, `tests/ui/pokedexRosterKeyboard.test.ts`, `tests/ui/pokedexModalTypography.test.ts`, `tests/ui/trainerCardAndSaveStyles.test.ts`, and `tests/ui/pokedexModalStyles.test.ts`.
+- [ ] `MockElement.getAttribute` still returns `this.attributes[attr] || null`, so empty-string attributes (`data-x=""` / `data-x=''`) return `null` from `getAttribute` even though `attributes['data-x']` is `""`.
+- [ ] `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values).

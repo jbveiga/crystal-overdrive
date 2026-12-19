@@ -25,6 +25,7 @@ import { createKantoSaffronNpcs } from './npcs/kantoSaffronNpcs';
 import { createKantoCeladonNpcs } from './npcs/kantoCeladonNpcs';
 import { createKantoCeruleanNpcs } from './npcs/kantoCeruleanNpcs';
 import { createKantoFuchsiaNpcs } from './npcs/kantoFuchsiaNpcs';
+import { createKantoPewterNpcs } from './npcs/kantoPewterNpcs';
 
 // Re-export shared entities, types, and functions for 100% backward compatibility
 export {
@@ -56,6 +57,7 @@ export function createNpcsByMap(): Record<string, GridEntity[]> {
     ...createKantoCeladonNpcs(),
     ...createKantoCeruleanNpcs(),
     ...createKantoFuchsiaNpcs(),
+    ...createKantoPewterNpcs(),
   };
 
   const DEFAULT_LORE = [

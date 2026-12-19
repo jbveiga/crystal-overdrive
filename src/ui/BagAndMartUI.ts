@@ -423,11 +423,16 @@ export class BagAndMartUI {
     const ownedItems = MART_MEDICINE_CATALOG.filter((m) => (this.inventory.items?.[m.id] ?? 0) > 0);
     const ownedRepels = MART_REPEL_CATALOG.filter((r) => (this.inventory.items?.[r.id] ?? 0) > 0);
     const ownedStones = EVOLUTION_STONE_CATALOG.filter((s) => this.getOwnedStoneCount(s) > 0);
+    const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(
+      this.inventory,
+      Boolean(this.onUseItemfinder)
+    );
     const hasBerries = Object.values(this.inventory.berries || {}).some((c) => (c ?? 0) > 0);
     if (
       ownedItems.length === 0 &&
       ownedRepels.length === 0 &&
       ownedStones.length === 0 &&
+      ownedKeyItems.length === 0 &&
       !this.onUseItemfinder &&
       !hasBerries
     ) {
@@ -591,6 +596,8 @@ export class BagAndMartUI {
       });
       container.appendChild(finderCard);
     }
+
+    BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems);
 
     const berryEntries = Object.entries(this.inventory.berries || {}).filter(([, c]) => (c ?? 0) > 0);
     for (const [berryId, count] of berryEntries) {

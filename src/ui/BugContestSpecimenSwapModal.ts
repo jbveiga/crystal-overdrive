@@ -327,10 +327,10 @@ export class BugContestSpecimenSwapModal {
     const btnReplace = this.rootElement?.querySelector('#btn-replace-catch') as HTMLButtonElement | null;
 
     if (btnKeep) {
-      btnKeep.style.outline = this.activeFocusIndex === 0 ? '3px solid #F6F8F3' : 'none';
+      btnKeep.style.outline = this.activeFocusIndex === 0 ? '3px solid #F6F8F3' : '';
     }
     if (btnReplace) {
-      btnReplace.style.outline = this.activeFocusIndex === 1 ? '3px solid #F6F8F3' : 'none';
+      btnReplace.style.outline = this.activeFocusIndex === 1 ? '3px solid #F6F8F3' : '';
     }
   }
 

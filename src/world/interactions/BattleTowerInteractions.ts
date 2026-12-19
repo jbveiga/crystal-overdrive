@@ -47,7 +47,7 @@ export function buildBattleTowerOpponent(template: TowerTrainerTemplate, level: 
 }
 
 export function awardBattleTowerPrize(
-  items: Record<string, number>,
+  items: Partial<Record<string, number>>,
   rng: () => number = Math.random
 ): { itemId: string; qty: number } {
   const itemId = BATTLE_TOWER_VITAMINS[Math.floor(rng() * BATTLE_TOWER_VITAMINS.length) % BATTLE_TOWER_VITAMINS.length];
@@ -82,6 +82,7 @@ export const handleBattleTowerReceptionist: NpcInteractionHandler = (targetNpc, 
 
       const fight = (round: number): void => {
         if (round >= BATTLE_TOWER_STREAK) {
+          if (!ctx.inventory.items) ctx.inventory.items = {};
           const prize = awardBattleTowerPrize(ctx.inventory.items);
           ctx.storyFlags.add('battle_tower_streak_won');
           ctx.openDialogue(

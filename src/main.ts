@@ -506,7 +506,7 @@ async function bootstrap() {
     addOverworldItemToInventory,
     removeItemBall: (eventFlag) => overworldRenderer.removeItemBall(eventFlag),
     syncMapOverworldItems,
-    refreshItemfinderRadar: (playSonar) => OverworldTickerCoordinator.refreshItemfinderRadar(playSonar, getTickerContext()),
+    refreshItemfinderRadar: (playSonar) => OverworldTickerCoordinator.refreshItemfinderRadar(playSonar ?? false, getTickerContext()),
     saveCurrentGame,
     renderMap: (map) => overworldRenderer.renderMap(map, lookupMap),
     setSurfEnabled: (enabled) => mapManager.setSurfEnabled(enabled),
@@ -528,7 +528,7 @@ async function bootstrap() {
     playTradeAnimation: (params, onComplete) => overworldHUD.playTradeAnimation(params, onComplete),
     showToast: (msg) => overworldHUD.showToast(msg),
     healPlayerParty: (playAnim) => healPlayerParty(playAnim),
-    playHealingAnimation: (partyCount, onComplete) => overworldHUD.playHealingAnimation(partyCount, onComplete),
+    playHealingAnimation: (partyCount, onComplete) => overworldHUD.playHealingAnimation(partyCount ?? 1, onComplete),
     playFieldRestAnimation: (onComplete) => overworldHUD.playFieldRestAnimation(onComplete),
     saveCurrentGame,
     openMart: (martId?: string) => bagUI.openMart(martId || mapManager.getCurrentMap()?.id),
@@ -582,7 +582,7 @@ async function bootstrap() {
   modalRegistry.mountReportButton({
     uiOverlay: document.getElementById('ui-overlay') || document.body, mapManager, player, getGameState: () => gameState, inventory, playerParty,
   });
-  window.syncGitHubIssues = syncGitHubIssues;
+  if (import.meta.env.DEV) { window.syncGitHubIssues = syncGitHubIssues; }
   console.log('⚡ Crystal Overdrive Vertical Slice 100% playable & booted!');
 }
 window.addEventListener('DOMContentLoaded', bootstrap);
