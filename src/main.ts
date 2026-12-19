@@ -582,7 +582,7 @@ async function bootstrap() {
   modalRegistry.mountReportButton({
     uiOverlay: document.getElementById('ui-overlay') || document.body, mapManager, player, getGameState: () => gameState, inventory, playerParty,
   });
-  window.syncGitHubIssues = syncGitHubIssues;
+  if (import.meta.env.DEV) { window.syncGitHubIssues = syncGitHubIssues; }
   console.log('⚡ Crystal Overdrive Vertical Slice 100% playable & booted!');
 }
 window.addEventListener('DOMContentLoaded', bootstrap);
