@@ -90,3 +90,17 @@
 - [ ] `src/ui/DayCareModalUI.ts` uses `card.setAttribute?.(...)` solely because `tests/Route34DayCare.test.ts`'s private `MockElement` omits `setAttribute` (left untouched to avoid editing an existing test); remove `?.` if `tests/Route34DayCare.test.ts` is migrated to `tests/helpers/MockDomEnv.ts`.
 - [ ] Live browser / screen-reader announcement verification of the 6 updated dialogs has not been performed yet (only Vitest DOM tests were run).
 - [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, wild encounters, overworld/bug-contest asm, and palette/gfx files only (no menu/dialog UI asm files).
+
+## Modal dialog ARIA roles (Batch 2), 2026-12-19
+- [ ] Modals still left out (not in Batch 2 scope; still lack `role="dialog"`, `aria-modal="true"`, and accessible names):
+  - `#release-confirm-card` in `src/ui/box/BoxStylesAndReleaseModal.ts`
+  - `#bug-contest-leaderboard-modal` in `src/ui/start-menu/StartMenuDomSetup.ts` / `TrainerCardAndSaveRenderer.ts`
+  - `#save-confirm-modal` in `src/ui/start-menu/StartMenuDomSetup.ts` / `TrainerCardAndSaveRenderer.ts`
+  - `#move-learn-modal` in `src/ui/battle/BattleMoveMenuAndForgetModal.ts`
+  - `#evolution-scene-modal` in `src/ui/EvolutionSceneUI.ts`
+  - `#starter-choice-modal`, `#pokegear-modal`, `#pokecenter-heal-overlay`, `#field-rest-overlay`, and `#pokemon-trade-overlay` in `src/ui/OverworldHUDTemplate.ts` / `src/ui/hud/OverworldCutsceneAndPokegearModals.ts`
+  - `#kyle-trade-confirm-modal` in `src/ui/OverworldModalRegistry.ts`
+  - `#title-overwrite-modal`, `#title-options-modal`, and `#title-save-modal` in `src/ui/TitleScreenUI.ts` / `src/ui/title/TitleScreenModalsAndStyles.ts`
+- [ ] `src/ui/NamingModalUI.ts`, `src/ui/RadioTowerQuizUI.ts`, and `src/ui/DeptStoreElevatorUI.ts` use `card.setAttribute?.(...)` solely because private `MockElement` stubs in `tests/ProgressionNarrative.test.ts` (`NamingModalUI.ts`) and `tests/GoldenrodCity.test.ts` (`RadioTowerQuizUI.ts`, `DeptStoreElevatorUI.ts`) omit `setAttribute` (left untouched to avoid editing existing tests); remove `?.` if those tests are migrated to `tests/helpers/MockDomEnv.ts`.
+- [ ] `src/ui/DeptStoreElevatorUI.ts` displays the hardcoded title `GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY` even when opened inside Celadon Dept. Store (`currentMapId.includes('celadon')`); left unchanged since only ARIA attributes/IDs were in scope.
+- [ ] Live browser / screen-reader announcement verification of the 10 updated dialogs has not been performed yet (only Vitest DOM tests were run).

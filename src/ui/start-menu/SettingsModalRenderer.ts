@@ -166,7 +166,7 @@ export function buildSettingsModalHtml(
       <div style="position: sticky; top: 0; background: #0D1322; z-index: 3; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #22324F; padding-bottom: 10px; flex-shrink: 0;">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8;"></span>
-          <h2 style="margin: 0; font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">⚙️ SETTINGS // SYS.CONFIG</h2>
+          <h2 id="settings-modal-title" style="margin: 0; font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">⚙️ SETTINGS // SYS.CONFIG</h2>
         </div>
         <button id="close-settings-x-btn" aria-label="Close Settings" class="neo-kanto-tactile-btn" style="background: #141E33; border: 1.5px solid #22324F; box-shadow: 0 2px 0 0 #070B14; border-radius: 6px; color: #f8fafc; font-size: 14px; font-weight: 900; cursor: pointer; padding: 4px 10px;">✕</button>
       </div>

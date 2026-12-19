@@ -290,6 +290,9 @@ export class TownMapUI {
     const card = document.createElement('div');
     card.id = 'town-map-card';
     card.className = `interactive ${isMobile ? 'mobile-viewport' : ''}`;
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', 'town-map-title');
     card.style.cssText = `
       background: #0D1322;
       border: ${isMobile ? 'none' : '2px solid #22324F'};
@@ -330,7 +333,7 @@ export class TownMapUI {
       ">
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;">
           <span style="font-size: 16px; flex-shrink: 0;">🗺️</span>
-          <span class="town-map-header-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #FFD028; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          <span id="town-map-title" class="town-map-header-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #FFD028; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             JOHTO REGIONAL RADAR // POKÉGEAR MAP
           </span>
           <div class="town-map-gps-pill" style="display: flex; align-items: center; gap: 6px; margin-left: 8px; flex-shrink: 0;">

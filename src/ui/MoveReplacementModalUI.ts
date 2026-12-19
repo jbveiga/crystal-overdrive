@@ -112,6 +112,9 @@ export class MoveReplacementModalUI {
       const card = document.createElement('div');
       card.id = 'move-replacement-card';
       card.className = 'interactive';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-labelledby', 'move-replacement-title');
       card.style.cssText = `
         background: #0D1322;
         border: 2px solid #22324F;
@@ -134,7 +137,7 @@ export class MoveReplacementModalUI {
       const headerHtml = `
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #22324F; padding-bottom: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">
+            <span id="move-replacement-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">
               LEARN NEW MOVE // TACTICAL UPGRADE
             </span>
           </div>

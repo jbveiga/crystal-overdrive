@@ -142,7 +142,7 @@ export class PokedexModalRenderer {
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
           <div style="min-width: 0;">
             <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px;">DEXSPHERE OS // KANTO-JOHTO ARCHIVE</div>
-            <h2 style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">📕 PROF. OAK DIGITAL POKéDEX</h2>
+            <h2 id="pokedex-modal-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">📕 PROF. OAK DIGITAL POKéDEX</h2>
           </div>
         </div>
 

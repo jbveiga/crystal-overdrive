@@ -212,6 +212,9 @@ export class RadioTowerQuizUI {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const card = document.createElement('div');
     card.id = 'radio-tower-quiz-container';
+    card.setAttribute?.('role', 'dialog');
+    card.setAttribute?.('aria-modal', 'true');
+    card.setAttribute?.('aria-labelledby', 'radio-tower-quiz-title');
     card.style.cssText = isMobile
       ? `
         width: 100vw;
@@ -251,7 +254,7 @@ export class RadioTowerQuizUI {
     `;
     freqHeader.innerHTML = `
       <div>
-        <div style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
+        <div id="radio-tower-quiz-title" style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
           📻 GOLDENROD RADIO TOWER // QUIZ TERMINAL
         </div>
         <div style="font-size: 11px; color: #8A9DBF; margin-top: 2px;">

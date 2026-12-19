@@ -119,7 +119,7 @@ export class TrainerCardAndSaveRenderer {
                   <span style="background: #FFD028; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px;">LEAGUE ID</span>
                   <span style="font-family: 'Space Mono', monospace; font-size: 9px; color: #94A3B8; letter-spacing: 0.5px;">INDIGO PLATEAU REGISTRATION</span>
                 </div>
-                <h1 style="font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 900; color: #FFD028; margin: 4px 0 0 0; letter-spacing: -0.5px;">TRAINER PASSPORT</h1>
+                <h1 id="trainer-card-title" style="font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 900; color: #FFD028; margin: 4px 0 0 0; letter-spacing: -0.5px;">TRAINER PASSPORT</h1>
               </div>
 
               <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
