@@ -357,7 +357,7 @@ export class NamingModalUI {
       </div>
 
       <!-- Mobile & Test Compatible Synchronized Input -->
-      <input id="rival-name-input" type="text" maxlength="15" value="${this.currentName}" placeholder="NAME..."
+      <input id="rival-name-input" type="text" maxlength="15" value="${this.currentName}" placeholder="NAME..." aria-label="Rival name"
         inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" style="
         pointer-events: auto !important;
         position: absolute;

@@ -200,7 +200,7 @@ export function buildSettingsModalHtml(
             <div style="${titleLabelStyle}">BGM VOLUME</div>
             <div style="${subLabelStyle}">Music playback level (<span id="settings-bgm-val">${Math.round(bgmVolume * 100)}%</span>)</div>
           </div>
-          <input id="settings-bgm-slider" type="range" min="0" max="100" value="${Math.round(bgmVolume * 100)}" style="accent-color: #38bdf8; cursor: pointer; width: 130px;" />
+          <input id="settings-bgm-slider" type="range" min="0" max="100" value="${Math.round(bgmVolume * 100)}" aria-label="BGM volume" style="accent-color: #38bdf8; cursor: pointer; width: 130px;" />
         </div>
 
         <!-- SFX Volume Slider -->
@@ -209,7 +209,7 @@ export function buildSettingsModalHtml(
             <div style="${titleLabelStyle}">SFX VOLUME</div>
             <div style="${subLabelStyle}">Sound effects & cries (<span id="settings-sfx-val">${Math.round(soundVolume * 100)}%</span>)</div>
           </div>
-          <input id="settings-sfx-slider" type="range" min="0" max="100" value="${Math.round(soundVolume * 100)}" style="accent-color: #38bdf8; cursor: pointer; width: 130px;" />
+          <input id="settings-sfx-slider" type="range" min="0" max="100" value="${Math.round(soundVolume * 100)}" aria-label="SFX volume" style="accent-color: #38bdf8; cursor: pointer; width: 130px;" />
         </div>
 
         <!-- 8-Bit Chiptune APU Mode Toggle -->
