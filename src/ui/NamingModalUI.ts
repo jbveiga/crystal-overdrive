@@ -237,7 +237,7 @@ export class NamingModalUI {
             border: 1.5px solid ${preset === this.currentName ? '#fca5a5' : '#22324F'};
             box-shadow: 0 3px 0 0 #070B14;
             font-family: 'Space Mono', monospace;
-            transition: all 0.12s ease;
+            transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
           ">★ ${preset}</button>
         `
         ).join('')}

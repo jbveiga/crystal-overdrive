@@ -274,7 +274,7 @@ export class MoveReplacementModalUI {
           text-align: left;
           min-height: 64px;
           min-width: 0;
-          transition: all 0.2s ease;
+          transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
           pointer-events: auto !important;
         `;
 
@@ -342,7 +342,7 @@ export class MoveReplacementModalUI {
         cursor: pointer;
         text-align: center;
         width: 100%;
-        transition: all 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         pointer-events: auto !important;
         margin-top: 4px;
       `;

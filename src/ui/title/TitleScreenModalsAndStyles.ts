@@ -98,7 +98,7 @@ export function renderMainMenu({
     box-shadow: ${continueFocused && hasSaveData ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'};
     opacity: ${hasSaveData ? '1' : '0.48'};
     cursor: ${hasSaveData ? 'pointer' : 'not-allowed'};
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
   `;
 
   if (hasSaveData && preview) {
@@ -179,7 +179,7 @@ export function renderMainMenu({
     border: 2px solid ${newGameFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'};
     box-shadow: ${newGameFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'};
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   `;
   newGameBtn.innerHTML = `
     <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
@@ -211,7 +211,7 @@ export function renderMainMenu({
     border: 2px solid ${optionsFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'};
     box-shadow: ${optionsFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'};
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   `;
   optionsBtn.innerHTML = `
     <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
@@ -229,7 +229,7 @@ export function renderMainMenu({
   const saveDataFocused = cursorIndex === 3;
   const saveDataBtn = document.createElement('div');
   saveDataBtn.id = 'title-opt-save-data';
-  saveDataBtn.style.cssText = `display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 12px; background: ${saveDataFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'}; border: 2px solid ${saveDataFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'}; box-shadow: ${saveDataFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'}; cursor: pointer; transition: all 0.15s ease;`;
+  saveDataBtn.style.cssText = `display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 12px; background: ${saveDataFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'}; border: 2px solid ${saveDataFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'}; box-shadow: ${saveDataFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'}; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;`;
   saveDataBtn.innerHTML = `
     <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
       ${saveDataFocused ? '▶ ' : ''}SAVE DATA

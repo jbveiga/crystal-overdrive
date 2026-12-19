@@ -48,8 +48,12 @@
 - [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
 
 ## Reduced motion styles, 2026-12-19
-- [ ] Non-reduced-motion CSS still contains `transition: all` declarations and layout-property animations across `src/ui` (out of scope for the reduced-motion media override).
+- [ ] Non-reduced-motion CSS still contains 13 `transition: width` bar animations across `src/ui` (`PartyManagementUI.ts`, `battleHudStyles.ts`, `PokedexModalRenderer.ts`) and `index.html` (`#loader-progress-fill`) — out of scope for removing `transition: all`.
 - [ ] Reduced-motion rendering (and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.
+
+## Explicit CSS transitions, 2026-12-19
+- [ ] Live browser visual verification of the 14 converted transitions across the 8 screens has not been performed yet.
+- [ ] `#box-release-btn` in `src/ui/BoxManagementUI.ts:587-598` sets `background`, `color`, and `border` with `!important` inline, overriding its JS `mouseenter`/`mouseleave` color/border hover changes in a real browser (left untouched since only `transition: all` was in scope).
 
 ## Pewter City Silver Wing, 2026-12-19
 - [ ] `tests/world/townMapWildSpecies.test.ts:89` still mentions "no in-game Silver Wing giver yet — see OPEN_ITEMS.md" inside its `mechanism` text (left untouched to avoid editing existing tests).

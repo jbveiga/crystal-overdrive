@@ -434,7 +434,7 @@ export class TownMapUI {
                     border: none;
                     border-radius: 4px;
                     cursor: pointer;
-                    transition: all 0.15s ease;
+                    transition: background-color 0.15s ease, color 0.15s ease;
                   "
                 >
                   ${f === 'ALL' ? 'ALL NODES' : f === 'GYMS' ? 'GYMS (8)' : f}

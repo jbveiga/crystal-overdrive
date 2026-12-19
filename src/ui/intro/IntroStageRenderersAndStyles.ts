@@ -136,7 +136,7 @@ export function renderGenderSelectStage({
           border: 3px solid ${boySelected ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)'};
           box-shadow: ${boySelected ? '0 0 24px rgba(56, 189, 248, 0.45)' : 'none'};
           cursor: pointer;
-          transition: all 0.15s ease;
+          transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         ">
           <div data-walk-sprite="boy" class="intro-pixel-sprite" style="
             width: 48px;
@@ -162,7 +162,7 @@ export function renderGenderSelectStage({
           border: 3px solid ${girlSelected ? '#fb7185' : 'rgba(148, 163, 184, 0.25)'};
           box-shadow: ${girlSelected ? '0 0 24px rgba(251, 113, 133, 0.45)' : 'none'};
           cursor: pointer;
-          transition: all 0.15s ease;
+          transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         ">
           <div data-walk-sprite="girl" class="intro-pixel-sprite" style="
             width: 48px;
