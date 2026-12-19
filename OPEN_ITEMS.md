@@ -39,7 +39,6 @@
 
 ## Trainer Card & Save styles, 2026-12-19
 - [ ] `StartMenuUI.openBugContestLeaderboard()` has no button or keyboard shortcut wired in `src/` (only callable programmatically or via tests).
-- [ ] Unused `S` entries (`cardSection`, `telemetryPill`, `subMono`) remain in `src/ui/start-menu/TrainerCardAndSaveRenderer.ts`.
 - [ ] Visual appearance of the Trainer Card, Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.
 
 ## Start menu & BUG button layout, 2026-12-19
