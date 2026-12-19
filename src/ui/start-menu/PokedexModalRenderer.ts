@@ -39,6 +39,14 @@ const S = {
   paneBox: "background: #141E33; border: 1px solid #22324F; border-radius: 8px; box-shadow: 0 4px 0 0 #070B14;",
 } as const;
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export class PokedexModalRenderer {
   public selectedDexSpeciesId: string = 'cyndaquil';
   public dexFilter: 'ALL' | 'JOHTO' | 'KANTO' | 'CAUGHT' | 'SEEN' | 'HABITAT' = 'ALL';
@@ -413,28 +421,38 @@ export class PokedexModalRenderer {
         const bg = isSelected ? '#192846' : '#080E1D';
         const sCol = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#94A3B8';
 
+        const accessibleStatus = isCaught ? 'Caught' : isSeen ? 'Seen' : 'Unregistered';
+        const accessibleName = escapeHtmlAttr(
+          isSeen
+            ? `#${dexNum} ${sp.name}, ${accessibleStatus}`
+            : `#${dexNum} Unknown species, ${accessibleStatus}`
+        );
+
         const thumb = isSeen
           ? `<img src="./assets/sprites/pokemon/${sp.id}_front.png" alt="${sp.name}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width:28px;height:28px;image-rendering:pixelated;object-fit:contain;" />`
-          : '<div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141E33;border-radius:4px;font-family:\'Space Mono\',monospace;font-size:11px;font-weight:800;color:#94A3B8;">?</div>';
+          : '<span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141E33;border-radius:4px;font-family:\'Space Mono\',monospace;font-size:11px;font-weight:800;color:#94A3B8;">?</span>';
 
         return `
-          <div
+          <button
+            type="button"
             data-dex-id="${sp.id}"
+            aria-label="${accessibleName}"
+            aria-pressed="${isSelected ? 'true' : 'false'}"
             class="neo-kanto-tactile-btn"
-            style="background:${bg};border:1.5px solid ${bCol};box-shadow:${isSelected ? '0 0 10px rgba(255,208,40,0.35), 0 2px 0 0 #070B14' : '0 2px 0 0 #070B14'};border-radius:6px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;opacity:1;"
+            style="width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;background:${bg};border:1.5px solid ${bCol};box-shadow:${isSelected ? '0 0 10px rgba(255,208,40,0.35), 0 2px 0 0 #070B14' : '0 2px 0 0 #070B14'};border-radius:6px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;opacity:1;"
           >
-            <div style="display:flex;align-items:center;gap:8px;">
+            <span style="display:flex;align-items:center;gap:8px;">
               <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#94A3B8;white-space:nowrap;">#${dexNum}</span>
               ${thumb}
-              <div style="line-height:1.2;">
-                <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:800;color:${isSelected ? '#FFD028' : isSeen ? '#F6F8F3' : '#94A3B8'};">${isSeen ? sp.name.toUpperCase() : '-----'}</div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:#94A3B8;">${isSeen ? sp.types.join(' / ') : 'Unknown Species'}</div>
-              </div>
-            </div>
-            <div style="font-family:'Space Mono',monospace;font-size:11px;font-weight:800;color:${sCol};white-space:nowrap;">
+              <span style="display:block;line-height:1.2;">
+                <span style="display:block;font-family:'Space Mono',monospace;font-size:12px;font-weight:800;color:${isSelected ? '#FFD028' : isSeen ? '#F6F8F3' : '#94A3B8'};">${isSeen ? sp.name.toUpperCase() : '-----'}</span>
+                <span style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:#94A3B8;">${isSeen ? sp.types.join(' / ') : 'Unknown Species'}</span>
+              </span>
+            </span>
+            <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:800;color:${sCol};white-space:nowrap;">
               ${isCaught ? '🔴 CAUGHT' : isSeen ? '👁️ SEEN' : '---'}
-            </div>
-          </div>
+            </span>
+          </button>
         `;
       })
       .join('');
@@ -442,7 +460,7 @@ export class PokedexModalRenderer {
     rosterList.innerHTML = rowsHtml;
 
     // Attach row click listeners
-    const rows = rosterList.querySelectorAll('div[data-dex-id]');
+    const rows = rosterList.querySelectorAll('button[data-dex-id]');
     rows.forEach((row) => {
       row.addEventListener('click', () => {
         const spId = row.getAttribute('data-dex-id');
@@ -615,11 +633,12 @@ export class PokedexModalRenderer {
     // Update selection highlight in roster list without full reload
     const rosterList = this.pokedexModal.querySelector('#dex-roster-list');
     if (rosterList) {
-      const rows = rosterList.querySelectorAll('div[data-dex-id]');
+      const rows = rosterList.querySelectorAll('button[data-dex-id]');
       rows.forEach((r) => {
         const rid = r.getAttribute('data-dex-id');
         const isTarget = rid === sp.id;
         const rowEl = r as HTMLElement;
+        rowEl.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
         if (isTarget) {
           rowEl.style.background = '#192846';
           rowEl.style.borderColor = '#FFD028';

@@ -105,7 +105,7 @@ describe('StartMenuUI — Neo-Kanto Google Stitch Modernization', () => {
     searchInput?.dispatchInput('chikorita');
 
     const rosterList = dexModal?.querySelector('#dex-roster-list');
-    const matchingRows = rosterList?.querySelectorAll('div[data-dex-id]');
+    const matchingRows = rosterList?.querySelectorAll('button[data-dex-id]');
     expect(matchingRows?.length).toBe(1);
     expect(matchingRows?.[0].getAttribute('data-dex-id')).toBe('chikorita');
 
@@ -141,22 +141,22 @@ describe('StartMenuUI — Neo-Kanto Google Stitch Modernization', () => {
 
     // Johto filter: 100 species (#152 to #251)
     filterJohto?.click();
-    let rows = rosterList?.querySelectorAll('div[data-dex-id]');
+    let rows = rosterList?.querySelectorAll('button[data-dex-id]');
     expect(rows?.length).toBe(100);
 
     // Kanto filter: 151 species (#001 to #151)
     filterKanto?.click();
-    rows = rosterList?.querySelectorAll('div[data-dex-id]');
+    rows = rosterList?.querySelectorAll('button[data-dex-id]');
     expect(rows?.length).toBe(151);
 
     // Owned filter: 3 caught species
     filterOwned?.click();
-    rows = rosterList?.querySelectorAll('div[data-dex-id]');
+    rows = rosterList?.querySelectorAll('button[data-dex-id]');
     expect(rows?.length).toBe(3);
 
     // Seen filter: 7 seen species
     filterSeen?.click();
-    rows = rosterList?.querySelectorAll('div[data-dex-id]');
+    rows = rosterList?.querySelectorAll('button[data-dex-id]');
     expect(rows?.length).toBe(7);
 
     // Sort select by BST
@@ -292,7 +292,7 @@ describe('StartMenuUI — Neo-Kanto Google Stitch Modernization', () => {
 
     // Search by habitat route name "Route 29" -> Pidgey, Sentret, Rattata, Hoothoot, Hoppip
     searchInput?.dispatchInput('Route 29');
-    let matchingRows = rosterList?.querySelectorAll('div[data-dex-id]') || [];
+    let matchingRows = rosterList?.querySelectorAll('button[data-dex-id]') || [];
     expect(matchingRows.length).toBeGreaterThan(0);
     const pidgeyRow = matchingRows.find((r) => r.getAttribute('data-dex-id') === 'pidgey');
     expect(pidgeyRow).toBeDefined();
@@ -318,7 +318,7 @@ describe('StartMenuUI — Neo-Kanto Google Stitch Modernization', () => {
     const filterHabitat = dexModal?.querySelector('#dex-filter-habitat');
     expect(filterHabitat).toBeDefined();
     filterHabitat?.click();
-    matchingRows = reopenedRoster?.querySelectorAll('div[data-dex-id]') || [];
+    matchingRows = reopenedRoster?.querySelectorAll('button[data-dex-id]') || [];
     expect(matchingRows.length).toBeGreaterThan(10);
     // Cyndaquil has no wild route habitat in Johto landmarks, so it shouldn't appear in HABITATS filter
     expect(matchingRows.some((r) => r.getAttribute('data-dex-id') === 'cyndaquil')).toBe(false);

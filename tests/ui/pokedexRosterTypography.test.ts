@@ -379,7 +379,7 @@ describe('PokedexModalRenderer — Roster Typography, Contrast & 1280x800 Row De
     const dexModal = openPokedexViaStartMenu();
     const rosterColumnBg = parseColor('#141E33')!.rgb;
     const rosterList = dexModal.querySelector('#dex-roster-list')!;
-    const domRows = rosterList.querySelectorAll('div[data-dex-id]');
+    const domRows = rosterList.querySelectorAll('button[data-dex-id]');
     const parsedRows = parseHtmlTree(rosterList.innerHTML).filter((n) => n.attrs['data-dex-id']);
 
     const sampleCaught = allSpecies.find((s) => caughtSet.has(s.id))!;

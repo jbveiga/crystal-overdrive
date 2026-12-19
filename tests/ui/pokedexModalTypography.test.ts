@@ -457,7 +457,7 @@ describe('PokedexModalRenderer — Full Modal Typography, Contrast & Responsive 
       expect(btn, `missing ${variant.id}`).not.toBeNull();
       btn!.click();
 
-      const rows = dexModal.querySelector('#dex-roster-list')!.querySelectorAll('div[data-dex-id]');
+      const rows = dexModal.querySelector('#dex-roster-list')!.querySelectorAll('button[data-dex-id]');
       expect(rows.length, `${variant.filter} row count`).toBeGreaterThanOrEqual(variant.expectedMinRows);
 
       const stats = assertAllModalTextPasses(dexModal, `filter=${variant.filter}`);
@@ -494,7 +494,7 @@ describe('PokedexModalRenderer — Full Modal Typography, Contrast & Responsive 
 
     const dexModal = openPokedex();
     const rosterRows = () =>
-      dexModal.querySelector('#dex-roster-list')!.querySelectorAll('div[data-dex-id]');
+      dexModal.querySelector('#dex-roster-list')!.querySelectorAll('button[data-dex-id]');
 
     // 1. Unseen state: #dex-stage-status, ??? type capsule, 🔒 HABITAT ENCRYPTED, 🔒 ENCRYPTED scan pill
     rosterRows().find((r) => r.getAttribute('data-dex-id') === unseenSpecies.id)!.click();
@@ -540,7 +540,7 @@ describe('PokedexModalRenderer — Full Modal Typography, Contrast & Responsive 
     }
 
     const dexModal = openPokedex();
-    const rosterRows = dexModal.querySelector('#dex-roster-list')!.querySelectorAll('div[data-dex-id]');
+    const rosterRows = dexModal.querySelector('#dex-roster-list')!.querySelectorAll('button[data-dex-id]');
     const checkedTypes = new Set<string>();
 
     for (const [type, spId] of chosenByType.entries()) {

@@ -320,7 +320,7 @@ describe('TownMapUI and PokedexModalRenderer resolve normalized species via DOM 
     ];
 
     for (const c of checks) {
-      const rows = Array.from(modal.querySelectorAll('div[data-dex-id]')) as HTMLElement[];
+      const rows = Array.from(modal.querySelectorAll('button[data-dex-id]')) as HTMLElement[];
       const row = rows.find((r) => r.getAttribute('data-dex-id') === c.id) ?? null;
       expect(row, `Missing Pokédex row for ${c.id}`).not.toBeNull();
       row!.click();

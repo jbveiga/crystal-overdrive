@@ -59,3 +59,7 @@
 - [ ] `src/world/npcs/violetToUnionCaveNpcs.ts` still uses `'nidoran-f'` / `'nidoran-m'` in trainer team definitions (outside map JSON wild encounter tables).
 - [ ] `route_38.json` and `route_39.json` still contain `farfetchd` (already documented as `KNOWN_EXTRAS` in `tests/world/wildEncounterTimeOfDayCanon.test.ts` and asserted in `tests/world/route38AndRoute39Completion.test.ts`, though absent from `scripts/pokecrystal_raw/data__wild__johto_grass.asm`).
 - [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
+
+## Pokédex roster keyboard buttons, 2026-12-19
+- [ ] ArrowUp/ArrowDown keyboard navigation between Pokédex roster rows is not implemented (only `Tab`/`Shift+Tab` through `<button>` rows and the `PREV`/`NEXT` buttons exist).
+- [ ] Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run.
