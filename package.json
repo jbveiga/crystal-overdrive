@@ -16,7 +16,6 @@
     "review": "node scripts/project-optimization-review.cjs"
   },
   "dependencies": {
-    "@pixi/tilemap": "^5.0.2",
     "@pkmn/dex": "^0.8.0",
     "gsap": "^3.12.5",
     "howler": "^2.2.4",
