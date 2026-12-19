@@ -27,15 +27,15 @@ export {
 };
 
 const S = {
-  statRow: "${S.statRow}",
-  statLbl: "${S.statLbl}",
-  statTrack: "${S.statTrack}",
-  statVal: "${S.statVal}",
-  vitalsCard: "${S.vitalsCard}",
-  vitalsLbl: "${S.vitalsLbl}",
+  statRow: "display: flex; align-items: center; justify-content: space-between; gap: 8px;",
+  statLbl: "font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #DDE2F7; width: 44px;",
+  statTrack: "flex: 1; height: 6px; background: #141E33; border-radius: 3px; overflow: hidden;",
+  statVal: "font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #DDE2F7; width: 26px; text-align: right;",
+  vitalsCard: "background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px; text-align: center;",
+  vitalsLbl: "font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; font-weight: 700;",
   vitalsVal: "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 2px;",
-  stageNavBtn: "${S.stageNavBtn}",
-  filterBtn: "${S.filterBtn}",
+  stageNavBtn: "background: #080E1D; border: 1px solid #22324F; color: #F6F8F3; border-radius: 4px; padding: 4px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;",
+  filterBtn: "border-radius: 4px; padding: 5px 8px; font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer;",
   paneBox: "background: #141E33; border: 1px solid #22324F; border-radius: 8px; box-shadow: 0 4px 0 0 #070B14;",
 } as const;
 

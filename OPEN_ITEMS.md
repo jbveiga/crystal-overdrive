@@ -19,3 +19,8 @@
 - [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet; `tohjo_falls.json` and `route_27.json` also have no `waterEncounters`.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
 - [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).
+
+## Pokédex modal styles, 2026-12-19
+- [ ] `src/ui/start-menu/TrainerCardAndSaveRenderer.ts` still has literal `"${S.flexBetween}"` and `"${S.backBtn}"` placeholder strings in `S` (currently allowlisted in `KNOWN_STYLE_PLACEHOLDER_FILES` in `tests/ui/pokedexModalStyles.test.ts`; the next task should restore them and empty that list).
+- [ ] `tests/helpers/MockDomEnv.ts` `MockElement.innerHTML` attribute parser (`[^"']*`) truncates double-quoted `style="..."` values at embedded single quotes (e.g. `font-family: 'Space Mono'`).
+- [ ] Non-`S` inline styles in `src/ui/start-menu/PokedexModalRenderer.ts` (sort label, gen/scan pills, roster meta, habitat header/chips) remain at `9px`–`10px`; outside the 8 restored `S` entries.
