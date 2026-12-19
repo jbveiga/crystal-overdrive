@@ -58,10 +58,15 @@
 - [ ] Pewter City Gramps overworld sprite/dialogue and the `SILVER WING` `KEY ITEM` card in `BagAndMartUI` have not yet been visually inspected in a live browser.
 
 ## Map species ID normalization, 2026-12-19
-- [ ] `src/battle/CatchCalculator.ts` (`MOON_STONE_EVOLVERS`) lists `'nidoran_f'`, `'nidoran-f'`, `'nidoran_m'`, and `'nidoran-m'`, missing the canonical `'nidoranf'` / `'nidoranm'` IDs returned by `PokemonFactory.create`.
-- [ ] `src/world/npcs/violetToUnionCaveNpcs.ts` still uses `'nidoran-f'` / `'nidoran-m'` in trainer team definitions (outside map JSON wild encounter tables).
 - [ ] `route_38.json` and `route_39.json` still contain `farfetchd` (already documented as `KNOWN_EXTRAS` in `tests/world/wildEncounterTimeOfDayCanon.test.ts` and asserted in `tests/world/route38AndRoute39Completion.test.ts`, though absent from `scripts/pokecrystal_raw/data__wild__johto_grass.asm`).
 - [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
+
+## Moon Stone evolvers & trainer species IDs, 2026-12-19
+- [ ] `src/world/npcs/newBarkToSproutTowerNpcs.ts` lines 522 (`sage_troy`, Lv. 7) and 546 (`elder_li`, Lv. 10) still use `'hoot-hoot'` instead of canonical `'hoothoot'`. `tests/MapData.test.ts:607` asserts `speciesId: 'hoot-hoot', level: 10`, so changing `elder_li` requires a written exception to update that test.
+- [ ] `src/world/npcs/goldenrodCityNpcs.ts:147` (`cooltrainer_kate` on `route_34`) has an invalid move `'spikedepp'` on her Cloyster, which throws `Move "spikedepp" does not exist in Dex.` inside `BattleController.buildTrainerTeamInstances`.
+- [ ] `src/ui/start-menu/pokedexData.ts:19` uses `id: 'hoot-hoot'` instead of `'hoothoot'`.
+- [ ] `src/ui/battle/BattleBagAndPartySubModal.ts:367-380` (`allBallMeta`) omits Kurt's custom Apricorn balls (`moon-ball`, `lure-ball`, `level-ball`, `heavy-ball`, `love-ball`, `friend-ball`), so players cannot select a Moon Ball from the Battle Bag UI even though `CatchCalculator` supports it and `KurtCraftingManager` crafts it.
+- [ ] `scripts/pokecrystal_raw/` does not include `data__pokemon__evos_attacks.asm` or item-effect asm files to compare Gen 2 Moon Ball / Moon Stone rules directly against the disassembly (checked via `@pkmn/dex` Gen 2 evolution data instead).
 
 ## Pokédex roster keyboard buttons, 2026-12-19
 - [ ] ArrowUp/ArrowDown keyboard navigation between Pokédex roster rows is not implemented (only `Tab`/`Shift+Tab` through `<button>` rows and the `PREV`/`NEXT` buttons exist).
