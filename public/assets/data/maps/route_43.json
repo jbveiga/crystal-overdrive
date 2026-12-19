@@ -3334,7 +3334,7 @@
       "timeOfDay": "MORNING"
     },
     {
-      "speciesId": "farfetch_d",
+      "speciesId": "farfetchd",
       "minLevel": 16,
       "maxLevel": 16,
       "weight": 20,
@@ -3383,7 +3383,7 @@
       "timeOfDay": "DAY"
     },
     {
-      "speciesId": "farfetch_d",
+      "speciesId": "farfetchd",
       "minLevel": 16,
       "maxLevel": 16,
       "weight": 20,

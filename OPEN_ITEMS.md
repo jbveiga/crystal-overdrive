@@ -20,7 +20,6 @@
 - [ ] `scripts/pokecrystal_raw/data__wild__kanto_water.asm` is not present in the local snapshot (only `data__wild__johto_water.asm`, `data__wild__johto_grass.asm`, and `data__wild__kanto_grass.asm` exist). `tohjo_falls.json` and `route_27.json` (plus other Kanto water maps such as `route_19`–`route_26`, `pallet_town`, `vermilion_city`, `cerulean_city`, `fuchsia_city`, `cinnabar_island`) have no `waterEncounters` because they are not in `data__wild__johto_water.asm`; `TOHJO_FALLS` and `ROUTE_27` appear in `data__wild__kanto_grass.asm`, so their water tables belong to the missing `kanto_water.asm` rather than `johto_water.asm`.
 - [ ] `dark_cave_violet_entrance.json`, `dark_cave_blackthorn_entrance.json`, and `blackthorn_city.json` have canonical `waterEncounters` from `data__wild__johto_water.asm`, but currently contain `0` water tiles (`collisionGrid === 3`) in their map files.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
-- [ ] Map JSON species ID spelling differs across maps (`national_park.json`: `nidoran-m`/`nidoran-f`; `route_43.json`: `farfetch_d`; `route_38.json`/`route_39.json`: `farfetchd`).
 
 ## Preload asset cleanup, 2026-12-03
 - [ ] `public/assets/sprites/pokeballs/` (34 PNGs) is unused at runtime (the game loads Poké Ball sprites from `public/assets/sprites/items/`), though `tests/MapData.test.ts` and `scripts/fetch-pokeballs-and-vfx.cjs` still reference it; decide whether to prune the unused folder.
@@ -51,3 +50,9 @@
 ## Pewter City Silver Wing, 2026-12-19
 - [ ] `tests/world/townMapWildSpecies.test.ts:89` still mentions "no in-game Silver Wing giver yet — see OPEN_ITEMS.md" inside its `mechanism` text (left untouched to avoid editing existing tests).
 - [ ] Pewter City Gramps overworld sprite/dialogue and the `SILVER WING` `KEY ITEM` card in `BagAndMartUI` have not yet been visually inspected in a live browser.
+
+## Map species ID normalization, 2026-12-19
+- [ ] `src/battle/CatchCalculator.ts` (`MOON_STONE_EVOLVERS`) lists `'nidoran_f'`, `'nidoran-f'`, `'nidoran_m'`, and `'nidoran-m'`, missing the canonical `'nidoranf'` / `'nidoranm'` IDs returned by `PokemonFactory.create`.
+- [ ] `src/world/npcs/violetToUnionCaveNpcs.ts` still uses `'nidoran-f'` / `'nidoran-m'` in trainer team definitions (outside map JSON wild encounter tables).
+- [ ] `route_38.json` and `route_39.json` still contain `farfetchd` (already documented as `KNOWN_EXTRAS` in `tests/world/wildEncounterTimeOfDayCanon.test.ts` and asserted in `tests/world/route38AndRoute39Completion.test.ts`, though absent from `scripts/pokecrystal_raw/data__wild__johto_grass.asm`).
+- [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.

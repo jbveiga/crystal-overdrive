@@ -2599,8 +2599,8 @@ buildMapFromBlk({
   ],
   grassEncounters: [
     { speciesId: 'pidgey', minLevel: 12, maxLevel: 14, weight: 30 },
-    { speciesId: 'nidoran-m', minLevel: 12, maxLevel: 12, weight: 15 },
-    { speciesId: 'nidoran-f', minLevel: 12, maxLevel: 12, weight: 15 },
+    { speciesId: 'nidoranm', minLevel: 12, maxLevel: 12, weight: 15 },
+    { speciesId: 'nidoranf', minLevel: 12, maxLevel: 12, weight: 15 },
     { speciesId: 'drowzee', minLevel: 12, maxLevel: 14, weight: 20 },
     { speciesId: 'ditto', minLevel: 10, maxLevel: 14, weight: 10 },
     { speciesId: 'abra', minLevel: 10, maxLevel: 12, weight: 10 },
@@ -2732,8 +2732,8 @@ buildMapFromBlk({
   ],
   grassEncounters: [
     { speciesId: 'pidgey', minLevel: 13, maxLevel: 15, weight: 30 },
-    { speciesId: 'nidoran-m', minLevel: 13, maxLevel: 13, weight: 15 },
-    { speciesId: 'nidoran-f', minLevel: 13, maxLevel: 13, weight: 15 },
+    { speciesId: 'nidoranm', minLevel: 13, maxLevel: 13, weight: 15 },
+    { speciesId: 'nidoranf', minLevel: 13, maxLevel: 13, weight: 15 },
     { speciesId: 'growlithe', minLevel: 13, maxLevel: 15, weight: 20 },
     { speciesId: 'vulpix', minLevel: 13, maxLevel: 15, weight: 20 },
   ],

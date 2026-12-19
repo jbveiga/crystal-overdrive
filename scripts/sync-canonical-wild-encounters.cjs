@@ -9,10 +9,11 @@ const WATER_WEIGHTS = [60, 30, 10];
 
 function normalizeSpecies(raw) {
   let s = raw.toLowerCase().trim();
-  if (s === 'nidoran_m') return 'nidoran-m';
-  if (s === 'nidoran_f') return 'nidoran-f';
-  if (s === 'mr__mime' || s === 'mr_mime') return 'mrmime';
-  if (s === 'ho_oh') return 'ho-oh';
+  if (s === 'nidoran_m' || s === 'nidoran-m') return 'nidoranm';
+  if (s === 'nidoran_f' || s === 'nidoran-f') return 'nidoranf';
+  if (s === 'farfetch_d' || s === 'farfetch-d') return 'farfetchd';
+  if (s === 'mr__mime' || s === 'mr_mime' || s === 'mr-mime') return 'mrmime';
+  if (s === 'ho_oh' || s === 'ho-oh') return 'hooh';
   return s;
 }
 
