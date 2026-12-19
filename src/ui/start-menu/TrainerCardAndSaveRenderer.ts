@@ -29,6 +29,8 @@ const S = {
 } as const;
 
 export class TrainerCardAndSaveRenderer {
+  private contestLeaderboardReturnTarget: 'menu' | 'trainerCard' = 'menu';
+
   constructor(
     private trainerCardModal: HTMLDivElement,
     private contestLeaderboardModal: HTMLDivElement,
@@ -185,6 +187,13 @@ export class TrainerCardAndSaveRenderer {
           <div class="trainer-badges-rack" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px;">
             ${badgesHtml}
           </div>
+
+          <button
+            type="button"
+            id="open-contest-leaderboard-btn"
+            class="neo-kanto-tactile-btn"
+            style="width: 100%; min-height: 44px; margin-top: auto; background: #1E3A8A; color: #F6F8F3; border: 1.5px solid #FFD028; border-radius: 8px; padding: 10px 14px; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 3px 0 0 #070B14; box-sizing: border-box; pointer-events: auto;"
+          >🏆 CONTEST SCORES</button>
         </div>
       </div>
     `;
@@ -194,13 +203,37 @@ export class TrainerCardAndSaveRenderer {
       this.trainerCardModal.style.display = 'none';
       this.menuPanel.style.display = 'flex';
     });
+
+    this.trainerCardModal
+      .querySelector('#open-contest-leaderboard-btn')
+      ?.addEventListener('click', () => {
+        this.openBugContestLeaderboard('trainerCard');
+      });
   }
 
-  public openBugContestLeaderboard(): void {
+  public closeBugContestLeaderboard(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    this.contestLeaderboardModal.style.display = 'none';
+    const returnTo = this.contestLeaderboardReturnTarget;
+    this.contestLeaderboardReturnTarget = 'menu';
+    if (returnTo === 'trainerCard') {
+      this.trainerCardModal.style.display = 'flex';
+    } else {
+      this.menuPanel.style.display = 'flex';
+    }
+  }
+
+  public resetContestLeaderboardReturnTarget(): void {
+    this.contestLeaderboardReturnTarget = 'menu';
+  }
+
+  public openBugContestLeaderboard(returnTo: 'menu' | 'trainerCard' = 'menu'): void {
     BattleAudio.playMenuSound('CONFIRM');
+    this.contestLeaderboardReturnTarget = returnTo;
     this.menuPanel.style.display = 'none';
     this.trainerCardModal.style.display = 'none';
     this.contestLeaderboardModal.style.display = 'flex';
+    const backBtnLabel = returnTo === 'trainerCard' ? '← BACK TO CARD' : '← BACK TO MENU';
 
     const leaderboard =
       this.stateProvider.getBugContestLeaderboard?.() ?? DEFAULT_NPC_CONTEST_RECORDS.slice(0, 5);
@@ -284,7 +317,7 @@ export class TrainerCardAndSaveRenderer {
             <h2 style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 18px; font-weight: 900; color: #F6F8F3;">🏆 BUG-CATCHING CONTEST & STADIUM ARENA</h2>
           </div>
         </div>
-        <button id="close-contest-leaderboard-btn" class="neo-kanto-tactile-btn" style="${S.backBtn}">← BACK TO MENU</button>
+        <button id="close-contest-leaderboard-btn" class="neo-kanto-tactile-btn" style="${S.backBtn}">${backBtnLabel}</button>
       </div>
 
       <!-- Two-Column Bento: Bug Contest Leaderboard + Stadium Arena -->
@@ -335,9 +368,7 @@ export class TrainerCardAndSaveRenderer {
     this.contestLeaderboardModal
       .querySelector('#close-contest-leaderboard-btn')
       ?.addEventListener('click', () => {
-        BattleAudio.playMenuSound('CANCEL');
-        this.contestLeaderboardModal.style.display = 'none';
-        this.menuPanel.style.display = 'flex';
+        this.closeBugContestLeaderboard();
       });
 
     const launchBtns = this.contestLeaderboardModal.querySelectorAll('button[data-stadium-challenger]');

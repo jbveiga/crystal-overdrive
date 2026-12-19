@@ -38,8 +38,7 @@
 - [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, and wild encounter files only (no Pokédex UI/engine asm files).
 
 ## Trainer Card & Save styles, 2026-12-19
-- [ ] `StartMenuUI.openBugContestLeaderboard()` has no button or keyboard shortcut wired in `src/` (only callable programmatically or via tests).
-- [ ] Visual appearance of the Trainer Card, Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.
+- [ ] Visual appearance of the Trainer Card (including the `CONTEST SCORES` button, its 44px rendered height, and `:focus-visible` ring), Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live browser.
 
 ## Start menu & BUG button layout, 2026-12-19
 - [ ] Other panels (`#party-management-modal`, `#bag-modal`, `#pokedex-modal`, `#town-map-modal`) were not checked visually at 375 wide for overlap with `#github-report-issue-btn`. Because `mountGitHubReportButton` appends `#github-report-issue-btn` (`z-index: 50`) to `#ui-overlay` after `#modal-container` (`z-index: 50`), `#modal-container`'s stacking context traps all child modals behind the BUG button even when their own `z-index` is higher (e.g. `55`, `65`, `1000`).

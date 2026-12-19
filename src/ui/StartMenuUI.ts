@@ -279,8 +279,29 @@ export class StartMenuUI {
     if (this.pokedexModal) this.pokedexModal.style.display = 'none';
     if (this.trainerCardModal) this.trainerCardModal.style.display = 'none';
     if (this.contestLeaderboardModal) this.contestLeaderboardModal.style.display = 'none';
+    this.trainerCardAndSaveRenderer?.resetContestLeaderboardReturnTarget();
     if (this.saveConfirmModal) this.saveConfirmModal.style.display = 'none';
     if (this.settingsModal) this.settingsModal.style.display = 'none';
+  }
+
+  private isButtonFocusedInside(container: HTMLElement): boolean {
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    if (!activeEl || activeEl.tagName !== 'BUTTON') return false;
+    if (typeof container.contains === 'function') {
+      return container.contains(activeEl);
+    }
+    let node: { parentElement?: unknown; parent?: unknown } | null = activeEl as unknown as {
+      parentElement?: unknown;
+      parent?: unknown;
+    };
+    while (node) {
+      if (node === (container as unknown)) return true;
+      node = (node.parentElement ?? node.parent ?? null) as {
+        parentElement?: unknown;
+        parent?: unknown;
+      } | null;
+    }
+    return false;
   }
 
   public handleKeyDown(e: KeyboardEvent): boolean {
@@ -303,7 +324,14 @@ export class StartMenuUI {
     }
 
     if (this.trainerCardModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
+      if (e.code === 'Escape' || e.code === 'KeyZ') {
+        e.preventDefault();
+        BattleAudio.playMenuSound('CANCEL');
+        this.trainerCardModal.style.display = 'none';
+        this.menuPanel.style.display = 'flex';
+        return true;
+      }
+      if ((e.code === 'Space' || e.code === 'Enter') && !this.isButtonFocusedInside(this.trainerCardModal)) {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.trainerCardModal.style.display = 'none';
@@ -316,9 +344,7 @@ export class StartMenuUI {
     if (this.contestLeaderboardModal.style.display === 'flex') {
       if (e.code === 'Escape' || e.code === 'KeyZ') {
         e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.contestLeaderboardModal.style.display = 'none';
-        this.menuPanel.style.display = 'flex';
+        this.trainerCardAndSaveRenderer.closeBugContestLeaderboard();
         return true;
       }
       return true;
@@ -561,8 +587,8 @@ export class StartMenuUI {
     this.trainerCardAndSaveRenderer.openTrainerCard();
   }
 
-  public openBugContestLeaderboard(): void {
-    this.trainerCardAndSaveRenderer.openBugContestLeaderboard();
+  public openBugContestLeaderboard(returnTo: 'menu' | 'trainerCard' = 'menu'): void {
+    this.trainerCardAndSaveRenderer.openBugContestLeaderboard(returnTo);
   }
 
   public openSaveConfirm(): void {
