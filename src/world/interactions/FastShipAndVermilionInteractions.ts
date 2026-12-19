@@ -17,7 +17,7 @@ import { BattleAudio } from '../../audio/BattleAudio';
  * Checks whether the player holds a valid S.S. Ticket in keyItems, items, or story flags.
  */
 export function hasValidSsTicket(ctx: {
-  inventory: { keyItems?: string[]; items?: Record<string, number> };
+  inventory: { keyItems?: string[]; items?: Partial<Record<string, number>> };
   storyFlags: ReadonlySet<string>;
 }): boolean {
   return (
@@ -348,7 +348,7 @@ export function evaluateFastShipWarp(
   currentMapId: string,
   warp: { x: number; y: number; targetMapId: string; targetX: number; targetY: number },
   storyFlags: Set<string>,
-  inventory: { keyItems?: string[]; items?: Record<string, number> },
+  inventory: { keyItems?: string[]; items?: Partial<Record<string, number>> },
   dayOfWeek: number = new Date().getDay()
 ): FastShipWarpEvaluation {
   // 1. Disembarking from Fast Ship 1F at (25, 1)

@@ -1,7 +1,12 @@
 # Open items (noticed, not yet queued)
 
 ## Project review, 2026-11-28
-- [ ] Enable TypeScript `strict` (33 errors when measured).
+- [ ] Enable TypeScript `strict` (33 errors when measured on 2026-11-28 and 2026-12-19; **5 errors remain in 4 files** after fixing 28 with real types, so `strict` is still off in `tsconfig.json`). All 5 remaining errors are pinned by existing tests that assert the current runtime values:
+  - `src/world/interactions/FastShipAndVermilionInteractions.ts:131` (`p.status = undefined`, TS2322; `tests/world/ssAquaAndVermilion.test.ts:194` expects `toBeUndefined()`, whereas `StatusCondition` uses `'NONE'` and `BattleMoveAndItemExecutor.ts:436` checks `defender.status === 'NONE'`).
+  - `src/world/interactions/MahoganyRocketHideoutInteractions.ts:65` (`p.status = undefined`, TS2322; `tests/world/mahoganyRocketHideout.test.ts:347` expects `toBeUndefined()`).
+  - `src/world/interactions/Route27AndTohjoFallsInteractions.ts:78` (`p.status = undefined`, TS2322; `tests/world/route27AndTohjoFalls.test.ts:269` expects `toBeUndefined()`).
+  - `src/world/interactions/FieldObstacleDispatcher.ts:222` (2 errors: `ctx.inventory.balls['master_ball']`, TS2551; `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:188` expects `balls['master_ball']` to be `1`, whereas `PokeballId` uses `'master-ball'`).
+  - Also noticed while aligning `AudioManager['playSfx']`: `src/world/OverworldItemfinderAndNpcStepper.ts:407` calls `ctx.audioManager?.playSfx?.('sfx_alarm')` (hidden by `OverworldTickerContext.audioManager: any`), and no `sfx_alarm` asset exists in `public/assets/audio/sfx/`.
 - [ ] Type-check `tests/` (about 140 errors when measured).
 - [ ] Dev dependency advisories; fixing needs a major Vitest upgrade.
 - [ ] Confirm two one-way warps: Goldenrod Underground switch room -> Goldenrod City; Underground warehouse -> Dept Store 1F.

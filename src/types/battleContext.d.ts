@@ -17,6 +17,7 @@ import type { RoamingManager } from '../world/RoamingManager';
 import type { MissionManager } from '../world/MissionManager';
 import type { MapManager } from '../world/MapManager';
 import type { GameClock } from '../core/GameClock';
+import type { EventBus } from '../core/EventBus';
 
 export type { DoubleBattleConfig };
 
@@ -68,9 +69,7 @@ export interface BattleSessionContext {
   gameOptions: {
     expShare?: 'OFF' | 'ALL' | 'CAPPED';
   };
-  eventBus: {
-    emit: (event: string, payload: any) => void;
-  };
+  eventBus: Pick<EventBus, 'emit'>;
   mapManager: MapManager;
   boxManager: BoxManager;
   storyFlags: Set<string>;

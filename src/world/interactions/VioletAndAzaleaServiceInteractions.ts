@@ -128,10 +128,13 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           let boxFound: { boxIdx: number; slotIdx: number; level: number } | null = null;
           if (partyIdx === -1 && boxState) {
             for (let b = 0; b < boxState.boxes.length; b++) {
-              const idx = boxState.boxes[b].pokemon.findIndex((p) => p.speciesId === 'bellsprout');
+              const idx = boxState.boxes[b].pokemon.findIndex((p) => p?.speciesId === 'bellsprout');
               if (idx !== -1) {
-                boxFound = { boxIdx: b, slotIdx: idx, level: boxState.boxes[b].pokemon[idx].level };
-                break;
+                const found = boxState.boxes[b].pokemon[idx];
+                if (found) {
+                  boxFound = { boxIdx: b, slotIdx: idx, level: found.level };
+                  break;
+                }
               }
             }
           }

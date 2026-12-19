@@ -240,7 +240,7 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
             berries[berryKey] = (berries[berryKey] || 0) - 1;
             if (berries[berryKey] <= 0) delete berries[berryKey];
           } else if (hasLegacyBerry && ctx.inventory.items) {
-            ctx.inventory.items['berry'] = ctx.inventory.items['berry'] - 1;
+            ctx.inventory.items['berry'] = (ctx.inventory.items['berry'] ?? 0) - 1;
           }
           ctx.storyFlags.add('moomoo_healed');
           ctx.storyFlags.add('EVENT_HEALED_MOOMOO');

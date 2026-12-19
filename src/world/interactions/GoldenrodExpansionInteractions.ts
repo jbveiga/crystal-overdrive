@@ -416,7 +416,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
         const coins = ctx.inventory.items['coins'] || 0;
 
         if (coins >= 5500) {
-          ctx.inventory.items['coins'] -= 5500;
+          ctx.inventory.items['coins'] = coins - 5500;
           ctx.inventory.tms.push(neededTm);
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
@@ -446,7 +446,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
         }
 
         if (coins >= 500) {
-          ctx.inventory.items['coins'] -= 500;
+          ctx.inventory.items['coins'] = coins - 500;
           ctx.inventory.tms.push(neededTm);
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
@@ -500,7 +500,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
         }
 
         if (coins >= prize.cost) {
-          ctx.inventory.items['coins'] -= prize.cost;
+          ctx.inventory.items['coins'] = coins - prize.cost;
         } else {
           ctx.inventory.money -= prize.cost * 10;
         }

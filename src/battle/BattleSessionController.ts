@@ -182,10 +182,11 @@ export class BattleSessionController {
           },
           onItemUsed: async (itemId: string, targetPokemon: PokemonInstance) => {
             const underscoreId = itemId.replace(/-/g, '_');
-            if ((ctx.inventory.items[itemId] ?? 0) > 0) {
-              ctx.inventory.items[itemId]!--;
-            } else if ((ctx.inventory.items[underscoreId] ?? 0) > 0) {
-              ctx.inventory.items[underscoreId]!--;
+            const items = ctx.inventory.items;
+            if (items && (items[itemId] ?? 0) > 0) {
+              items[itemId] = (items[itemId] ?? 0) - 1;
+            } else if (items && (items[underscoreId] ?? 0) > 0) {
+              items[underscoreId] = (items[underscoreId] ?? 0) - 1;
             } else if (
               ctx.inventory.berries &&
               (ctx.inventory.berries[itemId as keyof typeof ctx.inventory.berries] ?? 0) > 0
