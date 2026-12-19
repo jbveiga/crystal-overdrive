@@ -7,9 +7,44 @@
  * @sections L1-15: Micro-Header & Imports | L16-170: Implementation | L171-341: Handlers & Exports
  */
 
-import type { NpcInteractionRegistration } from '../../types/gameContext';
+import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleClairInteraction } from './BlackthornGymAndDragonDenInteractions';
+import {
+  PEWTER_CITY_GRAMPS_GOT_SILVER_WING_TEXT,
+  PEWTER_CITY_GRAMPS_TEXT,
+} from '../npcs/kantoPewterNpcs';
+
+/**
+ * Pewter City Gramps — Silver Wing gift (`scripts/pokecrystal_raw/maps__PewterCity.asm`).
+ * Grants `silver_wing` key item and sets `EVENT_GOT_SILVER_WING` (plus `has_silver_wing`) once,
+ * with no other prerequisite conditions.
+ */
+export const handlePewterCityGramps: NpcInteractionHandler = (targetNpc, _map, ctx) => {
+  const speaker = targetNpc?.speaker || 'GRAMPS';
+  if (ctx.storyFlags.has('EVENT_GOT_SILVER_WING')) {
+    ctx.openDialogue([...PEWTER_CITY_GRAMPS_GOT_SILVER_WING_TEXT], speaker);
+    return true;
+  }
+
+  ctx.storyFlags.add('EVENT_GOT_SILVER_WING');
+  ctx.storyFlags.add('has_silver_wing');
+  ctx.addOverworldItemToInventory('silver_wing');
+  ctx.audioManager?.playSfx?.('sfx_badge_get');
+  BattleAudio.playOverworldSound('KEY_ITEM');
+  ctx.openDialogue(
+    [
+      ...PEWTER_CITY_GRAMPS_TEXT,
+      `${ctx.playerName || 'Player'} received the SILVER WING!`,
+    ],
+    speaker,
+    () => {
+      ctx.saveCurrentGame?.();
+      ctx.showToast?.('🪶 Received the SILVER WING!');
+    }
+  );
+  return true;
+};
 
 /**
  * KantoAndLeagueInteractions — Handlers for Late Johto (Pryce, Clair), Kanto Gym Leaders, Elite Four, Champion Lance, Red & Stadium Host.
@@ -287,6 +322,12 @@ export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
         );
         return true;
       },
+    },
+
+    // 13. Pewter City Gramps — Silver Wing Gift
+    {
+      npcIds: ['pewter_city_gramps_2'],
+      handler: handlePewterCityGramps,
     },
   ];
 }
