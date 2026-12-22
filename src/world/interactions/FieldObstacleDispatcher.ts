@@ -419,6 +419,7 @@ export class FieldObstacleDispatcher {
             if (hasEscapeRope) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_kabuto_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_KABUTO_CHAMBER');
               helperAddItem('heal_powder', 1); helperAddItem('energypowder', 1); helperAddItem('oran_berry', 1); helperAddItem('pecha_berry', 1);
               ctx.openDialogue(
                 [
@@ -446,6 +447,7 @@ export class FieldObstacleDispatcher {
             if (hasWaterStone) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_omanyte_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_OMANYTE_CHAMBER');
               helperAddItem('mystic_water', 1); helperAddItem('star_piece', 1); helperAddItem('stardust', 2);
               ctx.openDialogue(
                 [
@@ -473,6 +475,7 @@ export class FieldObstacleDispatcher {
             if (hasFlash) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_aerodactyl_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_AERODACTYL_CHAMBER');
               helperAddItem('moon_stone', 1); helperAddItem('heal_powder', 2); helperAddItem('energy_root', 1);
               ctx.openDialogue(
                 [
@@ -500,6 +503,7 @@ export class FieldObstacleDispatcher {
             if (hasHoOh) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_ho_oh_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_HO_OH_CHAMBER');
               helperAddItem('sacred_ash', 1); helperAddItem('revival_herb', 2); helperAddItem('charcoal', 1);
               ctx.openDialogue(
                 [

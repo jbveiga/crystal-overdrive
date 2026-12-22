@@ -73,6 +73,29 @@ export function evaluateWarpProgressionGuards(
       return true;
     }
 
+    const RUINS_ITEM_ROOM_WALL_FLAGS: Record<string, string[]> = {
+      ruins_of_alph_kabuto_item_room: ['ruins_kabuto_vault_opened', 'EVENT_WALL_OPENED_IN_KABUTO_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+      ruins_of_alph_omanyte_item_room: ['ruins_omanyte_vault_opened', 'EVENT_WALL_OPENED_IN_OMANYTE_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+      ruins_of_alph_aerodactyl_item_room: ['ruins_aerodactyl_vault_opened', 'EVENT_WALL_OPENED_IN_AERODACTYL_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+      ruins_of_alph_ho_oh_item_room: ['ruins_ho_oh_vault_opened', 'EVENT_WALL_OPENED_IN_HO_OH_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+    };
+    const requiredWallFlags = RUINS_ITEM_ROOM_WALL_FLAGS[warp.targetMapId];
+    if (
+      currentM.id.endsWith('_chamber') &&
+      requiredWallFlags &&
+      !requiredWallFlags.some((f) => storyFlags.has(f))
+    ) {
+      player.isMoving = false;
+      player.progress = 0;
+      setCutsceneLocked(false);
+      BattleAudio.playMenuSound('CANCEL');
+      overworldHUD.openDialogue(
+        ['The stone wall is sealed shut. Mysterious glyphs cover the surface.'],
+        '📜 SEALED WALL'
+      );
+      return true;
+    }
+
     if (warp.targetMapId === 'ecruteak_gym' && !storyFlags.has('beasts_awakened')) {
       player.isMoving = false;
       player.progress = 0;
