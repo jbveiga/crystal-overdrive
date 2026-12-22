@@ -368,6 +368,8 @@ export function getMidToLateJohtoQuestInteractions(): NpcInteractionRegistration
             ctx.seenSpecies?.add('dratini');
             ctx.caughtSpecies?.add('dratini');
             ctx.storyFlags.add('received_shrine_dratini');
+            ctx.storyFlags.add('gift_dratini_extremespeed');
+            ctx.storyFlags.add('EVENT_GOT_DRATINI');
             ctx.missionManager.checkStoryFlags(ctx.storyFlags);
             ctx.missionManager.completeMission('M10');
             ctx.audioManager.playSfx?.('sfx_badge_get');

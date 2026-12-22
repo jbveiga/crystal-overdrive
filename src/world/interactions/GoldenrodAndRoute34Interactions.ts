@@ -39,6 +39,7 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
           const oddEgg = PokemonFactory.createOddEgg();
           ctx.playerParty.push(oddEgg);
           ctx.storyFlags.add('HAS_ODD_EGG');
+          ctx.storyFlags.add('EVENT_GOT_ODD_EGG');
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
             [

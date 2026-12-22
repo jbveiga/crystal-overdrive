@@ -137,6 +137,7 @@ export class FieldObstacleDispatcher {
             chosen.type,
             () => {
               const starterPokemon = PokemonFactory.create(chosen.speciesId, 5);
+              starterPokemon.heldItem = 'berry';
               ctx.playerParty.push(starterPokemon);
               ctx.storyFlags.add('starter_chosen');
               ctx.storyFlags.add(`starter_${chosen.speciesId}`);
