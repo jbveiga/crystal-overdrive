@@ -53,6 +53,14 @@ export function getBoxSpeciesIcon(speciesId: string): string {
   return `./assets/sprites/pokemon/icons/${cleanBoxSpeciesId(speciesId)}.png`;
 }
 
+function getBoxPokemonIcon(pkmn: PokemonInstance): string {
+  return getBoxSpeciesIcon(pkmn.isEgg ? 'egg' : pkmn.speciesId);
+}
+
+function getBoxPokemonFrontSprite(pkmn: PokemonInstance): string {
+  return getBoxSpeciesFrontSprite(pkmn.isEgg ? 'egg' : pkmn.speciesId);
+}
+
 /**
  * Injects Google Stitch Neo-Kanto styles for Bill's PC Box Management HUD.
  */
@@ -315,12 +323,12 @@ export function renderStorageGrid(
           ${
             pkmn
               ? `
-              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${getBoxSpriteAlt(pkmn)}" style="
+              <img src="${getBoxPokemonIcon(pkmn)}" alt="${getBoxSpriteAlt(pkmn)}" style="
                 width: 38px;
                 height: 38px;
                 object-fit: contain;
                 image-rendering: pixelated;
-              " onerror="this.onerror=null; this.src='${getBoxSpeciesFrontSprite(pkmn.speciesId)}';" />
+              " onerror="this.onerror=null; this.src='${getBoxPokemonFrontSprite(pkmn)}';" />
               <div style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #8A9BA8; margin-top: -2px;">
                 Lv.${pkmn.level}
               </div>
@@ -382,13 +390,13 @@ export function renderPartyList(
           ${
             pkmn
               ? `
-              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${getBoxSpriteAlt(pkmn)}" style="
+              <img src="${getBoxPokemonIcon(pkmn)}" alt="${getBoxSpriteAlt(pkmn)}" style="
                 width: 36px;
                 height: 36px;
                 object-fit: contain;
                 image-rendering: pixelated;
                 flex-shrink: 0;
-              " onerror="this.onerror=null; this.src='${getBoxSpeciesFrontSprite(pkmn.speciesId)}';" />
+              " onerror="this.onerror=null; this.src='${getBoxPokemonFrontSprite(pkmn)}';" />
               <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline;">
                   <span style="font-size: 12px; font-weight: 800; color: #F6F8F3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
@@ -438,11 +446,11 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
   }
 
   return `
-    <img id="inspector-front-sprite" src="${getBoxSpeciesFrontSprite(selectedPkmn.speciesId)}" alt="${getBoxSpriteAlt(selectedPkmn)}" style="
+    <img id="inspector-front-sprite" src="${getBoxPokemonFrontSprite(selectedPkmn)}" alt="${getBoxSpriteAlt(selectedPkmn)}" style="
       width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated;
       background: #0D1322; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px;
       padding: 2px; flex-shrink: 0;
-    " onerror="this.onerror=null; this.src='${getBoxSpeciesIcon(selectedPkmn.speciesId)}';" />
+    " onerror="this.onerror=null; this.src='${getBoxPokemonIcon(selectedPkmn)}';" />
 
     <div style="flex: 1; min-width: 0;">
       <div style="display: flex; align-items: center; gap: 8px;">

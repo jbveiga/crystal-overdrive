@@ -9,7 +9,6 @@
   - Also noticed while aligning `AudioManager['playSfx']`: `src/world/OverworldItemfinderAndNpcStepper.ts:407` calls `ctx.audioManager?.playSfx?.('sfx_alarm')` (hidden by `OverworldTickerContext.audioManager: any`), and no `sfx_alarm` asset exists in `public/assets/audio/sfx/`.
 - [ ] Type-check `tests/`: `npm run typecheck:tests` (`tsconfig.tests.json`, not part of `npm test` or the build). 155 errors in 58 files when measured on 2026-12-22; **102 errors in 22 files remain**.
   - 17 files with 3 to 11 errors were not attempted (mostly `tests/world/`).
-  - `tests/ui/imgAltText.test.ts:327-328` (2 errors, **hollow test**): `BoxManager.BOX_CAPACITY` is `undefined`, so the per-species loop of "Bill's PC grid, party column and inspector name every species" checks nothing. Fix: use `StorageManager.BOX_CAPACITY` and add `boxManager.changeBox(0);` before `ui.open` (with the constant alone it fails, because the PC opens on a later box; with both lines it passed when tried on 2026-12-22). Needs a written exception.
   - `tests/world/issue50TwoPointWarpLinks.test.ts:68` (1 error): asserts `spriteType` is `'gold'`, which is not an `NpcSpriteType`.
   - `tests/AgentModularArchitectureSlice9.test.ts:211` (1 error): asserts the inspector HTML contains `'electric'`; the real `PokemonType` is `'Electric'`.
   - `src/ui/offline/OfflineManager.ts:60` (1 error, TS2556): appears only when `src` and `tests` are checked together; plain `tsc` is clean.
@@ -114,7 +113,6 @@
 - [ ] Live browser / screen-reader announcement verification of the 10 updated dialogs has not been performed yet (only Vitest DOM tests were run).
 
 ## Image alt text audit (task 036), 2026-12-22
-- [ ] Eggs still show the species inside as their sprite in Bill's PC (grid, party column, inspector) and in the party Summary view. The alt text says `EGG`, but the picture does not (`getBoxSpeciesIcon(pkmn.speciesId)` in `src/ui/box/BoxStylesAndReleaseModal.ts`, `renderPartyMemberSummaryHtml` in `src/ui/styles/partyStylesAndSummary.ts`).
 - [ ] Item icons shown beside their own name (Kurt's ball, battle bag balls, Radio Card, Day-Care egg icon) keep a descriptive `alt`; switch to `alt=""` if they count as decorative (screen readers currently hear the name twice).
 - [ ] Alt text has not been checked with a real screen reader (only source scan and Vitest mock-DOM tests).
 

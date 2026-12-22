@@ -126,6 +126,13 @@ export function renderPartyMemberSummaryHtml(
     flex-wrap: wrap;
     box-shadow: 0 4px 0 0 #070B14;
   `;
+  const spriteSrc = pkmn.isEgg
+    ? './assets/sprites/pokemon/egg_front.png'
+    : `./assets/sprites/pokemon/${pkmn.speciesId}_front.png`;
+  const spriteFallback = pkmn.isEgg
+    ? './assets/sprites/pokemon/icons/egg.png'
+    : './assets/sprites/pokemon/unown_front.png';
+
   topCard.innerHTML = `
     <div style="
       width: 84px;
@@ -138,7 +145,7 @@ export function renderPartyMemberSummaryHtml(
       justify-content: center;
       box-shadow: inset 0 0 14px rgba(0,0,0,0.8);
     ">
-      <img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${pkmn.isEgg ? 'EGG' : PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 72px; height: 72px; image-rendering: pixelated; object-fit: contain;" />
+      <img src="${spriteSrc}" alt="${pkmn.isEgg ? 'EGG' : PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='${spriteFallback}';" style="width: 72px; height: 72px; image-rendering: pixelated; object-fit: contain;" />
     </div>
     <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">

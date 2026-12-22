@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import ts from 'typescript';
 import { Dex } from '@pkmn/dex';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
-import { BoxManager } from '../../src/world/StorageManager';
+import { BoxManager, StorageManager } from '../../src/world/StorageManager';
 import { DayCareManager } from '../../src/world/DayCareManager';
 import { APRICORN_BALL_MAPPINGS } from '../../src/world/KurtCraftingManager';
 import { PartyManagementUI } from '../../src/ui/PartyManagementUI';
@@ -319,20 +319,24 @@ describe('img alt text on rendered screens', () => {
     const { modal } = freshDom();
     const boxManager = new BoxManager();
     for (const mon of mons) boxManager.deposit(mon);
+    boxManager.changeBox(0);
     const party = [mons[0], PokemonFactory.createEgg('togepi')];
     const ui = new BoxManagementUI('modal-container');
     ui.open(party, boxManager);
     const inspected = () => modal.querySelector('#inspector-front-sprite')!.getAttribute('alt');
 
-    for (let start = 0; start < mons.length; start += BoxManager.BOX_CAPACITY) {
-      const inBox = mons.slice(start, start + BoxManager.BOX_CAPACITY);
+    let checkedCount = 0;
+    for (let start = 0; start < mons.length; start += StorageManager.BOX_CAPACITY) {
+      const inBox = mons.slice(start, start + StorageManager.BOX_CAPACITY);
       expect(alts(modal)).toEqual(expect.arrayContaining(inBox.map(nameOf)));
       inBox.forEach((mon, slot) => {
         modal.querySelectorAll('.box-slot')[slot].click();
         expect(inspected()).toBe(nameOf(mon));
+        checkedCount++;
       });
       modal.querySelector('#box-next-btn')!.click();
     }
+    expect(checkedCount).toBe(mons.length);
 
     expect(alts(modal)).toEqual(expect.arrayContaining([nameOf(mons[0]), 'EGG']));
     expect(alts(modal)).not.toContain(NICKNAME);
