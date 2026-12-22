@@ -3810,10 +3810,10 @@ buildMapFromBlk({
   connections: {"NORTH":{"mapId":"route_43","offset":0},"WEST":{"mapId":"route_42","offset":0},"EAST":{"mapId":"route_44","offset":0}},
   warps: [{"x":11,"y":7,"targetMapId":"mahogany_mart","targetX":3,"targetY":7},{"x":17,"y":7,"targetMapId":"mahogany_red_gyarados_speech_house","targetX":2,"targetY":7},{"x":6,"y":13,"targetMapId":"mahogany_gym","targetX":4,"targetY":17},{"x":15,"y":13,"targetMapId":"mahogany_poke_center","targetX":3,"targetY":7},{"x":3,"y":13,"targetMapId":"mahogany_poke_center","targetX":3,"targetY":7},{"x":9,"y":1,"targetMapId":"route_43_mahogany_gate","targetX":4,"targetY":7}],
   bgEvents: [
-    {"x":3,"y":13,"type":"sign","text":"MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\nThe Teacher of Winter's Harshness","pages":["MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\nThe Teacher of Winter's Harshness"]},
-    {"x":16,"y":13,"type":"sign","text":"POKéMON CENTER\nHeal your POKéMON!","pages":["POKéMON CENTER\nHeal your POKéMON!"]},
-    {"x":1,"y":9,"type":"sign","text":"MAHOGANY TOWN\nWelcome to the Home of the Ninja!","pages":["MAHOGANY TOWN\nWelcome to the Home of the Ninja!"]},
-    {"x":9,"y":9,"type":"sign","text":"Just a Souvenir Shop\nGrandma's Specialty Shop","pages":["Just a Souvenir Shop\nGrandma's Specialty Shop"]}
+    {"x":1,"y":5,"type":"SIGN","text":"MAHOGANY TOWN\nWelcome to the Home of the Ninja","pages":["MAHOGANY TOWN","Welcome to the Home of the Ninja"]},
+    {"x":9,"y":7,"type":"SIGN","text":"While visiting MAHOGANY TOWN, try a RAGECANDYBAR!","pages":["While visiting MAHOGANY TOWN, try a RAGECANDYBAR!"]},
+    {"x":3,"y":13,"type":"SIGN","text":"MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\nThe Teacher of Winter's Harshness","pages":["MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE","The Teacher of Winter's Harshness"]},
+    {"x":16,"y":13,"type":"SIGN","text":"POKéMON CENTER\nHeal Your POKéMON!","pages":["POKéMON CENTER\nHeal Your POKéMON!"]}
   ],
   grassEncounters: [],
 });
@@ -3919,7 +3919,11 @@ buildMapFromBlk({
   roofGroup: 'mh',
   connections: {"NORTH":{"mapId":"lake_of_rage","offset":-10},"SOUTH":{"mapId":"mahogany_town","offset":0}},
   warps: [{"x":9,"y":51,"targetMapId":"route_43_mahogany_gate","targetX":4,"targetY":0},{"x":10,"y":51,"targetMapId":"route_43_mahogany_gate","targetX":5,"targetY":0},{"x":17,"y":35,"targetMapId":"route_43_gate","targetX":4,"targetY":7},{"x":17,"y":31,"targetMapId":"route_43_gate","targetX":4,"targetY":0},{"x":18,"y":31,"targetMapId":"route_43_gate","targetX":5,"targetY":0}],
-  bgEvents: [],
+  bgEvents: [
+    {"x":13,"y":3,"type":"SIGN","text":"ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN","pages":["ROUTE 43","LAKE OF RAGE - MAHOGANY TOWN"]},
+    {"x":11,"y":49,"type":"SIGN","text":"ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN","pages":["ROUTE 43","LAKE OF RAGE - MAHOGANY TOWN"]},
+    {"x":16,"y":38,"type":"SIGN","text":"TRAINER TIPS\nAll POKéMON have pros and cons depending on their types.","pages":["TRAINER TIPS","All POKéMON have pros and cons depending on their types.","If their types differ, a higher-level POKéMON may lose in battle.","Learn which types are strong and weak against your POKéMON's type."]}
+  ],
   grassEncounters: [{"speciesId":"sentret","minLevel":15,"maxLevel":15,"weight":30},{"speciesId":"pidgeotto","minLevel":16,"maxLevel":16,"weight":30},{"speciesId":"farfetchd","minLevel":16,"maxLevel":16,"weight":20},{"speciesId":"furret","minLevel":15,"maxLevel":17,"weight":15},{"speciesId":"raticate","minLevel":17,"maxLevel":17,"weight":5}],
 });
 
@@ -3959,7 +3963,10 @@ buildMapFromBlk({
   roofGroup: 'lr',
   connections: {"SOUTH":{"mapId":"route_43","offset":10}},
   warps: [{"x":7,"y":3,"targetMapId":"lake_of_rage_hidden_power_house","targetX":2,"targetY":7},{"x":27,"y":31,"targetMapId":"lake_of_rage_magikarp_house","targetX":2,"targetY":7}],
-  bgEvents: [],
+  bgEvents: [
+    {"x":21,"y":27,"type":"SIGN","text":"LAKE OF RAGE,\nalso known as GYARADOS LAKE.","pages":["LAKE OF RAGE, also known as GYARADOS LAKE."]},
+    {"x":25,"y":31,"type":"SIGN","text":"FISHING GURU'S HOUSE","pages":["FISHING GURU'S HOUSE"]}
+  ],
   grassEncounters: [],
 });
 
