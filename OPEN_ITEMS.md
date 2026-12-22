@@ -203,11 +203,11 @@
 
 ## Canonical trainer parties audit, 2026-12-22
 - Verified against `scripts/pokecrystal_raw/data__trainers__parties.asm` (541 parties parsed by `tests/world/trainerPartiesCanon.test.ts`).
-- After aligning 30 data-only trainers across `azaleaToIlexNpcs.ts`, `goldenrodCityNpcs.ts`, `goldenrodBuildingsAndParkNpcs.ts`, `ecruteakToRoute39Npcs.ts`, `mahoganyToIndigoNpcs.ts`, and `route26And27Npcs.ts`:
-  - `matched=310`, `exact=275`, `diff=35`, `missing/unmatched=13`, `noTeam=1`.
-- [ ] **2 trainers pinned by existing tests that contradict `data__trainers__parties.asm`** (left untouched; require written exception to update the tests):
-  - `violet_gym/falkner` (`FALKNER (1)`, L15): asm has Pidgey Lv.7 (`tackle, mudslap`) and Pidgeotto Lv.9 (`tackle, mudslap, gust`); ours has Pidgey Lv.9 and Pidgeotto Lv.13 (`gust, tackle, mudslap, roost`). Pinned by `tests/MapData.test.ts:629`.
-  - `route_42/route_42_fisher_tully` (`FISHER (7)`, L1657): asm has Qwilfish Lv.18; ours has Lv.19. Pinned by `tests/world/route42AndMountMortar.test.ts:106`.
+- After aligning `violet_gym/falkner` and `route_42/route_42_fisher_tully` to `data__trainers__parties.asm` (2026-12-22):
+  - `matched=313`, `exact=280`, `diff=33`, `missing/unmatched=13`, `noTeam=1`.
+- [x] **2 formerly test-pinned trainers aligned to `data__trainers__parties.asm`**:
+  - `violet_gym/falkner` (`FALKNER (1)`, L15): Pidgey Lv.7 (`tackle, mudslap`) and Pidgeotto Lv.9 (`tackle, mudslap, gust`).
+  - `route_42/route_42_fisher_tully` (`FISHER (7)`, L1657): Qwilfish Lv.18. (Note: `tests/world/route42AndMountMortar.test.ts:97` test title still says `Lv. 19`; left unchanged per narrow exception.)
 - [ ] **33 remaining data mismatches** tracked in `KNOWN_PENDING_MISMATCHES` in `tests/world/trainerPartiesCanon.test.ts`:
   - Early/Mid Johto: `youngster_mikey` (len 1 vs 2), `bug_catcher_don` (len 1 vs 2), `fisher_justin` (len 2 vs 4), `firebreather_ray` (len 2 vs 1), `hiker_phillip` (len 1 vs 3), `pokemaniac_andrew` (len 1 vs 2), `ace_trainer_nick` (len 2 vs 3), `ace_trainer_gwen` (len 2 vs 4), `twins_amy` / `twins_may` (split from `TWINS (1)` len 1 vs 2), `bird_keeper_theo` (len 1 vs 5), `sailor_terrell` (len 2 vs 1), `bird_keeper_denis` (len 2 vs 3), `mount_mortar_1f_inside_markus` (moves), `mount_mortar_2f_inside_hugh` (moves), `lake_of_rage_raymond` (len 3 vs 4), `lake_of_rage_aaron` (len 1 vs 3), `route_45_blackbelt_kenji` (len 3 vs 4).
   - Kanto: `vermilion_gym_juggler_horton` (len 3 vs 4), `vermilion_gym_guitarist_vincent` (lv/species), `vermilion_gym_surge` (moves), `route_6_jerry` (lv 34 vs 37), `saffron_gym_sabrina` (order/levels/moves), `route_8_dwayne` (len 2 vs 4), `route_8_zeke` (len 1 vs 2), `route_8_tom` (len 2 vs 3), `celadon_gym_erika` (moves), `cerulean_gym_misty` (moves), `fuchsia_gym_janine` (moves), `fuchsia_gym_alice` (species), `route_17_biker_glenn` (lv 32 vs 30), `route_17_biker_charles` (species), `route_18_bird_keeper_boris` (lv).

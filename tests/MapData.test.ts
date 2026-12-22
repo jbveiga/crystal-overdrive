@@ -625,8 +625,8 @@ describe('MapData & Authentic Tile Integrity', () => {
     expect(mainSrc).toContain("trainerId: 'falkner'");
     expect(mainSrc).toContain("action: 'FALKNER_EVENT'");
     expect(mainSrc).toContain("speciesId: 'spearow', level: 9");
-    expect(mainSrc).toContain("speciesId: 'pidgey', level: 9, moves: ['tackle', 'sandattack', 'mudslap']");
-    expect(mainSrc).toContain("speciesId: 'pidgeotto', level: 13, moves: ['gust', 'tackle', 'mudslap', 'roost']");
+    expect(mainSrc).toContain("speciesId: 'pidgey', level: 7, moves: ['tackle', 'mudslap']");
+    expect(mainSrc).toContain("speciesId: 'pidgeotto', level: 9, moves: ['tackle', 'mudslap', 'gust']");
     expect(mainSrc).toContain("isGymLeader: true");
     expect(mainSrc).toContain("inventory.badges.push('zephyr')");
     expect(mainSrc).toContain("inventory.tms.push('TM31')");

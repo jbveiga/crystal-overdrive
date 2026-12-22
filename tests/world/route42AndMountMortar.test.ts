@@ -103,7 +103,7 @@ describe('TICKET-WORLD-ROUTE42-AND-MT-MORTAR-01: Route 42 & Mount Mortar Caverns
       expect(tully?.visionRange).toBe(1);
       expect(tully?.action).toBe('TRAINER_BATTLE');
       expect(tully?.trainerTeam).toEqual([
-        { speciesId: 'qwilfish', level: 19, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
+        { speciesId: 'qwilfish', level: 18, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
       ]);
     });
 

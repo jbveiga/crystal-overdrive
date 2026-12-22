@@ -96,7 +96,6 @@ const LEADERS_AND_E4 = new Set([
 const KNOWN_PENDING_MISMATCHES = new Set([
   'youngster_mikey',
   'bug_catcher_don',
-  'falkner', // pinned by tests/MapData.test.ts:629
   'fisher_justin',
   'firebreather_ray',
   'hiker_phillip',
@@ -108,7 +107,6 @@ const KNOWN_PENDING_MISMATCHES = new Set([
   'bird_keeper_theo',
   'sailor_terrell',
   'bird_keeper_denis',
-  'route_42_fisher_tully', // pinned by tests/world/route42AndMountMortar.test.ts:106
   'mount_mortar_1f_inside_markus',
   'mount_mortar_2f_inside_hugh',
   'lake_of_rage_raymond',

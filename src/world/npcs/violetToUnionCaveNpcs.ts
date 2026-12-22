@@ -78,12 +78,12 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           ],
           trainerPokemon: {
             speciesId: 'pidgey',
-            level: 9,
-            moves: ['tackle', 'sandattack', 'mudslap'],
+            level: 7,
+            moves: ['tackle', 'mudslap'],
           },
           trainerTeam: [
-            { speciesId: 'pidgey', level: 9, moves: ['tackle', 'sandattack', 'mudslap'] },
-            { speciesId: 'pidgeotto', level: 13, moves: ['gust', 'tackle', 'mudslap', 'roost'] },
+            { speciesId: 'pidgey', level: 7, moves: ['tackle', 'mudslap'] },
+            { speciesId: 'pidgeotto', level: 9, moves: ['tackle', 'mudslap', 'gust'] },
           ],
         }
       ),

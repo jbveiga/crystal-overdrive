@@ -17,8 +17,8 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       makeNpc('route_42_fisher_tully', 40, 10, 'LEFT', 'fisherman', '🎣 FISHER TULLY', ["Let's see if the fish are biting!"], {
         action: 'TRAINER_BATTLE', trainerId: 'fisher_tully', trainerName: 'Fisher Tully', visionRange: 1,
         challengePages: ["TULLY: Let's see if the fish are biting!"],
-        trainerPokemon: { speciesId: 'qwilfish', level: 19, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
-        trainerTeam: [{ speciesId: 'qwilfish', level: 19, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] }],
+        trainerPokemon: { speciesId: 'qwilfish', level: 18, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
+        trainerTeam: [{ speciesId: 'qwilfish', level: 18, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] }],
       }),
       makeNpc('route_42_hiker_benjamin', 51, 9, 'DOWN', 'fat_man', '🥾 HIKER BENJAMIN', ["The mountain trails keep my legs strong!"], {
         action: 'TRAINER_BATTLE', trainerId: 'hiker_benjamin', trainerName: 'Hiker Benjamin', wanders: true, visionRange: 3,
