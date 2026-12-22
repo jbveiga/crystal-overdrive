@@ -25,7 +25,7 @@
 
 ## Town map wild species, 2026-12-03
 - [ ] No wild table anywhere contains mareep, flaaffy, girafarig, vulpix, mankey, pinsir or scyther, so they were removed from the town map; decide whether to add them to map encounters.
-- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`), Headbutt trees, and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet.
+- [ ] Fishing rods (`old_rod`, `good_rod`, `super_rod`) and a Bug-Catching Contest encounter pool (`butterfree`, `beedrill`, `pinsir`, `scyther` in National Park) have no wild encounter mechanics yet. (Headbutt trees implemented in `src/world/interactions/HeadbuttInteractions.ts`.)
 
 ## Water encounters parity, 2026-12-19
 - [ ] `scripts/pokecrystal_raw/data__wild__kanto_water.asm` is not present in the local snapshot (only `data__wild__johto_water.asm`, `data__wild__johto_grass.asm`, and `data__wild__kanto_grass.asm` exist). `tohjo_falls.json` and `route_27.json` (plus other Kanto water maps such as `route_19`–`route_26`, `pallet_town`, `vermilion_city`, `cerulean_city`, `fuchsia_city`, `cinnabar_island`) have no `waterEncounters` because they are not in `data__wild__johto_water.asm`; `TOHJO_FALLS` and `ROUTE_27` appear in `data__wild__kanto_grass.asm`, so their water tables belong to the missing `kanto_water.asm` rather than `johto_water.asm`.
@@ -136,3 +136,8 @@
 ## Corrupt & old save resilience audit, 2026-12-22
 - [ ] User-facing toast notification on corrupt save discard / unknown `mapId` boot fallback (`overworldHUD.showToast(...)` is constructed after `initialMap` resolution in `src/main.ts`, so discarded/repaired saves currently fall back silently to a new game or `new_bark_town` without a toast).
 - [ ] Browser/IndexedDB live verification of corrupt save loading has not been run yet (verified via Vitest tests using `localStorage` and direct `SaveManager.hydrateGameState` calls).
+
+## Headbutt tree interactions, 2026-12-22
+- [ ] `route_45.json` and `route_46.json` are mapped to `set: "canyon"` in `public/assets/data/headbutt.json`, but currently contain `0` placed `HEADBUTT_TREE` tiles (`jt_1e_1f_3e_3f`, `jt_m_1e_1f_3e_3f`, or `in_forest_26_27_36_37`).
+- [ ] `scripts/pokecrystal_raw/` contains `engine__events__overworld.asm`, `data__wild__treemons.asm`, `data__wild__treemon_maps.asm`, and the tileset collision/metatile files, but omits `engine/events/treemons.asm` (`TreeMonEncounter` / `GetTreeScore`) and `data/text/common_*.asm` (`_AskHeadbuttText`, `_UseHeadbuttText`, `_HeadbuttNothingText`); exact tree-shake visual animation (`ShakeHeadbuttTree`) and Rock Smash boulder encounters (`getRockSmashEncounter`) are not wired yet.
+- [ ] Headbutt tree interactions were verified via Vitest mock-DOM tests (`tests/world/headbuttInteractions.test.ts`), not yet in a live browser session.

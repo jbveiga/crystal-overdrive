@@ -14,6 +14,7 @@ import type { FieldObstacleContext } from '../../types/gameContext';
 import { ModernHMHandler } from '../ModernHMHandler';
 import { OverworldItemManager } from '../OverworldItemManager';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { handleHeadbuttTreeInteraction } from './HeadbuttInteractions';
 
 /**
  * Helper to resolve the correct walkable ground tile beneath a cut tree.
@@ -343,6 +344,11 @@ export function handleOverworldItemsAndHMObstacles(
           '🌊 WATER'
         );
       }
+      return true;
+    }
+
+    // 5. Check Headbutt Tree Interaction (canonical pokecrystal HEADBUTT_TREE tiles)
+    if (handleHeadbuttTreeInteraction(ctx, currentMap, facingX, facingY)) {
       return true;
     }
   }
