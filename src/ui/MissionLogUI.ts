@@ -22,6 +22,7 @@ export class MissionLogUI {
   private tabsBar!: HTMLDivElement;
   private activeFilter: MissionFilter = 'ALL';
   private selectedMissionId: string | null = 'M01';
+  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(containerId: string, missionManager: MissionManager) {
     const el = document.getElementById(containerId);
@@ -189,9 +190,22 @@ export class MissionLogUI {
     this.modalElement.style.display = 'flex';
     this.ensureValidSelection();
     this.render();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      if (this.boundKeyHandler && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('keydown', this.boundKeyHandler);
+      }
+      this.boundKeyHandler = (e: KeyboardEvent) => {
+        this.handleKeyDown(e);
+      };
+      window.addEventListener('keydown', this.boundKeyHandler);
+    }
   }
 
   public hide(): void {
+    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('keydown', this.boundKeyHandler);
+      this.boundKeyHandler = null;
+    }
     this.modalElement.style.display = 'none';
   }
 
@@ -229,7 +243,7 @@ export class MissionLogUI {
   public handleKeyDown(e: KeyboardEvent): void {
     if (!this.isOpen()) return;
 
-    if (e.code === 'Escape' || e.code === 'KeyM' || e.code === 'KeyX') {
+    if (e.code === 'Escape' || e.key === 'Escape' || e.code === 'KeyM' || e.code === 'KeyX') {
       e.preventDefault();
       BattleAudio.playMenuSound('CANCEL');
       this.hide();

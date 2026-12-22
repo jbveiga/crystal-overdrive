@@ -75,6 +75,7 @@ export class OverworldModalRegistry {
   private _dayCareModalUI: DayCareModalUI | null = null;
   private _deptStoreElevatorUI: DeptStoreElevatorUI | null = null;
   private _radioTowerQuizUI: RadioTowerQuizUI | null = null;
+  private _kurtCraftingModalUI: KurtCraftingModalUI | null = null;
   public startMenuUI!: StartMenuUI;
 
   public readonly boxManagementUI = {
@@ -232,7 +233,8 @@ export class OverworldModalRegistry {
       Boolean(this._ruinsPuzzleModalUI?.isOpen()) ||
       Boolean(this._dayCareModalUI?.isOpen()) ||
       Boolean(this._deptStoreElevatorUI?.isOpen()) ||
-      Boolean(this._radioTowerQuizUI?.isOpen())
+      Boolean(this._radioTowerQuizUI?.isOpen()) ||
+      Boolean(this._kurtCraftingModalUI?.isOpen())
     );
   }
 
@@ -292,6 +294,15 @@ export class OverworldModalRegistry {
     });
   }
 
+  public isKurtCraftingOpen(): boolean {
+    return Boolean(this._kurtCraftingModalUI?.isOpen());
+  }
+
+  public closeKurtCrafting(): void {
+    this._kurtCraftingModalUI?.destroy();
+    this._kurtCraftingModalUI = null;
+  }
+
   public openKurtCraftingModal(
     getApricornCount: (id: string) => number,
     deductApricorn: (id: string, qty: number) => void,
@@ -299,9 +310,11 @@ export class OverworldModalRegistry {
   ): void {
     const { containerId, kurtCraftingManager, storyFlags, saveCurrentGame, getOverworldHUD } = this.params;
     const overworldHUD = getOverworldHUD();
-    new KurtCraftingModalUI(containerId || 'modal-container', {
+    this._kurtCraftingModalUI?.destroy();
+    this._kurtCraftingModalUI = new KurtCraftingModalUI(containerId || 'modal-container', {
       getApricornCount,
       onSubmitOrder: (apricornId, quantity) => {
+        this._kurtCraftingModalUI = null;
         deductApricorn(apricornId, quantity);
         kurtCraftingManager?.placeOrder(apricornId, quantity);
         storyFlags.add('ENGINE_KURT_MAKING_BALLS');
@@ -317,7 +330,9 @@ export class OverworldModalRegistry {
           '👴 KURT'
         );
       },
-      onClose: () => {},
+      onClose: () => {
+        this._kurtCraftingModalUI = null;
+      },
     });
   }
 

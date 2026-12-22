@@ -64,6 +64,7 @@ export class BagAndMartUI {
   private onInventoryChanged?: () => void;
   private onUseItemfinder?: () => void;
   private onUseRepel?: (steps: number, itemName: string) => void;
+  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -317,6 +318,7 @@ export class BagAndMartUI {
       this.selectedPartyIndex = 0;
     }
     this.switchTab(safeTab);
+    this.attachKeyHandler();
   }
 
   public openMart(martId?: string): void {
@@ -339,10 +341,33 @@ export class BagAndMartUI {
 
     this.updateHeaderDisplay();
     this.renderMartTab();
+    this.attachKeyHandler();
   }
 
   public hide(): void {
+    this.detachKeyHandler();
     this.bagModal.style.display = 'none';
+  }
+
+  private attachKeyHandler(): void {
+    this.detachKeyHandler();
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    this.boundKeyHandler = (e: KeyboardEvent) => {
+      if (!this.isOpen()) return;
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        e.preventDefault();
+        BattleAudio.playMenuSound('CANCEL');
+        this.hide();
+      }
+    };
+    window.addEventListener('keydown', this.boundKeyHandler);
+  }
+
+  private detachKeyHandler(): void {
+    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('keydown', this.boundKeyHandler);
+      this.boundKeyHandler = null;
+    }
   }
 
   private showFeedback(message: string, isError: boolean = false): void {

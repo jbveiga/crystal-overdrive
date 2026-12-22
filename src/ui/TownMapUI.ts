@@ -119,13 +119,22 @@ export class TownMapUI {
 
     BattleAudio.playMenuSound('CONFIRM');
     this.render();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      if (this.boundKeyHandler && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('keydown', this.boundKeyHandler);
+      }
+      this.boundKeyHandler = (e: KeyboardEvent) => {
+        this.handleKeyDown(e);
+      };
+      window.addEventListener('keydown', this.boundKeyHandler);
+    }
   }
 
   public close(): void {
     if (!this.active) return;
     this.active = false;
 
-    if (this.boundKeyHandler && typeof window !== 'undefined') {
+    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }
@@ -151,7 +160,7 @@ export class TownMapUI {
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.active) return false;
 
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' || e.code === 'Escape') {
       e.preventDefault();
       this.close();
       return true;
@@ -257,7 +266,7 @@ export class TownMapUI {
   }
 
   private render(): void {
-    if (this.boundKeyHandler && typeof window !== 'undefined') {
+    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }

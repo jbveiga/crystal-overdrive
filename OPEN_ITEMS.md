@@ -116,3 +116,10 @@
 - [ ] Eggs still show the species inside as their sprite in Bill's PC (grid, party column, inspector) and in the party Summary view. The alt text says `EGG`, but the picture does not (`getBoxSpeciesIcon(pkmn.speciesId)` in `src/ui/box/BoxStylesAndReleaseModal.ts`, `renderPartyMemberSummaryHtml` in `src/ui/styles/partyStylesAndSummary.ts`).
 - [ ] Item icons shown beside their own name (Kurt's ball, battle bag balls, Radio Card, Day-Care egg icon) keep a descriptive `alt`; switch to `alt=""` if they count as decorative (screen readers currently hear the name twice).
 - [ ] Alt text has not been checked with a real screen reader (only source scan and Vitest mock-DOM tests).
+
+## Overworld modal Escape audit, 2026-12-22
+- [ ] `BugContestSpecimenSwapModal` is not tracked in `OverworldModalRegistry.isAnyModalOpen()` (its own Escape handler already safely defaults to `'keep'` and destroys the overlay).
+- [ ] `kyle-trade-confirm-modal` (built inline in `OverworldModalRegistry.openKyleTradeModal`) has no Escape handler and is not tracked in `isAnyModalOpen()`.
+- [ ] `NamingModalUI` (rival naming prompt) intentionally ignores Escape because it is a forced prompt with no cancel button.
+- [ ] `EvolutionSceneUI` intentionally allows B/Escape cancel only during PROMPT/PULSE phases and locks during TRANSFORM/TRIUMPH climax.
+- [ ] Escape behavior was verified via Vitest mock-DOM tests (`tests/ui/overworldModalEscape.test.ts`), not yet in a live browser session.

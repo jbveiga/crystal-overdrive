@@ -46,6 +46,10 @@ export class KurtCraftingModalUI {
     this.mount();
   }
 
+  public isOpen(): boolean {
+    return this.rootElement !== null;
+  }
+
   public mount(): void {
     const parent = document.getElementById(this.containerId);
     if (!parent) return;

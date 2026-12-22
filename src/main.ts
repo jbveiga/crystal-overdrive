@@ -330,6 +330,10 @@ async function bootstrap() {
       if (dayCareModalUI.isOpen()) return dayCareModalUI.close();
       if (ruinsPuzzleModalUI.isOpen()) return ruinsPuzzleModalUI.close();
       if (boxManagementUI.isOpen()) return boxManagementUI.close();
+      if (townMapUI.isOpen()) return townMapUI.close();
+      if (deptStoreElevatorUI.isOpen()) return deptStoreElevatorUI.close();
+      if (radioTowerQuizUI.isOpen()) return radioTowerQuizUI.close();
+      if (modalRegistry.isKurtCraftingOpen()) return modalRegistry.closeKurtCrafting();
       if (missionLogUI.isOpen()) return missionLogUI.hide();
       if (partyUI.isOpen()) return partyUI.hide();
       if (bagUI.isOpen()) return bagUI.hide();
@@ -520,42 +524,25 @@ async function bootstrap() {
     playerName, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
     player, npcsByMap, mapManager, gameClock, audioManager, missionManager, bugContestManager, dayCareManager,
     kurtCraftingManager, boxManager, lastVisitedPokecenter,
-    getRivalName: () => rivalName,
-    setRivalName: (name: string) => { rivalName = name; },
-    setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },
-    openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete),
-    openChoiceDialogue: (pages, speaker, onSelect, options) => overworldHUD.openChoiceDialogue(pages, speaker, onSelect, options),
-    playTradeAnimation: (params, onComplete) => overworldHUD.playTradeAnimation(params, onComplete),
-    showToast: (msg) => overworldHUD.showToast(msg),
-    healPlayerParty: (playAnim) => healPlayerParty(playAnim),
-    playHealingAnimation: (partyCount, onComplete) => overworldHUD.playHealingAnimation(partyCount ?? 1, onComplete),
-    playFieldRestAnimation: (onComplete) => overworldHUD.playFieldRestAnimation(onComplete),
-    saveCurrentGame,
-    openMart: (martId?: string) => bagUI.openMart(martId || mapManager.getCurrentMap()?.id),
+    getRivalName: () => rivalName, setRivalName: (name: string) => { rivalName = name; }, setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },
+    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
+    playTradeAnimation: (p, cb) => overworldHUD.playTradeAnimation(p, cb), showToast: (m) => overworldHUD.showToast(m),
+    healPlayerParty: (a) => healPlayerParty(a), playHealingAnimation: (c, cb) => overworldHUD.playHealingAnimation(c ?? 1, cb), playFieldRestAnimation: (cb) => overworldHUD.playFieldRestAnimation(cb),
+    saveCurrentGame, openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),
     openPcStorage: () => boxManagementUI.open(playerParty, boxManager, { onSave: syncStorageAndSave, onClose: syncStorageAndSave }),
-    openTownMap: (mapId, visited, roamers) => townMapUI.open(mapId, visited, roamers),
-    addOverworldItemToInventory,
-    renderMap: (map) => overworldRenderer.renderMap(map, lookupMap),
-    syncMapOverworldItems,
-    setSurfEnabled: (enabled) => mapManager.setSurfEnabled(enabled),
-    openDayCareModal: () => modalRegistry.openDayCareModal(),
-    openNamingModal: (_title, defaultName, onConfirm) => { namingModalUI.open({ onConfirm }, defaultName); },
-    openDeptElevatorModal: (currentMapId, onSelectFloor) => deptStoreElevatorUI.open({ currentMapId, onSelectFloor: (f) => onSelectFloor(f.mapId), onClose: () => {} }),
-    openRadioTowerQuizModal: (callbacks) => { radioTowerQuizUI.open({ onComplete: callbacks.onComplete, onClose: () => {} }); },
-    openKurtCraftingModal: (callbacks) => modalRegistry.openKurtCraftingModal(getApricornCount, deductApricorn, callbacks),
-    openKyleTradeModal: (callbacks) => modalRegistry.openKyleTradeModal(callbacks),
-    shakeScreen: (durationMs = 400) => {
-      const canvas = document.getElementById('game-canvas');
-      if (canvas) { canvas.classList.add('screen-shake'); setTimeout(() => canvas.classList.remove('screen-shake'), durationMs); }
-    },
-    mountBugContestHUD: (balls, timeSec) => bugContestHUD.mount(balls, timeSec),
-    destroyBugContestHUD: () => bugContestHUD.destroy(),
-    executeWarpTransition: (warp) => executeWarpTransition(warp),
-    triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,
-    getOppositeDirection: (dir) => OverworldTrainerSightAndTourController.getOppositeDirection(dir),
-    launchStadiumChallenge, runGuideGentWalkingTour, triggerBeastsAwakeningCutscene,
-    triggerBurnedTowerRivalBattle, triggerAzaleaRivalAmbush, triggerCherrygroveRivalAmbush,
-    triggerSlowpokeWellGruntIntercept, setCutsceneLocked: (locked) => { isCutsceneLocked = locked; }, getCutsceneContext,
+    openTownMap: (m, v, r) => townMapUI.open(m, v, r), addOverworldItemToInventory, renderMap: (m) => overworldRenderer.renderMap(m, lookupMap), syncMapOverworldItems,
+    setSurfEnabled: (e) => mapManager.setSurfEnabled(e), openDayCareModal: () => modalRegistry.openDayCareModal(),
+    openNamingModal: (_t, d, cb) => { namingModalUI.open({ onConfirm: cb }, d); },
+    openDeptElevatorModal: (id, onSel) => deptStoreElevatorUI.open({ currentMapId: id, onSelectFloor: (f) => onSel(f.mapId), onClose: () => {} }),
+    openRadioTowerQuizModal: (cb) => { radioTowerQuizUI.open({ onComplete: cb.onComplete, onClose: () => {} }); },
+    openKurtCraftingModal: (cb) => modalRegistry.openKurtCraftingModal(getApricornCount, deductApricorn, cb),
+    openKyleTradeModal: (cb) => modalRegistry.openKyleTradeModal(cb),
+    shakeScreen: (ms = 400) => { const c = document.getElementById('game-canvas'); if (c) { c.classList.add('screen-shake'); setTimeout(() => c.classList.remove('screen-shake'), ms); } },
+    mountBugContestHUD: (b, t) => bugContestHUD.mount(b, t), destroyBugContestHUD: () => bugContestHUD.destroy(),
+    executeWarpTransition: (w) => executeWarpTransition(w), triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,
+    getOppositeDirection: (d) => OverworldTrainerSightAndTourController.getOppositeDirection(d),
+    launchStadiumChallenge, runGuideGentWalkingTour, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle, triggerAzaleaRivalAmbush, triggerCherrygroveRivalAmbush,
+    triggerSlowpokeWellGruntIntercept, setCutsceneLocked: (l) => { isCutsceneLocked = l; }, getCutsceneContext,
   });
   const handleInteract = () => {
     if (gameState !== 'OVERWORLD' || isCutsceneLocked || player.isMoving || overworldHUD.isDialogueOpen()) return;

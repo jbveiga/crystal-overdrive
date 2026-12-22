@@ -306,14 +306,15 @@ export class StartMenuUI {
 
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.isOpen()) return false;
+    const isEsc = e.code === 'Escape' || e.key === 'Escape';
 
     if (this.pokedexModal.style.display === 'flex') {
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
       const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
       if (isInput && e.code !== 'Escape') {
-        return false;
+        if (e.key !== 'Escape') return false;
       }
-      if (e.code === 'Escape' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.pokedexModal.style.display = 'none';
@@ -324,7 +325,7 @@ export class StartMenuUI {
     }
 
     if (this.trainerCardModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.trainerCardModal.style.display = 'none';
@@ -342,7 +343,7 @@ export class StartMenuUI {
     }
 
     if (this.contestLeaderboardModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'KeyZ') {
         e.preventDefault();
         this.trainerCardAndSaveRenderer.closeBugContestLeaderboard();
         return true;
@@ -351,7 +352,7 @@ export class StartMenuUI {
     }
 
     if (this.saveConfirmModal.style.display === 'flex') {
-      if (e.code === 'Escape') {
+      if (isEsc) {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.saveConfirmModal.style.display = 'none';
@@ -362,7 +363,7 @@ export class StartMenuUI {
     }
 
     if (this.settingsModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.settingsModal.style.display = 'none';
@@ -396,7 +397,7 @@ export class StartMenuUI {
       if (chosen) chosen.action();
       return true;
     }
-    if (e.code === 'Escape') {
+    if (isEsc) {
       e.preventDefault();
       BattleAudio.playMenuSound('CANCEL');
       this.closeAll();
