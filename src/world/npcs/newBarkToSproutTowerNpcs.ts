@@ -130,15 +130,20 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
             'Then you have to battle!',
           ],
           trainerPokemon: {
-            speciesId: 'hoothoot',
-            level: 4,
-            moves: ['tackle', 'growl', 'peck', 'hypnosis'],
+            speciesId: 'pidgey',
+            level: 2,
+            moves: ['tackle'],
           },
           trainerTeam: [
             {
-              speciesId: 'hoothoot',
+              speciesId: 'pidgey',
+              level: 2,
+              moves: ['tackle'],
+            },
+            {
+              speciesId: 'rattata',
               level: 4,
-              moves: ['tackle', 'growl', 'peck', 'hypnosis'],
+              moves: ['tackle', 'tailwhip'],
             },
           ],
         }
@@ -162,6 +167,11 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
             moves: ['tackle', 'stringshot'],
           },
           trainerTeam: [
+            {
+              speciesId: 'caterpie',
+              level: 3,
+              moves: ['tackle', 'stringshot'],
+            },
             {
               speciesId: 'caterpie',
               level: 3,

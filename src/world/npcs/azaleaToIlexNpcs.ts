@@ -143,9 +143,10 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Twin Amy',
           visionRange: 2,
           challengePages: ["TWIN AMY: Hi! You want to see the LEADER? We come first!"],
-          trainerPokemon: { speciesId: 'spinarak', level: 10, moves: ['poisonsting', 'stringshot', 'scaryface'] },
+          trainerPokemon: { speciesId: 'spinarak', level: 10 },
           trainerTeam: [
-            { speciesId: 'spinarak', level: 10, moves: ['poisonsting', 'stringshot', 'scaryface'] },
+            { speciesId: 'spinarak', level: 10 },
+            { speciesId: 'ledyba', level: 10 },
           ],
         }
       ),
@@ -157,9 +158,10 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Twin May',
           visionRange: 2,
           challengePages: ["TWIN MAY: Hi! You want to see the LEADER? We come first!"],
-          trainerPokemon: { speciesId: 'ledyba', level: 10, moves: ['tackle', 'supersonic', 'cometpunch'] },
+          trainerPokemon: { speciesId: 'ledyba', level: 10 },
           trainerTeam: [
-            { speciesId: 'ledyba', level: 10, moves: ['tackle', 'supersonic', 'cometpunch'] },
+            { speciesId: 'ledyba', level: 10 },
+            { speciesId: 'spinarak', level: 10 },
           ],
         }
       ),

@@ -253,10 +253,12 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Fisher Justin',
           visionRange: 3,
           challengePages: ['FISHER JUSTIN: Whoa! You startled the fish! You owe me a battle!'],
-          trainerPokemon: { speciesId: 'magikarp', level: 5, moves: ['splash', 'tackle'] },
+          trainerPokemon: { speciesId: 'magikarp', level: 5, moves: ['splash'] },
           trainerTeam: [
-            { speciesId: 'magikarp', level: 5, moves: ['splash', 'tackle'] },
-            { speciesId: 'poliwhirl', level: 10, moves: ['watergun', 'hypnosis', 'doubleslap'] },
+            { speciesId: 'magikarp', level: 5, moves: ['splash'] },
+            { speciesId: 'magikarp', level: 5, moves: ['splash'] },
+            { speciesId: 'magikarp', level: 15, moves: ['splash', 'tackle'] },
+            { speciesId: 'magikarp', level: 5, moves: ['splash'] },
           ],
         }
       ),
@@ -394,7 +396,6 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerPokemon: { speciesId: 'vulpix', level: 9, moves: ['ember', 'tailwhip', 'quickattack'] },
           trainerTeam: [
             { speciesId: 'vulpix', level: 9, moves: ['ember', 'tailwhip', 'quickattack'] },
-            { speciesId: 'magmar', level: 11, moves: ['ember', 'smog', 'leer'] },
           ],
         }
       ),
@@ -408,9 +409,11 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Hiker Phillip',
           visionRange: 3,
           challengePages: ['HIKER PHILLIP: The lower you go, the tougher the rocks! Are you ready?!'],
-          trainerPokemon: { speciesId: 'geodude', level: 10, moves: ['tackle', 'defensecurl', 'rockthrow'] },
+          trainerPokemon: { speciesId: 'geodude', level: 23, moves: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'] },
           trainerTeam: [
-            { speciesId: 'geodude', level: 10, moves: ['tackle', 'defensecurl', 'rockthrow'] },
+            { speciesId: 'geodude', level: 23, moves: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'] },
+            { speciesId: 'geodude', level: 23, moves: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'] },
+            { speciesId: 'graveler', level: 23, moves: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'] },
           ],
         }
       ),
@@ -422,9 +425,10 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Pokemaniac Andrew',
           visionRange: 3,
           challengePages: ['POKÉMANIAC ANDREW: Look at my adorable round water buddy! Go MARILL!'],
-          trainerPokemon: { speciesId: 'marill', level: 11, moves: ['watergun', 'tackle', 'tailwhip', 'defensecurl'] },
+          trainerPokemon: { speciesId: 'marowak', level: 24, moves: ['boneclub', 'headbutt', 'leer', 'focusenergy'] },
           trainerTeam: [
-            { speciesId: 'marill', level: 11, moves: ['watergun', 'tackle', 'tailwhip', 'defensecurl'] },
+            { speciesId: 'marowak', level: 24, moves: ['boneclub', 'headbutt', 'leer', 'focusenergy'] },
+            { speciesId: 'marowak', level: 24, moves: ['boneclub', 'headbutt', 'leer', 'focusenergy'] },
           ],
         }
       ),
@@ -438,10 +442,11 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Ace Trainer Nick',
           visionRange: 3,
           challengePages: ['ACE TRAINER NICK: Only elite trainers explore the deepest cavern waters! Battle with me!'],
-          trainerPokemon: { speciesId: 'charmander', level: 12, moves: ['scratch', 'ember', 'smokescreen'] },
+          trainerPokemon: { speciesId: 'charmander', level: 26, moves: ['ember', 'smokescreen', 'rage', 'scaryface'] },
           trainerTeam: [
-            { speciesId: 'charmander', level: 12, moves: ['scratch', 'ember', 'smokescreen'] },
-            { speciesId: 'squirtle', level: 12, moves: ['tackle', 'watergun', 'tailwhip', 'withdraw'] },
+            { speciesId: 'charmander', level: 26, moves: ['ember', 'smokescreen', 'rage', 'scaryface'] },
+            { speciesId: 'squirtle', level: 26, moves: ['withdraw', 'watergun', 'bite', 'curse'] },
+            { speciesId: 'bulbasaur', level: 26, moves: ['leechseed', 'poisonpowder', 'sleeppowder', 'razorleaf'] },
           ],
         }
       ),
@@ -453,10 +458,12 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Ace Trainer Gwen',
           visionRange: 3,
           challengePages: ["ACE TRAINER GWEN: I'm training with my partner POKéMON in these secluded caverns! Let's see your strength!"],
-          trainerPokemon: { speciesId: 'eevee', level: 12, moves: ['tackle', 'tailwhip', 'quickattack', 'sandattack'] },
+          trainerPokemon: { speciesId: 'eevee', level: 26, moves: ['tailwhip', 'sandattack', 'growl', 'quickattack'] },
           trainerTeam: [
-            { speciesId: 'eevee', level: 12, moves: ['tackle', 'tailwhip', 'quickattack', 'sandattack'] },
-            { speciesId: 'flareon', level: 12, moves: ['tackle', 'ember', 'tailwhip', 'quickattack'] },
+            { speciesId: 'eevee', level: 26, moves: ['tailwhip', 'sandattack', 'growl', 'quickattack'] },
+            { speciesId: 'flareon', level: 22, moves: ['tackle', 'tailwhip', 'sandattack', 'ember'] },
+            { speciesId: 'vaporeon', level: 22, moves: ['tackle', 'tailwhip', 'sandattack', 'watergun'] },
+            { speciesId: 'jolteon', level: 22, moves: ['tackle', 'tailwhip', 'sandattack', 'thundershock'] },
           ],
         }
       ),
