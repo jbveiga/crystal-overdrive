@@ -236,8 +236,8 @@ async function bootstrap() {
   const bootMapManifest = new AssetManifestQueue();
   for (const mapId of criticalBootMapIds) bootMapManifest.enqueue({ id: `boot_map:${mapId}`, label: `Loading map ${mapId}.json`, category: 'MAP_JSON', execute: async () => { await ensureMapAndNeighborsLoaded(mapId); } });
   await bootMapManifest.run({ startPercent: 12, endPercent: 40, concurrency: 4, onProgress: (s) => { window.updateLoaderProgress?.(s.percent, s.currentLabel); } });
-  let initialMap = mapManager.setCurrentMap(initialMapId);
-  if (!mapManager.isWalkable(initialPlayerX, initialPlayerY)) {
+  let initialMap = mapManager.getMap(initialMapId) ? mapManager.setCurrentMap(initialMapId) : null;
+  if (!initialMap || !mapManager.isWalkable(initialPlayerX, initialPlayerY)) {
     initialMapId = 'new_bark_town';
     initialMap = mapManager.setCurrentMap(initialMapId);
     initialPlayerX = 13; initialPlayerY = 6;

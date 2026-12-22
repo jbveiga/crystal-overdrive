@@ -31,6 +31,22 @@ import { SaveStateReconciler } from './SaveStateReconciler';
 import { signSaveData, verifySaveEnvelope } from './SaveIntegrity';
 
 const isSpeed = (v: unknown): v is SpeedMultiplier => v === 1 || v === 2 || v === 3 || v === 4;
+const isPlainObject = (v: unknown): v is Record<string, any> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v);
+const clampNonNegativeInt = (v: unknown, fallback: number): number => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  return Math.max(0, Math.floor(v));
+};
+const sanitizePokemonLevels = (list: Array<PokemonInstance | null | undefined>): void => {
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    if (typeof p.level !== 'number' || !Number.isFinite(p.level)) {
+      p.level = 5;
+    } else {
+      p.level = Math.max(1, Math.min(100, Math.floor(p.level)));
+    }
+  }
+};
 
 export interface SaveData {
   version: number;
@@ -395,7 +411,7 @@ export class SaveManager {
         } else {
           try {
             const allSaves = await db.getAll(STORE_NAME);
-            const found = allSaves.find((s) => s && typeof s === 'object' && s.player);
+            const found = allSaves.find((s) => isPlainObject(s) && isPlainObject(s.player));
             if (found) loaded = found;
           } catch {
             // ignore getAll errors
@@ -408,12 +424,11 @@ export class SaveManager {
             if (rawMirror) {
               const parsedMirror = JSON.parse(rawMirror);
               if (
-                parsedMirror &&
-                typeof parsedMirror === 'object' &&
-                parsedMirror.player &&
+                isPlainObject(parsedMirror) &&
+                isPlainObject(parsedMirror.player) &&
                 (!loaded || (parsedMirror.timestamp ?? 0) > (loaded.timestamp ?? 0))
               ) {
-                loaded = parsedMirror;
+                loaded = parsedMirror as SaveData;
                 await db.put(STORE_NAME, loaded, SAVE_KEY);
               }
             }
@@ -428,8 +443,8 @@ export class SaveManager {
           if (raw) {
             try {
               const parsed = JSON.parse(raw);
-              if (parsed && typeof parsed === 'object' && parsed.player) {
-                loaded = parsed;
+              if (isPlainObject(parsed) && isPlainObject(parsed.player)) {
+                loaded = parsed as SaveData;
                 // Auto-migrate legacy localStorage save into IndexedDB
                 if (this.dbPromise) {
                   const db = await this.dbPromise;
@@ -451,8 +466,8 @@ export class SaveManager {
               if (raw && (raw.startsWith('{') || raw.startsWith('"{\\'))) {
                 try {
                   const parsed = JSON.parse(raw);
-                  if (parsed && typeof parsed === 'object' && parsed.player && Array.isArray(parsed.party)) {
-                    loaded = parsed;
+                  if (isPlainObject(parsed) && isPlainObject(parsed.player) && Array.isArray(parsed.party)) {
+                    loaded = parsed as SaveData;
                     if (this.dbPromise) {
                       const db = await this.dbPromise;
                       await db.put(STORE_NAME, loaded, SAVE_KEY);
@@ -481,13 +496,43 @@ export class SaveManager {
           } else {
             loaded.party = [];
           }
+          sanitizePokemonLevels(loaded.party);
           const legacyBox = StorageManager.sanitizeLegacyBox(loaded.box);
-          if (!loaded.storage) {
+          if (!loaded.storage || !Array.isArray(loaded.storage.boxes)) {
             loaded.storage = StorageManager.createDefaultStorage(legacyBox);
+          }
+          for (const b of loaded.storage.boxes) {
+            if (b && Array.isArray(b.pokemon)) {
+              sanitizePokemonLevels(b.pokemon);
+            }
           }
           delete loaded.box;
           StorageManager.reconcilePartyAndStorageIntegrity(loaded.party, loaded.storage);
           SaveManager.reconcileStarterFlags(loaded);
+          if (!isPlainObject(loaded.inventory)) {
+            loaded.inventory = { balls: {}, items: {}, berries: {}, tms: [], keyItems: [] };
+          } else {
+            if (!isPlainObject(loaded.inventory.balls)) loaded.inventory.balls = {};
+            if (loaded.inventory.items !== undefined && !isPlainObject(loaded.inventory.items)) loaded.inventory.items = {};
+            if (loaded.inventory.berries !== undefined && !isPlainObject(loaded.inventory.berries)) loaded.inventory.berries = {};
+            if (!Array.isArray(loaded.inventory.tms)) loaded.inventory.tms = [];
+            if (loaded.inventory.keyItems !== undefined && !Array.isArray(loaded.inventory.keyItems)) loaded.inventory.keyItems = [];
+          }
+          if (!Array.isArray(loaded.defeatedTrainers)) loaded.defeatedTrainers = [];
+          if (!Array.isArray(loaded.roamers)) loaded.roamers = [];
+          if (typeof loaded.player.mapId !== 'string' || !loaded.player.mapId.trim()) {
+            loaded.player.mapId = 'new_bark_town';
+          }
+          if (!Array.isArray(loaded.player.badges)) loaded.player.badges = [];
+          loaded.player.money = clampNonNegativeInt(loaded.player.money, 3000);
+          loaded.player.x = clampNonNegativeInt(loaded.player.x, 7);
+          loaded.player.y = clampNonNegativeInt(loaded.player.y, 1);
+          if (loaded.playTimeSeconds !== undefined) {
+            loaded.playTimeSeconds = clampNonNegativeInt(loaded.playTimeSeconds, 0);
+          }
+          if (typeof loaded.timestamp !== 'number' || !Number.isFinite(loaded.timestamp) || loaded.timestamp < 0) {
+            loaded.timestamp = 0;
+          }
           loaded.options = SaveManager.normalizeOptions(loaded.options, loaded.player);
           if (loaded.player && !loaded.player.rivalName && loaded.rivalName) {
             loaded.player.rivalName = loaded.rivalName;

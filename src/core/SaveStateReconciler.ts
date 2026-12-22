@@ -69,11 +69,13 @@ export class SaveStateReconciler {
     state.playerName.val = existingSave.player.name || 'GOLD';
     state.playerGender.val = existingSave.player.gender || 'BOY';
     state.rivalName.val = existingSave.player.rivalName || existingSave.rivalName || 'SILVER';
-    const validParty = (existingSave.party || []).filter((p) => p && typeof p === 'object' && p.speciesId);
+    const validParty = (Array.isArray(existingSave.party) ? existingSave.party : []).filter((p) => p && typeof p === 'object' && p.speciesId);
     state.playerParty.splice(0, state.playerParty.length, ...validParty);
 
     const legacyBox = StorageManager.sanitizeLegacyBox(existingSave.box);
-    const storageState = existingSave.storage || StorageManager.createDefaultStorage(legacyBox);
+    const storageState = existingSave.storage && Array.isArray(existingSave.storage.boxes)
+      ? existingSave.storage
+      : StorageManager.createDefaultStorage(legacyBox);
     StorageManager.reconcilePartyAndStorageIntegrity(state.playerParty, storageState);
 
     if (state.boxManager && typeof state.boxManager.setState === 'function') {
@@ -86,17 +88,20 @@ export class SaveStateReconciler {
 
     const normalizedOpts = SaveManager.normalizeOptions(existingSave.options, existingSave.player);
     Object.assign(state.gameOptions, normalizedOpts);
-    state.inventory.balls = existingSave.inventory?.balls || {};
-    state.inventory.items = existingSave.inventory?.items || {};
-    state.inventory.berries = existingSave.inventory?.berries || {};
-    if (existingSave.inventory?.keyItems) state.inventory.keyItems = existingSave.inventory.keyItems;
-    state.inventory.tms = existingSave.inventory?.tms || [];
-    state.inventory.money = existingSave.player.money ?? 3000;
-    state.inventory.badges = existingSave.player.badges || [];
-    existingSave.defeatedTrainers?.forEach((t) => state.defeatedTrainers.add(t));
-    existingSave.storyFlags?.forEach((f) => state.storyFlags.add(f));
-    existingSave.seenSpecies?.forEach((s) => state.seenSpecies.add(s));
-    if (state.caughtSpecies) existingSave.caughtSpecies?.forEach((s) => state.caughtSpecies!.add(s));
+    const rawInv = existingSave.inventory && typeof existingSave.inventory === 'object' ? existingSave.inventory : undefined;
+    state.inventory.balls = rawInv?.balls && typeof rawInv.balls === 'object' && !Array.isArray(rawInv.balls) ? rawInv.balls : {};
+    state.inventory.items = rawInv?.items && typeof rawInv.items === 'object' && !Array.isArray(rawInv.items) ? rawInv.items : {};
+    state.inventory.berries = rawInv?.berries && typeof rawInv.berries === 'object' && !Array.isArray(rawInv.berries) ? rawInv.berries : {};
+    if (Array.isArray(rawInv?.keyItems)) state.inventory.keyItems = rawInv.keyItems;
+    state.inventory.tms = Array.isArray(rawInv?.tms) ? rawInv.tms : [];
+    state.inventory.money = typeof existingSave.player.money === 'number' && Number.isFinite(existingSave.player.money)
+      ? Math.max(0, Math.floor(existingSave.player.money))
+      : 3000;
+    state.inventory.badges = Array.isArray(existingSave.player.badges) ? existingSave.player.badges : [];
+    if (Array.isArray(existingSave.defeatedTrainers)) existingSave.defeatedTrainers.forEach((t) => state.defeatedTrainers.add(t));
+    if (Array.isArray(existingSave.storyFlags)) existingSave.storyFlags.forEach((f) => state.storyFlags.add(f));
+    if (Array.isArray(existingSave.seenSpecies)) existingSave.seenSpecies.forEach((s) => state.seenSpecies.add(s));
+    if (state.caughtSpecies && Array.isArray(existingSave.caughtSpecies)) existingSave.caughtSpecies.forEach((s) => state.caughtSpecies!.add(s));
     const ownedSpecies = new Set<string>();
     state.playerParty.forEach((p) => {
       if (p && p.speciesId) {
@@ -184,7 +189,9 @@ export class SaveStateReconciler {
     state.missionManager.deserialize(existingSave.missions);
     state.missionManager.reconcileStarterState(state.playerParty, state.storyFlags);
 
-    const initialMapId = existingSave.player.mapId || 'new_bark_town';
+    const initialMapId = (typeof existingSave.player.mapId === 'string' && existingSave.player.mapId.trim())
+      ? existingSave.player.mapId
+      : 'new_bark_town';
     if (state.visitedMaps) {
       if (Array.isArray(existingSave.visitedMaps)) {
         existingSave.visitedMaps.forEach((m) => state.visitedMaps!.add(m));
@@ -254,8 +261,12 @@ export class SaveStateReconciler {
         ['route_44', 'route_45', 'blackthorn_city'].forEach((m) => state.visitedMaps!.add(m));
       }
     }
-    const initialPlayerX = existingSave.player.x ?? 7;
-    const initialPlayerY = existingSave.player.y ?? 1;
+    const initialPlayerX = typeof existingSave.player.x === 'number' && Number.isFinite(existingSave.player.x)
+      ? Math.max(0, Math.floor(existingSave.player.x))
+      : 7;
+    const initialPlayerY = typeof existingSave.player.y === 'number' && Number.isFinite(existingSave.player.y)
+      ? Math.max(0, Math.floor(existingSave.player.y))
+      : 1;
     const initialPlayerDir = existingSave.player.direction || 'DOWN';
     let lastVisitedPokecenter = { mapId: 'new_bark_town', x: 13, y: 6 };
     if (initialMapId.endsWith('_poke_center')) {
@@ -267,14 +278,14 @@ export class SaveStateReconciler {
     state.gameOptions.playerSpeedDefault = state.gameClock.playerSpeed;
     state.gameOptions.battleSpeedMultiplier = state.gameClock.battleSpeed;
 
-    state.roamingManager.hydrateRoamers?.(existingSave.roamers, {
+    state.roamingManager.hydrateRoamers?.(Array.isArray(existingSave.roamers) ? existingSave.roamers : [], {
       caughtSpecies: state.caughtSpecies,
       ownedSpecies,
       storyFlags: state.storyFlags,
     });
 
     if (
-      existingSave.storyFlags?.includes('beasts_awakened') ||
+      (Array.isArray(existingSave.storyFlags) && existingSave.storyFlags.includes('beasts_awakened')) ||
       state.storyFlags.has('beasts_awakened') ||
       state.inventory.badges.length >= 4
     ) {

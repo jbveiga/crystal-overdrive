@@ -132,3 +132,7 @@
 ## File size ceiling (`tests/FileSizeCeiling.test.ts`), 2026-12-22
 - [ ] `scripts/*.cjs` files over 800 lines (not enforced by `tests/FileSizeCeiling.test.ts`, which covers `src/**/*.ts` only):
   - `scripts/generate-authentic-tiles.cjs` (6464 `wc -l` / 6465 newline-split lines)
+
+## Corrupt & old save resilience audit, 2026-12-22
+- [ ] User-facing toast notification on corrupt save discard / unknown `mapId` boot fallback (`overworldHUD.showToast(...)` is constructed after `initialMap` resolution in `src/main.ts`, so discarded/repaired saves currently fall back silently to a new game or `new_bark_town` without a toast).
+- [ ] Browser/IndexedDB live verification of corrupt save loading has not been run yet (verified via Vitest tests using `localStorage` and direct `SaveManager.hydrateGameState` calls).
