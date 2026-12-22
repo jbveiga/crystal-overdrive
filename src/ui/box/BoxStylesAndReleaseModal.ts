@@ -9,6 +9,7 @@
 
 import type { PokemonInstance } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { PokemonFactory } from '../../battle/PokemonFactory';
 
 export const TYPE_COLORS: Record<string, string> = {
   normal: '#8A9BA8',
@@ -42,6 +43,10 @@ export function cleanBoxSpeciesId(speciesId: string): string {
 
 export function getBoxSpeciesFrontSprite(speciesId: string): string {
   return `./assets/sprites/pokemon/${cleanBoxSpeciesId(speciesId)}_front.png`;
+}
+
+function getBoxSpriteAlt(pkmn: PokemonInstance): string {
+  return pkmn.isEgg ? 'EGG' : PokemonFactory.formatSpeciesName(pkmn.speciesId);
 }
 
 export function getBoxSpeciesIcon(speciesId: string): string {
@@ -310,7 +315,7 @@ export function renderStorageGrid(
           ${
             pkmn
               ? `
-              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${pkmn.speciesId}" style="
+              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${getBoxSpriteAlt(pkmn)}" style="
                 width: 38px;
                 height: 38px;
                 object-fit: contain;
@@ -377,7 +382,7 @@ export function renderPartyList(
           ${
             pkmn
               ? `
-              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${pkmn.speciesId}" style="
+              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${getBoxSpriteAlt(pkmn)}" style="
                 width: 36px;
                 height: 36px;
                 object-fit: contain;
@@ -433,7 +438,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
   }
 
   return `
-    <img id="inspector-front-sprite" src="${getBoxSpeciesFrontSprite(selectedPkmn.speciesId)}" alt="${selectedPkmn.speciesId}" style="
+    <img id="inspector-front-sprite" src="${getBoxSpeciesFrontSprite(selectedPkmn.speciesId)}" alt="${getBoxSpriteAlt(selectedPkmn)}" style="
       width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated;
       background: #0D1322; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px;
       padding: 2px; flex-shrink: 0;

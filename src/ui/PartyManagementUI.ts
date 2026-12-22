@@ -268,7 +268,7 @@ export class PartyManagementUI {
       const isEgg = Boolean(pkmn.isEgg);
       const avatarHtml = isEgg
         ? `<span style="font-size: 28px;" role="img" aria-label="EGG">🥚</span>`
-        : `<img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${pkmn.nickname}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 50px; height: 50px; image-rendering: pixelated; object-fit: contain;" />`;
+        : `<img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 50px; height: 50px; image-rendering: pixelated; object-fit: contain;" />`;
 
       card.innerHTML = `
         <div style="display: flex; align-items: center; gap: 10px;">

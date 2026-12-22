@@ -8,6 +8,7 @@
  */
 
 import { EvolutionManager } from '../../world/EvolutionManager';
+import { PokemonFactory } from '../../battle/PokemonFactory';
 import type { EvolutionPhase, StatDeltas } from '../EvolutionSceneUI';
 
 export const TYPE_COLORS: Record<string, string> = {
@@ -142,7 +143,7 @@ export function renderEvolutionModalDom({
             class="nk-evo-sprite nk-evo-sprite-base phase-${phase.toLowerCase()}"
             src="${preSpriteUrl}"
             onerror="if(this.src && !this.src.includes('./assets/')){this.src='./assets/sprites/pokemon/${EvolutionManager.normalizeId(preEvoSpeciesId)}_front.png';}"
-            alt="${preEvoName}"
+            alt="${PokemonFactory.formatSpeciesName(preEvoSpeciesId)}"
           />
 
           <!-- Target Evolved Sprite -->

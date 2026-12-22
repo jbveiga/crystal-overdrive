@@ -222,7 +222,7 @@ export class PokedexModalRenderer {
 
             <img
               id="dex-stage-sprite"
-              alt="Specimen Bay"
+              alt="Unknown species"
               src="./assets/sprites/pokemon/unown_front.png"
               onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';"
               style="width: 110px; height: 110px; object-fit: contain; image-rendering: pixelated; position: relative; z-index: 3; transition: transform 0.2s ease;"
@@ -543,6 +543,7 @@ export class PokedexModalRenderer {
     const stageSprite = this.pokedexModal.querySelector('#dex-stage-sprite') as HTMLImageElement | null;
     if (stageSprite) {
       stageSprite.src = `./assets/sprites/pokemon/${sp.id}_front.png`;
+      stageSprite.alt = isSeen ? sp.name : 'Unknown species';
       stageSprite.style.filter = isSeen ? 'none' : 'brightness(0)';
       stageSprite.style.opacity = isSeen ? '1' : '0.25';
     }

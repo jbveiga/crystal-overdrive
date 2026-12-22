@@ -138,7 +138,7 @@ export function renderPartyMemberSummaryHtml(
       justify-content: center;
       box-shadow: inset 0 0 14px rgba(0,0,0,0.8);
     ">
-      <img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${pkmn.nickname}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 72px; height: 72px; image-rendering: pixelated; object-fit: contain;" />
+      <img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${pkmn.isEgg ? 'EGG' : PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 72px; height: 72px; image-rendering: pixelated; object-fit: contain;" />
     </div>
     <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">

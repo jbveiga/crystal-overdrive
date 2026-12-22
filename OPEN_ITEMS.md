@@ -104,3 +104,8 @@
 - [ ] `src/ui/NamingModalUI.ts`, `src/ui/RadioTowerQuizUI.ts`, and `src/ui/DeptStoreElevatorUI.ts` use `card.setAttribute?.(...)` solely because private `MockElement` stubs in `tests/ProgressionNarrative.test.ts` (`NamingModalUI.ts`) and `tests/GoldenrodCity.test.ts` (`RadioTowerQuizUI.ts`, `DeptStoreElevatorUI.ts`) omit `setAttribute` (left untouched to avoid editing existing tests); remove `?.` if those tests are migrated to `tests/helpers/MockDomEnv.ts`.
 - [ ] `src/ui/DeptStoreElevatorUI.ts` displays the hardcoded title `GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY` even when opened inside Celadon Dept. Store (`currentMapId.includes('celadon')`); left unchanged since only ARIA attributes/IDs were in scope.
 - [ ] Live browser / screen-reader announcement verification of the 10 updated dialogs has not been performed yet (only Vitest DOM tests were run).
+
+## Image alt text audit (task 036), 2026-12-22
+- [ ] Eggs still show the species inside as their sprite in Bill's PC (grid, party column, inspector) and in the party Summary view. The alt text says `EGG`, but the picture does not (`getBoxSpeciesIcon(pkmn.speciesId)` in `src/ui/box/BoxStylesAndReleaseModal.ts`, `renderPartyMemberSummaryHtml` in `src/ui/styles/partyStylesAndSummary.ts`).
+- [ ] Item icons shown beside their own name (Kurt's ball, battle bag balls, Radio Card, Day-Care egg icon) keep a descriptive `alt`; switch to `alt=""` if they count as decorative (screen readers currently hear the name twice).
+- [ ] Alt text has not been checked with a real screen reader (only source scan and Vitest mock-DOM tests).
