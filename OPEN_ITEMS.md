@@ -128,3 +128,7 @@
 - [ ] `public/assets/sprites/trainers/lance_front.png`: **Source to be confirmed** (80×80 8-bit colormap PNG; no script or doc in the repository references or fetches it).
 - [ ] Upstream licenses not stated in this repository (to be confirmed and recorded in `CREDITS.md`): `pret/pokecrystal`, `nikouu/Pokemon-gen-2-style-tilemap`, `Sierraffinity/CrystalDust`, `PokeAPI/cries`, and Pokémon Showdown sprite server (`play.pokemonshowdown.com/sprites/`).
 - [ ] `public/assets/audio/` (`bgm/`, `sfx/`) scripts invoke `ffmpeg` via `execSync`, which is an external CLI tool not listed in `package.json`.
+
+## File size ceiling (`tests/FileSizeCeiling.test.ts`), 2026-12-22
+- [ ] `scripts/*.cjs` files over 800 lines (not enforced by `tests/FileSizeCeiling.test.ts`, which covers `src/**/*.ts` only):
+  - `scripts/generate-authentic-tiles.cjs` (6464 `wc -l` / 6465 newline-split lines)
