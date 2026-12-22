@@ -26,11 +26,13 @@ import { getSaffronAndRoute6Interactions } from './SaffronAndRoute6Interactions'
 import { getCeladonAndGymErikaInteractions } from './CeladonAndGymErikaInteractions';
 import { getCeruleanPowerPlantAndMistyInteractions } from './CeruleanPowerPlantAndMistyInteractions';
 import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuchsiaJanineInteractions';
+import { getRockSmashInteractions } from './RockSmashInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
 export * from './HeadbuttInteractions';
 export * from './FishingInteractions';
+export * from './RockSmashInteractions';
 export * from './GymLeaderInteractions';
 export * from './EarlyJohtoQuestInteractions';
 export * from './IlexForestInteractions';
@@ -91,5 +93,6 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getCeladonAndGymErikaInteractions(),
     ...getCeruleanPowerPlantAndMistyInteractions(),
     ...getCyclingRoadAndFuchsiaJanineInteractions(),
+    ...getRockSmashInteractions(),
   ]);
 }

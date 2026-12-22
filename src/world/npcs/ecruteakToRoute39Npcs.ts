@@ -279,6 +279,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       ),
     ],
     burned_tower_1f: [
+      makeNpc('burned_tower_1f_rock_1', 15, 4, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('eusine', 12, 12, 'LEFT', 'eusine', '🎩 EUSINE', 
         [
           "I'm EUSINE! I’ve spent my entire life pursuing the legendary SUICUNE across the world!",

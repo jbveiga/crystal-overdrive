@@ -12,6 +12,7 @@ import type { GridEntity } from './GridPhysics';
 import { MapManager } from './MapManager';
 import { OverworldItemManager } from './OverworldItemManager';
 import { applyMapNpcStoryMutations } from './npcData';
+import { resetBrokenRocksForMap } from './npcs/npcShared';
 import { BOX_FULL_FLAG, pickPokegearCall } from './PokegearCalls';
 import { BattleAudio } from '../audio/BattleAudio';
 import { checkHasAllJohtoBadges } from './interactions/VictoryRoadGateInteractions';
@@ -35,6 +36,7 @@ export class OverworldWarpAndMapTransitionController {
     ctx: OverworldTransitionContext,
     mapId: string
   ): void {
+    resetBrokenRocksForMap(mapId);
     if (ctx.npcsByMap[mapId]) {
       ctx.npcsByMap[mapId] = applyMapNpcStoryMutations(
         mapId,

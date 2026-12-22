@@ -13,6 +13,9 @@ import { makeNpc } from './npcShared';
 export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
   return {
     route_40: [
+      makeNpc('route_40_rock_1', 7, 11, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('route_40_rock_2', 6, 9, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('route_40_rock_3', 7, 8, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('monica_of_monday', 8, 10, 'DOWN', 'girl', '🎀 MONICA OF MONDAY', 
         [
           "MONICA: Hello! I'm MONICA of Monday! As a token of friendship, please take this!",

@@ -90,5 +90,17 @@ export function createKantoPewterNpcs(): Record<string, GridEntity[]> {
         ]
       ),
     ],
+    mount_moon_square: [
+      makeNpc(
+        'mount_moon_square_rock_1',
+        7,
+        7,
+        'DOWN',
+        'boulder',
+        '🪨 ROCK',
+        ['Maybe a POKéMON can break this.'],
+        { action: 'SMASHABLE_ROCK' }
+      ),
+    ],
   };
 }

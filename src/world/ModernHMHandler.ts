@@ -11,7 +11,7 @@ import type { PokemonInstance } from '../types/game';
 import type { BagInventory } from '../ui/BagAndMartUI';
 import { ModernHMFieldChecks } from './ModernHMFieldChecks';
 
-export type HMFieldMoveId = 'cut' | 'flash' | 'surf' | 'strength' | 'fly' | 'whirlpool' | 'waterfall';
+export type HMFieldMoveId = 'cut' | 'flash' | 'surf' | 'strength' | 'fly' | 'whirlpool' | 'waterfall' | 'rock_smash';
 
 export interface HMFieldCheckResult {
   allowed: boolean;
@@ -477,5 +477,24 @@ export class ModernHMHandler {
     storyFlags: Set<string> = new Set()
   ): HMFieldCheckResult {
     return ModernHMFieldChecks.canUseWaterfall(party, inventory, storyFlags);
+  }
+
+  /**
+   * Evaluates whether the player can use Rock Smash in the overworld.
+   * Canonical pokecrystal (`engine__events__overworld.asm` `HasRockSmash`):
+   * requires no badge and no HM, only a non-egg party Pokémon that knows Rock Smash.
+   */
+  public static checkRockSmash(party: readonly PokemonInstance[]): HMFieldCheckResult {
+    const user = party.find(
+      (p) =>
+        !p.isEgg &&
+        p.moves.some((m) => m.moveId.toLowerCase().replace(/[\s_-]+/g, '') === 'rocksmash')
+    ) ?? null;
+
+    if (!user) {
+      return this.makeResult(false, true, false, null, 'Maybe a POKéMON can break this.');
+    }
+
+    return this.makeResult(true, true, true, user);
   }
 }

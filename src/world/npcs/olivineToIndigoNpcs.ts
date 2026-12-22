@@ -286,6 +286,12 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
 
 
     cianwood_city: [
+      makeNpc('cianwood_city_rock_1', 8, 16, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_2', 9, 17, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_3', 4, 25, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_4', 5, 29, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_5', 10, 27, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_6', 4, 19, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('cianwood_suicune', 10, 14, 'DOWN', 'suicune', '💎 SUICUNE', [
         'SUICUNE: Gurr-oooh!',
       ]),

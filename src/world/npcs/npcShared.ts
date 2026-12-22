@@ -9,6 +9,14 @@
 
 import type { Direction } from '../../types/game';
 import type { GridEntity, NpcMovementType } from '../GridPhysics';
+import {
+  isRockBroken,
+  markRockBroken,
+  resetBrokenRocksForMap,
+  clearAllBrokenRocks,
+} from '../brokenRocks';
+
+export { markRockBroken, isRockBroken, resetBrokenRocksForMap, clearAllBrokenRocks };
 
 const STATIONARY_SPRITE_TYPES = new Set<GridEntity['spriteType']>([
   'nurse',
@@ -395,6 +403,10 @@ export function isNpcActiveForStoryFlags(
   storyFlags: ReadonlySet<string> = new Set(),
   isFriday?: boolean
 ): boolean {
+  if (isRockBroken(npcId)) {
+    return false;
+  }
+
   if (npcId === 'union_cave_lapras') {
     const friday =
       isFriday !== undefined ? isFriday : storyFlags.has('FORCE_FRIDAY') || new Date().getDay() === 5;
