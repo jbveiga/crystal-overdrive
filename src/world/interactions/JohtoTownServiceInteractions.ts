@@ -13,6 +13,28 @@ import { DAY_SIBLINGS } from '../npcData';
 import { ModernHMHandler } from '../ModernHMHandler';
 import { getVioletAndAzaleaServiceInteractions } from './VioletAndAzaleaServiceInteractions';
 
+// Canon text from maps__OlivineGoodRodHouse.asm. Kept here (not imported from `../npcs/`)
+// to preserve bundle init order. Verified against asm by `tests/world/fishingRods.test.ts`.
+export const GOOD_ROD_GURU_OFFER_TEXT: readonly string[] = [
+  'OLIVINE is on the sea!',
+  "And if it's on the sea, there are bound to be fish!",
+  "I've fished here for 30 years.",
+  'Would you like to face the sea and fish?',
+];
+export const GOOD_ROD_GURU_YES_TEXT: readonly string[] = [
+  'Ah, hahah! We have ourselves a new angler!',
+];
+export const GOOD_ROD_GURU_GAVE_TEXT: readonly string[] = [
+  "Fish aren't found in the sea alone.",
+  'They go wherever there is water.',
+];
+export const GOOD_ROD_GURU_NO_TEXT: readonly string[] = [
+  "Whaaat? You don't like to fish!? Incomprehensible!",
+];
+export const GOOD_ROD_GURU_AFTER_TEXT: readonly string[] = [
+  'How are things? Land the big one?',
+];
+
 /**
  * JohtoTownServiceInteractions — Day Siblings, Dance Theater Surf, Chuck's Wife,
  * Olivine Sailor & Good Rod, Moomoo Farm, Cianwood Pharmacy, Amphy, Lapras,
@@ -181,34 +203,50 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
       },
     },
 
-    // 5. Olivine Good Rod Guru
+    // 5. Olivine Good Rod Guru (`scripts/pokecrystal_raw/maps__OlivineGoodRodHouse.asm`)
     {
       npcIds: ['good_rod_guru'],
       handler: (targetNpc, _map, ctx) => {
-        if (!ctx.storyFlags.has('has_good_rod')) {
+        const speaker = targetNpc.speaker || '🎣 FISHING GURU';
+        if (ctx.storyFlags.has('has_good_rod') || ctx.storyFlags.has('EVENT_GOT_GOOD_ROD')) {
+          ctx.openDialogue([...GOOD_ROD_GURU_AFTER_TEXT], speaker);
+          return true;
+        }
+        const grantGoodRod = () => {
           ctx.storyFlags.add('has_good_rod');
           ctx.storyFlags.add('EVENT_GOT_GOOD_ROD');
-          if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
-          if (!ctx.inventory.keyItems.includes('good_rod')) ctx.inventory.keyItems.push('good_rod');
-          ctx.audioManager.playSfx?.('sfx_badge_get');
+          if (ctx.addOverworldItemToInventory) {
+            ctx.addOverworldItemToInventory('good_rod');
+          } else {
+            if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
+            if (!ctx.inventory.keyItems.includes('good_rod')) ctx.inventory.keyItems.push('good_rod');
+          }
+          ctx.audioManager?.playSfx?.('sfx_badge_get');
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
             [
-              'FISHING GURU: The sea is vast and full of wondrous POKéMON!',
-              'Take this GOOD ROD! It can catch bigger, stronger water species than an Old Rod!',
+              ...GOOD_ROD_GURU_YES_TEXT,
+              `${ctx.playerName} received GOOD ROD!`,
+              ...GOOD_ROD_GURU_GAVE_TEXT,
             ],
-            targetNpc.speaker,
+            speaker,
             () => {
               ctx.saveCurrentGame();
               ctx.showToast('🎣 Received GOOD ROD from Fishing Guru!');
             }
           );
-          return true;
+        };
+        if (ctx.openChoiceDialogue) {
+          ctx.openChoiceDialogue([...GOOD_ROD_GURU_OFFER_TEXT], speaker, (choice) => {
+            if (choice === 'YES') {
+              grantGoodRod();
+            } else {
+              ctx.openDialogue([...GOOD_ROD_GURU_NO_TEXT], speaker);
+            }
+          });
+        } else {
+          grantGoodRod();
         }
-        ctx.openDialogue(
-          ['FISHING GURU: Cast your GOOD ROD into any lake or ocean shore!'],
-          targetNpc.speaker
-        );
         return true;
       },
     },

@@ -341,5 +341,15 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         'Hyper Potions and Full Heals are essential for long journeys through Kanto!',
       ]),
     ],
+
+    // Route 12 Super Rod House (scripts/pokecrystal_raw/maps__Route12SuperRodHouse.asm)
+    route_12_super_rod_house: [
+      makeNpc('route_12_super_rod_guru', 5, 3, 'DOWN', 'fisherman', '🎣 FISHING GURU', [
+        "I'm the FISHING GURU's younger brother.",
+        'I can see that you like fishing.',
+        "There's no doubt in my mind at all!",
+        "So? I know I'm right.",
+      ]),
+    ],
   };
 }

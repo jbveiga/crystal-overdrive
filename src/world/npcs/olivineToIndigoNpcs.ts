@@ -124,7 +124,10 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
 
     olivine_good_rod_house: [
       makeNpc('good_rod_guru', 2, 3, 'DOWN', 'fisherman', '🎣 FISHING GURU', [
-        'The sea holds endless mysteries. With a good rod, you can reel in wondrous partners!',
+        'OLIVINE is on the sea!',
+        "And if it's on the sea, there are bound to be fish!",
+        "I've fished here for 30 years.",
+        'Would you like to face the sea and fish?',
       ]),
     ],
 
