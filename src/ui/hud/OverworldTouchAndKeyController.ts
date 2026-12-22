@@ -400,13 +400,9 @@ export class OverworldTouchAndKeyController {
 
       if (e.code === 'Escape' && !e.repeat && this.opts.isVisible() && !this.opts.isDialogueOpen()) {
         if (this.opts.isPokegearOpen?.()) {
+          e.preventDefault();
           const pokegearModal = this.opts.rootElement.querySelector('#pokegear-modal') as HTMLDivElement | null;
           if (pokegearModal) pokegearModal.style.display = 'none';
-          return;
-        }
-        if (this.opts.onMenuToggle) {
-          e.preventDefault();
-          this.opts.onMenuToggle();
           return;
         }
       }

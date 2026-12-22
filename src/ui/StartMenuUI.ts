@@ -447,6 +447,13 @@ export class StartMenuUI {
    * - Pressing Shift+M toggles the Start Menu directly.
    */
   public handleOverworldShortcutKey(code: string, shiftKey: boolean = false): boolean {
+    if (code === 'Escape') {
+      if (!this.isOpen()) {
+        this.open();
+        return true;
+      }
+      return false;
+    }
     if (code === 'KeyM') {
       if (shiftKey) {
         this.toggle();

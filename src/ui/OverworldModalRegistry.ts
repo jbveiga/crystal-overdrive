@@ -234,7 +234,8 @@ export class OverworldModalRegistry {
       Boolean(this._dayCareModalUI?.isOpen()) ||
       Boolean(this._deptStoreElevatorUI?.isOpen()) ||
       Boolean(this._radioTowerQuizUI?.isOpen()) ||
-      Boolean(this._kurtCraftingModalUI?.isOpen())
+      Boolean(this._kurtCraftingModalUI?.isOpen()) ||
+      Boolean(typeof document !== 'undefined' && document.getElementById('bug-contest-swap-modal-overlay'))
     );
   }
 

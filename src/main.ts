@@ -211,6 +211,10 @@ async function bootstrap() {
     playerBox.splice(0, playerBox.length, ...boxManager.flatten());
     void saveCurrentGame();
   };
+  const shakeScreen = (ms = 400) => {
+    const c = document.getElementById('game-canvas');
+    if (c) { c.classList.add('screen-shake'); setTimeout(() => c.classList.remove('screen-shake'), ms); }
+  };
   const getTransitionContext = (): OverworldTransitionContext => ({
     mapManager, overworldRenderer, overworldItemManager, missionManager, storyFlags, defeatedTrainers,
     playerParty, player, activeNpcCache, npcsByMap, roamingManager, boxManager,
@@ -220,10 +224,7 @@ async function bootstrap() {
     lookupMap, getActiveMapNpcs, eventBus, triggerAzaleaRivalAmbush, playerName, inventory, audioManager,
     adjacentMapPrefetcher: adjacentMapPrefetcher || undefined,
     setCutsceneLocked: (locked: boolean) => { isCutsceneLocked = locked; },
-    triggerCanvasEarthquake: () => {
-      const canvas = document.getElementById('game-canvas');
-      if (canvas) { canvas.classList.add('screen-shake'); setTimeout(() => canvas.classList.remove('screen-shake'), 1200); }
-    },
+    triggerCanvasEarthquake: () => shakeScreen(1200),
   });
   const TC = OverworldWarpAndMapTransitionController;
   const ensureMapAndNeighborsLoaded = (targetId: string) => TC.ensureMapAndNeighborsLoaded(getTransitionContext(), targetId);
@@ -473,6 +474,7 @@ async function bootstrap() {
   window.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Shift' && !e.repeat && gameState === 'BATTLE') return battleHUD.triggerSpeedToggle();
     if (gameState === 'OVERWORLD') {
+      if (e.defaultPrevented) return;
       if (townMapUI.isOpen()) return townMapUI.handleKeyDown(e);
       if (missionLogUI.isOpen()) return missionLogUI.handleKeyDown(e);
       if (startMenuUI.isOpen()) return startMenuUI.handleKeyDown(e);
@@ -481,15 +483,63 @@ async function bootstrap() {
       }
     }
   });
-  const cachedTickerContext: OverworldTickerContext & { dayCareManager: any; playerParty: any[]; seenSpecies: Set<string>; defeatedTrainers: Set<string>; overworldRenderer: any; } = {
-    getGameState: () => gameState, isCutsceneLocked: () => isCutsceneLocked, setCutsceneLocked: (locked: boolean) => { isCutsceneLocked = locked; }, isDialogueOpen: () => overworldHUD.isDialogueOpen(), isMenuOpen: () => startMenuUI.isOpen(), isAnyModalOpen: isAnyOverworldModalOpen,
-    player, mapManager, overworldItemManager, gameClock, storyFlags, visitedMaps, roamingManager, missionManager, itemfinderHUD, overworldHUD, audioManager, overworldRenderer,
-    getActiveMapNpcs, populateWorldNpcs, handleMapTransition, executeWarpTransition, runTrainerSightSequence, triggerSlowpokeWellGruntIntercept, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle,
-    triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation, triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune, saveCurrentGame,
-    triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options), triggerBattle,
-    addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; }, isSurfEnabled: () => mapManager.isSurfEnabled(),
-    openDeptElevatorModal: (currentMapId, onSelectFloor) => deptStoreElevatorUI.open({ currentMapId, onSelectFloor: (f) => onSelectFloor(f.mapId), onClose: () => {} }),
-    dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers, buildTrainerTeamInstances, npcsByMap,
+  const openPcStorage = () => boxManagementUI.open(playerParty, boxManager, { onSave: syncStorageAndSave, onClose: syncStorageAndSave });
+  const openDeptElevatorModal = (id: string, onSel: (mapId: string) => void) =>
+    deptStoreElevatorUI.open({ currentMapId: id, onSelectFloor: (f) => onSel(f.mapId), onClose: () => {} });
+  const cachedTickerContext: OverworldTickerContext & {
+    dayCareManager: any;
+    playerParty: any[];
+    seenSpecies: Set<string>;
+    defeatedTrainers: Set<string>;
+    overworldRenderer: any;
+  } = {
+    getGameState: () => gameState,
+    isCutsceneLocked: () => isCutsceneLocked,
+    setCutsceneLocked: (locked: boolean) => { isCutsceneLocked = locked; },
+    isDialogueOpen: () => overworldHUD.isDialogueOpen(),
+    isMenuOpen: () => startMenuUI.isOpen(),
+    isAnyModalOpen: isAnyOverworldModalOpen,
+    player,
+    mapManager,
+    overworldItemManager,
+    gameClock,
+    storyFlags,
+    visitedMaps,
+    roamingManager,
+    missionManager,
+    itemfinderHUD,
+    overworldHUD,
+    audioManager,
+    overworldRenderer,
+    getActiveMapNpcs,
+    populateWorldNpcs,
+    handleMapTransition,
+    executeWarpTransition,
+    runTrainerSightSequence,
+    triggerSlowpokeWellGruntIntercept,
+    triggerBeastsAwakeningCutscene,
+    triggerBurnedTowerRivalBattle,
+    triggerCherrygroveRivalAmbush,
+    triggerAzaleaRivalAmbush,
+    triggerOlivineRivalConfrontation,
+    triggerCianwoodSuicuneAndEusine,
+    triggerRoute42Suicune,
+    triggerRoute36Suicune,
+    triggerVermilionPortSuicune,
+    saveCurrentGame,
+    triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options),
+    triggerBattle,
+    addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; },
+    isSurfEnabled: () => mapManager.isSurfEnabled(),
+    openDeptElevatorModal,
+    dayCareManager,
+    bugContestManager,
+    inventory,
+    playerParty,
+    seenSpecies,
+    defeatedTrainers,
+    buildTrainerTeamInstances,
+    npcsByMap,
   };
   const getTickerContext = (): typeof cachedTickerContext => {
     cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty;
@@ -502,7 +552,7 @@ async function bootstrap() {
     openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),
     openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
     showToast: (m) => overworldHUD.showToast(m),
-    openPcStorage: () => boxManagementUI.open(playerParty, boxManager, { onSave: syncStorageAndSave, onClose: syncStorageAndSave }),
+    openPcStorage,
     openTownMap: (m, v, r) => townMapUI.open(m, v, r),
     openRuinsPuzzleModal: (cb) => ruinsPuzzleModalUI.open(cb),
     handleRuinsPuzzleSolve,
@@ -521,7 +571,7 @@ async function bootstrap() {
     setSurfEnabled: (e) => mapManager.setSurfEnabled(e),
     triggerBattle,
     isItemfinderActive: () => itemfinderHUD.isActive(),
-    openDeptElevatorModal: (id, onSel) => deptStoreElevatorUI.open({ currentMapId: id, onSelectFloor: (f) => onSel(f.mapId), onClose: () => {} }),
+    openDeptElevatorModal,
     executeWarpTransition: (w) => executeWarpTransition(w),
   });
   const npcInteractionRouter = createDefaultNpcInteractionRouter();
@@ -534,15 +584,15 @@ async function bootstrap() {
     playTradeAnimation: (p, cb) => overworldHUD.playTradeAnimation(p, cb), showToast: (m) => overworldHUD.showToast(m),
     healPlayerParty: (a) => healPlayerParty(a), playHealingAnimation: (c, cb) => overworldHUD.playHealingAnimation(c ?? 1, cb), playFieldRestAnimation: (cb) => overworldHUD.playFieldRestAnimation(cb),
     saveCurrentGame, openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),
-    openPcStorage: () => boxManagementUI.open(playerParty, boxManager, { onSave: syncStorageAndSave, onClose: syncStorageAndSave }),
+    openPcStorage,
     openTownMap: (m, v, r) => townMapUI.open(m, v, r), addOverworldItemToInventory, renderMap: (m) => overworldRenderer.renderMap(m, lookupMap), syncMapOverworldItems,
     setSurfEnabled: (e) => mapManager.setSurfEnabled(e), openDayCareModal: () => modalRegistry.openDayCareModal(),
     openNamingModal: (_t, d, cb) => { namingModalUI.open({ onConfirm: cb }, d); },
-    openDeptElevatorModal: (id, onSel) => deptStoreElevatorUI.open({ currentMapId: id, onSelectFloor: (f) => onSel(f.mapId), onClose: () => {} }),
+    openDeptElevatorModal,
     openRadioTowerQuizModal: (cb) => { radioTowerQuizUI.open({ onComplete: cb.onComplete, onClose: () => {} }); },
     openKurtCraftingModal: (cb) => modalRegistry.openKurtCraftingModal(getApricornCount, deductApricorn, cb),
     openKyleTradeModal: (cb) => modalRegistry.openKyleTradeModal(cb),
-    shakeScreen: (ms = 400) => { const c = document.getElementById('game-canvas'); if (c) { c.classList.add('screen-shake'); setTimeout(() => c.classList.remove('screen-shake'), ms); } },
+    shakeScreen,
     mountBugContestHUD: (b, t) => bugContestHUD.mount(b, t), destroyBugContestHUD: () => bugContestHUD.destroy(),
     executeWarpTransition: (w) => executeWarpTransition(w), triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,
     getOppositeDirection: (d) => OverworldTrainerSightAndTourController.getOppositeDirection(d),
