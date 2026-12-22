@@ -238,7 +238,7 @@ describe('SaveManager Data Contracts & Ticket 4.1 Extensions', () => {
       },
       roamers: [],
       defeatedTrainers: [],
-      storyFlags: {},
+      storyFlags: [],
       options: SaveManager.getDefaultOptions(),
     };
 

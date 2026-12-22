@@ -58,7 +58,7 @@ describe('TICKET-WORLD-ROUTE27-TOHJO-FALLS-KANTO-01: Route 27, Tohjo Falls & Rou
       inventory: {
         money: 30000,
         badges: ['zephyr', 'hive', 'plain', 'fog', 'storm', 'mineral', 'glacier', 'rising'],
-        items: [],
+        items: {},
         keyItems: [],
         balls: { 'ultra-ball': 10 },
         tms: ['TM24'],
@@ -257,7 +257,7 @@ describe('TICKET-WORLD-ROUTE27-TOHJO-FALLS-KANTO-01: Route 27, Tohjo Falls & Rou
     // Damage and status the player's Pokémon
     const lead = mockContext.playerParty![0];
     lead.currentHp = 1;
-    lead.status = 'psn';
+    lead.status = 'PSN';
     if (lead.moves) {
       lead.moves[0].currentPp = 0;
     }

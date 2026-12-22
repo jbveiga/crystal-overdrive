@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { MapData, TimeOfDay, WildEncounterSlot } from '../../src/types/game';
+import type { MapData, WildEncounterSlot } from '../../src/types/game';
+import type { TimeOfDay } from '../../src/core/GameClock';
 import { MapManager } from '../../src/world/MapManager';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import { JOHTO_LANDMARKS, findHabitatsForSpecies } from '../../src/world/townMapData';

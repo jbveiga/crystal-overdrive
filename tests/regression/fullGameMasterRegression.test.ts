@@ -354,7 +354,7 @@ describe('Master Regression Suite — Crystal Overdrive (Issue #52)', () => {
     it('verifies Strength requires Plain Badge, HM04, and Strength move', () => {
       const flags = new Set<string>();
       const mon = PokemonFactory.create('geodude', 14);
-      mon.moves.push({ moveId: 'strength', pp: 15, maxPp: 15 });
+      mon.moves.push({ moveId: 'strength', currentPp: 15, maxPp: 15 });
       const party = [mon];
       const inv: any = { badges: [], tms: [], keyItems: [] };
 

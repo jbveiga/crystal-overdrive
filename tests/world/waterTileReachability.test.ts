@@ -325,7 +325,7 @@ describe('Canonical Blackthorn City water moat restoration', () => {
   });
 
   it('places all Blackthorn City NPCs (including Santos at canonical 22, 20) on walkable tiles', () => {
-    const manualNpcs = createMahoganyToIndigoNpcs(() => ({})).blackthorn_city ?? [];
+    const manualNpcs = createMahoganyToIndigoNpcs().blackthorn_city ?? [];
     const generatedNpcs = EAST_JOHTO_GENERATED_NPCS.blackthorn_city ?? [];
     const allNpcs = [...manualNpcs, ...generatedNpcs];
     expect(allNpcs.length).toBeGreaterThanOrEqual(8);

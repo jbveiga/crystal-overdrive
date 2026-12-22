@@ -194,6 +194,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Build Tag** | Commit hash and date written into `index.html` by `vite.config.ts`; shown on the title screen and in bug reports | `src/ui/buildId.ts` | < 50 lines |
 | **Smoke Check** | `npm run smoke` (after build): headless Chrome must boot the game, show the title screen and draw the overworld canvas from a seeded save | `scripts/smoke-check.cjs` | < 150 lines |
 | **Changed-Test Warning** | `npm run check:tests -- <base>`: warn-only report of edits to existing tests; self-test `tests/CheckTestChanges.test.ts` | `scripts/check-test-changes.cjs` | < 400 lines |
+| **Test Type-Check** | `npm run typecheck:tests`: type-checks `src` and `tests` together; manual only (not in `npm test` or the build), remaining errors listed in `OPEN_ITEMS.md` | `tsconfig.tests.json` | < 10 lines |
 | **Save Integrity & Anti-Tampering** | Cryptographic HMAC-SHA256 signing and canonical save verification | `src/core/SaveIntegrity.ts` | < 250 lines |
 | **Bag TM Catalog** | Gen 2 TM01-TM50 and HM01-HM07 metadata catalog | `src/ui/bag/BagTMCatalog.ts` | < 350 lines |
 | **Start Menu DOM Setup** | Start Menu Neo-Kanto stylesheet injection, modal container creation, and drawer header HTML builder | `src/ui/start-menu/StartMenuDomSetup.ts` | < 250 lines |

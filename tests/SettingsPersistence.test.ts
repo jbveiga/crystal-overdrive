@@ -92,6 +92,9 @@ describe('TICKET-USER-SETTINGS-PERSISTENCE-01: User Settings Persistence Invaria
       overworldItemManager: new OverworldItemManager(),
       gameOptions: mutatedOptions,
       missionManager: new MissionManager(),
+      dayCareManager: undefined,
+      kurtCraftingManager: undefined,
+      bugContestManager: undefined,
     });
 
     expect(snapshot.options.soundVolume).toBe(0.35);
@@ -157,11 +160,12 @@ describe('TICKET-USER-SETTINGS-PERSISTENCE-01: User Settings Persistence Invaria
       'modal-container',
       {
         getTrainerName: () => 'GOLD',
-        getPlayerBadges: () => [],
-        getPlayerMoney: () => 1000,
-        getPokedexSeenCount: () => 10,
-        getPokedexCaughtCount: () => 5,
-        getPlayerGender: () => 'BOY',
+        getBadges: () => [],
+        getMoney: () => 1000,
+        getPartyCount: () => 0,
+        getPlayTimeSeconds: () => 0,
+        getCaughtCount: () => 5,
+        getMapName: () => 'Cherrygrove City',
         isMuted: () => Boolean(gameOptions.muted),
         getBgmVolume: () => currentBgmVolume,
         getSoundVolume: () => currentSfxVolume,
@@ -181,6 +185,10 @@ describe('TICKET-USER-SETTINGS-PERSISTENCE-01: User Settings Persistence Invaria
         getChiptuneMode: () => Boolean(gameOptions.chiptuneMode),
       },
       {
+        onOpenParty: () => {},
+        onOpenBag: () => {},
+        onOpenPokegear: () => {},
+        onSaveGame: async () => {},
         onToggleMute: () => {
           gameOptions.muted = !gameOptions.muted;
           void saveCurrentGame();

@@ -6,7 +6,7 @@ import { OverworldTrainerSightAndTourController } from '../src/world/OverworldTr
 import { OverworldTickerCoordinator } from '../src/world/OverworldTickerCoordinator';
 import { OverworldModalRegistry } from '../src/ui/OverworldModalRegistry';
 import { SaveManager } from '../src/core/SaveManager';
-import { resetStoryNpcSpawns, detectChosenStarterSpecies } from '../src/world/npcData';
+import { resetStoryNpcSpawns } from '../src/world/npcData';
 
 describe('AgentModularArchitectureSlice5 — main.ts Extraction & Overworld Controllers', () => {
   const rootDir = path.resolve(__dirname, '..');

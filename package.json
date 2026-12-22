@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "smoke": "node scripts/smoke-check.cjs",
     "check:tests": "node scripts/check-test-changes.cjs",
+    "typecheck:tests": "tsc -p tsconfig.tests.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.reporter=text-summary --coverage.reporter=json-summary",
     "review": "node scripts/project-optimization-review.cjs"

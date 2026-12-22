@@ -17,12 +17,18 @@ describe('Single Source of Truth: Party & PC Storage Synchronization Invariants'
 
   const makePkmn = (id: string, speciesId: string, level: number, type: string): PokemonInstance => ({
     id,
+    uid: id,
+    nickname: speciesId,
+    baseStats: { hp: 45, attack: 49, defense: 49, spAttack: 65, spDefense: 65, speed: 45 },
+    status: 'NONE',
+    isTrapped: false,
+    catchRate: 45,
     speciesId,
     level,
     currentHp: 100,
     types: [type as any],
     stats: { hp: 100, attack: 80, defense: 75, spAttack: 90, spDefense: 85, speed: 85 },
-    moves: [{ id: 'tackle', moveId: 'tackle', pp: 35, maxPp: 35 }],
+    moves: [{ moveId: 'tackle', currentPp: 35, maxPp: 35 }],
     ivs: { hp: 15, attack: 15, defense: 15, spAttack: 15, spDefense: 15, speed: 15 },
     evs: { hp: 0, attack: 0, defense: 0, spAttack: 0, spDefense: 0, speed: 0 },
   });

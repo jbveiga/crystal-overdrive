@@ -3,7 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { MapManager } from '../../src/world/MapManager';
 import { TwoPointWarpLinkRegistry } from '../../src/world/map/TwoPointWarpLinkRegistry';
-import type { GridEntity, MapData } from '../../src/types/game';
+import type { MapData } from '../../src/types/game';
+import type { GridEntity } from '../../src/world/GridPhysics';
 
 describe('Issue #50 — route_31_violet_gate (0, 5) & 2-Point Entrance/Exit Link Registry', () => {
   const gatePath = path.resolve(__dirname, '../../public/assets/data/maps/route_31_violet_gate.json');

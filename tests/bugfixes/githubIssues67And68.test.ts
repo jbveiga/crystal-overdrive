@@ -43,7 +43,7 @@ describe('GitHub Issues #67 & #68 Verification Suite', () => {
 
   it('Issue #68: Mahogany Town Pokémon Center and Gym doors are canonically aligned with their warps and signs', () => {
     const mapsDir = path.resolve(__dirname, '../../public/assets/data/maps');
-    const mt: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'mahogany_town.json'), 'utf8'));
+    const mt: Omit<MapData, 'bgEvents'> & { bgEvents: Array<{ x: number; y: number; type: string; text: string }> } = JSON.parse(fs.readFileSync(path.join(mapsDir, 'mahogany_town.json'), 'utf8'));
 
     // 1. Gym warp at (6, 13) leading to mahogany_gym (4, 17)
     const gymWarp = mt.warps.find((w) => w.targetMapId === 'mahogany_gym');

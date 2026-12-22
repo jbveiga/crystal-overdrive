@@ -178,7 +178,7 @@ describe('TICKET-BUGFIX-ROUTE37-BORDER-STITCHING-01: Adjacent Border Map Stitchi
         getCurrentMap: () => currentMap,
         setCurrentMap: vi.fn((id: string) => {
           // Immediately simulate player moving elsewhere
-          currentMap = { id: 'burned_tower_1f', width: 10, height: 9, tileMap: [], collisionGrid: [], warps: [], connections: {} };
+          currentMap = { id: 'burned_tower_1f', name: 'Burned Tower 1F', width: 10, height: 9, tileSize: 64, groundLayer: [], objectLayer: [], grassEncounters: [], tileMap: [], collisionGrid: [], warps: [], connections: {} };
           return currentMap;
         }),
         getMap: mockLookupMap,

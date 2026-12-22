@@ -51,7 +51,7 @@ describe('TICKET-WORLD-BELL-TOWER-HO-OH-01: Tin Tower 10-Floor Labyrinth & Legen
       inventory: {
         money: 50000,
         badges: ['zephyr', 'hive', 'plain', 'fog', 'storm', 'mineral', 'glacier', 'rising'],
-        items: [],
+        items: {},
         keyItems: ['CLEAR BELL', 'RAINBOW WING'],
         balls: { 'master-ball': 1, 'ultra-ball': 20 },
         tms: ['TM24'],
@@ -77,6 +77,7 @@ describe('TICKET-WORLD-BELL-TOWER-HO-OH-01: Tin Tower 10-Floor Labyrinth & Legen
       triggerBattle: (enemy: any, options: any) => {
         triggeredBattleEnemy = enemy;
         triggeredBattleOptions = options;
+        return Promise.resolve();
       },
     };
   });

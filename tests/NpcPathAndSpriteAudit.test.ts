@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createNpcsByMap } from '../src/world/npcData';
-import type { NpcSpriteType } from '../src/rendering/npcSprites';
+import type { NpcSpriteType } from '../src/world/GridPhysics';
 
 interface MapJson {
   id: string;

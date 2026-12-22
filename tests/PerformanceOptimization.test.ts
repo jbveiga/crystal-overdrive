@@ -177,7 +177,7 @@ describe('Full-Stack Performance & Efficiency Optimizations', () => {
       width: 10,
       height: 10,
       tileSize: 64,
-      collisionGrid: new Array(100).fill(0),
+      collisionGrid: new Array(100).fill(0), groundLayer: [], objectLayer: [], grassEncounters: [],
       warps: [],
       connections: {},
       ...options,

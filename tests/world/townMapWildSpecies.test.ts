@@ -222,6 +222,7 @@ describe('Town map wildSpecies special-encounter exception proofs', () => {
         saveCurrentGame: () => {},
         triggerBattle: (enemy) => {
           battleSpecies.push(enemy.speciesId);
+          return Promise.resolve();
         },
       };
 

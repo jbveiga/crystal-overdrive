@@ -20,7 +20,7 @@ describe('TICKET-BUGFIX-WHITNEY-PLAINBADGE-SQUIRTBOTTLE-01: Whitney PlainBadge G
       },
       showToast: () => {},
       saveCurrentGame: () => {},
-      triggerBattle: () => {},
+      triggerBattle: () => Promise.resolve(),
       buildTrainerTeamInstances: () => [PokemonFactory.create('miltank', 20)],
     };
   });
@@ -34,6 +34,7 @@ describe('TICKET-BUGFIX-WHITNEY-PLAINBADGE-SQUIRTBOTTLE-01: Whitney PlainBadge G
       mockContext.triggerBattle = (_mon, opts: any) => {
         battleTriggered = true;
         opts.onVictory();
+        return Promise.resolve();
       };
 
       const targetNpc = {
@@ -168,6 +169,7 @@ describe('TICKET-BUGFIX-WHITNEY-PLAINBADGE-SQUIRTBOTTLE-01: Whitney PlainBadge G
       mockContext.triggerBattle = (_mon, opts: any) => {
         battleTriggered = true;
         opts.onBattleEnd();
+        return Promise.resolve();
       };
       mockContext.mapManager = { getCurrentMap: () => null } as any;
       mockContext.npcsByMap = { route_36: [{ id: 'sudowoodo' } as any] } as any;

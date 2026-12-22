@@ -175,6 +175,7 @@ describe('No transition: all declarations across src/ui and index.html', () => {
         playTimeFormatted: '00:15',
         partyLeadSpeciesId: 'cyndaquil',
         partyLeadLevel: 5,
+        timestamp: 0,
       },
       cursorIndex: 0,
       onSelectOption: (idx) => {
@@ -296,7 +297,7 @@ describe('No transition: all declarations across src/ui and index.html', () => {
       container: bagContainer as unknown as HTMLElement,
       party,
       selectedPartyIndex: selectedPartyIdx,
-      inventory: { items: { potion: 1 }, balls: {}, tms: {}, keyItems: [] },
+      inventory: { items: { potion: 1 }, balls: {}, tms: [], keyItems: [], money: 0, badges: [] },
       onSelect: (idx) => {
         selectedPartyIdx = idx;
       },

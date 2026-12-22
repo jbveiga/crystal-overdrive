@@ -183,7 +183,7 @@ describe('TICKET-WORLD-CELADON-AND-GYM-ERIKA-01: Celadon City, Celadon Gym & Rou
       currentMap = loadMap('celadon_city');
       mockContext.inventory.keyItems.push('hm01');
       // Player party Typhlosion can cut or compatible pokemon
-      mockContext.playerParty[0].moves.push({ moveId: 'cut', name: 'Cut', pp: 30, maxPp: 30, currentPp: 30, power: 50, accuracy: 95, type: 'normal', category: 'physical' });
+      mockContext.playerParty[0].moves.push({ moveId: 'cut', currentPp: 30, maxPp: 30 });
 
       const result = handleCeladonCutTree(mockContext, 10, 31);
       expect(result).toBe(true);

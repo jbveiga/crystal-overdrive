@@ -4,7 +4,7 @@ import * as path from 'path';
 import type { MapData } from '../../src/types/map';
 import { createOlivineToIndigoNpcs } from '../../src/world/npcs/olivineToIndigoNpcs';
 import { GridPhysics } from '../../src/world/GridPhysics';
-import type { GridEntity } from '../../src/types';
+import type { GridEntity } from '../../src/world/GridPhysics';
 
 describe('TICKET-WORLD-ROUTE40-ROUTE41-COMPLETE-01: Route 40 & Route 41 Sea Routes & Battle Tower Gate', () => {
   const mapsDir = path.resolve(__dirname, '../../public/assets/data/maps');
@@ -233,12 +233,12 @@ describe('TICKET-WORLD-ROUTE40-ROUTE41-COMPLETE-01: Route 40 & Route 41 Sea Rout
         targetX: 0,
         targetY: 0,
         direction: 'DOWN',
+        renderX: 0,
+        renderY: 0,
+        progress: 0,
         speed: 4,
         isMoving: false,
-        sprite: 'boy',
-        action: 'NONE',
-        dialogue: [],
-        stepProgress: 0,
+        spriteType: 'boy',
         ...override,
       };
     }

@@ -270,8 +270,9 @@ describe('AgentModularArchitectureSlice4 — StartMenuUI Modularization & Semant
       getBadges: () => ['zephyr', 'hive'],
       getMapName: () => 'New Bark Town',
       getPlayTimeSeconds: () => 3665,
+      getPartyCount: () => 0,
       getCaughtCount: () => 12,
-      getSeenSpeciesIds: () => new Set([152, 155, 158]),
+      getSeenSpeciesIds: () => new Set(['chikorita', 'cyndaquil', 'totodile']),
       getKeyItems: () => ['BICYCLE', 'MYSTERY_EGG'],
       isPokedexUnlocked: () => true,
       isPokegearUnlocked: () => true,
@@ -289,7 +290,7 @@ describe('AgentModularArchitectureSlice4 — StartMenuUI Modularization & Semant
       onSaveGame: async () => {},
     };
 
-    startMenuUI = new StartMenuUI('modal-container' as any, mockStateProvider, mockCallbacks, 1);
+    startMenuUI = new StartMenuUI('modal-container' as any, mockStateProvider, mockCallbacks);
 
     expect(startMenuUI.isOpen()).toBe(false);
 
@@ -350,6 +351,7 @@ describe('AgentModularArchitectureSlice4 — StartMenuUI Modularization & Semant
       getBadges: () => [],
       getMapName: () => 'Cherrygrove City',
       getPlayTimeSeconds: () => 120,
+      getPartyCount: () => 0,
       getCaughtCount: () => 1,
     };
 
@@ -364,7 +366,7 @@ describe('AgentModularArchitectureSlice4 — StartMenuUI Modularization & Semant
       onSaveGame: async () => {},
     };
 
-    startMenuUI = new StartMenuUI('modal-container' as any, mockStateProvider, mockCallbacks, 1);
+    startMenuUI = new StartMenuUI('modal-container' as any, mockStateProvider, mockCallbacks);
 
     expect(startMenuUI.triggerShortcut('KeyK', false)).toBe(true);
     expect(partyOpened).toBe(true);

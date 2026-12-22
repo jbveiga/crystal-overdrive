@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { MapData } from '../../src/types/map';
-import type { GridEntity } from '../../src/world/GridPhysics';
+import type { GridEntity, NpcSpriteType } from '../../src/world/GridPhysics';
 import { BattleAudio } from '../../src/audio/BattleAudio';
 import { RoamingManager } from '../../src/world/RoamingManager';
 import { StoryCutscenes, type CutsceneScheduler, type StoryCutsceneContext } from '../../src/world/StoryCutscenes';
@@ -118,7 +118,7 @@ function loadMap(mapFile: string): MapData {
   return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
 }
 
-function makeEntity(id: string, x: number, y: number, spriteType = 'suicune'): GridEntity {
+function makeEntity(id: string, x: number, y: number, spriteType: NpcSpriteType = 'suicune'): GridEntity {
   return {
     id,
     x,
@@ -181,7 +181,7 @@ describe('SuicuneAndBeastsCutscenes (real map triggers, real OverworldHUD DOM, f
     const saved = { count: 0 };
 
     const player: GridEntity = {
-      ...makeEntity('player', spec.startCoord.x, spec.startCoord.y, 'player'),
+      ...makeEntity('player', spec.startCoord.x, spec.startCoord.y, 'boy'),
       targetX: spec.triggerCoord.x,
       targetY: spec.triggerCoord.y,
       direction: spec.direction,

@@ -8,7 +8,7 @@ import type { MapData } from '../src/types/game';
 
 const createMockInventory = (badges: string[], tms: string[], keyItems: string[] = []): BagInventory => ({
   money: 5000,
-  balls: { pokeball: 10 },
+  balls: { 'poke-ball': 10 },
   items: {},
   tms,
   keyItems,

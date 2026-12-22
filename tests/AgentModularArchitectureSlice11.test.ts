@@ -103,10 +103,11 @@ describe('TICKET-REFACTOR-AGENT-OPT-SLICE-11: Agent-Optimized Battle & Audio Dec
         level: 25,
         currentHp: 60,
         stats: { hp: 60, attack: 55, defense: 40, spAttack: 50, spDefense: 50, speed: 90 },
-        moves: [{ id: 'thunderbolt', name: 'Thunderbolt', type: 'Electric', category: 'Special', power: 90, accuracy: 100, pp: 15, maxPp: 15 }],
+        moves: [{ moveId: 'thunderbolt', currentPp: 15, maxPp: 15 }],
         types: ['Electric'],
         exp: 1000,
         status: 'NONE',
+        baseStats: { hp: 45, attack: 49, defense: 49, spAttack: 65, spDefense: 65, speed: 45 }, isTrapped: false, catchRate: 45,
       };
 
       const mockEnemyPkmn: PokemonInstance = {
@@ -117,10 +118,11 @@ describe('TICKET-REFACTOR-AGENT-OPT-SLICE-11: Agent-Optimized Battle & Audio Dec
         level: 25,
         currentHp: 55,
         stats: { hp: 55, attack: 48, defense: 65, spAttack: 50, spDefense: 64, speed: 43 },
-        moves: [{ id: 'watergun', name: 'Water Gun', type: 'Water', category: 'Special', power: 40, accuracy: 100, pp: 25, maxPp: 25 }],
+        moves: [{ moveId: 'watergun', currentPp: 25, maxPp: 25 }],
         types: ['Water'],
         exp: 1000,
         status: 'NONE',
+        baseStats: { hp: 45, attack: 49, defense: 49, spAttack: 65, spDefense: 65, speed: 45 }, isTrapped: false, catchRate: 45,
       };
 
       const bsm = new BattleStateMachine(mockPlayerPkmn, mockEnemyPkmn, false, {
@@ -205,6 +207,7 @@ describe('TICKET-REFACTOR-AGENT-OPT-SLICE-11: Agent-Optimized Battle & Audio Dec
         types: ['Electric'],
         exp: 1000,
         status: 'BRN',
+        baseStats: { hp: 45, attack: 49, defense: 49, spAttack: 65, spDefense: 65, speed: 45 }, isTrapped: false, catchRate: 45,
       };
 
       const events: any[] = [];
