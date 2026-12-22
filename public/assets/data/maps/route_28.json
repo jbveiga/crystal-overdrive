@@ -2351,5 +2351,25 @@
       "weight": 1,
       "timeOfDay": "NIGHT"
     }
+  ],
+  "waterEncounters": [
+    {
+      "speciesId": "poliwag",
+      "minLevel": 40,
+      "maxLevel": 40,
+      "weight": 60
+    },
+    {
+      "speciesId": "poliwag",
+      "minLevel": 35,
+      "maxLevel": 35,
+      "weight": 30
+    },
+    {
+      "speciesId": "poliwhirl",
+      "minLevel": 40,
+      "maxLevel": 40,
+      "weight": 10
+    }
   ]
 }

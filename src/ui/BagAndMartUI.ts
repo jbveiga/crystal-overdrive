@@ -18,6 +18,7 @@ import {
   MART_POKEBALL_CATALOG,
   INFINITE_TMS,
   EVOLUTION_STONE_CATALOG,
+  getBagItemDisplayName,
   normalizeTmId,
   deduplicateAndSortTms,
   type BagInventory,
@@ -48,6 +49,7 @@ export {
   MART_POKEBALL_CATALOG,
   INFINITE_TMS,
   EVOLUTION_STONE_CATALOG,
+  getBagItemDisplayName,
   normalizeTmId,
   deduplicateAndSortTms,
 };
@@ -452,6 +454,20 @@ export class BagAndMartUI {
     const ownedItems = MART_MEDICINE_CATALOG.filter((m) => (this.inventory.items?.[m.id] ?? 0) > 0);
     const ownedRepels = MART_REPEL_CATALOG.filter((r) => (this.inventory.items?.[r.id] ?? 0) > 0);
     const ownedStones = EVOLUTION_STONE_CATALOG.filter((s) => this.getOwnedStoneCount(s) > 0);
+    const renderedItemKeys = new Set<string>();
+    for (const m of ownedItems) renderedItemKeys.add(m.id);
+    for (const r of ownedRepels) renderedItemKeys.add(r.id);
+    for (const s of ownedStones) {
+      renderedItemKeys.add(s.id);
+      renderedItemKeys.add(s.altId);
+      if (s.isLinkStone) {
+        renderedItemKeys.add('linking_cord');
+        renderedItemKeys.add('linking-cord');
+      }
+    }
+    const ownedOtherItems = Object.entries(this.inventory.items).filter(
+      ([itemId, count]) => (count ?? 0) > 0 && !renderedItemKeys.has(itemId)
+    );
     const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(
       this.inventory,
       Boolean(this.onUseItemfinder)
@@ -461,6 +477,7 @@ export class BagAndMartUI {
       ownedItems.length === 0 &&
       ownedRepels.length === 0 &&
       ownedStones.length === 0 &&
+      ownedOtherItems.length === 0 &&
       ownedKeyItems.length === 0 &&
       !this.onUseItemfinder &&
       !hasBerries
@@ -593,55 +610,19 @@ export class BagAndMartUI {
       container.appendChild(card);
     }
 
+    BagPartyTargetRenderer.renderOtherItemCards(container, ownedOtherItems);
+
     if (this.onUseItemfinder) {
-      const finderCard = document.createElement('div');
-      finderCard.style.cssText = CARD_STYLE;
-      finderCard.innerHTML = `
-        <div style="flex: 1;">
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <span style="font-weight: 800; color: #38BDF8; font-size: 14px;">📡 ITEMFINDER</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
-          </div>
-          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">A high-tech dowsing machine that detects hidden items within 8 paces and casts a live directional radar beam toward their location.</div>
-        </div>
-        <button class="use-itemfinder-btn" style="
-          background: #0284C7;
-          color: white;
-          border: 1.5px solid #38BDF8;
-          border-radius: 6px;
-          padding: 8px 14px;
-          font-family: 'Space Mono', monospace;
-          font-weight: 800;
-          font-size: 11px;
-          cursor: pointer;
-          white-space: nowrap;
-          box-shadow: 0 3px 0 0 #070B14;
-        ">SCAN NEARBY</button>
-      `;
-      const scanBtn = finderCard.querySelector('.use-itemfinder-btn') as HTMLButtonElement;
-      scanBtn.addEventListener('click', () => { this.hide(); this.onUseItemfinder?.(); });
-      container.appendChild(finderCard);
+      BagPartyTargetRenderer.renderItemfinderCard(container, () => {
+        this.hide();
+        this.onUseItemfinder?.();
+      });
     }
 
     BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems, { onUseFishingRod: this.onUseFishingRod, onHideBag: () => this.hide() });
 
     const berryEntries = Object.entries(this.inventory.berries || {}).filter(([, c]) => (c ?? 0) > 0);
-    for (const [berryId, count] of berryEntries) {
-      const berryCard = document.createElement('div');
-      berryCard.style.cssText = CARD_STYLE;
-      const formattedName = berryId.replace(/[_-]+/g, ' ').toUpperCase();
-      berryCard.innerHTML = `
-        <div style="flex: 1;">
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <span style="font-weight: 800; color: #F43F5E; font-size: 14px;">🍒 ${formattedName}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #BE123C; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">BERRY / APRICORN</span>
-          </div>
-          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Picked fresh from a fruit-bearing tree in Johto or Kanto.</div>
-        </div>
-        <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FB7185;">x${count}</div>
-      `;
-      container.appendChild(berryCard);
-    }
+    BagPartyTargetRenderer.renderBerryCards(container, berryEntries);
   }
 
   public setActiveTeachingTM(tm: TMDefinition | null): void {

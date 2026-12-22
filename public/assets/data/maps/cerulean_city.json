@@ -4394,5 +4394,25 @@
     }
   ],
   "bgEvents": [],
-  "grassEncounters": []
+  "grassEncounters": [],
+  "waterEncounters": [
+    {
+      "speciesId": "goldeen",
+      "minLevel": 10,
+      "maxLevel": 10,
+      "weight": 60
+    },
+    {
+      "speciesId": "goldeen",
+      "minLevel": 5,
+      "maxLevel": 5,
+      "weight": 30
+    },
+    {
+      "speciesId": "seaking",
+      "minLevel": 10,
+      "maxLevel": 10,
+      "weight": 10
+    }
+  ]
 }

@@ -18,6 +18,7 @@ import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteract
 import {
   CARD_STYLE,
   EVOLUTION_STONE_CATALOG,
+  getBagItemDisplayName,
   type BagInventory,
   type EvolutionStoneItemDef,
   type MedicineItemDef,
@@ -528,6 +529,81 @@ export class BagPartyTargetRenderer {
       }
 
       container.appendChild(keyCard);
+    }
+  }
+
+  public static renderOtherItemCards(
+    container: HTMLElement,
+    entries: Array<[string, number | undefined]>
+  ): void {
+    for (const [itemId, count] of entries) {
+      const displayName = getBagItemDisplayName(itemId);
+      const card = document.createElement('div');
+      card.style.cssText = CARD_STYLE;
+      card.setAttribute('data-item-id', itemId);
+      card.innerHTML = `
+        <div style="flex: 1;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="bag-item-name" style="font-weight: 800; color: #F6F8F3; font-size: 14px;">🎒 ${displayName}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #475569; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ITEM</span>
+          </div>
+          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">Stored safely in your Bag.</div>
+        </div>
+        <div class="bag-item-count" style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FFD028;">x${count}</div>
+      `;
+      container.appendChild(card);
+    }
+  }
+
+  public static renderItemfinderCard(container: HTMLElement, onScan: () => void): void {
+    const finderCard = document.createElement('div');
+    finderCard.style.cssText = CARD_STYLE;
+    finderCard.innerHTML = `
+      <div style="flex: 1;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span style="font-weight: 800; color: #38BDF8; font-size: 14px;">📡 ITEMFINDER</span>
+          <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
+        </div>
+        <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">A high-tech dowsing machine that detects hidden items within 8 paces and casts a live directional radar beam toward their location.</div>
+      </div>
+      <button class="use-itemfinder-btn" style="
+        background: #0284C7;
+        color: white;
+        border: 1.5px solid #38BDF8;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-family: 'Space Mono', monospace;
+        font-weight: 800;
+        font-size: 11px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 3px 0 0 #070B14;
+      ">SCAN NEARBY</button>
+    `;
+    const scanBtn = finderCard.querySelector('.use-itemfinder-btn') as HTMLButtonElement;
+    scanBtn.addEventListener('click', onScan);
+    container.appendChild(finderCard);
+  }
+
+  public static renderBerryCards(
+    container: HTMLElement,
+    entries: Array<[string, number | undefined]>
+  ): void {
+    for (const [berryId, count] of entries) {
+      const berryCard = document.createElement('div');
+      berryCard.style.cssText = CARD_STYLE;
+      const formattedName = getBagItemDisplayName(berryId);
+      berryCard.innerHTML = `
+        <div style="flex: 1;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span style="font-weight: 800; color: #F43F5E; font-size: 14px;">🍒 ${formattedName}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #BE123C; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">BERRY / APRICORN</span>
+          </div>
+          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Picked fresh from a fruit-bearing tree in Johto or Kanto.</div>
+        </div>
+        <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FB7185;">x${count}</div>
+      `;
+      container.appendChild(berryCard);
     }
   }
 }
