@@ -170,6 +170,8 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   ecruteak_itemfinder_house: 'bgm_ecruteak_city',
   burned_tower_1f: 'bgm_sprout_tower',
   burned_tower_b1f: 'bgm_sprout_tower',
+  ecruteak_tin_tower_entrance: 'bgm_ecruteak_city',
+  wise_trios_room: 'bgm_ecruteak_city',
   tin_tower_1f: 'bgm_sprout_tower',
 
   // Olivine City, Lighthouse & Port

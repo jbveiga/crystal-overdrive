@@ -367,6 +367,118 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         { action: 'BEASTS_AWAKENING' }
       ),
     ],
+    ecruteak_tin_tower_entrance: [
+      makeNpc('tin_tower_entrance_sage_1', 4, 6, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+          "Sorry, but you'll have to leave.",
+        ],
+        { action: 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' }
+      ),
+      makeNpc('tin_tower_entrance_sage_2', 5, 6, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+          "Sorry, but you'll have to leave.",
+        ],
+        { action: 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' }
+      ),
+      makeNpc('tin_tower_entrance_wandering_sage', 6, 9, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          'The TIN TOWER ahead is a nine-tier tower of divine beauty.',
+          'It soothes the soul of all who see it.',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1, action: 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' }
+      ),
+      makeNpc('tin_tower_entrance_gramps', 3, 11, 'DOWN', 'elder', '👴 ELDER',
+        [
+          'Two towers… Two POKéMON…',
+          'But when one burned down, both POKéMON flew away, never to return.',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+    ],
+    wise_trios_room: [
+      makeNpc('wise_trio_room_sage_1', 6, 2, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          'Astounding…',
+          'SUICUNE, ENTEI and RAIKOU have arisen from their sleep…',
+          'Is the legend coming true?',
+        ],
+        { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc('wise_trio_room_sage_2', 6, 7, 'LEFT', 'sage', '🏮 SAGE',
+        [
+          'We train at the BURNED TOWER, but we’ve never heard of a hole opening up there before.',
+          'It must have been deliberately made by someone.',
+        ],
+        { movementType: 'WALK_LEFT_RIGHT', wanderRadius: 1 }
+      ),
+      makeNpc('wise_trio_room_sage_3', 7, 5, 'LEFT', 'sage', '🏮 SAGE',
+        [
+          'We, the WISE TRIO, are the protectors of the legendary POKéMON.',
+        ]
+      ),
+      makeNpc('wise_trio_room_gaku', 4, 2, 'DOWN', 'sage', '🏮 SAGE GAKU',
+        [
+          'Ah, so it is you who claim to have seen SUICUNE, ENTEI and RAIKOU while they slept?',
+          'Unbelievable!',
+          "Legend has it that they can't be seen while they sleep…",
+        ],
+        {
+          action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
+          trainerId: 'wise_trio_gaku',
+          trainerName: 'Sage Gaku',
+          visionRange: 2,
+          challengePages: [
+            'Legend has it that upon the emergence of a trainer who has the ability to touch the souls of POKéMON, a POKéMON will come forth to put that trainer to test at the TIN TOWER.',
+            'The legend has come true! The legendary POKéMON SUICUNE has arrived!',
+            'We, the WISE TRIO, shall test your worthiness to go inside!',
+          ],
+          defeatPages: ['Stronger than we thought? Perhaps…'],
+          trainerTeam: [
+            { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+            { speciesId: 'flareon', level: 32, moves: ['flamethrower', 'quickattack', 'bite', 'sandattack'] },
+          ],
+        }
+      ),
+      makeNpc('wise_trio_room_masa', 4, 6, 'UP', 'sage', '🏮 SAGE MASA',
+        [
+          'In the past, there were two nine-tier towers here: the BRASS TOWER and the TIN TOWER.',
+          'About 150 years ago, a lightning bolt struck one of the TOWERS. It burned for three days until a sudden downpour put out the blaze.',
+          'And that is how the BURNED TOWER came to be.',
+        ],
+        {
+          action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
+          trainerId: 'wise_trio_masa',
+          trainerName: 'Sage Masa',
+          visionRange: 2,
+          challengePages: ['Can you be trusted with the truth? I must ascertain your worthiness.'],
+          defeatPages: ['…I will tell you the truth…'],
+          trainerTeam: [
+            { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+            { speciesId: 'jolteon', level: 32, moves: ['thundershock', 'quickattack', 'pinmissile', 'sandattack'] },
+          ],
+        }
+      ),
+      makeNpc('wise_trio_room_koji', 6, 4, 'LEFT', 'sage', '🏮 SAGE KOJI',
+        [
+          'Please, do go on.',
+          'SUICUNE will put you to the test.',
+        ],
+        {
+          action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
+          trainerId: 'wise_trio_koji',
+          trainerName: 'Sage Koji',
+          visionRange: 2,
+          challengePages: ['Let me see your power!'],
+          defeatPages: ['Too strong! Why?'],
+          trainerTeam: [
+            { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+            { speciesId: 'vaporeon', level: 32, moves: ['watergun', 'quickattack', 'aurorabeam', 'sandattack'] },
+          ],
+        }
+      ),
+    ],
     tin_tower_1f: [
       makeNpc('suicune_altar', 9, 9, 'DOWN', 'suicune', '💎 SUICUNE', 
         [

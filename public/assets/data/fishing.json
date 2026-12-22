@@ -1102,6 +1102,7 @@
     "ecruteak_itemfinder_house": "shore",
     "ecruteak_mart": "shore",
     "ecruteak_poke_center": "shore",
+    "ecruteak_tin_tower_entrance": "shore",
     "elms_house": "shore",
     "elms_lab": "shore",
     "fast_ship_1f": "shore",
@@ -1382,6 +1383,7 @@
     "whirl_island_nw": "whirl_islands",
     "whirl_island_se": "whirl_islands",
     "whirl_island_sw": "whirl_islands",
-    "wills_room": "shore"
+    "wills_room": "shore",
+    "wise_trios_room": "shore"
   }
 }

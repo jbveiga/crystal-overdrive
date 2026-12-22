@@ -4422,6 +4422,27 @@
       "targetMapId": "route_42_ecruteak_gate",
       "targetX": 0,
       "targetY": 5
+    },
+    {
+      "x": 18,
+      "y": 11,
+      "targetMapId": "ecruteak_tin_tower_entrance",
+      "targetX": 4,
+      "targetY": 17
+    },
+    {
+      "x": 20,
+      "y": 2,
+      "targetMapId": "wise_trios_room",
+      "targetX": 7,
+      "targetY": 4
+    },
+    {
+      "x": 20,
+      "y": 3,
+      "targetMapId": "wise_trios_room",
+      "targetX": 7,
+      "targetY": 5
     }
   ],
   "bgEvents": [

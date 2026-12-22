@@ -255,6 +255,79 @@ export function evaluateWarpProgressionGuards(
       return true;
     }
 
+    const hasClearBell =
+      storyFlags.has('has_clear_bell') ||
+      storyFlags.has('EVENT_GOT_CLEAR_BELL') ||
+      Boolean(inventory.keyItems?.some((k: string) => k.toLowerCase().includes('clear bell') || k.toLowerCase().includes('clear_bell')));
+    const hasFogBadge =
+      storyFlags.has('fog_badge') ||
+      storyFlags.has('morty_defeated') ||
+      Boolean(inventory.badges?.includes('fog'));
+    const isRadioTowerCleared =
+      storyFlags.has('EVENT_CLEARED_RADIO_TOWER') || storyFlags.has('radio_tower_liberated');
+    const isSuicuneResolved =
+      storyFlags.has('suicune_caught_or_defeated') ||
+      storyFlags.has('EVENT_FOUGHT_SUICUNE') ||
+      storyFlags.has('EVENT_CAUGHT_SUICUNE');
+    const kojiAllows = storyFlags.has('EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER');
+
+    if (
+      currentM.id === 'ecruteak_tin_tower_entrance' &&
+      (warp.targetMapId === 'wise_trios_room' || (warp.x === 5 && warp.y === 3)) &&
+      !isSuicuneResolved &&
+      !kojiAllows
+    ) {
+      if (isRadioTowerCleared && !hasClearBell) {
+        player.isMoving = false;
+        player.progress = 0;
+        setCutsceneLocked(false);
+        BattleAudio.playMenuSound('CANCEL');
+        overworldHUD.openDialogue(
+          [
+            'A momentous event has occurred. I beg your pardon, but I must ask you to leave.',
+            '…What soothes the soul… The WISE TRIO say things that are so very difficult to understand…',
+          ],
+          '🏮 SAGE'
+        );
+        return true;
+      }
+      if (!isRadioTowerCleared && !hasFogBadge) {
+        player.isMoving = false;
+        player.progress = 0;
+        setCutsceneLocked(false);
+        BattleAudio.playMenuSound('CANCEL');
+        overworldHUD.openDialogue(
+          [
+            "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+            "Sorry, but you'll have to leave.",
+          ],
+          '🏮 SAGE'
+        );
+        return true;
+      }
+    }
+
+    if (
+      currentM.id === 'wise_trios_room' &&
+      warp.targetMapId === 'ecruteak_city' &&
+      !isSuicuneResolved &&
+      !kojiAllows &&
+      !hasClearBell
+    ) {
+      player.isMoving = false;
+      player.progress = 0;
+      setCutsceneLocked(false);
+      BattleAudio.playMenuSound('CANCEL');
+      overworldHUD.openDialogue(
+        [
+          "TIN TOWER may be entered by those bearing ECRUTEAK's GYM BADGE.",
+          'However, now that SUICUNE, RAIKOU and ENTEI have arisen, I ask you to refrain from entering!',
+        ],
+        '🏮 SAGE'
+      );
+      return true;
+    }
+
     const fastShipGate = evaluateFastShipWarp(currentM.id, warp, storyFlags, inventory);
     if (fastShipGate.blocked) {
       player.isMoving = false;

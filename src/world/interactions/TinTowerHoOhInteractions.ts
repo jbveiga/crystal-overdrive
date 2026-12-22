@@ -367,14 +367,232 @@ export const handleHoOhBoss: NpcInteractionHandler = (_targetNpc, currentMap, ct
 };
 
 /**
+ * 4. Ecruteak Tin Tower Entrance: Gatekeeper Sages & Wandering Sage (canonical pokecrystal script)
+ */
+export const handleEcruteakTinTowerEntranceSage: NpcInteractionHandler = (targetNpc, map, ctx) => {
+  const hasClearBell =
+    ctx.storyFlags.has('has_clear_bell') ||
+    ctx.storyFlags.has('EVENT_GOT_CLEAR_BELL') ||
+    Boolean(ctx.inventory?.keyItems?.some?.((k: string) => k.toLowerCase().includes('clear bell') || k.toLowerCase().includes('clear_bell')));
+
+  if (targetNpc.id === 'tin_tower_entrance_wandering_sage') {
+    if (hasClearBell) {
+      ctx.openDialogue(
+        ['The TIN TOWER shook! A POKéMON must have returned to the top!'],
+        targetNpc.speaker || '🏮 SAGE'
+      );
+    } else {
+      ctx.openDialogue(
+        [
+          'The TIN TOWER ahead is a nine-tier tower of divine beauty.',
+          'It soothes the soul of all who see it.',
+        ],
+        targetNpc.speaker || '🏮 SAGE'
+      );
+    }
+    return true;
+  }
+
+  const isRadioTowerCleared =
+    ctx.storyFlags.has('EVENT_CLEARED_RADIO_TOWER') || ctx.storyFlags.has('radio_tower_liberated');
+  const hasFogBadge =
+    ctx.storyFlags.has('fog_badge') ||
+    ctx.storyFlags.has('morty_defeated') ||
+    Boolean(ctx.inventory?.badges?.includes('fog'));
+  const kojiAllows = ctx.storyFlags.has('EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER');
+
+  if (isRadioTowerCleared) {
+    if (kojiAllows) {
+      ctx.openDialogue(['Please, do go on.'], targetNpc.speaker || '🏮 SAGE');
+      return true;
+    }
+    if (ctx.storyFlags.has('EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1')) {
+      ctx.openDialogue(
+        [
+          "That bell's chime is indicative of the bearer's soul.",
+          'You… You may be able to make it through TIN TOWER.',
+          'Please, do go on.',
+        ],
+        targetNpc.speaker || '🏮 SAGE'
+      );
+      return true;
+    }
+    if (hasClearBell) {
+      ctx.storyFlags.add('EVENT_RANG_CLEAR_BELL_1');
+      ctx.storyFlags.delete('EVENT_RANG_CLEAR_BELL_2');
+      ctx.storyFlags.add('EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1');
+      ctx.openDialogue(
+        [
+          'A momentous event has occurred. I beg your pardon, but I must ask you to leave.',
+          '………',
+          "Ah! The sound of that CLEAR BELL! It… It's sublime!",
+          "I've never heard so beautiful a sound before!",
+          "That bell's chime is indicative of the bearer's soul.",
+          'You… You may be able to make it through TIN TOWER.',
+          'Please, do go on.',
+        ],
+        targetNpc.speaker || '🏮 SAGE',
+        () => {
+          ctx.saveCurrentGame?.();
+          if (map) ctx.renderMap?.(map);
+        }
+      );
+      return true;
+    }
+    ctx.openDialogue(
+      [
+        'A momentous event has occurred. I beg your pardon, but I must ask you to leave.',
+        '…What soothes the soul…',
+        'The WISE TRIO say things that are so very difficult to understand…',
+      ],
+      targetNpc.speaker || '🏮 SAGE'
+    );
+    return true;
+  }
+
+  if (hasFogBadge) {
+    ctx.storyFlags.add('EVENT_RANG_CLEAR_BELL_1');
+    ctx.openDialogue(
+      [
+        "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+        "Ah! ECRUTEAK's GYM BADGE! Please, go right through.",
+      ],
+      targetNpc.speaker || '🏮 SAGE',
+      () => {
+        if (map) ctx.renderMap?.(map);
+      }
+    );
+    return true;
+  }
+
+  ctx.openDialogue(
+    [
+      "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+      "Sorry, but you'll have to leave.",
+    ],
+    targetNpc.speaker || '🏮 SAGE'
+  );
+  return true;
+};
+
+/**
+ * 5. Wise Trio's Room: Trainers Gaku, Masa, and Koji (canonical pokecrystal script)
+ * Defeating Koji sets EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER.
+ */
+export const handleWiseTriosRoomSage: NpcInteractionHandler = (targetNpc, map, ctx) => {
+  const trainerId = targetNpc.trainerId || targetNpc.id;
+  const isDefeated = ctx.defeatedTrainers?.has(trainerId);
+
+  if (isDefeated) {
+    if (trainerId === 'wise_trio_koji') {
+      if (!ctx.storyFlags.has('EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER')) {
+        ctx.storyFlags.add('EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER');
+        ctx.openDialogue(
+          [
+            'You… Are you the trainer who is awaited by the legendary POKéMON?',
+            'I see… We, the WISE TRIO, have been given the responsibility of protecting the legendary POKéMON. We are to allow passage only to those people who possess the power and soul of truth.',
+            'Please, do go on and enter the TIN TOWER ahead. SUICUNE will put you to the test.',
+          ],
+          targetNpc.speaker || '🏮 SAGE KOJI',
+          () => {
+            ctx.saveCurrentGame?.();
+            if (map) ctx.renderMap?.(map);
+          }
+        );
+        return true;
+      }
+      ctx.openDialogue(
+        ['Please, do go on.', 'SUICUNE will put you to the test.'],
+        targetNpc.speaker || '🏮 SAGE KOJI'
+      );
+      return true;
+    }
+    ctx.openDialogue(targetNpc.pages, targetNpc.speaker || '🏮 SAGE');
+    return true;
+  }
+
+  const challengePages = targetNpc.challengePages || ['Prove your strength and spirit in trial!'];
+  ctx.openDialogue(challengePages, targetNpc.speaker || '🏮 SAGE', () => {
+    const team = targetNpc.trainerTeam || [
+      { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+    ];
+    const trainerPkmn = team.map((p: any) => PokemonFactory.create(p.speciesId, p.level, p.moves));
+
+    ctx.triggerBattle(trainerPkmn[0], {
+      isTrainer: true,
+      trainerName: targetNpc.trainerName || 'Sage',
+      trainerTeam: trainerPkmn,
+      onVictory: () => {
+        ctx.defeatedTrainers?.add(trainerId);
+        if (trainerId === 'wise_trio_koji') {
+          ctx.storyFlags.add('EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER');
+          ctx.openDialogue(
+            [
+              'You… Are you the trainer who is awaited by the legendary POKéMON?',
+              'I see… We, the WISE TRIO, have been given the responsibility of protecting the legendary POKéMON. We are to allow passage only to those people who possess the power and soul of truth.',
+              'Please, do go on and enter the TIN TOWER ahead. SUICUNE will put you to the test.',
+            ],
+            targetNpc.speaker || '🏮 SAGE KOJI',
+            () => {
+              ctx.saveCurrentGame?.();
+              if (map) ctx.renderMap?.(map);
+            }
+          );
+          return;
+        }
+        ctx.openDialogue(targetNpc.pages, targetNpc.speaker || '🏮 SAGE', () => {
+          ctx.saveCurrentGame?.();
+          if (map) ctx.renderMap?.(map);
+        });
+      },
+    });
+  });
+  return true;
+};
+
+/**
  * Registration factory for Tin Tower & Ho-Oh interactions
  */
 export function getTinTowerHoOhInteractions(): NpcInteractionRegistration[] {
   return [
     {
-      npcIds: ['tin_tower_sage', 'wise_trio_gaku', 'wise_trio_masa', 'wise_trio_koji', 'tin_tower_eusine'],
-      actions: ['TIN_TOWER_SAGE_EVENT', 'WISE_TRIO_SAGE_EVENT', 'TIN_TOWER_EUSINE_EVENT'],
+      npcIds: [
+        'tin_tower_sage',
+        'wise_trio_gaku',
+        'wise_trio_masa',
+        'wise_trio_koji',
+        'tin_tower_eusine',
+        'tin_tower_entrance_sage_1',
+        'tin_tower_entrance_sage_2',
+        'tin_tower_entrance_wandering_sage',
+        'wise_trio_room_gaku',
+        'wise_trio_room_masa',
+        'wise_trio_room_koji',
+      ],
+      actions: [
+        'TIN_TOWER_SAGE_EVENT',
+        'WISE_TRIO_SAGE_EVENT',
+        'TIN_TOWER_EUSINE_EVENT',
+        'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT',
+        'WISE_TRIOS_ROOM_SAGE_EVENT',
+      ],
       handler: (targetNpc, map, ctx) => {
+        if (
+          targetNpc.action === 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' ||
+          [
+            'tin_tower_entrance_sage_1',
+            'tin_tower_entrance_sage_2',
+            'tin_tower_entrance_wandering_sage',
+          ].includes(targetNpc.id)
+        ) {
+          return handleEcruteakTinTowerEntranceSage(targetNpc, map, ctx);
+        }
+        if (
+          targetNpc.action === 'WISE_TRIOS_ROOM_SAGE_EVENT' ||
+          ['wise_trio_room_gaku', 'wise_trio_room_masa', 'wise_trio_room_koji'].includes(targetNpc.id)
+        ) {
+          return handleWiseTriosRoomSage(targetNpc, map, ctx);
+        }
         if (
           targetNpc.action === 'WISE_TRIO_SAGE_EVENT' ||
           ['wise_trio_gaku', 'wise_trio_masa', 'wise_trio_koji'].includes(targetNpc.id)
