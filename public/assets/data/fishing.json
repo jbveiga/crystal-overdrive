@@ -1,0 +1,1378 @@
+{
+  "groups": {
+    "shore": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "krabby",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "krabby",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "krabby",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 0
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "krabby",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 1
+        },
+        {
+          "upTo": 91,
+          "speciesId": "krabby",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "kingler",
+          "level": 40
+        }
+      ]
+    },
+    "ocean": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "tentacool",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "tentacool",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "chinchou",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 2
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "chinchou",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 3
+        },
+        {
+          "upTo": 91,
+          "speciesId": "tentacruel",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "lanturn",
+          "level": 40
+        }
+      ]
+    },
+    "lake": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "goldeen",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "goldeen",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "goldeen",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 4
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "goldeen",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 5
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "seaking",
+          "level": 40
+        }
+      ]
+    },
+    "pond": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "poliwag",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "poliwag",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "poliwag",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 6
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "poliwag",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 7
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "poliwag",
+          "level": 40
+        }
+      ]
+    },
+    "dratini": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "magikarp",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 8
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 9
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "dragonair",
+          "level": 40
+        }
+      ]
+    },
+    "qwilfish_swarm": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 5
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 5
+        },
+        {
+          "upTo": 100,
+          "speciesId": "qwilfish",
+          "level": 5
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "qwilfish",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "qwilfish",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 10
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "qwilfish",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 11
+        },
+        {
+          "upTo": 91,
+          "speciesId": "qwilfish",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "qwilfish",
+          "level": 40
+        }
+      ]
+    },
+    "remoraid_swarm": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "remoraid",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "remoraid",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "remoraid",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 12
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "remoraid",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 13
+        },
+        {
+          "upTo": 91,
+          "speciesId": "remoraid",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "remoraid",
+          "level": 40
+        }
+      ]
+    },
+    "gyarados": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "magikarp",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 14
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 15
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "magikarp",
+          "level": 40
+        }
+      ]
+    },
+    "dratini_2": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "magikarp",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 70,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 16
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 17
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "dragonair",
+          "level": 10
+        }
+      ]
+    },
+    "whirl_islands": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "krabby",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "krabby",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "krabby",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 18
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "krabby",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 19
+        },
+        {
+          "upTo": 91,
+          "speciesId": "kingler",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "seadra",
+          "level": 40
+        }
+      ]
+    },
+    "qwilfish": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "tentacool",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "tentacool",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "tentacool",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 20
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "tentacool",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 21
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "qwilfish",
+          "level": 40
+        }
+      ]
+    },
+    "remoraid": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "poliwag",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "poliwag",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "poliwag",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 6
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "poliwag",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 7
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "remoraid",
+          "level": 40
+        }
+      ]
+    },
+    "qwilfish_no_swarm": {
+      "chance": 51,
+      "old": [
+        {
+          "upTo": 71,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 86,
+          "speciesId": "magikarp",
+          "level": 10
+        },
+        {
+          "upTo": 100,
+          "speciesId": "tentacool",
+          "level": 10
+        }
+      ],
+      "good": [
+        {
+          "upTo": 35,
+          "speciesId": "magikarp",
+          "level": 20
+        },
+        {
+          "upTo": 70,
+          "speciesId": "tentacool",
+          "level": 20
+        },
+        {
+          "upTo": 91,
+          "speciesId": "tentacool",
+          "level": 20
+        },
+        {
+          "upTo": 100,
+          "timeGroup": 20
+        }
+      ],
+      "super": [
+        {
+          "upTo": 40,
+          "speciesId": "tentacool",
+          "level": 40
+        },
+        {
+          "upTo": 70,
+          "timeGroup": 21
+        },
+        {
+          "upTo": 91,
+          "speciesId": "magikarp",
+          "level": 40
+        },
+        {
+          "upTo": 100,
+          "speciesId": "qwilfish",
+          "level": 40
+        }
+      ]
+    }
+  },
+  "timeGroups": [
+    {
+      "day": {
+        "speciesId": "corsola",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "staryu",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "corsola",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "staryu",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "shellder",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "shellder",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "shellder",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "shellder",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "goldeen",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "goldeen",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "goldeen",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "goldeen",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "poliwag",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "poliwag",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "poliwag",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "poliwag",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "dratini",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "dratini",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "dratini",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "dratini",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "qwilfish",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "qwilfish",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "qwilfish",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "qwilfish",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "remoraid",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "remoraid",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "remoraid",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "remoraid",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "gyarados",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "gyarados",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "gyarados",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "gyarados",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "dratini",
+        "level": 10
+      },
+      "night": {
+        "speciesId": "dratini",
+        "level": 10
+      }
+    },
+    {
+      "day": {
+        "speciesId": "dratini",
+        "level": 10
+      },
+      "night": {
+        "speciesId": "dratini",
+        "level": 10
+      }
+    },
+    {
+      "day": {
+        "speciesId": "horsea",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "horsea",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "horsea",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "horsea",
+        "level": 40
+      }
+    },
+    {
+      "day": {
+        "speciesId": "tentacool",
+        "level": 20
+      },
+      "night": {
+        "speciesId": "tentacool",
+        "level": 20
+      }
+    },
+    {
+      "day": {
+        "speciesId": "tentacool",
+        "level": 40
+      },
+      "night": {
+        "speciesId": "tentacool",
+        "level": 40
+      }
+    }
+  ],
+  "maps": {
+    "azalea_gym": "shore",
+    "azalea_mart": "shore",
+    "azalea_poke_center": "shore",
+    "azalea_town": "shore",
+    "battle_tower_lobby": "shore",
+    "bills_house": "shore",
+    "blackthorn_city": "pond",
+    "blackthorn_dragon_speech_house": "shore",
+    "blackthorn_emys_house": "shore",
+    "blackthorn_gym_1f": "shore",
+    "blackthorn_gym_2f": "shore",
+    "blackthorn_mart": "shore",
+    "blackthorn_poke_center": "shore",
+    "blues_house": "shore",
+    "brunos_room": "shore",
+    "burned_tower_1f": "shore",
+    "burned_tower_b1f": "shore",
+    "celadon_cafe": "shore",
+    "celadon_city": "none",
+    "celadon_dept_store_1f": "shore",
+    "celadon_dept_store_2f": "shore",
+    "celadon_dept_store_3f": "shore",
+    "celadon_dept_store_4f": "shore",
+    "celadon_dept_store_5f": "shore",
+    "celadon_dept_store_6f": "shore",
+    "celadon_dept_store_elevator": "shore",
+    "celadon_game_corner": "shore",
+    "celadon_game_corner_prize_room": "shore",
+    "celadon_gym": "shore",
+    "celadon_mansion_1f": "shore",
+    "celadon_mansion_2f": "shore",
+    "celadon_mansion_3f": "shore",
+    "celadon_mansion_roof": "shore",
+    "celadon_mansion_roof_house": "shore",
+    "celadon_poke_center": "shore",
+    "cerulean_badge_house": "shore",
+    "cerulean_city": "none",
+    "cerulean_gym": "none",
+    "cerulean_mart": "shore",
+    "cerulean_poke_center": "shore",
+    "cerulean_police_station": "shore",
+    "cerulean_trade_house": "shore",
+    "charcoal_kiln": "shore",
+    "cherrygrove_city": "shore",
+    "cherrygrove_evolution_speech_house": "shore",
+    "cherrygrove_gym_speech_house": "shore",
+    "cherrygrove_mart": "shore",
+    "cherrygrove_poke_center": "shore",
+    "cianwood_city": "shore",
+    "cianwood_gym": "shore",
+    "cianwood_lugia_speech_house": "shore",
+    "cianwood_pharmacy": "shore",
+    "cianwood_photo_studio": "shore",
+    "cianwood_poke_center": "shore",
+    "cinnabar_island": "ocean",
+    "cinnabar_poke_center": "shore",
+    "copycats_house_1f": "shore",
+    "copycats_house_2f": "shore",
+    "dance_theater": "shore",
+    "dark_cave_blackthorn_entrance": "lake",
+    "dark_cave_violet_entrance": "lake",
+    "day_care": "shore",
+    "digletts_cave": "shore",
+    "dragon_shrine": "shore",
+    "dragons_den_1f": "dratini",
+    "dragons_den_b1f": "dratini",
+    "earls_pokemon_academy": "shore",
+    "ecruteak_city": "pond",
+    "ecruteak_gym": "shore",
+    "ecruteak_itemfinder_house": "shore",
+    "ecruteak_mart": "shore",
+    "ecruteak_poke_center": "shore",
+    "elms_house": "shore",
+    "elms_lab": "shore",
+    "fast_ship_1f": "shore",
+    "fast_ship_b1f": "shore",
+    "fast_ship_cabins_nnw_nne_ne": "shore",
+    "fast_ship_cabins_se_sse_captains_cabin": "shore",
+    "fast_ship_cabins_sw_ssw_nw": "shore",
+    "fighting_dojo": "shore",
+    "fuchsia_city": "gyarados",
+    "fuchsia_gym": "shore",
+    "fuchsia_mart": "shore",
+    "fuchsia_poke_center": "shore",
+    "goldenrod_bike_shop": "shore",
+    "goldenrod_bill_house": "shore",
+    "goldenrod_city": "shore",
+    "goldenrod_dept_store_1f": "shore",
+    "goldenrod_dept_store_2f": "shore",
+    "goldenrod_dept_store_3f": "shore",
+    "goldenrod_dept_store_4f": "shore",
+    "goldenrod_dept_store_5f": "shore",
+    "goldenrod_dept_store_6f": "shore",
+    "goldenrod_dept_store_elevator": "shore",
+    "goldenrod_dept_store_roof": "shore",
+    "goldenrod_flower_shop": "shore",
+    "goldenrod_game_corner": "shore",
+    "goldenrod_gym": "shore",
+    "goldenrod_magnet_train_station": "shore",
+    "goldenrod_name_rater": "shore",
+    "goldenrod_poke_center": "shore",
+    "goldenrod_underground": "shore",
+    "goldenrod_underground_switch_room_entrances": "shore",
+    "goldenrod_underground_warehouse": "shore",
+    "guide_gents_house": "shore",
+    "hall_of_fame": "shore",
+    "ice_path_1f": "dratini",
+    "ice_path_b1f": "dratini",
+    "ice_path_b2f_blackthorn_side": "dratini",
+    "ice_path_b2f_mahogany_side": "dratini",
+    "ice_path_b3f": "dratini",
+    "ilex_forest": "pond",
+    "indigo_plateau_poke_center": "shore",
+    "karens_room": "shore",
+    "kogas_room": "shore",
+    "kurts_house": "shore",
+    "lake_of_rage": "gyarados",
+    "lake_of_rage_hidden_power_house": "shore",
+    "lake_of_rage_magikarp_house": "shore",
+    "lances_room": "shore",
+    "lavender_mart": "shore",
+    "lavender_name_rater": "shore",
+    "lavender_poke_center": "shore",
+    "lavender_radio_tower_1f": "shore",
+    "lavender_speech_house": "shore",
+    "lavender_town": "shore",
+    "mahogany_gym": "shore",
+    "mahogany_mart": "shore",
+    "mahogany_poke_center": "shore",
+    "mahogany_red_gyarados_speech_house": "shore",
+    "mahogany_town": "shore",
+    "manias_house": "shore",
+    "mount_moon": "shore",
+    "mount_moon_gift_shop": "shore",
+    "mount_moon_square": "shore",
+    "mount_mortar_1f_inside": "lake",
+    "mount_mortar_1f_outside": "lake",
+    "mount_mortar_2f_inside": "lake",
+    "mount_mortar_b1f": "lake",
+    "move_deleters_house": "shore",
+    "mr_pokemons_house": "shore",
+    "mr_psychics_house": "shore",
+    "national_park": "shore",
+    "new_bark_town": "ocean",
+    "oaks_lab": "shore",
+    "olivine_cafe": "shore",
+    "olivine_city": "shore",
+    "olivine_good_rod_house": "shore",
+    "olivine_gym": "shore",
+    "olivine_lighthouse_1f": "shore",
+    "olivine_lighthouse_2f": "shore",
+    "olivine_lighthouse_3f": "shore",
+    "olivine_lighthouse_4f": "shore",
+    "olivine_lighthouse_5f": "shore",
+    "olivine_lighthouse_6f": "shore",
+    "olivine_mart": "shore",
+    "olivine_poke_center": "shore",
+    "olivine_port": "ocean",
+    "olivine_port_passage": "shore",
+    "olivine_punishment_speech_house": "shore",
+    "olivine_tims_house": "shore",
+    "pallet_town": "ocean",
+    "pewter_city": "shore",
+    "pewter_gym": "shore",
+    "pewter_mart": "shore",
+    "pewter_nidoran_house": "shore",
+    "pewter_poke_center": "shore",
+    "pewter_snooze_house": "shore",
+    "players_house_1f": "shore",
+    "players_house_2f": "shore",
+    "players_neighbors_house": "shore",
+    "poke_seers_house": "shore",
+    "pokemon_fan_club": "shore",
+    "power_plant": "shore",
+    "radio_tower_1f": "shore",
+    "radio_tower_2f": "shore",
+    "radio_tower_3f": "shore",
+    "radio_tower_4f": "shore",
+    "radio_tower_5f": "shore",
+    "reds_house_1f": "shore",
+    "reds_house_2f": "shore",
+    "rock_tunnel_1f": "shore",
+    "rock_tunnel_b1f": "shore",
+    "route_1": "shore",
+    "route_10_north": "lake",
+    "route_10_poke_center": "shore",
+    "route_10_south": "lake",
+    "route_11": "shore",
+    "route_12": "qwilfish_no_swarm",
+    "route_12_super_rod_house": "shore",
+    "route_13": "qwilfish_no_swarm",
+    "route_14": "shore",
+    "route_15": "shore",
+    "route_15_fuchsia_gate": "shore",
+    "route_16": "shore",
+    "route_16_fuchsia_speech_house": "shore",
+    "route_16_gate": "shore",
+    "route_17": "none",
+    "route_17_route_18_gate": "shore",
+    "route_18": "shore",
+    "route_19": "shore",
+    "route_19_fuchsia_gate": "shore",
+    "route_2": "shore",
+    "route_2_gate": "shore",
+    "route_2_nugget_house": "shore",
+    "route_20": "ocean",
+    "route_21": "ocean",
+    "route_22": "pond",
+    "route_23": "shore",
+    "route_24": "lake",
+    "route_25": "lake",
+    "route_26": "ocean",
+    "route_26_heal_house": "shore",
+    "route_27": "ocean",
+    "route_27_sandstorm_house": "shore",
+    "route_28": "pond",
+    "route_28_steel_wing_house": "shore",
+    "route_29": "shore",
+    "route_29_route_46_gate": "shore",
+    "route_3": "shore",
+    "route_30": "pond",
+    "route_30_berry_house": "shore",
+    "route_31": "pond",
+    "route_31_violet_gate": "shore",
+    "route_32": "qwilfish",
+    "route_32_poke_center": "shore",
+    "route_32_ruins_of_alph_gate": "shore",
+    "route_33": "shore",
+    "route_34": "shore",
+    "route_34_ilex_forest_gate": "shore",
+    "route_35": "pond",
+    "route_35_goldenrod_gate": "shore",
+    "route_35_national_park_gate": "shore",
+    "route_36": "shore",
+    "route_36_national_park_gate": "shore",
+    "route_36_ruins_of_alph_gate": "shore",
+    "route_37": "shore",
+    "route_38": "shore",
+    "route_38_ecruteak_gate": "shore",
+    "route_39": "shore",
+    "route_39_barn": "shore",
+    "route_39_farmhouse": "shore",
+    "route_4": "none",
+    "route_40": "shore",
+    "route_40_battle_tower_gate": "shore",
+    "route_41": "ocean",
+    "route_42": "lake",
+    "route_42_ecruteak_gate": "shore",
+    "route_43": "pond",
+    "route_43_gate": "shore",
+    "route_43_mahogany_gate": "shore",
+    "route_44": "pond",
+    "route_45": "dratini_2",
+    "route_46": "shore",
+    "route_5": "shore",
+    "route_5_cleanse_tag_house": "shore",
+    "route_5_saffron_gate": "shore",
+    "route_5_underground_entrance": "shore",
+    "route_6": "pond",
+    "route_6_saffron_gate": "shore",
+    "route_6_underground_entrance": "shore",
+    "route_7": "shore",
+    "route_7_saffron_gate": "shore",
+    "route_8": "shore",
+    "route_8_saffron_gate": "shore",
+    "route_9": "lake",
+    "ruins_of_alph_aerodactyl_chamber": "shore",
+    "ruins_of_alph_ho_oh_chamber": "shore",
+    "ruins_of_alph_inner_chamber": "shore",
+    "ruins_of_alph_kabuto_chamber": "shore",
+    "ruins_of_alph_omanyte_chamber": "shore",
+    "ruins_of_alph_outside": "pond",
+    "ruins_of_alph_research_center": "shore",
+    "safari_zone_main_office": "shore",
+    "safari_zone_wardens_home": "shore",
+    "saffron_city": "shore",
+    "saffron_gym": "shore",
+    "saffron_magnet_train_station": "shore",
+    "saffron_mart": "shore",
+    "saffron_poke_center": "shore",
+    "seafoam_gym": "shore",
+    "silph_co_1f": "shore",
+    "silver_cave_item_rooms": "lake",
+    "silver_cave_outside": "pond",
+    "silver_cave_poke_center": "shore",
+    "silver_cave_room_1": "lake",
+    "silver_cave_room_2": "lake",
+    "silver_cave_room_3": "lake",
+    "slowpoke_well_b1f": "lake",
+    "slowpoke_well_b2f": "lake",
+    "soul_house": "shore",
+    "sprout_tower_1f": "shore",
+    "sprout_tower_2f": "shore",
+    "sprout_tower_3f": "shore",
+    "team_rocket_base_b1f": "shore",
+    "team_rocket_base_b2f": "shore",
+    "team_rocket_base_b3f": "shore",
+    "tin_tower_1f": "shore",
+    "tin_tower_2f": "shore",
+    "tin_tower_3f": "shore",
+    "tin_tower_4f": "shore",
+    "tin_tower_5f": "shore",
+    "tin_tower_6f": "shore",
+    "tin_tower_7f": "shore",
+    "tin_tower_8f": "shore",
+    "tin_tower_9f": "shore",
+    "tin_tower_roof": "shore",
+    "tohjo_falls": "lake",
+    "trainer_house_1f": "shore",
+    "trainer_house_b1f": "shore",
+    "underground_path": "shore",
+    "union_cave_1f": "lake",
+    "union_cave_b1f": "lake",
+    "union_cave_b2f": "shore",
+    "vermilion_city": "ocean",
+    "vermilion_digletts_house": "shore",
+    "vermilion_fishing_house": "shore",
+    "vermilion_gym": "shore",
+    "vermilion_magnet_train_house": "shore",
+    "vermilion_mart": "shore",
+    "vermilion_poke_center": "shore",
+    "vermilion_port": "ocean",
+    "vermilion_port_passage": "shore",
+    "victory_road": "shore",
+    "victory_road_gate": "shore",
+    "violet_city": "pond",
+    "violet_gym": "shore",
+    "violet_kyles_house": "shore",
+    "violet_mart": "shore",
+    "violet_nickname_speech_house": "shore",
+    "violet_poke_center": "shore",
+    "viridian_city": "pond",
+    "viridian_gym": "shore",
+    "viridian_mart": "shore",
+    "viridian_nickname_house": "shore",
+    "viridian_poke_center": "shore",
+    "whirl_island_b1f": "whirl_islands",
+    "whirl_island_b2f": "whirl_islands",
+    "whirl_island_lugia_chamber": "whirl_islands",
+    "whirl_island_ne": "whirl_islands",
+    "whirl_island_nw": "whirl_islands",
+    "whirl_island_se": "whirl_islands",
+    "whirl_island_sw": "whirl_islands",
+    "wills_room": "shore"
+  }
+}
