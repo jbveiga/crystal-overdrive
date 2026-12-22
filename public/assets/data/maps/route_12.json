@@ -3275,25 +3275,5 @@
     }
   ],
   "bgEvents": [],
-  "grassEncounters": [],
-  "waterEncounters": [
-    {
-      "speciesId": "tentacool",
-      "minLevel": 25,
-      "maxLevel": 25,
-      "weight": 60
-    },
-    {
-      "speciesId": "quagsire",
-      "minLevel": 25,
-      "maxLevel": 25,
-      "weight": 30
-    },
-    {
-      "speciesId": "tentacruel",
-      "minLevel": 25,
-      "maxLevel": 25,
-      "weight": 10
-    }
-  ]
+  "grassEncounters": []
 }

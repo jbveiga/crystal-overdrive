@@ -4407,25 +4407,5 @@
     }
   ],
   "bgEvents": [],
-  "grassEncounters": [],
-  "waterEncounters": [
-    {
-      "speciesId": "grimer",
-      "minLevel": 20,
-      "maxLevel": 20,
-      "weight": 60
-    },
-    {
-      "speciesId": "grimer",
-      "minLevel": 15,
-      "maxLevel": 15,
-      "weight": 30
-    },
-    {
-      "speciesId": "muk",
-      "minLevel": 15,
-      "maxLevel": 15,
-      "weight": 10
-    }
-  ]
+  "grassEncounters": []
 }

@@ -87,7 +87,7 @@ function collectEntryTiles(map: MapData): EntryTile[] {
   for (const [side, conn] of Object.entries(map.connections ?? {})) {
     const other = allMapsById.get(conn.mapId);
     if (!other) continue;
-    const off = conn.offset ?? 0;
+    const off = (conn.offset ?? 0) * 2;
     if (side === 'NORTH') {
       for (let x = 0; x < W; x++) {
         const ox = x - off;
@@ -229,7 +229,7 @@ function analyzeWaterReachability(map: MapData, seedCoords?: Array<{ x: number; 
 
 describe('Dataset-wide water tile reachability for maps with waterEncounters', () => {
   it('scans all maps with non-empty waterEncounters and keeps world_maps.json in sync', () => {
-    expect(waterMapIds.length).toBe(62);
+    expect(waterMapIds.length).toBe(38);
     for (const id of waterMapIds) {
       const fileMap = allMapsById.get(id)!;
       const bundleMap = bundleById.get(id);

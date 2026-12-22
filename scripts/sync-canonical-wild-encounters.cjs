@@ -154,8 +154,6 @@ function run(targetMapIds = []) {
   const allGrass = { ...johtoGrass, ...kantoGrass };
 
   const johtoWater = parseWaterAsm(path.join(RAW_DIR, 'data__wild__johto_water.asm'));
-  const kantoWater = parseWaterAsm(path.join(RAW_DIR, 'data__wild__kanto_water.asm'));
-  const allWater = { ...johtoWater, ...kantoWater };
 
   let updatedGrassCount = 0;
   let updatedWaterCount = 0;
@@ -175,7 +173,7 @@ function run(targetMapIds = []) {
     }
   }
 
-  for (const [mapId, encounters] of Object.entries(allWater)) {
+  for (const [mapId, encounters] of Object.entries(johtoWater)) {
     if (filter && !filter.has(mapId)) continue;
     const filePath = path.join(MAPS_DIR, `${mapId}.json`);
     if (fs.existsSync(filePath)) {

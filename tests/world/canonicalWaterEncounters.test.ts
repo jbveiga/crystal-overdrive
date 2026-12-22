@@ -60,7 +60,7 @@ describe('Canonical water encounters parity with pokecrystal asm', () => {
 
     const parsedIds = Object.keys(canonicalWaterTables).sort();
     expect(parsedIds).toEqual([...rawDefWaterMapIds].sort());
-    expect(parsedIds.length).toBe(62);
+    expect(parsedIds.length).toBe(38);
   });
 
   it('matches the exact set of maps with non-empty waterEncounters in maps/*.json and world_maps.json', () => {
