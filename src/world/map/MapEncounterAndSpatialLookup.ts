@@ -10,6 +10,7 @@
 import type { BgEvent, MapData } from '../../types/game';
 import type { WildEncounterResult } from '../MapManager';
 import { canTriggerWildEncounter, isDungeonOrCaveMap } from './MapClassificationAndWarpRules';
+import { rollContestMon } from '../bugContestPool';
 
 export class MapEncounterAndSpatialLookup {
   public static checkBgEventAcrossConnections(opts: {
@@ -131,6 +132,7 @@ export class MapEncounterAndSpatialLookup {
     graceStepsDefault: number;
     getEncounterProbabilityForStep: (stepAfterGrace: number, isCaveOrRuins: boolean) => number;
     setGraceAndStepState: (graceStepsRemaining: number, stepsSinceGraceEnd: number) => void;
+    isBugContestActive?: boolean;
   }): WildEncounterResult | null {
     const {
       currentMap,
@@ -145,6 +147,7 @@ export class MapEncounterAndSpatialLookup {
       graceStepsDefault,
       getEncounterProbabilityForStep,
       setGraceAndStepState,
+      isBugContestActive = false,
     } = opts;
 
     if (!currentMap) return null;
@@ -195,6 +198,15 @@ export class MapEncounterAndSpatialLookup {
           isRoamer: true,
         });
       }
+    }
+
+    if (!isWaterTile && isBugContestActive && currentMap.id === 'national_park') {
+      const contestMon = rollContestMon(rng() * 100, rng());
+      return finalizeEncounter({
+        speciesId: contestMon.speciesId,
+        level: contestMon.level,
+        isRoamer: false,
+      });
     }
 
     let slots = isWaterTile ? currentMap.waterEncounters : currentMap.grassEncounters;

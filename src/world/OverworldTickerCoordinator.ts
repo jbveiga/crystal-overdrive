@@ -91,7 +91,7 @@ export class OverworldTickerCoordinator {
       triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
       triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune, saveCurrentGame, triggerWildEncounter,
       addPlayTimeDelta, overworldItemManager, storyFlags, itemfinderHUD, dayCareManager, playerParty,
-      seenSpecies, defeatedTrainers, roamingManager, inventory,
+      seenSpecies, defeatedTrainers, roamingManager, inventory, bugContestManager,
     } = ctx as any;
 
     const { dtWorld, dtPlayer } = gameClock.tick(rawDeltaSec);
@@ -441,11 +441,13 @@ export class OverworldTickerCoordinator {
               // Chamber is quiet until puzzle is solved
             } else {
               const roamer = latestMap ? roamingManager.getActiveRoamerOnRoute(latestMap.id) : undefined;
+              const isBugContestActive = Boolean(bugContestManager?.state?.isActive);
               const encounter = mapManager.rollWildEncounter(
                 tileType,
                 roamer?.speciesId,
                 Math.random,
-                currentTimeOfDay
+                currentTimeOfDay,
+                isBugContestActive
               );
 
               if (encounter) {

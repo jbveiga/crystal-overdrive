@@ -489,7 +489,7 @@ async function bootstrap() {
     triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options), triggerBattle,
     addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; }, isSurfEnabled: () => mapManager.isSurfEnabled(),
     openDeptElevatorModal: (currentMapId, onSelectFloor) => deptStoreElevatorUI.open({ currentMapId, onSelectFloor: (f) => onSelectFloor(f.mapId), onClose: () => {} }),
-    dayCareManager, inventory, playerParty, seenSpecies, defeatedTrainers, buildTrainerTeamInstances, npcsByMap,
+    dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers, buildTrainerTeamInstances, npcsByMap,
   };
   const getTickerContext = (): typeof cachedTickerContext => {
     cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty;
