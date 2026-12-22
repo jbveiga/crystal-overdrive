@@ -17,6 +17,7 @@ import {
   handleHeadbuttTreeInteraction,
   isHeadbuttTreeTile,
   findHeadbuttUser,
+  getTreeScore,
   isRareHeadbuttTree,
   resolveHeadbuttOutcome,
 } from '../../src/world/interactions/HeadbuttInteractions';
@@ -75,7 +76,8 @@ function createFieldContext(
   map: MapData,
   player: { x: number; y: number; direction: Direction },
   party: PokemonInstance[],
-  triggerBattle: ReturnType<typeof vi.fn>
+  triggerBattle: ReturnType<typeof vi.fn>,
+  playerTrainerId?: number
 ): FieldObstacleContext {
   const mockMapManager = {
     getCurrentMap: () => map,
@@ -83,6 +85,7 @@ function createFieldContext(
   };
   return {
     playerName: 'GOLD',
+    playerTrainerId,
     playerParty: party,
     inventory: {
       money: 3000,
@@ -297,7 +300,8 @@ describe('Headbutt tree interactions (canonical pokecrystal)', () => {
     const player = { x: spot.playerX, y: spot.playerY, direction: spot.direction };
     const ctx = createFieldContext(hud, map, player, [headbutter], triggerBattle);
 
-    vi.spyOn(Math, 'random').mockReturnValue(HEADBUTT_ENCOUNTER_CHANCE); // miss (>= 0.5)
+    const score = getTreeScore(spot.treeX, spot.treeY, 0);
+    vi.spyOn(Math, 'random').mockReturnValue(HEADBUTT_ENCOUNTER_CHANCE[score]); // miss (>= tier chance)
     expect(dispatchInteract(ctx, map, player)).toBe(true);
     mockDoc.getElementById('dialogue-box')!.click();
     mockDoc.getElementById('dialogue-choice-yes')!.click();
@@ -441,5 +445,76 @@ describe('Headbutt tree interactions (canonical pokecrystal)', () => {
     mockDoc.getElementById('dialogue-box')!.click();
     mockDoc.getElementById('dialogue-box')!.click();
     expect(triggerBattle).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies BAD (10% common), GOOD (50% common), and RARE (80% rare) odds using ctx.playerTrainerId through real dialogue', () => {
+    const map = loadMapJson('azalea_town');
+    const spot = findReachableHeadbuttTree(map)!;
+    expect(spot).not.toBeNull();
+    const coordScore = Math.floor((spot.treeX * spot.treeY + spot.treeX + spot.treeY) / 5) % 10;
+    const tidFor = (diff: number) => (coordScore - diff + 10) % 10;
+    const table = HEADBUTT_DATA.sets[getHeadbuttSetForMap('azalea_town')!];
+
+    const cases: ReadonlyArray<{
+      expectedScore: 'BAD' | 'GOOD' | 'RARE';
+      trainerId: number;
+      hitRoll: number;
+      missRoll: number;
+      expectedTable: typeof table.common;
+    }> = [
+      { expectedScore: 'BAD', trainerId: tidFor(5), hitRoll: 0.09, missRoll: 0.1, expectedTable: table.common },
+      { expectedScore: 'GOOD', trainerId: tidFor(1), hitRoll: 0.49, missRoll: 0.5, expectedTable: table.common },
+      { expectedScore: 'RARE', trainerId: tidFor(0), hitRoll: 0.79, missRoll: 0.8, expectedTable: table.rare },
+    ];
+
+    for (const c of cases) {
+      expect(getTreeScore(spot.treeX, spot.treeY, c.trainerId)).toBe(c.expectedScore);
+      expect(isRareHeadbuttTree(spot.treeX, spot.treeY, c.trainerId)).toBe(c.expectedScore === 'RARE');
+
+      // Hit just below threshold -> triggers battle from expected table
+      const hitBattle = vi.fn().mockResolvedValue(undefined);
+      const hitCtx = createFieldContext(
+        hud,
+        map,
+        { x: spot.playerX, y: spot.playerY, direction: spot.direction },
+        [PokemonFactory.create('spearow', 15, ['headbutt'])],
+        hitBattle,
+        c.trainerId
+      );
+      const randSpy = vi.spyOn(Math, 'random');
+      randSpy.mockReturnValueOnce(c.hitRoll).mockReturnValueOnce(0.0);
+      expect(dispatchInteract(hitCtx, map, { x: spot.playerX, y: spot.playerY, direction: spot.direction })).toBe(true);
+      mockDoc.getElementById('dialogue-box')!.click();
+      mockDoc.getElementById('dialogue-choice-yes')!.click();
+      mockDoc.getElementById('dialogue-box')!.click();
+      mockDoc.getElementById('dialogue-box')!.click();
+      expect(hitBattle, `${c.expectedScore} hit at ${c.hitRoll}`).toHaveBeenCalledTimes(1);
+      const [wildMon] = hitBattle.mock.calls[0];
+      expect(wildMon.speciesId, `${c.expectedScore} species`).toBe(c.expectedTable[0].speciesId);
+      expect(wildMon.level, `${c.expectedScore} level`).toBe(c.expectedTable[0].level);
+
+      // Miss right at threshold -> "Nope. Nothing…"
+      const missBattle = vi.fn().mockResolvedValue(undefined);
+      const missCtx = createFieldContext(
+        hud,
+        map,
+        { x: spot.playerX, y: spot.playerY, direction: spot.direction },
+        [PokemonFactory.create('spearow', 15, ['headbutt'])],
+        missBattle,
+        c.trainerId
+      );
+      randSpy.mockReturnValueOnce(c.missRoll);
+      expect(dispatchInteract(missCtx, map, { x: spot.playerX, y: spot.playerY, direction: spot.direction })).toBe(true);
+      mockDoc.getElementById('dialogue-box')!.click();
+      mockDoc.getElementById('dialogue-choice-yes')!.click();
+      mockDoc.getElementById('dialogue-box')!.click();
+      mockDoc.getElementById('dialogue-box')!.click();
+      mockDoc.getElementById('dialogue-box')!.click();
+      expect(mockDoc.getElementById('dialogue-text')!.innerText, `${c.expectedScore} miss`).toBe(
+        HEADBUTT_DIALOGUE.NOTHING
+      );
+      mockDoc.getElementById('dialogue-box')!.click();
+      expect(missBattle, `${c.expectedScore} miss should not battle`).not.toHaveBeenCalled();
+    }
   });
 });

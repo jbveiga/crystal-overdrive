@@ -35,6 +35,7 @@ export class SaveStateReconciler {
       playTimeSeconds: { val: number };
       playerName: { val: string };
       playerGender: { val: PlayerGender };
+      playerTrainerId?: { val: number };
       rivalName: { val: string };
       playerParty: PokemonInstance[];
       playerBox?: PokemonInstance[];
@@ -68,6 +69,9 @@ export class SaveStateReconciler {
     state.playTimeSeconds.val = existingSave.playTimeSeconds || 0;
     state.playerName.val = existingSave.player.name || 'GOLD';
     state.playerGender.val = existingSave.player.gender || 'BOY';
+    if (state.playerTrainerId) {
+      state.playerTrainerId.val = SaveManager.normalizeTrainerId(existingSave.player.trainerId);
+    }
     state.rivalName.val = existingSave.player.rivalName || existingSave.rivalName || 'SILVER';
     const validParty = (Array.isArray(existingSave.party) ? existingSave.party : []).filter((p) => p && typeof p === 'object' && p.speciesId);
     state.playerParty.splice(0, state.playerParty.length, ...validParty);
@@ -321,6 +325,7 @@ export class SaveStateReconciler {
     playTimeSeconds: number;
     playerName: string;
     playerGender: PlayerGender;
+    playerTrainerId?: number;
     rivalName: string;
     player: { x: number; y: number; direction: Direction };
     mapId: string;
@@ -353,6 +358,7 @@ export class SaveStateReconciler {
       playTimeSeconds,
       playerName,
       playerGender,
+      playerTrainerId,
       rivalName,
       player,
       mapId,
@@ -390,6 +396,7 @@ export class SaveStateReconciler {
       player: {
         name: playerName,
         gender: playerGender,
+        ...(playerTrainerId !== undefined ? { trainerId: playerTrainerId } : {}),
         mapId,
         x: player.x,
         y: player.y,

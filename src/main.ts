@@ -73,7 +73,7 @@ async function bootstrap() {
   window.updateLoaderProgress?.(5, 'Parsing save state...');
   let gameState: 'TITLE' | 'OVERWORLD' | 'BATTLE' = 'TITLE';
   let isCutsceneLocked = false, playTimeSeconds = 0, playerName = 'CHRIS', rivalName = 'SILVER';
-  let playerGender: PlayerGender = 'BOY', initialMapId = 'players_house_2f', initialPlayerX = 7, initialPlayerY = 1, initialPlayerDir: Direction = 'DOWN';
+  let playerGender: PlayerGender = 'BOY', playerTrainerId = SaveManager.generateTrainerId(), initialMapId = 'players_house_2f', initialPlayerX = 7, initialPlayerY = 1, initialPlayerDir: Direction = 'DOWN';
   let playerParty: PokemonInstance[] = [], playerBox: PokemonInstance[] = [];
   const defeatedTrainers = new Set<string>(), storyFlags = new TrackedStoryFlagSet(), seenSpecies = new Set<string>(), caughtSpecies = new Set<string>(), activeNpcCache = new ActiveNpcCache();
   const visitedMaps = new Set<string>([initialMapId]);
@@ -100,13 +100,13 @@ async function bootstrap() {
   };
   const hydrateFromSaveData = (saveData: any) => {
     visitedMaps.clear();
-    const playTimeBox = { val: playTimeSeconds }, playerNameBox = { val: playerName }, playerGenderBox = { val: playerGender }, rivalNameBox = { val: rivalName };
+    const pt = { val: playTimeSeconds }, pn = { val: playerName }, pg = { val: playerGender }, tid = { val: playerTrainerId }, rn = { val: rivalName };
     const loc = SaveManager.hydrateGameState(saveData, {
-      playTimeSeconds: playTimeBox, playerName: playerNameBox, playerGender: playerGenderBox, rivalName: rivalNameBox,
+      playTimeSeconds: pt, playerName: pn, playerGender: pg, playerTrainerId: tid, rivalName: rn,
       playerParty, playerBox, boxManager, gameOptions, inventory, defeatedTrainers, visitedMaps, storyFlags, seenSpecies, caughtSpecies, overworldItemManager,
       missionManager, gameClock, roamingManager,
     });
-    playTimeSeconds = playTimeBox.val; playerName = playerNameBox.val; playerGender = playerGenderBox.val; rivalName = rivalNameBox.val;
+    playTimeSeconds = pt.val; playerName = pn.val; playerGender = pg.val; playerTrainerId = tid.val; rivalName = rn.val;
     applyStoryRecoveryFlags(storyFlags, defeatedTrainers, inventory);
     activeNpcCache.invalidateAll();
     initialMapId = loc.mapId; initialPlayerX = loc.x; initialPlayerY = loc.y; initialPlayerDir = loc.direction; lastVisitedPokecenter = loc.lastVisitedPokecenter;
@@ -196,7 +196,7 @@ async function bootstrap() {
       ...(overworldHUD ? { touchControlStyle: overworldHUD.getTouchControlStyle(), gamepadActive: overworldHUD.isGamepadActive() } : {}),
     });
     const saveData = SaveManager.createSaveSnapshot({
-      playTimeSeconds, playerName, playerGender, rivalName,
+      playTimeSeconds, playerName, playerGender, playerTrainerId, rivalName,
       player: { x: player.x, y: player.y, direction: player.direction },
       mapId: mapManager.getCurrentMap()?.id || 'new_bark_town',
       gameClock, inventory, playerParty, boxManager, roamingManager,
@@ -403,6 +403,7 @@ async function bootstrap() {
       playerGender = gender;
       overworldRenderer.setPlayerGender(gender);
       const fresh = SaveManager.createFreshSaveData(name, gender);
+      playerTrainerId = SaveManager.normalizeTrainerId(fresh.player.trainerId);
       playTimeSeconds = 0; playerParty.length = 0; playerBox.length = 0;
       Object.assign(inventory, { balls: fresh.inventory.balls, items: fresh.inventory.items || {}, tms: [...fresh.inventory.tms], berries: {}, keyItems: [], money: fresh.player.money, badges: [] });
       defeatedTrainers.clear(); visitedMaps.clear(); visitedMaps.add('players_house_2f'); storyFlags.clear(); seenSpecies.clear(); caughtSpecies.clear();
@@ -546,7 +547,7 @@ async function bootstrap() {
     return cachedTickerContext;
   };
   const getFieldObstacleContext = (): FieldObstacleContext => ({
-    playerName, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager, missionManager, visitedMaps, roamingManager,
+    playerName, playerTrainerId, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager, missionManager, visitedMaps, roamingManager,
     detectChosenStarterSpecies: () => detectChosenStarterSpecies() || null,
     openStarterChoiceModal: (id, n, t, ok, no) => overworldHUD.openStarterChoiceModal(id, n, t, ok, no),
     openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),

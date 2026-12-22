@@ -5,12 +5,14 @@
  *
  * Source of truth:
  * - scripts/pokecrystal_raw/engine__events__overworld.asm (HeadbuttFunction, HeadbuttScript, TryHeadbuttOW, AskHeadbuttScript)
+ * - scripts/pokecrystal_raw/engine__events__treemons.asm (TreeMonEncounter, GetTreeMon, GetTreeScore)
  * - scripts/pokecrystal_raw/data__tilesets__{johto,johto_modern,forest}_collision.asm + *_metatiles.bin
  * - public/assets/data/headbutt.json via src/world/headbuttData.ts
  *
  * @module world/interactions/HeadbuttInteractions
  * @role Canonical Headbutt Tree Interaction Handler
- * @exports HEADBUTT_TREE_TILES, HEADBUTT_DIALOGUE, HEADBUTT_ENCOUNTER_CHANCE, isHeadbuttTreeTile, findHeadbuttUser, isRareHeadbuttTree, resolveHeadbuttOutcome, handleHeadbuttTreeInteraction
+ * @sections L1-16: Header | L18-75: Constants & Types | L77-159: Tree Score & Encounter Roll | L161-219: Interaction Handler
+ * @exports HEADBUTT_TREE_TILES, HEADBUTT_DIALOGUE, HEADBUTT_ENCOUNTER_CHANCE, TreeMonScore, isHeadbuttTreeTile, findHeadbuttUser, getTreeScore, isRareHeadbuttTree, resolveHeadbuttOutcome, handleHeadbuttTreeInteraction
  * @layer world
  */
 
@@ -37,11 +39,21 @@ export const HEADBUTT_TREE_TILES: ReadonlySet<string> = new Set([
   'in_forest_26_27_36_37',
 ]);
 
+export type TreeMonScore = 'BAD' | 'GOOD' | 'RARE';
+
 /**
- * Encounter probability when headbutting a valid tree on a map with a non-empty TreeMon set.
- * Matches pokecrystal's normal/rare tree encounter rate (50%).
+ * Encounter probability per TreeMon score tier when headbutting a valid tree on a map
+ * with a non-empty TreeMon set.
+ * Source of truth: scripts/pokecrystal_raw/engine__events__treemons.asm (GetTreeMon):
+ * - BAD:  10% (common table; RandomRange(10) === 0)
+ * - GOOD: 50% (common table; RandomRange(10) < 5)
+ * - RARE: 80% (rare table;   RandomRange(10) < 8)
  */
-export const HEADBUTT_ENCOUNTER_CHANCE = 0.5;
+export const HEADBUTT_ENCOUNTER_CHANCE: Readonly<Record<TreeMonScore, number>> = {
+  BAD: 0.1,
+  GOOD: 0.5,
+  RARE: 0.8,
+};
 
 export const HEADBUTT_DIALOGUE = {
   SPEAKER: '🌳 HEADBUTT TREE',
@@ -85,14 +97,32 @@ export function findHeadbuttUser(party: readonly PokemonInstance[]): PokemonInst
 }
 
 /**
- * Deterministic coordinate + trainer-ID check selecting whether a tree uses the rare or common table.
- * Matches pokecrystal's invariant that a given tree coordinate stays consistently rare or common
- * for a given player.
+ * Computes the canonical TreeMon score tier for (x, y) and player Trainer ID.
+ * Source of truth: scripts/pokecrystal_raw/engine__events__treemons.asm (GetTreeScore):
+ *   coordScore = floor((x * y + x + y) / 5) % 10
+ *   otidScore  = trainerId % 10
+ *   diff       = (coordScore - otidScore + 10) % 10
+ *   0   -> RARE (80% encounter, rare table)
+ *   1-4 -> GOOD (50% encounter, common table)
+ *   5-9 -> BAD  (10% encounter, common table)
+ *
+ * Coordinate note: `GetFacingTileCoord` is not present in `scripts/pokecrystal_raw/`.
+ * We use this game's direct 0-indexed facing map coordinates `(facingX, facingY)`.
  */
-export function isRareHeadbuttTree(x: number, y: number, trainerId: number = 0): boolean {
+export function getTreeScore(x: number, y: number, trainerId: number = 0): TreeMonScore {
   const coordScore = Math.floor((x * y + x + y) / 5) % 10;
   const tidScore = Math.abs(Math.trunc(trainerId)) % 10;
-  return coordScore === tidScore;
+  const diff = (coordScore - tidScore + 10) % 10;
+  if (diff === 0) return 'RARE';
+  if (diff < 5) return 'GOOD';
+  return 'BAD';
+}
+
+/**
+ * Deterministic coordinate + trainer-ID check selecting whether a tree uses the rare or common table.
+ */
+export function isRareHeadbuttTree(x: number, y: number, trainerId: number = 0): boolean {
+  return getTreeScore(x, y, trainerId) === 'RARE';
 }
 
 /**
@@ -109,11 +139,19 @@ export function resolveHeadbuttOutcome(
   if (!setName || setName === 'none') return null;
 
   const rng = options?.rng ?? Math.random;
-  if (rng() >= HEADBUTT_ENCOUNTER_CHANCE) {
+  const score = getTreeScore(x, y, options?.trainerId ?? 0);
+  const chance =
+    options?.rare === true
+      ? HEADBUTT_ENCOUNTER_CHANCE.RARE
+      : options?.rare === false
+        ? HEADBUTT_ENCOUNTER_CHANCE.GOOD
+        : HEADBUTT_ENCOUNTER_CHANCE[score];
+
+  if (rng() >= chance) {
     return null;
   }
 
-  const rare = options?.rare ?? isRareHeadbuttTree(x, y, options?.trainerId ?? 0);
+  const rare = options?.rare ?? score === 'RARE';
   const tableRoll = rng() * 100;
   return getHeadbuttEncounter(mapId, rare, tableRoll);
 }
@@ -142,7 +180,11 @@ export function handleHeadbuttTreeInteraction(
   const executeHeadbutt = (): void => {
     const userName = headbuttUser.nickname || headbuttUser.speciesId.toUpperCase();
     BattleAudio.playOverworldSound('RUSTLE');
-    const encounter = resolveHeadbuttOutcome(currentMap.id, facingX, facingY, options);
+    const effectiveOptions: HeadbuttRollOptions = {
+      ...options,
+      trainerId: options?.trainerId ?? ctx.playerTrainerId ?? 0,
+    };
+    const encounter = resolveHeadbuttOutcome(currentMap.id, facingX, facingY, effectiveOptions);
     if (encounter) {
       ctx.openDialogue(
         [HEADBUTT_DIALOGUE.useText(userName)],

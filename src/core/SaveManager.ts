@@ -55,6 +55,7 @@ export interface SaveData {
   player: {
     name: string;
     gender: PlayerGender;
+    trainerId?: number;
     mapId: string;
     x: number;
     y: number;
@@ -201,6 +202,28 @@ export class SaveManager {
   }
 
   /**
+   * Generates a canonical 16-bit player Trainer ID in [0, 65535].
+   */
+  public static generateTrainerId(): number {
+    return Math.floor(Math.random() * 65536);
+  }
+
+  /**
+   * Returns a valid integer Trainer ID in [0, 65535], or generates a new one if missing/invalid.
+   */
+  public static normalizeTrainerId(value: unknown): number {
+    if (
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 65535
+    ) {
+      return value;
+    }
+    return SaveManager.generateTrainerId();
+  }
+
+  /**
    * Returns a fresh, pristine SaveData structure for a new game adventure (Ticket 4.3).
    */
   public static createFreshSaveData(name: string, gender: PlayerGender): SaveData {
@@ -211,6 +234,7 @@ export class SaveManager {
       player: {
         name,
         gender,
+        trainerId: SaveManager.generateTrainerId(),
         mapId: 'players_house_2f',
         x: 7,
         y: 1,
@@ -538,6 +562,33 @@ export class SaveManager {
             loaded.player.rivalName = loaded.rivalName;
           } else if (loaded.player && loaded.player.rivalName && !loaded.rivalName) {
             loaded.rivalName = loaded.player.rivalName;
+          }
+          // Backfill missing/invalid Trainer ID for older saves and persist so subsequent loads keep it
+          const rawTrainerId = loaded.player?.trainerId;
+          const hasValidTrainerId =
+            typeof rawTrainerId === 'number' &&
+            Number.isInteger(rawTrainerId) &&
+            rawTrainerId >= 0 &&
+            rawTrainerId <= 65535;
+          if (!hasValidTrainerId && loaded.player) {
+            loaded.player.trainerId = SaveManager.generateTrainerId();
+            const migratedSnapshot: SaveData = JSON.parse(JSON.stringify(loaded));
+            this.memoryStore.set(SAVE_KEY, migratedSnapshot);
+            if (typeof localStorage !== 'undefined') {
+              try {
+                localStorage.setItem('crystal-overdrive-save', JSON.stringify(migratedSnapshot));
+              } catch {
+                // ignore storage mirror errors during migration
+              }
+            }
+            if (this.dbPromise) {
+              try {
+                const db = await this.dbPromise;
+                await db.put(STORE_NAME, migratedSnapshot, SAVE_KEY);
+              } catch {
+                // ignore db persist errors during migration
+              }
+            }
           }
           // Gen 2 has no TM70: Flash is exclusively HM05. Prune legacy duplicate.
           if (loaded.inventory && Array.isArray(loaded.inventory.tms)) {

@@ -174,9 +174,11 @@
 - [ ] Browser/IndexedDB live verification of corrupt save loading has not been run yet (verified via Vitest tests using `localStorage` and direct `SaveManager.hydrateGameState` calls).
 
 ## Headbutt tree interactions, 2026-12-22
+- [x] Implemented canonical `GetTreeScore` / `GetTreeMon` three-tier odds (`BAD` 10% common, `GOOD` 50% common, `RARE` 80% rare) from `scripts/pokecrystal_raw/engine__events__treemons.asm` and player Trainer ID (`0–65535`, created at new game, persisted in save, and backfilled + persisted on load for older saves).
+- [ ] `GetFacingTileCoord` is not present in `scripts/pokecrystal_raw/` (it lives in `home/map.asm` in full `pokecrystal`); `HeadbuttInteractions.ts` uses this game's direct 0-indexed facing map coordinates `(facingX, facingY)` rather than an unverified `+4` border offset.
 - [ ] `route_45.json` and `route_46.json` are mapped to `set: "canyon"` in `public/assets/data/headbutt.json`, but currently contain `0` placed `HEADBUTT_TREE` tiles (`jt_1e_1f_3e_3f`, `jt_m_1e_1f_3e_3f`, or `in_forest_26_27_36_37`).
-- [ ] `scripts/pokecrystal_raw/` contains `engine__events__overworld.asm`, `data__wild__treemons.asm`, `data__wild__treemon_maps.asm`, and the tileset collision/metatile files, but omits `engine/events/treemons.asm` (`TreeMonEncounter` / `GetTreeScore`) and `data/text/common_*.asm` (`_AskHeadbuttText`, `_UseHeadbuttText`, `_HeadbuttNothingText`); exact tree-shake visual animation (`ShakeHeadbuttTree`) and Rock Smash boulder encounters (`getRockSmashEncounter`) are not wired yet.
-- [ ] Headbutt tree interactions were verified via Vitest mock-DOM tests (`tests/world/headbuttInteractions.test.ts`), not yet in a live browser session.
+- [ ] `scripts/pokecrystal_raw/` omits `data/text/common_*.asm` (`_AskHeadbuttText`, `_UseHeadbuttText`, `_HeadbuttNothingText`); exact tree-shake visual animation (`ShakeHeadbuttTree`) and Rock Smash boulder encounters (`getRockSmashEncounter`) are not wired yet.
+- [ ] Headbutt tree interactions and Trainer ID persistence were verified via Vitest tests (`tests/world/headbuttInteractions.test.ts`, `tests/core/trainerId.test.ts`), not yet in a live browser session.
 
 ## Original map coverage audit, 2026-12-22
 - [x] All 324 `scripts/pokecrystal_raw/maps__*.asm` files map 1:1 (0 missing, 0 collisions) to `public/assets/data/maps/*.json` (312 mechanical CamelCase → snake_case + 12 documented aliases verified by `.asm` warp targets) in `tests/world/originalMapCoverage.test.ts`.
