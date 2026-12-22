@@ -126,8 +126,8 @@ export function handleFishingRodUse(
     }
 
     const rng = options?.rng ?? Math.random;
-    const biteRoll = rng() * 100;
-    const tableRoll = rng() * 100;
+    const biteRoll = Math.floor(rng() * 256);
+    const tableRoll = Math.floor(rng() * 256);
     const encounter = rollFishing(map.id, rod, tableRoll, ctx.getTimeOfDay(), biteRoll);
 
     if (!encounter) {

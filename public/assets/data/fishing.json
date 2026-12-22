@@ -1,806 +1,806 @@
 {
   "groups": {
     "shore": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "krabby",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "krabby",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "krabby",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 0
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "krabby",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 1
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "krabby",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "kingler",
           "level": 40
         }
       ]
     },
     "ocean": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "tentacool",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "tentacool",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "chinchou",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 2
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "chinchou",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 3
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "tentacruel",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "lanturn",
           "level": 40
         }
       ]
     },
     "lake": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "goldeen",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "goldeen",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "goldeen",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 4
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "goldeen",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 5
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "seaking",
           "level": 40
         }
       ]
     },
     "pond": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "poliwag",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "poliwag",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "poliwag",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 6
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "poliwag",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 7
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "poliwag",
           "level": 40
         }
       ]
     },
     "dratini": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "magikarp",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 8
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 9
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "dragonair",
           "level": 40
         }
       ]
     },
     "qwilfish_swarm": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 5
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 5
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "qwilfish",
           "level": 5
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "qwilfish",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "qwilfish",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 10
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "qwilfish",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 11
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "qwilfish",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "qwilfish",
           "level": 40
         }
       ]
     },
     "remoraid_swarm": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "remoraid",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "remoraid",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "remoraid",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 12
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "remoraid",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 13
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "remoraid",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "remoraid",
           "level": 40
         }
       ]
     },
     "gyarados": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "magikarp",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 14
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 15
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "magikarp",
           "level": 40
         }
       ]
     },
     "dratini_2": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "magikarp",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 16
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 17
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "dragonair",
           "level": 10
         }
       ]
     },
     "whirl_islands": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "krabby",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "krabby",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "krabby",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 18
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "krabby",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 19
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "kingler",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "seadra",
           "level": 40
         }
       ]
     },
     "qwilfish": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "tentacool",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "tentacool",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "tentacool",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 20
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "tentacool",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 21
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "qwilfish",
           "level": 40
         }
       ]
     },
     "remoraid": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "poliwag",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "poliwag",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "poliwag",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 6
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "poliwag",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 7
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "remoraid",
           "level": 40
         }
       ]
     },
     "qwilfish_no_swarm": {
-      "chance": 51,
+      "chance": 128,
       "old": [
         {
-          "upTo": 71,
+          "upTo": 179,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 86,
+          "upTo": 217,
           "speciesId": "magikarp",
           "level": 10
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "tentacool",
           "level": 10
         }
       ],
       "good": [
         {
-          "upTo": 35,
+          "upTo": 89,
           "speciesId": "magikarp",
           "level": 20
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "speciesId": "tentacool",
           "level": 20
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "tentacool",
           "level": 20
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "timeGroup": 20
         }
       ],
       "super": [
         {
-          "upTo": 40,
+          "upTo": 102,
           "speciesId": "tentacool",
           "level": 40
         },
         {
-          "upTo": 70,
+          "upTo": 178,
           "timeGroup": 21
         },
         {
-          "upTo": 91,
+          "upTo": 230,
           "speciesId": "magikarp",
           "level": 40
         },
         {
-          "upTo": 100,
+          "upTo": 255,
           "speciesId": "qwilfish",
           "level": 40
         }

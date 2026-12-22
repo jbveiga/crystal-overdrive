@@ -59,9 +59,12 @@ export function getFishingGroupForMap(mapId: string): string | null {
 }
 
 /**
- * Returns whether a cast gets a bite using the group's canonical `chance` percentage
- * (51 for all standard pokecrystal groups: `50 percent + 1`).
- * `biteRoll` is on the [0, 100) percentage scale.
+ * Returns whether a cast gets a bite using the group's canonical `chance` threshold byte
+ * (128 for all standard pokecrystal groups: `50 percent + 1` = `floor(50 * 255 / 100) + 1`).
+ * `biteRoll` is a random byte in `[0, 255]`.
+ *
+ * Note: `< chance` comparison (vs `<=`) is unverified because the original comparison
+ * routine is not present in `scripts/pokecrystal_raw/`.
  */
 export function doesFishingBite(mapId: string, biteRoll: number): boolean {
   const groupName = getFishingGroupForMap(mapId);
@@ -90,7 +93,12 @@ export function resolveFishingEntry(
 }
 
 /**
- * Picks an entry from a cumulative-threshold fishing rod list using `roll` in [0, 100).
+ * Picks an entry from a cumulative-threshold fishing rod list using a random byte `roll` in `[0, 255]`.
+ * Threshold bytes (`upTo`) are exact rgbds `percent` byte values (`floor(N * 255 / 100) + offset`),
+ * ending at `255` (`100 percent`).
+ *
+ * Note: `<= entry.upTo` comparison (vs `<`) is unverified because the original comparison
+ * routine is not present in `scripts/pokecrystal_raw/`.
  */
 export function pickFishingEntry(
   entries: readonly FishingEntry[],
@@ -100,7 +108,7 @@ export function pickFishingEntry(
   if (entries.length === 0) return null;
 
   for (const entry of entries) {
-    if (roll < entry.upTo) {
+    if (roll <= entry.upTo) {
       return resolveFishingEntry(entry, timeOfDay);
     }
   }
@@ -109,12 +117,12 @@ export function pickFishingEntry(
 }
 
 /**
- * Rolls a canonical fishing encounter for the given map, rod, percentage roll in [0, 100),
+ * Rolls a canonical fishing encounter for the given map, rod, random byte `roll` in `[0, 255]`,
  * and time of day. Returns null if the map has no fishing group (`none` or unlisted).
  *
- * When optional `biteRoll` (in [0, 100)) is provided, it is checked independently against
- * the group's `chance` (50 percent + 1 = 51) first, returning null on a miss so that
- * high-threshold species entries (e.g. 86..99, 91..99) remain reachable.
+ * When optional `biteRoll` (a random byte in `[0, 255]`) is provided, it is checked independently
+ * against the group's `chance` threshold byte (`50 percent + 1` = `128`) first, returning null on
+ * a miss so that high-threshold species entries remain reachable.
  */
 export function rollFishing(
   mapId: string,

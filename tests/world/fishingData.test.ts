@@ -8,6 +8,7 @@ import {
   getFishingGroupForMap,
   doesFishingBite,
   resolveFishingEntry,
+  pickFishingEntry,
   rollFishing,
   type FishingRod,
   type FishingTimeOfDay,
@@ -74,19 +75,19 @@ describe('fishingData (canonical pokecrystal FishGroups)', () => {
     // Aliased labels in asm share identical rod tables.
     expect(FISHING_DATA.groups.qwilfish).toEqual(FISHING_DATA.groups.qwilfish_no_swarm);
 
-    // Verify cumulative thresholds are strictly increasing and terminate at 100.
+    // Verify cumulative threshold bytes are strictly increasing and terminate at 255.
     for (const [groupName, group] of Object.entries(FISHING_DATA.groups)) {
-      expect(group.chance, `${groupName}.chance`).toBe(51);
+      expect(group.chance, `${groupName}.chance`).toBe(128);
       for (const rod of RODS) {
         const entries = group[rod];
         expect(entries.length, `${groupName}.${rod}`).toBeGreaterThan(0);
-        let prev = 0;
+        let prev = -1;
         for (const entry of entries) {
           expect(entry.upTo, `${groupName}.${rod} upTo`).toBeGreaterThan(prev);
-          expect(entry.upTo, `${groupName}.${rod} upTo`).toBeLessThanOrEqual(100);
+          expect(entry.upTo, `${groupName}.${rod} upTo`).toBeLessThanOrEqual(255);
           prev = entry.upTo;
         }
-        expect(prev, `${groupName}.${rod} final upTo`).toBe(100);
+        expect(prev, `${groupName}.${rod} final upTo`).toBe(255);
       }
     }
   });
@@ -175,7 +176,7 @@ describe('fishingData (canonical pokecrystal FishGroups)', () => {
     for (const [groupName, mapId] of groupToMap.entries()) {
       const group = FISHING_DATA.groups[groupName];
 
-      // Bite chance boundary: 50 hits (50 < 51), 51 misses (51 >= 51).
+      // Bite chance boundary: 127 hits (127 < 128), 128 misses (128 >= 128).
       expect(doesFishingBite(mapId, group.chance - 1), `${mapId} bite hit`).toBe(true);
       expect(doesFishingBite(mapId, group.chance), `${mapId} bite miss`).toBe(false);
       expect(rollFishing(mapId, 'old', 0, 'DAY', group.chance), `${mapId} biteRoll miss`).toBeNull();
@@ -190,24 +191,99 @@ describe('fishingData (canonical pokecrystal FishGroups)', () => {
               expected
             );
             expect(
-              rollFishing(mapId, rod, entry.upTo - 1, tod),
-              `${mapId}.${rod}@${entry.upTo - 1}/${tod}`
+              rollFishing(mapId, rod, entry.upTo, tod),
+              `${mapId}.${rod}@${entry.upTo}/${tod}`
             ).toEqual(expected);
           }
-          lowerBound = entry.upTo;
+          lowerBound = entry.upTo + 1;
         }
       }
     }
 
     // Spot-check time_group 0 (Shore Good): Corsola in MORNING/DAY, Staryu at NIGHT.
     const shoreMap = groupToMap.get('shore')!;
-    expect(rollFishing(shoreMap, 'good', 95, 'MORNING')).toEqual({ speciesId: 'corsola', level: 20 });
-    expect(rollFishing(shoreMap, 'good', 95, 'DAY')).toEqual({ speciesId: 'corsola', level: 20 });
-    expect(rollFishing(shoreMap, 'good', 95, 'NIGHT')).toEqual({ speciesId: 'staryu', level: 20 });
+    expect(rollFishing(shoreMap, 'good', 243, 'MORNING')).toEqual({ speciesId: 'corsola', level: 20 });
+    expect(rollFishing(shoreMap, 'good', 243, 'DAY')).toEqual({ speciesId: 'corsola', level: 20 });
+    expect(rollFishing(shoreMap, 'good', 243, 'NIGHT')).toEqual({ speciesId: 'staryu', level: 20 });
 
     // Unknown map returns null.
     expect(getFishingGroupForMap('nonexistent_map')).toBeNull();
     expect(doesFishingBite('nonexistent_map', 0)).toBe(false);
     expect(rollFishing('nonexistent_map', 'old', 0, 'DAY')).toBeNull();
+  });
+
+  it('produces exact byte-level counts across all 256 roll bytes for every group, rod, and time of day', () => {
+    // Verify rgbds percent byte conversion: floor(N * 255 / 100) + offset.
+    const { parsePercentExpr } = require('../../scripts/build-fishing-data.cjs');
+    const exprTable: Array<[string, number]> = [
+      ['35 percent', 89],
+      ['40 percent', 102],
+      ['50 percent + 1', 128],
+      ['70 percent', 178],
+      ['70 percent + 1', 179],
+      ['85 percent + 1', 217],
+      ['90 percent + 1', 230],
+      ['100 percent', 255],
+    ];
+    for (const [expr, expectedByte] of exprTable) {
+      expect(parsePercentExpr(expr), expr).toBe(expectedByte);
+    }
+
+    const groupToMap = new Map<string, string>();
+    for (const [mapId, groupName] of Object.entries(FISHING_DATA.maps)) {
+      if (groupName !== 'none' && !groupToMap.has(groupName)) {
+        groupToMap.set(groupName, mapId);
+      }
+    }
+
+    for (const [groupName, group] of Object.entries(FISHING_DATA.groups)) {
+      const mapId = groupToMap.get(groupName);
+      if (mapId) {
+        let hits = 0;
+        for (let biteByte = 0; biteByte < 256; biteByte++) {
+          if (doesFishingBite(mapId, biteByte)) hits++;
+        }
+        expect(hits, `${groupName} bite hits out of 256`).toBe(group.chance);
+      }
+
+      for (const rod of RODS) {
+        const entries = group[rod];
+        for (const tod of TIMES) {
+          const expectedCounts = new Map<string, number>();
+          let prev = -1;
+          for (const entry of entries) {
+            const resolved = resolveFishingEntry(entry, tod)!;
+            const key = `${resolved.speciesId}@${resolved.level}`;
+            expectedCounts.set(key, (expectedCounts.get(key) ?? 0) + (entry.upTo - prev));
+
+            // Boundary checks at both ends of every entry range
+            const lowByte = prev + 1;
+            const highByte = entry.upTo;
+            const pick = (b: number) =>
+              mapId ? rollFishing(mapId, rod, b, tod) : pickFishingEntry(entries, b, tod);
+            expect(pick(lowByte), `${groupName}.${rod}@${lowByte}/${tod}`).toEqual(resolved);
+            expect(pick(highByte), `${groupName}.${rod}@${highByte}/${tod}`).toEqual(resolved);
+            prev = entry.upTo;
+          }
+
+          const actualCounts = new Map<string, number>();
+          for (let byte = 0; byte < 256; byte++) {
+            const res = mapId
+              ? rollFishing(mapId, rod, byte, tod)
+              : pickFishingEntry(entries, byte, tod);
+            expect(res, `${groupName}.${rod}@${byte}/${tod}`).not.toBeNull();
+            const key = `${res!.speciesId}@${res!.level}`;
+            actualCounts.set(key, (actualCounts.get(key) ?? 0) + 1);
+          }
+
+          expect(actualCounts, `${groupName}.${rod}/${tod} distribution over 256 bytes`).toEqual(
+            expectedCounts
+          );
+          let total = 0;
+          for (const count of actualCounts.values()) total += count;
+          expect(total, `${groupName}.${rod}/${tod} total`).toBe(256);
+        }
+      }
+    }
   });
 });

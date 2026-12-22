@@ -43,17 +43,23 @@ function resolveOurMapId(asmMapId, ourMaps) {
 }
 
 /**
- * Parses a pokecrystal percentage expression such as:
- *   "50 percent + 1" -> 51
- *   "100 percent"    -> 100
- *   "70 percent + 1" -> 71
+ * Parses a pokecrystal rgbds percentage byte expression such as:
+ *   "50 percent + 1" -> floor(50 * 255 / 100) + 1 = 128
+ *   "100 percent"    -> floor(100 * 255 / 100)    = 255
+ *   "70 percent + 1" -> floor(70 * 255 / 100) + 1 = 179
  */
 function parsePercentExpr(expr) {
   const m = expr.trim().match(/^(\d+)\s*percent(?:\s*\+\s*(\d+))?$/);
   if (!m) {
     throw new Error(`Invalid percent expression: "${expr}"`);
   }
-  return parseInt(m[1], 10) + (m[2] ? parseInt(m[2], 10) : 0);
+  const base = Math.floor((parseInt(m[1], 10) * 255) / 100);
+  const offset = m[2] ? parseInt(m[2], 10) : 0;
+  const value = base + offset;
+  if (value < 0 || value > 255) {
+    throw new Error(`Percent byte out of range (0-255): "${expr}" -> ${value}`);
+  }
+  return value;
 }
 
 /**
@@ -199,9 +205,9 @@ function parseFishAsm(content) {
       ['good', goodTable],
       ['super', superTable],
     ]) {
-      let prev = 0;
+      let prev = -1;
       for (const entry of table) {
-        if (entry.upTo <= prev || entry.upTo > 100) {
+        if (entry.upTo <= prev || entry.upTo > 255) {
           throw new Error(
             `Invalid cumulative upTo=${entry.upTo} (prev=${prev}) in ${key}.${rod}`
           );
@@ -213,8 +219,8 @@ function parseFishAsm(content) {
         }
         prev = entry.upTo;
       }
-      if (prev !== 100) {
-        throw new Error(`Last upTo in ${key}.${rod} is ${prev}, expected 100`);
+      if (prev !== 255) {
+        throw new Error(`Last upTo in ${key}.${rod} is ${prev}, expected 255`);
       }
     }
 

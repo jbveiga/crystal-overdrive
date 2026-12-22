@@ -273,12 +273,12 @@ describe('FishingInteractions (canonical pokecrystal fishing rod flow)', () => {
       doc.getElementById('dialogue-box')!.click();
     }
 
-    // 2. Test bite (biteRoll = 10 < 51, tableRoll = 95) for all 3 rods
+    // 2. Test bite (biteRoll = floor(0.1 * 256) = 25 < 128, tableRoll = floor(0.95 * 256) = 243) for all 3 rods
     for (const rod of rods) {
       triggerBattle.mockClear();
       let calls = 0;
       const rng = () => (calls++ === 0 ? 0.1 : 0.95);
-      const expected = rollFishing(mapId, rod, 95, 'NIGHT', 10);
+      const expected = rollFishing(mapId, rod, Math.floor(0.95 * 256), 'NIGHT', Math.floor(0.1 * 256));
       expect(expected).not.toBeNull();
 
       bagUI.setOnUseFishingRod((r) => {
