@@ -30,6 +30,7 @@ import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuch
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
 export * from './HeadbuttInteractions';
+export * from './FishingInteractions';
 export * from './GymLeaderInteractions';
 export * from './EarlyJohtoQuestInteractions';
 export * from './IlexForestInteractions';

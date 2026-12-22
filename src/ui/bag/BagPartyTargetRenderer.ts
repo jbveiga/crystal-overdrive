@@ -13,6 +13,8 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
+import type { FishingRod } from '../../world/fishingData';
+import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteractions';
 import {
   CARD_STYLE,
   EVOLUTION_STONE_CATALOG,
@@ -448,19 +450,35 @@ export class BagPartyTargetRenderer {
       if (seen.has(normId)) continue;
       seen.add(normId);
       const isSilverWing = normId === 'silver-wing';
+      const rod = parseFishingRodKeyItem(normId);
+      const rodDesc =
+        rod === 'old'
+          ? 'An old, beat-up rod. Use it by any body of water to fish for wild Pokémon.'
+          : rod === 'good'
+            ? 'A new, good-quality rod. Better than an Old Rod for catching water Pokémon.'
+            : rod === 'super'
+              ? 'An awesome, high-tech rod. The best rod for fishing for water Pokémon.'
+              : null;
       out.push({
         normId,
         label: trimmed.replace(/[_-]+/g, ' ').toUpperCase(),
-        icon: isSilverWing ? '🪶' : '🔑',
+        icon: isSilverWing ? '🪶' : rod ? '🎣' : '🔑',
         desc: isSilverWing
           ? 'A mystical silver feather found in Johto.'
-          : 'A special key item stored safely in your Bag.',
+          : rodDesc ?? 'A special key item stored safely in your Bag.',
       });
     }
     return out;
   }
 
-  public static renderKeyItemCards(container: HTMLElement, keyItems: KeyItemCardEntry[]): void {
+  public static renderKeyItemCards(
+    container: HTMLElement,
+    keyItems: KeyItemCardEntry[],
+    options?: {
+      onUseFishingRod?: (rod: FishingRod) => void;
+      onHideBag?: () => void;
+    }
+  ): void {
     for (const keyItem of keyItems) {
       const keyCard = document.createElement('div');
       keyCard.style.cssText = CARD_STYLE;
@@ -493,6 +511,22 @@ export class BagPartyTargetRenderer {
       infoWrap.appendChild(headerRow);
       infoWrap.appendChild(descEl);
       keyCard.appendChild(infoWrap);
+
+      const rod = parseFishingRodKeyItem(keyItem.normId);
+      if (rod && options?.onUseFishingRod) {
+        const useBtn = document.createElement('button');
+        useBtn.className = 'use-fishing-rod-btn';
+        useBtn.setAttribute('data-rod', rod);
+        useBtn.style.cssText =
+          'background: #0284C7; color: white; border: 1.5px solid #38BDF8; border-radius: 6px; padding: 8px 14px; font-family: Space Mono, monospace; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 0 #070B14; pointer-events: auto;';
+        useBtn.textContent = 'CAST ROD';
+        useBtn.addEventListener('click', () => {
+          options.onHideBag?.();
+          options.onUseFishingRod?.(rod);
+        });
+        keyCard.appendChild(useBtn);
+      }
+
       container.appendChild(keyCard);
     }
   }

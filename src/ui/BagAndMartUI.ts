@@ -8,6 +8,7 @@
  */
 
 import type { PokemonInstance, SpeedMultiplier } from '../types/game';
+import type { FishingRod } from '../world/fishingData';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EvolutionManager } from '../world/EvolutionManager';
 import {
@@ -64,6 +65,7 @@ export class BagAndMartUI {
   private onInventoryChanged?: () => void;
   private onUseItemfinder?: () => void;
   private onUseRepel?: (steps: number, itemName: string) => void;
+  private onUseFishingRod?: (rod: FishingRod) => void;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(
@@ -91,9 +93,8 @@ export class BagAndMartUI {
     this.createUI();
   }
 
-  public setOnUseRepel(handler: (steps: number, itemName: string) => void): void {
-    this.onUseRepel = handler;
-  }
+  public setOnUseRepel(handler: (steps: number, itemName: string) => void): void { this.onUseRepel = handler; }
+  public setOnUseFishingRod(handler: (rod: FishingRod) => void): void { this.onUseFishingRod = handler; }
 
   public setSpeedMultiplier(speed: SpeedMultiplier): void {
     this.speedMultiplier = speed;
@@ -618,14 +619,11 @@ export class BagAndMartUI {
         ">SCAN NEARBY</button>
       `;
       const scanBtn = finderCard.querySelector('.use-itemfinder-btn') as HTMLButtonElement;
-      scanBtn.addEventListener('click', () => {
-        this.hide();
-        this.onUseItemfinder?.();
-      });
+      scanBtn.addEventListener('click', () => { this.hide(); this.onUseItemfinder?.(); });
       container.appendChild(finderCard);
     }
 
-    BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems);
+    BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems, { onUseFishingRod: this.onUseFishingRod, onHideBag: () => this.hide() });
 
     const berryEntries = Object.entries(this.inventory.berries || {}).filter(([, c]) => (c ?? 0) > 0);
     for (const [berryId, count] of berryEntries) {

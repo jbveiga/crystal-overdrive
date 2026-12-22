@@ -18,7 +18,7 @@ import { BattleHUD } from './ui/BattleHUD';
 import { StadiumArenaManager } from './battle/StadiumArenaManager';
 import { PokemonFactory } from './battle/PokemonFactory';
 import { BattleSessionController } from './battle/BattleSessionController';
-import { FieldObstacleDispatcher, createDefaultNpcInteractionRouter } from './world/interactions';
+import { FieldObstacleDispatcher, createDefaultNpcInteractionRouter, handleFishingRodUse } from './world/interactions';
 import type {
   BattleSessionContext, FieldObstacleContext, NpcInteractionContext,
   TriggerBattleOptions, OverworldTransitionContext, OverworldTrainerSightContext, OverworldTickerContext,
@@ -261,6 +261,11 @@ async function bootstrap() {
     mapManager.setRepelSteps(steps);
     if (overworldHUD) overworldHUD.showToast(`🛡️ ${itemName} active! Wild encounters warded off for ${steps} steps.`);
   });
+  bagUI.setOnUseFishingRod((rod) => handleFishingRodUse(rod, {
+    player, currentMap: mapManager.getCurrentMap(), isSurfEnabled: () => mapManager.isSurfEnabled(),
+    getTimeOfDay: () => gameClock.getTimeOfDay(), getSpeedMultiplier: () => gameClock.playerSpeed,
+    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), triggerBattle,
+  }));
   const partyUI = new PartyManagementUI('modal-container', playerParty, () => { saveCurrentGame(); });
   const missionLogUI = new MissionLogUI('modal-container', missionManager);
   itemfinderHUD = new ItemfinderHUD('overworld-hud-container');
@@ -493,31 +498,31 @@ async function bootstrap() {
   const getFieldObstacleContext = (): FieldObstacleContext => ({
     playerName, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager, missionManager, visitedMaps, roamingManager,
     detectChosenStarterSpecies: () => detectChosenStarterSpecies() || null,
-    openStarterChoiceModal: (speciesId, name, type, onConfirm, onCancel) => overworldHUD.openStarterChoiceModal(speciesId, name, type, onConfirm, onCancel),
-    openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete),
-    openChoiceDialogue: (pages, speaker, onSelect, options) => overworldHUD.openChoiceDialogue(pages, speaker, onSelect, options),
-    showToast: (msg) => overworldHUD.showToast(msg),
+    openStarterChoiceModal: (id, n, t, ok, no) => overworldHUD.openStarterChoiceModal(id, n, t, ok, no),
+    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),
+    openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
+    showToast: (m) => overworldHUD.showToast(m),
     openPcStorage: () => boxManagementUI.open(playerParty, boxManager, { onSave: syncStorageAndSave, onClose: syncStorageAndSave }),
-    openTownMap: (mapId, visited, roamers) => townMapUI.open(mapId, visited, roamers),
-    openRuinsPuzzleModal: (callbacks) => ruinsPuzzleModalUI.open(callbacks),
+    openTownMap: (m, v, r) => townMapUI.open(m, v, r),
+    openRuinsPuzzleModal: (cb) => ruinsPuzzleModalUI.open(cb),
     handleRuinsPuzzleSolve,
-    openMart: (martId?: string) => bagUI.openMart(martId || mapManager.getCurrentMap()?.id),
-    healPlayerParty: (playAnim) => healPlayerParty(playAnim),
-    playHealingAnimation: (partyCount) => overworldHUD.playHealingAnimation(partyCount),
+    openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),
+    healPlayerParty: (a) => healPlayerParty(a),
+    playHealingAnimation: (c) => overworldHUD.playHealingAnimation(c),
     playFieldRestAnimation: () => overworldHUD.playFieldRestAnimation(),
     playFlashEffect: () => overworldRenderer.playFlashEffect(),
     playCutSlashEffect: (x, y) => overworldRenderer.playCutSlashEffect(x, y),
     addOverworldItemToInventory,
-    removeItemBall: (eventFlag) => overworldRenderer.removeItemBall(eventFlag),
+    removeItemBall: (f) => overworldRenderer.removeItemBall(f),
     syncMapOverworldItems,
-    refreshItemfinderRadar: (playSonar) => OverworldTickerCoordinator.refreshItemfinderRadar(playSonar ?? false, getTickerContext()),
+    refreshItemfinderRadar: (s) => OverworldTickerCoordinator.refreshItemfinderRadar(s ?? false, getTickerContext()),
     saveCurrentGame,
-    renderMap: (map) => overworldRenderer.renderMap(map, lookupMap),
-    setSurfEnabled: (enabled) => mapManager.setSurfEnabled(enabled),
+    renderMap: (m) => overworldRenderer.renderMap(m, lookupMap),
+    setSurfEnabled: (e) => mapManager.setSurfEnabled(e),
     triggerBattle,
     isItemfinderActive: () => itemfinderHUD.isActive(),
-    openDeptElevatorModal: (currentMapId, onSelectFloor) => deptStoreElevatorUI.open({ currentMapId, onSelectFloor: (f) => onSelectFloor(f.mapId), onClose: () => {} }),
-    executeWarpTransition: (warp) => executeWarpTransition(warp),
+    openDeptElevatorModal: (id, onSel) => deptStoreElevatorUI.open({ currentMapId: id, onSelectFloor: (f) => onSel(f.mapId), onClose: () => {} }),
+    executeWarpTransition: (w) => executeWarpTransition(w),
   });
   const npcInteractionRouter = createDefaultNpcInteractionRouter();
   const getNpcInteractionContext = (): NpcInteractionContext => ({
