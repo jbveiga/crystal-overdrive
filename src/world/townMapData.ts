@@ -427,17 +427,17 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
   tohjo_falls: {
     id: 'tohjo_falls', name: 'Tohjo Falls', subtitle: 'Cascading Link Between Johto and Kanto',
     gridX: 15, gridY: 9, type: 'dungeon',
-    wildSpecies: ['zubat', 'raticate', 'golbat', 'slowpoke', 'rattata'],
+    wildSpecies: ['zubat', 'raticate', 'golbat', 'slowpoke', 'rattata', 'goldeen', 'seaking'],
   },
   route_27: {
     id: 'route_27', name: 'Route 27', subtitle: 'First Steps on the Road to the Pokémon League',
     gridX: 15, gridY: 10, type: 'route',
-    wildSpecies: ['doduo', 'arbok', 'raticate', 'ponyta', 'dodrio', 'quagsire', 'noctowl'],
+    wildSpecies: ['doduo', 'arbok', 'raticate', 'ponyta', 'dodrio', 'quagsire', 'noctowl', 'tentacool', 'tentacruel'],
   },
   route_26: {
     id: 'route_26', name: 'Route 26', subtitle: "Champions' Highway to Victory Road",
     gridX: 15, gridY: 8, type: 'route',
-    wildSpecies: ['doduo', 'sandslash', 'ponyta', 'raticate', 'arbok', 'noctowl', 'quagsire'],
+    wildSpecies: ['doduo', 'sandslash', 'ponyta', 'raticate', 'arbok', 'noctowl', 'quagsire', 'tentacool', 'tentacruel'],
   },
   victory_road: {
     id: 'victory_road', name: 'Victory Road', subtitle: 'Rugged Cavern Test Before Indigo Plateau',
@@ -451,7 +451,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
   route_28: {
     id: 'route_28', name: 'Route 28', subtitle: 'Final Road to Mt. Silver',
     gridX: 14, gridY: 7, type: 'route',
-    wildSpecies: ['tangela', 'ponyta', 'rapidash', 'arbok', 'doduo', 'dodrio', 'poliwhirl', 'golbat'],
+    wildSpecies: ['tangela', 'ponyta', 'rapidash', 'arbok', 'doduo', 'dodrio', 'poliwhirl', 'golbat', 'poliwag'],
   },
   silver_cave_outside: {
     id: 'silver_cave_outside', name: 'Mt. Silver', subtitle: "Red's Final Battleground",
