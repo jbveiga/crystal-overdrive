@@ -123,3 +123,8 @@
 - [ ] `NamingModalUI` (rival naming prompt) intentionally ignores Escape because it is a forced prompt with no cancel button.
 - [ ] `EvolutionSceneUI` intentionally allows B/Escape cancel only during PROMPT/PULSE phases and locks during TRANSFORM/TRIUMPH climax.
 - [ ] Escape behavior was verified via Vitest mock-DOM tests (`tests/ui/overworldModalEscape.test.ts`), not yet in a live browser session.
+
+## CREDITS.md asset audit, 2026-12-22
+- [ ] `public/assets/sprites/trainers/lance_front.png`: **Source to be confirmed** (80×80 8-bit colormap PNG; no script or doc in the repository references or fetches it).
+- [ ] Upstream licenses not stated in this repository (to be confirmed and recorded in `CREDITS.md`): `pret/pokecrystal`, `nikouu/Pokemon-gen-2-style-tilemap`, `Sierraffinity/CrystalDust`, `PokeAPI/cries`, and Pokémon Showdown sprite server (`play.pokemonshowdown.com/sprites/`).
+- [ ] `public/assets/audio/` (`bgm/`, `sfx/`) scripts invoke `ffmpeg` via `execSync`, which is an external CLI tool not listed in `package.json`.
