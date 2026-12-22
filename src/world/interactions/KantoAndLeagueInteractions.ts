@@ -10,6 +10,7 @@
 import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleClairInteraction } from './BlackthornGymAndDragonDenInteractions';
+import { getKantoPlainGiftInteractions } from './KantoPlainGiftInteractions';
 
 // Canon text from maps__PewterCity.asm. Kept here, not imported from `../npcs/kantoPewterNpcs`:
 // an import from an interaction module into an NPC module changes the bundle's module order and
@@ -416,5 +417,8 @@ export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
       npcIds: ['pewter_city_gramps_2'],
       handler: handlePewterCityGramps,
     },
+
+    // 14–16. Plain-gift Kanto NPCs (Route 28 TM47, Viridian City TM42, Route 2 Nugget)
+    ...getKantoPlainGiftInteractions(),
   ];
 }

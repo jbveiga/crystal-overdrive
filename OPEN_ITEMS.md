@@ -118,6 +118,43 @@
 - [ ] Item icons shown beside their own name (Kurt's ball, battle bag balls, Radio Card, Day-Care egg icon) keep a descriptive `alt`; switch to `alt=""` if they count as decorative (screen readers currently hear the name twice).
 - [ ] Alt text has not been checked with a real screen reader (only source scan and Vitest mock-DOM tests).
 
+## Map script `giveitem` / `verbosegiveitem` parity audit, 2026-12-22
+- [ ] Implemented 5 plain-gift NPCs (canonical `scripts/pokecrystal_raw/` text, one-time grant, original event flag): `route_32` (`Route32RoarTMGuyScript`, `TM_ROAR`/`TM05`), `route_28_steel_wing_house` (`Celebrity`, `TM_STEEL_WING`/`TM47`), `viridian_city` (`ViridianCityDreamEaterFisher`, `TM_DREAM_EATER`/`TM42`), `route_2_nugget_house` (`Route2NuggetHouseFisherScript`, `NUGGET`), and `radio_tower_3f` (`RadioTower3FCooltrainerFScript`, `TM_SUNNY_DAY`/`TM11` gated by `radio_tower_liberated`).
+- [ ] Remaining unimplemented / divergent scripts (tracked in `ALLOW_LIST` of `tests/world/giveitemMapScriptParity.test.ts`):
+  - **Existing test contradiction:** `ecruteak_itemfinder_house` `EcruteakItemfinderGuy` (`ITEMFINDER`) — `tests/EcruteakCityAndMorty.test.ts:252` pins `item_man`'s upgraded Dowsing Machine dialogue rather than the original `verbosegiveitem ITEMFINDER` yes/no prompt.
+  - **Conditional / multi-step scripts:**
+    - `bills_house` `BillsGrandpa` (`LEAF_STONE`, `FIRE_STONE`, `THUNDERSTONE`)
+    - `dragons_den_b1f` `DragonsDenB1FDragonFangScript` (`DRAGON_FANG`, GS leftover scripted item ball)
+    - `goldenrod_poke_center` `GoldenrodPokecenter1FPokefanF` (`EON_MAIL` / `REVIVE` trade)
+    - `lake_of_rage_magikarp_house` `MagikarpLengthRaterScript` (`ELIXER`, Magikarp length record reward)
+    - `mahogany_town` `RageCandyBarMerchantScript` (`RAGECANDYBAR`, paid merchant)
+    - `radio_tower_1f` `RadioTower1FLuckyNumberManScript` (`PP_UP`, Lucky Number lottery reward)
+    - `vermilion_city` `VermilionGymBadgeGuy` (`HP_UP`, 16-badge reward)
+    - `route_25` `TrainerCooltrainermKevin` (`NUGGET`)
+    - `route_34` `TrainerCooltrainerfKate` (`SOFT_SAND`)
+  - **Vending machines & Game Corner prize counters:**
+    - `celadon_dept_store_6f` `CeladonDeptStore6FVendingMachine` (`FRESH_WATER`, `SODA_POP`, `LEMONADE`)
+    - `goldenrod_dept_store_6f` `GoldenrodVendingMachine` (`FRESH_WATER`, `SODA_POP`, `LEMONADE`)
+    - `celadon_game_corner_prize_room` `CeladonPrizeRoom_tmcounterloop` (`TM_DOUBLE_TEAM`, `TM_HYPER_BEAM`)
+  - **Phone callback gifts (Pokégear):**
+    - `national_park` `TrainerPokefanfBeverly1` (`NUGGET`)
+    - `olivine_lighthouse_2f` `TrainerSailorHuey` (`PROTEIN`)
+    - `route_27` `TrainerBirdKeeperJose2` (`STAR_PIECE`)
+    - `route_30` `TrainerYoungsterJoey` (`HP_UP`)
+    - `route_31` `TrainerBugCatcherWade1` (`BERRY`, `PSNCUREBERRY`, `PRZCUREBERRY`, `BITTER_BERRY`)
+    - `route_34` `TrainerPicnickerGina1` (`LEAF_STONE`)
+    - `route_36` `TrainerSchoolboyAlan1` (`FIRE_STONE`)
+    - `route_38` `TrainerLassDana1` (`THUNDERSTONE`)
+    - `route_39` `TrainerPokefanmDerek` (`NUGGET`)
+    - `route_42` `TrainerFisherTully` (`WATER_STONE`)
+    - `route_43` `TrainerPicnickerTiffany` (`PINK_BOW`)
+    - `route_44` `TrainerBirdKeeperVance1` (`CARBOS`)
+    - `route_44` `TrainerFisherWilton1` (`ULTRA_BALL`, `GREAT_BALL`, `POKE_BALL`)
+    - `route_45` `TrainerBlackbeltKenji` (`PP_UP`)
+    - `route_45` `TrainerHikerParry` (`IRON`)
+    - `route_46` `TrainerPicnickerErin1` (`CALCIUM`)
+- [ ] Live browser visual verification of the 5 newly added plain-gift NPCs has not been performed yet (verified via Vitest + map JSON walkability checks).
+
 ## Overworld modal Escape audit, 2026-12-22
 - [ ] `BugContestSpecimenSwapModal` is not tracked in `OverworldModalRegistry.isAnyModalOpen()` (its own Escape handler already safely defaults to `'keep'` and destroys the overlay).
 - [ ] `kyle-trade-confirm-modal` (built inline in `OverworldModalRegistry.openKyleTradeModal`) has no Escape handler and is not tracked in `isAnyModalOpen()`.

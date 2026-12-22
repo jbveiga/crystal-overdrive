@@ -44,5 +44,51 @@ export function createKantoPewterNpcs(): Record<string, GridEntity[]> {
         }
       ),
     ],
+    route_28_steel_wing_house: [
+      makeNpc(
+        'route_28_celebrity',
+        2,
+        3,
+        'DOWN',
+        'cooltrainer_f',
+        'CELEBRITY',
+        [
+          "Oh, dear. You've found me.",
+          "Please don't tell anyone about me.",
+          "I'll give you this for keeping my secret. Please?",
+        ]
+      ),
+    ],
+    viridian_city: [
+      makeNpc(
+        'viridian_city_dream_eater_fisher',
+        6,
+        23,
+        'DOWN',
+        'fisher',
+        'FISHER',
+        [
+          'Yawn! I must have dozed off in the sun.',
+          '…I had this dream about a DROWZEE eating my dream. Weird, huh?',
+          "Huh? What's this? Where did this TM come from?",
+          'This is spooky! Here, you can have this TM.',
+        ]
+      ),
+    ],
+    route_2_nugget_house: [
+      makeNpc(
+        'route_2_nugget_house_fisher',
+        2,
+        4,
+        'DOWN',
+        'fisher',
+        'FISHER',
+        [
+          "Hi! Wow, I'm glad to see you.",
+          "You're the first visitor I've had in a long time.",
+          "I'm super-happy! Let me give you a little present.",
+        ]
+      ),
+    ],
   };
 }

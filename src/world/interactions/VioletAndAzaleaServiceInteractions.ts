@@ -502,5 +502,45 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
         return true;
       },
     },
+    {
+      // Route 32 Roar TM Guy — TM05 ROAR (`scripts/pokecrystal_raw/maps__Route32.asm`, `Route32RoarTMGuyScript`).
+      npcIds: ['route_32_roar_tm_guy'],
+      handler: (targetNpc, _map, ctx) => {
+        const speaker = targetNpc?.speaker || 'FISHER';
+        if (ctx.storyFlags.has('EVENT_GOT_TM05_ROAR')) {
+          ctx.openDialogue(
+            [
+              "WROOOAR! IT'S ROAR!",
+              'EVEN POKéMON RUN FROM A GOOD ROAR!',
+            ],
+            speaker
+          );
+          return true;
+        }
+        ctx.storyFlags.add('EVENT_GOT_TM05_ROAR');
+        if (ctx.addOverworldItemToInventory) {
+          ctx.addOverworldItemToInventory('tm05');
+        } else {
+          if (!ctx.inventory.tms) ctx.inventory.tms = [];
+          if (!ctx.inventory.tms.includes('TM05')) ctx.inventory.tms.push('TM05');
+        }
+        ctx.audioManager?.playSfx?.('sfx_badge_get');
+        ctx.openDialogue(
+          [
+            'WROOOOAR! PEOPLE RUN WHEN I ROAR! BUT YOU CAME LOOKING!',
+            'THAT PLEASES ME! NOW TAKE THIS!',
+            `${ctx.playerName || 'Player'} received TM05 ROAR!`,
+            "WROOOAR! IT'S ROAR!",
+            'EVEN POKéMON RUN FROM A GOOD ROAR!',
+          ],
+          speaker,
+          () => {
+            ctx.saveCurrentGame?.();
+            ctx.showToast?.('📀 Received TM05 ROAR!');
+          }
+        );
+        return true;
+      },
+    },
   ];
 }

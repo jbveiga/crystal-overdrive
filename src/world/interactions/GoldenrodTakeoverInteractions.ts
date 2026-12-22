@@ -552,5 +552,52 @@ export function createGoldenrodTakeoverInteractions(): NpcInteractionRegistratio
       npcIds: ['dj_mary', 'dj_mary_radio_4f'],
       handler: handleDJMaryThanks,
     },
+    {
+      // Radio Tower 3F CooltrainerF — TM11 SUNNY DAY (`scripts/pokecrystal_raw/maps__RadioTower3F.asm`, `RadioTower3FCooltrainerFScript`).
+      npcIds: ['radio_tower_3f_cooltrainer_f'],
+      handler: (targetNpc, _map, ctx) => {
+        const speaker = targetNpc?.speaker || 'COOLTRAINER';
+        if (ctx.storyFlags.has('EVENT_GOT_SUNNY_DAY_FROM_RADIO_TOWER')) {
+          ctx.openDialogue(['You were simply marvelous!'], speaker);
+          return true;
+        }
+        const cleared =
+          ctx.storyFlags.has('radio_tower_liberated') ||
+          ctx.storyFlags.has('EVENT_CLEARED_RADIO_TOWER');
+        if (!cleared) {
+          ctx.openDialogue(
+            [
+              'The TEAM ROCKET boss has locked himself in.',
+              "But the DIRECTOR can open it. He's up on the fifth floor.",
+              'Please save him!',
+            ],
+            speaker
+          );
+          return true;
+        }
+        ctx.storyFlags.add('EVENT_GOT_SUNNY_DAY_FROM_RADIO_TOWER');
+        if (ctx.addOverworldItemToInventory) {
+          ctx.addOverworldItemToInventory('tm11');
+        } else {
+          if (!ctx.inventory.tms) ctx.inventory.tms = [];
+          if (!ctx.inventory.tms.includes('TM11')) ctx.inventory.tms.push('TM11');
+        }
+        ctx.audioManager?.playSfx?.('sfx_badge_get');
+        ctx.openDialogue(
+          [
+            "Thank you! You're my hero!",
+            'This is a token of my appreciation.',
+            `${ctx.playerName || 'Player'} received TM11 SUNNY DAY!`,
+            "It's SUNNY DAY. It powers up fire-type moves for a while.",
+          ],
+          speaker,
+          () => {
+            ctx.saveCurrentGame?.();
+            ctx.showToast?.('📀 Received TM11 SUNNY DAY!');
+          }
+        );
+        return true;
+      },
+    },
   ];
 }

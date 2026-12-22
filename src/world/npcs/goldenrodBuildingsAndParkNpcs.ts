@@ -160,6 +160,19 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           'We broadcast the POKéMON MARCH to energize traveling trainers, and POKéMON LULLABY to soothe wild monsters!',
         ]
       ),
+      makeNpc(
+        'radio_tower_3f_cooltrainer_f',
+        11,
+        3,
+        'DOWN',
+        'cooltrainer_f',
+        'COOLTRAINER',
+        [
+          'The TEAM ROCKET boss has locked himself in.',
+          'But the DIRECTOR can open it. He is up on the fifth floor.',
+          'Please save him!',
+        ]
+      ),
       // Executives ambush behind the Card Key shutter (visible only after it opens)
       makeNpc('executive_ariana_radio_3f', 9, 3, 'LEFT', 'rocket_grunt_f', '⚡ EXECUTIVE ARIANA',
         ['ARIANA: I am ARIANA, one of TEAM ROCKET’s four EXECUTIVES!', 'You shall not pass this door!'],

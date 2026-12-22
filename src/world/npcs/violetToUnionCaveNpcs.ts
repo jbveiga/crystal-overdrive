@@ -287,6 +287,18 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           "It's only ¥9,800,000! What, you don't want it? Then step aside, kid!",
         ]
       ),
+      makeNpc(
+        'route_32_roar_tm_guy',
+        15,
+        13,
+        'RIGHT',
+        'fisher',
+        'FISHER',
+        [
+          'WROOOOAR! PEOPLE RUN WHEN I ROAR! BUT YOU CAME LOOKING!',
+          'THAT PLEASES ME! NOW TAKE THIS!',
+        ]
+      ),
     ],
     route_32_poke_center: [
       makeNpc('r32_nurse_joy', 3, 1, 'DOWN', 'nurse', '👩‍⚕️ NURSE JOY', 
