@@ -216,9 +216,9 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Lass Carrie',
           visionRange: 3,
           challengePages: ['LASS CARRIE: You want to see WHITNEY? You have to get through me first!'],
-          trainerPokemon: { speciesId: 'snubbull', level: 18, moves: ['tackle', 'scaryface', 'bite'] },
+          trainerPokemon: { speciesId: 'snubbull', level: 18, moves: ['scaryface', 'charm', 'bite', 'lick'] },
           trainerTeam: [
-            { speciesId: 'snubbull', level: 18, moves: ['tackle', 'scaryface', 'bite'] },
+            { speciesId: 'snubbull', level: 18, moves: ['scaryface', 'charm', 'bite', 'lick'] },
           ],
         }
       ),
@@ -267,7 +267,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerPokemon: { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'payday'] },
           trainerTeam: [
             { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'payday'] },
-            { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'payday'] },
+            { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'slash'] },
           ],
         }
       ),
@@ -436,9 +436,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Pokemaniac Donald',
           visionRange: 3,
           challengePages: ['POKÉMANIAC DONALD: Underground trainers have the best costume parties! Battle me!'],
-          trainerPokemon: { speciesId: 'slowpoke', level: 13, moves: ['confusion', 'tackle', 'growl'] },
+          trainerPokemon: { speciesId: 'slowpoke', level: 10, moves: ['curse', 'tackle', 'growl'] },
           trainerTeam: [
-            { speciesId: 'slowpoke', level: 13, moves: ['confusion', 'tackle', 'growl'] },
+            { speciesId: 'slowpoke', level: 10, moves: ['curse', 'tackle', 'growl'] },
+            { speciesId: 'slowpoke', level: 10, moves: ['curse', 'tackle', 'growl'] },
           ],
         }
       ),
@@ -462,10 +463,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Super Nerd Eric',
           visionRange: 3,
           challengePages: ['SUPER NERD ERIC: The underground is my secret laboratory! Prepare for a shock!'],
-          trainerPokemon: { speciesId: 'grimer', level: 12, moves: ['pound', 'poisongas', 'harden'] },
+          trainerPokemon: { speciesId: 'grimer', level: 11, moves: ['pound', 'poisongas', 'harden'] },
           trainerTeam: [
-            { speciesId: 'grimer', level: 12, moves: ['pound', 'poisongas', 'harden'] },
-            { speciesId: 'magnemite', level: 12, moves: ['tackle', 'thundershock', 'supersonic'] },
+            { speciesId: 'grimer', level: 11, moves: ['pound', 'poisongas', 'harden'] },
+            { speciesId: 'grimer', level: 11, moves: ['pound', 'poisongas', 'harden'] },
           ],
         }
       ),

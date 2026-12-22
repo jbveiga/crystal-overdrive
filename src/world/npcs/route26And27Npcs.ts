@@ -25,11 +25,11 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Blake',
         visionRange: 2,
         challengePages: ['BLAKE: You plan to challenge the POKéMON LEAGUE? Show me what you got!'],
-        trainerPokemon: { speciesId: 'magneton', level: 33, moves: ['thundershock', 'supersonic', 'sonicboom', 'triattack'] },
+        trainerPokemon: { speciesId: 'magneton', level: 33, moves: ['thunderbolt', 'supersonic', 'swift', 'screech'] },
         trainerTeam: [
-          { speciesId: 'magneton', level: 33, moves: ['thundershock', 'supersonic', 'sonicboom', 'triattack'] },
+          { speciesId: 'magneton', level: 33, moves: ['thunderbolt', 'supersonic', 'swift', 'screech'] },
           { speciesId: 'quagsire', level: 31, moves: ['watergun', 'slam', 'amnesia', 'earthquake'] },
-          { speciesId: 'exeggcute', level: 31, moves: ['barrage', 'hypnosis', 'confusion', 'leechseed'] },
+          { speciesId: 'exeggcute', level: 31, moves: ['leechseed', 'confusion', 'sleeppowder', 'solarbeam'] },
         ],
       }),
       makeNpc('cooltrainer_m_brian', 58, 6, 'RIGHT', 'cooltrainer_m', '⚡ COOLTRAINER♂ BRIAN', [
@@ -68,11 +68,11 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Megan',
         visionRange: 2,
         challengePages: ['MEGAN: I raised the grass starters with all my heart!'],
-        trainerPokemon: { speciesId: 'bulbasaur', level: 32, moves: ['tackle', 'vinewhip', 'poisonpowder', 'growth'] },
+        trainerPokemon: { speciesId: 'bulbasaur', level: 32, moves: ['growl', 'leechseed', 'poisonpowder', 'razorleaf'] },
         trainerTeam: [
-          { speciesId: 'bulbasaur', level: 32, moves: ['tackle', 'vinewhip', 'poisonpowder', 'growth'] },
-          { speciesId: 'ivysaur', level: 32, moves: ['tackle', 'vinewhip', 'poisonpowder', 'razorleaf'] },
-          { speciesId: 'venusaur', level: 32, moves: ['tackle', 'vinewhip', 'razorleaf', 'sweetscent'] },
+          { speciesId: 'bulbasaur', level: 32, moves: ['growl', 'leechseed', 'poisonpowder', 'razorleaf'] },
+          { speciesId: 'ivysaur', level: 32, moves: ['growl', 'leechseed', 'poisonpowder', 'razorleaf'] },
+          { speciesId: 'venusaur', level: 32, moves: ['bodyslam', 'sleeppowder', 'razorleaf', 'sweetscent'] },
         ],
       }),
       makeNpc('psychic_gilbert', 65, 7, 'LEFT', 'psychic', '🔮 PSYCHIC GILBERT', [
@@ -120,10 +120,10 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Jake',
         visionRange: 2,
         challengePages: ['JAKE: Route 26 is the final test before the Pokémon League Gate!'],
-        trainerPokemon: { speciesId: 'parasect', level: 33, moves: ['spore', 'slash', 'leechlife', 'stunspore'] },
+        trainerPokemon: { speciesId: 'parasect', level: 33, moves: ['leechlife', 'spore', 'slash', 'swordsdance'] },
         trainerTeam: [
-          { speciesId: 'parasect', level: 33, moves: ['spore', 'slash', 'leechlife', 'stunspore'] },
-          { speciesId: 'golduck', level: 35, moves: ['confusion', 'waterfall', 'screech', 'psychup'] },
+          { speciesId: 'parasect', level: 33, moves: ['leechlife', 'spore', 'slash', 'swordsdance'] },
+          { speciesId: 'golduck', level: 35, moves: ['confusion', 'screech', 'psychup', 'furyswipes'] },
         ],
       }),
       makeNpc('cooltrainer_m_gaven', 9, 38, 'LEFT', 'cooltrainer_m', '⚡ COOLTRAINER♂ GAVEN', [
@@ -134,11 +134,11 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Gaven',
         visionRange: 2,
         challengePages: ['GAVEN: Balanced types make for an ironclad team!'],
-        trainerPokemon: { speciesId: 'victreebel', level: 32, moves: ['vinewhip', 'razorleaf', 'poisonpowder', 'sleeppowder'] },
+        trainerPokemon: { speciesId: 'victreebel', level: 32, moves: ['wrap', 'toxic', 'acid', 'razorleaf'] },
         trainerTeam: [
-          { speciesId: 'victreebel', level: 32, moves: ['vinewhip', 'razorleaf', 'poisonpowder', 'sleeppowder'] },
-          { speciesId: 'kingler', level: 32, moves: ['bubblebeam', 'crabhammer', 'stomp', 'visegrip'] },
-          { speciesId: 'flareon', level: 32, moves: ['ember', 'quickattack', 'bite', 'firespin'] },
+          { speciesId: 'victreebel', level: 32, moves: ['wrap', 'toxic', 'acid', 'razorleaf'] },
+          { speciesId: 'kingler', level: 32, moves: ['bubblebeam', 'stomp', 'guillotine', 'protect'] },
+          { speciesId: 'flareon', level: 32, moves: ['sandattack', 'quickattack', 'bite', 'firespin'] },
         ],
       }),
       makeNpc('cooltrainer_f_joyce', 10, 56, 'DOWN', 'cooltrainer_f', '🌺 COOLTRAINER♀ JOYCE', [
@@ -149,10 +149,10 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Joyce',
         visionRange: 2,
         challengePages: ['JOYCE: My partners are ready to unleash full power!'],
-        trainerPokemon: { speciesId: 'pikachu', level: 36, moves: ['thunderbolt', 'quickattack', 'thunderwave', 'slam'] },
+        trainerPokemon: { speciesId: 'pikachu', level: 36, moves: ['quickattack', 'doubleteam', 'thunderbolt', 'thunder'] },
         trainerTeam: [
-          { speciesId: 'pikachu', level: 36, moves: ['thunderbolt', 'quickattack', 'thunderwave', 'slam'] },
-          { speciesId: 'blastoise', level: 32, moves: ['waterfall', 'bite', 'withdraw', 'rapidspin'] },
+          { speciesId: 'pikachu', level: 36, moves: ['quickattack', 'doubleteam', 'thunderbolt', 'thunder'] },
+          { speciesId: 'blastoise', level: 32, moves: ['bite', 'curse', 'surf', 'raindance'] },
         ],
       }),
       makeNpc('cooltrainer_f_beth', 5, 8, 'RIGHT', 'cooltrainer_f', '🌺 COOLTRAINER♀ BETH', [
@@ -163,9 +163,9 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Beth',
         visionRange: 2,
         challengePages: ['BETH: My Rapidash runs faster than lightning on Route 26!'],
-        trainerPokemon: { speciesId: 'rapidash', level: 36, moves: ['firespin', 'stomp', 'takedown', 'agility'] },
+        trainerPokemon: { speciesId: 'rapidash', level: 36, moves: ['stomp', 'firespin', 'furyattack', 'agility'] },
         trainerTeam: [
-          { speciesId: 'rapidash', level: 36, moves: ['firespin', 'stomp', 'takedown', 'agility'] },
+          { speciesId: 'rapidash', level: 36, moves: ['stomp', 'firespin', 'furyattack', 'agility'] },
         ],
       }),
       makeNpc('psychic_richard', 13, 79, 'RIGHT', 'psychic', '🔮 PSYCHIC RICHARD', [

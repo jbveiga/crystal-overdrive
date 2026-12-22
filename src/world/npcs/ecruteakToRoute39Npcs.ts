@@ -21,10 +21,10 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerName: 'Twins Ann & Anne',
           visionRange: 2,
           challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
-          trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['pound', 'doubleslap', 'sing'] },
+          trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
           trainerTeam: [
-            { speciesId: 'clefairy', level: 16, moves: ['pound', 'doubleslap', 'sing'] },
-            { speciesId: 'jigglypuff', level: 16, moves: ['sing', 'pound', 'defensecurl'] },
+            { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
+            { speciesId: 'jigglypuff', level: 16, moves: ['sing', 'defensecurl', 'pound', 'disable'] },
           ],
         }
       ),
@@ -45,9 +45,9 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           challengePages: [
             "PSYCHIC GREG: POKéMON can't do a thing if they are asleep! I'll show you how scary that is!",
           ],
-          trainerPokemon: { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'confusion'] },
+          trainerPokemon: { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'dreameater'] },
           trainerTeam: [
-            { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'confusion'] },
+            { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'dreameater'] },
           ],
         }
       ),
@@ -108,12 +108,12 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           challengePages: [
             "MORTY: Where is the legendary rainbow bird? I have meditated with ghost POKéMON in solitude waiting for its arrival. I see a shadow of greatness within you… Let us test your spirit!",
           ],
-          trainerPokemon: { speciesId: 'gengar', level: 25, moves: ['shadowball', 'hypnosis', 'dreameater', 'meanlook'] },
+          trainerPokemon: { speciesId: 'gengar', level: 25, moves: ['hypnosis', 'shadowball', 'meanlook', 'dreameater'] },
           trainerTeam: [
-            { speciesId: 'gastly', level: 21, moves: ['lick', 'spite', 'curse', 'meanlook'] },
-            { speciesId: 'haunter', level: 21, moves: ['hypnosis', 'dreameater', 'curse', 'nightshade'] },
-            { speciesId: 'gengar', level: 25, moves: ['shadowball', 'hypnosis', 'dreameater', 'meanlook'] },
-            { speciesId: 'haunter', level: 23, moves: ['spite', 'curse', 'nightshade', 'confuseray'] },
+            { speciesId: 'gastly', level: 21, moves: ['lick', 'spite', 'meanlook', 'curse'] },
+            { speciesId: 'haunter', level: 21, moves: ['hypnosis', 'mimic', 'curse', 'nightshade'] },
+            { speciesId: 'gengar', level: 25, moves: ['hypnosis', 'shadowball', 'meanlook', 'dreameater'] },
+            { speciesId: 'haunter', level: 23, moves: ['spite', 'meanlook', 'mimic', 'nightshade'] },
           ],
         }
       ),
@@ -308,7 +308,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerPokemon: { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'poisongas'] },
           trainerTeam: [
             { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'poisongas'] },
-            { speciesId: 'growlithe', level: 13, moves: ['ember', 'roar', 'bite'] },
+            { speciesId: 'growlithe', level: 16, moves: ['ember', 'roar', 'bite'] },
             { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'sludge'] },
           ],
         }
@@ -450,8 +450,11 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Lass Dana',
         visionRange: 2,
         challengePages: ['DANA: My Flaaffy is cute and shockingly strong!'],
-        trainerPokemon: { speciesId: 'flaaffy', level: 18, moves: ['thundershock', 'thunderwave', 'tackle'] },
-        trainerTeam: [{ speciesId: 'flaaffy', level: 18, moves: ['thundershock', 'thunderwave', 'tackle'] }],
+        trainerPokemon: { speciesId: 'flaaffy', level: 18, moves: ['tackle', 'growl', 'thundershock', 'thunderwave'] },
+        trainerTeam: [
+          { speciesId: 'flaaffy', level: 18, moves: ['tackle', 'growl', 'thundershock', 'thunderwave'] },
+          { speciesId: 'psyduck', level: 18, moves: ['scratch', 'tailwhip', 'disable', 'confusion'] },
+        ],
       }),
       makeNpc('beauty_valerie', 19, 9, 'DOWN', 'girl', '💄 BEAUTY VALERIE', ['Dandelion Pokémon drift on the breeze.'], {
         action: 'TRAINER_BATTLE',
@@ -459,10 +462,10 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Beauty Valerie',
         visionRange: 2,
         challengePages: ['VALERIE: Hi there! Care for a lovely battle along Route 38?'],
-        trainerPokemon: { speciesId: 'hoppip', level: 17, moves: ['tackle', 'tailwhip', 'synthesis'] },
+        trainerPokemon: { speciesId: 'hoppip', level: 17, moves: ['synthesis', 'tailwhip', 'tackle', 'poisonpowder'] },
         trainerTeam: [
-          { speciesId: 'hoppip', level: 17, moves: ['tackle', 'tailwhip', 'synthesis'] },
-          { speciesId: 'skiploom', level: 17, moves: ['tackle', 'tailwhip', 'leechseed'] },
+          { speciesId: 'hoppip', level: 17, moves: ['synthesis', 'tailwhip', 'tackle', 'poisonpowder'] },
+          { speciesId: 'skiploom', level: 17, moves: ['synthesis', 'tailwhip', 'tackle', 'stunspore'] },
         ],
       }),
       makeNpc('sailor_harry', 24, 5, 'LEFT', 'fisherman', '⚓ SAILOR HARRY', ['Wooper loves damp marshes!'], {
@@ -533,8 +536,8 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Pokéfan Derek',
         visionRange: 2,
         challengePages: ['DEREK: Look at my adorable partner Pikachu! Isn’t it the greatest?'],
-        trainerPokemon: { speciesId: 'pikachu', level: 18, moves: ['thunderbolt', 'quickattack', 'tailwhip'] },
-        trainerTeam: [{ speciesId: 'pikachu', level: 18, moves: ['thunderbolt', 'quickattack', 'tailwhip'] }],
+        trainerPokemon: { speciesId: 'pikachu', level: 17, moves: ['thundershock', 'growl', 'tailwhip', 'thunderwave'], heldItem: 'berry' },
+        trainerTeam: [{ speciesId: 'pikachu', level: 17, moves: ['thundershock', 'growl', 'tailwhip', 'thunderwave'], heldItem: 'berry' }],
       }),
       makeNpc('pokefan_ruth', 11, 19, 'RIGHT', 'teacher', '👒 POKéFAN RUTH',
         ["Do you know about baby POKéMON? I bet they're just adorable!"],

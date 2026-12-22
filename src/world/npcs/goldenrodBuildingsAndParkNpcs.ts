@@ -319,9 +319,9 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Picnicker Brooke',
           visionRange: 3,
           challengePages: ['PICNICKER BROOKE: My Pikachu is the cutest in all Johto!'],
-          trainerPokemon: { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'tailwhip'] },
+          trainerPokemon: { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'doubleteam'] },
           trainerTeam: [
-            { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'tailwhip'] },
+            { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'doubleteam'] },
           ],
         }
       ),
@@ -542,11 +542,11 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Psychic Mark',
           visionRange: 3,
           challengePages: ['PSYCHIC MARK: Can you outthink the power of telekinesis?'],
-          trainerPokemon: { speciesId: 'abra', level: 13, moves: ['teleport'] },
+          trainerPokemon: { speciesId: 'abra', level: 13, moves: ['teleport', 'flash'] },
           trainerTeam: [
-            { speciesId: 'abra', level: 13, moves: ['teleport'] },
-            { speciesId: 'abra', level: 13, moves: ['teleport'] },
-            { speciesId: 'kadabra', level: 15, moves: ['confusion', 'kinesis', 'disable'] },
+            { speciesId: 'abra', level: 13, moves: ['teleport', 'flash'] },
+            { speciesId: 'abra', level: 13, moves: ['teleport', 'flash'] },
+            { speciesId: 'kadabra', level: 15, moves: ['teleport', 'kinesis', 'confusion'] },
           ],
         }
       ),

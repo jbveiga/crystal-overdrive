@@ -174,8 +174,8 @@ describe('10-Point Map Delivery Package — Azalea Gym & Ilex Forest', () => {
       expect(wayne.action).toBe('TRAINER_BATTLE');
       expect(wayne.trainerId).toBe('bug_catcher_wayne');
       expect(wayne.trainerTeam?.length).toBe(2);
-      expect(wayne.trainerTeam?.[0].speciesId).toBe('paras');
-      expect(wayne.trainerTeam?.[1].speciesId).toBe('spinarak');
+      expect(wayne.trainerTeam?.[0].speciesId).toBe('ledyba');
+      expect(wayne.trainerTeam?.[1].speciesId).toBe('paras');
 
       // 100% walkability check across all forest entities
       for (const n of forestNpcs) {
