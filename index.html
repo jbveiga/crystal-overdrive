@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Crystal Overdrive</title>
     <meta name="description" content="Classic 90s handheld monster RPG web engine tribute featuring authentic GBC tilemaps, turn-based battle mechanics, and responsive controls." />
     <meta property="og:title" content="Crystal Overdrive" />
@@ -64,6 +64,9 @@
         align-items: center;
         justify-content: center;
         z-index: 1;
+        touch-action: none;
+      }
+      #canvas-container canvas {
         touch-action: none;
       }
       #ui-overlay {
