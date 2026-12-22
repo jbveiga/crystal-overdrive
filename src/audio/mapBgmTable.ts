@@ -192,6 +192,7 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   whirl_island_se: 'bgm_sprout_tower',
   whirl_island_sw: 'bgm_sprout_tower',
   whirl_island_nw: 'bgm_sprout_tower',
+  whirl_island_cave: 'bgm_sprout_tower',
   whirl_island_b1f: 'bgm_sprout_tower',
   whirl_island_b2f: 'bgm_sprout_tower',
   whirl_island_lugia_chamber: 'bgm_sprout_tower',

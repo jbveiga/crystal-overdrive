@@ -3630,6 +3630,7 @@ buildMapFromBlk({
     { x: 5, y: 7, targetMapId: 'route_41', targetX: 12, targetY: 18 },
     { x: 5, y: 3, targetMapId: 'whirl_island_b1f', targetX: 5, targetY: 5 },
     { x: 3, y: 15, targetMapId: 'whirl_island_sw', targetX: 3, targetY: 15 },
+    { x: 7, y: 15, targetMapId: 'whirl_island_cave', targetX: 3, targetY: 13 },
   ],
   bgEvents: [],
   grassEncounters: [
@@ -3637,6 +3638,43 @@ buildMapFromBlk({
     { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30 },
     { speciesId: 'seel', minLevel: 22, maxLevel: 24, weight: 20 },
     { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 10 },
+  ],
+});
+
+buildMapFromBlk({
+  id: 'whirl_island_cave',
+  name: 'Whirl Island Cave',
+  tileset: 'cave',
+  blkFile: 'maps__WhirlIslandCave.blk',
+  blocksW: 5,
+  blocksH: 9,
+  warps: [
+    { x: 7, y: 5, targetMapId: 'whirl_island_b1f', targetX: 17, targetY: 21 },
+    { x: 3, y: 13, targetMapId: 'whirl_island_nw', targetX: 7, targetY: 15 },
+  ],
+  bgEvents: [],
+  grassEncounters: [
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 30, timeOfDay: 'MORNING' },
+    { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30, timeOfDay: 'MORNING' },
+    { speciesId: 'seel', minLevel: 22, maxLevel: 22, weight: 20, timeOfDay: 'MORNING' },
+    { speciesId: 'krabby', minLevel: 24, maxLevel: 24, weight: 10, timeOfDay: 'MORNING' },
+    { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 5, timeOfDay: 'MORNING' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 4, timeOfDay: 'MORNING' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 1, timeOfDay: 'MORNING' },
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 30, timeOfDay: 'DAY' },
+    { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30, timeOfDay: 'DAY' },
+    { speciesId: 'seel', minLevel: 22, maxLevel: 22, weight: 20, timeOfDay: 'DAY' },
+    { speciesId: 'krabby', minLevel: 24, maxLevel: 24, weight: 10, timeOfDay: 'DAY' },
+    { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 5, timeOfDay: 'DAY' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 4, timeOfDay: 'DAY' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 1, timeOfDay: 'DAY' },
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 30, timeOfDay: 'NIGHT' },
+    { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30, timeOfDay: 'NIGHT' },
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 20, timeOfDay: 'NIGHT' },
+    { speciesId: 'krabby', minLevel: 24, maxLevel: 24, weight: 10, timeOfDay: 'NIGHT' },
+    { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 5, timeOfDay: 'NIGHT' },
+    { speciesId: 'golbat', minLevel: 24, maxLevel: 24, weight: 4, timeOfDay: 'NIGHT' },
+    { speciesId: 'golbat', minLevel: 24, maxLevel: 24, weight: 1, timeOfDay: 'NIGHT' },
   ],
 });
 
@@ -3656,6 +3694,7 @@ buildMapFromBlk({
     { x: 31, y: 29, targetMapId: 'whirl_island_se', targetX: 5, targetY: 3 },
     { x: 25, y: 21, targetMapId: 'whirl_island_b2f', targetX: 11, targetY: 5 },
     { x: 13, y: 27, targetMapId: 'whirl_island_b2f', targetX: 7, targetY: 11 },
+    { x: 17, y: 21, targetMapId: 'whirl_island_cave', targetX: 7, targetY: 5 },
   ],
   bgEvents: [],
   grassEncounters: [
