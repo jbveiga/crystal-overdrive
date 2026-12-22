@@ -139,15 +139,8 @@ async function bootstrap() {
   const healPlayerParty = (playSound: boolean = true) => OverworldTrainerSightAndTourController.healParty(playerParty, playSound);
   const getCaughtSpeciesSet = () => {
     const allIds = new Set<string>(caughtSpecies);
-    for (const p of playerParty) {
-      for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) {
-        allIds.add(id);
-      }
-    }
-    for (const p of boxManager.flatten()) {
-      for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) {
-        allIds.add(id);
-      }
+    for (const p of [...playerParty, ...boxManager.flatten()]) {
+      for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) allIds.add(id);
     }
     return allIds;
   };
@@ -159,11 +152,11 @@ async function bootstrap() {
     itemfinderHUD: { suspend: () => itemfinderHUD.suspend(), resume: () => itemfinderHUD.resume() },
     player, audioManager, seenSpecies, playerParty, playerBox,
     setPlayerBox: (box) => { playerBox = box; },
-    healPlayerParty: (playAnim) => healPlayerParty(playAnim),
+    healPlayerParty,
     battleHUD, battleRenderer, inventory, gameClock, gameOptions, eventBus, mapManager, boxManager, storyFlags,
     bugContestManager, roamingManager, missionManager, playerName,
     cycleBattleSpeed: () => cycleBattleSpeed(),
-    saveCurrentGame: () => saveCurrentGame(),
+    saveCurrentGame,
     respawnAtLastPokecenter: async () => OverworldWarpAndMapTransitionController.respawnAtLastPokecenter(getTransitionContext(), lastVisitedPokecenter, audioManager, itemfinderHUD, healPlayerParty),
     promptBugContestSpecimenSwap: async (newCatch) => modalRegistry.promptBugContestSpecimenSwap(newCatch, bugContestHUD),
     playEvolutionScene: (pokemon, targetSpeciesId) => new EvolutionSceneUI('modal-container').play(pokemon, targetSpeciesId),
@@ -265,7 +258,9 @@ async function bootstrap() {
   bagUI.setOnUseFishingRod((rod) => handleFishingRodUse(rod, {
     player, currentMap: mapManager.getCurrentMap(), isSurfEnabled: () => mapManager.isSurfEnabled(),
     getTimeOfDay: () => gameClock.getTimeOfDay(), getSpeedMultiplier: () => gameClock.playerSpeed,
-    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), triggerBattle,
+    isCutsceneLocked: () => isCutsceneLocked,
+    setCutsceneLocked: (locked) => { isCutsceneLocked = locked; },
+    openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete), triggerBattle,
   }));
   const partyUI = new PartyManagementUI('modal-container', playerParty, () => { saveCurrentGame(); });
   const missionLogUI = new MissionLogUI('modal-container', missionManager);
@@ -500,80 +495,63 @@ async function bootstrap() {
     isDialogueOpen: () => overworldHUD.isDialogueOpen(),
     isMenuOpen: () => startMenuUI.isOpen(),
     isAnyModalOpen: isAnyOverworldModalOpen,
-    player,
-    mapManager,
-    overworldItemManager,
-    gameClock,
-    storyFlags,
-    visitedMaps,
-    roamingManager,
-    missionManager,
-    itemfinderHUD,
-    overworldHUD,
-    audioManager,
-    overworldRenderer,
-    getActiveMapNpcs,
-    populateWorldNpcs,
-    handleMapTransition,
-    executeWarpTransition,
-    runTrainerSightSequence,
-    triggerSlowpokeWellGruntIntercept,
-    triggerBeastsAwakeningCutscene,
-    triggerBurnedTowerRivalBattle,
-    triggerCherrygroveRivalAmbush,
-    triggerAzaleaRivalAmbush,
-    triggerOlivineRivalConfrontation,
-    triggerCianwoodSuicuneAndEusine,
-    triggerRoute42Suicune,
-    triggerRoute36Suicune,
-    triggerVermilionPortSuicune,
-    saveCurrentGame,
-    triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options),
-    triggerBattle,
-    addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; },
-    isSurfEnabled: () => mapManager.isSurfEnabled(),
-    openDeptElevatorModal,
-    dayCareManager,
-    bugContestManager,
-    inventory,
-    playerParty,
-    seenSpecies,
-    defeatedTrainers,
-    buildTrainerTeamInstances,
-    npcsByMap,
+    player, mapManager, overworldItemManager, gameClock, storyFlags, visitedMaps,
+    roamingManager, missionManager, itemfinderHUD, overworldHUD, audioManager, overworldRenderer,
+    getActiveMapNpcs, populateWorldNpcs, handleMapTransition, executeWarpTransition, runTrainerSightSequence,
+    triggerSlowpokeWellGruntIntercept, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle,
+    triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
+    triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune,
+    saveCurrentGame, triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options),
+    triggerBattle, addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; },
+    isSurfEnabled: () => mapManager.isSurfEnabled(), openDeptElevatorModal,
+    dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers,
+    buildTrainerTeamInstances, npcsByMap,
   };
   const getTickerContext = (): typeof cachedTickerContext => {
     cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty;
     return cachedTickerContext;
   };
   const getFieldObstacleContext = (): FieldObstacleContext => ({
-    playerName, playerTrainerId, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager, missionManager, visitedMaps, roamingManager,
+    playerName,
+    playerTrainerId,
+    playerParty,
+    inventory,
+    storyFlags,
+    player,
+    mapManager,
+    overworldItemManager,
+    missionManager,
+    visitedMaps,
+    roamingManager,
     detectChosenStarterSpecies: () => detectChosenStarterSpecies() || null,
-    openStarterChoiceModal: (id, n, t, ok, no) => overworldHUD.openStarterChoiceModal(id, n, t, ok, no),
-    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),
-    openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
-    showToast: (m) => overworldHUD.showToast(m),
+    openStarterChoiceModal: (speciesId, name, type, onConfirm, onCancel) =>
+      overworldHUD.openStarterChoiceModal(speciesId, name, type, onConfirm, onCancel),
+    openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete),
+    openChoiceDialogue: (pages, speaker, onSelect, options) =>
+      overworldHUD.openChoiceDialogue(pages, speaker, onSelect, options),
+    showToast: (msg) => overworldHUD.showToast(msg),
     openPcStorage,
-    openTownMap: (m, v, r) => townMapUI.open(m, v, r),
-    openRuinsPuzzleModal: (cb) => ruinsPuzzleModalUI.open(cb),
+    openTownMap: (mapId, visited, roamers) => townMapUI.open(mapId, visited, roamers),
+    openRuinsPuzzleModal: (callbacks) => ruinsPuzzleModalUI.open(callbacks),
     handleRuinsPuzzleSolve,
-    openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),
-    healPlayerParty: (a) => healPlayerParty(a),
-    playHealingAnimation: (c) => overworldHUD.playHealingAnimation(c),
+    openMart: (martId?: string) => bagUI.openMart(martId || mapManager.getCurrentMap()?.id),
+    healPlayerParty,
+    playHealingAnimation: (partyCount) => overworldHUD.playHealingAnimation(partyCount),
     playFieldRestAnimation: () => overworldHUD.playFieldRestAnimation(),
     playFlashEffect: () => overworldRenderer.playFlashEffect(),
     playCutSlashEffect: (x, y) => overworldRenderer.playCutSlashEffect(x, y),
     addOverworldItemToInventory,
-    removeItemBall: (f) => overworldRenderer.removeItemBall(f),
+    removeItemBall: (eventFlag) => overworldRenderer.removeItemBall(eventFlag),
     syncMapOverworldItems,
-    refreshItemfinderRadar: (s) => OverworldTickerCoordinator.refreshItemfinderRadar(s ?? false, getTickerContext()),
+    refreshItemfinderRadar: (playSonar) =>
+      OverworldTickerCoordinator.refreshItemfinderRadar(playSonar ?? false, getTickerContext()),
     saveCurrentGame,
-    renderMap: (m) => overworldRenderer.renderMap(m, lookupMap),
-    setSurfEnabled: (e) => mapManager.setSurfEnabled(e),
+    renderMap: (map) => overworldRenderer.renderMap(map, lookupMap),
+    setSurfEnabled: (enabled) => mapManager.setSurfEnabled(enabled),
     triggerBattle,
     isItemfinderActive: () => itemfinderHUD.isActive(),
     openDeptElevatorModal,
-    executeWarpTransition: (w) => executeWarpTransition(w),
+    executeWarpTransition,
   });
   const npcInteractionRouter = createDefaultNpcInteractionRouter();
   const getNpcInteractionContext = (): NpcInteractionContext => ({
@@ -583,7 +561,7 @@ async function bootstrap() {
     getRivalName: () => rivalName, setRivalName: (name: string) => { rivalName = name; }, setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },
     openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
     playTradeAnimation: (p, cb) => overworldHUD.playTradeAnimation(p, cb), showToast: (m) => overworldHUD.showToast(m),
-    healPlayerParty: (a) => healPlayerParty(a), playHealingAnimation: (c, cb) => overworldHUD.playHealingAnimation(c ?? 1, cb), playFieldRestAnimation: (cb) => overworldHUD.playFieldRestAnimation(cb),
+    healPlayerParty, playHealingAnimation: (c, cb) => overworldHUD.playHealingAnimation(c ?? 1, cb), playFieldRestAnimation: (cb) => overworldHUD.playFieldRestAnimation(cb),
     saveCurrentGame, openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),
     openPcStorage,
     openTownMap: (m, v, r) => townMapUI.open(m, v, r), addOverworldItemToInventory, renderMap: (m) => overworldRenderer.renderMap(m, lookupMap), syncMapOverworldItems,
@@ -595,7 +573,7 @@ async function bootstrap() {
     openKyleTradeModal: (cb) => modalRegistry.openKyleTradeModal(cb),
     shakeScreen,
     mountBugContestHUD: (b, t) => bugContestHUD.mount(b, t), destroyBugContestHUD: () => bugContestHUD.destroy(),
-    executeWarpTransition: (w) => executeWarpTransition(w), triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,
+    executeWarpTransition, triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,
     getOppositeDirection: (d) => OverworldTrainerSightAndTourController.getOppositeDirection(d),
     launchStadiumChallenge, runGuideGentWalkingTour, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle, triggerAzaleaRivalAmbush, triggerCherrygroveRivalAmbush,
     triggerSlowpokeWellGruntIntercept, setCutsceneLocked: (l) => { isCutsceneLocked = l; }, getCutsceneContext,

@@ -47,6 +47,8 @@ export interface FishingUseContext {
   openDialogue: (pages: string[], speaker?: string, onComplete?: () => void) => void;
   triggerBattle: (pokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>;
   getSpeedMultiplier?: () => number;
+  isCutsceneLocked?: () => boolean;
+  setCutsceneLocked?: (locked: boolean) => void;
 }
 
 export interface FishingRollOptions {
@@ -108,6 +110,10 @@ export function handleFishingRodUse(
   ctx: FishingUseContext,
   options?: FishingRollOptions
 ): void {
+  if (ctx.isCutsceneLocked?.()) {
+    return;
+  }
+
   const map = ctx.currentMap;
   if (!map || ctx.isSurfEnabled?.() || !isFacingWaterTile(map, ctx.player)) {
     ctx.openDialogue([FISHING_DIALOGUE.NOTHING_HERE], FISHING_DIALOGUE.SPEAKER);
@@ -118,34 +124,49 @@ export function handleFishingRodUse(
   const speed = Math.max(1, ctx.getSpeedMultiplier?.() ?? 1);
   const waitMs = Math.max(0, Math.round(baseWait / speed));
 
-  const resolveCast = (): void => {
-    const groupName = getFishingGroupForMap(map.id);
-    if (!groupName || groupName === 'none') {
-      ctx.openDialogue([FISHING_DIALOGUE.NO_BITE], FISHING_DIALOGUE.SPEAKER);
-      return;
-    }
-
-    const rng = options?.rng ?? Math.random;
-    const biteRoll = Math.floor(rng() * 256);
-    const tableRoll = Math.floor(rng() * 256);
-    const encounter = rollFishing(map.id, rod, tableRoll, ctx.getTimeOfDay(), biteRoll);
-
-    if (!encounter) {
-      ctx.openDialogue([FISHING_DIALOGUE.NO_BITE], FISHING_DIALOGUE.SPEAKER);
-      return;
-    }
-
-    ctx.openDialogue([FISHING_DIALOGUE.BITE], FISHING_DIALOGUE.SPEAKER, () => {
-      const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
-      void ctx.triggerBattle(wildPkmn, { isRoamer: false });
-    });
+  const unlock = (): void => {
+    ctx.setCutsceneLocked?.(false);
   };
 
-  if (options?.schedule) {
-    options.schedule(resolveCast, waitMs);
-  } else if (waitMs <= 0) {
-    resolveCast();
-  } else {
-    setTimeout(resolveCast, waitMs);
+  ctx.setCutsceneLocked?.(true);
+
+  const resolveCast = (): void => {
+    try {
+      const groupName = getFishingGroupForMap(map.id);
+      if (!groupName || groupName === 'none') {
+        ctx.openDialogue([FISHING_DIALOGUE.NO_BITE], FISHING_DIALOGUE.SPEAKER);
+        return;
+      }
+
+      const rng = options?.rng ?? Math.random;
+      const biteRoll = Math.floor(rng() * 256);
+      const tableRoll = Math.floor(rng() * 256);
+      const encounter = rollFishing(map.id, rod, tableRoll, ctx.getTimeOfDay(), biteRoll);
+
+      if (!encounter) {
+        ctx.openDialogue([FISHING_DIALOGUE.NO_BITE], FISHING_DIALOGUE.SPEAKER);
+        return;
+      }
+
+      ctx.openDialogue([FISHING_DIALOGUE.BITE], FISHING_DIALOGUE.SPEAKER, () => {
+        const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
+        void ctx.triggerBattle(wildPkmn, { isRoamer: false });
+      });
+    } finally {
+      unlock();
+    }
+  };
+
+  try {
+    if (options?.schedule) {
+      options.schedule(resolveCast, waitMs);
+    } else if (waitMs <= 0) {
+      resolveCast();
+    } else {
+      setTimeout(resolveCast, waitMs);
+    }
+  } catch (err) {
+    unlock();
+    throw err;
   }
 }
