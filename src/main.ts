@@ -4,7 +4,7 @@
  * @role Application Root Coordinator
  * @exports bootstrap
  * @layer core
- * @sections L1-7: Micro-Header & Types | L8-372: Core Implementation | L373-744: Public Interface & Exports
+ * @sections Bootstrap
  */
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
