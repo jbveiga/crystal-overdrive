@@ -429,3 +429,10 @@
 - [ ] **Missing authentic tileset/BGM:** `scripts/pokecrystal_raw/` does not include `TILESET_BATTLE_TOWER_OUTSIDE` (`gfx__tilesets__battle_tower_outside.png`, `data__tilesets__battle_tower_outside_metatiles.bin`, `data__tilesets__battle_tower_outside_collision.asm`, `gfx__tilesets__battle_tower_outside_palette_map.asm`) or `bgm_battle_tower_theme`. The map layout follows `maps__BattleTowerOutside.blk` (10×14 blocks = 20×28 tiles) using existing `jt_*` Olivine/Johto tiles and `bgm_violet_city` (same as `battle_tower_lobby`).
 - [ ] **Lass sprite / Sailor sprite:** `public/assets/sprites/characters/` has no `sailor.png`, so `battle_tower_outside_sailor` uses `'fisherman'` (matching every other Sailor NPC in `src/world/npcs/`).
 - [ ] Live browser visual verification of the Route 40 Gate → Battle Tower Outside → Battle Tower Lobby walk has not been performed yet (verified via Vitest only).
+
+## New game inventory, 2026-12-23
+- [ ] Elm's aide Potion is missing: after the starter is chosen the original's aide gives 1 POTION on the way out of the lab (`scripts/pokecrystal_raw/maps__ElmsLab.asm`, `AideScript_GivePotion`, `verbosegiveitem POTION`). Our `elm_aide` NPC only talks, so a new game has no medicine until it buys or finds some.
+- [ ] The Bag's ITEMS tab shows an ITEMFINDER card whenever the game passes a scan handler (`BagAndMartUI.renderItemsTab`; `main.ts` always does), so a new game's Bag is not visually empty. The original gives it in `maps__EcruteakItemfinderHouse.asm` (`verbosegiveitem ITEMFINDER`); no such gift was found in `src/`. Fix both together, keeping it for existing saves.
+- [ ] New Game empties the Bag, but `main.ts` `onComplete` does not reset the Day-Care, Kurt's pending ball order, Bug Contest records or the last visited Pokémon Center, so they can carry over from a loaded save (from reading the code; not reproduced).
+- [ ] ₽3000 and the empty starting Bag follow the task decision; the local `scripts/pokecrystal_raw/` subset searched has no new-game setup source to confirm them.
+- [ ] New Game has not been checked in a live browser (Vitest mock DOM only).

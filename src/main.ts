@@ -402,7 +402,7 @@ async function bootstrap() {
       const fresh = SaveManager.createFreshSaveData(name, gender);
       playerTrainerId = SaveManager.normalizeTrainerId(fresh.player.trainerId);
       playTimeSeconds = 0; playerParty.length = 0; playerBox.length = 0;
-      Object.assign(inventory, { balls: fresh.inventory.balls, items: fresh.inventory.items || {}, tms: [...fresh.inventory.tms], berries: {}, keyItems: [], money: fresh.player.money, badges: [] });
+      Object.assign(inventory, SaveStateReconciler.createEmptyBag());
       defeatedTrainers.clear(); visitedMaps.clear(); visitedMaps.add('players_house_2f'); storyFlags.clear(); seenSpecies.clear(); caughtSpecies.clear();
       rivalName = 'SILVER';
       boxManager.getState().boxes.forEach((b) => b.pokemon.fill(null)); boxManager.changeBox(0);

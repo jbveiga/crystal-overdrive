@@ -490,7 +490,22 @@ export class SaveStateReconciler {
   }
 
   /**
-   * Returns the default initial boot options and starter bag inventory.
+   * The Bag and wallet of a new game, as in the original: ₽3000 and every pocket empty.
+   */
+  public static createEmptyBag(): {
+    balls: Partial<Record<PokeballId, number>>;
+    items: Partial<Record<MedicineId, number>>;
+    berries: Partial<Record<string, number>>;
+    tms: string[];
+    keyItems: string[];
+    money: number;
+    badges: string[];
+  } {
+    return { balls: {}, items: {}, berries: {}, tms: [], keyItems: [], money: 3000, badges: [] };
+  }
+
+  /**
+   * Returns the default initial boot options and empty Bag.
    */
   public static createDefaultBootState(): {
     gameOptions: GameOptions;
@@ -521,30 +536,7 @@ export class SaveStateReconciler {
         lowHpBeepEnabled: true,
         chiptuneMode: false,
       },
-      inventory: {
-        balls: {
-          'quick-ball': 5,
-          'fast-ball': 5,
-          'net-ball': 5,
-          'ultra-ball': 10,
-          'great-ball': 15,
-          'poke-ball': 30,
-          'master-ball': 1,
-        },
-        items: {
-          potion: 5,
-          'super-potion': 2,
-          antidote: 3,
-          'parlyz-heal': 2,
-          awakening: 2,
-          revive: 1,
-        },
-        berries: {},
-        tms: ['TM54', 'TM73', 'TM99'],
-        keyItems: [],
-        money: 3000,
-        badges: [],
-      },
+      inventory: SaveStateReconciler.createEmptyBag(),
     };
   }
 
