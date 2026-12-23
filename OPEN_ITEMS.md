@@ -472,7 +472,10 @@
 ## New game inventory, 2026-12-23
 - [ ] Elm's aide Potion is missing: after the starter is chosen the original's aide gives 1 POTION on the way out of the lab (`scripts/pokecrystal_raw/maps__ElmsLab.asm`, `AideScript_GivePotion`, `verbosegiveitem POTION`). Our `elm_aide` NPC only talks, so a new game has no medicine until it buys or finds some.
 - [ ] The Bag's ITEMS tab shows an ITEMFINDER card whenever the game passes a scan handler (`BagAndMartUI.renderItemsTab`; `main.ts` always does), so a new game's Bag is not visually empty. The original gives it in `maps__EcruteakItemfinderHouse.asm` (`verbosegiveitem ITEMFINDER`); no such gift was found in `src/`. Fix both together, keeping it for existing saves.
-- [ ] New Game empties the Bag, but `main.ts` `onComplete` does not reset the Day-Care, Kurt's pending ball order, Bug Contest records or the last visited Pokémon Center, so they can carry over from a loaded save (from reading the code; not reproduced).
+- [x] New Game resets every saved field: Day-Care, Kurt's order, Bug Contest records, last visited Pokémon Center, Escape Rope spot, roaming beasts (caught / fainted) and box names. Options are kept, as in the original (`_ResetWRAM` in `engine/menus/intro_menu.asm` stops before `wOptions`).
+- [ ] Importing a save does not reload the Day-Care, Kurt's order or Bug Contest records: their managers are only filled at boot (`main.ts` `onImportSave` → `hydrateFromSaveData`), so the next save writes the old ones over the imported ones (from reading the code; not reproduced).
+- [ ] Importing a save over a loaded one adds to defeated trainers, story flags, seen/caught species and visited maps instead of replacing them (`SaveStateReconciler.hydrateGameState` never clears the sets; from reading the code; not reproduced).
+- [ ] The last visited Pokémon Center is not saved: a load outside a Center falls back to New Bark Town. The original keeps it (`wLastSpawnMapGroup`, `engine/events/whiteout.asm`).
 - [ ] ₽3000 and the empty starting Bag follow the task decision; the local `scripts/pokecrystal_raw/` subset searched has no new-game setup source to confirm them.
 - [ ] New Game has not been checked in a live browser (Vitest mock DOM only).
 

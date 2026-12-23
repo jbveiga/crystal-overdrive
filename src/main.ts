@@ -405,11 +405,9 @@ async function bootstrap() {
       Object.assign(inventory, SaveStateReconciler.createEmptyBag());
       defeatedTrainers.clear(); visitedMaps.clear(); visitedMaps.add('players_house_2f'); storyFlags.clear(); seenSpecies.clear(); caughtSpecies.clear();
       rivalName = 'SILVER';
-      boxManager.getState().boxes.forEach((b) => b.pokemon.fill(null)); boxManager.changeBox(0);
-      overworldItemManager.setCollectedFlags([]); overworldItemManager.setFruitTreePicks({});
       Object.assign(npcsByMap, createNpcsByMap()); filterInitialMapNpcs(npcsByMap, storyFlags);
-      activeNpcCache.invalidateAll(); roamingManager.sleepBeasts();
-      missionManager.deserialize(new MissionManager().serialize());
+      activeNpcCache.invalidateAll(); lastVisitedPokecenter = { mapId: 'new_bark_town', x: 13, y: 6 };
+      SaveStateReconciler.resetSavedWorld({ boxManager, overworldItemManager, roamingManager, missionManager, dayCareManager, kurtCraftingManager, bugContestManager });
       gameClock.playerSpeed = gameOptions.playerSpeedDefault;
       overworldHUD.updateSpeedDisplay(gameClock.playerSpeed);
       bagUI.setSpeedMultiplier(gameClock.playerSpeed); partyUI.setSpeedMultiplier(gameClock.playerSpeed); startMenuUI.setSpeedMultiplier(gameClock.playerSpeed);

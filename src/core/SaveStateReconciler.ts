@@ -25,7 +25,13 @@ import type {
 import { GridPhysics, type GridEntity, type TileTypeLookup } from '../world/GridPhysics';
 import { isCuttableTree } from '../world/cutTrees';
 import { StorageManager } from '../world/StorageManager';
-import type { DayCareState } from '../world/DayCareManager';
+import type { DayCareState, DayCareManager } from '../world/DayCareManager';
+import type { RoamingManager } from '../world/RoamingManager';
+import type { BoxManager } from '../world/StorageManager';
+import type { OverworldItemManager } from '../world/OverworldItemManager';
+import type { KurtCraftingManager } from '../world/KurtCraftingManager';
+import type { BugContestManager } from '../world/BugContestManager';
+import { MissionManager } from '../world/MissionManager';
 import { deduplicateAndSortTms } from './tmIds';
 import { toSpeciesId } from './speciesId';
 import { ensureGender } from './gender';
@@ -559,6 +565,27 @@ export class SaveStateReconciler {
       kurtCraftingOrder: kurtCraftingManager?.activeOrder,
       bugContestRecords: bugContestManager?.serializeRecords(),
     };
+  }
+
+  /** New Game: empties the saved records kept by managers, so nothing of a loaded save carries over. */
+  public static resetSavedWorld(world: {
+    boxManager: BoxManager;
+    overworldItemManager: OverworldItemManager;
+    roamingManager: RoamingManager;
+    missionManager: MissionManager;
+    dayCareManager: DayCareManager;
+    kurtCraftingManager: KurtCraftingManager;
+    bugContestManager: BugContestManager;
+  }): void {
+    world.boxManager.setState(StorageManager.createDefaultStorage());
+    world.overworldItemManager.setCollectedFlags([]);
+    world.overworldItemManager.setFruitTreePicks({});
+    world.roamingManager.reset();
+    world.missionManager.deserialize(new MissionManager().serialize());
+    world.dayCareManager.loadState({ slot1: null, slot2: null, hasEgg: false, stepCounter: 0 });
+    world.kurtCraftingManager.activeOrder = undefined;
+    world.bugContestManager.deserializeRecords([]);
+    setDigWarp(null);
   }
 
   /**
