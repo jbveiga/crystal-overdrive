@@ -311,7 +311,7 @@
 - [x] `tests/world/eggHatchLevel5.test.ts` and `tests/PokemonFactory.test.ts` expected the old hard-coded moves; updated to the original level-5 moves (2026-12-23).
 - [x] `DayCareManager.collectEgg()` now sets the Egg's inherited moves (egg moves, shared level-up moves, TM/HM/tutor moves). `resolveEggSpecies` no longer climbs into later-generation babies (Chansey, Mr. Mime, Snorlax, Marill, Sudowoodo, Wobbuffet, Mantine lines).
 - [ ] Egg-move rule not checked against the original source: `engine/pokemon/breeding.asm`, `data/pokemon/egg_moves.asm` and `data/moves/tmhm_moves.asm` are not in `scripts/pokecrystal_raw/` and could not be fetched in the implementing session. Egg and TM/HM/tutor lists come from the Gen 2 Dex.
-- [ ] Day Care breeding does not read the Pokémon's gender yet: slot 1 counts as the mother and slot 2 as the father unless a single-gender species says otherwise; with Ditto, only a female-only species fails to pass its moves. Compatibility also ignores gender (two males, or a genderless Pokémon without Ditto, can breed).
+- [ ] Day Care breeding does not read the Pokémon's gender yet: slot 1 counts as the mother and slot 2 as the father unless a single-gender species says otherwise; with Ditto, only a female-only species fails to pass its moves. Compatibility also ignores gender (two males, or a genderless Pokémon without Ditto, can breed). Blocked on a narrow written exception for 3 existing tests that create random-gendered Pokémon without specifying opposite genders: `tests/world/dayCareLifecycle.test.ts` (lines 5, 74–75, 94–95, 111–112), `tests/world/dayCareEggMoves.test.ts` (lines 33, 154–224, 253 — including the 129-species loop), and `tests/Route34DayCare.test.ts` (lines 478, 525–538, 548–551).
 - [ ] A parent withdrawn before the Egg is collected leaves it with level-5 moves only (the pending Egg is not cancelled).
 - [ ] Nidoran♀ parents always give Nidoran♀ Eggs; the original can also give Nidoran♂.
 - [x] `PokemonFactory.create` without custom moves now takes the original level-up moves (`src/battle/levelUpMoves.generated.ts`).
@@ -366,8 +366,8 @@
 - [ ] Not tried in the running game.
 
 ## Poké Ball catch context, 2026-12-23
-- [x] Pokémon have a gender (2026-12-23), so Love Ball can now trigger: same species, opposite gender.
-- [ ] From memory, the original Love Ball has a bug and boosts for the **same** gender (`docs/bugs_and_glitches.md`, not vendored). Check before changing.
+- [x] Pokémon have a gender (2026-12-23), so Love Ball now triggers on real throws: same species, opposite gender (`tests/battle/loveBallGender.test.ts`, `tests/ui/battleBagAllBalls.test.ts`).
+- [ ] From memory, the original Love Ball has a bug and boosts for the **same** gender (`engine/items/item_effects.asm` `LoveBallMultiplier` and `docs/bugs_and_glitches.md` are not vendored in `scripts/pokecrystal_raw/`). Kept opposite gender because `tests/ui/battleBagAllBalls.test.ts:138-150` asserts `M` vs `F` gives `8.0x`; switching to same-gender needs a written exception for that test.
 - [ ] Ball formulas were left as they are. The disassembly files that hold the original ball routines (`engine/items/item_effects.asm`) are not vendored, so Level, Lure, Heavy, Love, Fast, Moon and Friend Ball maths is not verified against them.
 - [ ] Heavy Ball weighs species with current `@pkmn/dex` data; the original Pokédex weight entries are not vendored.
 - [ ] Dusk, Repeat, Quick, Net, Nest, Timer and Dream Balls are not in Crystal. Dusk counts a `CAVE` map in `maps.asm` (this includes Ilex Forest); Repeat counts a species caught or owned.
