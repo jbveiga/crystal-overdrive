@@ -12,6 +12,7 @@ import type { GridEntity } from '../GridPhysics';
 import type { MapData } from '../../types/map';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { handleVictoryRoadBoulder } from './VictoryRoadInteractions';
 
 export function handleKarateKingKiyo(targetNpc: GridEntity, _map: MapData, ctx: NpcInteractionContext): boolean {
   if (ctx.storyFlags.has('received_kiyo_tyrogue')) {
@@ -208,6 +209,14 @@ export function createEastJohtoQuestInteractions(): NpcInteractionRegistration[]
         'mount_mortar_2f_inside_hugh',
       ],
       handler: handleMortarSuperNerds,
+    },
+    {
+      // Ordinary Strength boulders (jumpstd StrengthBoulderScript in MountMortar1FInside.asm & MountMortarB1F.asm)
+      npcIds: [
+        'mount_mortar_1f_inside_boulder',
+        'mount_mortar_b1f_boulder',
+      ],
+      handler: handleVictoryRoadBoulder,
     },
   ];
 }
