@@ -486,7 +486,9 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
           return true;
         }
 
-        if (coins >= 500) {
+        // One-time discount: repeated, selling the TM back paid more than the coins cost.
+        if (coins >= 500 && !ctx.storyFlags.has('EVENT_GOT_GAME_CORNER_PROMO_TM')) {
+          ctx.storyFlags.add('EVENT_GOT_GAME_CORNER_PROMO_TM');
           ctx.inventory.items['coins'] = coins - 500;
           ctx.inventory.tms.push(neededTm);
           BattleAudio.playOverworldSound('KEY_ITEM');

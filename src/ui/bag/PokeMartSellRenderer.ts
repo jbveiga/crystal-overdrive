@@ -8,10 +8,16 @@
 
 import { BattleAudio } from '../../audio/BattleAudio';
 import { CARD_STYLE, formatBagItemName } from './BagItemCatalogs';
-import { getSellableStock, removeSellable, type SellEntry } from './ItemSellPrices';
+import { getSellableStock, getSellableTms, removeSellable, removeSellableTm, type SellEntry } from './ItemSellPrices';
+import { BAG_TM_HM_ITEMS } from './BagTMCatalog';
 import type { MartRendererContext } from './PokeMartRenderer';
 
 const MAX_MONEY = 999999; // original wallet cap
+
+function displayName(id: string): string {
+  const tm = BAG_TM_HM_ITEMS[id];
+  return tm ? `${id} ${tm.name}` : formatBagItemName(id);
+}
 
 const BUTTON_STYLE =
   "min-height:44px;min-width:44px;background:#1E293B;color:#F6F8F3;border:1.5px solid #475569;border-radius:6px;padding:8px 14px;font-family:'Space Mono',monospace;font-weight:800;font-size:11px;cursor:pointer;box-shadow:0 3px 0 0 #070B14;";
@@ -64,8 +70,8 @@ export class PokeMartSellRenderer {
     ctx.container.innerHTML = '';
     PokeMartSellRenderer.renderModeBar(ctx, 'SELL');
 
-    const stock = getSellableStock(ctx.inventory).sort((a, b) =>
-      formatBagItemName(a.id).localeCompare(formatBagItemName(b.id))
+    const stock = [...getSellableStock(ctx.inventory), ...getSellableTms(ctx.inventory)].sort((a, b) =>
+      displayName(a.id).localeCompare(displayName(b.id))
     );
     if (stock.length === 0) {
       ctx.container.appendChild(
@@ -77,7 +83,7 @@ export class PokeMartSellRenderer {
     for (const entry of stock) {
       const card = row(
         'mart-sell-row',
-        text(formatBagItemName(entry.id), 'mart-sell-name', 'flex:1;font-weight:800;color:#F6F8F3;font-size:14px;'),
+        text(displayName(entry.id), 'mart-sell-name', 'flex:1;font-weight:800;color:#F6F8F3;font-size:14px;'),
         text(`x${entry.count}`, 'mart-sell-count', "font-family:'Space Mono',monospace;font-weight:800;color:#FFD028;"),
         text(`$${entry.unitPrice} each`, 'mart-sell-price', "font-family:'Space Mono',monospace;color:#38BDF8;font-size:12px;"),
         button('SELL', 'mart-sell-btn', () => {
@@ -93,7 +99,7 @@ export class PokeMartSellRenderer {
 
   private static renderConfirm(ctx: MartRendererContext, entry: SellEntry): void {
     let quantity = 1;
-    const name = formatBagItemName(entry.id);
+    const name = displayName(entry.id);
     const quantityEl = text('', 'mart-sell-qty', "font-family:'Space Mono',monospace;font-weight:800;min-width:40px;text-align:center;");
     const totalEl = text('', 'mart-sell-total', "font-family:'Space Mono',monospace;font-weight:800;color:#FFD028;");
     const setQuantity = (next: number) => {
@@ -120,7 +126,9 @@ export class PokeMartSellRenderer {
       row(
         'mart-sell-actions',
         button('CONFIRM', 'mart-sell-confirm-btn', () => {
-          const sold = removeSellable(ctx.inventory, entry.id, quantity);
+          const sold = BAG_TM_HM_ITEMS[entry.id]
+            ? removeSellableTm(ctx.inventory, entry.id)
+            : removeSellable(ctx.inventory, entry.id, quantity);
           const earned = sold * entry.unitPrice;
           ctx.inventory.money = Math.max(ctx.inventory.money, Math.min(MAX_MONEY, ctx.inventory.money + earned));
           BattleAudio.playMenuSound('CONFIRM');

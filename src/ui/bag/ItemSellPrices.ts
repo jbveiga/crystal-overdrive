@@ -2,7 +2,7 @@
  * @fileoverview Poké Mart sell prices (half the buy price) and sellable-stock helpers.
  * @module ui/bag/ItemSellPrices
  * @role ItemSellPrices Catalog
- * @exports normalizeSellId, getSellPrice, getSellableStock, removeSellable, SellEntry
+ * @exports normalizeSellId, getSellPrice, getSellableStock, removeSellable, getSellableTms, removeSellableTm, SellEntry
  * @layer ui
  */
 
@@ -13,11 +13,37 @@ import {
   MART_REPEL_CATALOG,
   type BagInventory,
 } from './BagItemCatalogs';
+import { deduplicateAndSortTms, normalizeTmId } from '../../core/tmIds';
+
+/** Buy prices of TM01..TM50 in order, from data/items/attributes.asm. HMs and non-Crystal TM ids have none. */
+const TM_BUY_PRICES = [
+  3000, 2000, 3000, 2000, 1000, 3000, 2000, 1000, 1000, 3000, // TM01-TM10
+  2000, 1000, 1000, 3000, 3000, 3000, 3000, 2000, 3000, 3000, // TM11-TM20
+  1000, 3000, 3000, 3000, 2000, 3000, 1000, 2000, 2000, 3000, // TM21-TM30
+  3000, 2000, 3000, 1000, 1000, 1000, 2000, 2000, 2000, 1000, // TM31-TM40
+  3000, 3000, 1000, 3000, 3000, 3000, 3000, 3000, 3000, 2000, // TM41-TM50
+];
+
+/** Owned TMs a shop buys. They come from `inventory.tms` only: a TM is owned once, however it is spelled. */
+export function getSellableTms(inventory: BagInventory): SellEntry[] {
+  return deduplicateAndSortTms(inventory.tms).flatMap((id) => {
+    const price = id.startsWith('TM') ? TM_BUY_PRICES[Number(id.slice(2)) - 1] : undefined;
+    return price ? [{ id, count: 1, unitPrice: Math.floor(price / 2) }] : [];
+  });
+}
+
+/** Removes every spelling of one TM and returns how many TMs were removed (0 or 1). */
+export function removeSellableTm(inventory: BagInventory, id: string): number {
+  const kept = (inventory.tms ?? []).filter((raw) => normalizeTmId(raw) !== id);
+  const removed = kept.length < (inventory.tms ?? []).length ? 1 : 0;
+  inventory.tms = kept;
+  return removed;
+}
 
 /**
  * Buy prices for items no shop catalog prices, as in the original's data/items/attributes.asm
  * (checked by tests/ui/itemPrices.test.ts). Anything absent here and in the catalogs cannot be sold:
- * key items, TMs/HMs, Master Ball and items not in Crystal. A listed price of 0 (Moon Stone) is still
+ * key items, HMs (TMs are priced above), Master Ball and items not in Crystal. A listed price of 0 (Moon Stone) is still
  * offered, for $0.
  */
 const UNSTOCKED_BUY_PRICES: Record<string, number> = {

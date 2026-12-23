@@ -113,7 +113,11 @@
 - [ ] Move `scripts/pokecrystal_raw/pending/data__items__attributes.asm` up to `scripts/pokecrystal_raw/` (the move needed an approval) and update the path in the header of `src/core/ppItems.ts`.
 - [ ] Goldenrod bargain merchant prices (`BARGAIN_SHOP_ITEMS`) come from a different original table (`data/items/bargain_shop.asm`, not vendored) and are unchecked.
 - [ ] Net, Nest, Quick, Dusk, Timer, Repeat and Dream Balls and Link Stone are not in the original, so their prices have no source.
-- [ ] Mart selling: TMs cannot be sold (the original allows it). Many TM givers are guarded only by `!inventory.tms.includes(...)`, so a sold TM would be handed out again for unlimited money. Move those guards to story flags, then add TM prices.
+- [x] Mart selling: TM01–TM50 sell for half the original price. Every live gift was already behind a story or defeat flag; the one repeatable money loop was the Game Corner 500-coin TM discount, now one-time.
+- [ ] Loading a save that owns TM38 (also Blaine's gift here) counts as having used the Game Corner 500-coin discount.
+- [ ] Unreachable TM code, overridden by later router registrations: `kantoLeaderConfigs` entries for leaders with their own handler (at least Misty `TM03` and Sabrina `TM29` never give their TM), and the `DRAGON_ELDER_EVENT` handler in `MidToLateJohtoQuestInteractions.ts`.
+- [ ] No `giveitem TM_*` in the original gym scripts for Brock, Lt. Surge, Blaine or Blue, but ours give one; some dialogue names the wrong move (TM34 as "ROLLOUT"). The Goldenrod Game Corner's ¥5,500 and 500-coin TM purchases are not in the original either.
+- [ ] Unverified (the sell routine is not vendored): the original may show HMs when selling and refuse them; ours does not list them.
 - [ ] Some gifts store one item under two keys (fire/leaf/water/thunder stone, King's Rock, Soft Sand, Lure Ball, Ultra Ball), so the player gets two; the Bag already counted both and now both can be sold.
 - [ ] Mart selling: `dome_fossil`, `helix_fossil`, `old_amber`, `oran-berry` and `pecha-berry` do not exist in Crystal and have no sell price.
 - [ ] Mart selling: Pearl, Big Pearl, TinyMushroom and BigMushroom can be sold but nothing in the game gives them yet.

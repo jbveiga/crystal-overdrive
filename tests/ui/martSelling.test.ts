@@ -144,13 +144,20 @@ describe('Poké Mart selling', () => {
     }
   });
 
-  it('never lists key items, TMs, HMs, Master Ball or items the original does not have', () => {
-    open({
+  it('never lists key items, HMs, Master Ball or items the original does not have', () => {
+    const refused = {
       items: Object.fromEntries([...NOT_SELLABLE, 'coin-case'].map((id) => [id, 1])),
       balls: { 'master-ball': 1 } as BagInventory['balls'],
-      tms: ['TM01', 'HM01'],
       keyItems: ['BICYCLE', 'old_rod', 'MYSTERY EGG'],
-    });
+    };
+    // An owned TM is the only thing listed: the original's TM01 has no CANT_TOSS, HM01 does.
+    open({ ...refused, tms: ['TM01', 'HM01'] });
+    press('.mart-mode-sell');
+    expect(rows().map((r) => r.getAttribute('data-sell-id'))).toEqual(['TM01']);
+    expect(textOf('.mart-sell-price', rows()[0])).toBe('$1500 each');
+
+    resetDefaultContainers(mockDoc);
+    open({ ...refused, tms: ['HM01'] });
     press('.mart-mode-sell');
     expect(rows()).toHaveLength(0);
     expect(content().querySelector('.mart-sell-empty')).not.toBeNull();
