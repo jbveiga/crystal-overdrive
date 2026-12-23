@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Original feature audit (169 specials / 55 event families), 2026-12-23
+- [x] Full audit written to `docs/original-feature-audit.md` from vendored `scripts/pokecrystal_raw/data__events__special_pointers.asm` (169 specials: `33 present`, `33 partial`, `103 missing`) and `.pokecrystal-ref/engine/events/` (55 event script families: `28 present`, `15 partial`, `12 missing`), checked by `tests/docs/originalFeatureAudit.test.ts`.
+- [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
+  - `MoveDeletion` (`move_deleter.asm`), `MoveTutor` (`move_tutor.asm`), `BankOfMom` (`mom.asm` / `mom_phone.asm`), `CheckForLuckyNumberWinners` / `lucky_number.asm`, `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `CheckPokerus` (`pokerus/`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `TrainerHouse`, `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `SlotMachine`, `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
+- [ ] **Partial specials/families needing parity follow-ups**:
+  - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `BuenaPrize` / `buena.asm` (fixed password & Ultra Ball extra to confirm instead of Blue Card point shop), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
+
 ## Move effects audit follow-ups (251 moves / 135 `EFFECT_*`), 2026-12-23
 - [x] Fixed 3 effects verified against vendored original asm (`scripts/pokecrystal_raw/engine__battle__move_effects__heal_bell.asm`, `engine__battle__move_effects__psych_up.asm`, `data__moves__moves.asm`):
   - `EFFECT_HEAL_BELL` (`healbell`): clears `attackerVolatile.nightmare`, cures user and entire `attackerParty` status, emits `A bell chimed!`.
