@@ -4,8 +4,7 @@
  * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, applyStepFriendship, applyFaintFriendship
  * @layer core
  *
- * Follows Pokémon Crystal's data/events/happiness_changes.asm. That file is not vendored in
- * scripts/pokecrystal_raw/, so every number here is written from memory (see OPEN_ITEMS.md).
+ * Follows Pokémon Crystal's data/events/happiness_changes.asm.
  */
 
 import type { PokemonInstance } from '../types/game';
@@ -21,8 +20,8 @@ const FAINTED: Change = [-1, -1, -1];
 const BEATEN_BY_STRONG_FOE: Change = [-5, -5, -10];
 const STRONG_FOE_LEVEL_GAP = 30;
 
-/** Unverified: the original may only add the point every 512 steps (see OPEN_ITEMS.md). */
-export const FRIENDSHIP_STEP_INTERVAL = 128;
+/** Original calls StepHappiness every 256 steps and acts every second call (+1 per 512 steps). */
+export const FRIENDSHIP_STEP_INTERVAL = 512;
 
 function change(pokemon: PokemonInstance, by: Change): void {
   if (pokemon.isEgg) return;

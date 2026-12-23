@@ -13,6 +13,7 @@ import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import { applyPpItem, getPpItem } from '../../core/ppItems';
+import { gainLevelFriendship } from '../../core/friendship';
 
 export interface FieldItemContext {
   bucket: Partial<Record<string, number>>;
@@ -135,6 +136,7 @@ export class BagFieldItems {
     const next = target.nextLevelExp ?? Math.pow(target.level + 1, 3);
     const exp = target.exp ?? Math.pow(target.level, 3);
     PokemonFactory.gainExp(target, Math.max(0, next - exp));
+    gainLevelFriendship(target);
     BattleAudio.playBallEvent('LEVEL_UP');
     ctx.showFeedback(`🎉 ${target.nickname} grew to Lv. ${target.level}!`);
     ctx.reRender();

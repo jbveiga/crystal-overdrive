@@ -215,7 +215,7 @@ describe('friendship from level ups, walking and fainting', () => {
     expect(lead.friendship).toBe(70);
   });
 
-  it('adds one point to every non-egg party member each 128 steps', () => {
+  it('adds one point to every non-egg party member each 512 steps', () => {
     const dayCare = new DayCareManager();
     const fainted = mon('pidgey', 199);
     fainted.currentHp = 0;
@@ -224,17 +224,17 @@ describe('friendship from level ups, walking and fainting', () => {
     egg.eggSteps = 9999;
     const party = [mon('rattata', 70), fainted, mon('zubat', 255), egg];
     const values = () => party.map((p) => p.friendship);
-    walk(party, dayCare, 127);
+    walk(party, dayCare, 511);
     expect(values()).toEqual([70, 199, 255, 70]);
     walk(party, dayCare, 1);
     expect(values()).toEqual([71, 200, 255, 70]);
-    walk(party, dayCare, 128);
+    walk(party, dayCare, 512);
     expect(values()).toEqual([72, 201, 255, 70]);
   });
 
   it('walking and then levelling up reaches a friendship evolution', async () => {
     const lead = mon('golbat', 217);
-    walk([lead], new DayCareManager(), 128);
+    walk([lead], new DayCareManager(), 512);
     expect(lead.friendship).toBe(218);
     await winOneLevel(lead);
     expect(lead.speciesId).toBe('crobat');

@@ -386,9 +386,9 @@
 - [ ] Not tried in the running game.
 
 ## Friendship from level-ups, walking and fainting, 2026-12-23
-- [ ] Unverified: `data/events/happiness_changes.asm` and the routines that call it are not vendored and could not be downloaded. The values in `src/core/friendship.ts` are from memory.
-- [ ] Walking interval conflict: we add +1 every 128 steps (as the task states). From memory, the original calls `StepHappiness` every 256 steps and it acts on every other call (+1 per 512 steps). Check, then change `FRIENDSHIP_STEP_INTERVAL` and the test.
-- [ ] Rare Candy gives no friendship. From memory the original gives the level-up gain, but `tests/ui/bagRareCandyAndPp.test.ts` ("does not evolve by friendship below 220", Golbat at 219) would then evolve. Needs a written exception.
+- [x] Values in `src/core/friendship.ts` verified by the orchestrator (2026-12-23) against `data/events/happiness_changes.asm`; unverified comments removed.
+- [x] Walking interval set to 512 steps (2026-12-23): `engine/overworld/events.asm` calls `StepHappiness` every 256 steps and `StepHappiness` (`engine/events/happiness_egg.asm`) acts every second call (+1 per 512 steps). `FRIENDSHIP_STEP_INTERVAL` and `tests/ui/friendshipGains.test.ts` updated.
+- [x] Rare Candy now gives the level-up friendship gain (`RareCandyEffect` calls `LevelUpHappinessMod`, 2026-12-23). `BagFieldItems.useRareCandy` calls `gainLevelFriendship(target)`; `tests/ui/bagRareCandyAndPp.test.ts` updated per written exception (219 -> 217 for the non-evolving check, plus a new test for Golbat at 219 evolving after a candy).
 - [ ] Not done: the larger level-up gain where the Pokémon was caught (no caught location is stored), Gym Leader battle and learned-move gains, overworld poison fainting (there is no overworld poison).
 - [ ] Vitamins (+10) and the Goldenrod haircuts (+15/+10) do not use the original's tiered values.
 - [ ] After a won battle every conscious party member is checked for evolution, not only those that levelled up. With walking now raising friendship, a Pokémon can reach 220 on foot and evolve after a battle it gained no level in.

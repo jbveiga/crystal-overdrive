@@ -267,10 +267,21 @@ describe('Bag: Rare Candy used from the real screen', () => {
   it('does not evolve by friendship below 220', async () => {
     const scene = skipScene();
     const target = PokemonFactory.create('golbat', 20, ['tackle']);
-    target.friendship = 219;
+    target.friendship = 217;
     await candy('rare_candy', target);
     expect(target.level).toBe(21);
     expect(scene).not.toHaveBeenCalled();
+  });
+
+  it('evolves Golbat at 219 after a Rare Candy raises friendship to 221', async () => {
+    const scene = skipScene();
+    const target = PokemonFactory.create('golbat', 20, ['tackle']);
+    target.friendship = 219;
+    await candy('rare_candy', target);
+    expect(target.level).toBe(21);
+    expect(target.friendship).toBe(221);
+    expect(scene).toHaveBeenCalledTimes(1);
+    expect(target.speciesId).toBe('crobat');
   });
 
   it('teaches the new level move into a free slot', async () => {
