@@ -54,18 +54,7 @@ function parseRawAsmGiftsAndStaticEncounters(): RawAsmEntry[] {
  * Every other givepoke / giveegg / loadwildmon entry in maps__*.asm must be
  * covered by the live interaction assertions below.
  */
-const ALLOWED_GAPS = new Set<string>([
-  // Celadon Game Corner Prize Room — NPCs exist with flavor text only (OPEN_ITEMS.md)
-  'maps__CeladonGameCornerPrizeRoom.asm:givepoke:PIKACHU:25',
-  'maps__CeladonGameCornerPrizeRoom.asm:givepoke:PORYGON:15',
-  'maps__CeladonGameCornerPrizeRoom.asm:givepoke:LARVITAR:40',
-  // Route 29 Catching Tutorial — not implemented (OPEN_ITEMS.md)
-  'maps__Route29.asm:loadwildmon:RATTATA:5',
-  // Team Rocket Base B1F exploding traps — not implemented (OPEN_ITEMS.md)
-  'maps__TeamRocketBaseB1F.asm:loadwildmon:VOLTORB:23',
-  'maps__TeamRocketBaseB1F.asm:loadwildmon:GEODUDE:21',
-  'maps__TeamRocketBaseB1F.asm:loadwildmon:KOFFING:21',
-]);
+const ALLOWED_GAPS = new Set<string>([]);
 
 const COVERED_KEYS = new Set<string>([
   'maps__ElmsLab.asm:givepoke:CYNDAQUIL:5',
@@ -87,6 +76,13 @@ const COVERED_KEYS = new Set<string>([
   'maps__UnionCaveB2F.asm:loadwildmon:LAPRAS:20',
   'maps__VermilionCity.asm:loadwildmon:SNORLAX:50',
   'maps__WhirlIslandLugiaChamber.asm:loadwildmon:LUGIA:60',
+  'maps__CeladonGameCornerPrizeRoom.asm:givepoke:PIKACHU:25',
+  'maps__CeladonGameCornerPrizeRoom.asm:givepoke:PORYGON:15',
+  'maps__CeladonGameCornerPrizeRoom.asm:givepoke:LARVITAR:40',
+  'maps__Route29.asm:loadwildmon:RATTATA:5',
+  'maps__TeamRocketBaseB1F.asm:loadwildmon:VOLTORB:23',
+  'maps__TeamRocketBaseB1F.asm:loadwildmon:GEODUDE:21',
+  'maps__TeamRocketBaseB1F.asm:loadwildmon:KOFFING:21',
 ]);
 
 function makeMockCtx(overrides: Partial<NpcInteractionContext> = {}): {
