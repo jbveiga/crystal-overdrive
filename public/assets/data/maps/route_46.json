@@ -2200,8 +2200,8 @@
       "x": 14,
       "y": 5,
       "targetMapId": "dark_cave_violet_entrance",
-      "targetX": 17,
-      "targetY": 15
+      "targetX": 35,
+      "targetY": 33
     }
   ],
   "bgEvents": [

@@ -5426,8 +5426,8 @@
       "x": 2,
       "y": 5,
       "targetMapId": "dark_cave_blackthorn_entrance",
-      "targetX": 3,
-      "targetY": 15
+      "targetX": 23,
+      "targetY": 3
     }
   ],
   "bgEvents": [

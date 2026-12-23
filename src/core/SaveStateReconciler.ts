@@ -86,7 +86,12 @@ export function normalizeLegacySpeciesIds(save: SaveData): void {
 }
 
 /** Maps rebuilt from their original layout: older saves may stand inside the new terrain. */
-const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set(['silver_cave_outside', 'route_23']);
+const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set([
+  'silver_cave_outside',
+  'route_23',
+  'dark_cave_violet_entrance',
+  'dark_cave_blackthorn_entrance',
+]);
 /** dx, dy and the one-way ledge collision value that can be hopped in that direction. */
 const STEPS = [[0, -1, 5], [0, 1, 4], [-1, 0, 6], [1, 0, 7]] as const;
 

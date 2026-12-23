@@ -48,7 +48,7 @@ const UNSTOCKED_SELL: Record<string, number> = {
   'focus-band': 100, 'quick-claw': 50, 'kings-rock': 50, 'metal-coat': 50, 'dragon-scale': 1050,
   'up-grade': 1050, 'berserk-gene': 100, charcoal: 4900, 'mystic-water': 50, 'miracle-seed': 50,
   'soft-sand': 50, 'sharp-beak': 50, 'pink-bow': 50, 'black-belt': 50, 'hard-stone': 50,
-  'poison-barb': 50, 'spell-tag': 50, magnet: 50, nevermeltice: 50, 'flower-mail': 25,
+  'poison-barb': 50, 'spell-tag': 50, magnet: 50, nevermeltice: 50, 'flower-mail': 25, blackglasses: 50,
   'level-ball': 75, 'lure-ball': 75, 'moon-ball': 75, 'friend-ball': 75, 'heavy-ball': 75,
   'love-ball': 75, berry: 5, 'gold-berry': 5, psncureberry: 5, przcureberry: 5, 'burnt-berry': 5,
   'ice-berry': 5, 'bitter-berry': 5, 'mint-berry': 5, mysteryberry: 5, 'red-apricorn': 100,

@@ -356,6 +356,13 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         ]
       ),
     ],
+    // maps__DarkCaveVioletEntrance.asm / maps__DarkCaveBlackthornEntrance.asm object events
+    dark_cave_violet_entrance: ([[16, 14], [27, 6], [7, 14], [36, 31]] as const).map(([x, y], i) =>
+      makeNpc(`dark_cave_violet_entrance_rock_${i + 1}`, x, y, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' })
+    ),
+    dark_cave_blackthorn_entrance: [
+      makeNpc('dark_cave_blackthorn_pharmacist', 7, 3, 'DOWN', 'super_nerd', 'PHARMACIST', []),
+    ],
     union_cave_1f: [
       makeNpc('hiker_daniel', 3, 6, 'RIGHT', 'fat_man', '🥾 HIKER DANIEL', 
         ['Whoa! You broke through my rock defenses!'],

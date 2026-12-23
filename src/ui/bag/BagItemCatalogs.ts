@@ -548,6 +548,7 @@ export const ITEM_DISPLAY_NAMES: Record<string, string> = {
   'spell-tag': 'Spell Tag',
   magnet: 'Magnet',
   nevermeltice: 'NeverMeltIce',
+  blackglasses: 'BlackGlasses',
   // Fossils & special items placed in inventory.items by scripts
   'dome-fossil': 'Dome Fossil',
   'helix-fossil': 'Helix Fossil',

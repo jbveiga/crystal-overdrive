@@ -147,12 +147,12 @@ describe('Rock Smash field move and breakable rocks (canonical pokecrystal)', ()
 
   it('places every SPRITE_ROCK / SPRITEMOVEDATA_SMASHABLE_ROCK from pokecrystal maps__*.asm at exact coordinates on walkable tiles', () => {
     const asmRocks = parseAllAsmSmashableRocks();
-    expect(asmRocks.length).toBe(12);
+    expect(asmRocks.length).toBe(16);
 
     const existingAsmRocks = asmRocks.filter((r) =>
       fs.existsSync(path.join(jsonMapsDir, `${r.mapId}.json`))
     );
-    expect(existingAsmRocks.length).toBe(12);
+    expect(existingAsmRocks.length).toBe(16);
 
     const npcsByMap = createNpcsByMap();
     const byMap = new Map<string, AsmRockEntry[]>();

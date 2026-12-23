@@ -81,6 +81,34 @@ export const handleRoute45And46Trainer: NpcInteractionHandler = (targetNpc, _map
  */
 export function getRoute45And46Interactions(): NpcInteractionRegistration[] {
   return [
+    // Dark Cave Pharmacist — BlackGlasses (`maps__DarkCaveBlackthornEntrance.asm`)
+    {
+      npcIds: ['dark_cave_blackthorn_pharmacist'],
+      handler: (targetNpc, _map, ctx) => {
+        const speaker = targetNpc?.speaker || 'PHARMACIST';
+        const after = ["BLACKGLASSES ups the power of dark-type moves."];
+        if (ctx.storyFlags.has('EVENT_GOT_BLACKGLASSES_IN_DARK_CAVE')) {
+          ctx.openDialogue(after, speaker);
+          return true;
+        }
+        ctx.storyFlags.add('EVENT_GOT_BLACKGLASSES_IN_DARK_CAVE');
+        ctx.addOverworldItemToInventory('blackglasses');
+        ctx.audioManager?.playSfx?.('sfx_badge_get');
+        ctx.openDialogue(
+          [
+            'Whoa! You startled me there!',
+            "I had my BLACKGLASSES on, so I didn't notice you at all.",
+            "What am I doing here? Hey, don't you worry about it.",
+            "I'll give you a pair of BLACKGLASSES, so forget you saw me, OK?",
+            `${ctx.playerName || 'Player'} received BLACKGLASSES!`,
+            ...after,
+          ],
+          speaker,
+          () => ctx.saveCurrentGame?.()
+        );
+        return true;
+      },
+    },
     {
       npcIds: ['route_29_route_46_gate_officer'],
       actions: ['ROUTE_46_GATE_OFFICER'],

@@ -418,18 +418,9 @@ function buildMapFromBlk({
         const my = by * 2 + dy;
         const idx = my * width + mx;
         tileMap[idx] = renderQuadrant64(ts, quads[q], roofGroup);
-        // Mark South-facing one-way ledge cliff tiles (bottom 8x8 tiles 0x4b/0x4c/0x4d) as collision 4
-        // Battle Tower Outside has no HOP collisions; $4b-$4d are plain paving there.
-        const isSouthLedgeRim =
-          ts.isOutdoor &&
-          ts.tsName !== 'battle_tower_outside' &&
-          (quads[q][2] === 0x4b || quads[q][2] === 0x4c || quads[q][2] === 0x4d) &&
-          (quads[q][3] === 0x4b || quads[q][3] === 0x4c || quads[q][3] === 0x4d);
-        let coll = colls[q];
-        if (coll === 0 && isSouthLedgeRim) {
-          coll = 4;
-        }
-        collisionGrid[idx] = coll;
+        // Ledges come only from the tileset's collision file, never from 8x8 tile ids:
+        // the same id is a cliff rim in one tileset and bridge planks in another.
+        collisionGrid[idx] = colls[q];
       }
     }
   }
@@ -1735,6 +1726,33 @@ buildMapFromBlk({
       speaker: '🖥️ ARCHAEOLOGY TERMINAL',
       pages: ['An elaborate academic research terminal decoding ancient UNOWN symbols.'],
     },
+  ],
+});
+
+buildMapFromBlk({
+  id: 'dark_cave_violet_entrance',
+  name: 'Dark Cave',
+  tileset: 'cave', // TILESET_DARK_CAVE: the cave blocks, shown with the dark palette
+  blkFile: 'maps__DarkCaveVioletEntrance.blk',
+  blocksW: 20,
+  blocksH: 18,
+  warps: [
+    { x: 3, y: 15, targetMapId: 'route_31', targetX: 34, targetY: 6 },
+    { x: 17, y: 1, targetMapId: 'dark_cave_blackthorn_entrance', targetX: 3, targetY: 25 },
+    { x: 35, y: 33, targetMapId: 'route_46', targetX: 14, targetY: 6 },
+  ],
+});
+
+buildMapFromBlk({
+  id: 'dark_cave_blackthorn_entrance',
+  name: 'Dark Cave',
+  tileset: 'cave',
+  blkFile: 'maps__DarkCaveBlackthornEntrance.blk',
+  blocksW: 15,
+  blocksH: 18,
+  warps: [
+    { x: 23, y: 3, targetMapId: 'route_45', targetX: 2, targetY: 6 },
+    { x: 3, y: 25, targetMapId: 'dark_cave_violet_entrance', targetX: 17, targetY: 1 },
   ],
 });
 
