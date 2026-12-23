@@ -329,6 +329,13 @@ export class BattleSessionController {
       for (const ev of result.events) {
         if (ev.type === 'MESSAGE') {
           await ctx.battleHUD.showMessage(ev.text);
+        } else if (ev.type === 'SWITCH' && battleSM.isDoubleBattle) {
+          // Either slot of either side may have changed: read the leads back from the state machine
+          [activePlayerPokemon, opponentPokemon] = [battleSM.playerPokemon, battleSM.enemyPokemon];
+          ctx.seenSpecies.add(ev.newPokemon.speciesId);
+          if (ev.newPokemon === activePlayerPokemon) await ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon);
+          if (ev.newPokemon === opponentPokemon) await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
+          bindBattleHudForActiveFoe();
         } else if (ev.type === 'SWITCH') {
           const isPlayerSwitch = ctx.playerParty.includes(ev.newPokemon);
           if (isPlayerSwitch) {
@@ -372,11 +379,8 @@ export class BattleSessionController {
           ctx.battleHUD.updateHpByUid(ev.targetId, ev.remainingHp);
         } else if (ev.type === 'HEAL') {
           BattleAudio.playMenuSound('HEAL');
-          if (ev.targetId === activePlayerPokemon.uid) {
-            ctx.battleHUD.updateHp(true, ev.remainingHp, activePlayerPokemon.stats.hp);
-          } else {
-            ctx.battleHUD.updatePartyDock();
-          }
+          ctx.battleHUD.updatePartyDock();
+          ctx.battleHUD.updateHpByUid(ev.targetId, ev.remainingHp); // whichever card it is
           ctx.battleHUD.updateStatusBadges();
         } else if (ev.type === 'RESIDUAL_DAMAGE') {
           const isPlayerTarget =
@@ -605,6 +609,8 @@ export class BattleSessionController {
               onSelected: async (nextPokemon: PokemonInstance) => {
                 activePlayerPokemon = nextPokemon;
                 battleSM.playerPokemon = nextPokemon;
+                // A fainted Stadium partner is a copy of a party member who may now be sent in
+                if (battleSM.playerPartner?.uid === nextPokemon.uid) battleSM.playerPartner = undefined;
                 if (hasAmuletCoin(nextPokemon)) {
                   battleSM.amuletCoinActive = true;
                 }

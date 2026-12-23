@@ -397,6 +397,29 @@ export function executeBatonPassSwap({
   );
 }
 
+/** Withdraws the lead player Pokémon and sends out `switchPokemon` (Spikes included). */
+export function swapPlayerLead(
+  state: BattleStateMachine,
+  switchPokemon: PokemonInstance,
+  events: BattleEvent[]
+): void {
+  const oldName = state.playerPokemon.nickname;
+  state.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
+  state.playerPokemon.isTrapped = false;
+  restoreVolatileBackups(state.playerPokemon, state.volatiles.get(state.playerPokemon.uid));
+  resetVolatile(state.volatiles, state.playerPokemon.uid);
+
+  state.playerPokemon = switchPokemon;
+  state.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
+  resetVolatile(state.volatiles, state.playerPokemon.uid);
+
+  events.push({ type: 'MESSAGE', text: `${oldName}, switch out! Come back!` });
+  events.push({ type: 'SWITCH', newPokemon: state.playerPokemon });
+  events.push({ type: 'MESSAGE', text: `Go! ${state.playerPokemon.nickname}!` });
+
+  applySpikesOnSwitch(state.playerPokemon, state.sides.player, events);
+}
+
 export interface PlayerSwitchRoundParams {
   state: BattleStateMachine;
   switchPokemon: PokemonInstance;
@@ -434,7 +457,6 @@ export function executePlayerSwitchRound({
       isBattleOver: false,
     };
   }
-  const oldName = state.playerPokemon.nickname;
   // Pick enemy's move before switching so Pursuit can intercept the outgoing Pokémon (core.asm:4157)
   const enemyMoves = state.enemyPokemon.moves;
   const enemyLocked = state.getLockedMoveId(state.enemyPokemon.uid);
@@ -456,20 +478,7 @@ export function executePlayerSwitchRound({
     if (faintAfterPursuit) return faintAfterPursuit;
   }
 
-  state.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
-  state.playerPokemon.isTrapped = false;
-  restoreVolatileBackups(state.playerPokemon, state.volatiles.get(state.playerPokemon.uid));
-  resetVolatile(state.volatiles, state.playerPokemon.uid);
-
-  state.playerPokemon = switchPokemon;
-  state.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
-  resetVolatile(state.volatiles, state.playerPokemon.uid);
-
-  events.push({ type: 'MESSAGE', text: `${oldName}, switch out! Come back!` });
-  events.push({ type: 'SWITCH', newPokemon: state.playerPokemon });
-  events.push({ type: 'MESSAGE', text: `Go! ${state.playerPokemon.nickname}!` });
-
-  applySpikesOnSwitch(state.playerPokemon, state.sides.player, events);
+  swapPlayerLead(state, switchPokemon, events);
   const faintAfterSpikes = checkFaints(events);
   if (faintAfterSpikes) return faintAfterSpikes;
 

@@ -105,6 +105,8 @@ export interface EnemyAiStateView {
   playerPokemon: PokemonInstance;
   enemyPokemon: PokemonInstance;
   enemyParty?: PokemonInstance[];
+  /** Who may be switched in, when narrower than the whole team (Double Battles). */
+  switchParty?: PokemonInstance[];
   trainerClass?: TrainerClassId;
   trainerName: string;
   trainerItems: [string | null, string | null];
@@ -198,7 +200,7 @@ export function tryEnemySwitchOrItem(
   const switchDecision = evaluateEnemySwitch({
     enemy: state.enemyPokemon,
     player: state.playerPokemon,
-    enemyParty: state.enemyParty,
+    enemyParty: state.switchParty ?? state.enemyParty,
     itemSwitchFlags: attrs.itemSwitchFlags,
     enemyVolatiles,
     playerUsedMoves: state.playerUsedMoves,

@@ -107,6 +107,8 @@ export interface ExecuteMoveParams {
   defenderIsSwitching?: boolean;
   /** Optional preferred switch target for Baton Pass. */
   preferredBatonPassTarget?: PokemonInstance;
+  /** Who Baton Pass may bring in, when narrower than `attackerParty` (Double Battles). */
+  batonPassParty?: PokemonInstance[];
   /** Callback invoked when Baton Pass switches the user out to `incoming`. */
   onBatonPass?: (incoming: PokemonInstance) => void;
   /** True when the battle is a trainer battle (for Roar, Whirlwind, Teleport). */
@@ -146,6 +148,7 @@ export function executeMove({
   subMoveDepth = 0,
   defenderIsSwitching = false,
   preferredBatonPassTarget,
+  batonPassParty,
   onBatonPass,
   isTrainerBattle = false,
   battleType,
@@ -504,6 +507,16 @@ export function executeMove({
           allCombatants,
           skipPreTurnChecks: true,
           subMoveDepth: subMoveDepth + 1,
+          // A called Roar, Teleport or Baton Pass follows the same switch rules as a chosen one
+          preferredBatonPassTarget,
+          batonPassParty,
+          onBatonPass,
+          isTrainerBattle,
+          battleType,
+          defenderParty,
+          onWildFlee,
+          onForcedSwitch,
+          onPayDay,
         }),
     })
   ) {
@@ -520,7 +533,7 @@ export function executeMove({
       events,
       attackerVolatile,
       defenderVolatile,
-      attackerParty,
+      attackerParty: batonPassParty ?? attackerParty,
       preferredBatonPassTarget,
       onBatonPass,
     })
