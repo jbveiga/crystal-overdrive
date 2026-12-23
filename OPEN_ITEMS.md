@@ -274,9 +274,9 @@
 - [x] Updated `src/world/OverworldTickerCoordinator.ts` egg hatching to: (1) check `Boolean(p.isOddEgg)` instead of `p.isOddEgg || Boolean(oddEggMoves[p.speciesId])` so Day-Care eggs of baby species do not falsely get Odd Egg `dizzypunch`, (2) name every hatched Pokémon via `PokemonFactory.formatSpeciesName(hatchSpecies)` and use `${p.nickname}` in the hatch dialogue message, (3) preserve inherited moves already stored on `p.moves`, and (4) fall back to the species' own moves from `PokemonFactory.create(hatchSpecies, PokemonFactory.EGG_LEVEL)` instead of hardcoding `['metronome', 'charm']`.
 - [x] Added `tests/world/eggHatchSpeciesAndMoves.test.ts` (3 tests) covering hatching through the real `OverworldTickerCoordinator.updateOverworldTick` step counter for Togepi, 7 non-baby Day-Care species (including `nidoranf`/`nidoranm` and species not in `defaultMovesMap`), all 7 Odd Egg baby species as non-Odd Day-Care eggs, all 7 Odd Egg candidates (`isOddEgg: true`), inherited Day-Care moves preservation, and legacy level-1 eggs loaded from `SaveManager`.
 - [x] **Updated contradicting existing test:** `tests/MapData.test.ts:651-652` previously asserted literal source strings `p.nickname = 'TOGEPI'` and `"Huh? The EGG hatched! ... A lively TOGEPI hatched from the EGG!"` inside `OverworldTickerCoordinator.ts`. Those assertions contradicted the original game (non-Togepi eggs must be named for their species) and were updated to assert `p.nickname = PokemonFactory.formatSpeciesName(hatchSpecies);` and ``Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the EGG!``.
-- [ ] **Existing test note:** `tests/world/eggHatchLevel5.test.ts:244,331` expects hatched Togepi to know `['metronome', 'charm']`; in original Gen 2 (`@pkmn/dex` `Dex.forGen(2).learnsets.get('togepi')`), Togepi learns `growl` and `charm` at Lv. 1 and `metronome` at Lv. 7. Kept passing via `PokemonFactory`'s existing `defaultMovesMap.togepi`.
+- [ ] **Existing test now failing:** `tests/world/eggHatchLevel5.test.ts:244,332` expects hatched Togepi to know `['metronome', 'charm']`; in the original (`data__pokemon__evos_attacks.asm`, `TogepiEvosAttacks`) a Lv. 5 Togepi knows `growl` and `charm` (`metronome` is Lv. 7). See "Level-up default moves" below.
 - [ ] `DayCareManager.collectEgg()` (`src/world/DayCareManager.ts:271`) still calls `PokemonFactory.createEgg(species, 256)` with `moves: []`; populating inherited egg moves during breeding is not yet implemented (hatching now preserves any moves stored on `p.moves`).
-- [ ] `PokemonFactory.create(speciesId, 5)` uses the synchronous `defaultMovesMap` (fallback `['tackle']`) rather than full async Gen 2 `Dex.forGen(2).learnsets` level-5 learnsets (e.g. `cyndaquil` gets `ember` which is Lv. 12 in Gen 2).
+- [x] `PokemonFactory.create` without custom moves now takes the original level-up moves (`src/battle/levelUpMoves.generated.ts`).
 - [ ] Live browser verification of hatching a Day-Care egg, Togepi egg, and Odd Egg has not been performed yet.
 
 ## Kyle trade & Bug Contest swap modal lock, 2026-12-23
@@ -317,3 +317,14 @@
 - [ ] The bookshelf line "It's crammed full of difficult POKéMON books." is reused from `elms_house.json`. The original `DifficultBookshelfText` (`data/text/std_text.asm`) is not in the local snapshot, so the wording is unverified.
 - [ ] No overworld sprites for Rhydon, Growlithe or Moltres (the original's stand-ins): Psyduck, Nidorino and Pidgey use the `slowpoke`, `raikou` and `murkrow` sprites.
 - [ ] Not checked in a live browser.
+
+## Level-up default moves, 2026-12-23
+- [ ] **3 existing tests pin old default moves and now fail** (not changed; each needs a written exception):
+  - `tests/PokemonFactory.test.ts:48,54,60`: Lv. 5 starters expected with 4 moves; the original gives Cyndaquil Tackle/Leer, Totodile Scratch/Leer, Chikorita Tackle/Growl.
+  - `tests/world/eggHatchLevel5.test.ts:244` and `:332`: Lv. 5 Togepi expected with Metronome/Charm; the original gives Growl/Charm.
+- [ ] `PokemonFactory.getMoveData` reads current-generation `Dex`, not `Dex.forGen(2)`, so move data differs from Gen 2 (e.g. Low Kick is 50 power and Beat Up 10 in Gen 2, both 0 in current data).
+- [ ] Variable-power and one-hit-KO moves have no engine support and deal 0 damage (`DamageCalculator.ts:42`): horndrill, magnitude, fissure, guillotine, mirrorcoat, reversal, counter, flail, psywave, bide, present. Wild and default Pokémon can now know them.
+- [ ] Not audited: which other newly reachable move effects (e.g. Teleport, Roar, Whirlwind, Transform, Metronome) the battle engine performs. Every learnable move resolves a round without throwing.
+- [ ] Level-up learning in battle (`getLearnableMovesAtLevel`) still reads `Dex.forGen(2)`, which differs from Crystal for ariados, eevee, hoppip, magneton, porygon, porygon2, spinarak, suicune and yanma (listed in `tests/LevelUpMoves.test.ts`).
+- [ ] Pokémon already in a save keep the moves they have.
+- [ ] Not tried in the running game.
