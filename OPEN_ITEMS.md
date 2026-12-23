@@ -185,8 +185,9 @@
   - `scripts/generate-authentic-tiles.cjs` (6464 `wc -l` / 6465 newline-split lines)
 
 ## Corrupt & old save resilience audit, 2026-12-22
-- [ ] User-facing toast notification on corrupt save discard / unknown `mapId` boot fallback (`overworldHUD.showToast(...)` is constructed after `initialMap` resolution in `src/main.ts`, so discarded/repaired saves currently fall back silently to a new game or `new_bark_town` without a toast).
-- [ ] Browser/IndexedDB live verification of corrupt save loading has not been run yet (verified via Vitest tests using `localStorage` and direct `SaveManager.hydrateGameState` calls).
+- [x] User-facing toast notification on corrupt save discard / unknown `mapId` boot fallback (2026-12-23): `SaveManager` records `BootLoadRepair` entries (`corrupt_save_discarded`, `unknown_map_fallback`) via `getLastLoadRepairs()`, `src/main.ts` also records `unknown_map_fallback` when the initial map fails to resolve, and `formatBootLoadRepairToast()` produces one plain toast flushed once via `overworldHUD.showToast(...)` when `overworldHUD.show()` runs (in `onContinue` / `introSequenceUI.onComplete`). Healthy saves and brand-new players show nothing. Verified by `tests/core/bootLoadRepairToast.test.ts` (43 tests).
+- [ ] Unwalkable-spawn fallback (known `mapId` where `(initialPlayerX, initialPlayerY)` is blocked) still falls back to `new_bark_town` `(13, 6)` without a dedicated toast message.
+- [ ] Browser/IndexedDB live verification of corrupt save loading and the boot repair toast has not been run yet (verified via Vitest tests using `localStorage`, real `new_bark_town.json`, and `OverworldHUD` in `MockDomEnv`).
 
 ## Headbutt tree interactions, 2026-12-22
 - [x] Implemented canonical `GetTreeScore` / `GetTreeMon` three-tier odds (`BAD` 10% common, `GOOD` 50% common, `RARE` 80% rare) from `scripts/pokecrystal_raw/engine__events__treemons.asm` and player Trainer ID (`0–65535`, created at new game, persisted in save, and backfilled + persisted on load for older saves).

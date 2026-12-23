@@ -144,10 +144,33 @@ const LOCATION_NAME_TABLE: Record<string, string> = {
   sprout_tower_3f: 'Sprout Tower 3F',
   violet_gym: 'Violet Gym',
 };
+export type BootLoadRepair = 'corrupt_save_discarded' | 'unknown_map_fallback';
+
+/**
+ * Formats recorded boot load repairs into a single plain player-facing toast message,
+ * or null when the save loaded cleanly with no repairs.
+ */
+export function formatBootLoadRepairToast(repairs: readonly BootLoadRepair[]): string | null {
+  const unique = new Set(repairs);
+  const parts: string[] = [];
+  if (unique.has('corrupt_save_discarded')) {
+    parts.push('Saved game could not be read and was discarded.');
+  }
+  if (unique.has('unknown_map_fallback')) {
+    parts.push('Saved location was not found; returned to New Bark Town.');
+  }
+  return parts.length > 0 ? parts.join(' ') : null;
+}
+
 export class SaveManager {
   private dbPromise: Promise<IDBPDatabase> | null = null;
   private memoryStore: Map<string, SaveData> = new Map();
   private saveQueue: Promise<void> = Promise.resolve();
+  private lastLoadRepairs: BootLoadRepair[] = [];
+
+  public getLastLoadRepairs(): BootLoadRepair[] {
+    return [...this.lastLoadRepairs];
+  }
   constructor() {
     if (typeof indexedDB !== 'undefined') {
       this.dbPromise = openDB(DB_NAME, DB_VERSION, {
@@ -424,14 +447,18 @@ export class SaveManager {
   }
 
   public async loadGame(): Promise<SaveData | null> {
+    this.lastLoadRepairs = [];
+    let sawCorruptSave = false;
     try {
       await this.saveQueue.catch(() => {});
       let loaded: SaveData | null = null;
       if (this.dbPromise) {
         const db = await this.dbPromise;
         const save = await db.get(STORE_NAME, SAVE_KEY);
-        if (save) {
-          loaded = save;
+        if (isPlainObject(save) && isPlainObject(save.player)) {
+          loaded = save as SaveData;
+        } else if (save !== undefined && save !== null) {
+          sawCorruptSave = true;
         } else {
           try {
             const allSaves = await db.getAll(STORE_NAME);
@@ -464,7 +491,7 @@ export class SaveManager {
       if (!loaded && typeof localStorage !== 'undefined') {
         for (const k of LEGACY_STORAGE_KEYS) {
           const raw = localStorage.getItem(k);
-          if (raw) {
+          if (raw !== null) {
             try {
               const parsed = JSON.parse(raw);
               if (isPlainObject(parsed) && isPlainObject(parsed.player)) {
@@ -476,8 +503,9 @@ export class SaveManager {
                 }
                 break;
               }
+              sawCorruptSave = true;
             } catch {
-              // Ignore corrupt legacy JSON
+              sawCorruptSave = true;
             }
           }
         }
@@ -511,6 +539,9 @@ export class SaveManager {
       if (!loaded) {
         const memSave = this.memoryStore.get(SAVE_KEY);
         loaded = memSave ? JSON.parse(JSON.stringify(memSave)) : null;
+      }
+      if (!loaded && sawCorruptSave) {
+        this.lastLoadRepairs.push('corrupt_save_discarded');
       }
       if (loaded) {
         loaded = stripMarkupDeep(loaded);
@@ -547,6 +578,7 @@ export class SaveManager {
           if (!Array.isArray(loaded.roamers)) loaded.roamers = [];
           if (typeof loaded.player.mapId !== 'string' || !loaded.player.mapId.trim()) {
             loaded.player.mapId = 'new_bark_town';
+            this.lastLoadRepairs.push('unknown_map_fallback');
           }
           if (!Array.isArray(loaded.player.badges)) loaded.player.badges = [];
           loaded.player.money = clampNonNegativeInt(loaded.player.money, 3000);

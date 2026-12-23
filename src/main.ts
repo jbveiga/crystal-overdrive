@@ -27,8 +27,13 @@ import { MoveReplacementModalUI } from './ui/MoveReplacementModalUI';
 import { BattleAudio } from './audio/BattleAudio';
 import { AudioManager } from './audio/AudioManager';
 import { RoamingManager } from './world/RoamingManager';
-import { SaveManager, type SaveData } from './core/SaveManager';
-import { BagAndMartUI, type BagInventory } from './ui/BagAndMartUI';
+import {
+  SaveManager,
+  formatBootLoadRepairToast,
+  type BootLoadRepair,
+} from './core/SaveManager';
+import { SaveStateReconciler } from './core/SaveStateReconciler';
+import { BagAndMartUI } from './ui/BagAndMartUI';
 import { PartyManagementUI } from './ui/PartyManagementUI';
 import { TitleScreenUI } from './ui/TitleScreenUI';
 import { IntroSequenceUI } from './ui/IntroSequenceUI';
@@ -79,17 +84,8 @@ async function bootstrap() {
   const visitedMaps = new Set<string>([initialMapId]);
   const audioManager = new AudioManager(), gameClock = new GameClock(), saveManager = new SaveManager();
   const existingSave = await saveManager.loadGame();
-  let gameOptions: GameOptions = {
-    soundVolume: 0.8, bgmVolume: 0.6, battleAnimations: true, playerSpeedDefault: 3,
-    battleSpeedMultiplier: 1, textSpeed: 'MID', touchControlStyle: 'DPAD', expShare: 'CAPPED',
-    encounterRateMode: 'NORMAL', autoHm: true, crtScanlines: false, gbcPalette: 'VIBRANT',
-    lowHpBeepEnabled: true, chiptuneMode: false,
-  };
-  const inventory: BagInventory = {
-    balls: { 'quick-ball': 5, 'fast-ball': 5, 'net-ball': 5, 'ultra-ball': 10, 'great-ball': 15, 'poke-ball': 30, 'master-ball': 1 },
-    items: { potion: 5, 'super-potion': 2, antidote: 3, 'parlyz-heal': 2, awakening: 2, revive: 1 },
-    berries: {}, tms: ['TM54', 'TM73', 'TM99'], keyItems: [], money: 3000, badges: [],
-  };
+  const bootLoadRepairs: BootLoadRepair[] = saveManager.getLastLoadRepairs();
+  const { gameOptions, inventory } = SaveStateReconciler.createDefaultBootState();
   const initialSavePreview = await saveManager.getSavePreview();
   const mapManager = new MapManager(), roamingManager = new RoamingManager(), missionManager = new MissionManager();
   const overworldItemManager = new OverworldItemManager(), boxManager = new BoxManager(existingSave?.storage, existingSave?.box);
@@ -230,13 +226,11 @@ async function bootstrap() {
   const bootMapManifest = new AssetManifestQueue();
   for (const mapId of criticalBootMapIds) bootMapManifest.enqueue({ id: `boot_map:${mapId}`, label: `Loading map ${mapId}.json`, category: 'MAP_JSON', execute: async () => { await ensureMapAndNeighborsLoaded(mapId); } });
   await bootMapManifest.run({ startPercent: 12, endPercent: 40, concurrency: 4, onProgress: (s) => { window.updateLoaderProgress?.(s.percent, s.currentLabel); } });
-  let initialMap = mapManager.getMap(initialMapId) ? mapManager.setCurrentMap(initialMapId) : null;
-  if (!initialMap || !mapManager.isWalkable(initialPlayerX, initialPlayerY)) {
-    initialMapId = 'new_bark_town';
-    initialMap = mapManager.setCurrentMap(initialMapId);
-    initialPlayerX = 13; initialPlayerY = 6;
-    Object.assign(player, { x: 13, y: 6, targetX: 13, targetY: 6, renderX: 13, renderY: 6 });
-  }
+  let initialMap;
+  ({ initialMap, initialMapId, initialPlayerX, initialPlayerY } =
+    SaveStateReconciler.resolveBootInitialMap(
+      mapManager, player, initialMapId, initialPlayerX, initialPlayerY, bootLoadRepairs
+    ));
   missionManager.registerMapEntry(initialMap.id, storyFlags);
   mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
   if (gameOptions.encounterRateMode) mapManager.setEncounterRateMode(gameOptions.encounterRateMode);
@@ -356,6 +350,12 @@ async function bootstrap() {
   overworldHUD.updateRouteName(initialMap.name);
   overworldHUD.updatePokegear(roamingManager.getAllRoamers());
   overworldHUD.hide();
+  let pendingBootLoadToast = formatBootLoadRepairToast(bootLoadRepairs);
+  const flushBootLoadToast = () => {
+    if (!pendingBootLoadToast) return;
+    overworldHUD.showToast(pendingBootLoadToast);
+    pendingBootLoadToast = null;
+  };
   missionManager.setCallbacks({
     onMissionUnlocked: (m) => overworldHUD.showMissionToast(m.title, m.summary, 'unlocked'),
     onMissionAdvanced: (m, s) => overworldHUD.showMissionToast(m.title, s.description, 'progress'),
@@ -421,6 +421,7 @@ async function bootstrap() {
       await saveCurrentGame();
       gameState = 'OVERWORLD';
       overworldHUD.show();
+      flushBootLoadToast();
       audioManager.playMapBgm(startMap.id, 0.6);
     },
   });
@@ -431,6 +432,7 @@ async function bootstrap() {
       overworldRenderer.setPlayerGender(playerGender);
       gameState = 'OVERWORLD';
       overworldHUD.show();
+      flushBootLoadToast();
       const activeMap = mapManager.setCurrentMap(initialMapId) || mapManager.getCurrentMap();
       if (activeMap) {
         await overworldRenderer.ensureMapTilesLoaded(activeMap, lookupMap);

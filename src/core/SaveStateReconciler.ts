@@ -26,7 +26,7 @@ import type { DayCareState } from '../world/DayCareManager';
 import { deduplicateAndSortTms } from './tmIds';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
-import { SaveManager, type SaveData } from './SaveManager';
+import { SaveManager, type BootLoadRepair, type SaveData } from './SaveManager';
 
 const LEGACY_SPECIES_ID_MAP: Readonly<Record<string, string>> = {
   'hoot-hoot': 'hoothoot',
@@ -492,5 +492,117 @@ export class SaveStateReconciler {
       kurtCraftingOrder: kurtCraftingManager?.activeOrder,
       bugContestRecords: bugContestManager?.serializeRecords(),
     };
+  }
+
+  /**
+   * Returns the default initial boot options and starter bag inventory.
+   */
+  public static createDefaultBootState(): {
+    gameOptions: GameOptions;
+    inventory: {
+      balls: Partial<Record<PokeballId, number>>;
+      items: Partial<Record<MedicineId, number>>;
+      berries: Partial<Record<string, number>>;
+      tms: string[];
+      keyItems: string[];
+      money: number;
+      badges: string[];
+    };
+  } {
+    return {
+      gameOptions: {
+        soundVolume: 0.8,
+        bgmVolume: 0.6,
+        battleAnimations: true,
+        playerSpeedDefault: 3,
+        battleSpeedMultiplier: 1,
+        textSpeed: 'MID',
+        touchControlStyle: 'DPAD',
+        expShare: 'CAPPED',
+        encounterRateMode: 'NORMAL',
+        autoHm: true,
+        crtScanlines: false,
+        gbcPalette: 'VIBRANT',
+        lowHpBeepEnabled: true,
+        chiptuneMode: false,
+      },
+      inventory: {
+        balls: {
+          'quick-ball': 5,
+          'fast-ball': 5,
+          'net-ball': 5,
+          'ultra-ball': 10,
+          'great-ball': 15,
+          'poke-ball': 30,
+          'master-ball': 1,
+        },
+        items: {
+          potion: 5,
+          'super-potion': 2,
+          antidote: 3,
+          'parlyz-heal': 2,
+          awakening: 2,
+          revive: 1,
+        },
+        berries: {},
+        tms: ['TM54', 'TM73', 'TM99'],
+        keyItems: [],
+        money: 3000,
+        badges: [],
+      },
+    };
+  }
+
+  /**
+   * Resolves the initial boot map and spawn position, falling back to New Bark Town
+   * (13, 6) when the map is missing or the spawn tile is unwalkable. Records
+   * `unknown_map_fallback` into `repairs` when the saved map ID could not be found.
+   */
+  public static resolveBootInitialMap<TMap>(
+    mapManager: {
+      getMap(id: string): TMap | null | undefined;
+      setCurrentMap(id: string): TMap;
+      isWalkable(x: number, y: number): boolean;
+    },
+    player: {
+      x: number;
+      y: number;
+      targetX: number;
+      targetY: number;
+      renderX: number;
+      renderY: number;
+    },
+    initialMapId: string,
+    initialPlayerX: number,
+    initialPlayerY: number,
+    repairs: BootLoadRepair[]
+  ): {
+    initialMap: TMap;
+    initialMapId: string;
+    initialPlayerX: number;
+    initialPlayerY: number;
+  } {
+    let initialMap: TMap | null = mapManager.getMap(initialMapId)
+      ? mapManager.setCurrentMap(initialMapId)
+      : null;
+    const unknownInitialMap = !initialMap;
+    if (!initialMap || !mapManager.isWalkable(initialPlayerX, initialPlayerY)) {
+      if (unknownInitialMap) {
+        repairs.push('unknown_map_fallback');
+      }
+      initialMapId = 'new_bark_town';
+      initialMap = mapManager.setCurrentMap(initialMapId);
+      initialPlayerX = 13;
+      initialPlayerY = 6;
+      Object.assign(player, {
+        x: 13,
+        y: 6,
+        targetX: 13,
+        targetY: 6,
+        renderX: 13,
+        renderY: 6,
+      });
+    }
+    return { initialMap, initialMapId, initialPlayerX, initialPlayerY };
   }
 }
