@@ -20,7 +20,7 @@ import {
 } from './state/BattleMoveAndItemExecutor';
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
 import type { HitRecord } from './state/OhkoAndCounterMoves';
-import { clearAllFlinch, resetVolatile, type VolatileState } from './state/VolatileStatus';
+import { clearAllFlinch, resetVolatile, restoreVolatileBackups, type VolatileState } from './state/VolatileStatus';
 import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMoves';
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
 import {
@@ -222,6 +222,7 @@ export class BattleStateMachine {
       events.push({ type: 'FLEE', runnerId: this.playerPokemon.uid, success: true });
       events.push({ type: 'MESSAGE', text: 'Got away safely!' });
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -243,6 +244,7 @@ export class BattleStateMachine {
       const oldName = this.playerPokemon.nickname;
       this.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
       this.playerPokemon.isTrapped = false;
+      restoreVolatileBackups(this.playerPokemon, this.volatiles.get(this.playerPokemon.uid));
       resetVolatile(this.volatiles, this.playerPokemon.uid);
 
       this.playerPokemon = playerAction.switchPokemon;
@@ -296,6 +298,7 @@ export class BattleStateMachine {
         events.push({ type: 'CAUGHT', targetId: this.enemyPokemon.uid });
         events.push({ type: 'MESSAGE', text: `Gotcha! ${this.enemyPokemon.nickname} was caught!` });
         this.isBattleOver = true;
+        this.restoreAllBackups();
         return {
           turnNumber: this.turnCount,
           events,
@@ -385,6 +388,7 @@ export class BattleStateMachine {
         events.push({ type: 'MESSAGE', text: `Wild ${this.enemyPokemon.nickname} fled!` });
         events.push({ type: 'FLEE', runnerId: this.enemyPokemon.uid, success: true });
         this.isBattleOver = true;
+        this.restoreAllBackups();
         return {
           turnNumber: this.turnCount,
           events,
@@ -460,6 +464,7 @@ export class BattleStateMachine {
         }
       }
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -476,6 +481,7 @@ export class BattleStateMachine {
         events.push({ type: 'MESSAGE', text: `${firstAttacker.nickname} fainted!` });
       }
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -501,6 +507,7 @@ export class BattleStateMachine {
         }
       }
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -516,6 +523,7 @@ export class BattleStateMachine {
         events.push({ type: 'MESSAGE', text: `${secondAttacker.nickname} fainted!` });
       }
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -560,7 +568,7 @@ export class BattleStateMachine {
     playerAction: BattleAction,
     events: BattleEvent[]
   ): BattleTurnResult {
-    return executeDoubleRoundForBattleState(
+    const res = executeDoubleRoundForBattleState(
       this,
       playerAction,
       events,
@@ -568,6 +576,22 @@ export class BattleStateMachine {
         this.executeMove(attacker, defender, move, evts, mult, wentFirst),
       (evts) => this.applyEndOfTurnResiduals(evts)
     );
+    if (res.isBattleOver) {
+      this.restoreAllBackups();
+    }
+    return res;
+  }
+
+  private restoreAllBackups(): void {
+    const combatants = [
+      this.playerPokemon,
+      this.playerPartner,
+      this.enemyPokemon,
+      this.enemyPartner,
+    ].filter((p): p is PokemonInstance => Boolean(p));
+    for (const c of combatants) {
+      restoreVolatileBackups(c, this.volatiles.get(c.uid));
+    }
   }
 
   private checkFaints(events: BattleEvent[]): BattleTurnResult | null {
@@ -579,6 +603,7 @@ export class BattleStateMachine {
       events.push({ type: 'FAINT', targetId: this.enemyPokemon.uid });
       events.push({ type: 'MESSAGE', text: `${this.enemyPokemon.nickname} fainted!` });
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -594,6 +619,7 @@ export class BattleStateMachine {
       events.push({ type: 'FAINT', targetId: this.playerPokemon.uid });
       events.push({ type: 'MESSAGE', text: `${this.playerPokemon.nickname} fainted!` });
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,

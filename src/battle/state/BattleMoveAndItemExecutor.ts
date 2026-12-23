@@ -7,22 +7,28 @@
  * @sections L1-15: Micro-Header & Imports | L16-261: Implementation | L262-522: Handlers & Exports
  */
 
-import type { MoveData, PokemonInstance, PokemonType, StatId } from '../../types/game';
+import type { MoveData, PokemonInstance, StatId } from '../../types/game';
 import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
-import { EffectivenessHelper } from '../EffectivenessHelper';
-import { PokemonFactory } from '../PokemonFactory';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
 import { executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, type HitRecord } from './OhkoAndCounterMoves';
 import { executeMultiHitMove } from './MultiHitMoves';
-import { checkVolatileTurnBlockers, getVolatile, tryInflictConfusion, type VolatileState } from './VolatileStatus';
+import { checkVolatileTurnBlockers, getVolatile, type VolatileState } from './VolatileStatus';
 import { applyPostDamageEffects } from './MovePostDamageEffects';
-import { consumeLockOnGuaranteedHit, executeFieldOrSupportMove, FIELD_AND_SUPPORT_MOVE_IDS, isMistActive, isSafeguardActive, SELF_OR_FIELD_SUPPORT_MOVE_IDS, type SideScreensState } from './FieldAndSupportMoves';
-import { applyRolloutOnHit, checkSemiInvulnerableMiss, clearMultiTurnOnCantMove, clearRolloutOnMiss, getSemiInvulnerableDamageMultiplier, handleChargeTurn, handleDefenseCurlUsed, handleRampageBeforeAttack, handleRechargeAfterMove, handleRechargeBeforeTurn } from './MultiTurnMoves';
+import { consumeLockOnGuaranteedHit, executeFieldOrSupportMove, FIELD_AND_SUPPORT_MOVE_IDS, isSafeguardActive, SELF_OR_FIELD_SUPPORT_MOVE_IDS, type SideScreensState } from './FieldAndSupportMoves';
+import { applyRolloutOnHit, checkSemiInvulnerableMiss, clearMultiTurnOnCantMove, clearRolloutOnMiss, getSemiInvulnerableDamageMultiplier, handleChargeTurn, handleRampageBeforeAttack, handleRechargeAfterMove, handleRechargeBeforeTurn } from './MultiTurnMoves';
 import { applyDamageWithSubstituteAndEndure, checkDefenderProtected, executeProtectEndureOrSubstitute, hasActiveSubstitute, PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS, resetProtectCountIfOtherMove } from './ProtectAndSubstituteMoves';
 import { executeResidualOrHazardMove, RESIDUAL_AND_HAZARD_MOVE_IDS, SELF_OR_FIELD_HAZARD_MOVE_IDS } from './ResidualAndHazardMoves';
-import { executeWeatherMove, getThunderWeatherAccuracy, getWeatherDamageMultiplier, isFreezeBlockedByWeather, WEATHER_MOVE_IDS, type WeatherState } from './WeatherMoves';
+import { executeWeatherMove, getThunderWeatherAccuracy, getWeatherDamageMultiplier, WEATHER_MOVE_IDS, type WeatherState } from './WeatherMoves';
 import { applyJumpKickCrash, applySelfdestructUserFaint, checkDreamEaterCanHit, clearDestinyBond, executeSpecialOutcomeMove, isSelfdestructMove, SPECIAL_OUTCOME_MOVE_IDS, SPECIAL_OUTCOME_SELF_STATUS_IDS } from './SpecialOutcomeMoves';
+import {
+  COPY_AND_TRANSFORM_MOVE_IDS,
+  COPY_AND_TRANSFORM_SELF_STATUS_IDS,
+  DELEGATING_MOVE_IDS,
+  executeCopyOrTransformMove,
+  SLEEP_USABLE_MOVE_IDS,
+} from './CopyAndTransformMoves';
+import { executeStatHealOrStatusMove } from './StatHealAndStatusMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -76,6 +82,10 @@ export interface ExecuteMoveParams {
   defenderScreens?: SideScreensState;
   /** All active combatants on the field (for Haze resetting everyone in singles/doubles). */
   allCombatants?: PokemonInstance[];
+  /** Internal: skip recharge/sleep/flinch/confusion/paralysis checks when executing a sub-move (Metronome/Mirror Move/Sleep Talk). */
+  skipPreTurnChecks?: boolean;
+  /** Internal: recursion guard for delegating moves. */
+  subMoveDepth?: number;
 }
 
 /**
@@ -97,70 +107,76 @@ export function executeMove({
   attackerScreens,
   defenderScreens,
   allCombatants,
+  skipPreTurnChecks = false,
+  subMoveDepth = 0,
 }: ExecuteMoveParams): void {
   const activeWeather = weatherState?.weather ?? weather;
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
   const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
 
-  // Clear attacker's previous-turn Destiny Bond once its new turn begins
-  clearDestinyBond(attackerVolatile);
+  if (!skipPreTurnChecks) {
+    // Clear attacker's previous-turn Destiny Bond once its new turn begins
+    clearDestinyBond(attackerVolatile);
 
-  // 0. Recharge Check (SUBSTATUS_RECHARGE runs before sleep/flinch/confusion/paralysis in pokecrystal)
-  if (handleRechargeBeforeTurn(attacker, attackerVolatile, events, furyCutterStreaks)) {
-    return;
-  }
-
-  // 1. Sleep Check
-  if (attacker.status === 'SLP') {
-    if (attacker.sleepTurns === undefined) {
-      attacker.sleepTurns = 2;
+    // 0. Recharge Check (SUBSTATUS_RECHARGE runs before sleep/flinch/confusion/paralysis in pokecrystal)
+    if (handleRechargeBeforeTurn(attacker, attackerVolatile, events, furyCutterStreaks)) {
+      return;
     }
-    if (attacker.sleepTurns > 0) {
-      attacker.sleepTurns--;
+
+    // 1. Sleep Check (Sleep Talk and Snore execute while fast asleep after decrementing sleepTurns)
+    if (attacker.status === 'SLP') {
+      if (attacker.sleepTurns === undefined) {
+        attacker.sleepTurns = 2;
+      }
+      if (attacker.sleepTurns > 0) {
+        attacker.sleepTurns--;
+        events.push({
+          type: 'MESSAGE',
+          text: `${attacker.nickname} is fast asleep.`,
+        });
+        if (!SLEEP_USABLE_MOVE_IDS.has(move.id)) {
+          clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
+          return;
+        }
+      } else {
+        attacker.status = 'NONE';
+        if (attackerVolatile) attackerVolatile.nightmare = false;
+        clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
+        events.push({
+          type: 'STATUS',
+          targetId: attacker.uid,
+          status: 'NONE',
+        });
+        events.push({
+          type: 'MESSAGE',
+          text: `${attacker.nickname} woke up!`,
+        });
+      }
+    }
+
+    // 1b. Volatile Status Check (Flinch -> Confusion, matching pokecrystal CheckPlayerTurn/CheckEnemyTurn)
+    if (attackerVolatile && checkVolatileTurnBlockers(attacker, attackerVolatile, events)) {
+      furyCutterStreaks.set(attacker.uid, 0);
+      return;
+    }
+
+    // 2. Full Paralysis Check (25% chance to skip turn)
+    if (attacker.status === 'PAR' && Math.random() < 0.25) {
       clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
       events.push({
         type: 'MESSAGE',
-        text: `${attacker.nickname} is fast asleep.`,
+        text: `${attacker.nickname} is paralyzed! It can't move!`,
       });
       return;
-    } else {
-      attacker.status = 'NONE';
-      if (attackerVolatile) attackerVolatile.nightmare = false;
-      clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
-      events.push({
-        type: 'STATUS',
-        targetId: attacker.uid,
-        status: 'NONE',
-      });
-      events.push({
-        type: 'MESSAGE',
-        text: `${attacker.nickname} woke up!`,
-      });
     }
-  }
 
-  // 1b. Volatile Status Check (Flinch -> Confusion, matching pokecrystal CheckPlayerTurn/CheckEnemyTurn)
-  if (attackerVolatile && checkVolatileTurnBlockers(attacker, attackerVolatile, events)) {
-    furyCutterStreaks.set(attacker.uid, 0);
-    return;
-  }
-
-  // 2. Full Paralysis Check (25% chance to skip turn)
-  if (attacker.status === 'PAR' && Math.random() < 0.25) {
-    clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
-    events.push({
-      type: 'MESSAGE',
-      text: `${attacker.nickname} is paralyzed! It can't move!`,
-    });
-    return;
-  }
-
-  // 2b. Two-turn Charging Moves (Fly, Dig, Solar Beam, Skull Bash, Sky Attack, Razor Wind)
-  if (attackerVolatile && handleChargeTurn(attacker, attackerVolatile, move, activeWeather, events)) {
-    if (move.id !== 'furycutter') {
-      furyCutterStreaks.set(attacker.uid, 0);
+    // 2b. Two-turn Charging Moves (Fly, Dig, Solar Beam, Skull Bash, Sky Attack, Razor Wind)
+    if (attackerVolatile && handleChargeTurn(attacker, attackerVolatile, move, activeWeather, events)) {
+      if (move.id !== 'furycutter') {
+        furyCutterStreaks.set(attacker.uid, 0);
+      }
+      return;
     }
-    return;
   }
 
   // 3. Announce Attack
@@ -181,6 +197,12 @@ export function executeMove({
     furyCutterStreaks.set(attacker.uid, 0);
   }
   resetProtectCountIfOtherMove(attackerVolatile, move.id);
+
+  // Track last move used by this combatant (BATTLE_VARS_LAST_COUNTER_MOVE_OPP for foe).
+  // Delegating moves (Metronome, Mirror Move, Sleep Talk) leave lastMoveUsed to the called sub-move.
+  if (attackerVolatile && !DELEGATING_MOVE_IDS.has(move.id)) {
+    attackerVolatile.lastMoveUsed = move.id;
+  }
 
   // 3a. Protect, Detect, Endure, and Substitute (self-targeting; bypass Protect/accuracy/semi-invulnerability)
   if (
@@ -217,7 +239,8 @@ export function executeMove({
       SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id) ||
       SELF_OR_FIELD_HAZARD_MOVE_IDS.has(move.id) ||
       WEATHER_MOVE_IDS.has(move.id) ||
-      SPECIAL_OUTCOME_SELF_STATUS_IDS.has(move.id));
+      SPECIAL_OUTCOME_SELF_STATUS_IDS.has(move.id) ||
+      COPY_AND_TRANSFORM_SELF_STATUS_IDS.has(move.id));
 
   // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
   if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
@@ -360,6 +383,42 @@ export function executeMove({
     return;
   }
 
+  // 4f. Copy, Random-Call, Type-Shift, Transform, and Sleep-Only Moves
+  if (
+    COPY_AND_TRANSFORM_MOVE_IDS.has(move.id) &&
+    executeCopyOrTransformMove({
+      attacker,
+      defender,
+      move,
+      events,
+      attackerVolatile,
+      defenderVolatile,
+      subMoveDepth,
+      executeSubMove: (subMove) =>
+        executeMove({
+          attacker,
+          defender,
+          move: subMove,
+          events,
+          spreadMultiplier,
+          furyCutterStreaks,
+          weather,
+          weatherState,
+          attackerParty,
+          hitTaken,
+          volatiles,
+          wentFirst,
+          attackerScreens,
+          defenderScreens,
+          allCombatants,
+          skipPreTurnChecks: true,
+          subMoveDepth: subMoveDepth + 1,
+        }),
+    })
+  ) {
+    return;
+  }
+
   // 5. Trapping move check (e.g. Mean Look) — blocked by Substitute
   if (move.trapsTarget) {
     if (hasActiveSubstitute(defenderVolatile)) {
@@ -374,191 +433,20 @@ export function executeMove({
     return;
   }
 
-  // 6. Stat Stage Modification move check (e.g. Leer, Growl, Tail Whip, Sand-Attack, Defense Curl)
-  if (move.statChanges && move.category === 'Status') {
-    const targetPkmn = move.statChanges.target === 'self' ? attacker : defender;
-    const delta = move.statChanges.stages;
-    // Substitute blocks opponent stat-lowering status moves (CheckSubstituteOpp in effect_commands.asm)
-    if (move.statChanges.target === 'foe' && hasActiveSubstitute(defenderVolatile)) {
-      events.push({ type: 'MESSAGE', text: 'But it failed!' });
-      return;
-    }
-    // Mist blocks opponent stat-lowering moves (CheckMist in engine/battle/effect_commands.asm)
-    if (move.statChanges.target === 'foe' && delta < 0 && isMistActive(defenderVolatile)) {
-      events.push({
-        type: 'MESSAGE',
-        text: `${defender.nickname}'s protected by Mist.`,
-      });
-      return;
-    }
-    if (!targetPkmn.statStages) {
-      targetPkmn.statStages = PokemonFactory.createDefaultStatStages();
-    }
-    const stat = move.statChanges.stat;
-    const currentStage = targetPkmn.statStages[stat];
-    const nextStage = Math.max(-6, Math.min(6, currentStage + delta));
-    const statLabel = STAT_LABELS[stat];
-
-    if (nextStage === currentStage) {
-      const limitWord = delta > 0 ? 'higher' : 'lower';
-      events.push({
-        type: 'MESSAGE',
-        text: `${targetPkmn.nickname}'s ${statLabel} won't go any ${limitWord}!`,
-      });
-    } else {
-      targetPkmn.statStages[stat] = nextStage;
-      events.push({
-        type: 'STAT_CHANGE',
-        targetId: targetPkmn.uid,
-        stat,
-        stages: delta,
-      });
-      const changeText =
-        delta >= 2 ? 'sharply rose!' : delta === 1 ? 'rose!' : delta <= -2 ? 'harshly fell!' : 'fell!';
-      events.push({
-        type: 'MESSAGE',
-        text: `${targetPkmn.nickname}'s ${statLabel} ${changeText}`,
-      });
-    }
-    // Defense Curl marks the user as curled (doubles Rollout damage until switch-out)
-    handleDefenseCurlUsed(attackerVolatile, move);
-    // Swagger: raise target Attack +2, then confuse (even if Attack was already +6; matching pokecrystal Swagger)
-    if (move.inflictsConfusion && defenderVolatile) {
-      tryInflictConfusion(targetPkmn, defenderVolatile, events, {
-        isSecondary: true,
-        safeguardActive: isSafeguardActive(defenderScreens),
-      });
-    }
-    return;
-  }
-
-  // 6b. Self-Healing & Rest Moves (Synthesis, Morning Sun, Moonlight, Recover, Soft-Boiled, Milk Drink, Rest)
-  if (move.healFraction !== undefined || move.isRest) {
-    if (move.isRest) {
-      if (attacker.currentHp >= attacker.stats.hp) {
-        events.push({ type: 'MESSAGE', text: 'But it failed!' });
-        return;
-      }
-      attacker.currentHp = attacker.stats.hp;
-      attacker.status = 'SLP';
-      attacker.sleepTurns = 2;
-      events.push({ type: 'STATUS', targetId: attacker.uid, status: 'SLP' });
-      events.push({
-        type: 'HEAL',
-        targetId: attacker.uid,
-        healedAmount: attacker.stats.hp,
-        remainingHp: attacker.currentHp,
-      });
-      events.push({ type: 'MESSAGE', text: `${attacker.nickname} went to sleep and became healthy!` });
-      return;
-    }
-
-    if (attacker.currentHp >= attacker.stats.hp) {
-      events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s HP is full!` });
-      return;
-    }
-
-    let healMult = move.healFraction ?? 0.5;
-    if (move.isWeatherHeal) {
-      if (activeWeather === 'SUN') healMult = 2 / 3;
-      else if (activeWeather === 'RAIN' || activeWeather === 'SANDSTORM') healMult = 1 / 4;
-      else healMult = 1 / 2;
-    }
-
-    const healAmount = Math.max(1, Math.floor(attacker.stats.hp * healMult));
-    const prevHp = attacker.currentHp;
-    attacker.currentHp = Math.min(attacker.stats.hp, attacker.currentHp + healAmount);
-    const actualHealed = attacker.currentHp - prevHp;
-
-    events.push({
-      type: 'HEAL',
-      targetId: attacker.uid,
-      healedAmount: actualHealed,
-      remainingHp: attacker.currentHp,
-    });
-    events.push({
-      type: 'MESSAGE',
-      text: `${attacker.nickname}'s HP was restored!`,
-    });
-    return;
-  }
-
-  // 7. Status move check (e.g. Thunder Wave, Hypnosis, Poison Powder)
-  if (move.inflictsStatus) {
-    if (hasActiveSubstitute(defenderVolatile)) {
-      events.push({ type: 'MESSAGE', text: 'But it failed!' });
-      return;
-    }
-    if (isSafeguardActive(defenderScreens)) {
-      events.push({
-        type: 'MESSAGE',
-        text: `${defender.nickname} is protected by Safeguard!`,
-      });
-      return;
-    }
-    const typeMult = EffectivenessHelper.calculateMultiplier(move.type, defender.types);
-    if (typeMult === 0) {
-      events.push({
-        type: 'MESSAGE',
-        text: `It doesn't affect ${defender.nickname}...`,
-      });
-      return;
-    }
-    if (defender.status !== 'NONE') {
-      events.push({
-        type: 'MESSAGE',
-        text: 'But it failed!',
-      });
-      return;
-    }
-    if (move.inflictsStatus === 'FRZ' && isFreezeBlockedByWeather(activeWeather)) {
-      events.push({
-        type: 'MESSAGE',
-        text: 'But it failed!',
-      });
-      return;
-    }
-
-    defender.status = move.inflictsStatus;
-    if (move.inflictsStatus === 'SLP') {
-      defender.sleepTurns = 1 + Math.floor(Math.random() * 2);
-    }
-    if (move.inflictsStatus === 'TOX' && defenderVolatile) {
-      defenderVolatile.toxicCount = 0;
-    }
-    events.push({
-      type: 'STATUS',
-      targetId: defender.uid,
-      status: move.inflictsStatus,
-    });
-    const statusTextMap: Record<string, string> = {
-      PAR: 'is paralyzed! It may be unable to move!',
-      SLP: 'fell asleep!',
-      PSN: 'was poisoned!',
-      TOX: 'badly poisoned!',
-      BRN: 'was burned!',
-    };
-    const msg =
-      move.inflictsStatus === 'TOX'
-        ? `${defender.nickname}'s badly poisoned!`
-        : `${defender.nickname} ${statusTextMap[move.inflictsStatus] || 'was afflicted!'}`;
-    events.push({
-      type: 'MESSAGE',
-      text: msg,
-    });
-    return;
-  }
-
-  // 7a. Pure Confusion Moves (Supersonic, Confuse Ray, Sweet Kiss)
-  if (move.category === 'Status' && move.inflictsConfusion && defenderVolatile) {
-    if (hasActiveSubstitute(defenderVolatile)) {
-      events.push({ type: 'MESSAGE', text: 'But it failed!' });
-      return;
-    }
-    tryInflictConfusion(defender, defenderVolatile, events, {
-      isSecondary: false,
-      safeguardActive: isSafeguardActive(defenderScreens),
-    });
+  // 6, 6b, 7, 7a. Stat Stage, Self-Healing/Rest, Status Infliction, and Pure Confusion Moves
+  if (
+    executeStatHealOrStatusMove({
+      attacker,
+      defender,
+      move,
+      events,
+      statLabels: STAT_LABELS,
+      attackerVolatile,
+      defenderVolatile,
+      defenderScreens,
+      activeWeather,
+    })
+  ) {
     return;
   }
 

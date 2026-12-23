@@ -164,7 +164,8 @@ export class PokemonFactory {
       dexMove.id === 'headbutt' ||
       dexMove.id === 'bite' ||
       dexMove.id === 'lowkick' ||
-      dexMove.id === 'rockslide'
+      dexMove.id === 'rockslide' ||
+      dexMove.id === 'snore'
     ) {
       flinchChance = 0.3;
     } else if (dexMove.id === 'twister') {

@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Copy, random-call, type-shift & sleep moves follow-ups, 2026-12-23
+- [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly, so Metronome, Mirror Move, Mimic, Sketch, Transform, Conversion, Conversion 2, Sleep Talk, and Snore execute per target. However, `lastMoveUsed` is tracked per combatant rather than as a single field-wide last opposing move, and `Transform` does not yet update `BattleHUD` sprites dynamically mid-battle.
+- [ ] Link battle restriction on `Sketch` (`wLinkMode` in `engine/battle/move_effects/sketch.asm`) is not applicable yet because link battles are not implemented.
+- [ ] Known Crystal bug note: `sketch.asm` checks only whether the *opponent* has `SUBSTATUS_TRANSFORMED`, allowing a Transformed user to Sketch otherwise unobtainable moves; our implementation matches the original asm check (`defenderVolatile?.transformed`).
+- [ ] `Snore` keeps its modern `@pkmn/dex` base power (50) while restoring Crystal's 30% flinch chance from `data__moves__moves.asm` (original Crystal base power was 40).
+- [ ] Live browser visual verification of Metronome, Mirror Move, Mimic, Sketch, Transform, Conversion, Conversion 2, Sleep Talk, and Snore has not been performed yet (verified via Vitest only).
+
 ## Special outcome moves follow-ups, 2026-12-23
 - [ ] Battle PP deduction is not yet wired into `BattleStateMachine.executeRound`; Struggle is auto-selected whenever all moves on a combatant already have `currentPp <= 0`, and `DamageCalculator.calculate` applies typeless 1x / no-STAB with 25% recoil.
 - [ ] `Belly Drum` checks `currentHp > floor(maxHp / 2)` *before* boosting Attack to `+6` (clean fix); original Crystal `engine/battle/move_effects/belly_drum.asm` contains a documented glitch that boosts Attack `+2` before checking HP.

@@ -9,9 +9,18 @@
  * (engine/battle/effect_commands.asm).
  */
 
-import type { MoveData, PokemonInstance } from '../../types/game';
+import type { BaseStats, MoveData, PokemonInstance, PokemonType, StatStages } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
+
+/** Snapshot of a Pokémon's pre-Transform state, restored on switch-out or battle end. */
+export interface TransformBackup {
+  speciesId: string;
+  types: [PokemonType] | [PokemonType, PokemonType];
+  stats: Pick<BaseStats, 'attack' | 'defense' | 'spAttack' | 'spDefense' | 'speed'>;
+  statStages: StatStages;
+  moves: Array<{ moveId: string; currentPp: number; maxPp: number }>;
+}
 
 /** Volatile conditions that live only for the current battle (never persisted on PokemonInstance). */
 export interface VolatileState {
@@ -64,6 +73,16 @@ export interface VolatileState {
   perishCount: number;
   /** True while Destiny Bond is active (SUBSTATUS_DESTINY_BOND); cleared at start of user's next turn. */
   destinyBond: boolean;
+  /** Last move executed by this combatant (BATTLE_VARS_LAST_COUNTER_MOVE_OPP when read from foe). */
+  lastMoveUsed: string | null;
+  /** True while transformed via Transform (SUBSTATUS_TRANSFORMED). */
+  transformed: boolean;
+  /** Saved state before Transform, restored on switch-out or battle end. */
+  transformBackup: TransformBackup | null;
+  /** Saved moves before Mimic (battle-only), restored on switch-out or battle end. */
+  originalMoves: Array<{ moveId: string; currentPp: number; maxPp: number }> | null;
+  /** Saved types before Conversion / Conversion 2, restored on switch-out or battle end. */
+  originalTypes: ([PokemonType] | [PokemonType, PokemonType]) | null;
 }
 
 export function createVolatileState(): VolatileState {
@@ -94,6 +113,11 @@ export function createVolatileState(): VolatileState {
     trappingMoveName: null,
     perishCount: 0,
     destinyBond: false,
+    lastMoveUsed: null,
+    transformed: false,
+    transformBackup: null,
+    originalMoves: null,
+    originalTypes: null,
   };
 }
 
@@ -104,6 +128,39 @@ export function getVolatile(map: Map<string, VolatileState>, uid: string): Volat
     map.set(uid, state);
   }
   return state;
+}
+
+/** Restores battle-only Transform, Mimic, and Conversion/Conversion 2 mutations on switch-out or battle end. */
+export function restoreVolatileBackups(
+  pkmn: PokemonInstance,
+  volatile: VolatileState | undefined
+): void {
+  if (!volatile) return;
+  if (volatile.transformBackup) {
+    const b = volatile.transformBackup;
+    pkmn.speciesId = b.speciesId;
+    pkmn.types = [...b.types] as [PokemonType] | [PokemonType, PokemonType];
+    pkmn.stats.attack = b.stats.attack;
+    pkmn.stats.defense = b.stats.defense;
+    pkmn.stats.spAttack = b.stats.spAttack;
+    pkmn.stats.spDefense = b.stats.spDefense;
+    pkmn.stats.speed = b.stats.speed;
+    pkmn.statStages = { ...b.statStages };
+    pkmn.moves = b.moves.map((m) => ({ ...m }));
+    volatile.transformBackup = null;
+    volatile.transformed = false;
+    volatile.originalMoves = null;
+    volatile.originalTypes = null;
+    return;
+  }
+  if (volatile.originalMoves) {
+    pkmn.moves = volatile.originalMoves.map((m) => ({ ...m }));
+    volatile.originalMoves = null;
+  }
+  if (volatile.originalTypes) {
+    pkmn.types = [...volatile.originalTypes] as [PokemonType] | [PokemonType, PokemonType];
+    volatile.originalTypes = null;
+  }
 }
 
 export function resetVolatile(map: Map<string, VolatileState>, uid: string): void {
