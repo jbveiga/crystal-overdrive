@@ -118,6 +118,12 @@
 ## MockDomEnv attribute parser, 2026-12-19
 - [ ] 5 UI test files keep local quote-aware `parseHtmlTree` / tag-scanner helpers (also needed for nested DOM tree parsing) whose comments still reference the old `MockElement.innerHTML` truncation: `tests/ui/pokedexRosterTypography.test.ts`, `tests/ui/pokedexRosterKeyboard.test.ts`, `tests/ui/pokedexModalTypography.test.ts`, `tests/ui/trainerCardAndSaveStyles.test.ts`, and `tests/ui/pokedexModalStyles.test.ts`.
 - [ ] `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values).
+
+## Battle Tower Theme BGM, 2026-12-23
+- [x] `bgm_battle_tower_theme` synthesized from `scripts/pokecrystal_raw/audio__music__battletowertheme.asm` (exact 4-channel 3,456-tick loop at `tempo 141` / 135.55 BPM) via `scripts/generate-all-bgm.cjs bgm_battle_tower_theme` into `public/assets/audio/bgm/bgm_battle_tower_theme.{mp3,webm}` (31.87s), added to `src/audio/mapBgmTable.ts` for `battle_tower_outside` only (matching `maps.asm`: `Route40BattleTowerGate` is `MUSIC_ROUTE_36`, `BattleTower1F` is `MUSIC_BATTLE_TOWER_LOBBY`), and added to `src/audio/ChiptunePatternsCatalog.ts`. Covered by `tests/audio/battleTowerThemeBgm.test.ts` (10 tests) and updated `tests/world/battleTowerOutside.test.ts:72`.
+- [ ] `MUSIC_BATTLE_TOWER_LOBBY` (`battle_tower_lobby` / `BattleTower1F`) is not yet synthesized (still mapped to `bgm_violet_city`); `BattleTowerBattleRoom` and `BattleTowerHallway` (both `MUSIC_BATTLE_TOWER_THEME` in `maps.asm`) do not exist in `public/assets/data/maps/` yet.
+- [ ] `bgm_battle_tower_theme` playback has not been listened to in a live browser session yet (verified via `ffprobe` and Vitest).
+- [ ] `README.md` suite badge (290) and `ARCHITECTURE.md` baseline (289 Suites) are off by 1 from pre-existing drift (both were bumped by +1 for the new test file).
 - [ ] 11 private `MockElement` clones in `tests/` still return `this.attributes[attr] || null` from `getAttribute`: `tests/ui/issue47MenuMissionsKeybind.test.ts`, `tests/ui/issue48SaveExportImportUI.test.ts`, `tests/ui/titleScreenSaveExportImport.test.ts`, `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/MapTileIntegrity.test.ts`, `tests/BugContestTournaments.test.ts`, `tests/BoxManager.test.ts`, `tests/RivalAndAzalea.test.ts`, and `tests/TownMapUI.test.ts`.
 
 ## Elm's aide Potion and one key per gift, 2026-12-23
