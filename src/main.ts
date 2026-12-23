@@ -513,7 +513,7 @@ async function bootstrap() {
     buildTrainerTeamInstances, npcsByMap,
   };
   const getTickerContext = (): typeof cachedTickerContext => {
-    cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty;
+    cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty; cachedTickerContext.playerName = playerName;
     return cachedTickerContext;
   };
   const getFieldObstacleContext = (): FieldObstacleContext => ({

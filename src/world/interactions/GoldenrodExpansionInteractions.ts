@@ -54,7 +54,6 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
           if (!ctx.storyFlags.has('EVENT_GOT_SOFT_SAND_FROM_KATE') && !ctx.storyFlags.has('KATE_DEFEATED_REWARD')) {
             if (!ctx.inventory.items) ctx.inventory.items = {};
             ctx.inventory.items['soft-sand'] = (ctx.inventory.items['soft-sand'] || 0) + 1;
-            ctx.inventory.items['soft_sand'] = (ctx.inventory.items['soft_sand'] || 0) + 1;
             ctx.storyFlags.add('EVENT_GOT_SOFT_SAND_FROM_KATE');
             ctx.storyFlags.add('KATE_DEFEATED_REWARD');
             BattleAudio.playOverworldSound('KEY_ITEM');
@@ -665,9 +664,8 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
             (choice) => {
               if (choice === 'YES') {
                 ctx.storyFlags.add('BUENA_ANSWERED_TODAY');
-                if (!ctx.inventory.items) ctx.inventory.items = {};
-                ctx.inventory.items['ultra-ball'] = (ctx.inventory.items['ultra-ball'] || 0) + 1;
-                ctx.inventory.items['ultra_ball'] = (ctx.inventory.items['ultra_ball'] || 0) + 1;
+                if (!ctx.inventory.balls) ctx.inventory.balls = {};
+                ctx.inventory.balls['ultra-ball'] = (ctx.inventory.balls['ultra-ball'] || 0) + 1;
                 BattleAudio.playOverworldSound('KEY_ITEM');
                 ctx.openDialogue(
                   [

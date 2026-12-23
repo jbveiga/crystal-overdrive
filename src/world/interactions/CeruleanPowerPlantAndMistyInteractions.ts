@@ -79,9 +79,6 @@ export function handlePowerPlantManager(
 
         if (!ctx.inventory.tms) ctx.inventory.tms = [];
         if (!ctx.inventory.tms.includes('TM07')) ctx.inventory.tms.push('TM07');
-        if (ctx.inventory.items) {
-          ctx.inventory.items['TM07'] = (ctx.inventory.items['TM07'] || 0) + 1;
-        }
 
         ctx.storyFlags.add('EVENT_RESTORED_POWER_TO_KANTO');
         ctx.storyFlags.add('power_plant_restored');
@@ -165,8 +162,6 @@ export function handleCeruleanGymMachinePart(
       if (!ctx.inventory.keyItems.includes('machine-part')) {
         ctx.inventory.keyItems.push('machine-part');
       }
-      if (!ctx.inventory.items) ctx.inventory.items = {};
-      ctx.inventory.items['machine-part'] = 1;
 
       ctx.storyFlags.add('EVENT_FOUND_MACHINE_PART');
       ctx.storyFlags.add('got_machine_part');

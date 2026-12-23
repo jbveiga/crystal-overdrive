@@ -52,12 +52,11 @@ export function bestowRainbowWing(
   ctx.storyFlags.add('has_rainbow_wing');
   ctx.storyFlags.add('EVENT_GOT_RAINBOW_WING');
   if (Array.isArray(ctx.inventory?.keyItems)) {
-    if (!ctx.inventory.keyItems.includes('RAINBOW WING') && !ctx.inventory.keyItems.includes('rainbow_wing')) {
+    // The Radio Tower hand-out may already have stored it as `rainbow-wing`
+    if (!ctx.inventory.keyItems.some((k) => k.toLowerCase().replace(/[^a-z]/g, '') === 'rainbowwing')) {
       ctx.inventory.keyItems.push('RAINBOW WING');
     }
   }
-  const inv = ctx.inventory as { items?: Record<string, number> };
-  if (inv.items && typeof inv.items === 'object') inv.items.rainbow_wing = 1;
   ctx.audioManager?.playSfx?.('sfx_badge_get');
   BattleAudio.playOverworldSound('KEY_ITEM');
   ctx.openDialogue(

@@ -3,8 +3,8 @@
 ## Project review, 2026-11-28
 - [ ] Enable TypeScript `strict` (33 errors when measured on 2026-11-28 and 2026-12-19; 6 errors in 5 files before this task, **3 errors remain in 2 files**, so `strict` is still off in `tsconfig.json`):
   - Fixed the 3 `p.status = undefined` TS2322 errors (`FastShipAndVermilionInteractions.ts:131`, `MahoganyRocketHideoutInteractions.ts:65`, `Route27AndTohjoFallsInteractions.ts:78`) by widening `PokemonInstance['status']` to `StatusCondition | undefined` in `src/types/pokemon.d.ts:76` (it was required `status: StatusCondition`, neither optional nor `| null`), and guarding `!useTarget.status || ` in `src/ui/battle/BattleBagAndPartySubModal.ts:347` (behavior unchanged; covered by `tests/ui/battleBagCureStatusGuard.test.ts`).
-  - Remaining **2 errors**: `src/world/interactions/FieldObstacleDispatcher.ts:222` (`ctx.inventory.balls['master_ball']`, TS2551; `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:188` expects `balls['master_ball']` to be `1`). Did **not** add `'master_ball'` to `PokeballId` because `FieldObstacleDispatcher.ts:220,222` (and its test) are the only places in the repo using `'master_ball'`; every other place uses `'master-ball'`. Fixing requires updating `FieldObstacleDispatcher.ts` and a written exception for `tests/world/ruinsOfAlphAndCelebiStoryArc.test.ts:187-188`.
-  - Remaining **1 error** (pre-existing, not in the original 5): `src/ui/start-menu/PokedexModalRenderer.ts:368` (TS2769 on `rosterList?.addEventListener('keydown', (e: KeyboardEvent) => ...)` because `querySelector('#dex-roster-list')` returns `Element | null` instead of `HTMLElement | null`).
+  - The `balls['master_ball']` errors are fixed (now `'master-ball'`, 2026-12-23). Measured the same day, **6 errors in 4 files** remain: `escapeRope.ts` (1), `TinTowerHoOhInteractions.ts` (2), `OverworldTickerCoordinator.ts` (2) and the one below.
+  - Among them (pre-existing): `src/ui/start-menu/PokedexModalRenderer.ts:368` (TS2769 on `rosterList?.addEventListener('keydown', (e: KeyboardEvent) => ...)` because `querySelector('#dex-roster-list')` returns `Element | null` instead of `HTMLElement | null`).
   - Runtime note (unchanged): `FastShipCabins_SW_SSW_NW.asm:73`, `TeamRocketBaseB2F.asm:170`, and `Route26HealHouse.asm:19` call `special HealParty`, while those 3 interaction handlers still assign `p.status = undefined` (pinned by tests) instead of `'NONE'`. Several battle/UI checks compare strictly against `'NONE'` (`BattleMoveAndItemExecutor.ts:261,436`, `BattleBagAndPartySubModal.ts:114,257,335`, `BagPartyTargetRenderer.ts:116`, `partyStylesAndSummary.ts:153`), so a Pokémon healed there has `status === undefined` rather than `'NONE'` until those handlers and tests are aligned.
   - Also noticed while aligning `AudioManager['playSfx']`: `src/world/OverworldItemfinderAndNpcStepper.ts:407` calls `ctx.audioManager?.playSfx?.('sfx_alarm')` (hidden by `OverworldTickerContext.audioManager: any`), and no `sfx_alarm` asset exists in `public/assets/audio/sfx/`.
 - [ ] Type-check `tests/`: `npm run typecheck:tests` (`tsconfig.tests.json`, not part of `npm test` or the build). 155 errors in 58 files when measured on 2026-12-22; **102 errors in 22 files remain**.
@@ -116,6 +116,15 @@
 - [ ] `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values).
 - [ ] 11 private `MockElement` clones in `tests/` still return `this.attributes[attr] || null` from `getAttribute`: `tests/ui/issue47MenuMissionsKeybind.test.ts`, `tests/ui/issue48SaveExportImportUI.test.ts`, `tests/ui/titleScreenSaveExportImport.test.ts`, `tests/RuinsPuzzleModalUI.test.ts`, `tests/DoubleBattles.test.ts`, `tests/PartyManagementUI.test.ts`, `tests/MapTileIntegrity.test.ts`, `tests/BugContestTournaments.test.ts`, `tests/BoxManager.test.ts`, `tests/RivalAndAzalea.test.ts`, and `tests/TownMapUI.test.ts`.
 
+## Elm's aide Potion and one key per gift, 2026-12-23
+- [x] The aide gives the POTION (`AideScript_GivePotion`), and every gift that was stored under two keys is stored under one.
+- [ ] Saves made before this keep both keys, so those players still count two. Saves may also hold a Lure or Ultra Ball under `items` (the Bag shows it; it cannot be thrown) or a Master Ball under `balls.master_ball` (not recognised in battle). Nothing was migrated or removed.
+- [ ] Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
+- [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does.
+- [ ] Extras to confirm: Buena's Ultra Ball prize, Giovanni's Master Ball (Celebi memory), and the RAINBOW WING handed out at the Radio Tower.
+- [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
+- [ ] The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
+
 ## Lockfile sync & bun.lock check, 2026-12-19
 - [ ] `bun.lock` is unused by scripts, README, `package.json`, and `.github/workflows`, and is only read by `tests/PackageDependencies.test.ts:101`. Deleting `bun.lock` requires a written exception to remove the `bun.lock` read/assertion from that test; until then, `playwright-core` (`^1.65.1` / `1.65.1`) was added by hand, while `@vitest/coverage-v8` (`^2.1.9`) and its transitive dependencies remain missing from `bun.lock`.
 
@@ -137,7 +146,7 @@
 - [ ] Unreachable TM code, overridden by later router registrations: `kantoLeaderConfigs` entries for leaders with their own handler (at least Misty `TM03` and Sabrina `TM29` never give their TM), and the `DRAGON_ELDER_EVENT` handler in `MidToLateJohtoQuestInteractions.ts`.
 - [ ] No `giveitem TM_*` in the original gym scripts for Brock, Lt. Surge, Blaine or Blue, but ours give one; some dialogue names the wrong move (TM34 as "ROLLOUT"). The Goldenrod Game Corner's ¥5,500 and 500-coin TM purchases are not in the original either.
 - [ ] Unverified (the sell routine is not vendored): the original may show HMs when selling and refuse them; ours does not list them.
-- [ ] Some gifts store one item under two keys (fire/leaf/water/thunder stone, King's Rock, Soft Sand, Lure Ball, Ultra Ball), so the player gets two; the Bag already counted both and now both can be sold.
+- [x] Some gifts stored one item under two keys (fire/leaf/water/thunder stone, King's Rock, Soft Sand, Lure Ball, Ultra Ball), so the player got two (2026-12-23; see "Elm's aide Potion and one key per gift").
 - [ ] Mart selling: `dome_fossil`, `helix_fossil`, `old_amber`, `oran-berry` and `pecha-berry` do not exist in Crystal and have no sell price.
 - [ ] Mart selling: Pearl, Big Pearl, TinyMushroom and BigMushroom can be sold but nothing in the game gives them yet.
 - [ ] Mart selling has no live browser check yet (Vitest mock DOM only).

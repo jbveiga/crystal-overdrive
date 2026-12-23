@@ -117,7 +117,6 @@ export const handleRealDirectorRescue: NpcInteractionHandler = (targetNpc, _map,
   ctx.storyFlags.add('has_card_key');
   if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
   if (!ctx.inventory.keyItems.includes('CARD KEY')) ctx.inventory.keyItems.push('CARD KEY');
-  if (ctx.addOverworldItemToInventory) ctx.addOverworldItemToInventory('card-key');
   ctx.missionManager?.checkStoryFlags(ctx.storyFlags);
   ctx.audioManager?.playSfx?.('sfx_badge_get');
   BattleAudio.playOverworldSound('KEY_ITEM');

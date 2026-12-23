@@ -60,8 +60,6 @@ export function handleLavenderRadioTowerDirector(
         if (!ctx.inventory.keyItems.includes('expn-card')) {
           ctx.inventory.keyItems.push('expn-card');
         }
-        if (!ctx.inventory.items) ctx.inventory.items = {};
-        ctx.inventory.items['expn-card'] = 1;
 
         ctx.storyFlags.add('has_expn_card');
         ctx.storyFlags.add('EVENT_GOT_EXPN_CARD');

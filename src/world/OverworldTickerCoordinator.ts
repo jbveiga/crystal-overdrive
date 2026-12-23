@@ -19,6 +19,7 @@ import { handleVictoryRoadGateStep } from './interactions/VictoryRoadGateInterac
 import { handleVictoryRoadStep } from './interactions/VictoryRoadInteractions';
 import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteractions';
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
+import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
 import { applyStepFriendship } from '../core/friendship';
@@ -319,6 +320,10 @@ export class OverworldTickerCoordinator {
             }
           }
 
+
+          if (handleElmsAidePotionStep(coord, currentMap, ctx)) {
+            return;
+          }
 
           if (handleRoute29TutorialStep(coord, currentMap, ctx)) {
             return;
