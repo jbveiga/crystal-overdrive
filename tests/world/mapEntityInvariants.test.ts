@@ -29,15 +29,15 @@ const ONE_WAY_WARPS = [
   ...['celadon', 'goldenrod'].flatMap((city) =>
     [2, 3, 4, 5, 6].map((floor) => `${city}_dept_store_${floor}f -> ${city}_dept_store_elevator`)
   ),
+  'goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator',
   // Fast Ship: the gangway returns through the port the ship is bound for
   'olivine_port -> fast_ship_1f',
   // Ruins of Alph: puzzle chambers drop into the shared inner chamber
   ...['aerodactyl', 'ho_oh', 'kabuto', 'omanyte'].map(
     (c) => `ruins_of_alph_${c}_chamber -> ruins_of_alph_inner_chamber`
   ),
-  // Goldenrod Underground exit shortcuts (present in the data; design intent not confirmed)
+  // Goldenrod Underground exit shortcut (present in the data; design intent not confirmed)
   'goldenrod_underground_switch_room_entrances -> goldenrod_city',
-  'goldenrod_underground_warehouse -> goldenrod_dept_store_1f',
 ];
 
 describe('Map entity invariants (every NPC and warp on every map)', () => {

@@ -219,7 +219,48 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
       },
     },
 
-    // 5. Dept. Store 5F Camper Mike Trade (Drowzee for Machop "CHRIS")
+    // 5. Goldenrod Happiness Rater (checks lead Pokémon friendship)
+    {
+      actions: ['GOLDENROD_HAPPINESS_RATER'],
+      npcIds: ['goldenrod_happiness_rater_teacher'],
+      handler: (targetNpc, _map, ctx) => {
+        const lead = ctx.playerParty[0];
+        if (!lead) {
+          ctx.openDialogue(
+            ['If you treat your POKéMON nicely, they will love you in return.'],
+            targetNpc.speaker
+          );
+          return true;
+        }
+        const monName = (lead.nickname || lead.speciesId || 'POKéMON').toUpperCase();
+        const happiness = lead.friendship ?? 70;
+        let ratingLine: string;
+        if (happiness >= 250) {
+          ratingLine = 'It looks really happy! It must love you a lot.';
+        } else if (happiness >= 200) {
+          ratingLine = 'I get the feeling that it really trusts you.';
+        } else if (happiness >= 150) {
+          ratingLine = "It's friendly toward you. It looks sort of happy.";
+        } else if (happiness >= 100) {
+          ratingLine = "It's quite cute.";
+        } else if (happiness >= 50) {
+          ratingLine = "You should treat it better. It's not used to you.";
+        } else {
+          ratingLine = "It doesn't seem to like you at all. It looks mean.";
+        }
+        ctx.openDialogue(
+          [
+            `If you treat your POKéMON nicely, they will love you in return.`,
+            `Oh? Let me see your ${monName}…`,
+            ratingLine,
+          ],
+          targetNpc.speaker
+        );
+        return true;
+      },
+    },
+
+    // 5b. Dept. Store 5F Camper Mike Trade (Drowzee for Machop "CHRIS")
     {
       actions: ['DEPT_STORE_TRADE_MIKE'],
       npcIds: ['dept_5f_mike'],

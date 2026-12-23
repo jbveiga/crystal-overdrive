@@ -98,6 +98,57 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         { action: 'VENDING_MACHINE' }
       ),
     ],
+    goldenrod_dept_store_b1f: [
+      makeNpc(
+        'dept_b1f_black_belt_1',
+        9,
+        10,
+        'DOWN',
+        'black_belt',
+        '🥋 BLACK BELT',
+        [
+          "Hey, kid! You're holding us up!",
+          'Our policy is to work behind the scenes where no one can see us!',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+      makeNpc(
+        'dept_b1f_black_belt_2',
+        4,
+        8,
+        'DOWN',
+        'black_belt',
+        '🥋 BLACK BELT',
+        [
+          "I lose my passion for work if someone's watching.",
+          'Come on, kid, scoot!',
+        ],
+        { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc(
+        'dept_b1f_black_belt_3',
+        6,
+        13,
+        'RIGHT',
+        'black_belt',
+        '🥋 BLACK BELT',
+        [
+          'Oohah! Oohah!',
+          "The stuff on the ground's junk.",
+          'Take it if you want it!',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+      makeNpc(
+        'dept_b1f_machop',
+        7,
+        7,
+        'DOWN',
+        'black_belt',
+        '🥊 MACHOKE',
+        ['MACHOKE: Maaacho!']
+      ),
+    ],
     goldenrod_dept_store_elevator: [
       makeNpc('dept_elevator_attendant', 2, 1, 'DOWN', 'receptionist', '🛗 ELEVATOR ATTENDANT', [
         'Welcome to the GOLDENROD DEPT. STORE elevator!',

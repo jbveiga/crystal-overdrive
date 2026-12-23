@@ -293,3 +293,19 @@
 - [ ] `tests/world/giveitemMapScriptParity.test.ts:131-132` still lists `celadon_game_corner_prize_room:CeladonPrizeRoom_tmcounterloop:TM_DOUBLE_TEAM` and `TM_HYPER_BEAM` in `ALLOW_LIST` (left untouched to avoid modifying an existing test).
 - [ ] In the original game, TMs are consumable and `giveitem` succeeds unless the TM pocket is full; Crystal Overdrive uses infinite-use TMs, so attempting to buy an already-owned TM shows `"You have no room for it."` without deducting coins.
 - [ ] Live browser visual verification of interacting with the TM counter at `(2, 1)` and opening the Bag TM tab has not been performed yet (verified via Vitest mock-DOM tests only).
+
+## Missing Johto interiors & Goldenrod Dept. Store B1F, 2026-12-23
+- [x] Moved 6 raw files (`maps__EcruteakLugiaSpeechHouse.asm`, `maps__GoldenrodDeptStoreB1F.{asm,blk}`, `maps__GoldenrodHappinessRater.asm`, `maps__GoldenrodPPSpeechHouse.asm`, `maps__IlexForestAzaleaGate.asm`) from `scripts/pokecrystal_raw/pending/` to `scripts/pokecrystal_raw/`.
+- [x] Built `ecruteak_lugia_speech_house.json`, `goldenrod_happiness_rater.json`, `goldenrod_pp_speech_house.json`, `ilex_forest_azalea_gate.json`, and `goldenrod_dept_store_b1f.json` (total `360` maps in `public/assets/data/world_maps.json`), updated reciprocal warps on `ecruteak_city`, `goldenrod_city`, `ilex_forest`, `azalea_town`, and `goldenrod_underground_warehouse`, added all 13 canonical NPCs + `GOLDENROD_HAPPINESS_RATER` handler + BGM entries, and updated Goldenrod Dept. Store Elevator `b1f` to `goldenrod_dept_store_b1f`.
+- [x] Added `tests/world/missingJohtoInteriorsAndB1F.test.ts` (40 tests) and raised total map count assertions from `355` to `360` in `tests/MapTileIntegrity.test.ts`, `tests/regression/fullGameMasterRegression.test.ts`, and `tests/world/ceruleanPowerPlantAndMisty.test.ts` per written exception.
+- [x] **Updated 4 existing tests contradicting original `pokecrystal`:**
+  - `tests/AzaleaAndIlexCompletenessAudit.test.ts:110-144`: updated to assert `ilex_forest` <-> `ilex_forest_azalea_gate` <-> `azalea_town` reciprocal warps per `maps__IlexForest.asm:942-943`, `maps__AzaleaTown.asm:465-466`, and `maps__IlexForestAzaleaGate.asm:31-35`.
+  - `tests/MapDataLateJohtoAndKanto.test.ts:241-256`: updated to assert `azalea_town` -> `ilex_forest_azalea_gate` <-> `ilex_forest`.
+  - `tests/world/goldenrodTakeoverPhaseB.test.ts:99-112`: updated `goldenrod_underground_warehouse` warp `(18, 1)` to assert `goldenrod_dept_store_b1f` `(17, 2)` per `maps__GoldenrodDeptStoreB1F.asm:114`.
+  - `tests/world/mapEntityInvariants.test.ts:28-41`: replaced removed `goldenrod_underground_warehouse -> goldenrod_dept_store_1f` with `goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator` in `ONE_WAY_WARPS`.
+- [ ] **`goldenrod_dept_store_b1f` 4 itemballs** (`ETHER` at `(10, 15)`, `AMULET_COIN` at `(14, 2)`, `BURN_HEAL` at `(6, 3)`, `ULTRA_BALL` at `(15, 15)`) were not added to `public/assets/data/overworld_items.json` because `tests/OverworldItems.test.ts:92` pins `totalItemBalls` to `164` (no written exception).
+- [ ] **Missing systems noted in original `.asm` scripts:**
+  - `goldenrod_dept_store_b1f`: dynamic `MAPCALLBACK_TILES` box-layout cycling (`EVENT_GOLDENROD_DEPT_STORE_B1F_LAYOUT_1/2/3`) and the `EVENT_RECEIVED_CARD_KEY` `changeblock 16, 4, $0d` passage shortcut are not yet implemented; only canonical default Layout 1 (`changeblock 10, 8, $0d`) is baked statically.
+  - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).
+  - House `bg_event`s (`Radio2Script`, `DifficultBookshelfScript`, `MagazineBookshelfScript`) are not implemented as interactive radio/bookshelf overlays yet.
+- [ ] Live browser visual verification of all 5 new maps, walking through their doors, and talking to the Happiness Rater has not been performed yet.

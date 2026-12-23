@@ -452,15 +452,19 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
             targetX:
               targetMapId === 'goldenrod_dept_store_roof'
                 ? 13
-                : targetMapId === 'goldenrod_underground_warehouse'
-                  ? 17
-                  : 2,
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 9
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 17
+                    : 2,
             targetY:
               targetMapId === 'goldenrod_dept_store_roof'
                 ? 2
-                : targetMapId === 'goldenrod_underground_warehouse'
-                  ? 2
-                  : 1,
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 5
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 2
+                    : 1,
             direction: 'DOWN',
           });
         });

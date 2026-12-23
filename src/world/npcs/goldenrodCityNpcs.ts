@@ -341,6 +341,69 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         ]
       ),
     ],
+    goldenrod_happiness_rater: [
+      makeNpc(
+        'goldenrod_happiness_rater_teacher',
+        2,
+        4,
+        'DOWN',
+        'teacher',
+        '👩‍🏫 HAPPINESS RATER',
+        [
+          'If you treat your POKéMON nicely, they will love you in return.',
+        ],
+        { action: 'GOLDENROD_HAPPINESS_RATER' }
+      ),
+      makeNpc(
+        'goldenrod_happiness_rater_pokefan_m',
+        5,
+        3,
+        'LEFT',
+        'pokefan_m',
+        '👨 POKéFAN',
+        [
+          'I keep losing in battles, and my POKéMON end up fainting…',
+          "Maybe that's why my POKéMON don't like me much…",
+        ]
+      ),
+      makeNpc(
+        'goldenrod_happiness_rater_twin',
+        5,
+        6,
+        'LEFT',
+        'girl',
+        '👧 TWIN',
+        ['When I use an item on my POKéMON, it acts really glad!'],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+    ],
+    goldenrod_pp_speech_house: [
+      makeNpc(
+        'goldenrod_pp_fisher',
+        2,
+        4,
+        'DOWN',
+        'fisherman',
+        '🎣 FISHER',
+        [
+          "Once while I was battling, my POKéMON couldn't make any moves.",
+          'The POWER POINTS, or PP, of its moves were all gone.',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+      makeNpc(
+        'goldenrod_pp_lass',
+        5,
+        3,
+        'LEFT',
+        'lass',
+        '👧 LASS',
+        [
+          'Sometimes, a healthy POKéMON may be unable to use its moves.',
+          'If that happens, heal it at a POKéMON CENTER or use an item.',
+        ]
+      ),
+    ],
     goldenrod_bill_house: [
       makeNpc(
         'bills_mother',

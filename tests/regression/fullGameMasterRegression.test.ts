@@ -43,12 +43,12 @@ describe('Master Regression Suite — Crystal Overdrive (Issue #52)', () => {
   // =========================================================================
   describe('Pillar 1: 345-Map Universe Integrity & Dimensions', () => {
     it('verifies world_maps.json contains all 345 canonical maps with standalone map files', () => {
-      expect(maps.length).toBe(355);
+      expect(maps.length).toBe(360);
 
       const standaloneFiles = fs
         .readdirSync(mapsDir)
         .filter((f) => f.endsWith('.json'));
-      expect(standaloneFiles.length).toBe(355);
+      expect(standaloneFiles.length).toBe(360);
 
       for (const file of standaloneFiles) {
         const id = file.replace('.json', '');

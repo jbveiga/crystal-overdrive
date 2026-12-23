@@ -96,7 +96,7 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
       expect(wh.width).toBe(20);
       expect(wh.height).toBe(18);
 
-      // Warps back to Switch Room and exit to Dept Store 1F
+      // Warps back to Switch Room and exit to Dept Store B1F (pokecrystal maps__GoldenrodDeptStoreB1F.asm:114)
       expect(wh.warps).toContainEqual({
         x: 1,
         y: 1,
@@ -107,9 +107,9 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
       expect(wh.warps).toContainEqual({
         x: 18,
         y: 1,
-        targetMapId: 'goldenrod_dept_store_1f',
-        targetX: 7,
-        targetY: 7,
+        targetMapId: 'goldenrod_dept_store_b1f',
+        targetX: 17,
+        targetY: 2,
       });
 
       // Director standing spot at (8, 2) is walkable 0

@@ -54,8 +54,12 @@ export class FieldObstacleDispatcher {
     if (
       ((currentMap.id.startsWith('goldenrod_dept_store_') &&
         currentMap.id !== 'goldenrod_dept_store_roof' &&
+        currentMap.id !== 'goldenrod_dept_store_b1f' &&
         (facingX === 2 || facingX === 3) &&
         facingY === 0) ||
+        (currentMap.id === 'goldenrod_dept_store_b1f' &&
+          (facingX === 9 || facingX === 10) &&
+          facingY === 4) ||
         (currentMap.id === 'goldenrod_underground_warehouse' &&
           (facingX === 16 || facingX === 17) &&
           facingY === 0)) &&
@@ -70,15 +74,19 @@ export class FieldObstacleDispatcher {
             targetX:
               targetMapId === 'goldenrod_dept_store_roof'
                 ? 13
-                : targetMapId === 'goldenrod_underground_warehouse'
-                  ? 17
-                  : 2,
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 9
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 17
+                    : 2,
             targetY:
               targetMapId === 'goldenrod_dept_store_roof'
                 ? 2
-                : targetMapId === 'goldenrod_underground_warehouse'
-                  ? 2
-                  : 1,
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 5
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 2
+                    : 1,
             direction: 'DOWN',
           });
         }
@@ -553,8 +561,20 @@ export class FieldObstacleDispatcher {
             x: ctx.player.x,
             y: ctx.player.y,
             targetMapId,
-            targetX: targetMapId === 'goldenrod_dept_store_roof' ? 13 : targetMapId === 'goldenrod_underground_warehouse' ? 17 : 2,
-            targetY: targetMapId === 'goldenrod_dept_store_roof' || targetMapId === 'goldenrod_underground_warehouse' ? 2 : 1,
+            targetX:
+              targetMapId === 'goldenrod_dept_store_roof'
+                ? 13
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 9
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 17
+                    : 2,
+            targetY:
+              targetMapId === 'goldenrod_dept_store_roof' || targetMapId === 'goldenrod_underground_warehouse'
+                ? 2
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 5
+                  : 1,
             direction: 'DOWN',
           });
         });

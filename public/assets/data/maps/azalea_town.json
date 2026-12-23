@@ -2223,16 +2223,16 @@
     {
       "x": 2,
       "y": 10,
-      "targetMapId": "ilex_forest",
-      "targetX": 3,
-      "targetY": 42
+      "targetMapId": "ilex_forest_azalea_gate",
+      "targetX": 9,
+      "targetY": 4
     },
     {
       "x": 2,
       "y": 11,
-      "targetMapId": "ilex_forest",
-      "targetX": 3,
-      "targetY": 43
+      "targetMapId": "ilex_forest_azalea_gate",
+      "targetX": 9,
+      "targetY": 5
     }
   ],
   "bgEvents": [

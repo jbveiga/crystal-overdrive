@@ -107,25 +107,45 @@ describe('10-Point Map Delivery Package — Azalea Gym & Ilex Forest', () => {
       const azalea = loadMap('azalea_town');
       const gate = loadMap('route_34_ilex_forest_gate');
 
-      // East Exits to Azalea Town
-      const toAzalea1 = forest.warps.find((w) => w.targetMapId === 'azalea_town' && w.x === 3 && w.y === 42);
-      const toAzalea2 = forest.warps.find((w) => w.targetMapId === 'azalea_town' && w.x === 3 && w.y === 43);
+      // East Exits to Azalea Town via Ilex Forest <-> Azalea Gate (pokecrystal maps__IlexForest.asm:942-943)
+      const gateAzalea = loadMap('ilex_forest_azalea_gate');
+      const toAzalea1 = forest.warps.find((w) => w.targetMapId === 'ilex_forest_azalea_gate' && w.x === 3 && w.y === 42);
+      const toAzalea2 = forest.warps.find((w) => w.targetMapId === 'ilex_forest_azalea_gate' && w.x === 3 && w.y === 43);
       expect(toAzalea1).toBeDefined();
       expect(toAzalea2).toBeDefined();
-      expect(toAzalea1?.targetX).toBe(2);
-      expect(toAzalea1?.targetY).toBe(10);
-      expect(toAzalea2?.targetX).toBe(2);
-      expect(toAzalea2?.targetY).toBe(11);
+      expect(toAzalea1?.targetX).toBe(0);
+      expect(toAzalea1?.targetY).toBe(4);
+      expect(toAzalea2?.targetX).toBe(0);
+      expect(toAzalea2?.targetY).toBe(5);
 
-      // Reciprocal warps from Azalea Town to Ilex Forest
-      const fromAzalea1 = azalea.warps.find((w) => w.targetMapId === 'ilex_forest' && w.x === 2 && w.y === 10);
-      const fromAzalea2 = azalea.warps.find((w) => w.targetMapId === 'ilex_forest' && w.x === 2 && w.y === 11);
+      // Reciprocal warps between Gate and Ilex Forest
+      const gateToIlex1 = gateAzalea.warps.find((w) => w.targetMapId === 'ilex_forest' && w.x === 0 && w.y === 4);
+      const gateToIlex2 = gateAzalea.warps.find((w) => w.targetMapId === 'ilex_forest' && w.x === 0 && w.y === 5);
+      expect(gateToIlex1).toBeDefined();
+      expect(gateToIlex2).toBeDefined();
+      expect(gateToIlex1?.targetX).toBe(3);
+      expect(gateToIlex1?.targetY).toBe(42);
+      expect(gateToIlex2?.targetX).toBe(3);
+      expect(gateToIlex2?.targetY).toBe(43);
+
+      // Reciprocal warps between Azalea Town and Gate (pokecrystal maps__AzaleaTown.asm:465-466)
+      const fromAzalea1 = azalea.warps.find((w) => w.targetMapId === 'ilex_forest_azalea_gate' && w.x === 2 && w.y === 10);
+      const fromAzalea2 = azalea.warps.find((w) => w.targetMapId === 'ilex_forest_azalea_gate' && w.x === 2 && w.y === 11);
       expect(fromAzalea1).toBeDefined();
       expect(fromAzalea2).toBeDefined();
-      expect(fromAzalea1?.targetX).toBe(3);
-      expect(fromAzalea1?.targetY).toBe(42);
-      expect(fromAzalea2?.targetX).toBe(3);
-      expect(fromAzalea2?.targetY).toBe(43);
+      expect(fromAzalea1?.targetX).toBe(9);
+      expect(fromAzalea1?.targetY).toBe(4);
+      expect(fromAzalea2?.targetX).toBe(9);
+      expect(fromAzalea2?.targetY).toBe(5);
+
+      const gateToAzalea1 = gateAzalea.warps.find((w) => w.targetMapId === 'azalea_town' && w.x === 9 && w.y === 4);
+      const gateToAzalea2 = gateAzalea.warps.find((w) => w.targetMapId === 'azalea_town' && w.x === 9 && w.y === 5);
+      expect(gateToAzalea1).toBeDefined();
+      expect(gateToAzalea2).toBeDefined();
+      expect(gateToAzalea1?.targetX).toBe(2);
+      expect(gateToAzalea1?.targetY).toBe(10);
+      expect(gateToAzalea2?.targetX).toBe(2);
+      expect(gateToAzalea2?.targetY).toBe(11);
 
       // North Exit to Route 34 Gate
       const toGate = forest.warps.find((w) => w.targetMapId === 'route_34_ilex_forest_gate');

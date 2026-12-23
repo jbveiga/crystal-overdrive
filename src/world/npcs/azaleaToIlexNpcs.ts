@@ -350,5 +350,28 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         ['BUTTERFREE: Freeh! It spreads a sweet, soothing floral scent around the gatehouse.']
       ),
     ],
+    ilex_forest_azalea_gate: [
+      makeNpc(
+        'ilex_azalea_gate_officer',
+        5,
+        2,
+        'DOWN',
+        'officer',
+        '👮 OFFICER',
+        ["ILEX FOREST is big. Be careful! Don't get lost."]
+      ),
+      makeNpc(
+        'ilex_azalea_gate_granny',
+        1,
+        3,
+        'DOWN',
+        'granny',
+        '👵 GRANNY',
+        [
+          'The FOREST is watched over by its protector.',
+          'Stay out of mischief!',
+        ]
+      ),
+    ],
   };
 }

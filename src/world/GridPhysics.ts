@@ -320,7 +320,8 @@ export interface GridEntity {
     | 'ROUTE_16_RECLUSE'
     | 'WARDEN_GRANDDAUGHTER'
     | 'BIKER_TRAINER'
-    | 'BIRD_KEEPER_TRAINER';
+    | 'BIRD_KEEPER_TRAINER'
+    | 'GOLDENROD_HAPPINESS_RATER';
   trainerId?: string;
   trainerName?: string;
   visionRange?: number;

@@ -4443,6 +4443,13 @@
       "targetMapId": "wise_trios_room",
       "targetX": 7,
       "targetY": 5
+    },
+    {
+      "x": 5,
+      "y": 21,
+      "targetMapId": "ecruteak_lugia_speech_house",
+      "targetX": 3,
+      "targetY": 7
     }
   ],
   "bgEvents": [

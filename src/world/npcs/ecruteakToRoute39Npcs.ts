@@ -278,6 +278,34 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ]
       ),
     ],
+    ecruteak_lugia_speech_house: [
+      makeNpc(
+        'ecruteak_lugia_gramps',
+        2,
+        3,
+        'DOWN',
+        'gramps',
+        '👴 OLD MAN',
+        [
+          'This happened when I was young.',
+          'The sky suddenly turned black. A giant flying POKéMON was blocking out the sun.',
+          'I wonder what that POKéMON was? It was like a bird and a dragon.',
+        ],
+        { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc(
+        'ecruteak_lugia_youngster',
+        5,
+        4,
+        'LEFT',
+        'youngster',
+        '👦 YOUNGSTER',
+        [
+          'Is there really a POKéMON that big?',
+          'If it exists, it must be powerful.',
+        ]
+      ),
+    ],
     burned_tower_1f: [
       makeNpc('burned_tower_1f_rock_1', 15, 4, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('eusine', 12, 12, 'LEFT', 'eusine', '🎩 EUSINE', 
@@ -717,6 +745,5 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         'Drinking nutritious milk every morning keeps our family full of energy!',
       ]),
     ],
-
   };
 }

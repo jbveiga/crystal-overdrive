@@ -164,8 +164,12 @@ export class OverworldTickerCoordinator {
           if (
             (currentMap?.id.startsWith('goldenrod_dept_store_') &&
               currentMap.id !== 'goldenrod_dept_store_roof' &&
+              currentMap.id !== 'goldenrod_dept_store_b1f' &&
               coord.x === 2 &&
               coord.y === 0) ||
+            (currentMap?.id === 'goldenrod_dept_store_b1f' &&
+              (coord.x === 9 || coord.x === 10) &&
+              coord.y === 4) ||
             (currentMap?.id === 'goldenrod_underground_warehouse' &&
               coord.x === 17 &&
               coord.y === 0)
@@ -179,15 +183,19 @@ export class OverworldTickerCoordinator {
                   targetX:
                     targetMapId === 'goldenrod_dept_store_roof'
                       ? 13
-                      : targetMapId === 'goldenrod_underground_warehouse'
-                        ? 17
-                        : 2,
+                      : targetMapId === 'goldenrod_dept_store_b1f'
+                        ? 9
+                        : targetMapId === 'goldenrod_underground_warehouse'
+                          ? 17
+                          : 2,
                   targetY:
                     targetMapId === 'goldenrod_dept_store_roof'
                       ? 2
-                      : targetMapId === 'goldenrod_underground_warehouse'
-                        ? 2
-                        : 1,
+                      : targetMapId === 'goldenrod_dept_store_b1f'
+                        ? 5
+                        : targetMapId === 'goldenrod_underground_warehouse'
+                          ? 2
+                          : 1,
                   direction: 'DOWN',
                 });
               }

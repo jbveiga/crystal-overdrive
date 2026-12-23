@@ -119,6 +119,7 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   slowpoke_well_b2f: 'bgm_sprout_tower',
   ilex_forest: 'bgm_sprout_tower',
   route_34_ilex_forest_gate: 'bgm_sprout_tower',
+  ilex_forest_azalea_gate: 'bgm_sprout_tower',
 
   // Goldenrod City Metropolis & Interiors
   goldenrod_city: 'bgm_goldenrod_city',
@@ -127,6 +128,9 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   goldenrod_magnet_train_station: 'bgm_goldenrod_city',
   goldenrod_flower_shop: 'bgm_goldenrod_city',
   goldenrod_name_rater: 'bgm_goldenrod_city',
+  goldenrod_happiness_rater: 'bgm_goldenrod_city',
+  goldenrod_pp_speech_house: 'bgm_goldenrod_city',
+  goldenrod_dept_store_b1f: 'bgm_goldenrod_city',
   goldenrod_dept_store_1f: 'bgm_goldenrod_city',
   goldenrod_dept_store_2f: 'bgm_goldenrod_city',
   goldenrod_dept_store_3f: 'bgm_goldenrod_city',
@@ -168,6 +172,7 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   ecruteak_gym: 'bgm_gym',
   dance_theater: 'bgm_ecruteak_city',
   ecruteak_itemfinder_house: 'bgm_ecruteak_city',
+  ecruteak_lugia_speech_house: 'bgm_ecruteak_city',
   burned_tower_1f: 'bgm_sprout_tower',
   burned_tower_b1f: 'bgm_sprout_tower',
   ecruteak_tin_tower_entrance: 'bgm_ecruteak_city',
