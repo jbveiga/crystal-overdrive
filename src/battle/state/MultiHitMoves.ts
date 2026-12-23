@@ -13,6 +13,8 @@
 import type { MoveData, PokemonInstance } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import { DamageCalculator, type DamageResult } from '../DamageCalculator';
+import type { VolatileState } from './VolatileStatus';
+import { applyDamageWithSubstituteAndEndure } from './ProtectAndSubstituteMoves';
 
 export type MultiHitKind = NonNullable<MoveData['multiHit']>;
 
@@ -44,7 +46,8 @@ export function executeMultiHitMove(
   defender: PokemonInstance,
   effectiveMove: MoveData,
   kind: MultiHitKind,
-  events: BattleEvent[]
+  events: BattleEvent[],
+  defenderVolatile?: VolatileState
 ): DamageResult {
   const plannedHits = rollMultiHitCount(kind);
   let hitsLanded = 0;
@@ -64,17 +67,28 @@ export function executeMultiHitMove(
         : effectiveMove;
 
     const result = DamageCalculator.calculate(attacker, defender, hitMove);
-    lastResult = result;
+    const dmgOutcome = applyDamageWithSubstituteAndEndure(
+      defender,
+      defenderVolatile,
+      result.damage,
+      events
+    );
+    lastResult = dmgOutcome.hitSubstitute
+      ? { ...result, damage: 0 }
+      : { ...result, damage: dmgOutcome.appliedDamage };
 
-    defender.currentHp = Math.max(0, defender.currentHp - result.damage);
     events.push({
       type: 'DAMAGE',
       targetId: defender.uid,
-      damage: result.damage,
+      damage: dmgOutcome.appliedDamage,
       remainingHp: defender.currentHp,
       effectiveness: result.effectiveness,
       isCritical: result.isCritical,
     });
+
+    if (dmgOutcome.endured) {
+      events.push({ type: 'MESSAGE', text: `${defender.nickname} ENDURED the hit!` });
+    }
 
     if (result.isCritical) {
       events.push({ type: 'MESSAGE', text: 'A critical hit!' });

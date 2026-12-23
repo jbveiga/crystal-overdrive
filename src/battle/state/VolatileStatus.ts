@@ -40,6 +40,14 @@ export interface VolatileState {
   identified: boolean;
   /** True while targeted by Lock-On / Mind Reader (SUBSTATUS_LOCK_ON); next move bypasses accuracy check. */
   lockedOn: boolean;
+  /** True for the current turn after Protect or Detect succeeds (SUBSTATUS_PROTECT). */
+  protecting: boolean;
+  /** True for the current turn after Endure succeeds (SUBSTATUS_ENDURE). */
+  enduring: boolean;
+  /** Consecutive successful Protect/Detect/Endure uses (wPlayerProtectCount / wEnemyProtectCount). */
+  protectCount: number;
+  /** Remaining HP of active Substitute (wPlayerSubstituteHP / wEnemySubstituteHP); 0 when none. */
+  substituteHp: number;
 }
 
 export function createVolatileState(): VolatileState {
@@ -58,6 +66,10 @@ export function createVolatileState(): VolatileState {
     focusEnergy: false,
     identified: false,
     lockedOn: false,
+    protecting: false,
+    enduring: false,
+    protectCount: 0,
+    substituteHp: 0,
   };
 }
 

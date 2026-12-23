@@ -18,10 +18,10 @@ import { executeMultiHitMove } from './MultiHitMoves';
 import {
   checkVolatileTurnBlockers,
   getVolatile,
-  tryApplyFlinch,
   tryInflictConfusion,
   type VolatileState,
 } from './VolatileStatus';
+import { applyPostDamageEffects } from './MovePostDamageEffects';
 import {
   consumeLockOnGuaranteedHit,
   executeFieldOrSupportMove,
@@ -43,6 +43,14 @@ import {
   handleRechargeAfterMove,
   handleRechargeBeforeTurn,
 } from './MultiTurnMoves';
+import {
+  applyDamageWithSubstituteAndEndure,
+  checkDefenderProtected,
+  executeProtectEndureOrSubstitute,
+  hasActiveSubstitute,
+  PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS,
+  resetProtectCountIfOtherMove,
+} from './ProtectAndSubstituteMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -207,6 +215,21 @@ export function executeMove({
   if (move.id !== 'furycutter') {
     furyCutterStreaks.set(attacker.uid, 0);
   }
+  resetProtectCountIfOtherMove(attackerVolatile, move.id);
+
+  // 3a. Protect, Detect, Endure, and Substitute (self-targeting; bypass Protect/accuracy/semi-invulnerability)
+  if (
+    PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS.has(move.id) &&
+    executeProtectEndureOrSubstitute({
+      attacker,
+      move,
+      events,
+      attackerVolatile,
+      wentFirst,
+    })
+  ) {
+    return;
+  }
 
   // 3b. Rampage Start/Continue (Outrage, Thrash, Petal Dance) before hit check (matches effects.asm)
   if (attackerVolatile) {
@@ -220,6 +243,21 @@ export function executeMove({
     );
   }
 
+  // Self/field status moves never check Protect, Lock-On, semi-invulnerability, or accuracy
+  const isSelfStatus =
+    move.category === 'Status' &&
+    (move.statChanges?.target === 'self' ||
+      move.healFraction !== undefined ||
+      move.isRest ||
+      SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id));
+
+  // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
+  if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
+    furyCutterStreaks.set(attacker.uid, 0);
+    clearRolloutOnMiss(attackerVolatile, move);
+    return;
+  }
+
   // Lock-On / Mind Reader guaranteed hit check (consumes SUBSTATUS_LOCK_ON on defender)
   const lockedOnHit = consumeLockOnGuaranteedHit(defenderVolatile, move);
 
@@ -230,17 +268,11 @@ export function executeMove({
       events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s attack missed!` });
       return;
     }
-    executeOhko(attacker, defender, move, events);
+    executeOhko(attacker, defender, move, events, defenderVolatile);
     return;
   }
 
   // 4. Accuracy & Evasion Check (Self/field status moves and Swift never miss, except semi-invulnerability)
-  const isSelfStatus =
-    move.category === 'Status' &&
-    (move.statChanges?.target === 'self' ||
-      move.healFraction !== undefined ||
-      move.isRest ||
-      SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id));
   if (!isSelfStatus && !lockedOnHit && checkSemiInvulnerableMiss(defenderVolatile, move)) {
     furyCutterStreaks.set(attacker.uid, 0);
     clearRolloutOnMiss(attackerVolatile, move);
@@ -294,8 +326,12 @@ export function executeMove({
     return;
   }
 
-  // 5. Trapping move check (e.g. Mean Look)
+  // 5. Trapping move check (e.g. Mean Look) — blocked by Substitute
   if (move.trapsTarget) {
+    if (hasActiveSubstitute(defenderVolatile)) {
+      events.push({ type: 'MESSAGE', text: 'But it failed!' });
+      return;
+    }
     defender.isTrapped = true;
     events.push({
       type: 'MESSAGE',
@@ -308,6 +344,11 @@ export function executeMove({
   if (move.statChanges && move.category === 'Status') {
     const targetPkmn = move.statChanges.target === 'self' ? attacker : defender;
     const delta = move.statChanges.stages;
+    // Substitute blocks opponent stat-lowering status moves (CheckSubstituteOpp in effect_commands.asm)
+    if (move.statChanges.target === 'foe' && hasActiveSubstitute(defenderVolatile)) {
+      events.push({ type: 'MESSAGE', text: 'But it failed!' });
+      return;
+    }
     // Mist blocks opponent stat-lowering moves (CheckMist in engine/battle/effect_commands.asm)
     if (move.statChanges.target === 'foe' && delta < 0 && isMistActive(defenderVolatile)) {
       events.push({
@@ -410,6 +451,10 @@ export function executeMove({
 
   // 7. Status move check (e.g. Thunder Wave, Hypnosis, Poison Powder)
   if (move.inflictsStatus) {
+    if (hasActiveSubstitute(defenderVolatile)) {
+      events.push({ type: 'MESSAGE', text: 'But it failed!' });
+      return;
+    }
     if (isSafeguardActive(defenderScreens)) {
       events.push({
         type: 'MESSAGE',
@@ -457,6 +502,10 @@ export function executeMove({
 
   // 7a. Pure Confusion Moves (Supersonic, Confuse Ray, Sweet Kiss)
   if (move.category === 'Status' && move.inflictsConfusion && defenderVolatile) {
+    if (hasActiveSubstitute(defenderVolatile)) {
+      events.push({ type: 'MESSAGE', text: 'But it failed!' });
+      return;
+    }
     tryInflictConfusion(defender, defenderVolatile, events, {
       isSecondary: false,
       safeguardActive: isSafeguardActive(defenderScreens),
@@ -502,9 +551,10 @@ export function executeMove({
   }
 
   let result: ReturnType<typeof DamageCalculator.calculate>;
+  let hitSubstitute = false;
 
   if (move.multiHit) {
-    result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events);
+    result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events, defenderVolatile);
   } else {
     result = DamageCalculator.calculate(attacker, defender, effectiveMove, {
       reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
@@ -550,16 +600,26 @@ export function executeMove({
       };
     }
 
-    defender.currentHp = Math.max(0, defender.currentHp - result.damage);
+    const dmgOutcome = applyDamageWithSubstituteAndEndure(
+      defender,
+      defenderVolatile,
+      result.damage,
+      events
+    );
+    hitSubstitute = dmgOutcome.hitSubstitute;
 
     events.push({
       type: 'DAMAGE',
       targetId: defender.uid,
-      damage: result.damage,
+      damage: dmgOutcome.appliedDamage,
       remainingHp: defender.currentHp,
       effectiveness: result.effectiveness,
       isCritical: result.isCritical,
     });
+
+    if (dmgOutcome.endured) {
+      events.push({ type: 'MESSAGE', text: `${defender.nickname} ENDURED the hit!` });
+    }
 
     if (result.isCritical) {
       events.push({ type: 'MESSAGE', text: 'A critical hit!' });
@@ -574,133 +634,20 @@ export function executeMove({
     }
   }
 
-  // Drain Effect (Absorb, Mega Drain, Giga Drain, Leech Life, Dream Eater)
-  if (move.drainFraction && result.damage > 0 && attacker.currentHp < attacker.stats.hp) {
-    const drainHeal = Math.max(1, Math.floor(result.damage * move.drainFraction));
-    const prevAttackerHp = attacker.currentHp;
-    attacker.currentHp = Math.min(attacker.stats.hp, attacker.currentHp + drainHeal);
-    const actualDrained = attacker.currentHp - prevAttackerHp;
-    events.push({
-      type: 'HEAL',
-      targetId: attacker.uid,
-      healedAmount: actualDrained,
-      remainingHp: attacker.currentHp,
-    });
-    events.push({
-      type: 'MESSAGE',
-      text: `${attacker.nickname} sucked energy from ${defender.nickname}!`,
-    });
-  }
-
-  // Recoil Effect (Double-Edge, Take Down, Submission, Struggle)
-  if (move.recoilFraction && result.damage > 0 && attacker.currentHp > 0) {
-    const recoilDamage = Math.max(1, Math.floor(result.damage * move.recoilFraction));
-    attacker.currentHp = Math.max(0, attacker.currentHp - recoilDamage);
-    events.push({
-      type: 'DAMAGE',
-      targetId: attacker.uid,
-      damage: recoilDamage,
-      remainingHp: attacker.currentHp,
-      effectiveness: 1,
-      isCritical: false,
-    });
-    events.push({
-      type: 'MESSAGE',
-      text: `${attacker.nickname} is hit with recoil!`,
-    });
-    if (attacker.currentHp === 0) {
-      events.push({ type: 'FAINT', targetId: attacker.uid });
-      events.push({ type: 'MESSAGE', text: `${attacker.nickname} fainted!` });
-    }
-  }
-
-  // 9. Secondary Stat Stage Effect on Damaging Moves (e.g. TM31 Mud-Slap accuracy drop)
-  if (
-    move.statChanges &&
-    move.category !== 'Status' &&
-    defender.currentHp > 0 &&
-    result.effectiveness > 0
-  ) {
-    const targetPkmn = move.statChanges.target === 'self' ? attacker : defender;
-    const delta = move.statChanges.stages;
-    // Mist silently blocks opponent secondary stat drops (CheckMist checks EFFECT_*_DOWN_HIT)
-    if (move.statChanges.target === 'foe' && delta < 0 && isMistActive(defenderVolatile)) {
-      // blocked by Mist
-    } else {
-      if (!targetPkmn.statStages) {
-        targetPkmn.statStages = PokemonFactory.createDefaultStatStages();
-      }
-      const stat = move.statChanges.stat;
-      const currentStage = targetPkmn.statStages[stat];
-      const nextStage = Math.max(-6, Math.min(6, currentStage + delta));
-      const statLabel = STAT_LABELS[stat];
-
-      if (nextStage !== currentStage) {
-        targetPkmn.statStages[stat] = nextStage;
-        events.push({
-          type: 'STAT_CHANGE',
-          targetId: targetPkmn.uid,
-          stat,
-          stages: delta,
-        });
-        const changeText =
-          delta >= 2 ? 'sharply rose!' : delta === 1 ? 'rose!' : delta <= -2 ? 'harshly fell!' : 'fell!';
-        events.push({
-          type: 'MESSAGE',
-          text: `${targetPkmn.nickname}'s ${statLabel} ${changeText}`,
-        });
-      }
-    }
-  }
-
-  // 10. Secondary Status Effect Check (e.g. Ember 10% Burn, Spark 30% Paralysis)
-  if (
-    move.secondaryStatus &&
-    defender.currentHp > 0 &&
-    defender.status === 'NONE' &&
-    result.effectiveness > 0 &&
-    !isSafeguardActive(defenderScreens)
-  ) {
-    const sec = move.secondaryStatus;
-    const isImmuneFireBurn = sec.status === 'BRN' && defender.types.includes('Fire');
-    const isImmuneElecPar = sec.status === 'PAR' && defender.types.includes('Electric');
-    const isImmunePoison = sec.status === 'PSN' && defender.types.includes('Poison');
-
-    if (!isImmuneFireBurn && !isImmuneElecPar && !isImmunePoison && Math.random() < sec.chance) {
-      defender.status = sec.status;
-      events.push({
-        type: 'STATUS',
-        targetId: defender.uid,
-        status: sec.status,
-      });
-      const secMsg =
-        sec.status === 'BRN'
-          ? `${defender.nickname} was burned!`
-          : sec.status === 'PSN'
-          ? `${defender.nickname} was poisoned!`
-          : `${defender.nickname} is paralyzed! It may be unable to move!`;
-      events.push({
-        type: 'MESSAGE',
-        text: secMsg,
-      });
-    }
-  }
-
-  // Hyper Beam: must recharge next turn (Gen 2 sets SUBSTATUS_RECHARGE on hit or miss)
-  handleRechargeAfterMove(attackerVolatile, move);
-
-  // 10b. Secondary Volatile Effects (Flinch & Confusion on damaging moves)
-  if (defender.currentHp > 0 && result.effectiveness > 0 && defenderVolatile) {
-    if (move.flinchChance) {
-      tryApplyFlinch(defender, move, defenderVolatile, wentFirst);
-    }
-    if (move.confusionChance && Math.random() < move.confusionChance) {
-      tryInflictConfusion(defender, defenderVolatile, events, {
-        isSecondary: true,
-        safeguardActive: isSafeguardActive(defenderScreens),
-      });
-    }
-  }
+  applyPostDamageEffects({
+    attacker,
+    defender,
+    move,
+    events,
+    damage: result.damage,
+    effectiveness: result.effectiveness,
+    hitSubstitute,
+    wentFirst,
+    statLabels: STAT_LABELS,
+    attackerVolatile,
+    defenderVolatile,
+    defenderScreens,
+  });
 }
 
 

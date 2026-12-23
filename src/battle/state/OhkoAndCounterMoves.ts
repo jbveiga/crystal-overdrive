@@ -11,6 +11,8 @@ import type { MoveCategory, MoveData, PokemonInstance } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
 import { EffectivenessHelper } from '../EffectivenessHelper';
+import type { VolatileState } from './VolatileStatus';
+import { applyDamageWithSubstituteAndEndure } from './ProtectAndSubstituteMoves';
 
 /** The last direct hit a Pokémon took during the current turn. */
 export interface HitRecord {
@@ -65,7 +67,8 @@ export function executeOhko(
   attacker: PokemonInstance,
   defender: PokemonInstance,
   move: MoveData,
-  events: BattleEvent[]
+  events: BattleEvent[],
+  defenderVolatile?: VolatileState
 ): void {
   if (isImmune(move, defender)) {
     events.push({ type: 'MESSAGE', text: `It doesn't affect ${defender.nickname}...` });
@@ -81,7 +84,27 @@ export function executeOhko(
     events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s attack missed!` });
     return;
   }
-  dealDirectDamage(defender, defender.currentHp, events);
+  const outcome = applyDamageWithSubstituteAndEndure(
+    defender,
+    defenderVolatile,
+    defender.currentHp,
+    events
+  );
+  events.push({
+    type: 'DAMAGE',
+    targetId: defender.uid,
+    damage: outcome.appliedDamage,
+    remainingHp: defender.currentHp,
+    effectiveness: 1,
+    isCritical: false,
+  });
+  if (outcome.hitSubstitute) {
+    return;
+  }
+  if (outcome.endured) {
+    events.push({ type: 'MESSAGE', text: `${defender.nickname} ENDURED the hit!` });
+    return;
+  }
   events.push({ type: 'MESSAGE', text: "It's a one-hit KO!" });
 }
 

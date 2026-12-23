@@ -21,6 +21,7 @@ import {
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
 import type { HitRecord } from './state/OhkoAndCounterMoves';
 import { clearAllFlinch, resetVolatile, type VolatileState } from './state/VolatileStatus';
+import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMoves';
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
 import {
   createBattleSidesState,
@@ -206,6 +207,7 @@ export class BattleStateMachine {
     this.turnCount++;
     this.hitsTaken.clear();
     clearAllFlinch(this.volatiles);
+    clearEndOfTurnProtectAndEndure(this.volatiles);
     const events: BattleEvent[] = [];
 
     // 1. Handle Run action
@@ -586,6 +588,7 @@ export class BattleStateMachine {
       events,
     });
     tickSideScreens(this.sides, events);
+    clearEndOfTurnProtectAndEndure(this.volatiles);
   }
 
   public getWeatherDamageMultiplier(moveType: PokemonType): number {
