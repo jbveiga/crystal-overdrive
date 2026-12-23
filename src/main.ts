@@ -512,6 +512,7 @@ async function bootstrap() {
     cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty; cachedTickerContext.playerName = playerName;
     return cachedTickerContext;
   };
+  overworldRenderer.attachHealMachine(overworldHUD, mapManager, npcsByMap);
   const getFieldObstacleContext = (): FieldObstacleContext => ({
     playerName, playerTrainerId, playerParty, inventory, storyFlags, seenSpecies, caughtSpecies, player, mapManager, overworldItemManager,
     missionManager, visitedMaps, roamingManager,
