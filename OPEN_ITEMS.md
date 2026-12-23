@@ -1,5 +1,25 @@
 # Open items (noticed, not yet queued)
 
+## Dataset-wide parity audit (wild tables, swarms, marts, evolutions), 2026-12-23
+- [x] Added `tests/world/originalDataDatasetsParity.test.ts` comparing all 8 datasets against vendored `scripts/pokecrystal_raw/` snapshots (copied `data__wild__swarm_water.asm`, `data__items__marts.asm`, `data__items__rooftop_sale.asm`, `data__items__bargain_shop.asm`, `data__items__buena_prizes.asm` from `.pokecrystal-ref/`).
+- [x] **Fixed data bug**: `ruins_of_alph_outside` had empty `grassEncounters: []` instead of the 21 canonical slots from `data__wild__johto_grass.asm` (Natu 18–24, Smeargle 20–22 morn/day, Wooper 22 & Quagsire 22 night). Removed the mistaken override in `scripts/sync-canonical-wild-encounters.cjs`, updated `public/assets/data/maps/ruins_of_alph_outside.json` and `public/assets/data/world_maps.json`, and verified runtime rolling across MORNING/DAY/NIGHT via `MapManager.rollWildEncounter`.
+- [x] **0 data diffs confirmed**:
+  - Wild water: 62/62 maps match `johto_water.asm` + `kanto_water.asm`.
+  - Fishing: 13/13 `FishGroups` and 22/22 `TimeFishGroups` match `data__wild__fish.asm`.
+  - Headbutt & Rock Smash: 8/8 sets, 74/74 rows, 34/34 tree maps, 4/4 rock maps match `treemons.asm` / `treemon_maps.asm`.
+  - Bug Contest: 10/10 rows + fallback match `bug_contest_mons.asm`.
+  - Evolutions: 251/251 Gen 1–2 species in `EvolutionManager` / `@pkmn/dex` match `evos_attacks.asm`.
+  - Wild grass: 88/91 maps exact; `ruins_of_alph_inner_chamber` is a compact equivalent (1× Unown Lv. 5 w=100 vs 21× Unown Lv. 5).
+- [ ] **Extras to confirm (left in place)**:
+  - `burned_tower_b1f` extra `magmar` grass slots (3 slots: morn/day/nite Lv. 14–16 w=10; documented in `wildEncounterTimeOfDayCanon.test.ts`).
+  - `union_cave_b2f` extra `wooper` grass slot (night Lv. 18–22 w=5; documented in `wildEncounterTimeOfDayCanon.test.ts`).
+  - `route_40` (2 grass slots: tentacool, tentacruel) and `route_41` (3 grass slots: tentacool, tentacruel, mantine) on water-only routes that have no `def_grass_wildmons` in asm.
+- [ ] **Needs new mechanics**:
+  - **Swarms** (`data__wild__swarm_grass.asm`, `data__wild__swarm_water.asm`): no swarm runtime state, phone callback activation, or grass encounter override in `MapEncounterAndSpatialLookup.rollWildEncounter` for `dark_cave_violet_entrance` (Dunsparce) or `route_35` (Yanma); `qwilfish_swarm` / `remoraid_swarm` exist in `fishing.json` but are never activated.
+  - **Per-town marts & specialty shops** (`data__items__marts.asm` 34 marts, `rooftop_sale.asm` 2 marts, `bargain_shop.asm`, `buena_prizes.asm`): `PokeMartRenderer.ts` uses a single global badge-gated catalog plus Goldenrod Dept. Store 3F/4F/5F/6F/roof and Celadon 6F vending machine (`celadon_dept_store_3f/4f/5f` titles fall through to the generic catalog). 22 canonical mart items are not sold in the global catalog: `BURN_HEAL`, `CHARCOAL`, `ENERGYPOWDER`, `ENERGY_ROOT`, `ESCAPE_ROPE`, `FLOWER_MAIL`, `FULL_HEAL`, `FULL_RESTORE`, `HEAL_POWDER`, `HYPER_POTION`, `ICE_HEAL`, `LITEBLUEMAIL`, `LOVELY_MAIL`, `MAX_POTION`, `POKE_DOLL`, `PORTRAITMAIL`, `RAGECANDYBAR`, `REVIVAL_HERB`, `SLOWPOKETAIL`, `SURF_MAIL`, `TINYMUSHROOM`, `X_ACCURACY`.
+  - **Per-map wild encounter rates**: `db X percent, Y percent, Z percent` rates from `johto_grass.asm` / `kanto_grass.asm` are not stored on `MapData`; `MapEncounterAndSpatialLookup.rollWildEncounter` uses a global pacing curve instead.
+- [ ] Live browser check of `ruins_of_alph_outside` tall-grass encounters has not been performed yet (verified via Vitest + `MapManager.rollWildEncounter`).
+
 ## Map `object_events` and `bg_events` parity audit (362 maps), 2026-12-23
 - [x] Added `tests/world/originalMapEventsParity.test.ts` and explicit per-map baseline `tests/world/originalMapEventsBaseline.json` comparing every `object_event` (item ball, fruit tree, NPC) and `bg_event` (hidden item, sign/readable bg) by position and type across all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots (copied 16 previously missing real map `.asm` files from `.pokecrystal-ref/maps/`). Lossless parse: 1,425/1,425 `object_event` lines and 771/771 `bg_event` lines.
 - [x] Pure-data fixes applied on **10 maps** (rebuilt `public/assets/data/world_maps.json` and updated `overworld_items.json` summary to `174` balls / `84` hidden / `30` fruit trees):

@@ -71,7 +71,7 @@ function parseGrassAsm(filePath) {
       }
     }
 
-    if (mapName === 'ruins_of_alph_inner_chamber' || mapName === 'ruins_of_alph_outside') {
+    if (mapName === 'ruins_of_alph_inner_chamber') {
       result[mapName] = [
         {
           speciesId: 'unown',
