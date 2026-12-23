@@ -241,7 +241,7 @@ describe('EGG_LEVEL = 5 creation and hatching via real step counter', () => {
         speciesId: 'togepi',
         egg: PokemonFactory.createEgg('togepi', 256),
         expectedNickname: 'TOGEPI',
-        expectedMoves: ['metronome', 'charm'],
+        expectedMoves: ['growl', 'charm'],
       },
       ...PokemonFactory.ODD_EGG_CANDIDATES.map((speciesId) => ({
         speciesId,
@@ -329,7 +329,7 @@ describe('EGG_LEVEL = 5 creation and hatching via real step counter', () => {
     // Step 5 real steps through the ticker: Togepi hatches on step 3 (early return skips Pichu's decrement on that tick), Pichu hatches on step 5
     runStepsThroughRealTicker(state.playerParty, 5);
 
-    const togepiExpected = PokemonFactory.create('togepi', 5, ['metronome', 'charm']);
+    const togepiExpected = PokemonFactory.create('togepi', 5, ['growl', 'charm']);
     expect(state.playerParty[0].isEgg).toBe(false);
     expect(state.playerParty[0].level).toBe(5);
     expect(state.playerParty[0].exp).toBe(125);

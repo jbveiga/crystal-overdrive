@@ -45,19 +45,19 @@ describe('PokemonFactory & Egg Hatching System (Ticket 5.4)', () => {
     expect(cyndaquil.speciesId).toBe('cyndaquil');
     expect(cyndaquil.level).toBe(5);
     expect(cyndaquil.currentHp).toBeGreaterThan(0);
-    expect(cyndaquil.moves.map((m) => m.moveId)).toEqual(['tackle', 'leer', 'smokescreen', 'ember']);
+    expect(cyndaquil.moves.map((m) => m.moveId)).toEqual(['tackle', 'leer']);
 
     const totodile = PokemonFactory.create('totodile', 5);
     expect(totodile.speciesId).toBe('totodile');
     expect(totodile.level).toBe(5);
     expect(totodile.currentHp).toBeGreaterThan(0);
-    expect(totodile.moves.map((m) => m.moveId)).toEqual(['scratch', 'leer', 'rage', 'watergun']);
+    expect(totodile.moves.map((m) => m.moveId)).toEqual(['scratch', 'leer']);
 
     const chikorita = PokemonFactory.create('chikorita', 5);
     expect(chikorita.speciesId).toBe('chikorita');
     expect(chikorita.level).toBe(5);
     expect(chikorita.currentHp).toBeGreaterThan(0);
-    expect(chikorita.moves.map((m) => m.moveId)).toEqual(['tackle', 'growl', 'razorleaf', 'poisonpowder']);
+    expect(chikorita.moves.map((m) => m.moveId)).toEqual(['tackle', 'growl']);
   });
 
   it('retrieves learnable moves by species and level in Gen 2 (Ticket 6.4)', async () => {
