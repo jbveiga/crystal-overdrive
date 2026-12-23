@@ -9,11 +9,9 @@
   - Headbutt & Rock Smash: 8/8 sets, 74/74 rows, 34/34 tree maps, 4/4 rock maps match `treemons.asm` / `treemon_maps.asm`.
   - Bug Contest: 10/10 rows + fallback match `bug_contest_mons.asm`.
   - Evolutions: 251/251 Gen 1–2 species in `EvolutionManager` / `@pkmn/dex` match `evos_attacks.asm`.
-  - Wild grass: 88/91 maps exact; `ruins_of_alph_inner_chamber` is a compact equivalent (1× Unown Lv. 5 w=100 vs 21× Unown Lv. 5).
-- [ ] **Extras to confirm (left in place)**:
-  - `burned_tower_b1f` extra `magmar` grass slots (3 slots: morn/day/nite Lv. 14–16 w=10; documented in `wildEncounterTimeOfDayCanon.test.ts`).
-  - `union_cave_b2f` extra `wooper` grass slot (night Lv. 18–22 w=5; documented in `wildEncounterTimeOfDayCanon.test.ts`).
-  - `route_40` (2 grass slots: tentacool, tentacruel) and `route_41` (3 grass slots: tentacool, tentacruel, mantine) on water-only routes that have no `def_grass_wildmons` in asm.
+  - Wild grass: 90/91 maps exact; `ruins_of_alph_inner_chamber` is a compact equivalent (1× Unown Lv. 5 w=100 vs 21× Unown Lv. 5).
+- [x] **Extra wild Pokémon removed (2026-12-23)**: `burned_tower_b1f` Magmar grass slots, `union_cave_b2f` Wooper grass slot, and the grass tables of the water-only `route_40` / `route_41` (their `waterEncounters` are unchanged). Removed from the sync and generator scripts too.
+- [ ] The `union_cave_b2f` fallback grass table in `scripts/generate-authentic-tiles.cjs` still lists a non-original `lapras` slot (and placeholder Quagsire/Golbat levels). The committed map JSON, which the generator keeps, does not.
 - [ ] **Needs new mechanics**:
   - **Swarms** (`data__wild__swarm_grass.asm`, `data__wild__swarm_water.asm`): no swarm runtime state, phone callback activation, or grass encounter override in `MapEncounterAndSpatialLookup.rollWildEncounter` for `dark_cave_violet_entrance` (Dunsparce) or `route_35` (Yanma); `qwilfish_swarm` / `remoraid_swarm` exist in `fishing.json` but are never activated.
   - **Per-town marts & specialty shops** (`data__items__marts.asm` 34 marts, `rooftop_sale.asm` 2 marts, `bargain_shop.asm`, `buena_prizes.asm`): `PokeMartRenderer.ts` uses a single global badge-gated catalog plus Goldenrod Dept. Store 3F/4F/5F/6F/roof and Celadon 6F vending machine (`celadon_dept_store_3f/4f/5f` titles fall through to the generic catalog). 22 canonical mart items are not sold in the global catalog: `BURN_HEAL`, `CHARCOAL`, `ENERGYPOWDER`, `ENERGY_ROOT`, `ESCAPE_ROPE`, `FLOWER_MAIL`, `FULL_HEAL`, `FULL_RESTORE`, `HEAL_POWDER`, `HYPER_POTION`, `ICE_HEAL`, `LITEBLUEMAIL`, `LOVELY_MAIL`, `MAX_POTION`, `POKE_DOLL`, `PORTRAITMAIL`, `RAGECANDYBAR`, `REVIVAL_HERB`, `SLOWPOKETAIL`, `SURF_MAIL`, `TINYMUSHROOM`, `X_ACCURACY`.
@@ -226,7 +224,7 @@
 
 ## Map species ID normalization, 2026-12-19
 - [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
-- [ ] Running `scripts/sync-canonical-wild-encounters.cjs` without map ID arguments would also overwrite two unrelated maps: `burned_tower_b1f.json` (removing the documented `magmar` extra asserted by `tests/world/burnedTowerAndEcruteakGym20Bugs.test.ts`) and `ruins_of_alph_outside.json` (replacing its 0 grass encounters with the script's hardcoded `unown` override, whereas `scripts/pokecrystal_raw/data__wild__johto_grass.asm:369-395` lists Natu/Smeargle/Wooper/Quagsire).
+- [ ] Running `scripts/sync-canonical-wild-encounters.cjs` without map ID arguments would also overwrite an unrelated map: `ruins_of_alph_outside.json` (replacing its 0 grass encounters with the script's hardcoded `unown` override, whereas `scripts/pokecrystal_raw/data__wild__johto_grass.asm:369-395` lists Natu/Smeargle/Wooper/Quagsire).
 
 ## Moon Stone evolvers & trainer species IDs, 2026-12-19
 - [x] `src/world/npcs/newBarkToSproutTowerNpcs.ts` lines 532 (`sage_troy`, Lv. 7) and 556 (`elder_li`, Lv. 10) renamed from `'hoot-hoot'` to canonical `'hoothoot'` matching `scripts/pokecrystal_raw/data__trainers__parties.asm` (`TROY`, `LI`). Updated `tests/MapData.test.ts:607` per written exception and emptied pinned allowlists in `tests/battle/moonStoneAndTrainerSpeciesIds.test.ts` and `tests/world/allTrainersDexValidation.test.ts`. Verified via `tests/core/hoothootIdMigration.test.ts` (4 tests) plus legacy save migration in `SaveManager.loadGame()` and `SaveStateReconciler.hydrateGameState()`. Live browser battle inspection has not been run yet.

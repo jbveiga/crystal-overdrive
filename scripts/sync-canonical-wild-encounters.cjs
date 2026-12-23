@@ -80,15 +80,6 @@ function parseGrassAsm(filePath) {
           weight: 100,
         },
       ];
-    } else if (mapName === 'union_cave_b2f') {
-      slots.push({
-        speciesId: 'wooper',
-        minLevel: 18,
-        maxLevel: 22,
-        weight: 5,
-        timeOfDay: 'NIGHT',
-      });
-      result[mapName] = slots;
     } else if (slots.length > 0) {
       result[mapName] = slots;
     }

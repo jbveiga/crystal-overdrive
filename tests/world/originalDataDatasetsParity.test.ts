@@ -61,12 +61,9 @@ const mapsById = new Map<string, MapData>(
 const worldBundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8')) as MapData[];
 const bundleById = new Map<string, MapData>(worldBundle.map((m) => [m.id, m]));
 
-/** Deliberate or leftover non-canonical grass tables kept in place (documented in OPEN_ITEMS.md). */
-const KNOWN_EXTRA_GRASS_MAPS = new Set(['route_40', 'route_41']);
-const KNOWN_EXTRA_GRASS_SLOTS: Record<string, string[]> = {
-  burned_tower_b1f: ['magmar'],
-  union_cave_b2f: ['wooper'],
-};
+/** Non-canonical grass tables allowed in the data (none at present). */
+const KNOWN_EXTRA_GRASS_MAPS = new Set<string>();
+const KNOWN_EXTRA_GRASS_SLOTS: Record<string, string[]> = {};
 
 function parseRawGrass(fileNames: string[]) {
   const out: Record<

@@ -242,7 +242,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 6,
     gridY: 2,
     type: 'dungeon',
-    wildSpecies: ['rattata', 'koffing', 'zubat', 'raticate', 'weezing', 'magmar'],
+    wildSpecies: ['rattata', 'koffing', 'zubat', 'raticate', 'weezing'],
   },
   tin_tower: {
     id: 'tin_tower',

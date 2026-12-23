@@ -262,6 +262,17 @@ describe('TownMapUI and habitat lookup reflect updated wildSpecies lists', () =>
     }
   });
 
+  it('no longer advertises Magmar when the map is opened inside Burned Tower', () => {
+    const ui = new TownMapUI({ containerId: 'modal-container' });
+    ui.open('burned_tower_b1f');
+    const html =
+      (globalThis as unknown as { document: Document }).document.getElementById('town-map-card')
+        ?.innerHTML ?? '';
+    expect(html).toContain('koffing');
+    expect(html).not.toContain('magmar');
+    ui.close();
+  });
+
   it('renders every wildSpecies entry in TownMapUI and resolves habitats via findHabitatsForSpecies', () => {
     const ui = new TownMapUI({ containerId: 'modal-container' });
     ui.open('new_bark_town');

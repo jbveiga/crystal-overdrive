@@ -1828,7 +1828,6 @@ buildMapFromBlk({
   bgEvents: [],
   grassEncounters: [
     { speciesId: 'lapras', minLevel: 20, maxLevel: 20, weight: 20 },
-    { speciesId: 'wooper', minLevel: 18, maxLevel: 22, weight: 35 },
     { speciesId: 'quagsire', minLevel: 20, maxLevel: 24, weight: 25 },
     { speciesId: 'golbat', minLevel: 20, maxLevel: 22, weight: 20 },
   ],
@@ -3014,7 +3013,6 @@ buildMapFromBlk({
   grassEncounters: [
     { speciesId: 'koffing', minLevel: 14, maxLevel: 16, weight: 50 },
     { speciesId: 'zubat', minLevel: 14, maxLevel: 16, weight: 30 },
-    { speciesId: 'magmar', minLevel: 14, maxLevel: 16, weight: 20 },
   ],
 });
 
@@ -3433,10 +3431,7 @@ buildMapFromBlk({
       pages: ['ROUTE 40', 'Cianwood City Ahead across the sea'],
     },
   ],
-  grassEncounters: [
-    { speciesId: 'tentacool', minLevel: 15, maxLevel: 20, weight: 80 },
-    { speciesId: 'tentacruel', minLevel: 20, maxLevel: 20, weight: 20 },
-  ],
+  grassEncounters: [],
 });
 
 buildMapFromBlk({
@@ -3465,11 +3460,7 @@ buildMapFromBlk({
       pages: ['WHIRL ISLANDS', 'Dangerous whirlpools swirl around these mysterious caverns.'],
     },
   ],
-  grassEncounters: [
-    { speciesId: 'tentacool', minLevel: 20, maxLevel: 20, weight: 60 },
-    { speciesId: 'tentacruel', minLevel: 20, maxLevel: 20, weight: 20 },
-    { speciesId: 'mantine', minLevel: 20, maxLevel: 20, weight: 20 },
-  ],
+  grassEncounters: [],
 });
 
 buildMapFromBlk({
