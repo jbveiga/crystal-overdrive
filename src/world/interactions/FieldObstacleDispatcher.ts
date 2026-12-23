@@ -625,6 +625,11 @@ export class FieldObstacleDispatcher {
       if (bgEvent.action === 'FUCHSIA_GYM_STATUE') { handleFuchsiaGymGuideAndStatues({ id: 'fuchsia_gym_statue', x: facingX, y: facingY, action: 'FUCHSIA_GYM_STATUE' } as any, ctx as any); return true; }
       if (bgEvent.action === 'ROCKET_BASE_OFFICE_DOOR') { handleOfficeDoor({ id: 'team_rocket_base_b3f_office_door', x: facingX, y: facingY } as any, currentMap, ctx as any); return true; }
       if (bgEvent.action === 'ROCKET_BASE_TRANSMITTER_DOOR') { handleTransmitterDoor({ id: 'team_rocket_base_b2f_transmitter_door', x: facingX, y: facingY } as any, currentMap, ctx as any); return true; }
+      // TeamRocketBaseB2FTransmitterScript: silent once the hideout is cleared.
+      if (bgEvent.action === 'ROCKET_BASE_TRANSMITTER' && (ctx.storyFlags.has('rocket_base_generator_cleared') || ctx.storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT'))) {
+        ctx.openDialogue(['The radio transmitter has finally', 'stopped its evil broadcast.'], bgEvent.speaker);
+        return true;
+      }
       if (bgEvent.action === 'DAY_OF_WEEK_SIBLINGS_NOTEBOOK') { return handleDayOfWeekSiblingsNotebook(bgEvent, ctx); }
 
       ctx.openDialogue(bgEvent.pages, bgEvent.speaker, () => {

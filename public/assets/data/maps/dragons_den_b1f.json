@@ -4406,7 +4406,17 @@
       "targetY": 9
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 18,
+      "y": 24,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "DRAGON SHRINE",
+        "A shrine honoring the dragon POKéMON said to have lived in DRAGON'S DEN."
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

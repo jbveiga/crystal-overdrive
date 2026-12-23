@@ -4436,7 +4436,68 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 34,
+      "y": 24,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "BLACKTHORN CITY",
+        "A Quiet Mountain Retreat"
+      ]
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "BLACKTHORN CITY POKéMON GYM LEADER: CLAIR",
+        "The Blessed User of Dragon POKéMON"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 31,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "MOVE DELETER'S HOUSE"
+      ]
+    },
+    {
+      "x": 21,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "DRAGON'S DEN AHEAD"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 25,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TRAINER TIPS",
+        "A POKéMON holding a MIRACLEBERRY will cure itself of any status problem."
+      ]
+    },
+    {
+      "x": 16,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    },
+    {
+      "x": 22,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

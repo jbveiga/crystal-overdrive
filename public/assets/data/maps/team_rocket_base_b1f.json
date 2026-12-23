@@ -1685,6 +1685,73 @@
         "The security switch is right here!"
       ],
       "action": "ROCKET_BASE_SECURITY_SWITCH"
+    },
+    {
+      "x": 20,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 21,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a PERSIAN statue…",
+        "Its eyes are oddly shiny."
+      ]
+    },
+    {
+      "x": 24,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a PERSIAN statue…",
+        "Its eyes are oddly shiny."
+      ]
+    },
+    {
+      "x": 24,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a PERSIAN statue…",
+        "Its eyes are oddly shiny."
+      ]
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a PERSIAN statue…",
+        "Its eyes are oddly shiny."
+      ]
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a PERSIAN statue…",
+        "Its eyes are oddly shiny."
+      ]
     }
   ],
   "grassEncounters": []

@@ -52,8 +52,8 @@
   - `route_1`: added canonical sign at `(7,27)`.
   - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
   - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
-- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **221 maps** (down from 226), **737 missing** (down from 877) and **271 extra** (unchanged):
-  - `missing_obj:npc`: 375 | `missing_bg:bg`: 359
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **209 maps** (down from 221), **657 missing** (down from 737) and **271 extra** (unchanged):
+  - `missing_obj:npc`: 358 | `missing_bg:bg`: 296
   - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball; `tests/OverworldItems.test.ts` pins 174 item balls, and `(2,1)` is a warp in our warehouse layout).
   - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
   - `bg:hidden_item`: **0 missing, 0 extra**. `obj:fruit_tree`: **0 missing, 0 extra**.
@@ -824,3 +824,45 @@
   - `violet_mart`: sign 3,1, sign 4,1
   - `violet_nickname_speech_house`: sign 0,1, person 2,4
   - `violet_poke_center`: sign 7,1, sign 9,1
+
+## Late Johto map events (Olivine City to Blackthorn City and Victory Road), 2026-12-23
+- [x] Added 17 people (6 of them trainers) and 63 signs from the original maps.
+- [ ] Still missing in these maps (51 entries in the baseline):
+  - `olivine_city` signs (7,11) Gym and (30,28) Lighthouse: `tests/world/olivineComplete.test.ts` pins exactly 8 signs. The game already shows both at (13,11) and (31,27). Needs a written test exception.
+  - Same character already on the map at another tile (left there, not duplicated): Mahogany Gym (6), Ice Path boulders (4), Olivine Gym guide, Olivine Cafe Strength sailor, punishment-house father and daughter, Route 39 Pokefan Derek, Moomoo farmer wife, Poke Seer, Lake of Rage cooltrainer, Chuck, Murkrow, Victory Road rival.
+  - Strength boulders in Cianwood Gym (4), Blackthorn Gym 2F (5) and Whirl Island B1F (1): would change the game's own puzzles and paths.
+  - Olivine Cafe fishing guru (7,3): standing still he cuts off the corner at (7,1) and (7,2).
+  - Story actors and event-flag objects: Olivine rival, port gangway sailor, Mart Dragonite, Dragon's Den rival, Rocket base B1F security grunt, B2F Dragonite and three Electrode objects, B3F Lance, rival and executive, Route 40 gate rocker.
+  - Scripted behaviour: Olivine Poke Center happiness checker, Lugia.
+  - No sprite or item in the game: Dratini in the Dragon Speech House, the Dragon Fang ball in Dragon's Den (`dragon_fang` does not exist as an item).
+- [ ] Not in this pass: `radio_tower_*`, `tin_tower_1f`, the Goldenrod warehouse items, and post-Victory Road maps.
+- [ ] The Rocket base security cameras can be read from any side (the original only when facing up).
+- [ ] Grunts M16 to M19 use level-up moves from `data/pokemon/evos_attacks.asm`. Stand-in sprites: TWIN uses `girl`, SAILOR and FISHING GURU use `fisherman`, GYM GUIDE uses `fat_man`.
+- [ ] Live browser check of the added people and signs has not been performed yet (sprites, wandering, trainer sight and walk-up).
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; none removed):
+  - `olivine_cafe`: person 1,2, person 3,4
+  - `olivine_city`: sign 13,11, sign 31,27, sign 5,21
+  - `olivine_gym`: person 7,14
+  - `olivine_port`: person 6,14
+  - `olivine_punishment_speech_house`: person 2,4, person 5,3
+  - `route_39`: person 10,21
+  - `route_39_farmhouse`: person 2,3
+  - `route_40_battle_tower_gate`: person 5,2
+  - `route_41`: sign 14,17
+  - `whirl_island_b1f`: person 23,27
+  - `whirl_island_lugia_chamber`: sign 9,5, person 9,9
+  - `cianwood_gym`: person 4,2, person 7,14
+  - `poke_seers_house`: person 2,4
+  - `mahogany_gym`: person 0,16, person 3,4, person 4,7, person 5,10, person 5,4, person 9,16
+  - `mahogany_mart`: person 3,3
+  - `mahogany_town`: person 11,8
+  - `lake_of_rage`: person 25,28
+  - `team_rocket_base_b1f`: sign 24,14, sign 24,15, person 17,6, person 19,11, person 2,2
+  - `team_rocket_base_b2f`: person 15,10
+  - `team_rocket_base_b3f`: sign 10,8, sign 11,8, person 10,2, person 10,3
+  - `ice_path_b2f_mahogany_side`: person 11,4, person 12,12, person 4,12, person 4,6
+  - `blackthorn_gym_1f`: person 3,7, person 4,14, person 7,6
+  - `blackthorn_gym_2f`: person 3,15, person 3,7
+  - `dragon_shrine`: person 5,3
+  - `route_45`: person 10,15, person 17,17, person 5,27
+  - `victory_road`: person 13,7, person 16,33, person 4,28

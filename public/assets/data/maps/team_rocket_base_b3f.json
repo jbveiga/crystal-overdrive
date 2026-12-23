@@ -1702,6 +1702,94 @@
         "Two passwords are required to unlock it!"
       ],
       "action": "ROCKET_BASE_OFFICE_DOOR"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TEAM ROCKET OATH",
+        "Steal POKéMON for profit!",
+        "Exploit POKéMON for profit!",
+        "All POKéMON exist for the glory of TEAM ROCKET!"
+      ]
     }
   ],
   "grassEncounters": []

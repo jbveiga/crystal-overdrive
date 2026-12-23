@@ -43,29 +43,9 @@
       "obj:npc@2,4"
     ]
   },
-  "blackthorn_city": {
-    "missing": [
-      "bg:bg@16,29",
-      "bg:bg@17,13",
-      "bg:bg@21,3",
-      "bg:bg@22,29",
-      "bg:bg@34,24",
-      "bg:bg@5,25",
-      "bg:bg@7,31",
-      "obj:npc@13,15"
-    ],
-    "extra": []
-  },
   "blackthorn_dragon_speech_house": {
     "missing": [
       "obj:npc@5,5"
-    ],
-    "extra": []
-  },
-  "blackthorn_emys_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
     ],
     "extra": []
   },
@@ -378,30 +358,6 @@
       "obj:npc@7,14"
     ]
   },
-  "cianwood_lugia_speech_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
-      "obj:npc@0,2",
-      "obj:npc@6,5"
-    ],
-    "extra": []
-  },
-  "cianwood_pharmacy": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
-  "cianwood_poke_center": {
-    "missing": [
-      "obj:npc@1,5",
-      "obj:npc@5,3",
-      "obj:npc@8,6"
-    ],
-    "extra": []
-  },
   "copycats_house_1f": {
     "missing": [
       "obj:npc@6,6"
@@ -457,11 +413,8 @@
   },
   "dragons_den_b1f": {
     "missing": [
-      "bg:bg@18,24",
       "obj:npc@20,23",
-      "obj:npc@35,16",
-      "obj:npc@4,17",
-      "obj:npc@4,18"
+      "obj:npc@35,16"
     ],
     "extra": []
   },
@@ -946,20 +899,6 @@
       "obj:npc@25,28"
     ]
   },
-  "lake_of_rage_hidden_power_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
-  "lake_of_rage_magikarp_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
   "lances_room": {
     "missing": [
       "obj:npc@5,3"
@@ -1032,13 +971,6 @@
     ],
     "extra": []
   },
-  "move_deleters_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
   "mr_pokemons_house": {
     "missing": [
       "obj:npc@3,5",
@@ -1092,7 +1024,6 @@
   "olivine_cafe": {
     "missing": [
       "obj:npc@4,3",
-      "obj:npc@6,6",
       "obj:npc@7,3"
     ],
     "extra": [
@@ -1120,16 +1051,8 @@
       "obj:npc@7,14"
     ]
   },
-  "olivine_mart": {
-    "missing": [
-      "obj:npc@1,6",
-      "obj:npc@6,2"
-    ],
-    "extra": []
-  },
   "olivine_poke_center": {
     "missing": [
-      "obj:npc@7,1",
       "obj:npc@8,4"
     ],
     "extra": []
@@ -1151,13 +1074,6 @@
       "obj:npc@2,4",
       "obj:npc@5,3"
     ]
-  },
-  "olivine_tims_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
   },
   "pewter_city": {
     "missing": [
@@ -1483,20 +1399,6 @@
       "obj:npc@28,4"
     ]
   },
-  "route_26_heal_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
-  "route_27_sandstorm_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
   "route_28_steel_wing_house": {
     "missing": [
       "bg:bg@0,1",
@@ -1680,8 +1582,6 @@
   },
   "route_39_farmhouse": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
       "obj:npc@5,4"
     ],
     "extra": [
@@ -1700,8 +1600,7 @@
   },
   "route_40_battle_tower_gate": {
     "missing": [
-      "obj:npc@3,3",
-      "obj:npc@7,5"
+      "obj:npc@3,3"
     ],
     "extra": [
       "obj:npc@5,2"
@@ -1923,15 +1822,7 @@
   },
   "team_rocket_base_b1f": {
     "missing": [
-      "bg:bg@20,11",
-      "bg:bg@21,11",
-      "bg:bg@22,15",
-      "bg:bg@24,1",
-      "bg:bg@24,5",
-      "bg:bg@6,1",
-      "bg:bg@8,15",
-      "obj:npc@0,0",
-      "obj:npc@2,4"
+      "obj:npc@0,0"
     ],
     "extra": [
       "bg:bg@24,14",
@@ -1943,32 +1834,9 @@
   },
   "team_rocket_base_b2f": {
     "missing": [
-      "bg:bg@12,4",
-      "bg:bg@12,5",
-      "bg:bg@12,6",
-      "bg:bg@12,7",
-      "bg:bg@12,8",
-      "bg:bg@12,9",
-      "bg:bg@13,4",
-      "bg:bg@13,9",
-      "bg:bg@14,4",
-      "bg:bg@14,9",
-      "bg:bg@15,4",
-      "bg:bg@15,9",
-      "bg:bg@16,4",
-      "bg:bg@16,9",
-      "bg:bg@17,4",
-      "bg:bg@17,5",
-      "bg:bg@17,6",
-      "bg:bg@17,7",
-      "bg:bg@17,8",
-      "bg:bg@17,9",
-      "obj:npc@21,14",
       "obj:npc@22,5",
       "obj:npc@22,7",
       "obj:npc@22,9",
-      "obj:npc@25,13",
-      "obj:npc@4,1",
       "obj:npc@9,13"
     ],
     "extra": [
@@ -1977,14 +1845,6 @@
   },
   "team_rocket_base_b3f": {
     "missing": [
-      "bg:bg@10,1",
-      "bg:bg@11,1",
-      "bg:bg@12,1",
-      "bg:bg@13,1",
-      "bg:bg@4,13",
-      "bg:bg@5,13",
-      "bg:bg@6,13",
-      "bg:bg@7,13",
       "obj:npc@25,14",
       "obj:npc@4,5",
       "obj:npc@7,2",
