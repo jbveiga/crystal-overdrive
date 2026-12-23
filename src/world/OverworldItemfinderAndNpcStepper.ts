@@ -19,6 +19,60 @@ import type { OverworldTickerContext } from '../types/gameContext';
 
 import { isEcruteakGymSafeTile } from './ecruteakGymMaze';
 
+export type TeamRocketBaseB1FTrapSpecies = 'voltorb' | 'geodude' | 'koffing';
+
+export interface TeamRocketBaseB1FTrap {
+  readonly x: number;
+  readonly y: number;
+  readonly flag: string;
+  readonly speciesId: TeamRocketBaseB1FTrapSpecies;
+  readonly level: number;
+  readonly moves: readonly string[];
+}
+
+const TRAP_MOVES: Record<TeamRocketBaseB1FTrapSpecies, readonly string[]> = {
+  voltorb: ['tackle', 'screech', 'sonicboom', 'selfdestruct'],
+  geodude: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'],
+  koffing: ['tackle', 'smog', 'selfdestruct', 'sludge'],
+};
+
+/**
+ * Canonical floor traps from scripts/pokecrystal_raw/maps__TeamRocketBaseB1F.asm
+ * (ExplodingTrap1..ExplodingTrap22 on SCENE_TEAMROCKETBASEB1F_TRAPS).
+ */
+export const TEAM_ROCKET_BASE_B1F_TRAPS: readonly TeamRocketBaseB1FTrap[] = [
+  { x: 2, y: 7, flag: 'EVENT_EXPLODING_TRAP_1', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 3, y: 7, flag: 'EVENT_EXPLODING_TRAP_2', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 4, y: 7, flag: 'EVENT_EXPLODING_TRAP_3', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 1, y: 8, flag: 'EVENT_EXPLODING_TRAP_4', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 3, y: 8, flag: 'EVENT_EXPLODING_TRAP_5', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 5, y: 8, flag: 'EVENT_EXPLODING_TRAP_6', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 3, y: 9, flag: 'EVENT_EXPLODING_TRAP_7', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 4, y: 9, flag: 'EVENT_EXPLODING_TRAP_8', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 1, y: 10, flag: 'EVENT_EXPLODING_TRAP_9', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 2, y: 10, flag: 'EVENT_EXPLODING_TRAP_10', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 3, y: 10, flag: 'EVENT_EXPLODING_TRAP_11', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 5, y: 10, flag: 'EVENT_EXPLODING_TRAP_12', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 2, y: 11, flag: 'EVENT_EXPLODING_TRAP_13', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 4, y: 11, flag: 'EVENT_EXPLODING_TRAP_14', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 1, y: 12, flag: 'EVENT_EXPLODING_TRAP_15', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 2, y: 12, flag: 'EVENT_EXPLODING_TRAP_16', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 4, y: 12, flag: 'EVENT_EXPLODING_TRAP_17', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 5, y: 12, flag: 'EVENT_EXPLODING_TRAP_18', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 1, y: 13, flag: 'EVENT_EXPLODING_TRAP_19', speciesId: 'geodude', level: 21, moves: TRAP_MOVES.geodude },
+  { x: 3, y: 13, flag: 'EVENT_EXPLODING_TRAP_20', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+  { x: 4, y: 13, flag: 'EVENT_EXPLODING_TRAP_21', speciesId: 'koffing', level: 21, moves: TRAP_MOVES.koffing },
+  { x: 5, y: 13, flag: 'EVENT_EXPLODING_TRAP_22', speciesId: 'voltorb', level: 23, moves: TRAP_MOVES.voltorb },
+];
+
+const TEAM_ROCKET_BASE_B1F_TRAP_MAP = new Map<string, TeamRocketBaseB1FTrap>(
+  TEAM_ROCKET_BASE_B1F_TRAPS.map((trap) => [`${trap.x},${trap.y}`, trap])
+);
+
+export function getTeamRocketBaseB1FTrap(x: number, y: number): TeamRocketBaseB1FTrap | undefined {
+  return TEAM_ROCKET_BASE_B1F_TRAP_MAP.get(`${x},${y}`);
+}
+
 export class OverworldItemfinderAndNpcStepper {
   private static directions: Direction[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
   private static horizontalDirs: Direction[] = ['LEFT', 'RIGHT'];
@@ -380,6 +434,27 @@ export class OverworldItemfinderAndNpcStepper {
               '⚡ TEAM ROCKET'
             );
             return true;
+          }
+
+          // Team Rocket Hideout B1F Exploding Floor Traps (ExplodingTrap1..ExplodingTrap22)
+          if (currentMap?.id === 'team_rocket_base_b1f') {
+            const trap = getTeamRocketBaseB1FTrap(coord.x, coord.y);
+            if (trap && !storyFlags.has(trap.flag)) {
+              player.isMoving = false;
+              player.progress = 0;
+              ctx.setCutsceneLocked?.(true);
+              storyFlags.add(trap.flag);
+              BattleAudio.playCry(trap.speciesId);
+              const wildTrapMon = PokemonFactory.create(trap.speciesId, trap.level, [...trap.moves]);
+              ctx.setCutsceneLocked?.(false);
+              ctx.triggerBattle?.(wildTrapMon, {
+                isRoamer: false,
+                onBattleEnd: () => {
+                  void saveCurrentGame();
+                },
+              });
+              return true;
+            }
           }
 
           // Team Rocket Hideout B1F Persian Surveillance Cameras
