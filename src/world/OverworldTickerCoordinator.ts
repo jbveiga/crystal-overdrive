@@ -23,6 +23,7 @@ import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
 import { applyStepFriendship } from '../core/friendship';
+import { getCaveLighting } from './caveLighting';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -105,6 +106,7 @@ export class OverworldTickerCoordinator {
     const isOutdoor = mapManager.isCurrentMapOutdoor();
     const currentTimeOfDay = gameClock.getTimeOfDay();
     overworldRenderer.updateAmbientLighting(currentTimeOfDay, isOutdoor);
+    if (currentMap) overworldRenderer.setCaveLighting?.(getCaveLighting(currentMap.id, storyFlags));
 
     if (getGameState() === 'OVERWORLD') {
       // Active NPCs on this map retrieved via memoized cache (zero per-frame array allocation)

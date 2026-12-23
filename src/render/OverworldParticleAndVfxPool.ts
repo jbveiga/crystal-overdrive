@@ -132,6 +132,7 @@ export class OverworldParticleAndVfxPool {
 
   public async playFlashEffect(durationMs: number = 380): Promise<void> {
     if (!this.fadeOverlay || !this.app) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const w = this.app.screen.width;
     const h = this.app.screen.height;
     this.fadeOverlay.clear().rect(0, 0, w, h).fill({ color: 0xfef08a });

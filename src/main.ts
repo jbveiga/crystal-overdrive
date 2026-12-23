@@ -8,6 +8,7 @@
  */
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
+import { useFlashFromParty } from './world/caveLighting';
 import { eventBus } from './core/EventBus';
 import { AssetManifestQueue } from './core/AssetManifestQueue';
 import { MapManager } from './world/MapManager';
@@ -259,6 +260,7 @@ async function bootstrap() {
     openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete), triggerBattle,
   }));
   const partyUI = new PartyManagementUI('modal-container', playerParty, () => { saveCurrentGame(); });
+  partyUI.onUseFlash = (u) => useFlashFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
   const missionLogUI = new MissionLogUI('modal-container', missionManager);
   itemfinderHUD = new ItemfinderHUD('overworld-hud-container');
   const namingModalUI = new NamingModalUI('overworld-hud-container');

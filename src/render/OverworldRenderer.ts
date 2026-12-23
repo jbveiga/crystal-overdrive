@@ -42,6 +42,7 @@ export class OverworldRenderer {
   private tileTextures: Map<string, Texture> = new Map();
   private waterAnimFrames: Map<string, [Texture, Texture, Texture, Texture]> = new Map();
   private animatedWaterSprites: Array<{ sprite: Sprite; frames: [Texture, Texture, Texture, Texture] }> = [];
+  private caveLighting: 'normal' | 'dark' | 'lit' = 'normal';
   private animatedWhirlpools: Array<{ container: Container; speed: number }> = [];
   private cachedLookupMap?: (mapId: string) => MapData | undefined;
   private waterAnimState = { timer: 0, step: 0 };
@@ -660,6 +661,17 @@ export class OverworldRenderer {
       ensureNpcSpriteLoaded: (st) => this.ensureNpcSpriteLoaded(st),
       isEntityOnTallGrass: (entity) => this.isEntityOnTallGrass(entity),
     });
+  }
+
+  /** Dark caves hide the map (people and item balls stay visible, as in the original); FLASH shows it in night colours. */
+  public setCaveLighting(lighting: 'normal' | 'dark' | 'lit'): void {
+    if (lighting !== this.caveLighting) {
+      this.caveLighting = lighting;
+      this.mapContainer.visible = lighting !== 'dark';
+      this.app.renderer.background.color = lighting === 'dark' ? 0x080810 : 0x0f172a;
+    }
+    // Set on every call: renderMap() resets the tint of a newly drawn map.
+    if (lighting === 'lit') this.mapContainer.tint = 0x9aa8f8;
   }
 
   public updateAmbientLighting(timeOfDay: 'MORNING' | 'DAY' | 'NIGHT', isOutdoor: boolean): void {
