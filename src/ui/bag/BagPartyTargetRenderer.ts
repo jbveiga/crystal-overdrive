@@ -18,6 +18,7 @@ import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteract
 import {
   CARD_STYLE,
   EVOLUTION_STONE_CATALOG,
+  formatBagItemName,
   type BagInventory,
   type EvolutionStoneItemDef,
   type MedicineItemDef,
@@ -528,6 +529,54 @@ export class BagPartyTargetRenderer {
       }
 
       container.appendChild(keyCard);
+    }
+  }
+
+  public static renderOtherItemCards(
+    container: HTMLElement,
+    otherItems: Array<[string, number]>
+  ): void {
+    for (const [itemId, count] of otherItems) {
+      const itemCard = document.createElement('div');
+      itemCard.style.cssText = CARD_STYLE;
+      itemCard.setAttribute('data-item-id', itemId);
+      const formattedName = formatBagItemName(itemId);
+      itemCard.innerHTML = `
+        <div style="flex: 1;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="bag-item-name" style="font-weight: 800; color: #F6F8F3; font-size: 14px;"></span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #475569; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ITEM</span>
+            <span class="bag-item-count" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
+          </div>
+        </div>
+      `;
+      const nameSpan = itemCard.querySelector('.bag-item-name');
+      if (nameSpan) nameSpan.textContent = `📦 ${formattedName}`;
+      container.appendChild(itemCard);
+    }
+  }
+
+  public static renderBerryCards(
+    container: HTMLElement,
+    berryEntries: Array<[string, number | undefined]>
+  ): void {
+    for (const [berryId, count] of berryEntries) {
+      const berryCard = document.createElement('div');
+      berryCard.style.cssText = CARD_STYLE;
+      const formattedName = formatBagItemName(berryId);
+      berryCard.innerHTML = `
+        <div style="flex: 1;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="bag-berry-name" style="font-weight: 800; color: #F43F5E; font-size: 14px;"></span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #BE123C; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">BERRY / APRICORN</span>
+          </div>
+          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Picked fresh from a fruit-bearing tree in Johto or Kanto.</div>
+        </div>
+        <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FB7185;">x${count}</div>
+      `;
+      const berryNameSpan = berryCard.querySelector('.bag-berry-name');
+      if (berryNameSpan) berryNameSpan.textContent = `🍒 ${formattedName}`;
+      container.appendChild(berryCard);
     }
   }
 }

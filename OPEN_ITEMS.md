@@ -98,6 +98,13 @@
 - [ ] Nested release confirmation dialog `#release-confirm-card` in `src/ui/box/BoxStylesAndReleaseModal.ts` (outside the 6 files in Batch 1) still lacks `role="dialog"`, `aria-modal="true"`, and `aria-labelledby`/`aria-label`; include in Batch 2 along with the remaining modals.
 - [ ] `src/ui/DayCareModalUI.ts` uses `card.setAttribute?.(...)` solely because `tests/Route34DayCare.test.ts`'s private `MockElement` omits `setAttribute` (left untouched to avoid editing an existing test); remove `?.` if `tests/Route34DayCare.test.ts` is migrated to `tests/helpers/MockDomEnv.ts`.
 - [ ] Live browser / screen-reader announcement verification of the 6 updated dialogs has not been performed yet (only Vitest DOM tests were run).
+
+## Bag item visibility, 2026-12-23
+- [ ] `OverworldItemManager.resolveItemPocket` classifies `smoke_ball` into `BALLS` (`norm.endsWith('-ball')`), so it lands in `inventory.balls` instead of `inventory.items`.
+- [ ] `PokeMartRenderer.ts` has no Sell list/tab (Buy only), so selling non-Mart items like `nugget`, `stardust`, and `star-piece` is not implemented yet.
+- [ ] Out-of-battle use buttons/effects for non-Mart items now rendered in `BagAndMartUI.ts` (`hyper-potion`, `max-potion`, `full-restore`, `burn-heal`, `ice-heal`, `full-heal`, `max-revive`, `escape-rope`, `ether`, `rare-candy`, etc.) are not yet wired in the overworld Bag.
+- [ ] `scripts/pokecrystal_raw/` in this workspace does not include `data/items/names.asm`; `ITEM_DISPLAY_NAMES` in `src/ui/bag/BagItemCatalogs.ts` uses canonical Gen II Crystal item names matching existing Bag/Battle catalogs.
+- [ ] Live browser visual verification of the newly rendered Bag item cards has not been performed yet (verified via Vitest DOM tests only).
 - [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, wild encounters, overworld/bug-contest asm, and palette/gfx files only (no menu/dialog UI asm files).
 
 ## Modal dialog ARIA roles (Batch 2), 2026-12-19
