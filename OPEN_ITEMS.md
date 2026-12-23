@@ -1,5 +1,34 @@
 # Open items (noticed, not yet queued)
 
+## Move effects audit follow-ups (251 moves / 135 `EFFECT_*`), 2026-12-23
+- [x] Fixed 3 effects verified against vendored original asm (`scripts/pokecrystal_raw/engine__battle__move_effects__heal_bell.asm`, `engine__battle__move_effects__psych_up.asm`, `data__moves__moves.asm`):
+  - `EFFECT_HEAL_BELL` (`healbell`): clears `attackerVolatile.nightmare`, cures user and entire `attackerParty` status, emits `A bell chimed!`.
+  - `EFFECT_PSYCH_UP` (`psychup`): fails with `But it failed!` when all 7 defender stat stages are `0`; otherwise copies all 7 stages to attacker and emits `<USER> copied the stat changes of <TARGET>!`.
+  - `EFFECT_ALWAYS_HIT` (`swift`, `feintattack`, `vitalthrow`): added `ALWAYS_HIT_MOVE_IDS` in `BattleMoveAndItemExecutor.ts` so all three bypass accuracy/evasion checks (still checked by semi-invulnerability).
+- [ ] **4 completely unimplemented move effects** (execute as plain hit / no special behavior):
+  - `EFFECT_BIDE` (`bide`): does not store incoming damage for 2–3 turns or unleash 2× damage.
+  - `EFFECT_RAGE` (`rage`): does not boost Attack +1 each time the user is hit while locked into Rage.
+  - `EFFECT_FUTURE_SIGHT` (`futuresight`): deals damage immediately instead of queuing a delayed 2-turn typeless strike.
+  - `EFFECT_PAY_DAY` (`payday`): does not scatter coins or add bonus prize money at battle end (also see Amulet Coin note below).
+- [ ] **33 secondary-effect hydration gaps** in `PokemonFactory.getMoveData` (post-damage engine already supports `secondaryStatus` and `statChanges`, but these moves are missing metadata):
+  - `EFFECT_BURN_HIT`: `fireblast` (missing 10% `BRN`).
+  - `EFFECT_FREEZE_HIT`: `icepunch`, `icebeam`, `blizzard`, `powdersnow` (missing 10% `FRZ`).
+  - `EFFECT_PARALYZE_HIT`: `thunderpunch`, `bodyslam`, `thunderbolt`, `lick` (30% vs non-Normal target), `zapcannon`, `dragonbreath` (missing `PAR`).
+  - `EFFECT_THUNDER`: `thunder` (missing 30% `PAR` secondaryStatus; weather accuracy is implemented).
+  - `EFFECT_POISON_HIT`: `smog`, `sludge`, `sludgebomb` (missing `PSN`).
+  - `EFFECT_ACCURACY_DOWN_HIT`: `octazooka` (missing `-1 acc`).
+  - `EFFECT_ATTACK_DOWN_HIT`: `aurorabeam` (missing `-1 atk`).
+  - `EFFECT_DEFENSE_DOWN_HIT`: `acid`, `irontail`, `rocksmash` (missing `-1 def`).
+  - `EFFECT_SPEED_DOWN_HIT`: `bubblebeam`, `constrict`, `bubble`, `icywind` (missing `-1 spe`).
+  - `EFFECT_SP_DEF_DOWN_HIT`: `psychic`, `crunch`, `shadowball` (missing `-1 spd`).
+  - `EFFECT_ATTACK_UP_HIT`: `metalclaw` (missing `+1 atk` self).
+  - `EFFECT_DEFENSE_UP_HIT`: `steelwing` (missing `+1 def` self).
+  - `EFFECT_ALL_UP_HIT`: `ancientpower` (missing 10% `+1` to all 5 stats on self).
+  - `EFFECT_SACRED_FIRE`: `sacredfire` (missing 50% `BRN` and thaw-user behavior).
+  - `EFFECT_FLAME_WHEEL`: `flamewheel` (missing 10% `BRN` and thaw-user behavior).
+  - `EFFECT_TRI_ATTACK`: `triattack` (missing 20% random `BRN`/`PAR`/`FRZ`).
+- [ ] Live browser visual verification of `healbell`, `psychup`, and `feintattack`/`vitalthrow` has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
+
 ## Trainer AI layers follow-ups, 2026-12-23
 - [ ] NPC definitions and interaction handlers do not yet set an explicit `trainerClass` property; `resolveTrainerClass` infers the canonical class from `trainerName`, `trainerId`, `isGymLeader`, and `inBattleTower`. Explicit `trainerClass` can be added incrementally on trainers whose names do not contain their class label.
 - [ ] `DoubleBattleRoundExecutor` does not yet invoke `chooseEnemyMoveId` or `tryEnemySwitchOrItem` (Doubles/Stadium battles still pick enemy moves directly).

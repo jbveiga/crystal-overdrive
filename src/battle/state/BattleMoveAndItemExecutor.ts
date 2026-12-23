@@ -43,6 +43,12 @@ import {
 import { executeStatHealOrStatusMove } from './StatHealAndStatusMoves';
 import { getBrightPowderPenalty } from './HeldItemEffects';
 
+export const ALWAYS_HIT_MOVE_IDS: ReadonlySet<string> = new Set([
+  'swift',
+  'feintattack',
+  'vitalthrow',
+]);
+
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
   'earthquake',
@@ -329,7 +335,7 @@ export function executeMove({
     return;
   }
   const thunderWeatherAcc = getThunderWeatherAccuracy(move.id, move.accuracy, activeWeather);
-  if (!isSelfStatus && !lockedOnHit && move.id !== 'swift' && thunderWeatherAcc !== 'ALWAYS_HIT') {
+  if (!isSelfStatus && !lockedOnHit && !ALWAYS_HIT_MOVE_IDS.has(move.id) && thunderWeatherAcc !== 'ALWAYS_HIT') {
     const accStage = attacker.statStages?.acc ?? 0;
     const evaStage = defender.statStages?.eva ?? 0;
     // Foresight: when target is identified and target's evasion >= attacker's accuracy, ignore acc/eva check
@@ -376,6 +382,7 @@ export function executeMove({
       defenderVolatile,
       attackerScreens,
       allCombatants,
+      attackerParty,
     })
   ) {
     return;

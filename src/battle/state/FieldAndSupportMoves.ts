@@ -63,6 +63,8 @@ export const FIELD_AND_SUPPORT_MOVE_IDS: ReadonlySet<string> = new Set([
   'foresight',
   'lockon',
   'mindreader',
+  'healbell',
+  'psychup',
 ]);
 
 /** Moves that target the user's side or the whole field and therefore never miss or check semi-invulnerability. */
@@ -73,6 +75,8 @@ export const SELF_OR_FIELD_SUPPORT_MOVE_IDS: ReadonlySet<string> = new Set([
   'mist',
   'haze',
   'focusenergy',
+  'healbell',
+  'psychup',
 ]);
 
 /** Moves that still cannot hit a FLYING target even with Lock-On/Mind Reader (.LockOn in effect_commands.asm). */
@@ -128,11 +132,12 @@ export interface ExecuteFieldOrSupportMoveParams {
   defenderVolatile?: VolatileState;
   attackerScreens?: SideScreensState;
   allCombatants?: PokemonInstance[];
+  attackerParty?: PokemonInstance[];
 }
 
 /**
  * Executes Reflect, Light Screen, Safeguard, Mist, Haze, Focus Energy, Foresight,
- * or Lock-On/Mind Reader. Returns true if the move was handled.
+ * Lock-On/Mind Reader, Heal Bell, or Psych Up. Returns true if the move was handled.
  */
 export function executeFieldOrSupportMove({
   attacker,
@@ -143,6 +148,7 @@ export function executeFieldOrSupportMove({
   defenderVolatile,
   attackerScreens,
   allCombatants,
+  attackerParty,
 }: ExecuteFieldOrSupportMoveParams): boolean {
   switch (move.id) {
     case 'reflect': {
@@ -224,6 +230,47 @@ export function executeFieldOrSupportMove({
       }
       defenderVolatile.lockedOn = true;
       events.push({ type: 'MESSAGE', text: `${attacker.nickname} took aim!` });
+      return true;
+    }
+
+    case 'healbell': {
+      // engine/battle/move_effects/heal_bell.asm: clear Nightmare on user, cure user and entire party status
+      if (attackerVolatile) {
+        attackerVolatile.nightmare = false;
+      }
+      const curedIds = new Set<string>();
+      const party = attackerParty && attackerParty.length > 0 ? attackerParty : [attacker];
+      const targets = party.includes(attacker) ? party : [attacker, ...party];
+      for (const pkmn of targets) {
+        if (pkmn.status !== 'NONE') {
+          pkmn.status = 'NONE';
+          pkmn.sleepTurns = undefined;
+          curedIds.add(pkmn.uid);
+          events.push({ type: 'STATUS', targetId: pkmn.uid, status: 'NONE' });
+        }
+      }
+      if (!curedIds.has(attacker.uid)) {
+        attacker.status = 'NONE';
+        attacker.sleepTurns = undefined;
+      }
+      events.push({ type: 'MESSAGE', text: 'A bell chimed!' });
+      return true;
+    }
+
+    case 'psychup': {
+      // engine/battle/move_effects/psych_up.asm: fail if all target stat stages are at base level (0)
+      const defStages = defender.statStages ?? PokemonFactory.createDefaultStatStages();
+      const stageKeys = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'] as const;
+      const hasAnyMod = stageKeys.some((k) => defStages[k] !== 0);
+      if (!hasAnyMod) {
+        events.push({ type: 'MESSAGE', text: 'But it failed!' });
+        return true;
+      }
+      attacker.statStages = { ...defStages };
+      events.push({
+        type: 'MESSAGE',
+        text: `${attacker.nickname} copied the stat changes of ${defender.nickname}!`,
+      });
       return true;
     }
 
