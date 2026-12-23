@@ -1249,6 +1249,7 @@
     "route_23": "shore",
     "route_24": "lake",
     "route_25": "lake",
+    "day_of_week_siblings_house": "shore",
     "route_26": "ocean",
     "route_26_heal_house": "shore",
     "route_27": "ocean",

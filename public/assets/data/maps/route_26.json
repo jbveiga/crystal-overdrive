@@ -6511,6 +6511,13 @@
       "targetMapId": "route_26_heal_house",
       "targetX": 2,
       "targetY": 7
+    },
+    {
+      "x": 5,
+      "y": 71,
+      "targetMapId": "day_of_week_siblings_house",
+      "targetX": 2,
+      "targetY": 7
     }
   ],
   "bgEvents": [

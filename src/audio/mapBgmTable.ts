@@ -252,6 +252,7 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   route_27_sandstorm_house: 'bgm_new_bark_town',
   route_26: 'bgm_route_29',
   route_26_heal_house: 'bgm_new_bark_town',
+  day_of_week_siblings_house: 'bgm_new_bark_town',
   tohjo_falls: 'bgm_sprout_tower',
   victory_road_gate: 'bgm_gym',
   victory_road: 'bgm_sprout_tower',
