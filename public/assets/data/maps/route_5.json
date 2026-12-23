@@ -1131,7 +1131,26 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 10,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "What's this?",
+        "House for Sale… Nobody lives here."
+      ]
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "UNDERGROUND PATH",
+        "CERULEAN CITY - VERMILION CITY"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "pidgey",

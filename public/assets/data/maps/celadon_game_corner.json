@@ -868,6 +868,35 @@
       "targetY": 20
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 15,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Hey!",
+        "Underneath this poster…",
+        "There's nothing!"
+      ]
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Hey!",
+        "Underneath this poster…",
+        "There's nothing!"
+      ]
+    },
+    {
+      "x": 18,
+      "y": 8,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There's a lighter here."
+      ]
+    }
+  ],
   "grassEncounters": []
 }

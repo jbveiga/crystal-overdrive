@@ -4406,7 +4406,69 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 11,
+      "y": 31,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CELADON CITY POKéMON GYM LEADER: ERIKA",
+        "The Nature-Loving Princess"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CELADON MANSION"
+      ]
+    },
+    {
+      "x": 19,
+      "y": 21,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "The Playground for Everybody--CELADON GAME CORNER"
+      ]
+    },
+    {
+      "x": 23,
+      "y": 21,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CELADON CITY",
+        "The City of Rainbow Dreams"
+      ]
+    },
+    {
+      "x": 29,
+      "y": 21,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TRAINER TIPS",
+        "GUARD SPEC. protects POKéMON",
+        "against SPECIAL attacks such as fire and water.",
+        "Get your items at CELADON DEPT. STORE!"
+      ]
+    },
+    {
+      "x": 30,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Find What You Need at CELADON DEPT.STORE!"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

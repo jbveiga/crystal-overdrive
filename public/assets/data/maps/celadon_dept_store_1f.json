@@ -426,6 +426,20 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "1F: SERVICE     COUNTER",
+        "2F: TRAINER'S     MARKET",
+        "3F: TM SHOP",
+        "4F: WISEMAN GIFTS",
+        "5F: DRUG STORE",
+        "6F: ROOFTOP     SQUARE"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -334,6 +334,16 @@
       "pages": [
         "Found LEFTOVERS inside the trash can!"
       ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Eatathon Contest! No time limit!",
+        "A battle without end! The biggest",
+        "muncher gets it all for free!"
+      ]
     }
   ],
   "grassEncounters": []

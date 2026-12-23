@@ -4387,7 +4387,61 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 17,
+      "y": 17,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "VIRIDIAN CITY",
+        "The Eternally Green Paradise"
+      ]
+    },
+    {
+      "x": 19,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "WELCOME TO VIRIDIAN CITY,",
+        "THE GATEWAY TO INDIGO PLATEAU"
+      ]
+    },
+    {
+      "x": 21,
+      "y": 15,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TRAINER HOUSE",
+        "The Club for Top Trainer Battles"
+      ]
+    },
+    {
+      "x": 24,
+      "y": 25,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 27,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "VIRIDIAN CITY POKéMON GYM LEADER: …",
+        "The rest of the text is illegible…"
+      ]
+    },
+    {
+      "x": 30,
+      "y": 19,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

@@ -1138,7 +1138,17 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 5,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CYCLING ROAD",
+        "DOWNHILL COASTING ALL THE WAY!"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "grimer",

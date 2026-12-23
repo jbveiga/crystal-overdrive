@@ -1117,7 +1117,28 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 5,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "What's this flyer?",
+        "… Uncouth trainers have been holding",
+        "battles in the UNDERGROUND PATH.",
+        "Because of rising complaints by local residents, the UNDERGROUND PATH has been sealed indefinitely.",
+        "CELADON POLICE"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's locked…"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "rattata",

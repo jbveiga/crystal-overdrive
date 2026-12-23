@@ -21,7 +21,7 @@ import type { OverworldHUD } from '../ui/OverworldHUD'; import type { Itemfinder
 import type { EventBus } from '../core/EventBus'; import type { AudioManager } from '../audio/AudioManager';
 
 export interface FieldObstacleContext {
-  playerName: string; playerTrainerId?: number; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
+  playerName: string; playerTrainerId?: number; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>; seenSpecies?: Set<string>; caughtSpecies?: Set<string>;
   player: { x: number; y: number; direction: Direction };
   mapManager: MapManager; overworldItemManager: OverworldItemManager; missionManager: MissionManager;
   visitedMaps: Set<string>; roamingManager: RoamingManager; detectChosenStarterSpecies: () => string | null;

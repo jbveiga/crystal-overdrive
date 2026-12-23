@@ -70,12 +70,6 @@
       "obj:npc@3,7"
     ]
   },
-  "blues_house": {
-    "missing": [
-      "obj:npc@2,3"
-    ],
-    "extra": []
-  },
   "brunos_room": {
     "missing": [
       "obj:npc@5,7"
@@ -111,22 +105,13 @@
     ]
   },
   "celadon_cafe": {
-    "missing": [
-      "bg:bg@5,0"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@8,1"
     ]
   },
   "celadon_city": {
     "missing": [
-      "bg:bg@11,31",
-      "bg:bg@13,9",
-      "bg:bg@19,21",
-      "bg:bg@23,21",
-      "bg:bg@29,21",
-      "bg:bg@30,9",
-      "bg:bg@6,9",
       "obj:npc@14,16",
       "obj:npc@27,11"
     ],
@@ -137,37 +122,30 @@
   },
   "celadon_dept_store_1f": {
     "missing": [
-      "bg:bg@14,0",
       "bg:bg@3,0"
     ],
     "extra": []
   },
   "celadon_dept_store_2f": {
     "missing": [
-      "bg:bg@14,0",
       "bg:bg@3,0"
     ],
     "extra": []
   },
   "celadon_dept_store_3f": {
     "missing": [
-      "bg:bg@14,0",
-      "bg:bg@3,0",
-      "obj:npc@10,1",
-      "obj:npc@9,1"
+      "bg:bg@3,0"
     ],
     "extra": []
   },
   "celadon_dept_store_4f": {
     "missing": [
-      "bg:bg@14,0",
       "bg:bg@3,0"
     ],
     "extra": []
   },
   "celadon_dept_store_5f": {
     "missing": [
-      "bg:bg@14,0",
       "bg:bg@3,0"
     ],
     "extra": []
@@ -176,7 +154,6 @@
     "missing": [
       "bg:bg@10,1",
       "bg:bg@11,1",
-      "bg:bg@14,0",
       "bg:bg@3,0",
       "bg:bg@8,1",
       "bg:bg@9,1"
@@ -203,12 +180,10 @@
       "bg:bg@13,7",
       "bg:bg@13,8",
       "bg:bg@13,9",
-      "bg:bg@15,0",
       "bg:bg@18,10",
       "bg:bg@18,11",
       "bg:bg@18,6",
       "bg:bg@18,7",
-      "bg:bg@18,8",
       "bg:bg@18,9",
       "bg:bg@6,10",
       "bg:bg@6,11",
@@ -221,14 +196,7 @@
       "bg:bg@7,6",
       "bg:bg@7,7",
       "bg:bg@7,8",
-      "bg:bg@7,9",
-      "bg:bg@9,0"
-    ],
-    "extra": []
-  },
-  "celadon_game_corner_prize_room": {
-    "missing": [
-      "bg:bg@4,1"
+      "bg:bg@7,9"
     ],
     "extra": []
   },
@@ -240,49 +208,9 @@
   },
   "celadon_mansion_1f": {
     "missing": [
-      "bg:bg@0,3",
-      "bg:bg@2,3",
-      "bg:bg@5,8",
       "obj:npc@2,6",
       "obj:npc@3,4",
       "obj:npc@4,4"
-    ],
-    "extra": []
-  },
-  "celadon_mansion_2f": {
-    "missing": [
-      "bg:bg@0,3",
-      "bg:bg@2,3",
-      "bg:bg@5,8"
-    ],
-    "extra": []
-  },
-  "celadon_mansion_3f": {
-    "missing": [
-      "bg:bg@1,3",
-      "bg:bg@1,6",
-      "bg:bg@4,3",
-      "bg:bg@5,8"
-    ],
-    "extra": []
-  },
-  "celadon_mansion_roof": {
-    "missing": [
-      "bg:bg@6,1"
-    ],
-    "extra": []
-  },
-  "cerulean_city": {
-    "missing": [
-      "bg:bg@11,29",
-      "bg:bg@14,29",
-      "bg:bg@20,21",
-      "bg:bg@23,23",
-      "bg:bg@23,7",
-      "bg:bg@25,17",
-      "bg:bg@26,29",
-      "bg:bg@27,25",
-      "obj:npc@20,24"
     ],
     "extra": []
   },
@@ -293,32 +221,14 @@
       "bg:bg@4,8"
     ]
   },
-  "cerulean_badge_house": {
-    "missing": [
-      "obj:npc@2,3"
-    ],
-    "extra": []
-  },
-  "cerulean_mart": {
-    "missing": [
-      "obj:npc@1,3",
-      "obj:npc@1,6",
-      "obj:npc@7,2"
-    ],
-    "extra": []
-  },
   "cerulean_police_station": {
     "missing": [
-      "obj:npc@3,5",
-      "obj:npc@5,1",
-      "obj:npc@5,4"
+      "obj:npc@3,5"
     ],
     "extra": []
   },
   "cerulean_trade_house": {
     "missing": [
-      "obj:npc@1,2",
-      "obj:npc@2,4",
       "obj:npc@5,2",
       "obj:npc@5,6"
     ],
@@ -366,8 +276,6 @@
   },
   "copycats_house_2f": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
       "obj:npc@2,1",
       "obj:npc@6,1",
       "obj:npc@6,4",
@@ -545,13 +453,6 @@
       "bg:bg@2,1",
       "bg:bg@3,1"
     ]
-  },
-  "fighting_dojo": {
-    "missing": [
-      "bg:bg@4,0",
-      "bg:bg@5,0"
-    ],
-    "extra": []
   },
   "fuchsia_city": {
     "missing": [
@@ -965,7 +866,6 @@
   },
   "mount_moon_square": {
     "missing": [
-      "bg:bg@17,7",
       "obj:npc@6,6",
       "obj:npc@7,6"
     ],
@@ -983,8 +883,6 @@
   },
   "mr_psychics_house": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
       "obj:npc@5,3"
     ],
     "extra": [
@@ -999,22 +897,6 @@
   },
   "oaks_lab": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@0,7",
-      "bg:bg@1,7",
-      "bg:bg@2,7",
-      "bg:bg@3,7",
-      "bg:bg@4,0",
-      "bg:bg@5,0",
-      "bg:bg@6,1",
-      "bg:bg@6,7",
-      "bg:bg@7,1",
-      "bg:bg@7,7",
-      "bg:bg@8,1",
-      "bg:bg@8,7",
-      "bg:bg@9,1",
-      "bg:bg@9,3",
-      "bg:bg@9,7",
       "obj:npc@4,2"
     ],
     "extra": [
@@ -1075,25 +957,6 @@
       "obj:npc@5,3"
     ]
   },
-  "pewter_city": {
-    "missing": [
-      "bg:bg@11,17",
-      "bg:bg@14,25",
-      "bg:bg@15,9",
-      "bg:bg@19,29",
-      "bg:bg@24,17",
-      "bg:bg@25,23",
-      "bg:bg@33,19"
-    ],
-    "extra": []
-  },
-  "pewter_gym": {
-    "missing": [
-      "bg:bg@2,11",
-      "bg:bg@7,11"
-    ],
-    "extra": []
-  },
   "pewter_nidoran_house": {
     "missing": [
       "obj:npc@4,5"
@@ -1103,13 +966,6 @@
   "pewter_poke_center": {
     "missing": [
       "obj:npc@1,3"
-    ],
-    "extra": []
-  },
-  "pewter_snooze_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
     ],
     "extra": []
   },
@@ -1259,22 +1115,6 @@
       "obj:npc@5,4"
     ]
   },
-  "reds_house_1f": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
-      "bg:bg@2,1",
-      "obj:npc@5,3"
-    ],
-    "extra": []
-  },
-  "reds_house_2f": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@3,5"
-    ],
-    "extra": []
-  },
   "route_1": {
     "missing": [
       "obj:npc@4,12"
@@ -1316,19 +1156,6 @@
   "route_15": {
     "missing": [
       "bg:bg@19,9"
-    ],
-    "extra": []
-  },
-  "route_16": {
-    "missing": [
-      "bg:bg@5,5"
-    ],
-    "extra": []
-  },
-  "route_16_fuchsia_speech_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
     ],
     "extra": []
   },
@@ -1374,12 +1201,6 @@
     ],
     "extra": []
   },
-  "route_22": {
-    "missing": [
-      "bg:bg@15,7"
-    ],
-    "extra": []
-  },
   "route_24": {
     "missing": [
       "obj:npc@8,7"
@@ -1390,7 +1211,6 @@
   },
   "route_25": {
     "missing": [
-      "bg:bg@45,5",
       "obj:npc@46,10",
       "obj:npc@46,9"
     ],
@@ -1417,12 +1237,6 @@
       "obj:npc@26,2",
       "obj:npc@28,6"
     ]
-  },
-  "route_3": {
-    "missing": [
-      "bg:bg@49,13"
-    ],
-    "extra": []
   },
   "route_30": {
     "missing": [
@@ -1590,8 +1404,6 @@
   },
   "route_4": {
     "missing": [
-      "bg:bg@3,7",
-      "obj:npc@21,6",
       "obj:npc@9,8"
     ],
     "extra": [
@@ -1620,17 +1432,8 @@
       "obj:npc@5,27"
     ]
   },
-  "route_5": {
-    "missing": [
-      "bg:bg@10,11",
-      "bg:bg@17,17"
-    ],
-    "extra": []
-  },
   "route_5_cleanse_tag_house": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
       "obj:npc@2,5"
     ],
     "extra": [
@@ -1638,33 +1441,11 @@
     ]
   },
   "route_6": {
-    "missing": [
-      "bg:bg@19,5"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@15,15",
       "obj:npc@4,8"
     ]
-  },
-  "route_7": {
-    "missing": [
-      "bg:bg@5,11",
-      "bg:bg@6,9"
-    ],
-    "extra": []
-  },
-  "route_8": {
-    "missing": [
-      "bg:bg@10,5",
-      "bg:bg@11,7"
-    ],
-    "extra": []
-  },
-  "route_9": {
-    "missing": [
-      "bg:bg@15,7"
-    ],
-    "extra": []
   },
   "ruins_of_alph_aerodactyl_chamber": {
     "missing": [
@@ -1733,19 +1514,6 @@
       "bg:bg@1,1",
       "bg:bg@7,0",
       "bg:bg@9,0"
-    ],
-    "extra": []
-  },
-  "saffron_city": {
-    "missing": [
-      "bg:bg@10,29",
-      "bg:bg@11,5",
-      "bg:bg@15,21",
-      "bg:bg@21,5",
-      "bg:bg@25,29",
-      "bg:bg@25,5",
-      "bg:bg@26,11",
-      "bg:bg@33,5"
     ],
     "extra": []
   },
@@ -1876,14 +1644,6 @@
       "obj:npc@8,9",
       "obj:npc@9,3"
     ]
-  },
-  "trainer_house_1f": {
-    "missing": [
-      "bg:bg@5,0",
-      "bg:bg@7,0",
-      "bg:bg@7,10"
-    ],
-    "extra": []
   },
   "trainer_house_b1f": {
     "missing": [
@@ -2036,25 +1796,6 @@
       "bg:bg@7,1",
       "bg:bg@9,1"
     ]
-  },
-  "viridian_city": {
-    "missing": [
-      "bg:bg@17,17",
-      "bg:bg@19,1",
-      "bg:bg@21,15",
-      "bg:bg@24,25",
-      "bg:bg@27,7",
-      "bg:bg@30,19",
-      "obj:npc@30,8"
-    ],
-    "extra": []
-  },
-  "viridian_gym": {
-    "missing": [
-      "bg:bg@3,13",
-      "bg:bg@6,13"
-    ],
-    "extra": []
   },
   "viridian_nickname_house": {
     "missing": [

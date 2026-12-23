@@ -1117,7 +1117,17 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 19,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "UNDERGROUND PATH",
+        "CERULEAN CITY - VERMILION CITY"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "rattata",

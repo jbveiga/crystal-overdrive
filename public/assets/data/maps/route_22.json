@@ -2216,7 +2216,17 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 15,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "POKéMON LEAGUE",
+        "VICTORY ROAD ENTRANCE"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "rattata",

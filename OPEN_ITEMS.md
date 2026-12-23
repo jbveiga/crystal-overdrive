@@ -866,3 +866,65 @@
   - `dragon_shrine`: person 5,3
   - `route_45`: person 10,15, person 17,17, person 5,27
   - `victory_road`: person 13,7, person 16,33, person 4,28
+
+## Kanto-west map events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon), 2026-12-23
+- [x] Added 15 people (1 of them a trainer) and 112 signs, statues and counter tiles from the original maps.
+- [ ] Still missing in these maps (78 entries in the baseline). Reasons:
+  - Slot machines, card flips, the soda can, vending machines and department store elevator buttons (scripted machines, not built).
+  - Pokémon and doll objects with no sprite (Celadon Mansion, Copycat's house, trade, nickname, Nidoran and police houses, Pewter Poké Center, Celadon Poliwrath).
+  - Story scenes and people who need an event flag the game does not have (Mt. Moon rival, Clefairy dance, Route 24 Rocket, Misty's date, Magnet Train station passengers, Trainer House opponent).
+  - The same character already stands on another tile (Oak, Mr. Psychic, Schoolboy Danny, Picnicker Hope, Cleanse Tag granny, Saffron Gym guide and statue, Celadon gramps): left where they are.
+  - `celadon_city`: person 14,16, person 27,11
+  - `celadon_dept_store_1f`: sign 3,0
+  - `celadon_dept_store_2f`: sign 3,0
+  - `celadon_dept_store_3f`: sign 3,0
+  - `celadon_dept_store_4f`: sign 3,0
+  - `celadon_dept_store_5f`: sign 3,0
+  - `celadon_dept_store_6f`: sign 10,1, sign 11,1, sign 3,0, sign 8,1, sign 9,1
+  - `celadon_game_corner`: sign 1,10, sign 1,11, sign 1,6, sign 1,7, sign 1,8, sign 1,9, sign 12,10, sign 12,11, sign 12,6, sign 12,7, sign 12,8, sign 12,9, sign 13,10, sign 13,11, sign 13,6, sign 13,7, sign 13,8, sign 13,9, sign 18,10, sign 18,11, sign 18,6, sign 18,7, sign 18,9, sign 6,10, sign 6,11, sign 6,6, sign 6,7, sign 6,8, sign 6,9, sign 7,10, sign 7,11, sign 7,6, sign 7,7, sign 7,8, sign 7,9
+  - `celadon_mansion_1f`: person 2,6, person 3,4, person 4,4
+  - `cerulean_police_station`: person 3,5
+  - `cerulean_trade_house`: person 5,2, person 5,6
+  - `copycats_house_1f`: person 6,6
+  - `copycats_house_2f`: person 2,1, person 6,1, person 6,4, person 7,1
+  - `mount_moon`: person 7,3
+  - `mount_moon_square`: person 6,6, person 7,6
+  - `mr_psychics_house`: person 5,3
+  - `oaks_lab`: person 4,2
+  - `pewter_nidoran_house`: person 4,5
+  - `pewter_poke_center`: person 1,3
+  - `route_1`: person 4,12
+  - `route_24`: person 8,7
+  - `route_25`: person 46,10, person 46,9
+  - `route_4`: person 9,8
+  - `route_5_cleanse_tag_house`: person 2,5
+  - `saffron_gym`: sign 8,15, person 9,14
+  - `saffron_magnet_train_station`: person 6,10, person 6,11
+  - `trainer_house_b1f`: person 6,11
+  - `viridian_nickname_house`: person 5,2, person 6,3
+- [ ] Daisy says only her greeting; the 3 p.m. grooming (`DaisysGrooming`) is not built.
+- [ ] Oak's lab bookshelf 1,7 cannot be read: the assistant at 1,8 stands still here, and paces left and right in the original.
+- [ ] Blackthorn Gym statues show a literal `<PLAYER>`. `tests/world/bgEventSignPages.test.ts` expects that text, so fixing it needs a written test exception. New signs use `{PLAYER}`.
+- [ ] `public/assets/data/world_maps.json` was not rebuilt (the game loads `maps/<id>.json`).
+- [ ] Sharon gives no phone number. The Cerulean Mart opens the game's shared catalog, not `MART_CERULEAN`.
+- [ ] Pewter and Viridian statues use the game's shared statue text: it always names the leader and lists SILVER; the original shows only the gym name before the win, then leader and player.
+- [ ] The Celadon prize room now has two Pokémon sellers: the counter tile 4,1 (original) and the gentleman at 0,2 (only talks in the original).
+- [x] Field interactions now get the menu function, so the Celadon TM counter tile (2,1) also sells in the real game; before, it only listed prices.
+- [ ] Stand-in sprites: Daisy uses `lass`, the Gameboy Kids `boy`, the Fishing Guru `fisherman`.
+- [ ] Live browser check of the added people and signs has not been performed.
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; many are the same character standing elsewhere; none removed):
+  - `celadon_cafe`: sign 8,1
+  - `celadon_city`: person 10,31, person 13,16
+  - `celadon_gym`: person 3,16
+  - `cerulean_gym`: sign 3,8, sign 4,8
+  - `copycats_house_2f`: person 1,4, person 6,3
+  - `mr_psychics_house`: person 2,3
+  - `oaks_lab`: person 5,4
+  - `route_1`: person 4,11
+  - `route_24`: person 11,8
+  - `route_25`: person 26,4, person 28,4
+  - `route_4`: person 9,7
+  - `route_5_cleanse_tag_house`: person 2,3
+  - `route_6`: person 15,15, person 4,8
+  - `saffron_gym`: person 10,16, person 7,16, person 9,16
+  - `saffron_magnet_train_station`: person 11,11

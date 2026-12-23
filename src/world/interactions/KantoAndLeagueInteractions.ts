@@ -262,6 +262,37 @@ export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
       },
     },
 
+    // RedsMom: the long greeting once, then the short one.
+    {
+      npcIds: ['reds_house_1f_reds_mom_5_3'],
+      handler: (targetNpc, _map, ctx) => {
+        const short = ["I worry about RED getting hurt or sick, but he's a boy. I'm proud that he is doing what he wants to do."];
+        ctx.openDialogue(ctx.storyFlags.has('met_reds_mom') ? short : [...targetNpc.pages!], targetNpc.speaker, () => {
+          ctx.storyFlags.add('met_reds_mom');
+          ctx.saveCurrentGame?.();
+        });
+        return true;
+      },
+    },
+    // ViridianCityGrampsNearGym: a different line once Blue is back from Cinnabar.
+    {
+      npcIds: ['viridian_city_gramps_30_8'],
+      handler: (targetNpc, _map, ctx) => {
+        const back = ctx.storyFlags.has('blue_met_cinnabar') || ctx.storyFlags.has('blue_defeated');
+        ctx.openDialogue(back ? ['Are you going to battle the LEADER?', "Good luck to you. You'll need it."] : [...targetNpc.pages!], targetNpc.speaker);
+        return true;
+      },
+    },
+    // CeruleanCitySlowbro cries when spoken to.
+    {
+      npcIds: ['cerulean_city_slowbro_20_24'],
+      handler: (targetNpc, _map, ctx) => {
+        BattleAudio.playCry('slowbro');
+        ctx.openDialogue([...targetNpc.pages!], targetNpc.speaker);
+        return true;
+      },
+    },
+
     // 12. Mt. Silver Summit: Red (silent final duel; he vanishes after defeat)
     {
       actions: ['RED_EVENT'],

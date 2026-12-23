@@ -2233,7 +2233,25 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 10,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's locked…"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "The flyer's torn.",
+        "It's impossible to read…"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "snubbull",

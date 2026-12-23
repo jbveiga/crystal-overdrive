@@ -4393,7 +4393,79 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 11,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There's a notice here…",
+        "The BIKE SHOP has moved to GOLDENROD CITY in JOHTO…"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's locked…"
+      ]
+    },
+    {
+      "x": 20,
+      "y": 21,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 23,
+      "y": 23,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CERULEAN CITY",
+        "A Mysterious Blue Aura Surrounds It"
+      ]
+    },
+    {
+      "x": 23,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CERULEAN CAPE AHEAD"
+      ]
+    },
+    {
+      "x": 25,
+      "y": 17,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There's a notice here…",
+        "Stamp out thievery and make the city",
+        "a friendlier, more cheerful place!",
+        "CERULEAN POLICE"
+      ]
+    },
+    {
+      "x": 26,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    },
+    {
+      "x": 27,
+      "y": 25,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CERULEAN CITY POKéMON GYM LEADER: MISTY",
+        "The Tomboyish Mermaid"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

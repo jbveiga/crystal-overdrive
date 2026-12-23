@@ -513,12 +513,13 @@ async function bootstrap() {
     return cachedTickerContext;
   };
   const getFieldObstacleContext = (): FieldObstacleContext => ({
-    playerName, playerTrainerId, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager,
+    playerName, playerTrainerId, playerParty, inventory, storyFlags, seenSpecies, caughtSpecies, player, mapManager, overworldItemManager,
     missionManager, visitedMaps, roamingManager,
     detectChosenStarterSpecies: () => detectChosenStarterSpecies() || null,
     openStarterChoiceModal: (id, name, type, ok, cancel) => overworldHUD.openStarterChoiceModal(id, name, type, ok, cancel),
     openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),
-    openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
+    openChoiceDialogue: (...a) => overworldHUD.openChoiceDialogue(...a),
+    openMenuDialogue: (...a) => overworldHUD.openMenuDialogue(...a),
     showToast: (m) => overworldHUD.showToast(m),
     openPcStorage,
     openTownMap: (m, v, r) => townMapUI.open(m, v, r),

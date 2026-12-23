@@ -2229,7 +2229,17 @@
       "targetY": 15
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 3,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "MT.MOON SQUARE",
+        "Just go up the stairs."
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "spearow",
