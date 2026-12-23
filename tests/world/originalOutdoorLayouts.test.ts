@@ -3,6 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { MapData, Direction } from '../../src/types/game';
 import { MapManager } from '../../src/world/MapManager';
+import { GridPhysics, type TileTypeLookup } from '../../src/world/GridPhysics';
+import { isCuttableTree } from '../../src/world/cutTrees';
 import { OverworldItemManager } from '../../src/world/OverworldItemManager';
 import { FieldObstacleDispatcher } from '../../src/world/interactions/FieldObstacleDispatcher';
 import { createNpcsByMap } from '../../src/world/npcData';
@@ -45,9 +47,13 @@ function events(asm: string) {
 
 const isLand = (v: number) => v === 0 || v === 2;
 
-/** Cells reachable from the warps or Route 28 on foot, by water or over a ledge. */
-function reachable(map: MapData): Set<number> {
+/**
+ * Cells reachable from the warps or Route 28 on foot, by water or over a ledge, never across a
+ * one-sided wall (`GetMovementPermissions`); with `cut`, through Cut trees too.
+ */
+function reachable(map: MapData, cut = false): Set<number> {
   const { width: W, height: H, collisionGrid: g } = map;
+  const walls: TileTypeLookup = Object.assign(() => 0, { sideWalls: (x: number, y: number) => map.sideWalls?.[y * W + x] ?? 0 });
   const seen = new Set<number>(map.warps.map((w) => w.y * W + w.x));
   const east = map.connections?.EAST;
   if (east) {
@@ -61,8 +67,9 @@ function reachable(map: MapData): Set<number> {
     for (const [dx, dy, ledge] of [[0, -1, 5], [0, 1, 4], [-1, 0, 6], [1, 0, 7]]) {
       let x = (cell % W) + dx;
       let y = Math.floor(cell / W) + dy;
+      if (GridPhysics.isStepWalled(cell % W, Math.floor(cell / W), dx, dy, walls)) continue;
       if (x >= 0 && x < W && g[y * W + x] === ledge) { x += dx; y += dy; }
-      if (x >= 0 && y >= 0 && x < W && y < H && [0, 2, 3].includes(g[y * W + x])) seen.add(y * W + x);
+      if (x >= 0 && y >= 0 && x < W && y < H && ([0, 2, 3].includes(g[y * W + x]) || (cut && isCuttableTree(map, x, y)))) seen.add(y * W + x);
     }
   }
   return seen;
@@ -203,6 +210,8 @@ describe('A save standing inside the rebuilt terrain loads on reachable land', (
   it.each(MAPS)('$id: every cell of the map', ({ id }) => {
     const map = loadMap(id);
     const seen = reachable(map);
+    // A save behind a Cut tree stays (it can leave over the ledges); a moved save never lands there.
+    const stays = reachable(map, true);
     const manager = new MapManager();
     manager.registerMap(map);
     let moved = 0;
@@ -214,9 +223,9 @@ describe('A save standing inside the rebuilt terrain loads on reachable land', (
       const result = SaveStateReconciler.resolveBootInitialMap(manager, player, id, x, y, repairs);
       const end = result.initialPlayerY * map.width + result.initialPlayerX;
       expect(result.initialMapId).toBe(id);
-      expect(seen.has(end) && isLand(map.collisionGrid[end]), `(${x},${y})`).toBe(true);
+      expect((end === cell ? stays : seen).has(end) && isLand(map.collisionGrid[end]), `(${x},${y})`).toBe(true);
       expect([player.x, player.y]).toEqual([result.initialPlayerX, result.initialPlayerY]);
-      if (seen.has(cell) && isLand(map.collisionGrid[cell])) expect(end).toBe(cell);
+      if (stays.has(cell) && isLand(map.collisionGrid[cell])) expect(end).toBe(cell);
       else moved++;
     }
     expect(moved).toBeGreaterThan(0);

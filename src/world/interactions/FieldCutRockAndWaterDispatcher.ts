@@ -12,6 +12,7 @@
 import type { MapData } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { ModernHMHandler } from '../ModernHMHandler';
+import { isCuttableTree } from '../cutTrees';
 import { OverworldItemManager } from '../OverworldItemManager';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleHeadbuttTreeInteraction } from './HeadbuttInteractions';
@@ -170,22 +171,8 @@ export function handleOverworldItemsAndHMObstacles(
   ) {
     const tileIdx = facingY * currentMap.width + facingX;
     const facingTileName = currentMap.tileMap[tileIdx] || '';
-    const isIlexCutTree =
-      currentMap.id === 'ilex_forest' && facingX === 8 && facingY === 25;
-    const isCutTree =
-      isIlexCutTree ||
-      (currentMap.collisionGrid[tileIdx] === 1 &&
-        !facingTileName.startsWith('in_house_') &&
-        !facingTileName.startsWith('in_tower_') &&
-        (facingTileName === 'tree_short_0' ||
-          facingTileName.includes('13_15_45_1d') ||
-          facingTileName === 'kt_2d_2e_3d_3e' ||
-          facingTileName === 'jt_2d_2e_3d_3e' ||
-          facingTileName.includes('28_39_38_3a') ||
-          facingTileName.includes('cut_tree') ||
-          facingTileName.includes('cuttable')));
 
-    if (isCutTree) {
+    if (isCuttableTree(currentMap, facingX, facingY)) {
       const cutCheck = ModernHMHandler.checkCut(
         ctx.inventory,
         ctx.storyFlags,
