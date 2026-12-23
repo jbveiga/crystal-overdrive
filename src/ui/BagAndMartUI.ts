@@ -419,7 +419,7 @@ export class BagAndMartUI {
       inventory: this.inventory,
       hideModal: () => this.hide(),
       showFeedback: (msg, isErr) => this.showFeedback(msg, isErr),
-      onInventoryChanged: this.onInventoryChanged,
+      onInventoryChanged: this.onInventoryChanged, onEvolved: this.fieldHooks.onEvolved,
     });
   }
 

@@ -621,7 +621,9 @@ export class BattleSessionController {
                 if (member.speciesId.toLowerCase() !== targetSpecies.toLowerCase()) {
                   EvolutionManager.executeEvolution(member, targetSpecies);
                 }
+                // The original marks an evolved species seen and caught (engine/pokemon/evolve.asm)
                 ctx.seenSpecies.add(member.speciesId);
+                ctx.caughtSpecies.add(member.speciesId);
                 const evoMoves = await PokemonFactory.getLearnableMovesAtLevel(
                   member.speciesId,
                   member.level

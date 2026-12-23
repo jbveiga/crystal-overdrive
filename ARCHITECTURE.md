@@ -219,7 +219,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Chiptune Patterns Catalog** | Authentic 8-bit chiptune synthesizer track patterns and note sequences | `src/audio/ChiptunePatternsCatalog.ts` | < 350 lines |
 | **Itemfinder & Weather Audio** | Itemfinder sonar pings, status cue synthesis, and weather audio generators | `src/audio/battle/ItemfinderAndWeatherAudio.ts` | < 300 lines |
 | **Pokemon EXP & Badge Scaling** | Level caps, badge scaling tables, and party EXP distribution calculator | `src/battle/PokemonExpAndBadgeScaling.ts` | < 250 lines |
-| **Level-up Moves (generated)** | All 251 Crystal learnsets, used by `PokemonFactory.create` for default moves (original `FillMoves` rule); rebuild with `node scripts/build-level-up-moves.cjs` | `src/battle/levelUpMoves.generated.ts` | < 300 lines |
+| **Level-up Moves (generated)** | All 251 Crystal learnsets, used by `PokemonFactory.create` for default moves (original `FillMoves` rule) and by `getLearnableMovesAtLevel` for battle level-ups, Rare Candy and evolutions (`LearnLevelMoves`); rebuild with `node scripts/build-level-up-moves.cjs` | `src/battle/levelUpMoves.generated.ts` | < 300 lines |
 | **Battle Item & Residual Executor** | End-of-turn status/weather residuals and in-battle medicine/item effects | `src/battle/state/BattleItemAndResidualExecutor.ts` | < 250 lines |
 | **Double Battle Round Executor** | Simultaneous 2v2 turn order, spread moves, and partner targeting | `src/battle/state/DoubleBattleRoundExecutor.ts` | < 250 lines |
 | **Overworld Item Ball & Tree Sprites** | Overworld item ball, fruit tree, and interactive field sprite renderers | `src/render/OverworldItemBallAndTreeSprites.ts` | < 300 lines |
@@ -750,7 +750,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `DayCareManager.ts` / `eggMoves.generated.ts` | `tests/world/dayCareEggMoves.test.ts` | 17 | ✅ Covered | Bred Eggs inherit moves: both parents deposited and the Egg collected by clicking the Day-Care modal, then hatched on the overworld ticker (egg, shared level-up, TM/HM/tutor moves, four-move limit, Ditto); all 129 hatchable species take their egg moves; all 251 species resolve to a Gen 2 baby. |
 | `ItemSellPrices.ts` / `BagItemCatalogs.ts` | `tests/ui/itemPrices.test.ts` | 6 | ✅ Covered | Every shop list, department store floor listing, BUY button and SELL row of an original item against `data__items__attributes.asm` (Ultra Ball 1200, Fast Ball 150, Moon Stone 0, offered for $0). |
 | `ItemSellPrices.ts` / `PokeMartSellRenderer.ts` / TM givers | `tests/world/tmGiftResell.test.ts` | 89 | ✅ Covered | TM01–TM50 sold at half the original price through real Mart clicks; HMs and non-Crystal TM numbers never listed; every live TM giver talked to, the TM sold, talked to again (gives nothing); old saves that own the TM. |
-| **Current Baseline** | **261 Suites** | **3640 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `PokemonExpAndBadgeScaling.ts` / `BattleSessionController.ts` / `BagPartyTargetRenderer.ts` | `tests/ui/levelUpMovesAndEvolvedDex.test.ts` | 14 | ✅ Covered | Level moves against the asm: a real battle win for all 251 species, a Rare Candy click at every learnset level, and every battle, stone and Link Stone evolution marked seen and caught (nothing on cancel). |
+| **Current Baseline** | **262 Suites** | **3654 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

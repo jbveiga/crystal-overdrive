@@ -41,6 +41,8 @@ export interface PartySelectorContext {
 }
 
 export interface UseStoneContext {
+  /** Records the evolved species as seen and caught. */
+  onEvolved?: (speciesId: string) => void;
   stone: EvolutionStoneItemDef;
   target: PokemonInstance | undefined;
   inventory: BagInventory;
@@ -255,6 +257,7 @@ export class BagPartyTargetRenderer {
       if (target.speciesId.toLowerCase() !== targetSpecies.toLowerCase()) {
         EvolutionManager.executeEvolution(target, targetSpecies);
       }
+      ctx.onEvolved?.(target.speciesId);
 
       await BagFieldItems.learnLevelMoves(target);
 

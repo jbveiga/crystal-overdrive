@@ -127,8 +127,11 @@
 - [ ] `mysteryberry` still has no Bag use. The original allows it (`ITEMMENU_PARTY`, restores PP to one move), but `tests/ui/bagHealingItems.test.ts` ("%s gets no Use button") expects none; allow that test to change, then add it to `src/core/ppItems.ts`.
 - [ ] Written from memory, `engine/items/item_effects.asm` and `engine/overworld/warp_connection.asm` not being vendored: Rare Candy also raising a fainted Pokémon's HP, the PP Up step, and Mount Moon Square / Tin Tower Roof never becoming the Escape Rope destination.
 - [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap), and gives no friendship (neither do battle level-ups here).
-- [ ] Stone evolutions from the Bag do not record the new species in the Pokédex, and battle evolutions record it as seen only; the original marks seen and caught (Rare Candy now does).
-- [ ] Battle level-ups and Rare Candy read level moves from `@pkmn/dex` (`getLearnableMovesAtLevel`), while new Pokémon use the original learnsets (`levelUpMoves.generated.ts`); move both to the original.
+- [x] Stone, Link Stone and battle evolutions mark the new species seen and caught, as Rare Candy does (task 096).
+- [x] Battle level-ups and Rare Candy read level moves from the original learnsets (`levelUpMoves.generated.ts`, task 096).
+- [ ] The party menu's EVOLVE button does not add the new species to the Pokédex sets (it shows as caught only while the Pokémon is owned) and teaches no moves; the original does both after any evolution (`evolve.asm`).
+- [ ] A battle that gives two or more levels teaches only the final level's moves (`BattleSessionController` reads `award.newLevel`). From memory the original checks every level gained; `engine/battle/core.asm` is not vendored.
+- [ ] `src/ui/BagAndMartUI.ts` is at its 700-line ceiling (`tests/AgentModularArchitectureSlice7.test.ts`; task 096 joined two properties onto one line to fit). Split it before adding more.
 - [ ] Escape Rope in the Kabuto chamber does not open the hidden wall (`SpecialKabutoChamber`); the wall still opens on examining it with a rope in the Bag.
 - [ ] A save made inside a cave before task 090 has no remembered entrance, so the rope is refused until a cave or dungeon is entered again.
 - [ ] Rare Candy, PP items and Escape Rope not checked in a live browser.
@@ -357,7 +360,7 @@
 - [ ] `PokemonFactory.getMoveData` reads current-generation `Dex`, not `Dex.forGen(2)`, so move data differs from Gen 2 (e.g. Low Kick is 50 power and Beat Up 10 in Gen 2, both 0 in current data).
 - [ ] Variable-power and one-hit-KO moves have no engine support and deal 0 damage (`DamageCalculator.ts:42`): horndrill, magnitude, fissure, guillotine, mirrorcoat, reversal, counter, flail, psywave, bide, present. Wild and default Pokémon can now know them.
 - [ ] Not audited: which other newly reachable move effects (e.g. Teleport, Roar, Whirlwind, Transform, Metronome) the battle engine performs. Every learnable move resolves a round without throwing.
-- [ ] Level-up learning in battle (`getLearnableMovesAtLevel`) still reads `Dex.forGen(2)`, which differs from Crystal for ariados, eevee, hoppip, magneton, porygon, porygon2, spinarak, suicune and yanma (listed in `tests/LevelUpMoves.test.ts`).
+- [x] Level-up learning in battle (`getLearnableMovesAtLevel`) no longer reads `Dex.forGen(2)`, which differs from Crystal for ariados, eevee, hoppip, magneton, porygon, porygon2, spinarak, suicune and yanma (listed in `tests/LevelUpMoves.test.ts`).
 - [ ] Pokémon already in a save keep the moves they have.
 - [ ] Not tried in the running game.
 
