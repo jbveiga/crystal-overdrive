@@ -107,7 +107,12 @@
 
 ## Bag item visibility, 2026-12-23
 - [ ] `OverworldItemManager.resolveItemPocket` classifies `smoke_ball` into `BALLS` (`norm.endsWith('-ball')`), so it lands in `inventory.balls` instead of `inventory.items`.
-- [ ] `PokeMartRenderer.ts` has no Sell list/tab (Buy only), so selling non-Mart items like `nugget`, `stardust`, and `star-piece` is not implemented yet.
+- [ ] Mart selling: prices for items no shop stocks (`src/ui/bag/ItemSellPrices.ts`) are Gen 2 values written from memory; `data/items/attributes.asm` is not vendored and a web fetch of it was not permitted, so check them against it.
+- [ ] Mart selling: TMs cannot be sold (the original allows it). Many TM givers are guarded only by `!inventory.tms.includes(...)`, so a sold TM would be handed out again for unlimited money. Move those guards to story flags, then add TM prices.
+- [ ] Some gifts store one item under two keys (fire/leaf/water/thunder stone, King's Rock, Soft Sand, Lure Ball, Ultra Ball), so the player gets two; the Bag already counted both and now both can be sold.
+- [ ] Mart selling: `dome_fossil`, `helix_fossil`, `old_amber`, `oran-berry` and `pecha-berry` do not exist in Crystal and have no sell price.
+- [ ] Mart selling: Pearl, Big Pearl, TinyMushroom and BigMushroom can be sold but nothing in the game gives them yet.
+- [ ] Mart selling has no live browser check yet (Vitest mock DOM only).
 - [ ] Out-of-battle use buttons/effects for non-Mart items now rendered in `BagAndMartUI.ts` (`hyper-potion`, `max-potion`, `full-restore`, `burn-heal`, `ice-heal`, `full-heal`, `max-revive`, `escape-rope`, `ether`, `rare-candy`, etc.) are not yet wired in the overworld Bag.
 - [ ] `scripts/pokecrystal_raw/` in this workspace does not include `data/items/names.asm`; `ITEM_DISPLAY_NAMES` in `src/ui/bag/BagItemCatalogs.ts` uses canonical Gen II Crystal item names matching existing Bag/Battle catalogs.
 - [ ] Live browser visual verification of the newly rendered Bag item cards has not been performed yet (verified via Vitest DOM tests only).
