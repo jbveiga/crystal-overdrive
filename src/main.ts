@@ -91,6 +91,8 @@ async function bootstrap() {
   const initialSavePreview = await saveManager.getSavePreview();
   const mapManager = new MapManager(), roamingManager = new RoamingManager(), missionManager = new MissionManager();
   const overworldItemManager = new OverworldItemManager(), boxManager = new BoxManager(existingSave?.storage, existingSave?.box);
+  const dayCareManager = new DayCareManager(existingSave?.dayCare), bugContestManager = new BugContestManager(existingSave?.bugContestRecords);
+  const kurtCraftingManager = new KurtCraftingManager(existingSave?.kurtCraftingOrder);
   let lastVisitedPokecenter = { mapId: 'new_bark_town', x: 13, y: 6 };
   const player: GridEntity = {
     id: 'player', x: initialPlayerX, y: initialPlayerY, targetX: initialPlayerX, targetY: initialPlayerY,
@@ -102,7 +104,7 @@ async function bootstrap() {
     const loc = SaveManager.hydrateGameState(saveData, {
       playTimeSeconds: pt, playerName: pn, playerGender: pg, playerTrainerId: tid, rivalName: rn,
       playerParty, playerBox, boxManager, gameOptions, inventory, defeatedTrainers, visitedMaps, storyFlags, seenSpecies, caughtSpecies, overworldItemManager,
-      missionManager, gameClock, roamingManager,
+      missionManager, gameClock, roamingManager, dayCareManager, kurtCraftingManager, bugContestManager,
     });
     playTimeSeconds = pt.val; playerName = pn.val; playerGender = pg.val; playerTrainerId = tid.val; rivalName = rn.val;
     applyStoryRecoveryFlags(storyFlags, defeatedTrainers, inventory);
@@ -129,8 +131,7 @@ async function bootstrap() {
   const npcsByMap: Record<string, GridEntity[]> = createNpcsByMap();
   filterInitialMapNpcs(npcsByMap, storyFlags);
   applyStoryRecoveryFlags(storyFlags, defeatedTrainers, inventory);
-  const dayCareManager = new DayCareManager(existingSave?.dayCare), bugContestManager = new BugContestManager(existingSave?.bugContestRecords);
-  const stadiumArenaManager = new StadiumArenaManager(), kurtCraftingManager = new KurtCraftingManager(existingSave?.kurtCraftingOrder);
+  const stadiumArenaManager = new StadiumArenaManager();
   const lookupMap = (id: string) => mapManager.getMap(id);
   const getActiveMapNpcs = (mapId: string): GridEntity[] => activeNpcCache.getActiveNpcs(mapId, npcsByMap[mapId], storyFlags, isNpcActiveForStoryFlags);
   const detectChosenStarterSpecies = () => OverworldTrainerSightAndTourController.detectChosenStarterSpecies(storyFlags, playerParty, boxManager.flatten(), seenSpecies);
@@ -193,6 +194,7 @@ async function bootstrap() {
       gameClock, inventory, playerParty, boxManager, roamingManager,
       defeatedTrainers, visitedMaps, storyFlags, seenSpecies, caughtSpecies, overworldItemManager,
       gameOptions, missionManager, dayCareManager, kurtCraftingManager, bugContestManager,
+      lastVisitedPokecenter,
     });
     await saveManager.saveGame(saveData);
   };
@@ -229,10 +231,7 @@ async function bootstrap() {
   for (const mapId of criticalBootMapIds) bootMapManifest.enqueue({ id: `boot_map:${mapId}`, label: `Loading map ${mapId}.json`, category: 'MAP_JSON', execute: async () => { await ensureMapAndNeighborsLoaded(mapId); } });
   await bootMapManifest.run({ startPercent: 12, endPercent: 40, concurrency: 4, onProgress: (s) => { window.updateLoaderProgress?.(s.percent, s.currentLabel); } });
   let initialMap;
-  ({ initialMap, initialMapId, initialPlayerX, initialPlayerY } =
-    SaveStateReconciler.resolveBootInitialMap(
-      mapManager, player, initialMapId, initialPlayerX, initialPlayerY, bootLoadRepairs
-    ));
+  ({ initialMap, initialMapId, initialPlayerX, initialPlayerY } = SaveStateReconciler.resolveBootInitialMap(mapManager, player, initialMapId, initialPlayerX, initialPlayerY, bootLoadRepairs));
   missionManager.registerMapEntry(initialMap.id, storyFlags);
   mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
   if (gameOptions.encounterRateMode) mapManager.setEncounterRateMode(gameOptions.encounterRateMode);
@@ -451,7 +450,12 @@ async function bootstrap() {
       const ok = await saveManager.importSaveJson(raw);
       if (ok) {
         const u = await saveManager.loadGame();
-        if (u) hydrateFromSaveData(u);
+        if (u) {
+          hydrateFromSaveData(u);
+          Object.assign(npcsByMap, createNpcsByMap());
+          filterInitialMapNpcs(npcsByMap, storyFlags);
+          activeNpcCache.invalidateAll();
+        }
         titleScreenUI.setSavePreview(await saveManager.getSavePreview());
       }
       return ok;
@@ -488,18 +492,10 @@ async function bootstrap() {
   const openDeptElevatorModal = (id: string, onSel: (mapId: string) => void) =>
     deptStoreElevatorUI.open({ currentMapId: id, onSelectFloor: (f) => onSel(f.mapId), onClose: () => {} });
   const cachedTickerContext: OverworldTickerContext & {
-    dayCareManager: any;
-    playerParty: any[];
-    seenSpecies: Set<string>;
-    defeatedTrainers: Set<string>;
-    overworldRenderer: any;
+    dayCareManager: any; playerParty: any[]; seenSpecies: Set<string>; defeatedTrainers: Set<string>; overworldRenderer: any;
   } = {
-    getGameState: () => gameState,
-    isCutsceneLocked: () => isCutsceneLocked,
-    setCutsceneLocked: (locked: boolean) => { isCutsceneLocked = locked; },
-    isDialogueOpen: () => overworldHUD.isDialogueOpen(),
-    isMenuOpen: () => startMenuUI.isOpen(),
-    isAnyModalOpen: isAnyOverworldModalOpen,
+    getGameState: () => gameState, isCutsceneLocked: () => isCutsceneLocked, setCutsceneLocked: (l: boolean) => { isCutsceneLocked = l; },
+    isDialogueOpen: () => overworldHUD.isDialogueOpen(), isMenuOpen: () => startMenuUI.isOpen(), isAnyModalOpen: isAnyOverworldModalOpen,
     player, mapManager, overworldItemManager, gameClock, storyFlags, visitedMaps,
     roamingManager, missionManager, itemfinderHUD, overworldHUD, audioManager, overworldRenderer,
     getActiveMapNpcs, populateWorldNpcs, handleMapTransition, executeWarpTransition, runTrainerSightSequence,
@@ -517,42 +513,30 @@ async function bootstrap() {
     return cachedTickerContext;
   };
   const getFieldObstacleContext = (): FieldObstacleContext => ({
-    playerName,
-    playerTrainerId,
-    playerParty,
-    inventory,
-    storyFlags,
-    player,
-    mapManager,
-    overworldItemManager,
-    missionManager,
-    visitedMaps,
-    roamingManager,
+    playerName, playerTrainerId, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager,
+    missionManager, visitedMaps, roamingManager,
     detectChosenStarterSpecies: () => detectChosenStarterSpecies() || null,
-    openStarterChoiceModal: (speciesId, name, type, onConfirm, onCancel) =>
-      overworldHUD.openStarterChoiceModal(speciesId, name, type, onConfirm, onCancel),
-    openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete),
-    openChoiceDialogue: (pages, speaker, onSelect, options) =>
-      overworldHUD.openChoiceDialogue(pages, speaker, onSelect, options),
-    showToast: (msg) => overworldHUD.showToast(msg),
+    openStarterChoiceModal: (id, name, type, ok, cancel) => overworldHUD.openStarterChoiceModal(id, name, type, ok, cancel),
+    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),
+    openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
+    showToast: (m) => overworldHUD.showToast(m),
     openPcStorage,
-    openTownMap: (mapId, visited, roamers) => townMapUI.open(mapId, visited, roamers),
-    openRuinsPuzzleModal: (callbacks) => ruinsPuzzleModalUI.open(callbacks),
+    openTownMap: (m, v, r) => townMapUI.open(m, v, r),
+    openRuinsPuzzleModal: (cb) => ruinsPuzzleModalUI.open(cb),
     handleRuinsPuzzleSolve,
-    openMart: (martId?: string) => bagUI.openMart(martId || mapManager.getCurrentMap()?.id),
+    openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),
     healPlayerParty,
-    playHealingAnimation: (partyCount) => overworldHUD.playHealingAnimation(partyCount),
+    playHealingAnimation: (c) => overworldHUD.playHealingAnimation(c),
     playFieldRestAnimation: () => overworldHUD.playFieldRestAnimation(),
     playFlashEffect: () => overworldRenderer.playFlashEffect(),
     playCutSlashEffect: (x, y) => overworldRenderer.playCutSlashEffect(x, y),
     addOverworldItemToInventory,
-    removeItemBall: (eventFlag) => overworldRenderer.removeItemBall(eventFlag),
+    removeItemBall: (f) => overworldRenderer.removeItemBall(f),
     syncMapOverworldItems,
-    refreshItemfinderRadar: (playSonar) =>
-      OverworldTickerCoordinator.refreshItemfinderRadar(playSonar ?? false, getTickerContext()),
+    refreshItemfinderRadar: (s) => OverworldTickerCoordinator.refreshItemfinderRadar(s ?? false, getTickerContext()),
     saveCurrentGame,
-    renderMap: (map) => overworldRenderer.renderMap(map, lookupMap),
-    setSurfEnabled: (enabled) => mapManager.setSurfEnabled(enabled),
+    renderMap: (m) => overworldRenderer.renderMap(m, lookupMap),
+    setSurfEnabled: (e) => mapManager.setSurfEnabled(e),
     triggerBattle,
     isItemfinderActive: () => itemfinderHUD.isActive(),
     openDeptElevatorModal,

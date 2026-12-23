@@ -145,6 +145,7 @@ export class RoamingManager {
       storyFlags?: Iterable<string>;
     }
   ): void {
+    this.reset();
     if (Array.isArray(savedRoamers)) {
       for (const saved of savedRoamers) {
         if (!saved || !saved.speciesId) continue;
