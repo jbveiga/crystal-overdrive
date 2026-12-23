@@ -37,13 +37,17 @@ export function executeDoubleRoundForBattleState(
   const announcedFaints = new Set<string>();
   const actedUids = new Set<string>();
 
+  // A locked, recharging or encored Pokémon uses that move whatever was chosen for it
+  const lockedOr = (pkmn: PokemonInstance, chosen: string): string =>
+    bsm.isMustRecharge(pkmn.uid) ? 'hyperbeam' : bsm.getLockedMoveId(pkmn.uid) ?? chosen;
+
   // 1. Player Slot 1
   if (bsm.playerPokemon.currentHp > 0) {
     const mId = playerAction.moveId || bsm.playerPokemon.moves[0]?.moveId || 'tackle';
     queue.push({
       attacker: bsm.playerPokemon,
       isPlayerSide: true,
-      move: PokemonFactory.getMoveData(mId),
+      move: PokemonFactory.getMoveData(lockedOr(bsm.playerPokemon, mId)),
       preferredTargetSlot: playerAction.targetSlot ?? 0,
     });
   }
@@ -55,7 +59,7 @@ export function executeDoubleRoundForBattleState(
     queue.push({
       attacker: bsm.playerPartner,
       isPlayerSide: true,
-      move: PokemonFactory.getMoveData(pMoveId),
+      move: PokemonFactory.getMoveData(lockedOr(bsm.playerPartner, pMoveId)),
       preferredTargetSlot: playerAction.partnerTargetSlot ?? 1,
     });
   }
@@ -67,7 +71,7 @@ export function executeDoubleRoundForBattleState(
     queue.push({
       attacker: bsm.enemyPokemon,
       isPlayerSide: false,
-      move: PokemonFactory.getMoveData(eMoveId),
+      move: PokemonFactory.getMoveData(lockedOr(bsm.enemyPokemon, eMoveId)),
       preferredTargetSlot: 0,
     });
   }
@@ -79,7 +83,7 @@ export function executeDoubleRoundForBattleState(
     queue.push({
       attacker: bsm.enemyPartner,
       isPlayerSide: false,
-      move: PokemonFactory.getMoveData(epMoveId),
+      move: PokemonFactory.getMoveData(lockedOr(bsm.enemyPartner, epMoveId)),
       preferredTargetSlot: bsm.playerPartner && bsm.playerPartner.currentHp > 0 ? 1 : 0,
     });
   }

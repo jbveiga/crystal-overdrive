@@ -24,6 +24,7 @@ import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { runPostBattleEvolutions } from './state/PostBattleEvolutionHelper';
 import { hasAmuletCoin } from './state/HeldItemEffects';
+import { getForcedFightMove, isBattleMenuSkipped, spendRolloutPp } from './state/MultiTurnMoves';
 
 export class BattleSessionController {
   /**
@@ -261,6 +262,8 @@ export class BattleSessionController {
             const result = battleSM.executeRound({ type: 'USE_ITEM', itemId, targetPokemon });
             await playTurnEventsAndFinishCheck(result);
           },
+          getForcedMove: (uid: string) =>
+            getForcedFightMove(battleSM.volatiles.get(uid), battleSM.getLockedMoveId(uid)),
           onRunSelected: async () => {
             if (options.isTrainer) {
               await ctx.battleHUD.showMessage("No! There's no running from a Trainer battle!");
@@ -672,6 +675,18 @@ export class BattleSessionController {
         if (result.winner === 'PLAYER' && options.onVictory) {
           await options.onVictory();
         }
+      } else {
+        await startNextTurn();
+      }
+    };
+
+    // As the original (core.asm BattleTurn): no menu while every Pokémon the player commands is locked in
+    const startNextTurn = async () => {
+      const active = [battleSM.playerPokemon, battleSM.isDoubleBattle ? battleSM.playerPartner : undefined]
+        .filter((p): p is PokemonInstance => Boolean(p && p.currentHp > 0));
+      if (active.length > 0 && active.every((p) => isBattleMenuSkipped(battleSM.volatiles.get(p.uid)))) {
+        for (const p of active) spendRolloutPp(p, battleSM.volatiles.get(p.uid));
+        await playTurnEventsAndFinishCheck(battleSM.executeRound({ type: 'FIGHT' }));
       } else {
         ctx.battleHUD.showActionMenu();
       }

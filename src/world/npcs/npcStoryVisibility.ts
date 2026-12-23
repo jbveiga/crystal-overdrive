@@ -355,6 +355,32 @@ export function isNpcActiveForStoryFlags(
     const num = npcId.split('_').pop();
     return storyFlags.has(`EVENT_BOULDER_IN_BLACKTHORN_GYM_${num}`);
   }
+  // Blackthorn City door guards: each original event swaps one NPC for its neighbour
+  // (maps__BlackthornCity.asm:338-341). Gym: RadioTower5F.asm:112-113. Den: BlackthornGym1F.asm:54-55.
+  if (npcId.startsWith('blackthorn_city_super_nerd_') || npcId.startsWith('blackthorn_city_gramps_')) {
+    const clairBeaten =
+      storyFlags.has('clair_defeated') ||
+      storyFlags.has('clair_conceded') ||
+      storyFlags.has('has_rising_badge') ||
+      storyFlags.has('dragon_elder_quiz_passed');
+    if (npcId === 'blackthorn_city_gramps_2') return !clairBeaten;
+    if (npcId === 'blackthorn_city_gramps_3') return clairBeaten;
+    // Beating Clair implies the tower: covers older saves without a tower flag
+    const towerCleared =
+      clairBeaten ||
+      storyFlags.has('radio_tower_liberated') ||
+      storyFlags.has('radio_tower_cleared') ||
+      storyFlags.has('EVENT_CLEARED_RADIO_TOWER') ||
+      storyFlags.has('TEAM_ROCKET_DISBANDED');
+    if (npcId === 'blackthorn_city_super_nerd_0') return !towerCleared;
+    if (npcId === 'blackthorn_city_super_nerd_1') return towerCleared;
+  }
+
+  // Route 5/6 Underground Path guards leave once Kanto's power is back (PowerPlant.asm:165)
+  if (npcId === 'route_5_pokefan_m' || npcId === 'route_6_pokefan_m_0') {
+    return !storyFlags.has('EVENT_RESTORED_POWER_TO_KANTO') && !storyFlags.has('power_plant_restored');
+  }
+
   if (npcId === 'dragon_shrine_clair_3') return storyFlags.has('dragon_elder_quiz_passed');
 
   // Victory Road Rival, Gate Guards & Indigo Plateau Elite Four (Act 9)

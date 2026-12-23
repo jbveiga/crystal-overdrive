@@ -508,7 +508,7 @@ export function getBlackthornGymAndDragonDenInteractions(): NpcInteractionRegist
     },
     {
       actions: ['DRAGONS_DEN_GUARD'],
-      npcIds: ['blackthorn_city_gramps_2'],
+      npcIds: ['blackthorn_city_gramps_2', 'blackthorn_city_gramps_3'],
       handler: handleDragonsDenGuard,
     },
     {

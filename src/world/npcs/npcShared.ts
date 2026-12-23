@@ -53,6 +53,11 @@ const STATIONARY_SPRITE_TYPES = new Set<GridEntity['spriteType']>([
 ]);
 
 const STATIONARY_NPC_ID_PATTERNS = [
+  // Door guards stand still in the original (SPRITEMOVEDATA_STANDING_*); wandering opens the door
+  'blackthorn_city_super_nerd_',
+  'blackthorn_city_gramps_',
+  'route_5_pokefan_m',
+  'route_6_pokefan_m_0',
   'nurse',
   'clerk',
   'guard',

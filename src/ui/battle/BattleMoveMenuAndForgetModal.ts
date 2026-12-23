@@ -68,6 +68,11 @@ export class BattleMoveMenuAndForgetModal {
       moveSlot.currentPp--;
     }
 
+    this.commitMove(ctx, moveData.id);
+  }
+
+  /** Records the move for the ordering slot and sends the turn once every slot has one. */
+  private static commitMove(ctx: BattleMoveMenuContext, moveId: string): void {
     // If 2v2 Double Battle and Slot 1 just chose a move while Partner Slot 2 is conscious:
     if (
       ctx.isDoubleBattleMode &&
@@ -76,7 +81,7 @@ export class BattleMoveMenuAndForgetModal {
       ctx.playerPartner &&
       ctx.playerPartner.currentHp > 0
     ) {
-      ctx.setPendingSlot1MoveId(moveData.id);
+      ctx.setPendingSlot1MoveId(moveId);
       ctx.setActiveCommandSlot(1);
       ctx.showFightMenu();
       return;
@@ -85,9 +90,9 @@ export class BattleMoveMenuAndForgetModal {
     const slot1Move =
       ctx.isDoubleBattleMode && ctx.activeCommandSlot === 1 && ctx.pendingSlot1MoveId
         ? ctx.pendingSlot1MoveId
-        : moveData.id;
+        : moveId;
     const slot2Move =
-      ctx.isDoubleBattleMode && ctx.activeCommandSlot === 1 ? moveData.id : undefined;
+      ctx.isDoubleBattleMode && ctx.activeCommandSlot === 1 ? moveId : undefined;
 
     ctx.setActiveCommandSlot(0);
     ctx.setPendingSlot1MoveId(null);
@@ -124,6 +129,17 @@ export class BattleMoveMenuAndForgetModal {
     }
 
     const activeBattler = ctx.getOrderingCombatant();
+
+    // As the original (core.asm ParsePlayerAction): FIGHT goes straight to the forced move
+    const forced = ctx.callbacks?.getForcedMove?.(activeBattler.uid);
+    if (forced) {
+      ctx.fightMenu.style.display = 'none';
+      const slot = activeBattler.moves.find((move) => move.moveId === forced.moveId);
+      if (forced.spendsPp && slot && slot.currentPp > 0) slot.currentPp--;
+      this.commitMove(ctx, forced.moveId);
+      return;
+    }
+
     const currentTargetSlot =
       ctx.activeCommandSlot === 1 ? ctx.selectedSlot2Target : ctx.selectedSlot1Target;
     const activeTargetFoe =
