@@ -276,6 +276,7 @@ export class StoryCutscenes {
       (n) => n.id !== 'cherrygrove_rival_cutscene'
     );
     ctx.npcsByMap.cherrygrove_city.push(rivalNpc);
+    (ctx.storyFlags as any).bumpVersion?.();
 
     let rivalSpeciesId: 'totodile' | 'chikorita' | 'cyndaquil' = 'totodile';
     let rivalMoves = ['scratch', 'leer'];
@@ -324,6 +325,7 @@ export class StoryCutscenes {
                   ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
                     (n) => n.id !== 'cherrygrove_rival_cutscene'
                   );
+                  (ctx.storyFlags as any).bumpVersion?.();
                 }
                 BattleAudio.playOverworldSound('BUMP');
                 BattleAudio.playOverworldSound('KEY_ITEM');
@@ -348,6 +350,7 @@ export class StoryCutscenes {
                 ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
                   (n) => n.id !== 'cherrygrove_rival_cutscene'
                 );
+                (ctx.storyFlags as any).bumpVersion?.();
               }
               ctx.setCutsceneLocked(false);
             }
@@ -450,30 +453,172 @@ export class StoryCutscenes {
 
   /**
    * Rival Silver Confrontation Outside Olivine Gym
+   * Matches pokecrystal maps/OlivineCity.asm:
+   * - OlivineCityRivalSceneTop (player at 13, 12)
+   * - OlivineCityRivalSceneBottom (player at 13, 13)
    */
   public static triggerOlivineRivalConfrontation(ctx: StoryCutsceneContext): void {
+    if (ctx.storyFlags.has('EVENT_RIVAL_OLIVINE_CITY')) return;
+    if (ctx.npcsByMap?.olivine_city?.some((n) => n.id === 'olivine_rival_cutscene')) return;
+
     ctx.setCutsceneLocked(true);
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
-    ctx.audioManager.playBattleBgm('trainer');
-    ctx.overworldHUD.openDialogue(
-      [
-        "RIVAL: …You again?",
-        "There's no need to panic. I don't bother with wimps like you.",
-        "Speaking of weaklings, the city's GYM LEADER isn't here.",
-        "Supposedly taking care of a sick POKéMON at the LIGHTHOUSE.",
-        "Humph! Boo-hoo! Just let sick POKéMON go! A POKéMON that can't battle is worthless!",
-        "Why don't you go train at the LIGHTHOUSE? Who knows. It may make you a bit less weak!",
-      ],
-      '🥊 RIVAL SILVER',
-      () => {
+    ctx.player.direction = 'LEFT';
+
+    const rivalPages = [
+      "RIVAL: …You again?",
+      "There's no need to panic. I don't bother with wimps like you.",
+      "Speaking of weaklings, the city's GYM LEADER isn't here.",
+      "Supposedly taking care of a sick POKéMON at the LIGHTHOUSE.",
+      "Humph! Boo-hoo! Just let sick POKéMON go! A POKéMON that can't battle is worthless!",
+      "Why don't you go train at the LIGHTHOUSE? Who knows. It may make you a bit less weak!",
+    ];
+
+    const cleanupOlivineRival = () => {
+      if (ctx.npcsByMap?.olivine_city) {
+        ctx.npcsByMap.olivine_city = ctx.npcsByMap.olivine_city.filter(
+          (n) => n.id !== 'olivine_rival_cutscene'
+        );
+        (ctx.storyFlags as any).bumpVersion?.();
+      }
+    };
+
+    const finishCutscene = (withCompletion: boolean) => {
+      cleanupOlivineRival();
+      if (withCompletion) {
         ctx.storyFlags.add('EVENT_RIVAL_OLIVINE_CITY');
-        ctx.setCutsceneLocked(false);
-        ctx.audioManager.restoreOverworldBgm();
+      }
+      ctx.setCutsceneLocked(false);
+      ctx.audioManager.restoreOverworldBgm();
+      if (withCompletion) {
         void ctx.saveCurrentGame();
         ctx.overworldHUD.showToast('⚔️ Rival Silver departed for the Lighthouse!');
       }
+    };
+
+    // Fallback for minimal headless contexts without map NPC storage
+    if (!ctx.npcsByMap) {
+      ctx.audioManager.playBattleBgm('trainer');
+      ctx.overworldHUD.openDialogue(rivalPages, '🥊 RIVAL SILVER', () => {
+        finishCutscene(true);
+      });
+      return;
+    }
+
+    const schedule: CutsceneScheduler = ctx.schedule ?? ((cb, ms) => setTimeout(cb, ms));
+    const speed = Math.max(1, ctx.gameClock?.playerSpeed || 1);
+    const stepMs = Math.max(1, Math.round((GridPhysics.BASE_TRAVERSAL_TIME * 1000) / speed));
+    const isBottom = ctx.player.y === 13;
+
+    const approachSteps: Direction[] = isBottom
+      ? ['DOWN', 'DOWN', 'RIGHT', 'RIGHT']
+      : ['DOWN', 'RIGHT', 'RIGHT'];
+    const playerStepAsideDir: Direction = isBottom ? 'UP' : 'DOWN';
+    const leaveSteps: Direction[] = isBottom
+      ? ['RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'UP', 'UP', 'UP', 'UP', 'UP']
+      : ['RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP'];
+
+    const dirDelta: Record<Direction, [number, number]> = {
+      UP: [0, -1],
+      DOWN: [0, 1],
+      LEFT: [-1, 0],
+      RIGHT: [1, 0],
+    };
+
+    const rivalNpc = makeNpc(
+      'olivine_rival_cutscene',
+      10,
+      11,
+      'DOWN',
+      'silver',
+      '🥊 RIVAL SILVER',
+      []
     );
+    if (!ctx.npcsByMap.olivine_city) ctx.npcsByMap.olivine_city = [];
+    ctx.npcsByMap.olivine_city = ctx.npcsByMap.olivine_city.filter(
+      (n) => n.id !== 'olivine_rival_cutscene'
+    );
+    ctx.npcsByMap.olivine_city.push(rivalNpc);
+    (ctx.storyFlags as any).bumpVersion?.();
+
+    void ctx.overworldRenderer?.showEmotionBubble?.(ctx.player, '!', Math.round(450 / speed));
+    BattleAudio.playOverworldSound('EXCLAMATION');
+
+    const runSteps = (
+      entity: GridEntity,
+      steps: Direction[],
+      index: number,
+      onDone: () => void
+    ) => {
+      // If map changed/reloaded and cleared the cutscene NPC, abort cleanly and unlock input
+      if (!ctx.npcsByMap?.olivine_city?.some((n) => n.id === 'olivine_rival_cutscene')) {
+        finishCutscene(false);
+        return;
+      }
+      if (index >= steps.length) {
+        entity.isMoving = false;
+        entity.progress = 0;
+        onDone();
+        return;
+      }
+      const dir = steps[index];
+      const [dx, dy] = dirDelta[dir];
+      const nextX = entity.x + dx;
+      const nextY = entity.y + dy;
+      entity.direction = dir;
+      entity.x = nextX;
+      entity.y = nextY;
+      entity.gridX = nextX;
+      entity.gridY = nextY;
+      entity.targetX = nextX;
+      entity.targetY = nextY;
+      entity.renderX = nextX;
+      entity.renderY = nextY;
+      entity.isMoving = true;
+      entity.progress = 0.5;
+      schedule(() => {
+        try {
+          entity.isMoving = false;
+          entity.progress = 0;
+          runSteps(entity, steps, index + 1, onDone);
+        } catch {
+          finishCutscene(false);
+        }
+      }, stepMs);
+    };
+
+    try {
+      runSteps(rivalNpc, approachSteps, 0, () => {
+        try {
+          ctx.audioManager.playBattleBgm('trainer');
+          ctx.overworldHUD.openDialogue(rivalPages, '🥊 RIVAL SILVER', () => {
+            try {
+              const [px, py] = dirDelta[playerStepAsideDir];
+              ctx.player.direction = playerStepAsideDir;
+              ctx.player.x = ctx.player.x + px;
+              ctx.player.y = ctx.player.y + py;
+              ctx.player.gridX = ctx.player.x;
+              ctx.player.gridY = ctx.player.y;
+              ctx.player.targetX = ctx.player.x;
+              ctx.player.targetY = ctx.player.y;
+              ctx.player.renderX = ctx.player.x;
+              ctx.player.renderY = ctx.player.y;
+              ctx.player.direction = 'RIGHT';
+              runSteps(rivalNpc, leaveSteps, 0, () => {
+                finishCutscene(true);
+              });
+            } catch {
+              finishCutscene(true);
+            }
+          });
+        } catch {
+          finishCutscene(false);
+        }
+      });
+    } catch {
+      finishCutscene(false);
+    }
   }
 
   /**
