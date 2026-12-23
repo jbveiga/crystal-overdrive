@@ -114,7 +114,15 @@
 - [ ] Mart selling: Pearl, Big Pearl, TinyMushroom and BigMushroom can be sold but nothing in the game gives them yet.
 - [ ] Mart selling has no live browser check yet (Vitest mock DOM only).
 - [x] Healing items (HP, status, revival, herbs, berries, drinks, Sacred Ash) can be used from the overworld Bag (`src/core/healingItems.ts`, task 089).
-- [ ] Still no Bag use: `ether`, `max-ether`, `elixer`, `max-elixer`, `mysteryberry` (PP; Ether needs a move picker), `pp-up`, `rare-candy`, `escape-rope`.
+- [x] Rare Candy, Ether, Max Ether, Elixer, Max Elixer, PP Up and Escape Rope can be used from the overworld Bag (task 090).
+- [ ] `mysteryberry` still has no Bag use. The original allows it (`ITEMMENU_PARTY`, restores PP to one move), but `tests/ui/bagHealingItems.test.ts` ("%s gets no Use button") expects none; allow that test to change, then add it to `src/core/ppItems.ts`.
+- [ ] Written from memory, `engine/items/item_effects.asm` and `engine/overworld/warp_connection.asm` not being vendored: Rare Candy also raising a fainted Pokémon's HP, the PP Up step, and Mount Moon Square / Tin Tower Roof never becoming the Escape Rope destination.
+- [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap), and gives no friendship (neither do battle level-ups here).
+- [ ] Stone evolutions from the Bag do not record the new species in the Pokédex, and battle evolutions record it as seen only; the original marks seen and caught (Rare Candy now does).
+- [ ] Battle level-ups and Rare Candy read level moves from `@pkmn/dex` (`getLearnableMovesAtLevel`), while new Pokémon use the original learnsets (`levelUpMoves.generated.ts`); move both to the original.
+- [ ] Escape Rope in the Kabuto chamber does not open the hidden wall (`SpecialKabutoChamber`); the wall still opens on examining it with a rope in the Bag.
+- [ ] A save made inside a cave before task 090 has no remembered entrance, so the rope is refused until a cave or dungeon is entered again.
+- [ ] Rare Candy, PP items and Escape Rope not checked in a live browser.
 - [ ] Heal amounts, status cures (incl. Ice Berry = burn, Burnt Berry = freeze) and herb friendship drops in `healingItems.ts` are Gen 2 values written from memory: `data/items/heal_hp.asm`, `heal_status.asm` and `data/events/happiness_changes.asm` are not vendored.
 - [ ] `oran-berry` / `pecha-berry` (Ruins of Alph vault) are not Crystal items; they act as Berry / PSNCureBerry. Decide whether the vault should give the original items.
 - [ ] Battle Bag gaps: no herbs, RageCandyBar or status berries in `BATTLE_ITEM_CATALOG`, and it does not look up the underscore keys (`energy_root`, `gold_berry`, ...). Not changed by task 089.

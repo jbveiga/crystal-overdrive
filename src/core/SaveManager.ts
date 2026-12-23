@@ -8,6 +8,7 @@
  */
 
 import { openDB, type IDBPDatabase } from 'idb';
+import type { DigWarp } from './digWarp';
 import type {
   PokemonInstance,
   RoamerState,
@@ -49,6 +50,8 @@ const sanitizePokemonLevels = (list: Array<PokemonInstance | null | undefined>):
 };
 
 export interface SaveData {
+  /** Where Escape Rope leads (absent in older saves). */
+  digWarp?: DigWarp | null;
   version: number;
   timestamp: number;
   playTimeSeconds?: number;

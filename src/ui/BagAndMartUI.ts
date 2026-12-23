@@ -33,6 +33,7 @@ import {
 import { BagPartyTargetRenderer } from './bag/BagPartyTargetRenderer';
 import { PokeMartRenderer } from './bag/PokeMartRenderer';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
+import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
 
 // Re-export catalogs and types for 100% backward compatibility
 export type {
@@ -70,6 +71,7 @@ export class BagAndMartUI {
   private onUseItemfinder?: () => void;
   private onUseRepel?: (steps: number, itemName: string) => void;
   private onUseFishingRod?: (rod: FishingRod) => void;
+  public fieldHooks: FieldHooks = {};
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(
@@ -637,7 +639,8 @@ export class BagAndMartUI {
         bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged,
         showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab(),
       });
-    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items));
+    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), BagFieldItems.decorator({ ...this.fieldHooks, bucket: this.inventory.items, target: targetPkmn,
+      onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), hideBag: () => this.hide(), reRender: () => { if (this.isOpen()) this.renderItemsTab(); } }));
     const berries = (this.inventory.berries ||= {});
     const berryEntries = Object.entries(berries).filter(([, c]) => (c ?? 0) > 0);
     BagPartyTargetRenderer.renderBerryCards(container, berryEntries, healButton(berries));

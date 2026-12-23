@@ -24,6 +24,7 @@ import type {
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
 import { deduplicateAndSortTms } from './tmIds';
+import { getDigWarp, setDigWarp } from './digWarp';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveManager, type BootLoadRepair, type SaveData } from './SaveManager';
@@ -125,6 +126,7 @@ export class SaveStateReconciler {
     lastVisitedPokecenter: { mapId: string; x: number; y: number };
   } {
     normalizeLegacySpeciesIds(existingSave);
+    setDigWarp(existingSave.digWarp);
     state.playTimeSeconds.val = existingSave.playTimeSeconds || 0;
     state.playerName.val = existingSave.player.name || 'GOLD';
     state.playerGender.val = existingSave.player.gender || 'BOY';
@@ -468,6 +470,7 @@ export class SaveStateReconciler {
       },
       rivalName,
       party: playerParty,
+      digWarp: getDigWarp(),
       storage: storageState,
       inventory: {
         balls: inventory.balls,

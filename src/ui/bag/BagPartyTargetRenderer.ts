@@ -8,11 +8,10 @@
  */
 
 import type { PokemonInstance } from '../../types/game';
-import { PokemonFactory } from '../../battle/PokemonFactory';
+import { BagFieldItems } from './BagFieldItems';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
-import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import type { FishingRod } from '../../world/fishingData';
 import { applyHealingItem, applySacredAsh, getHealingItem } from '../../core/healingItems';
 import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteractions';
@@ -257,29 +256,7 @@ export class BagPartyTargetRenderer {
         EvolutionManager.executeEvolution(target, targetSpecies);
       }
 
-      // Check and teach learnset moves at current level
-      const evoMoves = await PokemonFactory.getLearnableMovesAtLevel(target.speciesId, target.level);
-      for (const moveId of evoMoves) {
-        if (target.moves.some((m) => m.moveId === moveId)) continue;
-        const moveData = PokemonFactory.getMoveData(moveId);
-        if (target.moves.length < 4) {
-          target.moves.push({
-            moveId: moveData.id,
-            currentPp: moveData.pp,
-            maxPp: moveData.pp,
-          });
-        } else {
-          const modal = new MoveReplacementModalUI('modal-container');
-          const chosenSlot = await modal.open(target, moveData);
-          if (chosenSlot !== null && chosenSlot >= 0 && chosenSlot < 4) {
-            target.moves[chosenSlot] = {
-              moveId: moveData.id,
-              currentPp: moveData.pp,
-              maxPp: moveData.pp,
-            };
-          }
-        }
-      }
+      await BagFieldItems.learnLevelMoves(target);
 
       onInventoryChanged?.();
       return true;
@@ -527,7 +504,8 @@ export class BagPartyTargetRenderer {
   public static renderOtherItemCards(
     container: HTMLElement,
     otherItems: Array<[string, number]>,
-    heal?: HealButtonOptions
+    heal?: HealButtonOptions,
+    decorate?: (card: HTMLElement, itemId: string) => void
   ): void {
     for (const [itemId, count] of otherItems) {
       const itemCard = document.createElement('div');
@@ -546,6 +524,7 @@ export class BagPartyTargetRenderer {
       const nameSpan = itemCard.querySelector('.bag-item-name');
       if (nameSpan) nameSpan.textContent = `📦 ${formattedName}`;
       this.appendHealButton(itemCard, itemId, heal);
+      decorate?.(itemCard, itemId);
       container.appendChild(itemCard);
     }
   }
