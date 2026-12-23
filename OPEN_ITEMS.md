@@ -107,7 +107,12 @@
 
 ## Bag item visibility, 2026-12-23
 - [ ] `OverworldItemManager.resolveItemPocket` classifies `smoke_ball` into `BALLS` (`norm.endsWith('-ball')`), so it lands in `inventory.balls` instead of `inventory.items`.
-- [ ] Mart selling: prices for items no shop stocks (`src/ui/bag/ItemSellPrices.ts`) are Gen 2 values written from memory; `data/items/attributes.asm` is not vendored and a web fetch of it was not permitted, so check them against it.
+- [x] Item prices checked against the original's `data/items/attributes.asm` (`tests/ui/itemPrices.test.ts`); Ultra Ball, Fast Ball and Moon Stone corrected.
+- [ ] Task 094 said "a price 0 item cannot be sold", but Moon Stone is offered for $0: `tests/ui/martSelling.test.ts` requires its sell row, and the attributes file does not mark it `CANT_TOSS`. The original's sell routine (`engine/items/mart.asm`) is not vendored and could not be fetched; vendor it and confirm that it has no price check. If it refuses price 0, change `getSellableStock` and grant that test an exception.
+- [ ] Master Ball is also priced 0 and not `CANT_TOSS` in the attributes file, but is not offered for sale (`tests/ui/martSelling.test.ts` forbids it). Check it against the same routine.
+- [ ] Move `scripts/pokecrystal_raw/pending/data__items__attributes.asm` up to `scripts/pokecrystal_raw/` (the move needed an approval) and update the path in the header of `src/core/ppItems.ts`.
+- [ ] Goldenrod bargain merchant prices (`BARGAIN_SHOP_ITEMS`) come from a different original table (`data/items/bargain_shop.asm`, not vendored) and are unchecked.
+- [ ] Net, Nest, Quick, Dusk, Timer, Repeat and Dream Balls and Link Stone are not in the original, so their prices have no source.
 - [ ] Mart selling: TMs cannot be sold (the original allows it). Many TM givers are guarded only by `!inventory.tms.includes(...)`, so a sold TM would be handed out again for unlimited money. Move those guards to story flags, then add TM prices.
 - [ ] Some gifts store one item under two keys (fire/leaf/water/thunder stone, King's Rock, Soft Sand, Lure Ball, Ultra Ball), so the player gets two; the Bag already counted both and now both can be sold.
 - [ ] Mart selling: `dome_fossil`, `helix_fossil`, `old_amber`, `oran-berry` and `pecha-berry` do not exist in Crystal and have no sell price.

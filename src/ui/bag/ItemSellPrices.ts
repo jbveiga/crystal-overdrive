@@ -15,9 +15,10 @@ import {
 } from './BagItemCatalogs';
 
 /**
- * Buy prices for items no shop catalog prices. Gen 2 values written from memory and NOT checked
- * against the original's data/items/attributes.asm, which is not vendored. Anything absent here and
- * in the catalogs cannot be sold: key items, TMs/HMs, Master Ball and items not in Crystal.
+ * Buy prices for items no shop catalog prices, as in the original's data/items/attributes.asm
+ * (checked by tests/ui/itemPrices.test.ts). Anything absent here and in the catalogs cannot be sold:
+ * key items, TMs/HMs, Master Ball and items not in Crystal. A listed price of 0 (Moon Stone) is still
+ * offered, for $0.
  */
 const UNSTOCKED_BUY_PRICES: Record<string, number> = {
   // Treasures
@@ -70,7 +71,7 @@ function getBuyPrice(rawId: string): number {
   return BUY_PRICES.get(normalizeSellId(rawId)) ?? 0;
 }
 
-/** What a shop pays for one: half the buy price. 0 means it cannot be sold. */
+/** What a shop pays for one: half the buy price. */
 export function getSellPrice(rawId: string): number {
   return Math.floor(getBuyPrice(rawId) / 2);
 }
@@ -93,8 +94,8 @@ export function getSellableStock(inventory: BagInventory): SellEntry[] {
   for (const name of POCKETS) {
     for (const [rawId, count] of Object.entries(pocket(inventory, name))) {
       const unitPrice = getSellPrice(rawId);
-      if (!count || count <= 0 || unitPrice <= 0) continue;
       const id = normalizeSellId(rawId);
+      if (!count || count <= 0 || !BUY_PRICES.has(id)) continue;
       const entry = stock.get(id) ?? { id, count: 0, unitPrice };
       entry.count += count;
       stock.set(id, entry);

@@ -327,7 +327,7 @@ export const MART_POKEBALL_CATALOG: MartBallItem[] = [
   {
     id: 'ultra-ball',
     name: 'Ultra Ball',
-    price: 800,
+    price: 1200,
     requiredBadges: 3,
     multiplierLabel: '2.0x',
     desc: 'Ultra-high performance Ball with double the standard catch rate.',
@@ -367,7 +367,7 @@ export const MART_POKEBALL_CATALOG: MartBallItem[] = [
   {
     id: 'fast-ball',
     name: 'Fast Ball',
-    price: 1000,
+    price: 150,
     requiredBadges: 5,
     multiplierLabel: '4.0x Speed ≥ 100',
     desc: '4.0x catch rate on Pokémon with Base Speed ≥ 100 (Raikou, Entei & Suicune!).',
@@ -458,7 +458,7 @@ export const EVOLUTION_STONE_CATALOG: EvolutionStoneItemDef[] = [
     id: 'moon-stone',
     altId: 'moon_stone',
     name: 'Moon Stone',
-    price: 2100,
+    price: 0, // the original's price: sells for $0
     badgeLabel: 'EVOLVE STONE',
     desc: 'A peculiar stone that makes certain Pokémon evolve (e.g. Clefairy, Jigglypuff, Nidorino, Nidorina).',
     icon: '🌙',

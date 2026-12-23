@@ -748,7 +748,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `core/ppItems.ts` / `ui/bag/BagFieldItems.ts` | `tests/ui/bagRareCandyAndPp.test.ts` | 118 | ✅ Covered | Rare Candy and PP items through real Bag clicks: every level and friendship evolution in the dex, level moves (free slot and forget prompt), every stored spelling, refusals with nothing consumed. |
 | `world/escapeRope.ts` / `world/map/mapEnvironment.ts` / `core/digWarp.ts` | `tests/world/escapeRope.test.ts` | 425 | ✅ Covered | Escape Rope from the Bag: save and reload, every town/route entrance into a cave or dungeon (direct or through a gate or building), every cave map, refusal on every other map and on saves with no entrance; environment table checked against `data__maps__maps.asm`. |
 | `DayCareManager.ts` / `eggMoves.generated.ts` | `tests/world/dayCareEggMoves.test.ts` | 17 | ✅ Covered | Bred Eggs inherit moves: both parents deposited and the Egg collected by clicking the Day-Care modal, then hatched on the overworld ticker (egg, shared level-up, TM/HM/tutor moves, four-move limit, Ditto); all 129 hatchable species take their egg moves; all 251 species resolve to a Gen 2 baby. |
-| **Current Baseline** | **259 Suites** | **3537 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `ItemSellPrices.ts` / `BagItemCatalogs.ts` | `tests/ui/itemPrices.test.ts` | 6 | ✅ Covered | Every shop list, department store floor listing, BUY button and SELL row of an original item against `data__items__attributes.asm` (Ultra Ball 1200, Fast Ball 150, Moon Stone 0, offered for $0). |
+| **Current Baseline** | **260 Suites** | **3551 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:
