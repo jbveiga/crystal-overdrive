@@ -347,8 +347,21 @@ export const handleHallOfFameEvent: NpcInteractionHandler = (
 
     BattleAudio.playOverworldSound('KEY_ITEM');
     showToast?.('🏆 INDUCTED INTO THE HALL OF FAME! Received S.S. TICKET!');
+    // Heal party and return home to New Bark Town per maps__HallOfFame.asm (halloffame)
+    ctx.healPlayerParty?.();
     ctx.saveCurrentGame?.();
-    if (currentMap) ctx.renderMap?.(currentMap);
+    if (ctx.executeWarpTransition) {
+      ctx.executeWarpTransition({
+        targetMapId: 'new_bark_town',
+        targetX: 13,
+        targetY: 6,
+        x: 13,
+        y: 6,
+        direction: 'DOWN',
+      });
+    } else if (currentMap) {
+      ctx.renderMap?.(currentMap);
+    }
   });
 
   return true;
