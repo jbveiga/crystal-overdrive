@@ -12,9 +12,22 @@ import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { PokemonFactory } from '../PokemonFactory';
 import { applyHealingItem, getHealingItem } from '../../core/healingItems';
 import { STAT_LABELS } from './BattleMoveAndItemExecutor';
+import {
+  applyLeechSeedNightmareCurse,
+  applyPerishSongResidual,
+  applyWrapResidual,
+} from './ResidualAndHazardMoves';
+import { getVolatile, type VolatileState } from './VolatileStatus';
+import { tickWeatherEndOfTurn, type WeatherState } from './WeatherMoves';
+import {
+  tryApplyLeftovers,
+  tryApplyMysteryBerry,
+  tryConsumeConfusionBerry,
+} from './HeldItemEffects';
 
 const HELD_HEALING_BERRIES = new Set([
   'berry',
+  'berry-juice',
   'gold-berry',
   'goldberry',
   'oran-berry',
@@ -34,7 +47,11 @@ function normalizeItemId(itemId: string): string {
 /**
  * Triggers and consumes a Pokémon's held healing berry when its condition matches healingItems.ts.
  */
-export function tryConsumeHeldBerry(pkmn: PokemonInstance, events: BattleEvent[]): boolean {
+export function tryConsumeHeldBerry(
+  pkmn: PokemonInstance,
+  events: BattleEvent[],
+  volatile?: VolatileState
+): boolean {
   if (pkmn.currentHp <= 0 || !pkmn.heldItem) return false;
   const normalized = normalizeItemId(pkmn.heldItem);
   if (!HELD_HEALING_BERRIES.has(normalized)) return false;
@@ -56,6 +73,10 @@ export function tryConsumeHeldBerry(pkmn: PokemonInstance, events: BattleEvent[]
   pkmn.heldItem = undefined;
   events.push({ type: 'MESSAGE', text: `${pkmn.nickname} used its held ${displayItem}!` });
   if (statusBefore !== pkmn.status) {
+    if (volatile) {
+      if (statusBefore === 'SLP') volatile.nightmare = false;
+      if (statusBefore === 'TOX') volatile.toxicCount = 0;
+    }
     events.push({ type: 'STATUS', targetId: pkmn.uid, status: pkmn.status ?? 'NONE' });
   }
   const healed = pkmn.currentHp - hpBefore;
@@ -74,23 +95,44 @@ export function tryConsumeHeldBerry(pkmn: PokemonInstance, events: BattleEvent[]
 export interface EndOfTurnResidualsParams {
   combatants: PokemonInstance[];
   weather?: StadiumWeather;
+  weatherState?: WeatherState;
   isDoubleBattle: boolean;
   events: BattleEvent[];
+  volatiles?: Map<string, VolatileState>;
+  getOpponent?: (pkmn: PokemonInstance) => PokemonInstance | undefined;
 }
 
 /**
- * Applies end-of-turn status residual damage (burn, poison, toxic) and environmental sandstorm damage.
+ * Applies end-of-turn residual effects in canonical pokecrystal order:
+ * 1. Per-combatant ResidualDamage: Burn/Poison/Toxic -> Leech Seed -> Nightmare -> Curse
+ * 2. Weather (Sandstorm)
+ * 3. Wrap family (HandleWrap)
+ * 4. Perish Song (HandlePerishSong)
+ * 5. Held healing berries
  */
 export function applyEndOfTurnResiduals({
   combatants,
   weather = 'NONE',
+  weatherState,
   isDoubleBattle,
   events,
+  volatiles,
+  getOpponent,
 }: EndOfTurnResidualsParams): void {
+  // 1. Per-combatant ResidualDamage (Burn/Poison/Toxic -> Leech Seed -> Nightmare -> Curse)
   for (const pkmn of combatants) {
     if (pkmn.currentHp <= 0) continue;
+    const volatile = volatiles ? getVolatile(volatiles, pkmn.uid) : undefined;
+
     if (pkmn.status === 'BRN' || pkmn.status === 'PSN' || pkmn.status === 'TOX') {
-      const dmg = Math.max(1, Math.floor(pkmn.stats.hp / 8));
+      let dmg: number;
+      if (pkmn.status === 'TOX' && volatile) {
+        volatile.toxicCount++;
+        const sixteenth = Math.max(1, Math.floor(pkmn.stats.hp / 16));
+        dmg = Math.min(pkmn.currentHp, sixteenth * volatile.toxicCount);
+      } else {
+        dmg = Math.max(1, Math.floor(pkmn.stats.hp / 8));
+      }
       pkmn.currentHp = Math.max(0, pkmn.currentHp - dmg);
       const conditionWord = pkmn.status === 'BRN' ? 'burn' : 'poison';
       events.push({
@@ -104,21 +146,39 @@ export function applyEndOfTurnResiduals({
         remainingHp: pkmn.currentHp,
         status: pkmn.status,
       });
-      if (pkmn.currentHp <= 0 && !isDoubleBattle) {
-        break;
+      if (pkmn.currentHp <= 0) {
+        if (!isDoubleBattle) return;
+        continue;
       }
     }
 
-    if (pkmn.currentHp > 0 && weather === 'SANDSTORM') {
+    const opp = getOpponent ? getOpponent(pkmn) : undefined;
+    const faintedFromVolatile = applyLeechSeedNightmareCurse(pkmn, volatile, opp, events);
+    if (faintedFromVolatile) {
+      if (!isDoubleBattle) return;
+      continue;
+    }
+  }
+
+  // 2. Weather (HandleWeather in engine/battle/core.asm)
+  const applySandstormDamage = weatherState
+    ? tickWeatherEndOfTurn(weatherState, events)
+    : weather === 'SANDSTORM';
+  if (applySandstormDamage) {
+    for (const pkmn of combatants) {
+      if (pkmn.currentHp <= 0) continue;
+      // Underground (Dig) combatants are immune to Sandstorm damage (core.asm:1717)
+      if (volatiles?.get(pkmn.uid)?.semiInvulnerable === 'UNDERGROUND') continue;
       const isSandImmune = pkmn.types.some(
         (t) => t === 'Rock' || t === 'Ground' || t === 'Steel'
       );
       if (!isSandImmune) {
-        const sandDmg = Math.max(1, Math.floor(pkmn.stats.hp / 16));
+        // Crystal uses GetEighthMaxHP (core.asm:1749)
+        const sandDmg = Math.max(1, Math.floor(pkmn.stats.hp / 8));
         pkmn.currentHp = Math.max(0, pkmn.currentHp - sandDmg);
         events.push({
           type: 'MESSAGE',
-          text: `🌪️ ${pkmn.nickname} is buffeted by the raging sandstorm!`,
+          text: `The sandstorm hits ${pkmn.nickname}!`,
         });
         events.push({
           type: 'RESIDUAL_DAMAGE',
@@ -129,9 +189,33 @@ export function applyEndOfTurnResiduals({
         });
       }
     }
+  }
 
+  // 3. Wrap family (HandleWrap: runs both player and enemy before CheckFaint)
+  if (volatiles) {
+    for (const pkmn of combatants) {
+      if (pkmn.currentHp <= 0) continue;
+      applyWrapResidual(pkmn, volatiles.get(pkmn.uid), events);
+    }
+    if (!isDoubleBattle && combatants.some((p) => p.currentHp <= 0)) return;
+  }
+
+  // 4. Perish Song (HandlePerishSong: runs both player and enemy before CheckFaint)
+  if (volatiles) {
+    for (const pkmn of combatants) {
+      if (pkmn.currentHp <= 0) continue;
+      applyPerishSongResidual(pkmn, volatiles.get(pkmn.uid), events);
+    }
+    if (!isDoubleBattle && combatants.some((p) => p.currentHp <= 0)) return;
+  }
+
+  // 5. Held items (Leftovers, MysteryBerry, healing berries, confusion berries)
+  for (const pkmn of combatants) {
     if (pkmn.currentHp > 0) {
-      tryConsumeHeldBerry(pkmn, events);
+      tryApplyLeftovers(pkmn, events);
+      tryApplyMysteryBerry(pkmn, events);
+      tryConsumeHeldBerry(pkmn, events, volatiles?.get(pkmn.uid));
+      tryConsumeConfusionBerry(pkmn, volatiles?.get(pkmn.uid), events);
     }
   }
 }

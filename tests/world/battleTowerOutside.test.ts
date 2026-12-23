@@ -69,7 +69,7 @@ describe('Battle Tower Outside (canonical maps__BattleTowerOutside.asm)', () => 
 
     expect(allMaps.some((m) => m.id === 'battle_tower_outside')).toBe(true);
     expect(isTownOrRoute('battle_tower_outside')).toBe(true);
-    expect(MAP_BGM_TABLE.battle_tower_outside).toBe('bgm_violet_city');
+    expect(MAP_BGM_TABLE.battle_tower_outside).toBe('bgm_battle_tower_theme');
 
     const fishing = JSON.parse(fs.readFileSync(fishingPath, 'utf8'));
     expect(fishing.maps.battle_tower_outside).toBe('shore');

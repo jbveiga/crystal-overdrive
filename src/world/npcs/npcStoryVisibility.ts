@@ -143,10 +143,14 @@ export function isNpcActiveForStoryFlags(
       !storyFlags.has('rocket_base_generator_cleared') &&
       !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')
     );
+  if (npcId === 'team_rocket_base_b2f_rocket_0') {
+    // Hidden from game start per InitializeEvents (EVENT_TEAM_ROCKET_BASE_B2F_GRUNT_WITH_EXECUTIVE)
+    // and TeamRocketBaseB2F.asm:102,956; standing at (20,16) permanently blocks the 1-tile corridor to B3F.
+    return false;
+  }
   if (
     npcId === 'mahogany_mart_rocket' ||
     npcId.startsWith('team_rocket_base_b1f_') ||
-    npcId === 'team_rocket_base_b2f_rocket_0' ||
     npcId === 'team_rocket_base_b3f_rocket_0' ||
     npcId === 'team_rocket_base_b3f_scientist_3' ||
     npcId === 'team_rocket_base_b3f_scientist_4' ||
@@ -353,7 +357,15 @@ export function isNpcActiveForStoryFlags(
   }
   if (npcId === 'dragon_shrine_clair_3') return storyFlags.has('dragon_elder_quiz_passed');
 
-  // Victory Road Rival & Indigo Plateau Elite Four (Act 9)
+  // Victory Road Rival, Gate Guards & Indigo Plateau Elite Four (Act 9)
+  // Gate guards disappear once their passage opens per maps__VictoryRoadGate.asm:118-119
+  // (row y=5 is a 1-tile-wide corridor, so leaving them visible permanently blocks Route 22 / Route 28).
+  if (npcId === 'victory_road_gate_mt_silver_guard') {
+    return !(storyFlags.has('champion_defeated') && storyFlags.has('mt_silver_cleared'));
+  }
+  if (npcId === 'victory_road_gate_kanto_guard') {
+    return !storyFlags.has('champion_defeated');
+  }
   if (npcId === 'victory_road_rival') return true;
   if (npcId === 'e4_will') return true;
   if (npcId === 'e4_koga') return true;

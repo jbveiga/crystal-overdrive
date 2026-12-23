@@ -67,6 +67,7 @@ const COVERED_KEYS = new Set<string>([
   'maps__GoldenrodGameCorner.asm:givepoke:WOBBUFFET:15',
   'maps__MountMortarB1F.asm:givepoke:TYROGUE:10',
   'maps__DragonShrine.asm:givepoke:DRATINI:15',
+  'maps__Route35GoldenrodGate.asm:givepoke:SPEAROW:10',
   'maps__IlexForest.asm:loadwildmon:CELEBI:30',
   'maps__LakeOfRage.asm:loadwildmon:GYARADOS:30',
   'maps__Route36.asm:loadwildmon:SUDOWOODO:20',
@@ -295,6 +296,20 @@ describe('Gift Pokémon & Static Encounters vs pokecrystal_raw', () => {
     expect(ctx.playerParty[0].moves.map((m: any) => m.moveId ?? m.id)).toContain('extremespeed');
     expect(ctx.storyFlags.has('EVENT_GOT_DRATINI')).toBe(true);
     expect(ctx.storyFlags.has('gift_dratini_extremespeed')).toBe(true);
+  });
+
+  it('grants Officer Randy Spearow (KENYA) at Lv. 10 holding flower-mail with EVENT_GOT_KENYA', () => {
+    const router = createDefaultNpcInteractionRouter();
+    const { ctx } = makeMockCtx();
+    const handled = router.dispatch(makeNpc('officer_randy', 'OFFICER_RANDY_KENYA'), dummyMap, ctx);
+
+    expect(handled).toBe(true);
+    expect(ctx.playerParty[0].speciesId).toBe('spearow');
+    expect(ctx.playerParty[0].level).toBe(10);
+    expect(ctx.playerParty[0].nickname).toBe('KENYA');
+    expect(ctx.playerParty[0].originalTrainer).toBe('RANDY');
+    expect(ctx.playerParty[0].heldItem).toBe('flower-mail');
+    expect(ctx.storyFlags.has('EVENT_GOT_KENYA')).toBe(true);
   });
 
   it.each([

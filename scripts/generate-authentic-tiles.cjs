@@ -165,7 +165,8 @@ function mapCollToken(token) {
     token === 'WARP_PANEL' ||
     token === 'LADDER' ||
     token === 'STAIRCASE' ||
-    token === 'CAVE'
+    token === 'CAVE' ||
+    token === 'ICE'
   ) {
     return 0; // Walkable
   }

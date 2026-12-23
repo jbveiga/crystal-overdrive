@@ -25,7 +25,13 @@ import type {
 import { GridPhysics, type GridEntity, type TileTypeLookup } from '../world/GridPhysics';
 import { isCuttableTree } from '../world/cutTrees';
 import { StorageManager } from '../world/StorageManager';
-import type { DayCareState } from '../world/DayCareManager';
+import type { DayCareState, DayCareManager } from '../world/DayCareManager';
+import type { RoamingManager } from '../world/RoamingManager';
+import type { BoxManager } from '../world/StorageManager';
+import type { OverworldItemManager } from '../world/OverworldItemManager';
+import type { KurtCraftingManager } from '../world/KurtCraftingManager';
+import type { BugContestManager } from '../world/BugContestManager';
+import { MissionManager } from '../world/MissionManager';
 import { deduplicateAndSortTms } from './tmIds';
 import { toSpeciesId } from './speciesId';
 import { ensureGender } from './gender';
@@ -186,6 +192,9 @@ export class SaveStateReconciler {
       missionManager: any;
       gameClock: any;
       roamingManager: any;
+      dayCareManager?: DayCareManager;
+      kurtCraftingManager?: KurtCraftingManager;
+      bugContestManager?: BugContestManager;
     }
   ): {
     mapId: string;
@@ -226,15 +235,19 @@ export class SaveStateReconciler {
     state.inventory.balls = rawInv?.balls && typeof rawInv.balls === 'object' && !Array.isArray(rawInv.balls) ? rawInv.balls : {};
     state.inventory.items = rawInv?.items && typeof rawInv.items === 'object' && !Array.isArray(rawInv.items) ? rawInv.items : {};
     state.inventory.berries = rawInv?.berries && typeof rawInv.berries === 'object' && !Array.isArray(rawInv.berries) ? rawInv.berries : {};
-    if (Array.isArray(rawInv?.keyItems)) state.inventory.keyItems = rawInv.keyItems;
+    state.inventory.keyItems = Array.isArray(rawInv?.keyItems) ? rawInv.keyItems : [];
     state.inventory.tms = Array.isArray(rawInv?.tms) ? rawInv.tms : [];
     state.inventory.money = typeof existingSave.player.money === 'number' && Number.isFinite(existingSave.player.money)
       ? Math.max(0, Math.floor(existingSave.player.money))
       : 3000;
     state.inventory.badges = Array.isArray(existingSave.player.badges) ? existingSave.player.badges : [];
+    state.defeatedTrainers.clear();
     if (Array.isArray(existingSave.defeatedTrainers)) existingSave.defeatedTrainers.forEach((t) => state.defeatedTrainers.add(t));
+    state.storyFlags.clear();
     if (Array.isArray(existingSave.storyFlags)) existingSave.storyFlags.forEach((f) => state.storyFlags.add(f));
+    state.seenSpecies.clear();
     if (Array.isArray(existingSave.seenSpecies)) existingSave.seenSpecies.forEach((s) => state.seenSpecies.add(s));
+    state.caughtSpecies?.clear();
     if (state.caughtSpecies && Array.isArray(existingSave.caughtSpecies)) existingSave.caughtSpecies.forEach((s) => state.caughtSpecies!.add(s));
     const ownedSpecies = new Set<string>();
     state.playerParty.forEach((p) => {
@@ -322,6 +335,7 @@ export class SaveStateReconciler {
       ? existingSave.player.mapId
       : 'new_bark_town';
     if (state.visitedMaps) {
+      state.visitedMaps.clear();
       if (Array.isArray(existingSave.visitedMaps)) {
         existingSave.visitedMaps.forEach((m) => state.visitedMaps!.add(m));
       }
@@ -397,9 +411,34 @@ export class SaveStateReconciler {
       ? Math.max(0, Math.floor(existingSave.player.y))
       : 1;
     const initialPlayerDir = existingSave.player.direction || 'DOWN';
+    const savedPc = existingSave.lastVisitedPokecenter;
     let lastVisitedPokecenter = { mapId: 'new_bark_town', x: 13, y: 6 };
-    if (initialMapId.endsWith('_poke_center')) {
+    if (
+      savedPc &&
+      typeof savedPc.mapId === 'string' &&
+      savedPc.mapId.trim() &&
+      typeof savedPc.x === 'number' &&
+      Number.isFinite(savedPc.x) &&
+      typeof savedPc.y === 'number' &&
+      Number.isFinite(savedPc.y)
+    ) {
+      lastVisitedPokecenter = {
+        mapId: savedPc.mapId,
+        x: Math.max(0, Math.floor(savedPc.x)),
+        y: Math.max(0, Math.floor(savedPc.y)),
+      };
+    } else if (initialMapId.endsWith('_poke_center')) {
       lastVisitedPokecenter = { mapId: initialMapId, x: 3, y: 3 };
+    }
+
+    if (state.dayCareManager) {
+      state.dayCareManager.loadState(existingSave.dayCare ?? { slot1: null, slot2: null, hasEgg: false, stepCounter: 0 });
+    }
+    if (state.kurtCraftingManager) {
+      state.kurtCraftingManager.activeOrder = existingSave.kurtCraftingOrder ? { ...existingSave.kurtCraftingOrder } : undefined;
+    }
+    if (state.bugContestManager) {
+      state.bugContestManager.deserializeRecords(existingSave.bugContestRecords);
     }
 
     state.gameClock.playerSpeed = normalizedOpts.playerSpeedDefault;
@@ -478,31 +517,13 @@ export class SaveStateReconciler {
     dayCareManager: any;
     kurtCraftingManager: any;
     bugContestManager: any;
+    lastVisitedPokecenter?: { mapId: string; x: number; y: number };
   }): SaveData {
     const {
-      playTimeSeconds,
-      playerName,
-      playerGender,
-      playerTrainerId,
-      rivalName,
-      player,
-      mapId,
-      gameClock,
-      inventory,
-      playerParty,
-      boxManager,
-      roamingManager,
-      defeatedTrainers,
-      visitedMaps,
-      storyFlags,
-      seenSpecies,
-      caughtSpecies,
-      overworldItemManager,
-      gameOptions,
-      missionManager,
-      dayCareManager,
-      kurtCraftingManager,
-      bugContestManager,
+      playTimeSeconds, playerName, playerGender, playerTrainerId, rivalName, player, mapId, gameClock,
+      inventory, playerParty, boxManager, roamingManager, defeatedTrainers, visitedMaps, storyFlags,
+      seenSpecies, caughtSpecies, overworldItemManager, gameOptions, missionManager, dayCareManager,
+      kurtCraftingManager, bugContestManager, lastVisitedPokecenter,
     } = params;
 
     const normalizedOpts = SaveManager.normalizeOptions({
@@ -535,6 +556,7 @@ export class SaveStateReconciler {
       rivalName,
       party: playerParty,
       digWarp: getDigWarp(),
+      ...(lastVisitedPokecenter ? { lastVisitedPokecenter: { ...lastVisitedPokecenter } } : {}),
       storage: storageState,
       inventory: {
         balls: inventory.balls,
@@ -559,6 +581,27 @@ export class SaveStateReconciler {
       kurtCraftingOrder: kurtCraftingManager?.activeOrder,
       bugContestRecords: bugContestManager?.serializeRecords(),
     };
+  }
+
+  /** New Game: empties the saved records kept by managers, so nothing of a loaded save carries over. */
+  public static resetSavedWorld(world: {
+    boxManager: BoxManager;
+    overworldItemManager: OverworldItemManager;
+    roamingManager: RoamingManager;
+    missionManager: MissionManager;
+    dayCareManager: DayCareManager;
+    kurtCraftingManager: KurtCraftingManager;
+    bugContestManager: BugContestManager;
+  }): void {
+    world.boxManager.setState(StorageManager.createDefaultStorage());
+    world.overworldItemManager.setCollectedFlags([]);
+    world.overworldItemManager.setFruitTreePicks({});
+    world.roamingManager.reset();
+    world.missionManager.deserialize(new MissionManager().serialize());
+    world.dayCareManager.loadState({ slot1: null, slot2: null, hasEgg: false, stepCounter: 0 });
+    world.kurtCraftingManager.activeOrder = undefined;
+    world.bugContestManager.deserializeRecords([]);
+    setDigWarp(null);
   }
 
   /**
@@ -651,29 +694,13 @@ export class SaveStateReconciler {
    * `unknown_map_fallback` into `repairs` when the saved map ID could not be found.
    */
   public static resolveBootInitialMap<TMap>(
-    mapManager: {
-      getMap(id: string): TMap | null | undefined;
-      setCurrentMap(id: string): TMap;
-      isWalkable(x: number, y: number): boolean;
-    },
-    player: {
-      x: number;
-      y: number;
-      targetX: number;
-      targetY: number;
-      renderX: number;
-      renderY: number;
-    },
+    mapManager: { getMap(id: string): TMap | null | undefined; setCurrentMap(id: string): TMap; isWalkable(x: number, y: number): boolean },
+    player: { x: number; y: number; targetX: number; targetY: number; renderX: number; renderY: number },
     initialMapId: string,
     initialPlayerX: number,
     initialPlayerY: number,
     repairs: BootLoadRepair[]
-  ): {
-    initialMap: TMap;
-    initialMapId: string;
-    initialPlayerX: number;
-    initialPlayerY: number;
-  } {
+  ): { initialMap: TMap; initialMapId: string; initialPlayerX: number; initialPlayerY: number } {
     let initialMap: TMap | null = mapManager.getMap(initialMapId)
       ? mapManager.setCurrentMap(initialMapId)
       : null;
@@ -691,14 +718,7 @@ export class SaveStateReconciler {
       initialMap = mapManager.setCurrentMap(initialMapId);
       initialPlayerX = 13;
       initialPlayerY = 6;
-      Object.assign(player, {
-        x: 13,
-        y: 6,
-        targetX: 13,
-        targetY: 6,
-        renderX: 13,
-        renderY: 6,
-      });
+      Object.assign(player, { x: 13, y: 6, targetX: 13, targetY: 6, renderX: 13, renderY: 6 });
     }
     return { initialMap, initialMapId, initialPlayerX, initialPlayerY };
   }

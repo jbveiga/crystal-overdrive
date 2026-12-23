@@ -39,7 +39,12 @@ export class OverworldWarpAndMapTransitionController {
   ): void {
     resetBrokenRocksForMap(mapId);
     if (ctx.npcsByMap[mapId]) {
-      ctx.npcsByMap[mapId] = applyMapNpcStoryMutations(
+      // Reset active NPC coordinates in place without dropping currently inactive
+      // NPCs from ctx.npcsByMap[mapId]; otherwise visiting a map before an NPC's
+      // unlock flag (e.g., Cerulean Gym before meeting Misty on Route 25) deletes
+      // that NPC for the rest of the session. Active filtering is handled dynamically
+      // by activeNpcCache.getActiveNpcs(..., isNpcActiveForStoryFlags).
+      applyMapNpcStoryMutations(
         mapId,
         ctx.npcsByMap[mapId],
         ctx.storyFlags,

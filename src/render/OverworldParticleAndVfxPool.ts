@@ -132,6 +132,7 @@ export class OverworldParticleAndVfxPool {
 
   public async playFlashEffect(durationMs: number = 380): Promise<void> {
     if (!this.fadeOverlay || !this.app) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const w = this.app.screen.width;
     const h = this.app.screen.height;
     this.fadeOverlay.clear().rect(0, 0, w, h).fill({ color: 0xfef08a });
@@ -265,24 +266,11 @@ export class OverworldParticleAndVfxPool {
     this.fadeOverlay.visible = false;
   }
 
-  public updateAmbientLighting(timeOfDay: 'MORNING' | 'DAY' | 'NIGHT', isOutdoor: boolean): void {
-    if (!this.ambientOverlay || !this.app) return;
-    if (!isOutdoor || timeOfDay === 'DAY') {
+  public updateAmbientLighting(_timeOfDay: 'MORNING' | 'DAY' | 'NIGHT', _isOutdoor: boolean): void {
+    // PALETTE_AUTO maps now render with their authentic bg_tiles.pal / roofs.pal textures;
+    // keep the legacy translucent overlay hidden without clearing/redrawing every frame.
+    if (this.ambientOverlay && this.ambientOverlay.visible) {
       this.ambientOverlay.visible = false;
-      return;
-    }
-    const w = this.app.screen.width;
-    const h = this.app.screen.height;
-    this.ambientOverlay.clear();
-
-    if (timeOfDay === 'MORNING') {
-      this.ambientOverlay.rect(0, 0, w, h).fill({ color: 0xffedd5 });
-      this.ambientOverlay.alpha = 0.16;
-      this.ambientOverlay.visible = true;
-    } else if (timeOfDay === 'NIGHT') {
-      this.ambientOverlay.rect(0, 0, w, h).fill({ color: 0x1e1b4b });
-      this.ambientOverlay.alpha = 0.38;
-      this.ambientOverlay.visible = true;
     }
   }
 

@@ -21,7 +21,8 @@ export function executeDoubleRoundForBattleState(
     defender: PokemonInstance,
     move: MoveData,
     events: BattleEvent[],
-    spreadMultiplier?: number
+    spreadMultiplier?: number,
+    wentFirst?: boolean
   ) => void,
   applyResidualsFn: (events: BattleEvent[]) => void
 ): BattleTurnResult {
@@ -34,6 +35,7 @@ export function executeDoubleRoundForBattleState(
 
   const queue: QueuedCombatTurn[] = [];
   const announcedFaints = new Set<string>();
+  const actedUids = new Set<string>();
 
   // 1. Player Slot 1
   if (bsm.playerPokemon.currentHp > 0) {
@@ -163,7 +165,7 @@ export function executeDoubleRoundForBattleState(
       });
       for (const opp of opponents) {
         if (opp.currentHp <= 0) continue;
-        executeMoveFn(item.attacker, opp, item.move, events, 0.75);
+        executeMoveFn(item.attacker, opp, item.move, events, 0.75, !actedUids.has(opp.uid));
       }
     } else {
       const slot0Candidate = item.isPlayerSide ? bsm.enemyPokemon : bsm.playerPokemon;
@@ -175,8 +177,9 @@ export function executeDoubleRoundForBattleState(
           ? slot0Candidate
           : opponents[0];
 
-      executeMoveFn(item.attacker, target, item.move, events, 1.0);
+      executeMoveFn(item.attacker, target, item.move, events, 1.0, !actedUids.has(target.uid));
     }
+    actedUids.add(item.attacker.uid);
 
     const outcome = recordAnyNewFaints();
     if (outcome) return outcome;

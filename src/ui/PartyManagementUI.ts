@@ -12,6 +12,7 @@ import { PokemonFactory } from '../battle/PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EvolutionManager } from '../world/EvolutionManager';
 import { EvolutionSceneUI } from './EvolutionSceneUI';
+import { createPartyFlashButton } from './partyFlashButton';
 import { TYPE_COLORS, STATUS_COLORS, ensureNeoKantoPartyStyles, renderPartyMemberSummaryHtml } from './styles/partyStylesAndSummary';
 
 export { TYPE_COLORS, STATUS_COLORS };
@@ -28,6 +29,8 @@ export class PartyManagementUI {
   private speedMultiplier: SpeedMultiplier = 1;
   private onPartyChanged?: () => void;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** FLASH from the party menu; returns why it cannot be used, or null once it has started. */
+  public onUseFlash?: (user: PokemonInstance) => string | null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -385,6 +388,10 @@ export class PartyManagementUI {
         });
 
         actionRow.appendChild(summaryBtn);
+        if (!isEgg && pkmn.moves.some((m) => m.moveId === 'flash')) {
+          actionRow.style.flexWrap = 'wrap';
+          actionRow.appendChild(createPartyFlashButton(switchBtn.style.cssText, () => this.onUseFlash?.(pkmn), this.bannerEl, () => this.hide()));
+        }
         if (evoCandidate) {
           const evolveBtn = document.createElement('button');
           evolveBtn.className = 'party-action-evolve-btn party-tactile-btn';

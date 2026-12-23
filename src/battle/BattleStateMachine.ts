@@ -7,10 +7,10 @@
  * @sections L1-7: Micro-Header & Types | L8-351: Core Implementation | L352-703: Public Interface & Exports
  */
 
-import type { PokemonInstance, MoveData, PokeballId, PokemonType, MoveCategory, StatId } from '../types/game';
+import type { PokemonInstance, MoveData, PokemonType } from '../types/game';
 import { DamageCalculator } from './DamageCalculator';
 import { PokemonFactory } from './PokemonFactory';
-import { CatchCalculator, type CatchContext } from './CatchCalculator';
+import { executeBagCatchRound, executeUseItemRound } from './state/BattleBagAndItemTurn';
 import {
   SPREAD_MOVE_IDS,
   getWeatherDamageMultiplier as calculateWeatherMultiplier,
@@ -19,77 +19,75 @@ import {
   applyBattleItemEffect as executeBattleItemEffect,
 } from './state/BattleMoveAndItemExecutor';
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
+import { recordBideDamage, type HitRecord } from './state/OhkoAndCounterMoves';
+import { clearAllFlinch, restoreVolatileBackups, type VolatileState } from './state/VolatileStatus';
+import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMoves';
+import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
+import {
+  createBattleSidesState,
+  tickSideScreens,
+  type BattleSidesState,
+} from './state/FieldAndSupportMoves';
+import { createWeatherState, type WeatherState } from './state/WeatherMoves';
+import { resolveMoveIdOrStruggle } from './state/SpecialOutcomeMoves';
+import {
+  executeBatonPassSwap,
+  executePlayerSwitchRound,
+  getEncoreForcedMoveId,
+  tickEncoreEndOfTurn,
+} from './state/DisruptionAndSwitchMoves';
+import {
+  executeForcedSwitchSwap,
+  type BattleSpecialType,
+} from './state/ForceSwitchAndTeleportMoves';
+import {
+  hasAmuletCoin,
+  hasSmokeBall,
+  rollQuickClaw,
+} from './state/HeldItemEffects';
+import {
+  applyTrainerAIOptions,
+  chooseEnemyMoveId,
+  createEnemyAiView,
+  tryEnemySwitchOrItem,
+  type TrainerAIOptions,
+  type TrainerClassId,
+} from './ai';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
-export type BattleActionType = 'FIGHT' | 'RUN' | 'BAG' | 'SWITCH' | 'USE_ITEM';
-
-export type StadiumWeather = 'NONE' | 'SUN' | 'RAIN' | 'SANDSTORM';
-
-export interface StadiumRuleSet {
-  cupId?: string;
-  cupName?: string;
-  isDoubleBattle?: boolean;
-  weather?: StadiumWeather;
-  itemClause?: boolean;
-  levelCap?: number;
-}
-
-export interface DoubleBattleConfig {
-  isDoubleBattle?: boolean;
-  playerPartner?: PokemonInstance;
-  enemyPartner?: PokemonInstance;
-  stadiumRules?: StadiumRuleSet;
-}
-
-
-export interface BattleAction {
-  type: BattleActionType;
-  moveId?: string;
-  partnerMoveId?: string;
-  targetSlot?: 0 | 1;
-  partnerTargetSlot?: 0 | 1;
-  ballId?: PokeballId;
-  /** World state the ball bonuses depend on, supplied by the battle session on a throw. */
-  catchContext?: Pick<CatchContext, 'isNight' | 'isCave' | 'isSpeciesRegistered' | 'isFishing' | 'targetWeightKg'>;
-  switchPokemon?: PokemonInstance;
-  itemId?: string;
-  targetPokemon?: PokemonInstance;
-}
-
-export interface BattleTurnResult {
-  turnNumber: number;
-  events: BattleEvent[];
-  isBattleOver: boolean;
-  winner?: 'PLAYER' | 'ENEMY' | 'NONE';
-  caught?: boolean;
-}
-
-export type BattleEvent =
-  | { type: 'MESSAGE'; text: string }
-  | {
-      type: 'ATTACK';
-      attackerId: string;
-      defenderId: string;
-      moveName: string;
-      moveType?: PokemonType;
-      moveCategory?: MoveCategory;
-    }
-  | { type: 'MISS'; attackerId: string }
-  | { type: 'DAMAGE'; targetId: string; damage: number; remainingHp: number; effectiveness: number; isCritical: boolean }
-  | { type: 'HEAL'; targetId: string; healedAmount: number; remainingHp: number }
-  | { type: 'STAT_CHANGE'; targetId: string; stat: StatId; stages: number }
-  | { type: 'RESIDUAL_DAMAGE'; targetId: string; damage: number; remainingHp: number; status: string }
-  | { type: 'SWITCH'; newPokemon: PokemonInstance }
-  | { type: 'FAINT'; targetId: string }
-  | { type: 'FLEE'; runnerId: string; success: boolean }
-  | { type: 'STATUS'; targetId: string; status: string }
-  | { type: 'THROW_BALL'; ballId: PokeballId }
-  | { type: 'SHAKE'; shakes: 0 | 1 | 2 | 3 | 4; caught: boolean }
-  | { type: 'CAUGHT'; targetId: string };
+export type {
+  BattleActionType,
+  StadiumWeather,
+  StadiumRuleSet,
+  DoubleBattleConfig,
+  BattleAction,
+  BattleTurnResult,
+  BattleEvent,
+} from './state/BattleTypes';
+import type {
+  DoubleBattleConfig,
+  StadiumRuleSet,
+  BattleAction,
+  BattleTurnResult,
+  BattleEvent,
+} from './state/BattleTypes';
 
 
 export class BattleStateMachine {
+  /** Whole teams, for Beat Up. enemyParty stays unset for a wild Pokémon. */
+  public playerParty?: PokemonInstance[];
+  public enemyParty?: PokemonInstance[];
+  /** Trainer AI state (matches pokecrystal data/trainers/attributes.asm & engine/battle/ai/*). */
+  public trainerClass?: TrainerClassId;
+  public trainerName: string = 'Trainer';
+  public trainerItems: [string | null, string | null] = [null, null];
+  public inBattleTower: boolean = false;
+  public enemyTurnsTaken: number = 0;
+  public playerTurnsTaken: number = 0;
+  public playerUsedMoves: Set<string> = new Set();
+  public lastPlayerMoveId: string | null = null;
+  public rng: () => number = Math.random;
   public playerPokemon: PokemonInstance;
   public enemyPokemon: PokemonInstance;
   public playerPartner?: PokemonInstance;
@@ -97,10 +95,22 @@ export class BattleStateMachine {
   public isDoubleBattle: boolean = false;
   public stadiumRules?: StadiumRuleSet;
   public isRoamer: boolean;
+  /** Optional special Crystal battle type blocking Roar, Whirlwind, and Teleport. */
+  public battleType?: BattleSpecialType;
   public turnCount: number = 0;
   public escapeAttempts: number = 0;
   public isBattleOver: boolean = false;
+  /** Set true if any player Pokémon participates while holding Amulet Coin (HELD_AMULET_COIN). */
+  public amuletCoinActive: boolean = false;
   public furyCutterStreaks: Map<string, number> = new Map();
+  /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
+  public volatiles: Map<string, VolatileState> = new Map();
+  /** Per-side active screens (Reflect, Light Screen, Safeguard) matching wPlayerScreens / wEnemyScreens. */
+  public sides: BattleSidesState = createBattleSidesState();
+  /** Active battle weather and remaining turns matching wBattleWeather / wWeatherCount. */
+  public weatherState: WeatherState = createWeatherState();
+  /** Last direct hit each Pokémon took this turn, keyed by the uid of the one hit. */
+  private hitsTaken: Map<string, HitRecord> = new Map();
 
   constructor(
     playerPokemon: PokemonInstance,
@@ -124,6 +134,7 @@ export class BattleStateMachine {
       this.playerPartner = doubleConfig.playerPartner;
       this.enemyPartner = doubleConfig.enemyPartner;
       this.stadiumRules = doubleConfig.stadiumRules;
+      this.weatherState = createWeatherState(doubleConfig.stadiumRules?.weather ?? 'NONE');
       if (this.playerPartner) {
         this.playerPartner.statStages = PokemonFactory.createDefaultStatStages();
       }
@@ -131,6 +142,22 @@ export class BattleStateMachine {
         this.enemyPartner.statStages = PokemonFactory.createDefaultStatStages();
       }
     }
+    if (hasAmuletCoin(this.playerPokemon) || (this.playerPartner && hasAmuletCoin(this.playerPartner))) {
+      this.amuletCoinActive = true;
+    }
+  }
+
+  public getLockedMoveId(uid: string): string | null {
+    const multi = getLockedMoveId(this.volatiles, uid);
+    if (multi) return multi;
+    const pkmn = [this.playerPokemon, this.playerPartner, this.enemyPokemon, this.enemyPartner].find(
+      (p) => p?.uid === uid
+    );
+    return pkmn ? getEncoreForcedMoveId(pkmn, this.volatiles.get(uid)) : null;
+  }
+
+  public isMustRecharge(uid: string): boolean {
+    return isMustRecharge(this.volatiles, uid);
   }
 
   public getEffectiveSpeed(pkmn: PokemonInstance): number {
@@ -146,6 +173,9 @@ export class BattleStateMachine {
    */
   public calculateEscapeSuccess(rng: () => number = Math.random): boolean {
     this.escapeAttempts++;
+    if (hasSmokeBall(this.playerPokemon)) {
+      return true;
+    }
     const playerSpeed = this.getEffectiveSpeed(this.playerPokemon);
     const enemySpeed = Math.max(1, this.getEffectiveSpeed(this.enemyPokemon));
     if (playerSpeed >= enemySpeed) {
@@ -179,14 +209,27 @@ export class BattleStateMachine {
     }
 
     this.turnCount++;
+    this.hitsTaken.clear();
+    clearAllFlinch(this.volatiles);
+    clearEndOfTurnProtectAndEndure(this.volatiles);
+    if (hasAmuletCoin(this.playerPokemon) || (this.playerPartner && hasAmuletCoin(this.playerPartner))) {
+      this.amuletCoinActive = true;
+    }
     const events: BattleEvent[] = [];
 
     // 1. Handle Run action
     if (playerAction.type === 'RUN') {
       this.escapeAttempts++;
+      const usedSmokeBall = hasSmokeBall(this.playerPokemon);
       events.push({ type: 'FLEE', runnerId: this.playerPokemon.uid, success: true });
-      events.push({ type: 'MESSAGE', text: 'Got away safely!' });
+      events.push({
+        type: 'MESSAGE',
+        text: usedSmokeBall
+          ? `${this.playerPokemon.nickname} fled using a SMOKE BALL!`
+          : 'Got away safely!',
+      });
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -197,135 +240,56 @@ export class BattleStateMachine {
 
     // 2. Handle Party Switch action
     if (playerAction.type === 'SWITCH' && playerAction.switchPokemon) {
-      if (playerAction.switchPokemon.isEgg) {
-        events.push({ type: 'MESSAGE', text: "An EGG can't battle!" });
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: false,
-        };
+      if (hasAmuletCoin(playerAction.switchPokemon)) {
+        this.amuletCoinActive = true;
       }
-      const oldName = this.playerPokemon.nickname;
-      this.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
-      this.playerPokemon.isTrapped = false;
-
-      this.playerPokemon = playerAction.switchPokemon;
-      this.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
-
-      events.push({ type: 'MESSAGE', text: `${oldName}, switch out! Come back!` });
-      events.push({ type: 'SWITCH', newPokemon: this.playerPokemon });
-      events.push({ type: 'MESSAGE', text: `Go! ${this.playerPokemon.nickname}!` });
-
-      // Enemy acts after player switches
-      const enemyMoves = this.enemyPokemon.moves;
-      const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
-      const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
-      this.executeMove(this.enemyPokemon, this.playerPokemon, enemyMove, events);
-
-      const faintCheckAfterSwitch = this.checkFaints(events);
-      if (faintCheckAfterSwitch) return faintCheckAfterSwitch;
-
-      this.applyEndOfTurnResiduals(events);
-      const faintCheckAfterResiduals = this.checkFaints(events);
-      if (faintCheckAfterResiduals) return faintCheckAfterResiduals;
-
-      return {
-        turnNumber: this.turnCount,
+      return executePlayerSwitchRound({
+        state: this,
+        switchPokemon: playerAction.switchPokemon,
         events,
-        isBattleOver: false,
-      };
+        executeMove: (attacker, defender, move, evts, mult, wentFirst, extra) =>
+          this.executeMove(attacker, defender, move, evts, mult, wentFirst, extra),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+      });
     }
 
     // 3. Handle Bag (Pokéball Throw) action
     if (playerAction.type === 'BAG') {
-      const ballId = playerAction.ballId || 'poke-ball';
-      events.push({ type: 'THROW_BALL', ballId });
-      events.push({ type: 'MESSAGE', text: `You threw a ${ballId.replace('-', ' ').toUpperCase()}!` });
-
-      const catchResult = CatchCalculator.attemptCatch(ballId, this.enemyPokemon, {
-        turnNumber: this.turnCount,
+      return executeBagCatchRound({
+        turnCount: this.turnCount,
         isRoamer: this.isRoamer,
         playerPokemon: this.playerPokemon,
-        ...playerAction.catchContext,
+        enemyPokemon: this.enemyPokemon,
+        playerAction,
+        events,
+        executeMove: (attacker, defender, move, evts) =>
+          this.executeMove(attacker, defender, move, evts),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+        onBattleEnd: () => {
+          this.isBattleOver = true;
+          this.restoreAllBackups();
+        },
       });
-
-      events.push({ type: 'SHAKE', shakes: catchResult.shakes, caught: catchResult.caught });
-
-      if (catchResult.caught) {
-        events.push({ type: 'CAUGHT', targetId: this.enemyPokemon.uid });
-        events.push({ type: 'MESSAGE', text: `Gotcha! ${this.enemyPokemon.nickname} was caught!` });
-        this.isBattleOver = true;
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: true,
-          winner: 'PLAYER',
-          caught: true,
-        };
-      } else {
-        const shakeMessages = [
-          'Oh no! The Pokémon broke free!',
-          'Aww! It appeared to be caught!',
-          'Aargh! Almost had it!',
-          'Shoot! It was so close, too!',
-        ];
-        events.push({ type: 'MESSAGE', text: shakeMessages[catchResult.shakes] || shakeMessages[0] });
-
-        // Enemy gets to attack after failed catch
-        const enemyMoves = this.enemyPokemon.moves;
-        const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
-        const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
-        this.executeMove(this.enemyPokemon, this.playerPokemon, enemyMove, events);
-
-        const faintResult = this.checkFaints(events);
-        if (faintResult) return faintResult;
-
-        this.applyEndOfTurnResiduals(events);
-        const residualFaintResult = this.checkFaints(events);
-        if (residualFaintResult) return residualFaintResult;
-
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: false,
-        };
-      }
     }
 
     // 3b. Handle Medicine / Battle Item Usage
     if (playerAction.type === 'USE_ITEM' && playerAction.itemId) {
-      if (this.stadiumRules?.itemClause) {
-        events.push({
-          type: 'MESSAGE',
-          text: '🚫 Stadium Item Clause is active! Bag items are prohibited in this Cup!',
-        });
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: false,
-        };
-      }
-      const target = playerAction.targetPokemon || this.playerPokemon;
-      this.applyBattleItemEffect(playerAction.itemId, target, events);
-
-      // Enemy acts after player uses an item
-      const enemyMoves = this.enemyPokemon.moves;
-      const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
-      const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
-      this.executeMove(this.enemyPokemon, this.playerPokemon, enemyMove, events);
-
-      const faintResult = this.checkFaints(events);
-      if (faintResult) return faintResult;
-
-      this.applyEndOfTurnResiduals(events);
-      const residualFaintResult = this.checkFaints(events);
-      if (residualFaintResult) return residualFaintResult;
-
-      return {
-        turnNumber: this.turnCount,
+      return executeUseItemRound({
+        turnCount: this.turnCount,
+        stadiumRules: this.stadiumRules,
+        playerPokemon: this.playerPokemon,
+        enemyPokemon: this.enemyPokemon,
+        playerAction,
         events,
-        isBattleOver: false,
-      };
+        executeMove: (attacker, defender, move, evts) =>
+          this.executeMove(attacker, defender, move, evts),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+        applyBattleItemEffect: (itemId, target, evts) =>
+          this.applyBattleItemEffect(itemId, target, evts),
+      });
     }
 
     // Delegate to 2v2 simultaneous combat resolution if Double Battle is active with FIGHT action
@@ -344,6 +308,7 @@ export class BattleStateMachine {
         events.push({ type: 'MESSAGE', text: `Wild ${this.enemyPokemon.nickname} fled!` });
         events.push({ type: 'FLEE', runnerId: this.enemyPokemon.uid, success: true });
         this.isBattleOver = true;
+        this.restoreAllBackups();
         return {
           turnNumber: this.turnCount,
           events,
@@ -353,15 +318,68 @@ export class BattleStateMachine {
       }
     }
 
-    // Pick enemy move
-    const enemyMoves = this.enemyPokemon.moves;
-    const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
+    // Pick enemy move (enforce move lock when charging/rampaging/rolling out/encored; Struggle if 0 PP)
+    const enemyLockedMoveId = this.getLockedMoveId(this.enemyPokemon.uid);
+    let enemyPreAction: 'NONE' | 'SWITCH' | 'ITEM' = 'NONE';
+    if (!enemyLockedMoveId && this.enemyParty) {
+      const pre = tryEnemySwitchOrItem(createEnemyAiView(this), events, (incoming) => {
+        this.enemyPokemon = incoming;
+        this.enemyTurnsTaken = 0;
+      });
+      enemyPreAction = pre.actionTaken;
+      if (pre.actionTaken === 'SWITCH') {
+        const faintAfterSwitch = this.checkFaints(events);
+        if (faintAfterSwitch) return faintAfterSwitch;
+      }
+    }
+
+    const rawEnemyMoveId =
+      enemyPreAction !== 'NONE'
+        ? 'struggle'
+        : enemyLockedMoveId ?? chooseEnemyMoveId(createEnemyAiView(this));
+    const enemyMoveId = enemyLockedMoveId
+      ? rawEnemyMoveId
+      : resolveMoveIdOrStruggle(this.enemyPokemon, rawEnemyMoveId);
     const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
 
     // 5. Resolve Turn Order (Priority > Effective Speed [Stat Stage + PAR 0.5x] > 50/50 Coin flip)
     let playerMove: MoveData | null = null;
-    if (playerAction.moveId) {
-      playerMove = PokemonFactory.getMoveData(playerAction.moveId);
+    const playerLockedMoveId = this.getLockedMoveId(this.playerPokemon.uid);
+    if (playerLockedMoveId) {
+      playerMove = PokemonFactory.getMoveData(playerLockedMoveId);
+    } else if (playerAction.moveId) {
+      playerMove = PokemonFactory.getMoveData(
+        resolveMoveIdOrStruggle(this.playerPokemon, playerAction.moveId)
+      );
+    } else if (isMustRecharge(this.volatiles, this.playerPokemon.uid)) {
+      playerMove = PokemonFactory.getMoveData(this.playerPokemon.moves[0]?.moveId || 'hyperbeam');
+    }
+
+    if (playerMove) {
+      this.playerUsedMoves.add(playerMove.id);
+      this.lastPlayerMoveId = playerMove.id;
+    }
+
+    // If enemy switched or used an item, enemy already acted first; player takes their turn now.
+    if (enemyPreAction !== 'NONE') {
+      if (playerMove) {
+        this.executeMove(this.playerPokemon, this.enemyPokemon, playerMove, events, 1.0, false, {
+          defenderIsSwitching: enemyPreAction === 'SWITCH',
+          preferredBatonPassTarget: playerAction.batonPassTarget,
+        });
+      }
+      if (this.isBattleOver) {
+        this.restoreAllBackups();
+        return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'NONE' };
+      }
+      const postFaint = this.checkFaints(events);
+      if (postFaint) return postFaint;
+      this.enemyTurnsTaken++;
+      this.playerTurnsTaken++;
+      this.applyEndOfTurnResiduals(events);
+      const residualFaintPre = this.checkFaints(events);
+      if (residualFaintPre) return residualFaintPre;
+      return { turnNumber: this.turnCount, events, isBattleOver: false };
     }
 
     const playerPriority = playerMove?.priority ?? 0;
@@ -372,10 +390,20 @@ export class BattleStateMachine {
     let playerFirst = true;
     if (playerPriority !== enemyPriority) {
       playerFirst = playerPriority > enemyPriority;
-    } else if (playerSpeed !== enemySpeed) {
-      playerFirst = playerSpeed > enemySpeed;
     } else {
-      playerFirst = Math.random() < 0.5;
+      const playerQuickClaw = rollQuickClaw(this.playerPokemon);
+      const enemyQuickClaw = rollQuickClaw(this.enemyPokemon);
+      if (playerQuickClaw && !enemyQuickClaw) {
+        playerFirst = true;
+        events.push({ type: 'MESSAGE', text: `${this.playerPokemon.nickname}'s QUICK CLAW let it move first!` });
+      } else if (enemyQuickClaw && !playerQuickClaw) {
+        playerFirst = false;
+        events.push({ type: 'MESSAGE', text: `${this.enemyPokemon.nickname}'s QUICK CLAW let it move first!` });
+      } else if (playerSpeed !== enemySpeed) {
+        playerFirst = playerSpeed > enemySpeed;
+      } else {
+        playerFirst = Math.random() < 0.5;
+      }
     }
 
     const firstAttacker = playerFirst ? this.playerPokemon : this.enemyPokemon;
@@ -383,12 +411,24 @@ export class BattleStateMachine {
     const firstMove = playerFirst ? playerMove : enemyMove;
 
     const secondAttacker = playerFirst ? this.enemyPokemon : this.playerPokemon;
-    const secondDefender = playerFirst ? this.playerPokemon : this.enemyPokemon;
     const secondMove = playerFirst ? enemyMove : playerMove;
 
     // Execute First Attack
     if (firstMove) {
-      this.executeMove(firstAttacker, firstDefender, firstMove, events);
+      this.executeMove(firstAttacker, firstDefender, firstMove, events, 1.0, true, {
+        preferredBatonPassTarget: playerFirst ? playerAction.batonPassTarget : undefined,
+      });
+    }
+
+    // Check if wild flee (Roar, Whirlwind, Teleport) ended the battle
+    if (this.isBattleOver) {
+      this.restoreAllBackups();
+      return {
+        turnNumber: this.turnCount,
+        events,
+        isBattleOver: true,
+        winner: 'NONE',
+      };
     }
 
     // Check if first defender fainted
@@ -396,7 +436,15 @@ export class BattleStateMachine {
       firstDefender.currentHp = 0;
       events.push({ type: 'FAINT', targetId: firstDefender.uid });
       events.push({ type: 'MESSAGE', text: `${firstDefender.nickname} fainted!` });
+      if (firstAttacker.currentHp <= 0) {
+        firstAttacker.currentHp = 0;
+        if (!events.some((e) => e.type === 'FAINT' && e.targetId === firstAttacker.uid)) {
+          events.push({ type: 'FAINT', targetId: firstAttacker.uid });
+          events.push({ type: 'MESSAGE', text: `${firstAttacker.nickname} fainted!` });
+        }
+      }
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -405,16 +453,15 @@ export class BattleStateMachine {
       };
     }
 
-    // Execute Second Attack
-    if (secondMove) {
-      this.executeMove(secondAttacker, secondDefender, secondMove, events);
-    }
-
-    if (secondDefender.currentHp <= 0) {
-      secondDefender.currentHp = 0;
-      events.push({ type: 'FAINT', targetId: secondDefender.uid });
-      events.push({ type: 'MESSAGE', text: `${secondDefender.nickname} fainted!` });
+    // Check if first attacker fainted (e.g. confusion self-hit or recoil)
+    if (firstAttacker.currentHp <= 0) {
+      firstAttacker.currentHp = 0;
+      if (!events.some((e) => e.type === 'FAINT' && e.targetId === firstAttacker.uid)) {
+        events.push({ type: 'FAINT', targetId: firstAttacker.uid });
+        events.push({ type: 'MESSAGE', text: `${firstAttacker.nickname} fainted!` });
+      }
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -423,7 +470,74 @@ export class BattleStateMachine {
       };
     }
 
+    // Execute Second Attack (re-read target in case Baton Pass switched out; overwrite move if Encore hit)
+    const activeSecondDefender = playerFirst ? this.playerPokemon : this.enemyPokemon;
+    let effectiveSecondMove = secondMove;
+    const secondEncoreId = getEncoreForcedMoveId(secondAttacker, this.volatiles.get(secondAttacker.uid));
+    if (secondEncoreId) {
+      effectiveSecondMove = PokemonFactory.getMoveData(secondEncoreId);
+    }
+    if (effectiveSecondMove) {
+      this.executeMove(secondAttacker, activeSecondDefender, effectiveSecondMove, events, 1.0, false, {
+        preferredBatonPassTarget: !playerFirst ? playerAction.batonPassTarget : undefined,
+      });
+    }
+
+    // Check if wild flee (Roar, Whirlwind, Teleport) ended the battle
+    if (this.isBattleOver) {
+      this.restoreAllBackups();
+      return {
+        turnNumber: this.turnCount,
+        events,
+        isBattleOver: true,
+        winner: 'NONE',
+      };
+    }
+
+    if (activeSecondDefender.currentHp <= 0) {
+      activeSecondDefender.currentHp = 0;
+      events.push({ type: 'FAINT', targetId: activeSecondDefender.uid });
+      events.push({ type: 'MESSAGE', text: `${activeSecondDefender.nickname} fainted!` });
+      if (secondAttacker.currentHp <= 0) {
+        secondAttacker.currentHp = 0;
+        if (!events.some((e) => e.type === 'FAINT' && e.targetId === secondAttacker.uid)) {
+          events.push({ type: 'FAINT', targetId: secondAttacker.uid });
+          events.push({ type: 'MESSAGE', text: `${secondAttacker.nickname} fainted!` });
+        }
+      }
+      this.isBattleOver = true;
+      this.restoreAllBackups();
+      return {
+        turnNumber: this.turnCount,
+        events,
+        isBattleOver: true,
+        winner: playerFirst ? 'ENEMY' : 'PLAYER',
+      };
+    }
+
+    if (secondAttacker.currentHp <= 0) {
+      secondAttacker.currentHp = 0;
+      if (!events.some((e) => e.type === 'FAINT' && e.targetId === secondAttacker.uid)) {
+        events.push({ type: 'FAINT', targetId: secondAttacker.uid });
+        events.push({ type: 'MESSAGE', text: `${secondAttacker.nickname} fainted!` });
+      }
+      this.isBattleOver = true;
+      this.restoreAllBackups();
+      return {
+        turnNumber: this.turnCount,
+        events,
+        isBattleOver: true,
+        winner: playerFirst ? 'PLAYER' : 'ENEMY',
+      };
+    }
+
+    // Check if Spikes KO'd a dragged-out Pokémon
+    const faintAfterForcedSwitch = this.checkFaints(events);
+    if (faintAfterForcedSwitch) return faintAfterForcedSwitch;
+
     // 6. End-of-Turn Residuals (Burn / Poison)
+    this.enemyTurnsTaken++;
+    this.playerTurnsTaken++;
     this.applyEndOfTurnResiduals(events);
     const residualFaint = this.checkFaints(events);
     if (residualFaint) return residualFaint;
@@ -459,14 +573,30 @@ export class BattleStateMachine {
     playerAction: BattleAction,
     events: BattleEvent[]
   ): BattleTurnResult {
-    return executeDoubleRoundForBattleState(
+    const res = executeDoubleRoundForBattleState(
       this,
       playerAction,
       events,
-      (attacker, defender, move, evts, mult) =>
-        this.executeMove(attacker, defender, move, evts, mult),
+      (attacker, defender, move, evts, mult, wentFirst) =>
+        this.executeMove(attacker, defender, move, evts, mult, wentFirst),
       (evts) => this.applyEndOfTurnResiduals(evts)
     );
+    if (res.isBattleOver) {
+      this.restoreAllBackups();
+    }
+    return res;
+  }
+
+  private restoreAllBackups(): void {
+    const combatants = [
+      this.playerPokemon,
+      this.playerPartner,
+      this.enemyPokemon,
+      this.enemyPartner,
+    ].filter((p): p is PokemonInstance => Boolean(p));
+    for (const c of combatants) {
+      restoreVolatileBackups(c, this.volatiles.get(c.uid));
+    }
   }
 
   private checkFaints(events: BattleEvent[]): BattleTurnResult | null {
@@ -478,6 +608,7 @@ export class BattleStateMachine {
       events.push({ type: 'FAINT', targetId: this.enemyPokemon.uid });
       events.push({ type: 'MESSAGE', text: `${this.enemyPokemon.nickname} fainted!` });
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -493,6 +624,7 @@ export class BattleStateMachine {
       events.push({ type: 'FAINT', targetId: this.playerPokemon.uid });
       events.push({ type: 'MESSAGE', text: `${this.playerPokemon.nickname} fainted!` });
       this.isBattleOver = true;
+      this.restoreAllBackups();
       return {
         turnNumber: this.turnCount,
         events,
@@ -513,14 +645,30 @@ export class BattleStateMachine {
 
     executeEndOfTurnResiduals({
       combatants,
-      weather: this.stadiumRules?.weather,
+      weather: this.weatherState.weather,
+      weatherState: this.weatherState,
       isDoubleBattle: this.isDoubleBattle,
       events,
+      volatiles: this.volatiles,
+      getOpponent: (pkmn) => {
+        const isPlayerSide = pkmn === this.playerPokemon || pkmn === this.playerPartner;
+        if (isPlayerSide) {
+          return this.enemyPokemon.currentHp > 0 ? this.enemyPokemon : this.enemyPartner;
+        }
+        return this.playerPokemon.currentHp > 0 ? this.playerPokemon : this.playerPartner;
+      },
     });
+    tickEncoreEndOfTurn(combatants, this.volatiles, events);
+    tickSideScreens(this.sides, events);
+    clearEndOfTurnProtectAndEndure(this.volatiles);
   }
 
-  public getWeatherDamageMultiplier(moveType: PokemonType): number {
-    return calculateWeatherMultiplier(moveType, this.stadiumRules?.weather);
+  public setTrainerAI(opts: TrainerAIOptions): void {
+    applyTrainerAIOptions(this, opts);
+  }
+
+  public getWeatherDamageMultiplier(moveType: PokemonType, moveId?: string): number {
+    return calculateWeatherMultiplier(moveType, this.weatherState.weather, moveId);
   }
 
   private executeMove(
@@ -528,17 +676,54 @@ export class BattleStateMachine {
     defender: PokemonInstance,
     move: MoveData,
     events: BattleEvent[],
-    spreadMultiplier: number = 1.0
+    spreadMultiplier: number = 1.0,
+    wentFirst: boolean = false,
+    extra?: { defenderIsSwitching?: boolean; preferredBatonPassTarget?: PokemonInstance }
   ): void {
+    const firstNewEvent = events.length;
+    const isAttackerPlayerSide =
+      attacker === this.playerPokemon || attacker === this.playerPartner;
+    const isDefenderPlayerSide =
+      defender === this.playerPokemon || defender === this.playerPartner;
+    const allCombatants = [
+      this.playerPokemon,
+      this.playerPartner,
+      this.enemyPokemon,
+      this.enemyPartner,
+    ].filter((p): p is PokemonInstance => Boolean(p));
+
     executeCombatMove({
-      attacker,
-      defender,
-      move,
-      events,
-      spreadMultiplier,
+      attacker, defender, move, events, spreadMultiplier,
       furyCutterStreaks: this.furyCutterStreaks,
-      weather: this.stadiumRules?.weather,
+      weather: this.weatherState.weather,
+      weatherState: this.weatherState,
+      attackerParty: isAttackerPlayerSide ? (this.playerParty ?? [attacker]) : this.enemyParty,
+      hitTaken: this.hitsTaken.get(attacker.uid),
+      volatiles: this.volatiles,
+      wentFirst,
+      attackerScreens: isAttackerPlayerSide ? this.sides.player : this.sides.enemy,
+      defenderScreens: isDefenderPlayerSide ? this.sides.player : this.sides.enemy,
+      allCombatants,
+      defenderIsSwitching: extra?.defenderIsSwitching,
+      preferredBatonPassTarget: extra?.preferredBatonPassTarget,
+      onBatonPass: (incoming) => executeBatonPassSwap({ state: this, attacker, defender, incoming, isAttackerPlayerSide, events }),
+      isTrainerBattle: Boolean(this.enemyParty),
+      battleType: this.battleType,
+      defenderParty: isDefenderPlayerSide ? (this.playerParty ?? [defender]) : this.enemyParty,
+      onWildFlee: (runnerId) => { events.push({ type: 'FLEE', runnerId, success: true }); this.isBattleOver = true; },
+      onForcedSwitch: (incoming) => executeForcedSwitchSwap({ state: this, defender, incoming, isDefenderPlayerSide, events }),
     });
+    for (let i = firstNewEvent; i < events.length; i++) {
+      const ev = events[i];
+      if (ev.type !== 'DAMAGE' || ev.targetId !== defender.uid) continue;
+      this.hitsTaken.set(defender.uid, {
+        attackerId: attacker.uid,
+        moveId: move.id,
+        category: move.category,
+        damage: ev.damage,
+      });
+      recordBideDamage(this.volatiles.get(defender.uid), ev.damage);
+    }
   }
 
   private applyBattleItemEffect(

@@ -56,6 +56,12 @@ export class RoamingManager {
     this.initRoamers(initiallyAwakened);
   }
 
+  /** New game: both beasts are back asleep in the Burned Tower, neither caught nor fainted. */
+  public reset(): void {
+    this.roamers.clear();
+    this.initRoamers(false);
+  }
+
   public static isJohtoGrassRoute(mapId: string): boolean {
     return JOHTO_GRASS_ROUTES.has(mapId);
   }
@@ -139,6 +145,7 @@ export class RoamingManager {
       storyFlags?: Iterable<string>;
     }
   ): void {
+    this.reset();
     if (Array.isArray(savedRoamers)) {
       for (const saved of savedRoamers) {
         if (!saved || !saved.speciesId) continue;

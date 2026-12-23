@@ -2182,7 +2182,17 @@
     }
   },
   "warps": [],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 7,
+      "y": 27,
+      "speaker": "SIGN",
+      "pages": [
+        "ROUTE 1",
+        "PALLET TOWN - VIRIDIAN CITY"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "pidgey",

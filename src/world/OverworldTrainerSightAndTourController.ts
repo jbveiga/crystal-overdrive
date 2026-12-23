@@ -461,7 +461,6 @@ export class OverworldTrainerSightAndTourController {
         storyFlags.add('ALAN_GAVE_FIRE_STONE');
         if (!inventory.items) inventory.items = {};
         inventory.items['fire-stone'] = (inventory.items['fire-stone'] || 0) + 1;
-        inventory.items['fire_stone'] = (inventory.items['fire_stone'] || 0) + 1;
         BattleAudio.playOverworldSound('KEY_ITEM');
         overworldHUD.showToast('🔥 Received FIRE STONE from Schoolboy Alan!');
       } else {
@@ -474,7 +473,6 @@ export class OverworldTrainerSightAndTourController {
         storyFlags.add('GINA_GAVE_LEAF_STONE');
         if (!inventory.items) inventory.items = {};
         inventory.items['leaf-stone'] = (inventory.items['leaf-stone'] || 0) + 1;
-        inventory.items['leaf_stone'] = (inventory.items['leaf_stone'] || 0) + 1;
         BattleAudio.playOverworldSound('KEY_ITEM');
         overworldHUD.showToast('🍃 Received LEAF STONE from Picnicker Gina!');
       } else {
@@ -487,7 +485,6 @@ export class OverworldTrainerSightAndTourController {
         storyFlags.add('DANA_GAVE_THUNDERSTONE');
         if (!inventory.items) inventory.items = {};
         inventory.items['thunder-stone'] = (inventory.items['thunder-stone'] || 0) + 1;
-        inventory.items['thunderstone'] = (inventory.items['thunderstone'] || 0) + 1;
         BattleAudio.playOverworldSound('KEY_ITEM');
         overworldHUD.showToast('⚡ Received THUNDERSTONE from Lass Dana!');
       } else {
@@ -500,7 +497,6 @@ export class OverworldTrainerSightAndTourController {
         storyFlags.add('TULLY_GAVE_WATER_STONE');
         if (!inventory.items) inventory.items = {};
         inventory.items['water-stone'] = (inventory.items['water-stone'] || 0) + 1;
-        inventory.items['water_stone'] = (inventory.items['water_stone'] || 0) + 1;
         BattleAudio.playOverworldSound('KEY_ITEM');
         overworldHUD.showToast('🌊 Received WATER STONE from Fisher Tully!');
       } else {

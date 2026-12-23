@@ -1,8 +1,7 @@
 /**
  * @fileoverview Domain type contracts for Pokémon entities, stats, moves, evolutions, and storage.
  * @module types/pokemon
- * @layer types
- */
+ * @layer types */
 
 export type PokemonType =
   | 'Normal' | 'Fire' | 'Water' | 'Grass' | 'Electric' | 'Ice'
@@ -39,11 +38,15 @@ export interface MoveData {
   leavesOneHp?: boolean;
   inflictsStatus?: StatusCondition;
   secondaryStatus?: { status: StatusCondition; chance: number };
+  flinchChance?: number;
+  confusionChance?: number;
+  inflictsConfusion?: boolean;
   statChanges?: { target: 'self' | 'foe'; stat: StatId; stages: number };
   healFraction?: number;
   drainFraction?: number;
   recoilFraction?: number;
-  fixedDamage?: number | 'level' | 'half_current_hp';
+  fixedDamage?: number | 'level' | 'half_current_hp' | 'psywave';
+  multiHit?: '2-5' | '2' | 'triplekick';
   isWeatherHeal?: boolean;
   isRest?: boolean;
 }

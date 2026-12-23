@@ -184,7 +184,7 @@ describe('Story Arc B: Ruins of Alph & Celebi Time-Travel Story Arc', () => {
     // Trigger victory callback
     battleCall[1]?.onVictory();
     expect(ctx.storyFlags.has('celebi_giovanni_memory_complete')).toBe(true);
-    expect(ctx.inventory.items['master_ball']).toBe(1);
-    expect(ctx.inventory.balls['master_ball']).toBe(1);
+    expect(ctx.inventory.items['master_ball']).toBeUndefined();
+    expect(ctx.inventory.balls['master-ball']).toBe(1);
   });
 });

@@ -261,6 +261,14 @@ export class MissionManager {
   }
 
   public deserialize(data: Record<string, SerializedMissionState> | undefined): void {
+    this.missions.clear();
+    for (const m of createDefaultMissions()) {
+      this.missions.set(m.id, {
+        ...m,
+        steps: m.steps.map((s) => ({ ...s })),
+        rewards: m.rewards.map((r) => ({ ...r })),
+      });
+    }
     if (!data) return;
     for (const [id, state] of Object.entries(data)) {
       const mission = this.missions.get(id);

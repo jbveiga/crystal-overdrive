@@ -542,7 +542,8 @@ export class MapManager {
     activeRoamerSpeciesId?: string,
     rng: () => number = Math.random,
     timeOfDay?: 'MORNING' | 'DAY' | 'NIGHT',
-    isBugContestActive: boolean = false
+    isBugContestActive: boolean = false,
+    hasCleanseTag: boolean = false
   ): WildEncounterResult | null {
     return MapEncounterAndSpatialLookup.rollWildEncounter({
       currentMap: this.currentMap,
@@ -562,6 +563,7 @@ export class MapManager {
         this.stepsSinceGraceEnd = steps;
       },
       isBugContestActive,
+      hasCleanseTag,
     });
   }
 

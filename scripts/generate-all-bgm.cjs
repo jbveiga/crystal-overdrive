@@ -771,12 +771,236 @@ function renderPatternToWav(pattern) {
   return Buffer.concat([header, data]);
 }
 
+const NOTE_SEMITONE = {
+  'C_': 0, 'C#': 1, 'D_': 2, 'D#': 3, 'E_': 4, 'F_': 5,
+  'F#': 6, 'G_': 7, 'G#': 8, 'A_': 9, 'A#': 10, 'B_': 11,
+};
+
+const DUTY_MAP = { 0: 0.125, 1: 0.25, 2: 0.5, 3: 0.75 };
+
+function noteFreqHz(noteName, octave) {
+  const semi = NOTE_SEMITONE[noteName];
+  if (semi === undefined) return null;
+  const midi = (octave + 1) * 12 + semi;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function parsePokecrystalChannel(asmSrc, channelLabel, nextLabelPattern) {
+  const re = new RegExp(`${channelLabel}:([\\s\\S]*?)(?=\\n${nextLabelPattern}|\\s*$)`);
+  const match = asmSrc.match(re);
+  if (!match) throw new Error(`Missing channel label: ${channelLabel}`);
+  const rawLines = match[1].split(/\r?\n/).map((l) => l.split(';')[0].trim()).filter(Boolean);
+  const inst = [];
+  const labels = {};
+  for (const l of rawLines) {
+    if (l.endsWith(':')) labels[l.slice(0, -1)] = inst.length;
+    else inst.push(l);
+  }
+
+  let tempo = 128;
+  let speed = 12;
+  let oct = 4;
+  let duty = 0.5;
+  let vol = 11;
+  let time = 0;
+  const events = [];
+  const callStack = [];
+  const loopCounts = {};
+  let pc = 0;
+  let guard = 0;
+
+  while (pc < inst.length && guard++ < 20000) {
+    const l = inst[pc++];
+    let m;
+    if ((m = l.match(/^tempo (\d+)/))) tempo = Number(m[1]);
+    else if ((m = l.match(/^note_type (\d+)(?:,\s*(\d+),\s*(-?\d+))?/))) {
+      speed = Number(m[1]);
+      if (m[2] !== undefined) vol = Number(m[2]);
+    } else if ((m = l.match(/^drum_speed (\d+)/))) {
+      speed = Number(m[1]);
+    } else if ((m = l.match(/^octave (\d+)/))) {
+      oct = Number(m[1]);
+    } else if ((m = l.match(/^duty_cycle (\d+)/))) {
+      duty = DUTY_MAP[Number(m[1])] ?? 0.5;
+    } else if ((m = l.match(/^volume_envelope (\d+),\s*(-?\d+)/))) {
+      vol = Number(m[1]);
+    } else if ((m = l.match(/^note ([A-G][#_]),\s*(\d+)/))) {
+      const dur = Number(m[2]) * speed;
+      events.push({ startTick: time, durTicks: dur, freq: noteFreqHz(m[1], oct), duty, vol });
+      time += dur;
+    } else if ((m = l.match(/^rest (\d+)/))) {
+      time += Number(m[1]) * speed;
+    } else if ((m = l.match(/^drum_note (\d+),\s*(\d+)/))) {
+      const dur = Number(m[2]) * speed;
+      // Drumkit3: 2 = Snare13, 3 = Snare14
+      const noise = Number(m[1]) === 2 ? 'SNARE' : 'HAT';
+      events.push({ startTick: time, durTicks: dur, noise });
+      time += dur;
+    } else if ((m = l.match(/^sound_call (\.[a-z0-9_]+)/))) {
+      if (labels[m[1]] === undefined) throw new Error(`Missing call target ${m[1]} in ${channelLabel}`);
+      callStack.push(pc);
+      pc = labels[m[1]];
+    } else if (l === 'sound_ret') {
+      if (!callStack.length) break;
+      pc = callStack.pop();
+    } else if ((m = l.match(/^sound_loop (\d+),\s*(\.[a-z0-9_]+)/))) {
+      const cnt = Number(m[1]);
+      if (cnt === 0) break;
+      const key = pc - 1;
+      loopCounts[key] = (loopCounts[key] || 0) + 1;
+      if (loopCounts[key] < cnt) pc = labels[m[2]];
+      else delete loopCounts[key];
+    }
+  }
+
+  return { tempo, totalTicks: time, events };
+}
+
+function renderPokecrystalAsmToWav(asmPath, rootLabel) {
+  const asmSrc = fs.readFileSync(asmPath, 'utf8');
+  const ch1 = parsePokecrystalChannel(asmSrc, `${rootLabel}_Ch1`, `${rootLabel}_Ch`);
+  const ch2 = parsePokecrystalChannel(asmSrc, `${rootLabel}_Ch2`, `${rootLabel}_Ch`);
+  const ch3 = parsePokecrystalChannel(asmSrc, `${rootLabel}_Ch3`, `${rootLabel}_Ch`);
+  const ch4 = parsePokecrystalChannel(asmSrc, `${rootLabel}_Ch4`, `${rootLabel}_Ch`);
+
+  const totalTicks = ch1.totalTicks;
+  if (ch2.totalTicks !== totalTicks || ch3.totalTicks !== totalTicks || ch4.totalTicks !== totalTicks) {
+    throw new Error(
+      `Channel length mismatch in ${rootLabel}: ${ch1.totalTicks}/${ch2.totalTicks}/${ch3.totalTicks}/${ch4.totalTicks}`
+    );
+  }
+
+  // pokecrystal tempo formula: BPM = (60 * 59.7275 * 256) / (tempo * 48)
+  const bpm = (60 * 59.7275 * 256) / (ch1.tempo * 48);
+  const tickSec = 60 / (bpm * 48); // 48 ticks per quarter note at note_type 12
+  const durationSec = totalTicks * tickSec;
+  const totalSamples = Math.floor(sr * durationSec);
+  const floatBuf = new Float32Array(totalSamples);
+
+  const addTone = (startTime, dur, freq, kind, duty, vol) => {
+    if (!freq || freq <= 0) return;
+    const startSample = Math.max(0, Math.floor(startTime * sr));
+    const endSample = Math.min(totalSamples, Math.floor((startTime + dur) * sr));
+    const len = endSample - startSample;
+    if (len <= 0) return;
+
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      const dt = i / sr;
+      const progress = i / len;
+      const instFreq =
+        kind === 'pulse' && dt > 0.14
+          ? freq * (1 + 0.004 * Math.sin(2 * Math.PI * 5.6 * (dt - 0.14)))
+          : freq;
+      phase += instFreq / sr;
+      const p = phase - Math.floor(phase);
+      let s = 0;
+      if (kind === 'pulse') {
+        s = p < duty ? 1.0 : -1.0;
+      } else {
+        const tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p;
+        s = Math.round(tri * 7.5) / 7.5;
+      }
+      const attack = Math.min(1, dt / 0.004);
+      const decay = Math.pow(1 - progress, kind === 'wave' ? 0.45 : 0.72);
+      floatBuf[startSample + i] += s * vol * attack * decay;
+    }
+  };
+
+  const addNoise = (startTime, noiseType) => {
+    const dur = noiseType === 'SNARE' ? 0.075 : 0.028;
+    const clockHz = noiseType === 'SNARE' ? 1350 : 4800;
+    const vol = noiseType === 'SNARE' ? 0.11 : 0.065;
+    const startSample = Math.max(0, Math.floor(startTime * sr));
+    const endSample = Math.min(totalSamples, Math.floor((startTime + dur) * sr));
+    const len = endSample - startSample;
+    if (len <= 0) return;
+
+    let lfsr = 0x7fff;
+    const samplesPerStep = Math.max(1, Math.floor(sr / (clockHz * 4)));
+    let currentBit = 1;
+    for (let i = 0; i < len; i++) {
+      if (i % samplesPerStep === 0) {
+        const xorBit = (lfsr & 1) ^ ((lfsr >> 1) & 1);
+        lfsr = (lfsr >> 1) | (xorBit << 14);
+        currentBit = (lfsr & 1) === 0 ? 1.0 : -1.0;
+      }
+      const env = Math.pow(1 - i / len, 1.4);
+      floatBuf[startSample + i] += currentBit * vol * env;
+    }
+  };
+
+  for (const e of ch1.events) {
+    addTone(e.startTick * tickSec, e.durTicks * tickSec * 0.92, e.freq, 'pulse', e.duty, 0.20 * (e.vol / 11));
+  }
+  for (const e of ch2.events) {
+    addTone(e.startTick * tickSec, e.durTicks * tickSec * 0.92, e.freq, 'pulse', e.duty, 0.18 * (e.vol / 11));
+  }
+  for (const e of ch3.events) {
+    addTone(e.startTick * tickSec, e.durTicks * tickSec * 0.94, e.freq, 'wave', 0.5, 0.24);
+  }
+  for (const e of ch4.events) {
+    addNoise(e.startTick * tickSec, e.noise);
+  }
+
+  const data = Buffer.alloc(totalSamples * 2);
+  let prev = 0;
+  const alpha = 0.42;
+  for (let i = 0; i < totalSamples; i++) {
+    const filtered = prev + alpha * (floatBuf[i] - prev);
+    prev = filtered;
+    const clamped = Math.max(-0.98, Math.min(0.98, filtered));
+    data.writeInt16LE(Math.floor(clamped * 32767), i * 2);
+  }
+
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(sr, 24);
+  header.writeUInt32LE(sr * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(data.length, 40);
+
+  return Buffer.concat([header, data]);
+}
+
+const ASM_TRACKS = {
+  bgm_battle_tower_theme: {
+    asmPath: path.join(projectRoot, 'scripts/pokecrystal_raw/audio__music__battletowertheme.asm'),
+    rootLabel: 'Music_BattleTowerTheme',
+  },
+};
+
+const requestedNames = new Set(process.argv.slice(2));
 const trackEntries = Object.entries(PATTERNS);
 // Also include bgm_ecruteak alias for backward compatibility
 trackEntries.push(['bgm_ecruteak', PATTERNS.bgm_ecruteak_city]);
 
-for (const [name, pattern] of trackEntries) {
-  const wavBuf = renderPatternToWav(pattern);
+const allEntries = [
+  ...trackEntries.map(([name, pattern]) => ({ name, render: () => renderPatternToWav(pattern) })),
+  ...Object.entries(ASM_TRACKS).map(([name, spec]) => ({
+    name,
+    render: () => renderPokecrystalAsmToWav(spec.asmPath, spec.rootLabel),
+  })),
+];
+
+const selectedEntries = requestedNames.size > 0
+  ? allEntries.filter((entry) => requestedNames.has(entry.name))
+  : allEntries;
+
+if (requestedNames.size > 0 && selectedEntries.length === 0) {
+  throw new Error(`Unknown BGM track(s): ${Array.from(requestedNames).join(', ')}`);
+}
+
+for (const { name, render } of selectedEntries) {
+  const wavBuf = render();
   const wavPath = path.join(tmpDir, `${name}.wav`);
   fs.writeFileSync(wavPath, wavBuf);
 
@@ -790,4 +1014,4 @@ for (const [name, pattern] of trackEntries) {
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
-console.log(`✅ All ${trackEntries.length} Gen 2 BGM tracks generated successfully!`);
+console.log(`✅ All ${selectedEntries.length} Gen 2 BGM tracks generated successfully!`);

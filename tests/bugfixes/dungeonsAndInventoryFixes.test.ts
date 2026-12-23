@@ -127,8 +127,9 @@ describe('Ruins of Alph Chambers and Encounters', () => {
   });
 
   it('restricts wild Unown encounters exclusively to ruins_of_alph_inner_chamber', () => {
-    // Outside grassEncounters must be empty
-    expect(ruinsOutside.grassEncounters).toHaveLength(0);
+    // Original johto_grass.asm has 21 grass slots (Natu/Smeargle/Wooper/Quagsire) on Ruins of Alph Outside, with no Unown
+    expect(ruinsOutside.grassEncounters).toHaveLength(21);
+    expect(ruinsOutside.grassEncounters.some((s: any) => s.speciesId === 'unown')).toBe(false);
 
     // Classification checks
     expect(isDungeonOrCaveMap('ruins_of_alph_outside')).toBe(false);

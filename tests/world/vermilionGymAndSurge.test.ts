@@ -238,8 +238,8 @@ describe('TICKET-BATTLE-VERMILION-GYM-SURGE-01: Vermilion Gym, Lt. Surge & Fan C
     });
   });
 
-  describe('4. Lt. Surge Boss Battle, ThunderBadge & TM34 Swagger', () => {
-    it('triggers Lt. Surge boss battle with authentic 5-Pokémon roster and awards ThunderBadge & TM34', async () => {
+  describe('4. Lt. Surge Boss Battle & ThunderBadge (no TM)',() => {
+    it('triggers Lt. Surge boss battle with authentic 5-Pokémon roster and awards ThunderBadge and no TM', async () => {
       const npcs = createKantoVermilionNpcs();
       const surgeNpc = npcs.vermilion_gym.find((n) => n.id === 'vermilion_gym_surge');
       expect(surgeNpc).toBeDefined();
@@ -296,9 +296,9 @@ describe('TICKET-BATTLE-VERMILION-GYM-SURGE-01: Vermilion Gym, Lt. Surge & Fan C
       expect(ctx.storyFlags.has('surge_defeated')).toBe(true);
       expect(ctx.storyFlags.has('thunder_badge')).toBe(true);
       expect(ctx.inventory.badges).toContain('thunder');
-      expect(ctx.inventory.tms).toContain('TM34');
-      expect(dialogText).toContain('received the THUNDERBADGE');
-      expect(dialogText).toContain('TM34 contains SWAGGER');
+      expect(ctx.inventory.tms).toEqual([]);
+      expect(dialogText).toContain('received THUNDERBADGE.');
+      expect(dialogText).not.toContain('TM34');
 
       // Subsequent interaction recognizes defeat
       dialogText = '';

@@ -1146,7 +1146,24 @@
       "targetY": 17
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 5,
+      "y": 11,
+      "speaker": "SIGN",
+      "pages": [
+        "KANTO POWER PLANT"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "speaker": "POKéMON CENTER",
+      "pages": [
+        "Heal Your #MON! #MON CENTER"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "spearow",

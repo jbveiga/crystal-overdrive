@@ -30,6 +30,9 @@ export interface TriggerBattleOptions {
   /** The wild battle started from a fishing rod bite (BATTLETYPE_FISH). */
   isFishing?: boolean;
   trainerName?: string;
+  trainerId?: string;
+  trainerClass?: string;
+  inBattleTower?: boolean;
   trainerTeam?: PokemonInstance[];
   doubleConfig?: DoubleBattleConfig;
   stadiumBadgeLabel?: string;

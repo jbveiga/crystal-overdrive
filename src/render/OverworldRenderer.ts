@@ -14,7 +14,10 @@ import {
   AssetManifestQueue,
   type ManifestQueueOptions,
 } from '../core/AssetManifestQueue';
+import type { TimeOfDay } from '../core/GameClock';
+import { followsClock } from '../world/map/clockMaps';
 import { ANIMATED_WATER_TILES } from './tileConstants';
+import { OverworldTodTextureCache } from './timeOfDayPalette';
 import {
   OverworldNpcAndItemSprites,
   NPC_SHEET_PATHS,
@@ -41,7 +44,12 @@ export class OverworldRenderer {
   // Textures
   private tileTextures: Map<string, Texture> = new Map();
   private waterAnimFrames: Map<string, [Texture, Texture, Texture, Texture]> = new Map();
-  private animatedWaterSprites: Array<{ sprite: Sprite; frames: [Texture, Texture, Texture, Texture] }> = [];
+  private animatedWaterSprites: Array<{ sprite: Sprite; frames: [Texture, Texture, Texture, Texture]; tileName?: string }> = [];
+  private renderedClockTiles: Array<{ sprite: Sprite; tileName: string }> = [];
+  private todCache: OverworldTodTextureCache = new OverworldTodTextureCache();
+  private activeTimeOfDay: TimeOfDay = 'DAY';
+  private pendingTodLoadPeriod: TimeOfDay | null = null;
+  private caveLighting: 'normal' | 'dark' | 'lit' = 'normal';
   private animatedWhirlpools: Array<{ container: Container; speed: number }> = [];
   private cachedLookupMap?: (mapId: string) => MapData | undefined;
   private waterAnimState = { timer: 0, step: 0 };
@@ -270,6 +278,8 @@ export class OverworldRenderer {
   }
 
   private renderMapChunk(map: MapData, offsetTileX: number, offsetTileY: number, isNight: boolean = false): void {
+    const isClockMap = followsClock(map.id);
+    const period = this.activeTimeOfDay;
     OverworldTileLayerRenderer.renderMapChunk({
       map,
       offsetTileX,
@@ -282,6 +292,14 @@ export class OverworldRenderer {
       mapContainer: this.mapContainer,
       animatedWaterSprites: this.animatedWaterSprites,
       animatedWhirlpools: this.animatedWhirlpools,
+      isClockMap,
+      resolveTileTexture: isClockMap
+        ? (tileName) => this.todCache.resolveTile(tileName, period, true, this.tileTextures)
+        : undefined,
+      resolveWaterFrames: isClockMap
+        ? (tileName) => this.todCache.resolveWaterFrames(tileName, period, true, this.waterAnimFrames)
+        : undefined,
+      renderedClockTiles: isClockMap ? this.renderedClockTiles : undefined,
     });
   }
 
@@ -290,36 +308,13 @@ export class OverworldRenderer {
     lookupMap?: (mapId: string) => MapData | undefined,
     queueOptions?: ManifestQueueOptions
   ): Promise<void> {
-    const tileNamesToLoad = new Set<string>();
-    const missingSpriteTypes: NpcSpriteType[] = [];
+    const period = this.activeTimeOfDay;
     const mapsToScan = [map, ...this.getConnectedMaps(map, lookupMap)];
+    const { tileNamesToLoad, todTilesToLoad, missingSpriteTypes } = this.todCache.collectMissingForMaps(
+      mapsToScan, period, this.tileTextures, this.npcFrames, this.lookupMapNpcs
+    );
 
-    for (let mIdx = 0; mIdx < mapsToScan.length; mIdx++) {
-      const m = mapsToScan[mIdx];
-      if (m.tileMap) {
-        for (let i = 0; i < m.tileMap.length; i++) {
-          const name = m.tileMap[i];
-          if (name && !this.tileTextures.has(name)) tileNamesToLoad.add(name);
-        }
-      }
-      if (m.overlayMap) {
-        for (let i = 0; i < m.overlayMap.length; i++) {
-          const name = m.overlayMap[i];
-          if (name && !this.tileTextures.has(name)) tileNamesToLoad.add(name);
-        }
-      }
-      if (this.lookupMapNpcs) {
-        const npcs = this.lookupMapNpcs(m.id);
-        for (let j = 0; j < npcs.length; j++) {
-          const st = npcs[j].spriteType || 'boy';
-          if (!this.npcFrames.has(st) && !missingSpriteTypes.includes(st)) {
-            missingSpriteTypes.push(st);
-          }
-        }
-      }
-    }
-
-    if (tileNamesToLoad.size === 0 && missingSpriteTypes.length === 0) return;
+    if (tileNamesToLoad.size === 0 && todTilesToLoad.size === 0 && missingSpriteTypes.length === 0) return;
 
     const manifest = new AssetManifestQueue();
     for (const name of tileNamesToLoad) {
@@ -348,6 +343,17 @@ export class OverworldRenderer {
       });
     }
 
+    for (const name of todTilesToLoad) {
+      manifest.enqueue({
+        id: `tod_tile:${period}:${name}`,
+        label: `Loading ${period.toLowerCase()} tile ${name}.png`,
+        category: 'TILE_TEXTURE',
+        execute: async () => {
+          await this.todCache.loadTile(name, period);
+        },
+      });
+    }
+
     for (const spriteType of missingSpriteTypes) {
       manifest.enqueue({
         id: `npc_sprite:${spriteType}`,
@@ -369,6 +375,9 @@ export class OverworldRenderer {
       lookupMap,
       tileTextures: this.tileTextures,
       waterAnimFrames: this.waterAnimFrames,
+      onActiveTileNames: this.todCache
+        ? (activeTileNames) => this.todCache.evictUnused(activeTileNames)
+        : undefined,
     });
   }
 
@@ -411,6 +420,7 @@ export class OverworldRenderer {
     }
     this.animatedWaterSprites.length = 0;
     this.animatedWhirlpools.length = 0;
+    this.renderedClockTiles.length = 0;
     this.currentRenderedMap = map;
     this.tileSize = map.tileSize;
     this.lastCullState.camX = Number.NaN;
@@ -435,15 +445,23 @@ export class OverworldRenderer {
 
     const grassTex = this.tileTextures.get('grass') || Texture.WHITE;
     const isOutdoor = Object.keys(map.connections || {}).length > 0;
-    const rtc = this.getTimeOfDayTint();
-    this.mapContainer.tint = isOutdoor ? rtc.tint : 0xffffff;
-    const isNight = isOutdoor && rtc.period === 'NIGHT';
+    const isClockMap = followsClock(map.id);
+    this.mapContainer.tint = 0xffffff;
+    const isNight = isClockMap && this.activeTimeOfDay === 'NIGHT';
 
     if (map.tileMap && map.tileMap.length === map.width * map.height) {
       if (isOutdoor) {
         const treeTallTex = this.tileTextures.get('tree_tall_0') || Texture.WHITE;
-        const treeTopTex = this.tileTextures.get('jt_1e_1f_2e_2f') || treeTallTex;
-        const treeBotTex = this.tileTextures.get('jt_2e_2f_3e_3f') || treeTallTex;
+        const treeTopName = 'jt_1e_1f_2e_2f';
+        const treeBotName = 'jt_2e_2f_3e_3f';
+        const treeTopTex =
+          (isClockMap
+            ? this.todCache.resolveTile(treeTopName, this.activeTimeOfDay, true, this.tileTextures)
+            : this.tileTextures.get(treeTopName)) || treeTallTex;
+        const treeBotTex =
+          (isClockMap
+            ? this.todCache.resolveTile(treeBotName, this.activeTimeOfDay, true, this.tileTextures)
+            : this.tileTextures.get(treeBotName)) || treeTallTex;
         const padX = 16;
         const padY = 12;
 
@@ -471,6 +489,12 @@ export class OverworldRenderer {
             borderSprite.width = this.tileSize;
             borderSprite.height = this.tileSize;
             this.mapContainer.addChild(borderSprite);
+            if (isClockMap) {
+              this.renderedClockTiles.push({
+                sprite: borderSprite,
+                tileName: isEvenY ? treeTopName : treeBotName,
+              });
+            }
           }
         }
 
@@ -662,8 +686,44 @@ export class OverworldRenderer {
     });
   }
 
+  /** Dark caves hide the map (people and item balls stay visible, as in the original); FLASH shows it in night colours. */
+  public setCaveLighting(lighting: 'normal' | 'dark' | 'lit'): void {
+    if (lighting !== this.caveLighting) {
+      this.caveLighting = lighting;
+      this.mapContainer.visible = lighting !== 'dark';
+      this.app.renderer.background.color = lighting === 'dark' ? 0x080810 : 0x0f172a;
+    }
+    // Set on every call: renderMap() resets the tint of a newly drawn map.
+    if (lighting === 'lit') this.mapContainer.tint = 0x9aa8f8;
+  }
+
+  public getTimeOfDay(): TimeOfDay {
+    return this.activeTimeOfDay;
+  }
+
+  public setTimeOfDay(timeOfDay: TimeOfDay): void {
+    if (timeOfDay === this.activeTimeOfDay) return;
+    this.activeTimeOfDay = timeOfDay;
+    const map = this.currentRenderedMap;
+    if (!map || !followsClock(map.id)) return;
+    const swap = () => this.todCache.swapRenderedTextures(
+      timeOfDay, this.renderedClockTiles, this.animatedWaterSprites,
+      this.waterAnimState.step, this.tileTextures, this.waterAnimFrames
+    );
+    swap();
+    if (this.pendingTodLoadPeriod !== timeOfDay &&
+      this.todCache.hasMissingForPeriod(timeOfDay, this.renderedClockTiles, this.animatedWaterSprites)) {
+      this.pendingTodLoadPeriod = timeOfDay;
+      void this.ensureMapTilesLoaded(map, this.cachedLookupMap).then(() => {
+        if (this.pendingTodLoadPeriod === timeOfDay) this.pendingTodLoadPeriod = null;
+        if (this.activeTimeOfDay === timeOfDay && this.currentRenderedMap === map) swap();
+      });
+    }
+  }
+
   public updateAmbientLighting(timeOfDay: 'MORNING' | 'DAY' | 'NIGHT', isOutdoor: boolean): void {
     this.particlePoolAndVfx.updateAmbientLighting(timeOfDay, isOutdoor);
+    this.setTimeOfDay(timeOfDay);
   }
 
   public renderOverworldItems(

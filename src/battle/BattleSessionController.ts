@@ -22,7 +22,8 @@ import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
-import { EvolutionManager } from '../world/EvolutionManager';
+import { runPostBattleEvolutions } from './state/PostBattleEvolutionHelper';
+import { hasAmuletCoin } from './state/HeldItemEffects';
 
 export class BattleSessionController {
   /**
@@ -126,12 +127,17 @@ export class BattleSessionController {
       ctx.healPlayerParty();
       activePlayerPokemon = ctx.playerParty.find((p) => !p.isEgg) || ctx.playerParty[0];
     }
-    let battleSM = new BattleStateMachine(
-      activePlayerPokemon,
-      opponentPokemon,
-      options.isRoamer,
-      options.doubleConfig
-    );
+    const teams = { playerParty: ctx.playerParty, enemyParty: options.isTrainer ? (options.trainerTeam ?? [opponentPokemon]) : undefined };
+    let battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, options.isRoamer, options.doubleConfig), teams);
+    if (options.isTrainer) {
+      battleSM.setTrainerAI({
+        trainerClass: options.trainerClass,
+        trainerName: options.trainerName,
+        trainerId: options.trainerId,
+        isGymLeader: options.isGymLeader,
+        inBattleTower: options.inBattleTower,
+      });
+    }
 
     ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
     ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
@@ -265,7 +271,9 @@ export class BattleSessionController {
             if (options.isRoamer) {
               ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
             }
-            await ctx.battleHUD.showMessage('Got away safely!');
+            const fleeMsg =
+              runResult.events.find((e) => e.type === 'MESSAGE')?.text ?? 'Got away safely!';
+            await ctx.battleHUD.showMessage(fleeMsg);
             ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
             ctx.battleRenderer.endBattle();
             ctx.battleHUD.hide();
@@ -310,10 +318,27 @@ export class BattleSessionController {
         if (ev.type === 'MESSAGE') {
           await ctx.battleHUD.showMessage(ev.text);
         } else if (ev.type === 'SWITCH') {
-          activePlayerPokemon = ev.newPokemon;
-          await ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon);
-          ctx.battleHUD.setActivePlayerPokemon(activePlayerPokemon);
-          ctx.battleHUD.slideInHealthCard(true);
+          const isPlayerSwitch = ctx.playerParty.includes(ev.newPokemon);
+          if (isPlayerSwitch) {
+            activePlayerPokemon = ev.newPokemon;
+            await ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon);
+            ctx.battleHUD.setActivePlayerPokemon(activePlayerPokemon);
+            ctx.battleHUD.slideInHealthCard(true);
+          } else {
+            const oldOpponent = opponentPokemon;
+            const nextIdx = remainingTrainerParty.indexOf(ev.newPokemon);
+            if (nextIdx >= 0) {
+              remainingTrainerParty.splice(nextIdx, 1);
+            }
+            if (oldOpponent && oldOpponent !== ev.newPokemon && oldOpponent.currentHp > 0 && !remainingTrainerParty.includes(oldOpponent)) {
+              remainingTrainerParty.push(oldOpponent);
+            }
+            opponentPokemon = ev.newPokemon;
+            ctx.seenSpecies.add(opponentPokemon.speciesId);
+            await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
+            bindBattleHudForActiveFoe();
+            ctx.battleHUD.slideInHealthCard(false);
+          }
         } else if (ev.type === 'THROW_BALL') {
           ballGraphic = await ctx.battleRenderer.animateThrowBall(ev.ballId);
         } else if (ev.type === 'SHAKE' && ballGraphic) {
@@ -462,11 +487,12 @@ export class BattleSessionController {
               `🎉 ${member.nickname} grew to Lv. ${award.newLevel}!`
             );
 
-            // Level-Up Learnset Move Learning (Ticket 6.4)
-            const learnableMoveIds = await PokemonFactory.getLearnableMovesAtLevel(
-              member.speciesId,
-              award.newLevel
-            );
+            // As the original (engine/battle/core.asm .level_loop): the moves of every level
+            // gained, in order, checking the current moves at each one.
+            const learnableMoveIds: string[] = [];
+            for (let level = (award.oldLevel ?? award.newLevel - 1) + 1; level <= award.newLevel; level++) {
+              learnableMoveIds.push(...(await PokemonFactory.getLearnableMovesAtLevel(member.speciesId, level)));
+            }
 
             for (const newMoveId of learnableMoveIds) {
               const alreadyKnown = member.moves.some((m) => m.moveId === newMoveId);
@@ -542,7 +568,19 @@ export class BattleSessionController {
             opponentPokemon = remainingTrainerParty.shift()!;
             opponentPokemon.isTrapped = false;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
-            battleSM = new BattleStateMachine(activePlayerPokemon, opponentPokemon, false);
+            const prevAmuletCoin = battleSM.amuletCoinActive;
+            const prevTrainerClass = battleSM.trainerClass;
+            const prevTrainerItems = battleSM.trainerItems;
+            const prevPlayerUsedMoves = battleSM.playerUsedMoves;
+            const prevPlayerTurnsTaken = battleSM.playerTurnsTaken;
+            battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
+            battleSM.amuletCoinActive = prevAmuletCoin || battleSM.amuletCoinActive;
+            battleSM.trainerClass = prevTrainerClass;
+            battleSM.trainerName = options.trainerName || battleSM.trainerName;
+            battleSM.trainerItems = prevTrainerItems;
+            battleSM.inBattleTower = Boolean(options.inBattleTower);
+            battleSM.playerUsedMoves = prevPlayerUsedMoves;
+            battleSM.playerTurnsTaken = prevPlayerTurnsTaken;
             await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
             await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
             bindBattleHudForActiveFoe();
@@ -552,7 +590,8 @@ export class BattleSessionController {
 
           if (options.isTrainer) {
             const fullTrainerTeam = options.trainerTeam || [opponentPokemon];
-            const prizeMoney = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
+            const basePrize = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
+            const prizeMoney = battleSM.amuletCoinActive ? basePrize * 2 : basePrize;
             ctx.inventory.money += prizeMoney;
             await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
             await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
@@ -568,6 +607,9 @@ export class BattleSessionController {
               onSelected: async (nextPokemon: PokemonInstance) => {
                 activePlayerPokemon = nextPokemon;
                 battleSM.playerPokemon = nextPokemon;
+                if (hasAmuletCoin(nextPokemon)) {
+                  battleSM.amuletCoinActive = true;
+                }
                 battleSM.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
                 battleSM.isBattleOver = false;
                 await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);
@@ -619,65 +661,7 @@ export class BattleSessionController {
 
         // Check and run post-battle Level-Up Evolution sequences for any eligible party Pokémon
         if (result.winner === 'PLAYER') {
-          for (const member of ctx.playerParty) {
-            if (member.isEgg || member.currentHp <= 0) continue;
-            const evoCandidate = EvolutionManager.canEvolve(member, {
-              trigger: 'LEVEL_UP',
-              level: member.level,
-              timeOfDay: ctx.gameClock.getTimeOfDay(),
-            });
-            if (evoCandidate) {
-              const evoResult = await ctx.playEvolutionScene(member, evoCandidate.targetSpeciesId);
-              if (evoResult.evolved) {
-                const targetSpecies =
-                  evoResult.newSpeciesId || evoResult.targetSpecies || evoCandidate.targetSpeciesId;
-                if (member.speciesId.toLowerCase() !== targetSpecies.toLowerCase()) {
-                  EvolutionManager.executeEvolution(member, targetSpecies);
-                }
-                // The original marks an evolved species seen and caught (engine/pokemon/evolve.asm)
-                ctx.seenSpecies.add(member.speciesId);
-                ctx.caughtSpecies.add(member.speciesId);
-                const evoMoves = await PokemonFactory.getLearnableMovesAtLevel(
-                  member.speciesId,
-                  member.level
-                );
-                for (const moveId of evoMoves) {
-                  if (member.moves.some((m) => m.moveId === moveId)) continue;
-                  const moveData = PokemonFactory.getMoveData(moveId);
-                  if (member.moves.length < 4) {
-                    member.moves.push({
-                      moveId: moveData.id,
-                      currentPp: moveData.pp,
-                      maxPp: moveData.pp,
-                    });
-                    ctx.overworldHUD.showToast(`✨ ${member.nickname} learned ${moveData.name}!`);
-                  } else {
-                    const chosenSlot = await ctx.openMoveReplacementModal(member, moveData);
-                    if (chosenSlot !== null && chosenSlot >= 0 && chosenSlot < 4) {
-                      const replacedMove = member.moves[chosenSlot];
-                      let replacedName = replacedMove.moveId.toUpperCase();
-                      try {
-                        const replacedData = PokemonFactory.getMoveData(replacedMove.moveId);
-                        replacedName = replacedData.name;
-                      } catch {}
-                      member.moves[chosenSlot] = {
-                        moveId: moveData.id,
-                        currentPp: moveData.pp,
-                        maxPp: moveData.pp,
-                      };
-                      ctx.overworldHUD.showToast(
-                        `✨ ${member.nickname} forgot ${replacedName} and learned ${moveData.name}!`
-                      );
-                    } else {
-                      ctx.overworldHUD.showToast(
-                        `${member.nickname} did not learn ${moveData.name}.`
-                      );
-                    }
-                  }
-                }
-              }
-            }
-          }
+          await runPostBattleEvolutions(ctx);
         }
 
         ctx.saveCurrentGame();

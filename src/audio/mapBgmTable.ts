@@ -23,7 +23,8 @@ export type BgmTrackId =
   | 'bgm_trainer_battle'
   | 'bgm_gym_leader_battle'
   | 'bgm_evolution'
-  | 'bgm_suicune_battle';
+  | 'bgm_suicune_battle'
+  | 'bgm_battle_tower_theme';
 
 export type BattleBgmType = 'wild' | 'trainer' | 'gym_leader' | 'suicune';
 
@@ -64,7 +65,7 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   route_39_farmhouse: 'bgm_violet_city',
   route_40: 'bgm_route_29',
   route_40_battle_tower_gate: 'bgm_route_29',
-  battle_tower_outside: 'bgm_violet_city',
+  battle_tower_outside: 'bgm_battle_tower_theme',
   battle_tower_lobby: 'bgm_violet_city',
   route_41: 'bgm_route_29',
   route_42: 'bgm_route_29',

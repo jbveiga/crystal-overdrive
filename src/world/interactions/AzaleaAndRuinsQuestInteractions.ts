@@ -27,9 +27,13 @@ export function completeSlowpokeWellProtonVictory(ctx: NpcInteractionContext): v
       (n) => n.id !== 'azalea_well_grunt' && n.id !== 'azalea_gym_grunt'
     );
   }
-  if (!ctx.inventory.items) ctx.inventory.items = {};
-  ctx.inventory.items['lure-ball'] = (ctx.inventory.items['lure-ball'] || 0) + 1;
-  ctx.inventory.items['lure_ball'] = (ctx.inventory.items['lure_ball'] || 0) + 1;
+  if (!ctx.storyFlags.has('EVENT_KURT_GAVE_YOU_LURE_BALL')) {
+    if (!ctx.inventory.balls) ctx.inventory.balls = {};
+    ctx.inventory.balls['lure-ball'] = (ctx.inventory.balls['lure-ball'] || 0) + 1;
+    ctx.storyFlags.add('EVENT_KURT_GAVE_YOU_LURE_BALL');
+    ctx.storyFlags.add('APRICORN_CRAFTING_UNLOCKED');
+    ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
+  }
   BattleAudio.playOverworldSound('FANFARE');
   ctx.openDialogue(
     [
@@ -256,7 +260,6 @@ export function getAzaleaAndRuinsQuestInteractions(): NpcInteractionRegistration
           () => {
             ctx.storyFlags.add('GOT_KINGS_ROCK_IN_SLOWPOKE_WELL');
             if (!ctx.inventory.items) ctx.inventory.items = {};
-            ctx.inventory.items['kings_rock'] = (ctx.inventory.items['kings_rock'] || 0) + 1;
             ctx.inventory.items['kings-rock'] = (ctx.inventory.items['kings-rock'] || 0) + 1;
             BattleAudio.playOverworldSound('KEY_ITEM');
             ctx.saveCurrentGame();

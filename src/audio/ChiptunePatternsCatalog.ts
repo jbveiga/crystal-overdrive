@@ -261,4 +261,17 @@ export const CHIPTUNE_PATTERNS: Record<string, ChiptunePattern> = {
       s(N.Cs5, N.A4, N.A2, 'KICK', 1.9), s(N.E5, N.Cs5, N.E3, 'HAT'), s(N.D5, N.A4, N.D2, 'SNARE'), s(N.D6, N.A5, N.D3, 'CRASH'),
     ],
   },
+  bgm_battle_tower_theme: {
+    id: 'bgm_battle_tower_theme', bpm: 136, duty1: 0.5, duty2: 0.5,
+    steps: [
+      s(N.F4, N.C4, N.C3, 'HAT'), s(null, N.A3, N.F3, 'HAT'), s(N.F4, N.C4, N.C3, 'HAT', 1.8), s(null, null, N.F3, 'HAT'),
+      s(N.F4, N.A3, N.C3, 'HAT'), s(N.F4, N.A3, N.F3, 'HAT'), s(N.A4, N.C4, N.C3, 'HAT', 1.6), s(N.F4, N.A3, N.F3, 'SNARE'),
+      s(N.C5, N.F4, N.C3, 'HAT', 1.8), s(null, null, N.F3, 'HAT'), s(N.As4, N.F4, N.C3, 'HAT', 1.6), s(N.A4, N.F4, N.F3, 'HAT'),
+      s(N.As4, N.D4, N.C3, 'HAT', 1.6), s(N.F4, N.D4, N.F3, 'HAT'), s(N.C4, N.A3, N.C3, 'HAT', 2.0), s(null, null, N.C3, 'SNARE'),
+      s(N.F4, N.A3, N.C3, 'HAT'), s(null, N.C4, N.F3, 'HAT'), s(N.F4, N.A3, N.C3, 'HAT', 1.8), s(null, null, N.F3, 'HAT'),
+      s(N.C4, N.G3, N.C3, 'HAT'), s(N.F4, N.A3, N.F3, 'HAT'), s(N.C5, N.G4, N.E3, 'HAT', 1.8), s(N.As4, N.G4, N.C3, 'SNARE'),
+      s(N.A4, N.F4, N.C3, 'HAT', 1.8), s(N.G4, N.E4, N.C3, 'HAT'), s(N.F4, N.C4, N.F3, 'HAT', 1.8), s(null, null, N.C3, 'HAT'),
+      s(N.G4, N.D4, N.As2, 'HAT'), s(N.As4, N.F4, N.D3, 'HAT'), s(N.C5, N.G4, N.C3, 'SNARE', 1.6), s(N.E5, N.C5, N.G3, 'HAT'),
+    ],
+  },
 };

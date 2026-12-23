@@ -126,6 +126,9 @@ export class PokemonFactory {
     let trapsTarget = false;
     let inflictsStatus: StatusCondition | undefined = undefined;
     let secondaryStatus: MoveData['secondaryStatus'] = undefined;
+    let flinchChance: number | undefined = undefined;
+    let confusionChance: number | undefined = undefined;
+    let inflictsConfusion = false;
     let statChanges: MoveData['statChanges'] = undefined;
 
     if (dexMove.id === 'falseswipe') {
@@ -150,6 +153,43 @@ export class PokemonFactory {
       secondaryStatus = { status: 'PAR', chance: 0.3 };
     } else if (dexMove.id === 'poisonsting') {
       secondaryStatus = { status: 'PSN', chance: 0.3 };
+    } else if (dexMove.id === 'twineedle') {
+      secondaryStatus = { status: 'PSN', chance: 0.2 };
+    }
+
+    // Gen 2 flinch chances (data/moves/moves.asm: EFFECT_FLINCH_HIT, EFFECT_STOMP, EFFECT_TWISTER)
+    if (
+      dexMove.id === 'stomp' ||
+      dexMove.id === 'rollingkick' ||
+      dexMove.id === 'headbutt' ||
+      dexMove.id === 'bite' ||
+      dexMove.id === 'lowkick' ||
+      dexMove.id === 'rockslide' ||
+      dexMove.id === 'snore'
+    ) {
+      flinchChance = 0.3;
+    } else if (dexMove.id === 'twister') {
+      flinchChance = 0.2;
+    } else if (dexMove.id === 'boneclub' || dexMove.id === 'hyperfang') {
+      flinchChance = 0.1;
+    }
+
+    // Gen 2 confusion moves (data/moves/moves.asm: EFFECT_CONFUSE, EFFECT_CONFUSE_HIT, EFFECT_SWAGGER)
+    if (
+      dexMove.id === 'supersonic' ||
+      dexMove.id === 'confuseray' ||
+      dexMove.id === 'sweetkiss'
+    ) {
+      inflictsConfusion = true;
+    } else if (dexMove.id === 'psybeam' || dexMove.id === 'confusion') {
+      confusionChance = 0.1;
+    } else if (dexMove.id === 'dizzypunch') {
+      confusionChance = 0.2;
+    } else if (dexMove.id === 'dynamicpunch') {
+      confusionChance = 1.0;
+    } else if (dexMove.id === 'swagger') {
+      statChanges = { target: 'foe', stat: 'atk', stages: 2 };
+      inflictsConfusion = true;
     }
 
     if (dexMove.id === 'leer' || dexMove.id === 'tailwhip') {
@@ -180,7 +220,7 @@ export class PokemonFactory {
     }
 
     // Dynamically hydrate stat boosts & status conditions from @pkmn/dex for all remaining moves
-    if (!statChanges && dexMove.boosts) {
+    if (!statChanges && dexMove.boosts && dexMove.id !== 'curse') {
       const statMap: Record<string, 'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'acc' | 'eva'> = {
         atk: 'atk', def: 'def', spa: 'spa', spd: 'spd', spe: 'spe', accuracy: 'acc', evasion: 'eva',
       };
@@ -194,7 +234,7 @@ export class PokemonFactory {
     }
     if (!inflictsStatus && dexMove.status) {
       const statusMap: Record<string, StatusCondition> = {
-        par: 'PAR', slp: 'SLP', psn: 'PSN', tox: 'PSN', brn: 'BRN', frz: 'FRZ',
+        par: 'PAR', slp: 'SLP', psn: 'PSN', tox: 'TOX', brn: 'BRN', frz: 'FRZ',
       };
       if (statusMap[dexMove.status]) {
         inflictsStatus = statusMap[dexMove.status];
@@ -237,6 +277,39 @@ export class PokemonFactory {
       fixedDamage = 20;
     } else if (dexMove.id === 'superfang') {
       fixedDamage = 'half_current_hp';
+    } else if (dexMove.id === 'psywave') {
+      fixedDamage = 'psywave';
+    }
+
+    // Gen 2 multi-hit move effects (data/moves/moves.asm: EFFECT_MULTI_HIT, EFFECT_DOUBLE_HIT, EFFECT_POISON_MULTI_HIT, EFFECT_TRIPLE_KICK)
+    let multiHit: MoveData['multiHit'] = undefined;
+    if (
+      dexMove.id === 'doubleslap' ||
+      dexMove.id === 'cometpunch' ||
+      dexMove.id === 'furyattack' ||
+      dexMove.id === 'pinmissile' ||
+      dexMove.id === 'spikecannon' ||
+      dexMove.id === 'barrage' ||
+      dexMove.id === 'furyswipes' ||
+      dexMove.id === 'bonerush'
+    ) {
+      multiHit = '2-5';
+    } else if (dexMove.id === 'doublekick' || dexMove.id === 'bonemerang' || dexMove.id === 'twineedle') {
+      multiHit = '2';
+    } else if (dexMove.id === 'triplekick') {
+      multiHit = 'triplekick';
+    }
+
+    // Gen 2 values where the current Dex differs (data/moves/moves.asm)
+    let power = dexMove.basePower;
+    let accuracy = typeof dexMove.accuracy === 'number' ? dexMove.accuracy : 100;
+    if (dexMove.id === 'lowkick') {
+      power = 50;
+      accuracy = 90;
+    } else if (dexMove.id === 'psywave') {
+      accuracy = 80;
+    } else if (dexMove.id === 'beatup') {
+      power = 10;
     }
 
     const moveObj: MoveData = {
@@ -244,14 +317,17 @@ export class PokemonFactory {
       name: dexMove.name,
       type,
       category,
-      power: dexMove.basePower,
-      accuracy: typeof dexMove.accuracy === 'number' ? dexMove.accuracy : 100,
+      power,
+      accuracy,
       pp: dexMove.pp,
       priority: dexMove.priority,
       leavesOneHp,
       trapsTarget,
       inflictsStatus,
       secondaryStatus,
+      flinchChance,
+      confusionChance,
+      inflictsConfusion: inflictsConfusion || undefined,
       statChanges,
       healFraction,
       isWeatherHeal,
@@ -259,6 +335,7 @@ export class PokemonFactory {
       drainFraction,
       recoilFraction,
       fixedDamage,
+      multiHit,
     };
     PokemonFactory.moveDataCache.set(moveId, moveObj);
     return moveObj;

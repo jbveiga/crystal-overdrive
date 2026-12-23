@@ -46,7 +46,7 @@ const UNSTOCKED_SELL: Record<string, number> = {
   'revival-herb': 1400, 'x-accuracy': 475, 'escape-rope': 275, everstone: 100,
   'rage-candy-bar': 150, 'exp-share': 1500, 'cleanse-tag': 100, leftovers: 100, 'smoke-ball': 100,
   'focus-band': 100, 'quick-claw': 50, 'kings-rock': 50, 'metal-coat': 50, 'dragon-scale': 1050,
-  'up-grade': 1050, 'berserk-gene': 100, charcoal: 4900, 'mystic-water': 50, 'miracle-seed': 50,
+  'up-grade': 1050, 'berserk-gene': 100, 'amulet-coin': 50, charcoal: 4900, 'mystic-water': 50, 'miracle-seed': 50,
   'soft-sand': 50, 'sharp-beak': 50, 'pink-bow': 50, 'black-belt': 50, 'hard-stone': 50,
   'poison-barb': 50, 'spell-tag': 50, magnet: 50, nevermeltice: 50, 'flower-mail': 25, blackglasses: 50,
   'level-ball': 75, 'lure-ball': 75, 'moon-ball': 75, 'friend-ball': 75, 'heavy-ball': 75,

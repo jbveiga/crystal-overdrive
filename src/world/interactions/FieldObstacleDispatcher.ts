@@ -232,10 +232,8 @@ export class FieldObstacleDispatcher {
                   trainerTeam: giovanniTeam,
                   onVictory: () => {
                     ctx.storyFlags.add('celebi_giovanni_memory_complete');
-                    if (!ctx.inventory.items) ctx.inventory.items = {};
-                    ctx.inventory.items['master_ball'] = (ctx.inventory.items['master_ball'] || 0) + 1;
                     if (!ctx.inventory.balls) ctx.inventory.balls = {};
-                    ctx.inventory.balls['master_ball'] = (ctx.inventory.balls['master_ball'] || 0) + 1;
+                    ctx.inventory.balls['master-ball'] = (ctx.inventory.balls['master-ball'] || 0) + 1;
                     BattleAudio.playOverworldSound('KEY_ITEM');
                     ctx.openDialogue(
                       [
@@ -458,7 +456,7 @@ export class FieldObstacleDispatcher {
               ctx.openDialogue(['The hidden vault in the rear stone wall stands open.'], '📜 ANCIENT INSCRIPTION');
               return true;
             }
-            const hasWaterStone = (ctx.inventory.items?.['water_stone'] || 0) > 0 || (ctx.inventory.items?.['waterstone'] || 0) > 0;
+            const hasWaterStone = (ctx.inventory.items?.['water-stone'] || 0) > 0 || (ctx.inventory.items?.['water_stone'] || 0) > 0 || (ctx.inventory.items?.['waterstone'] || 0) > 0;
             if (hasWaterStone) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_omanyte_vault_opened');

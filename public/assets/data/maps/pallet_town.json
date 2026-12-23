@@ -1124,7 +1124,41 @@
       "targetY": 11
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 7,
+      "y": 9,
+      "speaker": "SIGN",
+      "pages": [
+        "PALLET TOWN",
+        "A Tranquil Setting of Peace & Purity"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "speaker": "SIGN",
+      "pages": [
+        "RED'S HOUSE"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "speaker": "SIGN",
+      "pages": [
+        "OAK #MON RESEARCH LAB"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "speaker": "SIGN",
+      "pages": [
+        "BLUE'S HOUSE"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

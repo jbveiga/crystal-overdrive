@@ -2308,7 +2308,155 @@
       ]
     }
   ],
-  "grassEncounters": [],
+  "grassEncounters": [
+    {
+      "speciesId": "natu",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "weight": 30,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 30,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 18,
+      "maxLevel": 18,
+      "weight": 20,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 24,
+      "maxLevel": 24,
+      "weight": 10,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "smeargle",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "weight": 5,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "smeargle",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 4,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "smeargle",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 1,
+      "timeOfDay": "MORNING"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "weight": 30,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 30,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 18,
+      "maxLevel": 18,
+      "weight": 20,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 24,
+      "maxLevel": 24,
+      "weight": 10,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "smeargle",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "weight": 5,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "smeargle",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 4,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "smeargle",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 1,
+      "timeOfDay": "DAY"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "weight": 30,
+      "timeOfDay": "NIGHT"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 30,
+      "timeOfDay": "NIGHT"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 18,
+      "maxLevel": 18,
+      "weight": 20,
+      "timeOfDay": "NIGHT"
+    },
+    {
+      "speciesId": "natu",
+      "minLevel": 24,
+      "maxLevel": 24,
+      "weight": 10,
+      "timeOfDay": "NIGHT"
+    },
+    {
+      "speciesId": "wooper",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 5,
+      "timeOfDay": "NIGHT"
+    },
+    {
+      "speciesId": "quagsire",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 4,
+      "timeOfDay": "NIGHT"
+    },
+    {
+      "speciesId": "quagsire",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "weight": 1,
+      "timeOfDay": "NIGHT"
+    }
+  ],
   "waterEncounters": [
     {
       "speciesId": "wooper",
