@@ -45,6 +45,14 @@ import {
   hasSmokeBall,
   rollQuickClaw,
 } from './state/HeldItemEffects';
+import {
+  applyTrainerAIOptions,
+  chooseEnemyMoveId,
+  createEnemyAiView,
+  tryEnemySwitchOrItem,
+  type TrainerAIOptions,
+  type TrainerClassId,
+} from './ai';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -70,6 +78,16 @@ export class BattleStateMachine {
   /** Whole teams, for Beat Up. enemyParty stays unset for a wild Pokémon. */
   public playerParty?: PokemonInstance[];
   public enemyParty?: PokemonInstance[];
+  /** Trainer AI state (matches pokecrystal data/trainers/attributes.asm & engine/battle/ai/*). */
+  public trainerClass?: TrainerClassId;
+  public trainerName: string = 'Trainer';
+  public trainerItems: [string | null, string | null] = [null, null];
+  public inBattleTower: boolean = false;
+  public enemyTurnsTaken: number = 0;
+  public playerTurnsTaken: number = 0;
+  public playerUsedMoves: Set<string> = new Set();
+  public lastPlayerMoveId: string | null = null;
+  public rng: () => number = Math.random;
   public playerPokemon: PokemonInstance;
   public enemyPokemon: PokemonInstance;
   public playerPartner?: PokemonInstance;
@@ -302,12 +320,23 @@ export class BattleStateMachine {
 
     // Pick enemy move (enforce move lock when charging/rampaging/rolling out/encored; Struggle if 0 PP)
     const enemyLockedMoveId = this.getLockedMoveId(this.enemyPokemon.uid);
-    const enemyMoves = this.enemyPokemon.moves;
+    let enemyPreAction: 'NONE' | 'SWITCH' | 'ITEM' = 'NONE';
+    if (!enemyLockedMoveId && this.enemyParty) {
+      const pre = tryEnemySwitchOrItem(createEnemyAiView(this), events, (incoming) => {
+        this.enemyPokemon = incoming;
+        this.enemyTurnsTaken = 0;
+      });
+      enemyPreAction = pre.actionTaken;
+      if (pre.actionTaken === 'SWITCH') {
+        const faintAfterSwitch = this.checkFaints(events);
+        if (faintAfterSwitch) return faintAfterSwitch;
+      }
+    }
+
     const rawEnemyMoveId =
-      enemyLockedMoveId ??
-      (enemyMoves.length > 0
-        ? enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId
-        : 'struggle');
+      enemyPreAction !== 'NONE'
+        ? 'struggle'
+        : enemyLockedMoveId ?? chooseEnemyMoveId(createEnemyAiView(this));
     const enemyMoveId = enemyLockedMoveId
       ? rawEnemyMoveId
       : resolveMoveIdOrStruggle(this.enemyPokemon, rawEnemyMoveId);
@@ -324,6 +353,33 @@ export class BattleStateMachine {
       );
     } else if (isMustRecharge(this.volatiles, this.playerPokemon.uid)) {
       playerMove = PokemonFactory.getMoveData(this.playerPokemon.moves[0]?.moveId || 'hyperbeam');
+    }
+
+    if (playerMove) {
+      this.playerUsedMoves.add(playerMove.id);
+      this.lastPlayerMoveId = playerMove.id;
+    }
+
+    // If enemy switched or used an item, enemy already acted first; player takes their turn now.
+    if (enemyPreAction !== 'NONE') {
+      if (playerMove) {
+        this.executeMove(this.playerPokemon, this.enemyPokemon, playerMove, events, 1.0, false, {
+          defenderIsSwitching: enemyPreAction === 'SWITCH',
+          preferredBatonPassTarget: playerAction.batonPassTarget,
+        });
+      }
+      if (this.isBattleOver) {
+        this.restoreAllBackups();
+        return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'NONE' };
+      }
+      const postFaint = this.checkFaints(events);
+      if (postFaint) return postFaint;
+      this.enemyTurnsTaken++;
+      this.playerTurnsTaken++;
+      this.applyEndOfTurnResiduals(events);
+      const residualFaintPre = this.checkFaints(events);
+      if (residualFaintPre) return residualFaintPre;
+      return { turnNumber: this.turnCount, events, isBattleOver: false };
     }
 
     const playerPriority = playerMove?.priority ?? 0;
@@ -480,6 +536,8 @@ export class BattleStateMachine {
     if (faintAfterForcedSwitch) return faintAfterForcedSwitch;
 
     // 6. End-of-Turn Residuals (Burn / Poison)
+    this.enemyTurnsTaken++;
+    this.playerTurnsTaken++;
     this.applyEndOfTurnResiduals(events);
     const residualFaint = this.checkFaints(events);
     if (residualFaint) return residualFaint;
@@ -605,6 +663,10 @@ export class BattleStateMachine {
     clearEndOfTurnProtectAndEndure(this.volatiles);
   }
 
+  public setTrainerAI(opts: TrainerAIOptions): void {
+    applyTrainerAIOptions(this, opts);
+  }
+
   public getWeatherDamageMultiplier(moveType: PokemonType, moveId?: string): number {
     return calculateWeatherMultiplier(moveType, this.weatherState.weather, moveId);
   }
@@ -631,17 +693,11 @@ export class BattleStateMachine {
     ].filter((p): p is PokemonInstance => Boolean(p));
 
     executeCombatMove({
-      attacker,
-      defender,
-      move,
-      events,
-      spreadMultiplier,
+      attacker, defender, move, events, spreadMultiplier,
       furyCutterStreaks: this.furyCutterStreaks,
       weather: this.weatherState.weather,
       weatherState: this.weatherState,
-      attackerParty: isAttackerPlayerSide
-        ? (this.playerParty ?? [attacker])
-        : this.enemyParty,
+      attackerParty: isAttackerPlayerSide ? (this.playerParty ?? [attacker]) : this.enemyParty,
       hitTaken: this.hitsTaken.get(attacker.uid),
       volatiles: this.volatiles,
       wentFirst,
@@ -650,32 +706,12 @@ export class BattleStateMachine {
       allCombatants,
       defenderIsSwitching: extra?.defenderIsSwitching,
       preferredBatonPassTarget: extra?.preferredBatonPassTarget,
-      onBatonPass: (incoming) =>
-        executeBatonPassSwap({
-          state: this,
-          attacker,
-          defender,
-          incoming,
-          isAttackerPlayerSide,
-          events,
-        }),
+      onBatonPass: (incoming) => executeBatonPassSwap({ state: this, attacker, defender, incoming, isAttackerPlayerSide, events }),
       isTrainerBattle: Boolean(this.enemyParty),
       battleType: this.battleType,
-      defenderParty: isDefenderPlayerSide
-        ? (this.playerParty ?? [defender])
-        : this.enemyParty,
-      onWildFlee: (runnerId) => {
-        events.push({ type: 'FLEE', runnerId, success: true });
-        this.isBattleOver = true;
-      },
-      onForcedSwitch: (incoming) =>
-        executeForcedSwitchSwap({
-          state: this,
-          defender,
-          incoming,
-          isDefenderPlayerSide,
-          events,
-        }),
+      defenderParty: isDefenderPlayerSide ? (this.playerParty ?? [defender]) : this.enemyParty,
+      onWildFlee: (runnerId) => { events.push({ type: 'FLEE', runnerId, success: true }); this.isBattleOver = true; },
+      onForcedSwitch: (incoming) => executeForcedSwitchSwap({ state: this, defender, incoming, isDefenderPlayerSide, events }),
     });
     for (let i = firstNewEvent; i < events.length; i++) {
       const ev = events[i];

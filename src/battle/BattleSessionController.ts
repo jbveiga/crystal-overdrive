@@ -129,6 +129,15 @@ export class BattleSessionController {
     }
     const teams = { playerParty: ctx.playerParty, enemyParty: options.isTrainer ? (options.trainerTeam ?? [opponentPokemon]) : undefined };
     let battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, options.isRoamer, options.doubleConfig), teams);
+    if (options.isTrainer) {
+      battleSM.setTrainerAI({
+        trainerClass: options.trainerClass,
+        trainerName: options.trainerName,
+        trainerId: options.trainerId,
+        isGymLeader: options.isGymLeader,
+        inBattleTower: options.inBattleTower,
+      });
+    }
 
     ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
     ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
@@ -559,8 +568,18 @@ export class BattleSessionController {
             opponentPokemon.isTrapped = false;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
             const prevAmuletCoin = battleSM.amuletCoinActive;
+            const prevTrainerClass = battleSM.trainerClass;
+            const prevTrainerItems = battleSM.trainerItems;
+            const prevPlayerUsedMoves = battleSM.playerUsedMoves;
+            const prevPlayerTurnsTaken = battleSM.playerTurnsTaken;
             battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
             battleSM.amuletCoinActive = prevAmuletCoin || battleSM.amuletCoinActive;
+            battleSM.trainerClass = prevTrainerClass;
+            battleSM.trainerName = options.trainerName || battleSM.trainerName;
+            battleSM.trainerItems = prevTrainerItems;
+            battleSM.inBattleTower = Boolean(options.inBattleTower);
+            battleSM.playerUsedMoves = prevPlayerUsedMoves;
+            battleSM.playerTurnsTaken = prevPlayerTurnsTaken;
             await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
             await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
             bindBattleHudForActiveFoe();

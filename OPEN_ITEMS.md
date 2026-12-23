@@ -1,5 +1,11 @@
 # Open items (noticed, not yet queued)
 
+## Trainer AI layers follow-ups, 2026-12-23
+- [ ] NPC definitions and interaction handlers do not yet set an explicit `trainerClass` property; `resolveTrainerClass` infers the canonical class from `trainerName`, `trainerId`, `isGymLeader`, and `inBattleTower`. Explicit `trainerClass` can be added incrementally on trainers whose names do not contain their class label.
+- [ ] `DoubleBattleRoundExecutor` does not yet invoke `chooseEnemyMoveId` or `tryEnemySwitchOrItem` (Doubles/Stadium battles still pick enemy moves directly).
+- [ ] Rare `AI_Smart` effect handlers from `engine/battle/ai/scoring.asm` not yet modeled: `AI_Smart_Bide`, `AI_Smart_TrapTarget`, `AI_Smart_SpDefenseUp2`, `AI_Smart_Rage`, `AI_Smart_Mimic`, `AI_Smart_Counter`, `AI_Smart_MirrorCoat`, `AI_Smart_Conversion2`, `AI_Smart_LockOn`, `AI_Smart_DefrostOpponent`, `AI_Smart_Spite`, `AI_Smart_MeanLook`, `AI_Smart_Nightmare`, `AI_Smart_FlameWheel`, `AI_Smart_Curse`, `AI_Smart_Sandstorm`, `AI_Smart_Rollout`, `AI_Smart_FuryCutter`, `AI_Smart_Safeguard`, `AI_Smart_Magnitude`, `AI_Smart_RapidSpin`, `AI_Smart_HiddenPower`, `AI_Smart_PsychUp`, `AI_Smart_Twister`, `AI_Smart_Earthquake`, `AI_Smart_Gust`, `AI_Smart_Stomp`.
+- [ ] Live browser visual verification of trainer item use messages, enemy switch animations, and Battle Tower AI override has not been performed yet (verified via Vitest seeded tests only).
+
 ## Passive held items follow-ups, 2026-12-23
 - [ ] Everstone egg nature inheritance: Pokémon Crystal (Gen 2) has no natures system, and Crystal Overdrive has no nature generation/breeding inheritance (`nature?: string` is only an optional display field defaulting to `'Hardy'` in `BoxManagementUI.ts`). Everstone currently blocks all evolution triggers per `engine/pokemon/evolve.asm:386`.
 - [ ] Amulet Coin & Pay Day: `engine/battle/core.asm:8333` doubles Pay Day money when `wAmuletCoin` is set; Pay Day battle money payout is not yet wired into `BattleSessionController.ts`.
