@@ -163,7 +163,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     mahogany_mart: [
-      makeNpc('mahogany_mart_lance', 4, 4, 'UP', 'lance', '🏆 CHAMPION LANCE', [
+      makeNpc('mahogany_mart_lance', 4, 6, 'LEFT', 'lance', '🏆 CHAMPION LANCE', [
         "LANCE: You made it! The transmitter signal is emanating right from beneath this floor.",
         "Lance moves the heavy cabinet to reveal a secret stairway descending underground!",
         "LANCE: Follow me down! We need to shut down the generator Electrodes powering their broadcast!",

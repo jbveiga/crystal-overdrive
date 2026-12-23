@@ -234,7 +234,7 @@ export function createHarness() {
     });
     // Force battle to a win immediately (player beats opponent)
     options?.onVictory?.();
-    options?.onBattleEnd?.({ outcome: 'VICTORY' });
+    options?.onBattleEnd?.({ outcome: 'VICTORY', winner: 'PLAYER' });
   };
 
   const triggerWildEncounter = () => {
