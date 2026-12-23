@@ -373,7 +373,9 @@
   - `tests/MapDataLateJohtoAndKanto.test.ts:241-256`: updated to assert `azalea_town` -> `ilex_forest_azalea_gate` <-> `ilex_forest`.
   - `tests/world/goldenrodTakeoverPhaseB.test.ts:99-112`: updated `goldenrod_underground_warehouse` warp `(18, 1)` to assert `goldenrod_dept_store_b1f` `(17, 2)` per `maps__GoldenrodDeptStoreB1F.asm:114`.
   - `tests/world/mapEntityInvariants.test.ts:28-41`: replaced removed `goldenrod_underground_warehouse -> goldenrod_dept_store_1f` with `goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator` in `ONE_WAY_WARPS`.
-- [ ] **`goldenrod_dept_store_b1f` 4 itemballs** (`ETHER` at `(10, 15)`, `AMULET_COIN` at `(14, 2)`, `BURN_HEAL` at `(6, 3)`, `ULTRA_BALL` at `(15, 15)`) were not added to `public/assets/data/overworld_items.json` because `tests/OverworldItems.test.ts:92` pins `totalItemBalls` to `164` (no written exception).
+- [x] `goldenrod_dept_store_b1f` 4 item balls added by hand (2026-12-23): ETHER `(10, 15)`, AMULET_COIN `(14, 2)`, BURN_HEAL `(6, 3)`, ULTRA_BALL `(15, 15)`. `scripts/extract-overworld-items.cjs` was not run.
+- [ ] **Only 1 of the 4 B1F balls can be walked to today.** AMULET_COIN is reachable from the warehouse door `(17, 2)`. ETHER and BURN_HEAL need box layout 2, ULTRA_BALL needs layout 3 (computed from the original `.blk` and collision data); only layout 1 is built. Fix with the layout cycling below.
+- [ ] AMULET_COIN has no held effect (original `HELD_AMULET_COIN` doubles battle prize money); it can be picked up, seen in the Bag and sold for $50.
 - [ ] **Missing systems noted in original `.asm` scripts:**
   - `goldenrod_dept_store_b1f`: dynamic `MAPCALLBACK_TILES` box-layout cycling (`EVENT_GOLDENROD_DEPT_STORE_B1F_LAYOUT_1/2/3`) and the `EVENT_RECEIVED_CARD_KEY` `changeblock 16, 4, $0d` passage shortcut are not yet implemented; only canonical default Layout 1 (`changeblock 10, 8, $0d`) is baked statically.
   - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).

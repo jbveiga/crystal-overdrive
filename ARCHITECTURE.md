@@ -422,21 +422,21 @@ export type NpcSpriteType =
 ```
 
 ### 3.3 Overworld Items & Scattered Pickups (`public/assets/data/overworld_items.json`)
-Authentic extraction of all 246 scattered overworld pickups from Pokémon Crystal (`scripts/pokecrystal_raw/maps__*.asm`):
-- **136 Visible Item Balls** (`OBJECTTYPE_ITEMBALL`): Parsed directly with event flag mappings.
-- **80 Hidden Items** (`BGEVENT_ITEM`): Parsed from background event triggers with flags.
+Authentic extraction of all 285 scattered overworld pickups from Pokémon Crystal (`scripts/pokecrystal_raw/maps__*.asm`):
+- **174 Visible Item Balls** (`OBJECTTYPE_ITEMBALL`): Parsed directly with event flag mappings.
+- **81 Hidden Items** (`BGEVENT_ITEM`): Parsed from background event triggers with flags.
 - **30 Fruit Trees** (`SPRITE_FRUIT_TREE` / `fruittree`): Parsed and resolved against `data/items/fruit_trees.asm` berry tables.
-- **Indexed Structure**: Includes overall and regional summary stats (Johto: 173 items, Kanto: 73 items), flat category arrays, and an O(1) `byMap` index containing map-scoped item balls, hidden items, and fruit trees.
+- **Indexed Structure**: Includes overall and regional summary stats (Johto: 212 items, Kanto: 73 items), flat category arrays, and an O(1) `byMap` index containing map-scoped item balls, hidden items, and fruit trees.
 
 ```typescript
 export interface OverworldItemsPayload {
   summary: {
-    totalItemBalls: number;    // 136
-    totalHiddenItems: number;  // 80
+    totalItemBalls: number;    // 174
+    totalHiddenItems: number;  // 81
     totalFruitTrees: number;   // 30
-    total: number;             // 246
-    totalMapsWithItems: number;// 93
-    johto: { itemBalls: 103, hiddenItems: 48, fruitTrees: 22, total: 173 };
+    total: number;             // 285
+    totalMapsWithItems: number;// 107
+    johto: { itemBalls: 141, hiddenItems: 49, fruitTrees: 22, total: 212 };
     kanto: { itemBalls: 33, hiddenItems: 32, fruitTrees: 8, total: 73 };
   };
   itemBalls: ItemBallEntry[];
@@ -588,7 +588,7 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `TitleScreenUI.ts` | `tests/TitleScreenUI.test.ts` | 6 | ✅ Covered | Default menu focus (`CONTINUE` vs `NEW_GAME`), `SavePreview` summary binding, audio unlock gate, keyboard navigation, overwrite confirmation modal, `GameOptions` updates. |
 | `IntroSequenceUI.ts` | `tests/IntroSequenceUI.test.ts` | 4 | ✅ Covered | 6-stage state machine progression, Boy/Girl preset selection, 1-15 char name validation/fallback, RTC period detection, `onComplete` payload. |
 | `StartMenuUI.ts` / `BagAndMartUI.ts` / `OverworldHUD.ts` / `BattleHUD.ts` / `MissionLogUI.ts` / `ItemfinderHUD.ts` | `tests/SettingsAndMartUI.test.ts` | 19 | ✅ Covered | Settings submenu with sound toggle, speed cycle, touch controls, D-Pad vs Virtual Analog Joystick control style, and 3-state Unbound `EXP. SHARE MODE` (`OFF` / `ALL` / `CAPPED`); separate Poké Mart counter view & bag view; mobile D-pad ergonomics, dynamic Trainer Card name, P/K/B/G/M/T/S/O shortcuts, 6-slot Poké Ball healing animation at fixed canonical speed, canonical field rest blackout fade (`playFieldRestAnimation`) & top-aligned floating pill toast (`#overworld-toast-banner`), interactive `#move-learn-modal` pointer-events & keyboard shortcuts, Unbound-style `MissionLogUI`, `ItemfinderHUD` compass capsule states, and persisted `battleSpeedMultiplier` & `touchControlStyle` (Sprint 08, Sprint 10, Sprint 11, UI-HEALING-POLISH-01, KEY-ITEMS-UNBOUND-01). `BattleHUD` zero-spill 2-column move grid (`minmax(0, 1fr)`) for 440-480px phones, full-width dialogue/action tray swap, and accelerated dialogue timing (12ms/char + 500ms) decoupled from battle speed across 1x, 2x, and 3x (UI-BATTLE-ERGONOMICS-SPEED-01, TICKET-UX-BATTLE-3X-SPEED-AND-PACING-01). |
-| `overworld_items.json` / `OverworldItemManager.ts` | `tests/OverworldItems.test.ts` | 11 | ✅ Covered | Authentic pret/pokecrystal scattered overworld item extraction (136 item balls, 80 hidden items, 30 fruit trees = 246 total), Johto (173) vs Kanto (73) regional integrity, valid coordinates & event flags, and `OverworldItemManager` item ball collection/despawn, solid obstacle collision (`isSolidObstacle`), hidden item detection, fruit tree daily harvest reset, Itemfinder 8-tile radar bearings, and pocket classification (Sprint 12, PC-RADAR-COLLISION-01). |
+| `overworld_items.json` / `OverworldItemManager.ts` | `tests/OverworldItems.test.ts` | 11 | ✅ Covered | Authentic pret/pokecrystal scattered overworld item extraction (174 item balls, 81 hidden items, 30 fruit trees = 285 total), Johto (212) vs Kanto (73) regional integrity, valid coordinates & event flags, and `OverworldItemManager` item ball collection/despawn, solid obstacle collision (`isSolidObstacle`), hidden item detection, fruit tree daily harvest reset, Itemfinder 8-tile radar bearings, and pocket classification (Sprint 12, PC-RADAR-COLLISION-01). |
 | `MissionManager.ts` / `missionData.ts` | `tests/MissionManager.test.ts` | 4 | ✅ Covered | Unbound-style quest system hydrating all 15 Main Story Missions (M01–M15) and 21 Side Missions (S01–S21), category/status filtering, sequential step progression, `checkStoryFlags` auto-unlock/completion, and lossless save state serialization (Sprint 11). |
 | `PokemonFactory.ts` / `SaveManager.ts` | `tests/ExpShare.test.ts` | 5 | ✅ Covered | Unbound-style 3-mode Exp. Share (`OFF`, `ALL`, `CAPPED`), default `CAPPED` save hydration, Johto/Kanto badge level caps (`15..85`), 100% active + 50% bench party distribution, and `1 EXP` clamping at/above level cap (KEY-ITEMS-UNBOUND-01). |
 | `ItemfinderRadar.ts` | `tests/ItemfinderRadar.test.ts` | 5 | ✅ Covered | Pure TypeScript 8-tile dowsing radar scan, nearest uncollected hidden item vector lock, 8-way compass bearings, adjacent `FACING` detection, and dynamic sonar pitch $f(d) = 880 + (8-d)\times 120\text{ Hz}$ (KEY-ITEMS-UNBOUND-01). |
@@ -789,7 +789,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `OhkoAndCounterMoves.ts` / `BattleStateMachine.ts` / `BattleMoveAndItemExecutor.ts` | `tests/battle/ohkoAndCounterMoves.test.ts` | 43 | ✅ Covered | Horn Drill, Fissure, Guillotine (level rule, +2/256 accuracy per level, immunities), Counter and Mirror Coat (double the hit taken this turn, modern physical/special split) through the FIGHT menu; every npcData and Battle Tower team carrying one, and the Game Corner Wobbuffet |
 | `KantoAndLeagueInteractions.ts` / `VermilionGymInteractions.ts` | `tests/world/kantoGymRewards.test.ts` | 17 | ✅ Covered | All 8 Kanto leaders beaten through the real router: TMs equal the `giveitem`s of each `maps__*Gym.asm` (only Erika TM19, Janine TM06), as rendered in the Bag; Brock, Surge, Blaine and Blue after-battle words equal the original; old saves keep owned TMs |
 | `ElmsLabAideInteractions.ts` / `OverworldTickerCoordinator.ts` / gift handlers in `world/interactions` | `tests/world/aidePotionAndSingleGifts.test.ts` | 24 | ✅ Covered | Elm's aide POTION walked into with the real arrow keys and ticker (both tiles, once, not before the starter or after the egg); each gift once stored under two keys gives one inventory key and one Bag row; one Lure Ball and one Rainbow Wing across both paths; source scan for two writes of one item |
-| **Current Baseline** | **285 Suites** | **4275 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `overworld_items.json` / `ItemSellPrices.ts` | `tests/world/goldenrodDeptB1FItems.test.ts` | 6 | ✅ Covered | The 4 Goldenrod Dept. Store B1F item balls equal `maps__GoldenrodDeptStoreB1F.asm`; each is picked up once with the A key into the right pocket. Walking to them is not covered (box layouts 2/3 missing) |
+| **Current Baseline** | **286 Suites** | **4282 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

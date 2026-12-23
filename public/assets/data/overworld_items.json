@@ -1,15 +1,15 @@
 {
   "summary": {
-    "totalItemBalls": 170,
+    "totalItemBalls": 174,
     "totalHiddenItems": 81,
     "totalFruitTrees": 30,
-    "total": 281,
-    "totalMapsWithItems": 106,
+    "total": 285,
+    "totalMapsWithItems": 107,
     "johto": {
-      "itemBalls": 137,
+      "itemBalls": 141,
       "hiddenItems": 49,
       "fruitTrees": 22,
-      "total": 208
+      "total": 212
     },
     "kanto": {
       "itemBalls": 33,
@@ -72,6 +72,42 @@
       "y": 1,
       "itemId": "focus_band",
       "eventFlag": "EVENT_PICKED_UP_FOCUS_BAND"
+    },
+    {
+      "id": "goldenrod_dept_store_b1f_10_15_ether",
+      "mapId": "goldenrod_dept_store_b1f",
+      "region": "johto",
+      "x": 10,
+      "y": 15,
+      "itemId": "ether",
+      "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_ETHER"
+    },
+    {
+      "id": "goldenrod_dept_store_b1f_14_2_amulet_coin",
+      "mapId": "goldenrod_dept_store_b1f",
+      "region": "johto",
+      "x": 14,
+      "y": 2,
+      "itemId": "amulet_coin",
+      "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_AMULET_COIN"
+    },
+    {
+      "id": "goldenrod_dept_store_b1f_6_3_burn_heal",
+      "mapId": "goldenrod_dept_store_b1f",
+      "region": "johto",
+      "x": 6,
+      "y": 3,
+      "itemId": "burn_heal",
+      "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_BURN_HEAL"
+    },
+    {
+      "id": "goldenrod_dept_store_b1f_15_15_ultra_ball",
+      "mapId": "goldenrod_dept_store_b1f",
+      "region": "johto",
+      "x": 15,
+      "y": 15,
+      "itemId": "ultra_ball",
+      "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_ULTRA_BALL"
     },
     {
       "id": "goldenrod_underground_7_25_coin_case",
@@ -2858,6 +2894,50 @@
           "treeId": "FRUITTREE_FUCHSIA_CITY"
         }
       ]
+    },
+    "goldenrod_dept_store_b1f": {
+      "mapId": "goldenrod_dept_store_b1f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "goldenrod_dept_store_b1f_10_15_ether",
+          "mapId": "goldenrod_dept_store_b1f",
+          "region": "johto",
+          "x": 10,
+          "y": 15,
+          "itemId": "ether",
+          "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_ETHER"
+        },
+        {
+          "id": "goldenrod_dept_store_b1f_14_2_amulet_coin",
+          "mapId": "goldenrod_dept_store_b1f",
+          "region": "johto",
+          "x": 14,
+          "y": 2,
+          "itemId": "amulet_coin",
+          "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_AMULET_COIN"
+        },
+        {
+          "id": "goldenrod_dept_store_b1f_6_3_burn_heal",
+          "mapId": "goldenrod_dept_store_b1f",
+          "region": "johto",
+          "x": 6,
+          "y": 3,
+          "itemId": "burn_heal",
+          "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_BURN_HEAL"
+        },
+        {
+          "id": "goldenrod_dept_store_b1f_15_15_ultra_ball",
+          "mapId": "goldenrod_dept_store_b1f",
+          "region": "johto",
+          "x": 15,
+          "y": 15,
+          "itemId": "ultra_ball",
+          "eventFlag": "EVENT_GOLDENROD_DEPT_STORE_B1F_ULTRA_BALL"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
     },
     "goldenrod_underground": {
       "mapId": "goldenrod_underground",

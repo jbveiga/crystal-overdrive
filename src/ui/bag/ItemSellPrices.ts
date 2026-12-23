@@ -60,7 +60,7 @@ const UNSTOCKED_BUY_PRICES: Record<string, number> = {
   // Held items and gifts
   'rage-candy-bar': 300, 'exp-share': 3000, 'cleanse-tag': 200, leftovers: 200, 'smoke-ball': 200,
   'focus-band': 200, 'quick-claw': 100, 'kings-rock': 100, 'metal-coat': 100, 'dragon-scale': 2100,
-  'up-grade': 2100, 'berserk-gene': 200, charcoal: 9800, 'mystic-water': 100, 'miracle-seed': 100, blackglasses: 100,
+  'up-grade': 2100, 'berserk-gene': 200, 'amulet-coin': 100, charcoal: 9800, 'mystic-water': 100, 'miracle-seed': 100, blackglasses: 100,
   'soft-sand': 100, 'sharp-beak': 100, 'pink-bow': 100, 'black-belt': 100, 'hard-stone': 100,
   'poison-barb': 100, 'spell-tag': 100, magnet: 100, nevermeltice: 100, 'flower-mail': 50,
   // Kurt's Apricorn balls
