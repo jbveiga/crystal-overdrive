@@ -437,6 +437,7 @@ async function bootstrap() {
       flushBootLoadToast();
       const activeMap = mapManager.setCurrentMap(initialMapId) || mapManager.getCurrentMap();
       if (activeMap) {
+        SaveStateReconciler.rescueFromRebuiltTerrain(activeMap, player);
         await overworldRenderer.ensureMapTilesLoaded(activeMap, lookupMap);
         overworldRenderer.renderMap(activeMap, lookupMap);
         syncMapOverworldItems(activeMap);

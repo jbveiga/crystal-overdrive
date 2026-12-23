@@ -20,6 +20,7 @@ import type {
   SavePreview,
   SerializedMissionState,
   PokemonStorageState,
+  MapData,
 } from '../types/game';
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
@@ -83,6 +84,11 @@ export function normalizeLegacySpeciesIds(save: SaveData): void {
     save.caughtSpecies = normalizeSpeciesIdArray(save.caughtSpecies);
   }
 }
+
+/** Maps rebuilt from their original layout: older saves may stand inside the new terrain. */
+const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set(['silver_cave_outside', 'route_23']);
+/** dx, dy and the one-way ledge collision value that can be hopped in that direction. */
+const STEPS = [[0, -1, 5], [0, 1, 4], [-1, 0, 6], [1, 0, 7]] as const;
 
 export class SaveStateReconciler {
   public static hydrateGameState(
@@ -541,6 +547,55 @@ export class SaveStateReconciler {
   }
 
   /**
+   * Moves a player saved inside the terrain of a rebuilt map to the nearest land
+   * cell that connects to one of its warps or connected edges. Mutates `player`; no-op elsewhere.
+   */
+  public static rescueFromRebuiltTerrain(
+    map: Pick<MapData, 'id' | 'width' | 'height' | 'collisionGrid' | 'warps' | 'connections'>,
+    player: { x: number; y: number; targetX: number; targetY: number; renderX: number; renderY: number }
+  ): void {
+    if (!REBUILT_LAYOUT_MAPS.has(map.id)) return;
+    const { width, height, collisionGrid: grid } = map;
+    const seen = new Set<number>(map.warps.map((w) => w.y * width + w.x));
+    // Land on a connected edge is a way in too (the player walks in from the neighbour).
+    for (const [side, link] of Object.entries(map.connections ?? {})) {
+      const vertical = side === 'EAST' || side === 'WEST';
+      // Rows or columns before the offset have no neighbour beside them.
+      for (let i = Math.max(0, link?.offset ?? 0); i < (vertical ? height : width); i++) {
+        const cell = vertical
+          ? i * width + (side === 'EAST' ? width - 1 : 0)
+          : (side === 'SOUTH' ? height - 1 : 0) * width + i;
+        if (grid[cell] === 0 || grid[cell] === 2) seen.add(cell);
+      }
+    }
+    // A Set iterates entries added during the loop, so it doubles as the BFS queue.
+    for (const cell of seen) {
+      for (const [dx, dy, ledge] of STEPS) {
+        let x = (cell % width) + dx;
+        let y = Math.floor(cell / width) + dy;
+        if (x >= 0 && x < width && grid[y * width + x] === ledge) {
+          x += dx;
+          y += dy;
+        }
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
+        const v = grid[y * width + x];
+        if (v === 0 || v === 2 || v === 3) seen.add(y * width + x);
+      }
+    }
+    let best: { x: number; y: number; distance: number } | null = null;
+    for (const cell of seen) {
+      if (grid[cell] !== 0 && grid[cell] !== 2) continue;
+      const x = cell % width;
+      const y = Math.floor(cell / width);
+      const distance = Math.abs(x - player.x) + Math.abs(y - player.y);
+      if (!best || distance < best.distance) best = { x, y, distance };
+    }
+    if (!best || best.distance === 0) return;
+    const { x, y } = best;
+    Object.assign(player, { x, y, targetX: x, targetY: y, renderX: x, renderY: y });
+  }
+
+  /**
    * Resolves the initial boot map and spawn position, falling back to New Bark Town
    * (13, 6) when the map is missing or the spawn tile is unwalkable. Records
    * `unknown_map_fallback` into `repairs` when the saved map ID could not be found.
@@ -573,6 +628,11 @@ export class SaveStateReconciler {
       ? mapManager.setCurrentMap(initialMapId)
       : null;
     const unknownInitialMap = !initialMap;
+    if (initialMap) {
+      Object.assign(player, { x: initialPlayerX, y: initialPlayerY });
+      SaveStateReconciler.rescueFromRebuiltTerrain(initialMap as unknown as MapData, player);
+      ({ x: initialPlayerX, y: initialPlayerY } = player);
+    }
     if (!initialMap || !mapManager.isWalkable(initialPlayerX, initialPlayerY)) {
       if (unknownInitialMap) {
         repairs.push('unknown_map_fallback');

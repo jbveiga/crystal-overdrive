@@ -32,11 +32,6 @@ const MISSING_CANONICAL_BLK_ALLOWLIST: Record<
     expectedMissingBlk: 'maps__DarkCaveBlackthornEntrance.blk',
     reason: 'Placeholder 20x18 map with 0 water tiles; canonical .blk not in scripts/pokecrystal_raw/',
   },
-  silver_cave_outside: {
-    expectedMissingBlk: 'maps__SilverCaveOutside.blk',
-    reason:
-      'Built from maps__unused__BetaSilverCaveOutside.blk whose 4 water tiles are walled off even under raw kanto_collision.asm; canonical .blk not in scripts/pokecrystal_raw/',
-  },
 };
 
 const mapFiles = fs

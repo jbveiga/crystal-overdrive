@@ -4411,13 +4411,15 @@ buildMapFromBlk({
   id: 'route_23',
   name: "Route 23",
   tileset: 'kanto',
-  blkFile: 'maps__unused__BetaRoute23.blk',
+  blkFile: 'maps__Route23.blk',
   blocksW: 10,
   blocksH: 9,
   roofGroup: 'in',
   connections: {},
   warps: [{"x":9,"y":5,"targetMapId":"indigo_plateau_poke_center","targetX":5,"targetY":13},{"x":10,"y":5,"targetMapId":"indigo_plateau_poke_center","targetX":6,"targetY":13},{"x":9,"y":13,"targetMapId":"victory_road","targetX":13,"targetY":5},{"x":10,"y":13,"targetMapId":"victory_road","targetX":13,"targetY":5}],
-  bgEvents: [],
+  bgEvents: [
+    { x: 11, y: 7, speaker: '🪧 INDIGO PLATEAU SIGN', pages: ['INDIGO PLATEAU', 'The Ultimate Goal for Trainers!', 'POKéMON LEAGUE HQ'] },
+  ],
   grassEncounters: [],
 });
 
@@ -4543,13 +4545,16 @@ buildMapFromBlk({
   id: 'silver_cave_outside',
   name: "Silver Cave",
   tileset: 'kanto',
-  blkFile: 'maps__unused__BetaSilverCaveOutside.blk',
+  blkFile: 'maps__SilverCaveOutside.blk',
   blocksW: 20,
   blocksH: 18,
   roofGroup: 'in',
   connections: {"EAST":{"mapId":"route_28","offset":18}},
   warps: [{"x":23,"y":19,"targetMapId":"silver_cave_poke_center","targetX":3,"targetY":7},{"x":18,"y":11,"targetMapId":"silver_cave_room_1","targetX":9,"targetY":33}],
-  bgEvents: [],
+  bgEvents: [
+    { x: 24, y: 19, speaker: '🪧 POKéMON CENTER SIGN', pages: ['Heal Your POKéMON!', 'POKéMON CENTER'] },
+    { x: 17, y: 13, speaker: '🪧 MT.SILVER SIGN', pages: ['MT.SILVER'] },
+  ],
   grassEncounters: [{"speciesId":"tangela","minLevel":41,"maxLevel":41,"weight":30},{"speciesId":"ponyta","minLevel":42,"maxLevel":42,"weight":30},{"speciesId":"arbok","minLevel":42,"maxLevel":42,"weight":20},{"speciesId":"rapidash","minLevel":44,"maxLevel":44,"weight":10},{"speciesId":"doduo","minLevel":41,"maxLevel":41,"weight":5},{"speciesId":"dodrio","minLevel":43,"maxLevel":43,"weight":5}],
 });
 
