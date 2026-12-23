@@ -99,13 +99,7 @@ const KNOWN_PENDING_MISMATCHES = new Set([
   'bird_keeper_denis',
   'mount_mortar_1f_inside_markus',
   'mount_mortar_2f_inside_hugh',
-  'route_6_jerry',
   'route_8_dwayne',
-  'route_8_zeke',
-  'route_8_tom',
-  'route_17_biker_glenn',
-  'route_17_biker_charles',
-  'route_18_bird_keeper_boris',
 ]);
 
 /**

@@ -67,7 +67,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Camper Jerry',
           challengePages: ['JERRY: The wilderness along Route 6 is perfect for training!'],
           trainerTeam: [
-            { speciesId: 'sandslash', level: 34, moves: ['slash', 'poisonsting', 'defensecurl', 'swift'] },
+            { speciesId: 'sandslash', level: 37, moves: ['slash', 'poisonsting', 'defensecurl', 'swift'] },
           ],
         }
       ),

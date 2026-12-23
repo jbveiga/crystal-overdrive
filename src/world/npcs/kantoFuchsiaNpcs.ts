@@ -196,7 +196,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['My engine sputtered out... Good race, kid!'],
           team: [
             { speciesId: 'koffing', level: 28 },
-            { speciesId: 'magmar', level: 32 },
+            { speciesId: 'magmar', level: 30 },
             { speciesId: 'weezing', level: 32 },
           ],
         }
@@ -237,7 +237,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['Crash and burn! Your skills are top notch!'],
           team: [
             { speciesId: 'koffing', level: 30 },
-            { speciesId: 'weezing', level: 30 },
+            { speciesId: 'charmeleon', level: 30 },
             { speciesId: 'weezing', level: 30 },
           ],
         }
@@ -261,8 +261,8 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['My flock took a nosedive!'],
           team: [
             { speciesId: 'doduo', level: 30 },
-            { speciesId: 'doduo', level: 32 },
-            { speciesId: 'dodrio', level: 34 },
+            { speciesId: 'doduo', level: 28 },
+            { speciesId: 'dodrio', level: 32 },
           ],
         }
       ),

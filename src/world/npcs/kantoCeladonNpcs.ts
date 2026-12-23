@@ -67,6 +67,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['Yikes! Sorry!'],
           trainerTeam: [
             { speciesId: 'koffing', level: 32, moves: ['tackle', 'smog', 'sludge'] },
+            { speciesId: 'koffing', level: 32, moves: ['tackle', 'smog', 'sludge'] },
           ],
         }
       ),
@@ -96,7 +97,8 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['Just as I thought… You are tough!'],
           trainerTeam: [
             { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
-            { speciesId: 'magneton', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
+            { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
+            { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
           ],
         }
       ),
