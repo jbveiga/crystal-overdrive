@@ -147,85 +147,64 @@ export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
       handler: handleClairInteraction,
     },
 
-    // 10. Kanto Gym Leaders (Brock, Misty, Surge, Erika, Janine, Sabrina, Blaine, Blue)
+    // 10. Brock, Blaine and Blue: a badge and no TM (maps/*Gym.asm).
+    // Misty, Surge, Erika, Janine and Sabrina have their own handlers, registered later,
+    // so they replace any entry here.
     {
-      actions: [
-        'BROCK_EVENT',
-        'MISTY_EVENT',
-        'SURGE_EVENT',
-        'ERIKA_EVENT',
-        'JANINE_EVENT',
-        'SABRINA_EVENT',
-        'BLAINE_EVENT',
-        'BLUE_EVENT',
-      ],
+      actions: ['BROCK_EVENT', 'MISTY_EVENT', 'BLAINE_EVENT', 'BLUE_EVENT'],
       handler: (targetNpc, _map, ctx) => {
         const kantoLeaderConfigs: Record<
           string,
-          { flag: string; badge: string; tm: string; toast: string; dialogue: string; fallbackChallenge: string }
+          { flag: string; badge: string; toast: string; victoryPages: string[]; fallbackChallenge: string }
         > = {
           BROCK_EVENT: {
             flag: 'brock_defeated',
             badge: 'boulder',
-            tm: 'TM34',
-            toast: '🪨 Received BOULDER BADGE & TM34 from Leader Brock!',
-            dialogue: 'BROCK: My rock-hard willpower was shaken! Take the BOULDERBADGE and TM34 ROLLOUT!',
+            toast: '🪨 Received BOULDER BADGE from Leader Brock!',
+            victoryPages: [
+              "BROCK: Your POKéMON's powerful attacks overcame my rock-hard defense…",
+              "You're stronger than I expected…",
+              'Go ahead--take this BADGE.',
+              `${ctx.playerName} received BOULDERBADGE.`,
+              `BROCK: ${ctx.playerName}, thanks. I enjoyed battling you, even though I am a bit upset.`,
+              'That BOULDERBADGE will make your POKéMON even more powerful.',
+            ],
             fallbackChallenge: 'BROCK: I am Brock, the Pewter Gym Leader! My rock Pokémon are solid defense!',
           },
           MISTY_EVENT: {
             flag: 'misty_defeated',
             badge: 'cascade',
-            tm: 'TM03',
-            toast: '💧 Received CASCADE BADGE & TM03 from Leader Misty!',
-            dialogue: 'MISTY: You really are an exceptional trainer! Take the CASCADEBADGE and TM03 WATER PULSE!',
+            toast: '💧 Received CASCADE BADGE from Leader Misty!',
+            victoryPages: [`${ctx.playerName} received CASCADEBADGE.`],
             fallbackChallenge: 'MISTY: I am Misty, the world-famous water Pokémon master!',
-          },
-          SURGE_EVENT: {
-            flag: 'surge_defeated',
-            badge: 'thunder',
-            tm: 'TM25',
-            toast: '⚡ Received THUNDER BADGE & TM25 from Leader Lt. Surge!',
-            dialogue: 'LT. SURGE: Ten-hut! You zapped right through my defenses! Take the THUNDERBADGE and TM25 THUNDER!',
-            fallbackChallenge: 'LT. SURGE: Hey kid, what do you think you are doing? Electric Pokémon will shock you!',
-          },
-          ERIKA_EVENT: {
-            flag: 'erika_defeated',
-            badge: 'rainbow',
-            tm: 'TM19',
-            toast: '🌸 Received RAINBOW BADGE & TM19 from Leader Erika!',
-            dialogue: 'ERIKA: Oh, what a splendid battle. You deserve this RAINBOWBADGE and TM19 GIGA DRAIN.',
-            fallbackChallenge: "ERIKA: Hello... Lovely weather, isn't it? I only study grass-type Pokémon.",
-          },
-          JANINE_EVENT: {
-            flag: 'janine_defeated',
-            badge: 'soul',
-            tm: 'TM06',
-            toast: '🥷 Received SOUL BADGE & TM06 from Leader Janine!',
-            dialogue: 'JANINE: Fooled by my poison techniques? No, you saw right through them! Take the SOULBADGE and TM06 TOXIC!',
-            fallbackChallenge: 'JANINE: Fufufu! I am the poison ninja master Janine! Try to hit what you cannot see!',
-          },
-          SABRINA_EVENT: {
-            flag: 'sabrina_defeated',
-            badge: 'marsh',
-            tm: 'TM29',
-            toast: '🔮 Received MARSH BADGE & TM29 from Leader Sabrina!',
-            dialogue: 'SABRINA: I foresaw your victory... Take the MARSHBADGE and TM29 PSYCHIC.',
-            fallbackChallenge: 'SABRINA: I knew you would challenge me. Psychic power cannot be overcome so easily.',
           },
           BLAINE_EVENT: {
             flag: 'blaine_defeated',
             badge: 'volcano',
-            tm: 'TM38',
-            toast: '🌋 Received VOLCANO BADGE & TM38 from Leader Blaine!',
-            dialogue: 'BLAINE: Hah! My fiery spirit was extinguished! Take the VOLCANOBADGE and TM38 FIRE BLAST!',
+            toast: '🌋 Received VOLCANO BADGE from Leader Blaine!',
+            victoryPages: [
+              "BLAINE: Awesome. I've burned out…",
+              "You've earned VOLCANOBADGE!",
+              `${ctx.playerName} received VOLCANOBADGE.`,
+              "BLAINE: I did lose this time, but I'm going to win the next time.",
+              "When I rebuild my CINNABAR GYM, we'll have to have a rematch.",
+            ],
             fallbackChallenge: 'BLAINE: Hah! I am Blaine, the red-hot quiz master of Cinnabar!',
           },
           BLUE_EVENT: {
             flag: 'blue_defeated',
             badge: 'earth',
-            tm: 'TM26',
-            toast: '🌍 Received EARTH BADGE & TM26 from Leader Blue!',
-            dialogue: 'BLUE: Unbelievable... You really are something else! Take the EARTHBADGE and TM26 EARTHQUAKE!',
+            toast: '🌍 Received EARTH BADGE from Leader Blue!',
+            victoryPages: [
+              'BLUE: What?',
+              'How the heck did I lose to you?',
+              '…',
+              "Tch, all right… Here, take this--it's EARTHBADGE.",
+              `${ctx.playerName} received EARTHBADGE.`,
+              'BLUE: …',
+              "All right, I was wrong. You're the real deal. You are a good trainer.",
+              "But I'm going to beat you someday. Don't you forget it!",
+            ],
             fallbackChallenge: 'BLUE: Yo! You finally made it to the Viridian Gym. Show me what Johto trainers are made of!',
           },
         };
@@ -249,11 +228,10 @@ export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
                   ctx.defeatedTrainers.add(targetNpc.trainerId || leaderConfig.flag);
                   ctx.storyFlags.add(leaderConfig.flag);
                   if (!ctx.inventory.badges.includes(leaderConfig.badge)) ctx.inventory.badges.push(leaderConfig.badge);
-                  if (!ctx.inventory.tms.includes(leaderConfig.tm)) ctx.inventory.tms.push(leaderConfig.tm);
                   ctx.audioManager.playSfx?.('sfx_badge_get');
                   BattleAudio.playOverworldSound('KEY_ITEM');
                   ctx.openDialogue(
-                    [leaderConfig.dialogue],
+                    leaderConfig.victoryPages,
                     targetNpc.speaker,
                     () => {
                       ctx.saveCurrentGame();

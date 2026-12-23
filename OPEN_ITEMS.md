@@ -477,3 +477,10 @@
 - [ ] The Present text for a full-HP target, the healed text and the `percent` macro (assumed `n * 255 / 100`) are not in `scripts/pokecrystal_raw`.
 - [ ] Beat Up reads base stats from the Gen 2 Dex; the rest of the game's species stats come from the current-generation Dex, and most move accuracy/power values are not checked against `moves.asm` (only these nine).
 - [ ] Not checked in a live browser (Vitest mock DOM only).
+
+## Kanto gym rewards, 2026-12-23
+- [ ] Talking again to Brock, Blaine or Blue shows generic NPC lines, not the original `*FightDoneText` / `LeaderBlueEpilogueText`; Lt. Surge's repeat line is not the original either.
+- [ ] Pre-battle text of Brock, Blaine and Blue, and the after-battle text of Misty, Sabrina, Erika and Janine, are not the original wording.
+- [ ] The `MISTY_EVENT` entry in `KantoAndLeagueInteractions.ts` is never reached (the Cerulean handler replaces it); it stays because `tests/MapDataEndgameAndDoors.test.ts:134` requires it in the source.
+- [ ] `applyStoryRecoveryFlags` (`npcData.ts:307`) marks the Game Corner promo TM as received for any save owning TM25 or TM38, so an old save that got TM38 from Blaine gets that mark (behaviour unchanged here).
+- [ ] Not checked in a live browser (Vitest mock DOM only).

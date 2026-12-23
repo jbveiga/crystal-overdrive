@@ -213,24 +213,17 @@ export function handleLtSurgeInteraction(
           if (!ctx.inventory.badges.includes('thunder')) {
             ctx.inventory.badges.push('thunder');
           }
-          ctx.inventory.tms = ctx.inventory.tms || [];
-          if (!ctx.inventory.tms.includes('TM34')) {
-            ctx.inventory.tms.push('TM34');
-          }
         }
-        ctx.addOverworldItemToInventory?.('tm34');
         ctx.audioManager.playSfx?.('sfx_badge_get');
         BattleAudio.playOverworldSound('KEY_ITEM');
 
         ctx.openDialogue(
           [
-            "LT. SURGE: Whoa! You're the real deal, kid! You zapped me good!",
-            'Take this official POKéMON LEAGUE THUNDERBADGE!',
-            `${ctx.playerName} received the THUNDERBADGE from LT. SURGE!`,
-            "The THUNDERBADGE boosts your POKéMON's SPEED in battle!",
-            'Also, take this TM as proof of your victory!',
-            `${ctx.playerName} received TM34 SWAGGER!`,
-            'LT. SURGE: TM34 contains SWAGGER! It confuses the target while pumping up its ATTACK power! High risk, high reward!',
+            'SURGE: Arrrgh! You are strong!',
+            'OK, kid. You get THUNDERBADGE!',
+            `${ctx.playerName} received THUNDERBADGE.`,
+            "SURGE: THUNDERBADGE increases POKéMON's speed.",
+            'Consider it proof that you defeated me. You wear it proudly, hear?',
           ],
           surgeNpc.speaker || '⚡ LT. SURGE',
           () => {
@@ -240,7 +233,7 @@ export function handleLtSurgeInteraction(
               ctx.syncMapOverworldItems?.(curMap);
             }
             ctx.saveCurrentGame?.();
-            ctx.showToast?.('⚡ Defeated Leader Lt. Surge & received the THUNDERBADGE and TM34 SWAGGER!');
+            ctx.showToast?.('⚡ Defeated Leader Lt. Surge & received the THUNDERBADGE!');
           }
         );
       },
