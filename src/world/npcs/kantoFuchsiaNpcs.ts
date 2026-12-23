@@ -31,11 +31,11 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           trainerId: 'janine',
           trainerName: 'Leader Janine',
           team: [
-            { speciesId: 'crobat', level: 36, moves: ['confuseray', 'screech', 'leechlife', 'wingattack'] },
-            { speciesId: 'weezing', level: 36, moves: ['sludgebomb', 'smog', 'toxic', 'explosion'] },
-            { speciesId: 'weezing', level: 36, moves: ['sludgebomb', 'smog', 'toxic', 'explosion'] },
+            { speciesId: 'crobat', level: 36, moves: ['screech', 'supersonic', 'confuseray', 'wingattack'] },
+            { speciesId: 'weezing', level: 36, moves: ['smog', 'sludgebomb', 'toxic', 'explosion'] },
+            { speciesId: 'weezing', level: 36, moves: ['smog', 'sludgebomb', 'toxic', 'explosion'] },
             { speciesId: 'ariados', level: 33, moves: ['scaryface', 'gigadrain', 'stringshot', 'nightshade'] },
-            { speciesId: 'venomoth', level: 39, moves: ['gust', 'supersonic', 'toxic', 'psychic'] },
+            { speciesId: 'venomoth', level: 39, moves: ['foresight', 'doubleteam', 'gust', 'psychic'] },
           ],
         }
       ),
@@ -55,7 +55,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           team: [
             { speciesId: 'gloom', level: 30 },
             { speciesId: 'arbok', level: 34 },
-            { speciesId: 'vileplume', level: 30 },
+            { speciesId: 'gloom', level: 30 },
           ],
         }
       ),

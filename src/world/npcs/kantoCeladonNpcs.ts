@@ -121,10 +121,10 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           trainerId: 'erika',
           trainerName: 'Leader Erika',
           team: [
-            { speciesId: 'tangela', level: 42, moves: ['gigadrain', 'vinewhip', 'bind', 'sleeppowder'] },
-            { speciesId: 'jumpluff', level: 41, moves: ['gigadrain', 'megadrain', 'leechseed', 'cottonspore'] },
-            { speciesId: 'victreebel', level: 46, moves: ['gigadrain', 'sludgebomb', 'razorleaf', 'sweetscent'] },
-            { speciesId: 'bellossom', level: 46, moves: ['gigadrain', 'sunnyday', 'solarbeam', 'synthesis'] },
+            { speciesId: 'tangela', level: 42, moves: ['vinewhip', 'bind', 'gigadrain', 'sleeppowder'] },
+            { speciesId: 'jumpluff', level: 41, moves: ['megadrain', 'leechseed', 'cottonspore', 'gigadrain'] },
+            { speciesId: 'victreebel', level: 46, moves: ['sunnyday', 'synthesis', 'acid', 'razorleaf'] },
+            { speciesId: 'bellossom', level: 46, moves: ['sunnyday', 'synthesis', 'petaldance', 'solarbeam'] },
           ],
         }
       ),

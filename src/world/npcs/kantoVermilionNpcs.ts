@@ -93,6 +93,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
             { speciesId: 'electrode', level: 33, moves: ['screech', 'sonicboom', 'rollout', 'spark'] },
             { speciesId: 'electrode', level: 33, moves: ['screech', 'sonicboom', 'rollout', 'spark'] },
             { speciesId: 'electrode', level: 33, moves: ['screech', 'sonicboom', 'rollout', 'spark'] },
+            { speciesId: 'electrode', level: 33, moves: ['screech', 'sonicboom', 'rollout', 'spark'] },
           ],
         }
       ),
@@ -130,9 +131,9 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
           challengePages: ['Listen to the screaming electric riffs of my rock-and-roll team!'],
           trainerTeam: [
             { speciesId: 'magnemite', level: 27, moves: ['thundershock', 'tackle', 'sonicboom', 'supersonic'] },
-            { speciesId: 'voltorb', level: 32, moves: ['screech', 'sonicboom', 'spark', 'tackle'] },
+            { speciesId: 'voltorb', level: 33, moves: ['screech', 'sonicboom', 'spark', 'tackle'] },
             { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'swift', 'lockon'] },
-            { speciesId: 'magneton', level: 32, moves: ['zapcannon', 'sonicboom', 'triattack', 'supersonic'] },
+            { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'swift', 'lockon'] },
           ],
         }
       ),
@@ -158,11 +159,11 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
             "I'll zap you just like I did my enemies in war!",
           ],
           trainerTeam: [
-            { speciesId: 'raichu', level: 44, moves: ['thunderbolt', 'quickattack', 'thunderwave', 'doubleteam'] },
-            { speciesId: 'electrode', level: 40, moves: ['screech', 'swift', 'doubleteam', 'thunder'] },
-            { speciesId: 'magneton', level: 40, moves: ['zapcannon', 'swift', 'lockon', 'supersonic'] },
-            { speciesId: 'electrode', level: 40, moves: ['screech', 'swift', 'doubleteam', 'thunder'] },
-            { speciesId: 'electabuzz', level: 46, moves: ['thunderpunch', 'quickattack', 'leer', 'lightscreen'] },
+            { speciesId: 'raichu', level: 44, moves: ['thunderwave', 'quickattack', 'thunderbolt', 'thunder'] },
+            { speciesId: 'electrode', level: 40, moves: ['screech', 'doubleteam', 'swift', 'explosion'] },
+            { speciesId: 'magneton', level: 40, moves: ['lockon', 'doubleteam', 'swift', 'zapcannon'] },
+            { speciesId: 'electrode', level: 40, moves: ['screech', 'doubleteam', 'swift', 'explosion'] },
+            { speciesId: 'electabuzz', level: 46, moves: ['quickattack', 'thunderpunch', 'lightscreen', 'thunder'] },
           ],
         }
       ),

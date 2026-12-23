@@ -353,7 +353,7 @@ export function handleMistyInteraction(
       const instances = resolveTrainerInstances(mistyNpc, ctx, [
         { speciesId: 'golduck', level: 42, moves: ['surf', 'disable', 'psychup', 'psychic'] },
         { speciesId: 'quagsire', level: 42, moves: ['surf', 'amnesia', 'earthquake', 'raindance'] },
-        { speciesId: 'lapras', level: 44, moves: ['surf', 'blizzard', 'bodyslam', 'raindance'] },
+        { speciesId: 'lapras', level: 44, moves: ['surf', 'perishsong', 'blizzard', 'raindance'] },
         { speciesId: 'starmie', level: 47, moves: ['surf', 'recover', 'confuseray', 'icebeam'] },
       ]);
       if (instances.length === 0) return;

@@ -64,8 +64,8 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         team: [
           { speciesId: 'golduck', level: 42, moves: ['surf', 'disable', 'psychup', 'psychic'] },
           { speciesId: 'quagsire', level: 42, moves: ['surf', 'amnesia', 'earthquake', 'raindance'] },
-          { speciesId: 'lapras', level: 44, moves: ['surf', 'blizzard', 'bodyslam', 'raindance'] },
-          { speciesId: 'starmie', level: 47, moves: ['surf', 'recover', 'confuseray', 'icebeam'] },
+          { speciesId: 'lapras', level: 44, moves: ['surf', 'perishsong', 'blizzard', 'raindance'] },
+          { speciesId: 'starmie', level: 47, moves: ['surf', 'confuseray', 'recover', 'icebeam'] },
         ],
       }),
       makeNpc('cerulean_gym_swimmer_diana', 4, 6, 'RIGHT', 'girl', '⚔️ SWIMMER DIANA', [
