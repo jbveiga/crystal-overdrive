@@ -221,8 +221,7 @@ export function showReleaseConfirmModal({
     pointer-events: auto !important;
   `;
 
-  const pAny = pkmn as any;
-  const genderText = pAny.gender ? ` • ${pAny.gender === 'M' ? 'Male ♂' : 'Female ♀'}` : '';
+  const genderText = pkmn.isEgg ? '' : pkmn.gender === 'M' ? ' • Male ♂' : pkmn.gender === 'F' ? ' • Female ♀' : '';
 
   card.innerHTML = `
     <div style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #EE4238; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">

@@ -19,6 +19,7 @@ import type {
   OddEggCandidate,
 } from '../types/game';
 
+import { genderFromSeed } from '../core/gender';
 import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import {
   type PartyExpAward,
@@ -384,8 +385,10 @@ export class PokemonFactory {
       nickname = 'NIDORAN♀';
     }
 
+    const uid = `${species.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}-${++uidCounter}`;
     return {
-      uid: `${species.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}-${++uidCounter}`,
+      uid,
+      gender: genderFromSeed(species.id, uid),
       speciesId: species.id,
       nickname,
       level,
@@ -413,6 +416,8 @@ export class PokemonFactory {
       ...gyarados,
       nickname: 'GYARADOS',
       isShiny: true,
+      // Shiny DVs give Attack 14, which is male at Gyarados' ratio.
+      gender: 'M',
       heldItem: 'red-scale',
       catchRate: 45,
     };

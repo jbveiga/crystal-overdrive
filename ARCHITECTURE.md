@@ -207,6 +207,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Untrusted Text Sanitizer** | Strips `< > " &` from every string and key of loaded / imported saves and from typed nicknames | `src/core/textSanitizer.ts` | < 100 lines |
 | **TM/HM ID Utilities** | TM/HM identifier normalization, dedup and sort (re-exported by `BagItemCatalogs`) | `src/core/tmIds.ts` | < 100 lines |
 | **Species ID Form** | `toSpeciesId`: the Dex id (lowercase, no punctuation) used to compare and migrate species ids | `src/core/speciesId.ts` | < 100 lines |
+| **Pokémon Gender** | `gender` (`M`/`F`/`N`) set in `PokemonFactory.create` as a hash of the uid read as a 0-15 Attack DV against the species ratio (`@pkmn/dex`); saves without it get one on load | `src/core/gender.ts` | < 100 lines |
 | **Friendship Gains** | Friendship from battle level-ups (+5/+3/+2), every 128 steps (+1, paced by the saved Day-Care step count) and battle faints (-1, or -5/-5/-10 against a foe 30+ levels higher); Eggs never change | `src/core/friendship.ts` | < 100 lines |
 | **Field Healing Items** | Out-of-battle HP, status, revival, herb and berry effects used from the Bag | `src/core/healingItems.ts` | < 200 lines |
 | **Rare Candy & PP Items** | Rare Candy (level up, level moves, evolution) and Ether / Max Ether / Elixer / Max Elixer / PP Up (move picker) used from the Bag | `src/core/ppItems.ts`, `src/ui/bag/BagFieldItems.ts` | < 200 lines each |
@@ -755,7 +756,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `ItemSellPrices.ts` / `PokeMartSellRenderer.ts` / TM givers | `tests/world/tmGiftResell.test.ts` | 89 | ✅ Covered | TM01–TM50 sold at half the original price through real Mart clicks; HMs and non-Crystal TM numbers never listed; every live TM giver talked to, the TM sold, talked to again (gives nothing); old saves that own the TM. |
 | `PokemonExpAndBadgeScaling.ts` / `BattleSessionController.ts` / `BagPartyTargetRenderer.ts` | `tests/ui/levelUpMovesAndEvolvedDex.test.ts` | 14 | ✅ Covered | Level moves against the asm: a real battle win for all 251 species, a Rare Candy click at every learnset level, and every battle, stone and Link Stone evolution marked seen and caught (nothing on cancel). |
 | `friendship.ts` / `BattleSessionController.ts` / `OverworldTickerCoordinator.ts` | `tests/ui/friendshipGains.test.ts` | 32 | ✅ Covered | Real battle clicks and real ticker steps: all 8 `EVOLVE_HAPPINESS` entries of the asm evolve after a level-up takes them to 220, level-up and faint tiers, the 128-step point. |
-| **Current Baseline** | **264 Suites** | **3705 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `core/gender.ts` / `PokemonFactory.ts` / `SaveStateReconciler.ts` / `BattleHUD.ts` / `partyStylesAndSummary.ts` | `tests/PokemonGender.test.ts` | 8 | ✅ Covered | Gender from the species ratio and Attack DV for all 251 species; old saves (party, box, Day Care, roamers) get the same gender on every load; ♂/♀ on battle cards and Party Summary (opened by clicks) for every species in each gender it can have, none for genderless Pokémon or Eggs. |
+| **Current Baseline** | **265 Suites** | **3713 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

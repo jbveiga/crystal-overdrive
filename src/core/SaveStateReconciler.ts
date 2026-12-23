@@ -25,6 +25,7 @@ import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
 import { deduplicateAndSortTms } from './tmIds';
 import { toSpeciesId } from './speciesId';
+import { ensureGender } from './gender';
 import { getDigWarp, setDigWarp } from './digWarp';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
@@ -56,6 +57,7 @@ function normalizePokemonListSpeciesIds(list?: Array<PokemonInstance | null | un
   for (const p of list) {
     if (p && typeof p === 'object' && typeof p.speciesId === 'string') {
       p.speciesId = toSpeciesId(p.speciesId);
+      ensureGender(p);
     }
   }
 }
@@ -65,6 +67,7 @@ export function normalizeLegacySpeciesIds(save: SaveData): void {
   normalizePokemonListSpeciesIds(save.party);
   normalizePokemonListSpeciesIds(save.box);
   normalizePokemonListSpeciesIds([save.dayCare?.slot1?.pokemon, save.dayCare?.slot2?.pokemon]);
+  if (Array.isArray(save.roamers)) normalizePokemonListSpeciesIds(save.roamers.map((r) => r?.pokemon));
   if (save.dayCare?.eggSpeciesId) save.dayCare.eggSpeciesId = toSpeciesId(save.dayCare.eggSpeciesId);
   if (save.storage && Array.isArray(save.storage.boxes)) {
     for (const box of save.storage.boxes) {

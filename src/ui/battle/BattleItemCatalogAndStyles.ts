@@ -7,7 +7,7 @@
  * @sections L1-15: Micro-Header & Imports | L16-106: Implementation | L107-212: Handlers & Exports
  */
 
-import type { PokemonType, StatId, MoveData } from '../../types/game';
+import type { PokemonType, StatId, MoveData, PokemonInstance } from '../../types/game';
 
 export type BattleBagTab = 'MEDICINE' | 'BALLS';
 
@@ -101,14 +101,18 @@ export function getCategorySvg(category: 'Physical' | 'Special' | 'Status'): str
   </svg>`;
 }
 
-export function getGenderOrLegendBadge(speciesId: string): string {
-  if (['raikou', 'entei', 'suicune'].includes(speciesId)) {
+/** The ♂/♀ symbol; empty for genderless Pokémon and Eggs. */
+export function getGenderSymbolHtml(pokemon: PokemonInstance): string {
+  if (pokemon.isEgg || (pokemon.gender !== 'M' && pokemon.gender !== 'F')) return '';
+  const [symbol, color, label] = pokemon.gender === 'F' ? ['♀', '#f43f5e', 'Female'] : ['♂', '#38bdf8', 'Male'];
+  return `<span style="color: ${color}; font-size: 13px; font-weight: 800;" title="${label}">${symbol}</span>`;
+}
+
+export function getGenderOrLegendBadge(pokemon: PokemonInstance): string {
+  if (['raikou', 'entei', 'suicune'].includes(pokemon.speciesId)) {
     return `<span style="color: #facc15; font-size: 13px;" title="Legendary Beast">★</span>`;
   }
-  const isFemale = ['chikorita', 'sentret', 'pidgey'].includes(speciesId);
-  return isFemale
-    ? `<span style="color: #f43f5e; font-size: 13px; font-weight: 800;">♀</span>`
-    : `<span style="color: #38bdf8; font-size: 13px; font-weight: 800;">♂</span>`;
+  return getGenderSymbolHtml(pokemon);
 }
 
 export function getMoveEffectDescription(moveData: MoveData): string {

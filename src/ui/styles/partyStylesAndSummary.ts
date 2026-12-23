@@ -8,6 +8,7 @@
 import type { PokemonInstance } from '../../types/game';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { getGenderSymbolHtml } from '../battle/BattleItemCatalogAndStyles';
 
 export const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   Normal: { bg: '#8A9BA8', text: '#0D1322' },
@@ -151,6 +152,7 @@ export function renderPartyMemberSummaryHtml(
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 900; color: #F6F8F3;">${pkmn.nickname.toUpperCase()}</span>
+          ${getGenderSymbolHtml(pkmn)}
           ${typeBadgesHtml}
         </div>
         <span style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FFD028;">Lv. ${pkmn.level}</span>

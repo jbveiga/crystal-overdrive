@@ -406,9 +406,7 @@ export class BattleHUD {
 
     // Populate Enemy Card
     (this.rootElement.querySelector('#enemy-name') as HTMLElement).innerText = enemyPokemon.nickname;
-    (this.rootElement.querySelector('#enemy-gender') as HTMLElement).innerHTML = getGenderOrLegendBadge(
-      enemyPokemon.speciesId
-    );
+    (this.rootElement.querySelector('#enemy-gender') as HTMLElement).innerHTML = getGenderOrLegendBadge(enemyPokemon);
     (this.rootElement.querySelector('#enemy-level') as HTMLElement).innerText = `Lv. ${enemyPokemon.level}`;
     const caughtIcon = this.rootElement.querySelector('#enemy-caught-icon') as HTMLElement;
     if (caughtIcon) {
@@ -424,9 +422,7 @@ export class BattleHUD {
   public setActivePlayerPokemon(playerPokemon: PokemonInstance): void {
     this.playerPokemon = playerPokemon;
     (this.rootElement.querySelector('#player-name') as HTMLElement).innerText = playerPokemon.nickname;
-    (this.rootElement.querySelector('#player-gender') as HTMLElement).innerHTML = getGenderOrLegendBadge(
-      playerPokemon.speciesId
-    );
+    (this.rootElement.querySelector('#player-gender') as HTMLElement).innerHTML = getGenderOrLegendBadge(playerPokemon);
     (this.rootElement.querySelector('#player-level') as HTMLElement).innerText = `Lv. ${playerPokemon.level}`;
     this.updateHp(true, playerPokemon.currentHp, playerPokemon.stats.hp);
     this.updateExp(playerPokemon);
