@@ -178,7 +178,8 @@ function renderQuadrant64(ts, quad8x8) {
         for (let py = 0; py < 8; py++) {
           for (let px = 0; px < 8; px++) {
             const val2b = ts.png.pixels[(srcY + py) * ts.png.width + (srcX + px)];
-            const c = pal[val2b] || pal[0];
+            // PNG gray 3 is the lightest shade, i.e. palette colour 0.
+            const c = pal[3 - val2b];
             const destBaseX = (qx * 8 + px) * 4;
             const destBaseY = (qy * 8 + py) * 4;
             for (let sy = 0; sy < 4; sy++) {

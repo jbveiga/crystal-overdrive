@@ -436,3 +436,8 @@
 - [ ] New Game empties the Bag, but `main.ts` `onComplete` does not reset the Day-Care, Kurt's pending ball order, Bug Contest records or the last visited Pokémon Center, so they can carry over from a loaded save (from reading the code; not reproduced).
 - [ ] ₽3000 and the empty starting Bag follow the task decision; the local `scripts/pokecrystal_raw/` subset searched has no new-game setup source to confirm them.
 - [ ] New Game has not been checked in a live browser (Vitest mock DOM only).
+
+## Indoor tile art, 2026-12-23
+- [x] 19 indoor tiles had their shades swapped (light drawn as dark) and were regenerated from the original sheets: 2 `traditional_house` (Wise Trio's Room mat), 3 `ruins_of_alph`, 14 `tower` (Tin Tower, added before 2026-12-22, same cause). Both Tin Tower build scripts are fixed.
+- [ ] Outdoor tiles (`jt_*`, `jt_m_*`, `kt_*`, `park_*`) are not covered by `indoorTileArtMatchesTileset.test.ts`; none was added since 2026-12-22.
+- [ ] The regenerated rooms have not been looked at in a live browser (tile PNGs inspected and compared by test only).
