@@ -242,6 +242,8 @@ export class BattleStateMachine {
 
       const catchResult = CatchCalculator.attemptCatch(ballId, this.enemyPokemon, {
         turnNumber: this.turnCount,
+        isRoamer: this.isRoamer,
+        playerPokemon: this.playerPokemon,
       });
 
       events.push({ type: 'SHAKE', shakes: catchResult.shakes, caught: catchResult.caught });
