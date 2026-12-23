@@ -28,6 +28,12 @@ import {
   executeCopyOrTransformMove,
   SLEEP_USABLE_MOVE_IDS,
 } from './CopyAndTransformMoves';
+import {
+  DISRUPTION_MOVE_IDS,
+  DISRUPTION_SELF_STATUS_IDS,
+  executeDisruptionMove,
+  getPursuitDamageMultiplier,
+} from './DisruptionAndSwitchMoves';
 import { executeStatHealOrStatusMove } from './StatHealAndStatusMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
@@ -86,6 +92,12 @@ export interface ExecuteMoveParams {
   skipPreTurnChecks?: boolean;
   /** Internal: recursion guard for delegating moves. */
   subMoveDepth?: number;
+  /** True when Pursuit strikes an opponent as it switches out (2× damage). */
+  defenderIsSwitching?: boolean;
+  /** Optional preferred switch target for Baton Pass. */
+  preferredBatonPassTarget?: PokemonInstance;
+  /** Callback invoked when Baton Pass switches the user out to `incoming`. */
+  onBatonPass?: (incoming: PokemonInstance) => void;
 }
 
 /**
@@ -109,6 +121,9 @@ export function executeMove({
   allCombatants,
   skipPreTurnChecks = false,
   subMoveDepth = 0,
+  defenderIsSwitching = false,
+  preferredBatonPassTarget,
+  onBatonPass,
 }: ExecuteMoveParams): void {
   const activeWeather = weatherState?.weather ?? weather;
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
@@ -154,8 +169,8 @@ export function executeMove({
       }
     }
 
-    // 1b. Volatile Status Check (Flinch -> Confusion, matching pokecrystal CheckPlayerTurn/CheckEnemyTurn)
-    if (attackerVolatile && checkVolatileTurnBlockers(attacker, attackerVolatile, events)) {
+    // 1b. Volatile Status Check (Flinch -> Disable countdown -> Confusion -> Infatuation -> Disabled move)
+    if (attackerVolatile && checkVolatileTurnBlockers(attacker, attackerVolatile, events, defender, move)) {
       furyCutterStreaks.set(attacker.uid, 0);
       return;
     }
@@ -240,7 +255,8 @@ export function executeMove({
       SELF_OR_FIELD_HAZARD_MOVE_IDS.has(move.id) ||
       WEATHER_MOVE_IDS.has(move.id) ||
       SPECIAL_OUTCOME_SELF_STATUS_IDS.has(move.id) ||
-      COPY_AND_TRANSFORM_SELF_STATUS_IDS.has(move.id));
+      COPY_AND_TRANSFORM_SELF_STATUS_IDS.has(move.id) ||
+      DISRUPTION_SELF_STATUS_IDS.has(move.id));
 
   // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
   if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
@@ -419,6 +435,24 @@ export function executeMove({
     return;
   }
 
+  // 4g. Disruption & Switch Moves (Disable, Encore, Spite, Attract, Baton Pass)
+  if (
+    DISRUPTION_MOVE_IDS.has(move.id) &&
+    executeDisruptionMove({
+      attacker,
+      defender,
+      move,
+      events,
+      attackerVolatile,
+      defenderVolatile,
+      attackerParty,
+      preferredBatonPassTarget,
+      onBatonPass,
+    })
+  ) {
+    return;
+  }
+
   // 5. Trapping move check (e.g. Mean Look) — blocked by Substitute
   if (move.trapsTarget) {
     if (hasActiveSubstitute(defenderVolatile)) {
@@ -514,6 +548,14 @@ export function executeMove({
       result = {
         ...result,
         damage: applyRolloutOnHit(attackerVolatile, move, result.damage),
+      };
+    }
+
+    // Pursuit doubles damage when targeting a switching opponent (pursuit.asm)
+    if (move.id === 'pursuit' && defenderIsSwitching && result.damage > 0) {
+      result = {
+        ...result,
+        damage: Math.min(65535, result.damage * getPursuitDamageMultiplier(true)),
       };
     }
 

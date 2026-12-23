@@ -83,6 +83,16 @@ export interface VolatileState {
   originalMoves: Array<{ moveId: string; currentPp: number; maxPp: number }> | null;
   /** Saved types before Conversion / Conversion 2, restored on switch-out or battle end. */
   originalTypes: ([PokemonType] | [PokemonType, PokemonType]) | null;
+  /** Currently disabled move ID (wDisabledMove / wEnemyDisabledMove). */
+  disabledMoveId: string | null;
+  /** Remaining turns for Disable (2..8 on infliction; decremented before acting). */
+  disableTurns: number;
+  /** Currently encored move ID (SUBSTATUS_ENCORED). */
+  encoreMoveId: string | null;
+  /** Remaining turns for Encore (3..6 on infliction; decremented end-of-turn). */
+  encoreTurns: number;
+  /** True while infatuated by Attract (SUBSTATUS_IN_LOVE). */
+  infatuated: boolean;
 }
 
 export function createVolatileState(): VolatileState {
@@ -118,6 +128,11 @@ export function createVolatileState(): VolatileState {
     transformBackup: null,
     originalMoves: null,
     originalTypes: null,
+    disabledMoveId: null,
+    disableTurns: 0,
+    encoreMoveId: null,
+    encoreTurns: 0,
+    infatuated: false,
   };
 }
 
@@ -213,14 +228,17 @@ export function clearMultiTurnVolatile(volatile: VolatileState): void {
 }
 
 /**
- * Checks flinch and confusion before a Pokémon executes its move.
- * Returns true if the Pokémon cannot execute its move this turn (flinched or hit itself in confusion).
- * Order matches pokecrystal CheckPlayerTurn / CheckEnemyTurn: Flinch -> Confusion -> (Paralysis).
+ * Checks flinch, disable countdown, confusion, infatuation, and disabled move before a Pokémon executes its move.
+ * Returns true if the Pokémon cannot execute its move this turn.
+ * Order matches pokecrystal CheckPlayerTurn / CheckEnemyTurn:
+ * Flinch -> Disable countdown -> Confusion -> Infatuation -> Move disabled -> (Paralysis).
  */
 export function checkVolatileTurnBlockers(
   attacker: PokemonInstance,
   volatile: VolatileState,
-  events: BattleEvent[]
+  events: BattleEvent[],
+  defender?: PokemonInstance,
+  move?: MoveData
 ): boolean {
   if (volatile.flinched) {
     volatile.flinched = false;
@@ -229,35 +247,64 @@ export function checkVolatileTurnBlockers(
     return true;
   }
 
+  // Disable countdown (effect_commands.asm:225-239, 451-466)
+  if (volatile.disableTurns > 0) {
+    volatile.disableTurns--;
+    if (volatile.disableTurns === 0) {
+      volatile.disabledMoveId = null;
+      events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s disabled no more!` });
+    }
+  }
+
   if (volatile.confusionTurns > 0) {
     volatile.confusionTurns--;
     if (volatile.confusionTurns === 0) {
       events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s confused no more!` });
-      return false;
+      // Fall through to infatuation / disabled check
+    } else {
+      events.push({ type: 'MESSAGE', text: `${attacker.nickname} is confused!` });
+
+      // 50% chance to hit itself (pokecrystal: BattleRandom; cp 50 percent + 1; jr nc, .not_confused)
+      if (Math.random() < 0.5) {
+        clearMultiTurnVolatile(volatile);
+        events.push({ type: 'MESSAGE', text: 'It hurt itself in its confusion!' });
+        const dmg = calculateConfusionSelfHitDamage(attacker);
+        attacker.currentHp = Math.max(0, attacker.currentHp - dmg);
+        events.push({
+          type: 'DAMAGE',
+          targetId: attacker.uid,
+          damage: dmg,
+          remainingHp: attacker.currentHp,
+          effectiveness: 1,
+          isCritical: false,
+        });
+        if (attacker.currentHp === 0) {
+          events.push({ type: 'FAINT', targetId: attacker.uid });
+          events.push({ type: 'MESSAGE', text: `${attacker.nickname} fainted!` });
+        }
+        return true;
+      }
     }
+  }
 
-    events.push({ type: 'MESSAGE', text: `${attacker.nickname} is confused!` });
-
-    // 50% chance to hit itself (pokecrystal: BattleRandom; cp 50 percent + 1; jr nc, .not_confused)
+  // Infatuation check (effect_commands.asm:276-302): 50% chance to be immobilized
+  if (volatile.infatuated) {
+    events.push({
+      type: 'MESSAGE',
+      text: `${attacker.nickname}'s in love with ${defender?.nickname ?? 'foe'}!`,
+    });
     if (Math.random() < 0.5) {
       clearMultiTurnVolatile(volatile);
-      events.push({ type: 'MESSAGE', text: 'It hurt itself in its confusion!' });
-      const dmg = calculateConfusionSelfHitDamage(attacker);
-      attacker.currentHp = Math.max(0, attacker.currentHp - dmg);
-      events.push({
-        type: 'DAMAGE',
-        targetId: attacker.uid,
-        damage: dmg,
-        remainingHp: attacker.currentHp,
-        effectiveness: 1,
-        isCritical: false,
-      });
-      if (attacker.currentHp === 0) {
-        events.push({ type: 'FAINT', targetId: attacker.uid });
-        events.push({ type: 'MESSAGE', text: `${attacker.nickname} fainted!` });
-      }
+      events.push({ type: 'MESSAGE', text: `${attacker.nickname} is immobilized by love!` });
       return true;
     }
+  }
+
+  // Disabled move block (effect_commands.asm:305-315)
+  if (move && volatile.disabledMoveId && volatile.disabledMoveId === move.id) {
+    clearMultiTurnVolatile(volatile);
+    events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s ${move.name} is DISABLED!` });
+    return true;
   }
 
   return false;

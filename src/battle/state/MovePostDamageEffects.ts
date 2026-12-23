@@ -14,6 +14,7 @@ import { applyRapidSpinClear, tryApplyWrapTrap } from './ResidualAndHazardMoves'
 import { tryApplyFlinch, tryInflictConfusion, type VolatileState } from './VolatileStatus';
 import { isFreezeBlockedByWeather } from './WeatherMoves';
 import { isSelfdestructMove, tryTriggerDestinyBond } from './SpecialOutcomeMoves';
+import { tryThiefSteal } from './DisruptionAndSwitchMoves';
 
 export interface ApplyPostDamageEffectsParams {
   attacker: PokemonInstance;
@@ -192,6 +193,11 @@ export function applyPostDamageEffects({
         safeguardActive: isSafeguardActive(defenderScreens),
       });
     }
+  }
+
+  // 10c. Thief held-item steal (thief.asm)
+  if (move.id === 'thief' && defender.currentHp >= 0) {
+    tryThiefSteal(attacker, defender, events, hitSubstitute, effectiveness);
   }
 
   // 11. Destiny Bond check (skipped for Selfdestruct/Explosion which clear defender's Destiny Bond)
