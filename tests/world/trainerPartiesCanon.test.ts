@@ -94,11 +94,6 @@ const LEADERS_AND_E4 = new Set([
  * existing tests that contradict `data__trainers__parties.asm`.
  */
 const KNOWN_PENDING_MISMATCHES = new Set([
-  'bird_keeper_theo',
-  'sailor_terrell',
-  'bird_keeper_denis',
-  'mount_mortar_1f_inside_markus',
-  'mount_mortar_2f_inside_hugh',
   'route_8_dwayne',
 ]);
 

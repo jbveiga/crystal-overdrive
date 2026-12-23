@@ -57,8 +57,8 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE', trainerId: 'super_nerd_markus', trainerName: 'Super Nerd Markus', visionRange: 3,
         challengePages: ["MARKUS: Hey! Did you see my partner HUGH? No? Then let's battle while I search!"],
-        trainerPokemon: { speciesId: 'slowpoke', level: 19, moves: ['tackle', 'growl', 'watergun', 'confusion'] },
-        trainerTeam: [{ speciesId: 'slowpoke', level: 19, moves: ['tackle', 'growl', 'watergun', 'confusion'] }],
+        trainerPokemon: { speciesId: 'slowpoke', level: 19, moves: ['curse', 'watergun', 'growl', 'strength'] },
+        trainerTeam: [{ speciesId: 'slowpoke', level: 19, moves: ['curse', 'watergun', 'growl', 'strength'] }],
       }),
       makeNpc('mount_mortar_1f_inside_boulder', 21, 43, 'DOWN', 'boulder', '🪨 BOULDER', ['A large boulder blocks the path.', 'A Pokémon with STRENGTH could shove it aside!'], { action: 'STRENGTH_BOULDER' }),
     ],
@@ -67,8 +67,8 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       makeNpc('mount_mortar_2f_inside_hugh', 13, 26, 'DOWN', 'super_nerd', '🤓 SUPER NERD HUGH', ["I'm looking for my buddy MARKUS. He's probably lost on the lower levels…"], {
         action: 'TRAINER_BATTLE', trainerId: 'super_nerd_hugh', trainerName: 'Super Nerd Hugh', visionRange: 2,
         challengePages: ["HUGH: Yo! I've been training up here on the high cliffs of Mt. Mortar!"],
-        trainerPokemon: { speciesId: 'seadra', level: 39, moves: ['bubblebeam', 'smokescreen', 'twister', 'agility'] },
-        trainerTeam: [{ speciesId: 'seadra', level: 39, moves: ['bubblebeam', 'smokescreen', 'twister', 'agility'] }],
+        trainerPokemon: { speciesId: 'seadra', level: 39, moves: ['smokescreen', 'twister', 'surf', 'waterfall'] },
+        trainerTeam: [{ speciesId: 'seadra', level: 39, moves: ['smokescreen', 'twister', 'surf', 'waterfall'] }],
       }),
     ],
 

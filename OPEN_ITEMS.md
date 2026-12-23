@@ -218,8 +218,10 @@
 
 ## Canonical trainer parties audit, 2026-12-22
 - Verified against `scripts/pokecrystal_raw/data__trainers__parties.asm` (541 parties parsed by `tests/world/trainerPartiesCanon.test.ts`).
-- After aligning 6 remaining Kanto route trainers (and previously 8 Kanto gym trainers, 13 Johto trainers, `violet_gym/falkner`, and `route_42/route_42_fisher_tully`) to `data__trainers__parties.asm` (2026-12-22):
-  - `matched=313`, `exact=307`, `diff=6`, `missing/unmatched=13`, `noTeam=1`.
+- After aligning 5 remaining Johto trainers (and previously 6 Kanto route trainers, 8 Kanto gym trainers, 13 Johto trainers, `violet_gym/falkner`, and `route_42/route_42_fisher_tully`) to `data__trainers__parties.asm` (2026-12-23):
+  - `matched=313`, `exact=312`, `diff=1`, `missing/unmatched=13`, `noTeam=1`.
+- [x] **5 Johto trainers aligned to `data__trainers__parties.asm`** (2026-12-23) and removed from `KNOWN_PENDING_MISMATCHES` in `tests/world/trainerPartiesCanon.test.ts`:
+  - `bird_keeper_theo` (`BIRD_KEEPER (4)`, L592: 5× Pidgey 17/15/19/15/15), `sailor_terrell` (`SAILOR (3)`, L2044: 1× Poliwhirl 20), `bird_keeper_denis` (`BIRD_KEEPER (6)`, L608: Spearow 18, Fearow 20, Spearow 18), `mount_mortar_1f_inside_markus` (`SUPER_NERD (14)`, L2191: Slowpoke 19 `curse, watergun, growl, strength`), `mount_mortar_2f_inside_hugh` (`SUPER_NERD (13)`, L2186: Seadra 39 `smokescreen, twister, surf, waterfall`).
 - [x] **6 Kanto route trainers aligned to `data__trainers__parties.asm`** (2026-12-23) and removed from `KNOWN_PENDING_MISMATCHES` in `tests/world/trainerPartiesCanon.test.ts`:
   - `route_6/route_6_jerry` (`CAMPER (18)`, L3026: Sandslash Lv.34 → Lv.37), `route_8/route_8_zeke` (`BIKER (5)`, L2444: 1× → 2× Koffing Lv.32), `route_8/route_8_tom` (`SUPER_NERD (7)`, L2147: Magnemite+Magneton Lv.32 → 3× Magnemite Lv.32), `route_17/route_17_biker_glenn` (`BIKER (8)`, L2468: Koffing 28, Magmar 30, Weezing 32), `route_17/route_17_biker_charles` (`BIKER (6)`, L2450: Koffing 30, Charmeleon 30, Weezing 30), `route_18/route_18_bird_keeper_boris` (`BIRD_KEEPER (10)`, L633: Doduo 30, Doduo 28, Dodrio 32).
 - [x] **8 Kanto gym trainers aligned to `data__trainers__parties.asm`** (2026-12-22) and removed from `KNOWN_PENDING_MISMATCHES` in `tests/world/trainerPartiesCanon.test.ts`:
@@ -229,13 +231,7 @@
 - [x] **2 formerly test-pinned trainers aligned to `data__trainers__parties.asm`**:
   - `violet_gym/falkner` (`FALKNER (1)`, L15): Pidgey Lv.7 (`tackle, mudslap`) and Pidgeotto Lv.9 (`tackle, mudslap, gust`).
   - `route_42/route_42_fisher_tully` (`FISHER (7)`, L1657): Qwilfish Lv.18. (Note: `tests/world/route42AndMountMortar.test.ts:97` test title still says `Lv. 19`; left unchanged per narrow exception.)
-- [ ] **6 remaining data mismatches** tracked in `KNOWN_PENDING_MISMATCHES` in `tests/world/trainerPartiesCanon.test.ts` (all 6 blocked by existing tests that pin old teams — need written exceptions):
-  - Johto (5):
-    - `bird_keeper_theo` (`tests/world/glitterLighthouseDungeon.test.ts:90` pins `['fearow']`; asm `BIRD_KEEPER (4)` L592 is 5× Pidgey 17/15/19/15/15)
-    - `sailor_terrell` (`tests/world/glitterLighthouseDungeon.test.ts:98` pins `['poliwhirl', 'poliwhirl']`; asm `SAILOR (3)` L2044 is 1× Poliwhirl 20)
-    - `bird_keeper_denis` (`tests/world/glitterLighthouseDungeon.test.ts:138` pins `['spearow', 'fearow']`; asm `BIRD_KEEPER (6)` L608 is Spearow 18, Fearow 20, Spearow 18)
-    - `mount_mortar_1f_inside_markus` (`tests/world/route42AndMountMortar.test.ts:237-239` pins `['tackle', 'growl', 'watergun', 'confusion']`; asm `SUPER_NERD (14)` L2191 is `curse, watergun, growl, strength`)
-    - `mount_mortar_2f_inside_hugh` (`tests/world/route42AndMountMortar.test.ts:254-256` pins `['bubblebeam', 'smokescreen', 'twister', 'agility']`; asm `SUPER_NERD (13)` L2186 is `smokescreen, twister, surf, waterfall`)
+- [ ] **1 remaining data mismatch** tracked in `KNOWN_PENDING_MISMATCHES` in `tests/world/trainerPartiesCanon.test.ts` (blocked by an existing test that pins the old team — needs a written exception):
   - Kanto (1):
     - `route_8_dwayne` (`tests/world/celadonAndGymErika.test.ts:307` pins `dwayne.trainerTeam?.length` to `2`; asm `BIKER (3)` L2431 is 4× Koffing 27/28/29/30)
 - [ ] **13 unmatched/alias-only entries** (not single-entry name matches in asm): `rocket_grunt_1`, `rocket_grunt_2`, `rocket_grunt_3`, `route_24_rocket_grunt` (generic `GRUNTM` with 31 entries), `executive_proton`, `executive_ariana_radio_3f`, `archer_radio_3f`, `executive_proton_radio_4f`, `petrel_radio_5f` (unnamed `EXECUTIVEM/F` in Gen 2 asm), `rival_radio_2f`, `victory_road_rival` (`RIVAL1`, dynamic `RivalTeams.ts`), `firebreather_richard`, `route_6_debby`.
