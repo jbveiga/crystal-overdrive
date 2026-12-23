@@ -56,6 +56,7 @@ export class OverworldWarpAndMapTransitionController {
 
   public static applyMapStoryMutations(ctx: OverworldTransitionContext, map: MapData | null): void {
     if (!map) return;
+    if (map.id === 'route_31') ctx.storyFlags.add('route_31_entered');
     if (map.id === 'route_32') ctx.storyFlags.add('route_32_entered');
     if (map.id === 'ilex_forest' && ctx.storyFlags.has('ilex_tree_cut')) {
       map.collisionGrid[25 * map.width + 8] = 0;

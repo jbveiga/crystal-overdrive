@@ -115,6 +115,13 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ]),
     ],
     route_30: [
+      makeNpc('r30_battle_youngster', 5, 26, 'UP', 'youngster', 'YOUNGSTER',
+        [
+          'Go, RATTATA! TACKLE!',
+          'What? This is a big battle! Leave me alone!',
+        ],
+        { wanders: false, movementType: 'STILL', wanderRadius: 0 }
+      ),
       makeNpc('youngster_mikey', 4, 26, 'RIGHT', 'boy', '👦 YOUNGSTER MIKEY', 
         [
           'Becoming a good trainer is really tough.',
