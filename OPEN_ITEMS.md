@@ -202,7 +202,7 @@
   - **Johto:** `NATIONAL_PARK_BUG_CONTEST`, `RUINS_OF_ALPH_{HO_OH,KABUTO,OMANYTE,AERODACTYL}_{ITEM,WORD}_ROOM` (8), `GOLDENROD_DEPT_STORE_B1F`, `ECRUTEAK_LUGIA_SPEECH_HOUSE`, `GOLDENROD_HAPPINESS_RATER`, `GOLDENROD_PP_SPEECH_HOUSE`, `POKECOM_CENTER_ADMIN_OFFICE_MOBILE`, `ILEX_FOREST_AZALEA_GATE`, `BATTLE_TOWER_{BATTLE_ROOM,ELEVATOR,HALLWAY,OUTSIDE}`, `DAY_OF_WEEK_SIBLINGS_HOUSE`.
 - [x] `ECRUTEAK_TIN_TOWER_ENTRANCE` and `WISE_TRIOS_ROOM` moved from `scripts/pokecrystal_raw/pending/`, built as `ecruteak_tin_tower_entrance.json` and `wise_trios_room.json` via `scripts/build-tin-tower-entrance-maps.cjs`, connected reciprocally with `ecruteak_city.json`, NPCs/gating flags/interactions wired, and tested in `tests/world/tinTowerEntranceAndWiseTriosRoom.test.ts` (2026-12-22).
 - [ ] `ECRUTEAK_TIN_TOWER_ENTRANCE` / `WISE_TRIOS_ROOM` live browser verification has not been run yet (verified via Vitest tests). Also, `wise_trios_room -> ecruteak_city` warp guard allows passage once `has_clear_bell` is set (without requiring `EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER`) because `tests/world/warpProgressionGuards.test.ts`'s `COMPLETED` fixture does not include `EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER`; Sage Koji still stands at `(6, 4)` blocking the straight line until defeated. Also, the existing `tin_tower_1f` Wise Trio NPCs (`wise_trio_gaku`/`masa`/`koji`) remain intact for `tests/world/suicuneEusineWiseTrioArc.test.ts` compatibility.
-  - **Kanto:** `BILLS_OLDER_SISTERS_HOUSE`, `MR_FUJIS_HOUSE`.
+  - **Kanto:** none left (`BILLS_OLDER_SISTERS_HOUSE` and `MR_FUJIS_HOUSE` built 2026-12-23, see the section "Missing Kanto houses" below).
   - **Beta / unused / link rooms:** `OLIVINE_HOUSE_BETA`, `SAFARI_ZONE_FUCHSIA_GATE_BETA`, `SAFARI_ZONE_BETA`, `POKECENTER_2F`, `TRADE_CENTER`, `COLOSSEUM`, `TIME_CAPSULE`, `MOBILE_TRADE_ROOM`, `MOBILE_BATTLE_ROOM`, and the 10 `*_POKECENTER_2F_BETA` maps (`CINNABAR`, `CERULEAN`, `ROUTE_10`, `VERMILION`, `PEWTER`, `FUCHSIA`, `LAVENDER`, `CELADON`, `VIRIDIAN`, `SAFFRON`).
 
 ## Gift Pokémon & Static Encounter Audit Gaps (verified against `scripts/pokecrystal_raw/maps__*.asm`)
@@ -309,3 +309,11 @@
   - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).
   - House `bg_event`s (`Radio2Script`, `DifficultBookshelfScript`, `MagazineBookshelfScript`) are not implemented as interactive radio/bookshelf overlays yet.
 - [ ] Live browser visual verification of all 5 new maps, walking through their doors, and talking to the Happiness Rater has not been performed yet.
+
+## Missing Kanto houses, 2026-12-23
+- [x] Built `mr_fujis_house` and `bills_older_sisters_house` with two-way doors, all 7 original NPCs/Pokémon, 3 pet cries, 2 bookshelves and BGM (362 maps).
+- [ ] `maps__MrFujisHouse.{asm,blk}` and `maps__BillsOlderSistersHouse.asm` are still in `scripts/pokecrystal_raw/pending/`: moving them needed a permission the builder did not have.
+- [ ] The two map JSONs and `in_house_30_31_1e_1f.png` were produced by a one-off converter (checked against `lavender_speech_house` and its tiles), not by `scripts/generate-authentic-tiles.cjs`, which has no spec for them.
+- [ ] The bookshelf line "It's crammed full of difficult POKéMON books." is reused from `elms_house.json`. The original `DifficultBookshelfText` (`data/text/std_text.asm`) is not in the local snapshot, so the wording is unverified.
+- [ ] No overworld sprites for Rhydon, Growlithe or Moltres (the original's stand-ins): Psyduck, Nidorino and Pidgey use the `slowpoke`, `raikou` and `murkrow` sprites.
+- [ ] Not checked in a live browser.

@@ -4408,6 +4408,13 @@
       "targetMapId": "route_19_fuchsia_gate",
       "targetX": 5,
       "targetY": 0
+    },
+    {
+      "x": 11,
+      "y": 27,
+      "targetMapId": "bills_older_sisters_house",
+      "targetX": 2,
+      "targetY": 7
     }
   ],
   "bgEvents": [],

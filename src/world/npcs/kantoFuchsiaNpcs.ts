@@ -351,5 +351,13 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         "So? I know I'm right.",
       ]),
     ],
+    bills_older_sisters_house: [
+      makeNpc('bills_older_sister', 2, 3, 'RIGHT', 'pokefan_f', 'POKEFAN F', [
+        "My grandpa is at my brother BILL's on CERULEAN CAPE.",
+      ], { movementType: 'STILL' }),
+      makeNpc('bills_older_sisters_house_youngster', 6, 4, 'DOWN', 'youngster', 'YOUNGSTER', [
+        'I saw these weird, slow POKéMON on CYCLING ROAD.',
+      ], { movementType: 'WALK_UP_DOWN', wanderRadius: 1 }),
+    ],
   };
 }

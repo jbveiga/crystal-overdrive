@@ -345,6 +345,8 @@ export const MAP_BGM_TABLE: Record<string, BgmTrackId> = {
   lavender_town: 'bgm_ecruteak_city',
   lavender_poke_center: 'bgm_ecruteak_city',
   lavender_mart: 'bgm_ecruteak_city',
+  mr_fujis_house: 'bgm_ecruteak_city',
+  bills_older_sisters_house: 'bgm_goldenrod_city',
   lavender_speech_house: 'bgm_ecruteak_city',
   lavender_name_rater: 'bgm_ecruteak_city',
   soul_house: 'bgm_sprout_tower',

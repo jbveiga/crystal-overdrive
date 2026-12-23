@@ -1147,6 +1147,13 @@
       "targetMapId": "lavender_radio_tower_1f",
       "targetX": 2,
       "targetY": 7
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "targetMapId": "mr_fujis_house",
+      "targetX": 2,
+      "targetY": 7
     }
   ],
   "bgEvents": [],
