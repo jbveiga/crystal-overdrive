@@ -1,12 +1,13 @@
 /**
- * @fileoverview Out-of-battle PP items (Ether, Max Ether, Elixer, Max Elixer, PP Up), pure logic.
+ * @fileoverview Out-of-battle PP items (Ether, Max Ether, Elixer, Max Elixer, MysteryBerry, PP Up), pure logic.
  * @module core/ppItems
  * @exports PpItemDef, getPpItem, applyPpItem
  * @layer core
  *
  * Restore amounts are the parameters in scripts/pokecrystal_raw/pending/data__items__attributes.asm
- * (10, or -1 for full). PP Up's step (a fifth of base PP, at most 7, three times) follows
- * engine/items/item_effects.asm, which is not vendored, so it is written from memory.
+ * (10, or -1 for full), except MysteryBerry: its parameter there is -1, but it restores 5. That
+ * 5, and PP Up's step (a fifth of base PP, at most 7, three times), follow
+ * engine/items/item_effects.asm, which is not vendored, so both are written from memory.
  */
 
 import type { PokemonInstance } from '../types/game';
@@ -26,6 +27,7 @@ const PP_ITEMS: Record<string, PpItemDef> = {
   'max-ether': { restore: Infinity },
   elixer: { restore: 10, allMoves: true },
   'max-elixer': { restore: Infinity, allMoves: true },
+  mysteryberry: { restore: 5 },
   'pp-up': { ppUp: true },
 };
 

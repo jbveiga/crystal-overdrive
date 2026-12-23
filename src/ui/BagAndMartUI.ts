@@ -639,11 +639,11 @@ export class BagAndMartUI {
         bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged,
         showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab(),
       });
-    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), BagFieldItems.decorator({ ...this.fieldHooks, bucket: this.inventory.items, target: targetPkmn,
-      onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), hideBag: () => this.hide(), reRender: () => { if (this.isOpen()) this.renderItemsTab(); } }));
+    const fieldItems = (bucket: Partial<Record<string, number>>) => BagFieldItems.decorator({ ...this.fieldHooks, bucket, target: targetPkmn,
+      onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), hideBag: () => this.hide(), reRender: () => { if (this.isOpen()) this.renderItemsTab(); } });
+    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), fieldItems(this.inventory.items));
     const berries = (this.inventory.berries ||= {});
-    const berryEntries = Object.entries(berries).filter(([, c]) => (c ?? 0) > 0);
-    BagPartyTargetRenderer.renderBerryCards(container, berryEntries, healButton(berries));
+    BagPartyTargetRenderer.renderBerryCards(container, Object.entries(berries).filter(([, c]) => (c ?? 0) > 0), healButton(berries), fieldItems(berries));
   }
 
   public setActiveTeachingTM(tm: TMDefinition | null): void {

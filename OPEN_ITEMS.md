@@ -124,7 +124,8 @@
 - [ ] Mart selling has no live browser check yet (Vitest mock DOM only).
 - [x] Healing items (HP, status, revival, herbs, berries, drinks, Sacred Ash) can be used from the overworld Bag (`src/core/healingItems.ts`, task 089).
 - [x] Rare Candy, Ether, Max Ether, Elixer, Max Elixer, PP Up and Escape Rope can be used from the overworld Bag (task 090).
-- [ ] `mysteryberry` still has no Bag use. The original allows it (`ITEMMENU_PARTY`, restores PP to one move), but `tests/ui/bagHealingItems.test.ts` ("%s gets no Use button") expects none; allow that test to change, then add it to `src/core/ppItems.ts`.
+- [x] `mysteryberry` can be used from the Bag's berry entry: 5 PP to one picked move (task 097).
+- [ ] MysteryBerry's 5 PP comes from the task and from memory of `engine/items/item_effects.asm` (not vendored; its attribute parameter is -1). No live browser check yet (Vitest mock DOM only).
 - [ ] Written from memory, `engine/items/item_effects.asm` and `engine/overworld/warp_connection.asm` not being vendored: Rare Candy also raising a fainted Pokémon's HP, the PP Up step, and Mount Moon Square / Tin Tower Roof never becoming the Escape Rope destination.
 - [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap), and gives no friendship (neither do battle level-ups here).
 - [x] Stone, Link Stone and battle evolutions mark the new species seen and caught, as Rare Candy does (task 096).

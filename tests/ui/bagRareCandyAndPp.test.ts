@@ -105,6 +105,89 @@ describe('Bag: PP items used from the real screen', () => {
   });
 });
 
+describe('Bag: MysteryBerry used from the real screen', () => {
+  const data = JSON.parse(readFileSync(resolve(__dirname, '../../public/assets/data/overworld_items.json'), 'utf8'));
+  /** Every item ball and fruit tree that gives one, with the id it stores. */
+  const sources = new Map<string, string>();
+  const walk = (o: any): void => {
+    if (!o || typeof o !== 'object') return;
+    const id = o.itemId ?? o.berryId;
+    if (id && /mystery.?berry/i.test(id)) sources.set(o.id, id);
+    Object.values(o).forEach(walk);
+  };
+  walk(data);
+
+  /** Berries live in their own pocket, not in `items`. */
+  function openBerries(key: string, target: PokemonInstance, count = 2) {
+    resetDefaultContainers(mockDoc);
+    const berries: Record<string, number> = { [key]: count };
+    const inventory: BagInventory = { balls: {}, items: {}, berries: berries as any, tms: [], money: 0, badges: [] };
+    const onChange = vi.fn();
+    new BagAndMartUI('modal-container', inventory, [target], onChange).open('ITEMS');
+    return {
+      onChange,
+      left: () => berries[key],
+      button: () => content().querySelector('.use-field-btn'),
+      moveButtons: () => content().querySelectorAll('.pp-move-btn'),
+      banner: () => mockDoc.querySelector('#bag-feedback-banner') as MockElement,
+    };
+  }
+
+  it('is given by both item balls and both trees', () => {
+    expect([...sources.keys()].sort()).toEqual([
+      'route_35_tree_2_25_mysteryberry',
+      'route_45_tree_16_82_mysteryberry',
+      'ruins_of_alph_ho_oh_item_room_5_6_mysteryberry',
+      'ruins_of_alph_omanyte_item_room_2_6_mysteryberry',
+    ]);
+  });
+
+  it.each([...sources])('%s: %s restores 5 PP to the picked move, capped at its maximum', (_source, key) => {
+    const target = lowPp();
+    const [first, second] = target.moves.map((m) => m.maxPp);
+    const bag = openBerries(key, target, 3);
+
+    bag.button()!.click();
+    expect(bag.moveButtons()).toHaveLength(2);
+    bag.moveButtons()[1].click();
+    expect(pp(target)).toEqual([1, 6]);
+    expect(bag.left()).toBe(2);
+    expect(bag.onChange).toHaveBeenCalledTimes(1);
+
+    target.moves[0].currentPp = first - 2;
+    bag.button()!.click();
+    bag.moveButtons()[0].click();
+    expect(pp(target)).toEqual([first, 6]);
+    expect(bag.left()).toBe(1);
+
+    for (const m of target.moves) m.currentPp = m.maxPp;
+    bag.button()!.click();
+    bag.moveButtons()[0].click();
+    expect(pp(target)).toEqual([first, second]);
+    expect(bag.left()).toBe(1);
+    expect(bag.onChange).toHaveBeenCalledTimes(2);
+    expect(bag.banner().style.borderColor).toBe('#EE4238');
+  });
+
+  it('the card goes away with the last one', () => {
+    const bag = openBerries('mysteryberry', lowPp(), 1);
+    bag.button()!.click();
+    bag.moveButtons()[0].click();
+    expect(bag.left()).toBe(0);
+    expect(bag.button()).toBeNull();
+  });
+
+  it('does nothing on an Egg', () => {
+    const target = lowPp();
+    target.isEgg = true;
+    const bag = openBerries('mysteryberry', target);
+    bag.button()!.click();
+    expect(pp(target)).toEqual([1, 1]);
+    expect(bag.left()).toBe(2);
+    expect(bag.banner().style.borderColor).toBe('#EE4238');
+  });
+});
+
 /** Every Gen 1/2 species that evolves at a level (friendship and stone ones are separate). */
 const LEVEL_EVOLUTIONS = Dex.forGen(2)
   .species.all()

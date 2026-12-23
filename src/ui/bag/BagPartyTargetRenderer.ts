@@ -535,7 +535,8 @@ export class BagPartyTargetRenderer {
   public static renderBerryCards(
     container: HTMLElement,
     berryEntries: Array<[string, number | undefined]>,
-    heal?: HealButtonOptions
+    heal?: HealButtonOptions,
+    decorate?: (card: HTMLElement, itemId: string) => void
   ): void {
     for (const [berryId, count] of berryEntries) {
       const berryCard = document.createElement('div');
@@ -554,6 +555,7 @@ export class BagPartyTargetRenderer {
       const berryNameSpan = berryCard.querySelector('.bag-berry-name');
       if (berryNameSpan) berryNameSpan.textContent = `🍒 ${formattedName}`;
       this.appendHealButton(berryCard, berryId, heal);
+      decorate?.(berryCard, berryId);
       container.appendChild(berryCard);
     }
   }
