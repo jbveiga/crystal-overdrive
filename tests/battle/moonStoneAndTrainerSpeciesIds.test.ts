@@ -17,21 +17,16 @@ const partiesAsmPath = path.join(repoRoot, 'scripts/pokecrystal_raw/data__traine
 const nationalParkPath = path.join(repoRoot, 'public/assets/data/maps/national_park.json');
 
 /**
- * Existing non-canonical trainer species IDs pinned by tests/MapData.test.ts:607
- * (`expect(mainSrc).toContain("speciesId: 'hoot-hoot', level: 10")`).
+ * All trainer species IDs now resolve canonically to Dex IDs
+ * (`sage_troy` and `elder_li` updated from `'hoot-hoot'` to `'hoothoot'`).
  */
-const PINNED_NON_CANONICAL_TRAINER_SPECIES = [
-  'newBarkToSproutTowerNpcs.ts:sprout_tower_3f:sage_troy:trainerTeam[1]:hoot-hoot->hoothoot',
-  'newBarkToSproutTowerNpcs.ts:sprout_tower_3f:elder_li:trainerTeam[2]:hoot-hoot->hoothoot',
-];
+const PINNED_NON_CANONICAL_TRAINER_SPECIES: string[] = [];
 
 /**
- * Pre-existing invalid move typo discovered during this dataset-wide scan:
- * `src/world/npcs/goldenrodCityNpcs.ts:147` (Cooltrainer Kate's Cloyster).
+ * No invalid trainer moves remain after fixing Cooltrainer Kate's Cloyster
+ * (`src/world/npcs/goldenrodCityNpcs.ts:147`, formerly `'spikedepp'`).
  */
-const KNOWN_INVALID_TRAINER_MOVES = [
-  'goldenrodCityNpcs.ts:route_34:cooltrainer_kate:Move "spikedepp" does not exist in Dex.',
-];
+const KNOWN_INVALID_TRAINER_MOVES: string[] = [];
 
 async function loadAllNpcModuleEntries(): Promise<
   Array<{ file: string; mapId: string; npc: GridEntity }>

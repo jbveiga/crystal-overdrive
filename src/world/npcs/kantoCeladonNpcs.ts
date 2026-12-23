@@ -38,7 +38,9 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['S-sorry!'],
           trainerTeam: [
             { speciesId: 'koffing', level: 27, moves: ['tackle', 'smog', 'poisongas'] },
-            { speciesId: 'koffing', level: 27, moves: ['tackle', 'smog', 'poisongas'] },
+            { speciesId: 'koffing', level: 28, moves: ['tackle', 'smog', 'poisongas'] },
+            { speciesId: 'koffing', level: 29, moves: ['tackle', 'smog', 'poisongas'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'smog', 'poisongas'] },
           ],
         }
       ),
@@ -66,6 +68,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           ],
           defeatPages: ['Yikes! Sorry!'],
           trainerTeam: [
+            { speciesId: 'koffing', level: 32, moves: ['tackle', 'smog', 'sludge'] },
             { speciesId: 'koffing', level: 32, moves: ['tackle', 'smog', 'sludge'] },
           ],
         }
@@ -96,7 +99,8 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['Just as I thought… You are tough!'],
           trainerTeam: [
             { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
-            { speciesId: 'magneton', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
+            { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
+            { speciesId: 'magnemite', level: 32, moves: ['thundershock', 'sonicboom', 'thunderwave'] },
           ],
         }
       ),
@@ -121,10 +125,10 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           trainerId: 'erika',
           trainerName: 'Leader Erika',
           team: [
-            { speciesId: 'tangela', level: 42, moves: ['gigadrain', 'vinewhip', 'bind', 'sleeppowder'] },
-            { speciesId: 'jumpluff', level: 41, moves: ['gigadrain', 'megadrain', 'leechseed', 'cottonspore'] },
-            { speciesId: 'victreebel', level: 46, moves: ['gigadrain', 'sludgebomb', 'razorleaf', 'sweetscent'] },
-            { speciesId: 'bellossom', level: 46, moves: ['gigadrain', 'sunnyday', 'solarbeam', 'synthesis'] },
+            { speciesId: 'tangela', level: 42, moves: ['vinewhip', 'bind', 'gigadrain', 'sleeppowder'] },
+            { speciesId: 'jumpluff', level: 41, moves: ['megadrain', 'leechseed', 'cottonspore', 'gigadrain'] },
+            { speciesId: 'victreebel', level: 46, moves: ['sunnyday', 'synthesis', 'acid', 'razorleaf'] },
+            { speciesId: 'bellossom', level: 46, moves: ['sunnyday', 'synthesis', 'petaldance', 'solarbeam'] },
           ],
         }
       ),
@@ -290,7 +294,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
     ],
 
     celadon_game_corner_prize_room: [
-      makeNpc('celadon_prize_room_gentleman', 0, 2, 'DOWN', 'gentleman', '🎩 PRIZE CLERK', ["Welcome to the PRIZE EXCHANGE!"]),
+      makeNpc('celadon_prize_room_gentleman', 0, 2, 'DOWN', 'gentleman', '🎩 PRIZE CLERK', ["Welcome to the PRIZE EXCHANGE!"], { action: 'CELADON_PRIZE_MON_VENDOR' }),
       makeNpc('celadon_prize_room_pharmacist', 4, 4, 'UP', 'super_nerd', '👓 COLLECTOR', ["You can trade your coins for rare TMs and Pokémon here!"]),
     ],
   };

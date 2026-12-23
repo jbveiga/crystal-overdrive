@@ -20,13 +20,75 @@ import type {
   SavePreview,
   SerializedMissionState,
   PokemonStorageState,
+  MapData,
 } from '../types/game';
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
 import { deduplicateAndSortTms } from './tmIds';
+import { toSpeciesId } from './speciesId';
+import { ensureGender } from './gender';
+import { getDigWarp, setDigWarp } from './digWarp';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
-import { SaveManager, type SaveData } from './SaveManager';
+import { SaveManager, type BootLoadRepair, type SaveData } from './SaveManager';
+
+function normalizeSpeciesIdArray(list: string[]): string[] {
+  let changed = false;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of list) {
+    if (typeof raw !== 'string') {
+      changed = true;
+      continue;
+    }
+    const next = toSpeciesId(raw);
+    if (next !== raw) changed = true;
+    if (seen.has(next)) {
+      changed = true;
+      continue;
+    }
+    seen.add(next);
+    out.push(next);
+  }
+  return changed ? out : list;
+}
+
+function normalizePokemonListSpeciesIds(list?: Array<PokemonInstance | null | undefined>): void {
+  if (!Array.isArray(list)) return;
+  for (const p of list) {
+    if (p && typeof p === 'object' && typeof p.speciesId === 'string') {
+      p.speciesId = toSpeciesId(p.speciesId);
+      ensureGender(p);
+    }
+  }
+}
+
+export function normalizeLegacySpeciesIds(save: SaveData): void {
+  if (!save) return;
+  normalizePokemonListSpeciesIds(save.party);
+  normalizePokemonListSpeciesIds(save.box);
+  normalizePokemonListSpeciesIds([save.dayCare?.slot1?.pokemon, save.dayCare?.slot2?.pokemon]);
+  if (Array.isArray(save.roamers)) normalizePokemonListSpeciesIds(save.roamers.map((r) => r?.pokemon));
+  if (save.dayCare?.eggSpeciesId) save.dayCare.eggSpeciesId = toSpeciesId(save.dayCare.eggSpeciesId);
+  if (save.storage && Array.isArray(save.storage.boxes)) {
+    for (const box of save.storage.boxes) {
+      if (box && Array.isArray(box.pokemon)) {
+        normalizePokemonListSpeciesIds(box.pokemon);
+      }
+    }
+  }
+  if (Array.isArray(save.seenSpecies)) {
+    save.seenSpecies = normalizeSpeciesIdArray(save.seenSpecies);
+  }
+  if (Array.isArray(save.caughtSpecies)) {
+    save.caughtSpecies = normalizeSpeciesIdArray(save.caughtSpecies);
+  }
+}
+
+/** Maps rebuilt from their original layout: older saves may stand inside the new terrain. */
+const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set(['silver_cave_outside', 'route_23']);
+/** dx, dy and the one-way ledge collision value that can be hopped in that direction. */
+const STEPS = [[0, -1, 5], [0, 1, 4], [-1, 0, 6], [1, 0, 7]] as const;
 
 export class SaveStateReconciler {
   public static hydrateGameState(
@@ -35,6 +97,7 @@ export class SaveStateReconciler {
       playTimeSeconds: { val: number };
       playerName: { val: string };
       playerGender: { val: PlayerGender };
+      playerTrainerId?: { val: number };
       rivalName: { val: string };
       playerParty: PokemonInstance[];
       playerBox?: PokemonInstance[];
@@ -65,15 +128,22 @@ export class SaveStateReconciler {
     direction: Direction;
     lastVisitedPokecenter: { mapId: string; x: number; y: number };
   } {
+    normalizeLegacySpeciesIds(existingSave);
+    setDigWarp(existingSave.digWarp);
     state.playTimeSeconds.val = existingSave.playTimeSeconds || 0;
     state.playerName.val = existingSave.player.name || 'GOLD';
     state.playerGender.val = existingSave.player.gender || 'BOY';
+    if (state.playerTrainerId) {
+      state.playerTrainerId.val = SaveManager.normalizeTrainerId(existingSave.player.trainerId);
+    }
     state.rivalName.val = existingSave.player.rivalName || existingSave.rivalName || 'SILVER';
-    const validParty = (existingSave.party || []).filter((p) => p && typeof p === 'object' && p.speciesId);
+    const validParty = (Array.isArray(existingSave.party) ? existingSave.party : []).filter((p) => p && typeof p === 'object' && p.speciesId);
     state.playerParty.splice(0, state.playerParty.length, ...validParty);
 
     const legacyBox = StorageManager.sanitizeLegacyBox(existingSave.box);
-    const storageState = existingSave.storage || StorageManager.createDefaultStorage(legacyBox);
+    const storageState = existingSave.storage && Array.isArray(existingSave.storage.boxes)
+      ? existingSave.storage
+      : StorageManager.createDefaultStorage(legacyBox);
     StorageManager.reconcilePartyAndStorageIntegrity(state.playerParty, storageState);
 
     if (state.boxManager && typeof state.boxManager.setState === 'function') {
@@ -86,17 +156,20 @@ export class SaveStateReconciler {
 
     const normalizedOpts = SaveManager.normalizeOptions(existingSave.options, existingSave.player);
     Object.assign(state.gameOptions, normalizedOpts);
-    state.inventory.balls = existingSave.inventory?.balls || {};
-    state.inventory.items = existingSave.inventory?.items || {};
-    state.inventory.berries = existingSave.inventory?.berries || {};
-    if (existingSave.inventory?.keyItems) state.inventory.keyItems = existingSave.inventory.keyItems;
-    state.inventory.tms = existingSave.inventory?.tms || [];
-    state.inventory.money = existingSave.player.money ?? 3000;
-    state.inventory.badges = existingSave.player.badges || [];
-    existingSave.defeatedTrainers?.forEach((t) => state.defeatedTrainers.add(t));
-    existingSave.storyFlags?.forEach((f) => state.storyFlags.add(f));
-    existingSave.seenSpecies?.forEach((s) => state.seenSpecies.add(s));
-    if (state.caughtSpecies) existingSave.caughtSpecies?.forEach((s) => state.caughtSpecies!.add(s));
+    const rawInv = existingSave.inventory && typeof existingSave.inventory === 'object' ? existingSave.inventory : undefined;
+    state.inventory.balls = rawInv?.balls && typeof rawInv.balls === 'object' && !Array.isArray(rawInv.balls) ? rawInv.balls : {};
+    state.inventory.items = rawInv?.items && typeof rawInv.items === 'object' && !Array.isArray(rawInv.items) ? rawInv.items : {};
+    state.inventory.berries = rawInv?.berries && typeof rawInv.berries === 'object' && !Array.isArray(rawInv.berries) ? rawInv.berries : {};
+    if (Array.isArray(rawInv?.keyItems)) state.inventory.keyItems = rawInv.keyItems;
+    state.inventory.tms = Array.isArray(rawInv?.tms) ? rawInv.tms : [];
+    state.inventory.money = typeof existingSave.player.money === 'number' && Number.isFinite(existingSave.player.money)
+      ? Math.max(0, Math.floor(existingSave.player.money))
+      : 3000;
+    state.inventory.badges = Array.isArray(existingSave.player.badges) ? existingSave.player.badges : [];
+    if (Array.isArray(existingSave.defeatedTrainers)) existingSave.defeatedTrainers.forEach((t) => state.defeatedTrainers.add(t));
+    if (Array.isArray(existingSave.storyFlags)) existingSave.storyFlags.forEach((f) => state.storyFlags.add(f));
+    if (Array.isArray(existingSave.seenSpecies)) existingSave.seenSpecies.forEach((s) => state.seenSpecies.add(s));
+    if (state.caughtSpecies && Array.isArray(existingSave.caughtSpecies)) existingSave.caughtSpecies.forEach((s) => state.caughtSpecies!.add(s));
     const ownedSpecies = new Set<string>();
     state.playerParty.forEach((p) => {
       if (p && p.speciesId) {
@@ -134,12 +207,7 @@ export class SaveStateReconciler {
       state.storyFlags.add('EVENT_FOUGHT_LUGIA');
       state.storyFlags.add('EVENT_CAUGHT_LUGIA');
     }
-    if (
-      ownedSpecies.has('ho-oh') ||
-      ownedSpecies.has('ho_oh') ||
-      state.caughtSpecies?.has('ho-oh') ||
-      state.caughtSpecies?.has('ho_oh')
-    ) {
+    if (ownedSpecies.has('hooh') || state.caughtSpecies?.has('hooh')) {
       state.storyFlags.add('ho_oh_defeated');
       state.storyFlags.add('EVENT_FOUGHT_HO_OH');
       state.storyFlags.add('EVENT_CAUGHT_HO_OH');
@@ -184,7 +252,9 @@ export class SaveStateReconciler {
     state.missionManager.deserialize(existingSave.missions);
     state.missionManager.reconcileStarterState(state.playerParty, state.storyFlags);
 
-    const initialMapId = existingSave.player.mapId || 'new_bark_town';
+    const initialMapId = (typeof existingSave.player.mapId === 'string' && existingSave.player.mapId.trim())
+      ? existingSave.player.mapId
+      : 'new_bark_town';
     if (state.visitedMaps) {
       if (Array.isArray(existingSave.visitedMaps)) {
         existingSave.visitedMaps.forEach((m) => state.visitedMaps!.add(m));
@@ -254,8 +324,12 @@ export class SaveStateReconciler {
         ['route_44', 'route_45', 'blackthorn_city'].forEach((m) => state.visitedMaps!.add(m));
       }
     }
-    const initialPlayerX = existingSave.player.x ?? 7;
-    const initialPlayerY = existingSave.player.y ?? 1;
+    const initialPlayerX = typeof existingSave.player.x === 'number' && Number.isFinite(existingSave.player.x)
+      ? Math.max(0, Math.floor(existingSave.player.x))
+      : 7;
+    const initialPlayerY = typeof existingSave.player.y === 'number' && Number.isFinite(existingSave.player.y)
+      ? Math.max(0, Math.floor(existingSave.player.y))
+      : 1;
     const initialPlayerDir = existingSave.player.direction || 'DOWN';
     let lastVisitedPokecenter = { mapId: 'new_bark_town', x: 13, y: 6 };
     if (initialMapId.endsWith('_poke_center')) {
@@ -267,14 +341,14 @@ export class SaveStateReconciler {
     state.gameOptions.playerSpeedDefault = state.gameClock.playerSpeed;
     state.gameOptions.battleSpeedMultiplier = state.gameClock.battleSpeed;
 
-    state.roamingManager.hydrateRoamers?.(existingSave.roamers, {
+    state.roamingManager.hydrateRoamers?.(Array.isArray(existingSave.roamers) ? existingSave.roamers : [], {
       caughtSpecies: state.caughtSpecies,
       ownedSpecies,
       storyFlags: state.storyFlags,
     });
 
     if (
-      existingSave.storyFlags?.includes('beasts_awakened') ||
+      (Array.isArray(existingSave.storyFlags) && existingSave.storyFlags.includes('beasts_awakened')) ||
       state.storyFlags.has('beasts_awakened') ||
       state.inventory.badges.length >= 4
     ) {
@@ -310,6 +384,7 @@ export class SaveStateReconciler {
     playTimeSeconds: number;
     playerName: string;
     playerGender: PlayerGender;
+    playerTrainerId?: number;
     rivalName: string;
     player: { x: number; y: number; direction: Direction };
     mapId: string;
@@ -342,6 +417,7 @@ export class SaveStateReconciler {
       playTimeSeconds,
       playerName,
       playerGender,
+      playerTrainerId,
       rivalName,
       player,
       mapId,
@@ -379,6 +455,7 @@ export class SaveStateReconciler {
       player: {
         name: playerName,
         gender: playerGender,
+        ...(playerTrainerId !== undefined ? { trainerId: playerTrainerId } : {}),
         mapId,
         x: player.x,
         y: player.y,
@@ -391,6 +468,7 @@ export class SaveStateReconciler {
       },
       rivalName,
       party: playerParty,
+      digWarp: getDigWarp(),
       storage: storageState,
       inventory: {
         balls: inventory.balls,
@@ -415,5 +493,163 @@ export class SaveStateReconciler {
       kurtCraftingOrder: kurtCraftingManager?.activeOrder,
       bugContestRecords: bugContestManager?.serializeRecords(),
     };
+  }
+
+  /**
+   * The Bag and wallet of a new game, as in the original: ₽3000 and every pocket empty.
+   */
+  public static createEmptyBag(): {
+    balls: Partial<Record<PokeballId, number>>;
+    items: Partial<Record<MedicineId, number>>;
+    berries: Partial<Record<string, number>>;
+    tms: string[];
+    keyItems: string[];
+    money: number;
+    badges: string[];
+  } {
+    return { balls: {}, items: {}, berries: {}, tms: [], keyItems: [], money: 3000, badges: [] };
+  }
+
+  /**
+   * Returns the default initial boot options and empty Bag.
+   */
+  public static createDefaultBootState(): {
+    gameOptions: GameOptions;
+    inventory: {
+      balls: Partial<Record<PokeballId, number>>;
+      items: Partial<Record<MedicineId, number>>;
+      berries: Partial<Record<string, number>>;
+      tms: string[];
+      keyItems: string[];
+      money: number;
+      badges: string[];
+    };
+  } {
+    return {
+      gameOptions: {
+        soundVolume: 0.8,
+        bgmVolume: 0.6,
+        battleAnimations: true,
+        playerSpeedDefault: 3,
+        battleSpeedMultiplier: 1,
+        textSpeed: 'MID',
+        touchControlStyle: 'DPAD',
+        expShare: 'CAPPED',
+        encounterRateMode: 'NORMAL',
+        autoHm: true,
+        crtScanlines: false,
+        gbcPalette: 'VIBRANT',
+        lowHpBeepEnabled: true,
+        chiptuneMode: false,
+      },
+      inventory: SaveStateReconciler.createEmptyBag(),
+    };
+  }
+
+  /**
+   * Moves a player saved inside the terrain of a rebuilt map to the nearest land
+   * cell that connects to one of its warps or connected edges. Mutates `player`; no-op elsewhere.
+   */
+  public static rescueFromRebuiltTerrain(
+    map: Pick<MapData, 'id' | 'width' | 'height' | 'collisionGrid' | 'warps' | 'connections'>,
+    player: { x: number; y: number; targetX: number; targetY: number; renderX: number; renderY: number }
+  ): void {
+    if (!REBUILT_LAYOUT_MAPS.has(map.id)) return;
+    const { width, height, collisionGrid: grid } = map;
+    const seen = new Set<number>(map.warps.map((w) => w.y * width + w.x));
+    // Land on a connected edge is a way in too (the player walks in from the neighbour).
+    for (const [side, link] of Object.entries(map.connections ?? {})) {
+      const vertical = side === 'EAST' || side === 'WEST';
+      // Rows or columns before the offset have no neighbour beside them.
+      for (let i = Math.max(0, link?.offset ?? 0); i < (vertical ? height : width); i++) {
+        const cell = vertical
+          ? i * width + (side === 'EAST' ? width - 1 : 0)
+          : (side === 'SOUTH' ? height - 1 : 0) * width + i;
+        if (grid[cell] === 0 || grid[cell] === 2) seen.add(cell);
+      }
+    }
+    // A Set iterates entries added during the loop, so it doubles as the BFS queue.
+    for (const cell of seen) {
+      for (const [dx, dy, ledge] of STEPS) {
+        let x = (cell % width) + dx;
+        let y = Math.floor(cell / width) + dy;
+        if (x >= 0 && x < width && grid[y * width + x] === ledge) {
+          x += dx;
+          y += dy;
+        }
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
+        const v = grid[y * width + x];
+        if (v === 0 || v === 2 || v === 3) seen.add(y * width + x);
+      }
+    }
+    let best: { x: number; y: number; distance: number } | null = null;
+    for (const cell of seen) {
+      if (grid[cell] !== 0 && grid[cell] !== 2) continue;
+      const x = cell % width;
+      const y = Math.floor(cell / width);
+      const distance = Math.abs(x - player.x) + Math.abs(y - player.y);
+      if (!best || distance < best.distance) best = { x, y, distance };
+    }
+    if (!best || best.distance === 0) return;
+    const { x, y } = best;
+    Object.assign(player, { x, y, targetX: x, targetY: y, renderX: x, renderY: y });
+  }
+
+  /**
+   * Resolves the initial boot map and spawn position, falling back to New Bark Town
+   * (13, 6) when the map is missing or the spawn tile is unwalkable. Records
+   * `unknown_map_fallback` into `repairs` when the saved map ID could not be found.
+   */
+  public static resolveBootInitialMap<TMap>(
+    mapManager: {
+      getMap(id: string): TMap | null | undefined;
+      setCurrentMap(id: string): TMap;
+      isWalkable(x: number, y: number): boolean;
+    },
+    player: {
+      x: number;
+      y: number;
+      targetX: number;
+      targetY: number;
+      renderX: number;
+      renderY: number;
+    },
+    initialMapId: string,
+    initialPlayerX: number,
+    initialPlayerY: number,
+    repairs: BootLoadRepair[]
+  ): {
+    initialMap: TMap;
+    initialMapId: string;
+    initialPlayerX: number;
+    initialPlayerY: number;
+  } {
+    let initialMap: TMap | null = mapManager.getMap(initialMapId)
+      ? mapManager.setCurrentMap(initialMapId)
+      : null;
+    const unknownInitialMap = !initialMap;
+    if (initialMap) {
+      Object.assign(player, { x: initialPlayerX, y: initialPlayerY });
+      SaveStateReconciler.rescueFromRebuiltTerrain(initialMap as unknown as MapData, player);
+      ({ x: initialPlayerX, y: initialPlayerY } = player);
+    }
+    if (!initialMap || !mapManager.isWalkable(initialPlayerX, initialPlayerY)) {
+      if (unknownInitialMap) {
+        repairs.push('unknown_map_fallback');
+      }
+      initialMapId = 'new_bark_town';
+      initialMap = mapManager.setCurrentMap(initialMapId);
+      initialPlayerX = 13;
+      initialPlayerY = 6;
+      Object.assign(player, {
+        x: 13,
+        y: 6,
+        targetX: 13,
+        targetY: 6,
+        renderX: 13,
+        renderY: 6,
+      });
+    }
+    return { initialMap, initialMapId, initialPlayerX, initialPlayerY };
   }
 }

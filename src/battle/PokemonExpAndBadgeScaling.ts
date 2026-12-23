@@ -7,7 +7,7 @@
  * @sections L1-165: Badge Caps & Stat Multipliers | L166-295: Party EXP Distribution & Learnset Lookup
  */
 
-import { Dex } from '@pkmn/dex';
+import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import type { ExpShareMode, PokemonInstance } from '../types/game';
 
 export interface PartyExpAward {
@@ -215,26 +215,14 @@ export class PokemonExpAndBadgeScaling {
     return { leveledUp, newLevel: pokemon.level };
   }
 
+  /**
+   * The moves the original teaches on reaching exactly this level, in its order
+   * (engine/pokemon/evolve.asm LearnLevelMoves). Callers skip moves already known.
+   */
   public static async getLearnableMovesAtLevel(speciesId: string, level: number): Promise<string[]> {
-    try {
-      const learnsetData = await Dex.forGen(2).learnsets.get(speciesId);
-      if (!learnsetData || !learnsetData.learnset) return [];
-
-      const result: string[] = [];
-      const targetTag = `2L${level}`;
-
-      for (const [moveId, sources] of Object.entries(learnsetData.learnset)) {
-        if (Array.isArray(sources)) {
-          for (const src of sources) {
-            if (src === targetTag) {
-              result.push(moveId);
-            }
-          }
-        }
-      }
-      return result;
-    } catch {
-      return [];
-    }
+    // Older saves may carry ids such as 'ho-oh'.
+    const entries = LEVEL_UP_MOVES[speciesId.toLowerCase().replace(/[^a-z0-9]/g, '')]?.split(',') ?? [];
+    const atLevel = entries.map((entry) => entry.split(' ')).filter(([at]) => Number(at) === level);
+    return [...new Set(atLevel.map(([, moveId]) => moveId))];
   }
 }

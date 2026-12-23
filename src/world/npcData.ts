@@ -302,6 +302,9 @@ export function applyStoryRecoveryFlags(
   defeatedTrainers: Set<string>,
   inventory: { balls: Record<string, number>; badges: string[]; tms: string[] }
 ): void {
+  // TMs can be sold, so a save that owns one of these counts as having received the gift
+  if (inventory.tms.includes('TM24')) storyFlags.add('has_tm24_dragonbreath');
+  if (['TM25', 'TM14', 'TM38'].some((tm) => inventory.tms.includes(tm))) storyFlags.add('EVENT_GOT_GAME_CORNER_PROMO_TM');
   if (defeatedTrainers.has('executive_proton') && !storyFlags.has('slowpoke_well_cleared')) {
     storyFlags.add('proton_defeated');
     storyFlags.add('slowpoke_well_cleared');

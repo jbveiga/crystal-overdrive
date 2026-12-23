@@ -18,8 +18,10 @@ import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
 import { handleVictoryRoadGateStep } from './interactions/VictoryRoadGateInteractions';
 import { handleVictoryRoadStep } from './interactions/VictoryRoadInteractions';
 import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteractions';
+import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
+import { applyStepFriendship } from '../core/friendship';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -91,7 +93,7 @@ export class OverworldTickerCoordinator {
       triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
       triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune, saveCurrentGame, triggerWildEncounter,
       addPlayTimeDelta, overworldItemManager, storyFlags, itemfinderHUD, dayCareManager, playerParty,
-      seenSpecies, defeatedTrainers, roamingManager, inventory,
+      seenSpecies, defeatedTrainers, roamingManager, inventory, bugContestManager,
     } = ctx as any;
 
     const { dtWorld, dtPlayer } = gameClock.tick(rawDeltaSec);
@@ -163,8 +165,12 @@ export class OverworldTickerCoordinator {
           if (
             (currentMap?.id.startsWith('goldenrod_dept_store_') &&
               currentMap.id !== 'goldenrod_dept_store_roof' &&
+              currentMap.id !== 'goldenrod_dept_store_b1f' &&
               coord.x === 2 &&
               coord.y === 0) ||
+            (currentMap?.id === 'goldenrod_dept_store_b1f' &&
+              (coord.x === 9 || coord.x === 10) &&
+              coord.y === 4) ||
             (currentMap?.id === 'goldenrod_underground_warehouse' &&
               coord.x === 17 &&
               coord.y === 0)
@@ -178,15 +184,19 @@ export class OverworldTickerCoordinator {
                   targetX:
                     targetMapId === 'goldenrod_dept_store_roof'
                       ? 13
-                      : targetMapId === 'goldenrod_underground_warehouse'
-                        ? 17
-                        : 2,
+                      : targetMapId === 'goldenrod_dept_store_b1f'
+                        ? 9
+                        : targetMapId === 'goldenrod_underground_warehouse'
+                          ? 17
+                          : 2,
                   targetY:
                     targetMapId === 'goldenrod_dept_store_roof'
                       ? 2
-                      : targetMapId === 'goldenrod_underground_warehouse'
-                        ? 2
-                        : 1,
+                      : targetMapId === 'goldenrod_dept_store_b1f'
+                        ? 5
+                        : targetMapId === 'goldenrod_underground_warehouse'
+                          ? 2
+                          : 1,
                   direction: 'DOWN',
                 });
               }
@@ -310,6 +320,10 @@ export class OverworldTickerCoordinator {
           }
 
 
+          if (handleRoute29TutorialStep(coord, currentMap, ctx)) {
+            return;
+          }
+
           if (OverworldItemfinderAndNpcStepper.handleRocketAndMahoganyStepEvents(coord, currentMap, ctx)) {
             return;
           }
@@ -336,8 +350,8 @@ export class OverworldTickerCoordinator {
             });
           }
 
-          // Advance Day-Care growth & egg checks
-          dayCareManager.onStepTaken();
+          // Advance Day-Care growth & egg checks; its saved step count also paces friendship
+          applyStepFriendship(playerParty, dayCareManager.onStepTaken());
 
           // Step-based Egg Hatching
           for (let i = 0; i < playerParty.length; i++) {
@@ -355,23 +369,25 @@ export class OverworldTickerCoordinator {
                   magby: ['ember', 'leer', 'dizzypunch'],
                 };
 
-                const isOdd = p.isOddEgg || Boolean(oddEggMoves[p.speciesId]);
+                const isOdd = Boolean(p.isOddEgg);
                 const hatchSpecies = p.speciesId || (isOdd ? 'pichu' : 'togepi');
-                const movesToSet = isOdd
-                  ? oddEggMoves[hatchSpecies] || ['tackle', 'dizzypunch']
-                  : ['metronome', 'charm'];
+                const existingMoves = Array.isArray(p.moves)
+                  ? p.moves.map((m) => m.moveId).filter((id): id is string => Boolean(id))
+                  : [];
+                const movesToSet =
+                  existingMoves.length > 0
+                    ? existingMoves
+                    : isOdd
+                      ? oddEggMoves[hatchSpecies] || ['tackle', 'dizzypunch']
+                      : undefined;
 
-                if (!isOdd) {
-                  p.nickname = 'TOGEPI';
-                } else {
-                  p.nickname = hatchSpecies.toUpperCase();
-                }
-                p.moves = movesToSet.map((m: string) => {
-                  const d = PokemonFactory.getMoveData(m);
-                  return { moveId: m, currentPp: d.pp, maxPp: d.pp };
-                });
+                p.nickname = PokemonFactory.formatSpeciesName(hatchSpecies);
 
-                const hatchedTemplate = PokemonFactory.create(hatchSpecies, 1, movesToSet);
+                const hatchedTemplate = PokemonFactory.create(hatchSpecies, PokemonFactory.EGG_LEVEL, movesToSet);
+                p.moves = hatchedTemplate.moves;
+                p.level = hatchedTemplate.level;
+                p.exp = hatchedTemplate.exp;
+                p.nextLevelExp = hatchedTemplate.nextLevelExp;
                 p.baseStats = hatchedTemplate.baseStats;
                 p.stats = hatchedTemplate.stats;
                 p.currentHp = hatchedTemplate.stats.hp;
@@ -384,7 +400,7 @@ export class OverworldTickerCoordinator {
 
                 const hatchMsg = isOdd
                   ? `Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the ODD EGG! It knows DIZZY PUNCH!`
-                  : 'Huh? The EGG hatched! ... A lively TOGEPI hatched from the EGG!';
+                  : `Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the EGG!`;
 
                 overworldHUD.openDialogue(
                   [hatchMsg],
@@ -441,11 +457,13 @@ export class OverworldTickerCoordinator {
               // Chamber is quiet until puzzle is solved
             } else {
               const roamer = latestMap ? roamingManager.getActiveRoamerOnRoute(latestMap.id) : undefined;
+              const isBugContestActive = Boolean(bugContestManager?.state?.isActive);
               const encounter = mapManager.rollWildEncounter(
                 tileType,
                 roamer?.speciesId,
                 Math.random,
-                currentTimeOfDay
+                currentTimeOfDay,
+                isBugContestActive
               );
 
               if (encounter) {

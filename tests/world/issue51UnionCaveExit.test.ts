@@ -4,7 +4,8 @@ import path from 'path';
 import { MapManager } from '../../src/world/MapManager';
 import { OverworldTickerCoordinator } from '../../src/world/OverworldTickerCoordinator';
 import { OverworldItemManager } from '../../src/world/OverworldItemManager';
-import type { GridEntity, MapData } from '../../src/types/game';
+import type { MapData } from '../../src/types/game';
+import type { GridEntity } from '../../src/world/GridPhysics';
 
 describe('Issue #51 — union_cave_1f (17, 3) cave entrance walk-in vs exit threshold', () => {
   const uc1fPath = path.resolve(__dirname, '../../public/assets/data/maps/union_cave_1f.json');

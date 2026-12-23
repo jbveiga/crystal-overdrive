@@ -119,7 +119,7 @@ describe('TICKET-REFACTOR-AGENT-OPT-SLICE-10: Agent-Optimized World & Story Deco
       expect(BOY_NAME_PRESETS).toContain('GOLD');
       expect(GIRL_NAME_PRESETS).toContain('KRIS');
 
-      const ui = new IntroSequenceUI({ onComplete: () => {} });
+      const ui = new IntroSequenceUI('modal-container', { onComplete: () => {} });
       expect(typeof ui.isActive).toBe('function');
       expect(typeof ui.getStage).toBe('function');
       expect(typeof ui.getValidatedName).toBe('function');
@@ -213,9 +213,9 @@ describe('TICKET-REFACTOR-AGENT-OPT-SLICE-10: Agent-Optimized World & Story Deco
         name: "Elm's Lab",
         width: 10,
         height: 10,
-        collisionGrid: new Uint8Array(100),
+        collisionGrid: new Array(100).fill(0),
         warps: [{ x: 4, y: 9, targetMapId: 'new_bark_town', targetX: 13, targetY: 10 }],
-        npcs: [],
+        tileSize: 64, groundLayer: [], objectLayer: [], grassEncounters: [],
         connections: {},
       };
 

@@ -141,10 +141,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Cooltrainer Kate',
           visionRange: 2,
           challengePages: ["COOLTRAINER KATE: I'm the strongest sister! Let's see what you've got!"],
-          trainerPokemon: { speciesId: 'shellder', level: 26, moves: ['tackle', 'withdraw', 'iciclespear', 'clamp'] },
+          trainerPokemon: { speciesId: 'shellder', level: 26, moves: ['withdraw', 'supersonic', 'aurorabeam', 'protect'] },
           trainerTeam: [
-            { speciesId: 'shellder', level: 26, moves: ['tackle', 'withdraw', 'iciclespear', 'clamp'] },
-            { speciesId: 'cloyster', level: 28, moves: ['withdraw', 'aurorabeam', 'spikedepp', 'clamp'] },
+            { speciesId: 'shellder', level: 26, moves: ['withdraw', 'supersonic', 'aurorabeam', 'protect'] },
+            { speciesId: 'cloyster', level: 28, moves: ['withdraw', 'supersonic', 'aurorabeam', 'protect'] },
           ],
         }
       ),
@@ -216,9 +216,9 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Lass Carrie',
           visionRange: 3,
           challengePages: ['LASS CARRIE: You want to see WHITNEY? You have to get through me first!'],
-          trainerPokemon: { speciesId: 'snubbull', level: 18, moves: ['tackle', 'scaryface', 'bite'] },
+          trainerPokemon: { speciesId: 'snubbull', level: 18, moves: ['scaryface', 'charm', 'bite', 'lick'] },
           trainerTeam: [
-            { speciesId: 'snubbull', level: 18, moves: ['tackle', 'scaryface', 'bite'] },
+            { speciesId: 'snubbull', level: 18, moves: ['scaryface', 'charm', 'bite', 'lick'] },
           ],
         }
       ),
@@ -267,7 +267,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerPokemon: { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'payday'] },
           trainerTeam: [
             { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'payday'] },
-            { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'payday'] },
+            { speciesId: 'meowth', level: 16, moves: ['scratch', 'growl', 'bite', 'slash'] },
           ],
         }
       ),
@@ -338,6 +338,69 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         [
           'Hello, hello! I am the official NAME RATER! I evaluate the nicknames of POKéMON!',
           'A fine nickname deepens the friendship between you and your companion!',
+        ]
+      ),
+    ],
+    goldenrod_happiness_rater: [
+      makeNpc(
+        'goldenrod_happiness_rater_teacher',
+        2,
+        4,
+        'DOWN',
+        'teacher',
+        '👩‍🏫 HAPPINESS RATER',
+        [
+          'If you treat your POKéMON nicely, they will love you in return.',
+        ],
+        { action: 'GOLDENROD_HAPPINESS_RATER' }
+      ),
+      makeNpc(
+        'goldenrod_happiness_rater_pokefan_m',
+        5,
+        3,
+        'LEFT',
+        'pokefan_m',
+        '👨 POKéFAN',
+        [
+          'I keep losing in battles, and my POKéMON end up fainting…',
+          "Maybe that's why my POKéMON don't like me much…",
+        ]
+      ),
+      makeNpc(
+        'goldenrod_happiness_rater_twin',
+        5,
+        6,
+        'LEFT',
+        'girl',
+        '👧 TWIN',
+        ['When I use an item on my POKéMON, it acts really glad!'],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+    ],
+    goldenrod_pp_speech_house: [
+      makeNpc(
+        'goldenrod_pp_fisher',
+        2,
+        4,
+        'DOWN',
+        'fisherman',
+        '🎣 FISHER',
+        [
+          "Once while I was battling, my POKéMON couldn't make any moves.",
+          'The POWER POINTS, or PP, of its moves were all gone.',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+      makeNpc(
+        'goldenrod_pp_lass',
+        5,
+        3,
+        'LEFT',
+        'lass',
+        '👧 LASS',
+        [
+          'Sometimes, a healthy POKéMON may be unable to use its moves.',
+          'If that happens, heal it at a POKéMON CENTER or use an item.',
         ]
       ),
     ],
@@ -436,9 +499,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Pokemaniac Donald',
           visionRange: 3,
           challengePages: ['POKÉMANIAC DONALD: Underground trainers have the best costume parties! Battle me!'],
-          trainerPokemon: { speciesId: 'slowpoke', level: 13, moves: ['confusion', 'tackle', 'growl'] },
+          trainerPokemon: { speciesId: 'slowpoke', level: 10, moves: ['curse', 'tackle', 'growl'] },
           trainerTeam: [
-            { speciesId: 'slowpoke', level: 13, moves: ['confusion', 'tackle', 'growl'] },
+            { speciesId: 'slowpoke', level: 10, moves: ['curse', 'tackle', 'growl'] },
+            { speciesId: 'slowpoke', level: 10, moves: ['curse', 'tackle', 'growl'] },
           ],
         }
       ),
@@ -462,10 +526,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Super Nerd Eric',
           visionRange: 3,
           challengePages: ['SUPER NERD ERIC: The underground is my secret laboratory! Prepare for a shock!'],
-          trainerPokemon: { speciesId: 'grimer', level: 12, moves: ['pound', 'poisongas', 'harden'] },
+          trainerPokemon: { speciesId: 'grimer', level: 11, moves: ['pound', 'poisongas', 'harden'] },
           trainerTeam: [
-            { speciesId: 'grimer', level: 12, moves: ['pound', 'poisongas', 'harden'] },
-            { speciesId: 'magnemite', level: 12, moves: ['tackle', 'thundershock', 'supersonic'] },
+            { speciesId: 'grimer', level: 11, moves: ['pound', 'poisongas', 'harden'] },
+            { speciesId: 'grimer', level: 11, moves: ['pound', 'poisongas', 'harden'] },
           ],
         }
       ),

@@ -201,14 +201,14 @@ describe('TICKET-REFACTOR-AGENT-OPT-SLICE-09: Agent-Optimized UI Decomposition',
       expect(getBoxSpeciesIcon('totodile')).toBe('./assets/sprites/pokemon/icons/totodile.png');
 
       const mockPokemon: PokemonInstance = {
-        id: 'pkmn-1',
+        id: 'pkmn-1', uid: 'pkmn-1',
         speciesId: 'pikachu',
         nickname: 'Sparky',
         level: 25,
         currentHp: 60,
         stats: { hp: 60, attack: 55, defense: 40, spAttack: 50, spDefense: 50, speed: 90 },
-        moves: [{ moveId: 'thunderbolt', pp: 15, maxPp: 15 }],
-        types: ['electric'],
+        moves: [{ moveId: 'thunderbolt', currentPp: 15, maxPp: 15 }],
+        types: ['electric'], baseStats: { hp: 45, attack: 49, defense: 49, spAttack: 65, spDefense: 65, speed: 45 }, status: 'NONE', isTrapped: false, catchRate: 190,
         exp: 1000,
         nature: 'timid',
         ivs: { hp: 31, attack: 31, defense: 31, spAttack: 31, spDefense: 31, speed: 31 },

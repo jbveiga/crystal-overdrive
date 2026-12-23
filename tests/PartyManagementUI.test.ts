@@ -208,13 +208,13 @@ function createMockPokemon(
   maxHp: number
 ): PokemonInstance {
   return {
-    id: `pkmn-${nickname.toLowerCase()}`,
+    id: `pkmn-${nickname.toLowerCase()}`, uid: `pkmn-${nickname.toLowerCase()}`,
     speciesId,
     nickname,
     level,
     currentHp,
     status: 'NONE',
-    types: ['Fire'],
+    types: ['Fire'], isTrapped: false, catchRate: 45,
     baseStats: {
       hp: maxHp,
       attack: 52,

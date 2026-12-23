@@ -21,13 +21,13 @@ import type { OverworldHUD } from '../ui/OverworldHUD'; import type { Itemfinder
 import type { EventBus } from '../core/EventBus'; import type { AudioManager } from '../audio/AudioManager';
 
 export interface FieldObstacleContext {
-  playerName: string; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
+  playerName: string; playerTrainerId?: number; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
   player: { x: number; y: number; direction: Direction };
   mapManager: MapManager; overworldItemManager: OverworldItemManager; missionManager: MissionManager;
   visitedMaps: Set<string>; roamingManager: RoamingManager; detectChosenStarterSpecies: () => string | null;
   openStarterChoiceModal: (speciesId: 'cyndaquil' | 'totodile' | 'chikorita', name: string, type: string, onConfirm: () => void, onCancel: () => void) => void;
   openDialogue: (pages: string[], speaker?: string, onComplete?: () => void) => void;
-  openChoiceDialogue?: (pages: string[], speaker: string | undefined, onSelect: (choice: 'YES' | 'NO') => void, options?: { yesLabel?: string; noLabel?: string; defaultChoice?: 'YES' | 'NO' }) => void;
+  openChoiceDialogue?: (pages: string[], speaker: string | undefined, onSelect: (choice: 'YES' | 'NO') => void, options?: { yesLabel?: string; noLabel?: string; defaultChoice?: 'YES' | 'NO' }) => void; openMenuDialogue?: (pages: string[], speaker: string | undefined, options: Array<{ label: string; value: string }>, onSelect: (value: string | null) => void) => void;
   showToast: (msg: string) => void; openPcStorage: () => void;
   openTownMap: (mapId: string, visited: Set<string>, roamers: any) => void;
   openRuinsPuzzleModal: (callbacks: { onSolve: (puzzleId: string) => void; onClose: () => void }) => void;
@@ -103,6 +103,7 @@ export interface OverworldTickerContext {
   triggerOlivineRivalConfrontation?: () => void; triggerCianwoodSuicuneAndEusine?: () => void; triggerRoute42Suicune?: () => void; triggerRoute36Suicune?: () => void; triggerVermilionPortSuicune?: () => void; triggerBattle?: (opponentPokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>; inventory?: BagInventory;
   buildTrainerTeamInstances?: (entity: GridEntity) => PokemonInstance[]; npcsByMap?: Record<string, GridEntity[]>; setCutsceneLocked?: (locked: boolean) => void;
   playerParty?: PokemonInstance[]; defeatedTrainers?: Set<string>; rivalName?: string;
+  bugContestManager?: BugContestManager;
 }
 
 export type NpcInteractionHandler = (targetNpc: GridEntity, currentMap: MapData, ctx: NpcInteractionContext) => boolean | void | Promise<boolean | void>;
@@ -124,7 +125,7 @@ export interface NpcInteractionContext {
   kurtCraftingManager?: KurtCraftingManager; boxManager?: BoxManager;
   lastVisitedPokecenter: { mapId: string; x: number; y: number }; setLastVisitedPokecenter: (loc: { mapId: string; x: number; y: number }) => void;
   openDialogue: (pages: string[], speaker?: string, onComplete?: () => void) => void;
-  openChoiceDialogue?: (pages: string[], speaker: string | undefined, onSelect: (choice: 'YES' | 'NO') => void, options?: { yesLabel?: string; noLabel?: string; defaultChoice?: 'YES' | 'NO' }) => void;
+  openChoiceDialogue?: (pages: string[], speaker: string | undefined, onSelect: (choice: 'YES' | 'NO') => void, options?: { yesLabel?: string; noLabel?: string; defaultChoice?: 'YES' | 'NO' }) => void; openMenuDialogue?: (pages: string[], speaker: string | undefined, options: Array<{ label: string; value: string }>, onSelect: (value: string | null) => void) => void;
   playTradeAnimation?: (params: { givenSpeciesId: string; givenName: string; receivedSpeciesId: string; receivedName: string; traderName: string }, onComplete?: () => void) => void;
   showToast: (msg: string) => void; healPlayerParty: (playAnim?: boolean) => void;
   playHealingAnimation: (partyCount?: number, onComplete?: () => void) => void;

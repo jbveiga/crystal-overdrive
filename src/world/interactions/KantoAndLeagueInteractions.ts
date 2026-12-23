@@ -10,6 +10,7 @@
 import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleClairInteraction } from './BlackthornGymAndDragonDenInteractions';
+import { getKantoPlainGiftInteractions } from './KantoPlainGiftInteractions';
 
 // Canon text from maps__PewterCity.asm. Kept here, not imported from `../npcs/kantoPewterNpcs`:
 // an import from an interaction module into an NPC module changes the bundle's module order and
@@ -57,6 +58,76 @@ export const handlePewterCityGramps: NpcInteractionHandler = (targetNpc, _map, c
   return true;
 };
 
+// Canon text from maps__Route12SuperRodHouse.asm. Kept here (not imported from `../npcs/`)
+// to preserve bundle init order. Verified against asm by `tests/world/fishingRods.test.ts`.
+export const SUPER_ROD_GURU_OFFER_TEXT: readonly string[] = [
+  "I'm the FISHING GURU's younger brother.",
+  'I can see that you like fishing.',
+  "There's no doubt in my mind at all!",
+  "So? I know I'm right.",
+];
+export const SUPER_ROD_GURU_YES_TEXT: readonly string[] = [
+  'Yes, yes. Just as I thought!',
+  "Here, fishing fan! Take this--it's a SUPER ROD.",
+];
+export const SUPER_ROD_GURU_GAVE_TEXT: readonly string[] = [
+  'Try your hand at fishing wherever there is water.',
+  'Remember--you can catch different POKéMON using different RODS.',
+];
+export const SUPER_ROD_GURU_NO_TEXT: readonly string[] = [
+  'Huh? My own eyes deceived me?',
+];
+
+/**
+ * Route 12 Super Rod House — Fishing Guru's younger brother (`maps__Route12SuperRodHouse.asm`).
+ * Grants `super_rod` key item and sets `EVENT_GOT_SUPER_ROD` (plus `has_super_rod`) once.
+ */
+export const handleRoute12SuperRodGuru: NpcInteractionHandler = (targetNpc, _map, ctx) => {
+  const speaker = targetNpc?.speaker || '🎣 FISHING GURU';
+  if (ctx.storyFlags.has('has_super_rod') || ctx.storyFlags.has('EVENT_GOT_SUPER_ROD')) {
+    ctx.openDialogue([...SUPER_ROD_GURU_GAVE_TEXT], speaker);
+    return true;
+  }
+
+  const grantSuperRod = () => {
+    ctx.storyFlags.add('has_super_rod');
+    ctx.storyFlags.add('EVENT_GOT_SUPER_ROD');
+    if (ctx.addOverworldItemToInventory) {
+      ctx.addOverworldItemToInventory('super_rod');
+    } else {
+      if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
+      if (!ctx.inventory.keyItems.includes('super_rod')) ctx.inventory.keyItems.push('super_rod');
+    }
+    ctx.audioManager?.playSfx?.('sfx_badge_get');
+    BattleAudio.playOverworldSound('KEY_ITEM');
+    ctx.openDialogue(
+      [
+        ...SUPER_ROD_GURU_YES_TEXT,
+        `${ctx.playerName} received SUPER ROD!`,
+        ...SUPER_ROD_GURU_GAVE_TEXT,
+      ],
+      speaker,
+      () => {
+        ctx.saveCurrentGame();
+        ctx.showToast('🎣 Received SUPER ROD from Fishing Guru!');
+      }
+    );
+  };
+
+  if (ctx.openChoiceDialogue) {
+    ctx.openChoiceDialogue([...SUPER_ROD_GURU_OFFER_TEXT], speaker, (choice) => {
+      if (choice === 'YES') {
+        grantSuperRod();
+      } else {
+        ctx.openDialogue([...SUPER_ROD_GURU_NO_TEXT], speaker);
+      }
+    });
+  } else {
+    grantSuperRod();
+  }
+  return true;
+};
+
 /**
  * KantoAndLeagueInteractions — Handlers for Late Johto (Pryce, Clair), Kanto Gym Leaders, Elite Four, Champion Lance, Red & Stadium Host.
  *
@@ -64,6 +135,12 @@ export const handlePewterCityGramps: NpcInteractionHandler = (targetNpc, _map, c
  */
 export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
   return [
+    // Route 12 Super Rod House: Fishing Guru's younger brother
+    {
+      npcIds: ['route_12_super_rod_guru'],
+      handler: handleRoute12SuperRodGuru,
+    },
+
     // 9. Blackthorn Gym: Clair
     {
       actions: ['CLAIR_EVENT'],
@@ -340,5 +417,8 @@ export function getKantoAndLeagueInteractions(): NpcInteractionRegistration[] {
       npcIds: ['pewter_city_gramps_2'],
       handler: handlePewterCityGramps,
     },
+
+    // 14–16. Plain-gift Kanto NPCs (Route 28 TM47, Viridian City TM42, Route 2 Nugget)
+    ...getKantoPlainGiftInteractions(),
   ];
 }

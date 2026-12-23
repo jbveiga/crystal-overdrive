@@ -4,12 +4,14 @@
  * @role DayCareManager Component
  * @exports DayCareSlot, DayCareState, CompatibilityTier
  * @layer world
- * @sections L1-15: Micro-Header & Imports | L16-146: Implementation | L147-292: Handlers & Exports
+ * @sections L1-15: Micro-Header & Imports | L16-150: Implementation | L151-351: Handlers & Exports
  */
 
 import { Dex } from '@pkmn/dex';
 import type { PokemonInstance } from '../types/game';
 import { PokemonFactory } from '../battle/PokemonFactory';
+import { LEVEL_UP_MOVES } from '../battle/levelUpMoves.generated';
+import { BREEDING_MOVES } from '../battle/eggMoves.generated';
 
 export interface DayCareSlot {
   pokemon: PokemonInstance;
@@ -201,8 +203,9 @@ export class DayCareManager {
   /**
    * Called each step taken by the player.
    * Advances EXP and levels for deposited Pokémon, and rolls for Egg discovery.
+   * Returns the saved step count, which also paces walking friendship.
    */
-  public onStepTaken(): void {
+  public onStepTaken(): number {
     this.stepCounter++;
 
     for (const slot of [this.slot1, this.slot2]) {
@@ -241,6 +244,17 @@ export class DayCareManager {
         }
       }
     }
+    return this.stepCounter;
+  }
+
+  /**
+   * Whether the second parent is the mother. Gender is not tracked, so slot 1 is the mother
+   * and slot 2 the father, unless a single-gender species shows it is the other way round.
+   */
+  private static isSecondTheMother(parent1Id: string, parent2Id: string): boolean {
+    const gender1 = Dex.species.get(parent1Id).gender;
+    const gender2 = Dex.species.get(parent2Id).gender;
+    return (gender1 === 'M' && gender2 !== 'M') || (gender2 === 'F' && gender1 !== 'F');
   }
 
   /**
@@ -250,14 +264,57 @@ export class DayCareManager {
     const s1 = Dex.species.get(parent1Id);
     const s2 = Dex.species.get(parent2Id);
 
-    const isDitto1 = s1.eggGroups?.includes('Ditto');
-    const targetParent = isDitto1 ? s2 : s1;
+    const useSecond =
+      s1.eggGroups?.includes('Ditto') ||
+      (!s2.eggGroups?.includes('Ditto') && DayCareManager.isSecondTheMother(parent1Id, parent2Id));
+    const targetParent = useSecond ? s2 : s1;
 
     let curr = targetParent;
-    while (curr && curr.prevo) {
+    // Later generations added babies below some species (Snorlax <- Munchlax); Gen 2 has none of those.
+    while (curr && curr.prevo && Dex.species.get(curr.prevo).num <= 251) {
       curr = Dex.species.get(curr.prevo);
     }
     return curr?.id || targetParent.id;
+  }
+
+  /**
+   * The moves an Egg holds: the level-5 moves, then each of the passing parent's moves, in
+   * slot order, that is an egg move of the baby, a level-up move of the baby both parents
+   * know, or a TM/HM/tutor move the baby can learn. A move added to a full set pushes out
+   * the oldest.
+   *
+   * The father passes moves on. With Ditto, the other parent passes them unless its species
+   * is female only.
+   */
+  private static resolveEggMoveIds(babyId: string, parent1?: PokemonInstance, parent2?: PokemonInstance): string[] {
+    const known = PokemonFactory.create(babyId, PokemonFactory.EGG_LEVEL).moves.map((m) => m.moveId);
+    // With a parent already withdrawn there is nothing to pass on.
+    if (!parent1 || !parent2) return known;
+
+    let [mother, father] = [parent1, parent2];
+    if (mother.speciesId === 'ditto' || father.speciesId === 'ditto') {
+      const [ditto, partner] = mother.speciesId === 'ditto' ? [mother, father] : [father, mother];
+      const femaleOnly = Dex.species.get(partner.speciesId).gender === 'F';
+      [mother, father] = femaleOnly ? [partner, ditto] : [ditto, partner];
+    } else if (DayCareManager.isSecondTheMother(mother.speciesId, father.speciesId)) {
+      [mother, father] = [father, mother];
+    }
+
+    const [eggMoves, machineMoves] = (BREEDING_MOVES[babyId] ?? ['', '']).map((list) => list.split(','));
+    const levelUpMoves = (LEVEL_UP_MOVES[babyId]?.split(',') ?? []).map((entry) => entry.split(' ')[1]);
+    const motherMoves = mother.moves.map((m) => m.moveId);
+
+    for (const { moveId } of father.moves) {
+      if (known.includes(moveId)) continue;
+      const inherited =
+        eggMoves.includes(moveId) ||
+        (motherMoves.includes(moveId) && levelUpMoves.includes(moveId)) ||
+        machineMoves.includes(moveId);
+      if (!inherited) continue;
+      known.push(moveId);
+      if (known.length > 4) known.shift();
+    }
+    return known;
   }
 
   /**
@@ -268,7 +325,11 @@ export class DayCareManager {
     const species = this.eggSpeciesId || 'pichu';
     this.hasEgg = false;
     this.eggSpeciesId = undefined;
-    return PokemonFactory.createEgg(species, 256);
+    const moveIds = DayCareManager.resolveEggMoveIds(species, this.slot1?.pokemon, this.slot2?.pokemon);
+    return {
+      ...PokemonFactory.createEgg(species, 256),
+      moves: PokemonFactory.create(species, PokemonFactory.EGG_LEVEL, moveIds).moves,
+    };
   }
 
   public getState(): DayCareState {

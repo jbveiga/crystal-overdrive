@@ -577,9 +577,9 @@
     {
       "x": 7,
       "y": 15,
-      "targetMapId": "whirl_island_sw",
+      "targetMapId": "whirl_island_cave",
       "targetX": 3,
-      "targetY": 15
+      "targetY": 13
     }
   ],
   "bgEvents": [],

@@ -1,0 +1,461 @@
+{
+  "sets": {
+    "none": {
+      "common": [],
+      "rare": []
+    },
+    "canyon": {
+      "common": [
+        {
+          "weight": 50,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        }
+      ],
+      "rare": [
+        {
+          "weight": 50,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "heracross",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "heracross",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        }
+      ]
+    },
+    "town": {
+      "common": [
+        {
+          "weight": 50,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "ekans",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        }
+      ],
+      "rare": [
+        {
+          "weight": 50,
+          "speciesId": "spearow",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "heracross",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "heracross",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "aipom",
+          "level": 10
+        }
+      ]
+    },
+    "route": {
+      "common": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "spinarak",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "ledyba",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        }
+      ],
+      "rare": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        }
+      ]
+    },
+    "kanto": {
+      "common": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "ekans",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        }
+      ],
+      "rare": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        }
+      ]
+    },
+    "lake": {
+      "common": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "venonat",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        }
+      ],
+      "rare": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "exeggcute",
+          "level": 10
+        }
+      ]
+    },
+    "forest": {
+      "common": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "pineco",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "noctowl",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "butterfree",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "beedrill",
+          "level": 10
+        }
+      ],
+      "rare": [
+        {
+          "weight": 50,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "caterpie",
+          "level": 10
+        },
+        {
+          "weight": 15,
+          "speciesId": "weedle",
+          "level": 10
+        },
+        {
+          "weight": 10,
+          "speciesId": "hoothoot",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "metapod",
+          "level": 10
+        },
+        {
+          "weight": 5,
+          "speciesId": "kakuna",
+          "level": 10
+        }
+      ]
+    },
+    "rock": {
+      "common": [
+        {
+          "weight": 90,
+          "speciesId": "krabby",
+          "level": 15
+        },
+        {
+          "weight": 10,
+          "speciesId": "shuckle",
+          "level": 15
+        }
+      ],
+      "rare": []
+    }
+  },
+  "maps": {
+    "route_26": "kanto",
+    "route_27": "kanto",
+    "route_28": "none",
+    "route_29": "route",
+    "route_30": "route",
+    "route_31": "route",
+    "route_32": "kanto",
+    "route_33": "town",
+    "route_34": "route",
+    "route_35": "route",
+    "route_36": "route",
+    "route_37": "route",
+    "route_38": "route",
+    "route_39": "route",
+    "route_40": "none",
+    "route_41": "none",
+    "route_42": "town",
+    "route_43": "lake",
+    "route_44": "canyon",
+    "route_45": "canyon",
+    "route_46": "canyon",
+    "new_bark_town": "none",
+    "cherrygrove_city": "none",
+    "violet_city": "none",
+    "azalea_town": "town",
+    "cianwood_city": "none",
+    "goldenrod_city": "none",
+    "olivine_city": "none",
+    "ecruteak_city": "none",
+    "mahogany_town": "none",
+    "lake_of_rage": "lake",
+    "blackthorn_city": "none",
+    "silver_cave_outside": "none",
+    "ilex_forest": "forest"
+  },
+  "rockMaps": {
+    "cianwood_city": "rock",
+    "route_40": "rock",
+    "dark_cave_violet_entrance": "rock",
+    "slowpoke_well_b1f": "rock"
+  }
+}

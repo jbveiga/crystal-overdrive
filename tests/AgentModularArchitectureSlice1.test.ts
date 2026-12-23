@@ -71,17 +71,16 @@ describe('AgentModularArchitectureSlice1 — Invariant & Regression Guardrails',
       name: 'Test Map',
       width: 10,
       height: 10,
-      tiles: Array.from({ length: 10 }, () => Array(10).fill(0)),
-      collision: Array.from({ length: 10 }, () => Array(10).fill(0)),
+      tileSize: 64, groundLayer: [], objectLayer: [], grassEncounters: [], connections: {},
+      collisionGrid: new Array(100).fill(0),
       warps: [],
-      npcs: [],
       bgEvents: [],
     };
 
     const mockContext = {
       playerName: 'RED',
       playerParty: [],
-      inventory: { items: {}, keyItems: [] },
+      inventory: { items: {}, keyItems: [], balls: {}, tms: [], money: 0, badges: [] },
       storyFlags: new Set<string>(),
       player: { x: 5, y: 5, targetX: 5, targetY: 5, renderX: 5, renderY: 5, direction: 'UP', isMoving: false, progress: 0 },
       mapManager: {

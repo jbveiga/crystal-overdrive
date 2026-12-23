@@ -124,7 +124,10 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
 
     olivine_good_rod_house: [
       makeNpc('good_rod_guru', 2, 3, 'DOWN', 'fisherman', '🎣 FISHING GURU', [
-        'The sea holds endless mysteries. With a good rod, you can reel in wondrous partners!',
+        'OLIVINE is on the sea!',
+        "And if it's on the sea, there are bound to be fish!",
+        "I've fished here for 30 years.",
+        'Would you like to face the sea and fish?',
       ]),
     ],
 
@@ -174,8 +177,14 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         trainerName: 'Bird Keeper Theo',
         visionRange: 2,
         challengePages: ['THEO: The sea breeze from up high is perfect for Flying Pokémon!'],
-        trainerPokemon: { speciesId: 'fearow', level: 20, moves: ['peck', 'leer', 'furyattack'] },
-        trainerTeam: [{ speciesId: 'fearow', level: 20, moves: ['peck', 'leer', 'furyattack'] }],
+        trainerPokemon: { speciesId: 'pidgey', level: 17, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
+        trainerTeam: [
+          { speciesId: 'pidgey', level: 17, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
+          { speciesId: 'pidgey', level: 15, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
+          { speciesId: 'pidgey', level: 19, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
+          { speciesId: 'pidgey', level: 15, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
+          { speciesId: 'pidgey', level: 15, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
+        ],
       }),
       makeNpc('sailor_terrell', 9, 2, 'DOWN', 'fisherman', '⚓ SAILOR TERRELL', ['Anchors away!'], {
         action: 'TRAINER_BATTLE',
@@ -183,10 +192,9 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         trainerName: 'Sailor Terrell',
         visionRange: 2,
         challengePages: ['TERRELL: Sailor muscles never rest! Prepare yourself!'],
-        trainerPokemon: { speciesId: 'poliwhirl', level: 18, moves: ['watergun', 'hypnosis'] },
+        trainerPokemon: { speciesId: 'poliwhirl', level: 20, moves: ['watergun', 'hypnosis', 'doubleslap'] },
         trainerTeam: [
-          { speciesId: 'poliwhirl', level: 18, moves: ['watergun', 'hypnosis'] },
-          { speciesId: 'poliwhirl', level: 20, moves: ['watergun', 'doubleslap'] },
+          { speciesId: 'poliwhirl', level: 20, moves: ['watergun', 'hypnosis', 'doubleslap'] },
         ],
       }),
       makeNpc('gentleman_preston', 13, 5, 'RIGHT', 'gentleman', '🎩 GENTLEMAN PRESTON', [
@@ -261,6 +269,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         trainerTeam: [
           { speciesId: 'spearow', level: 18, moves: ['peck', 'leer', 'furyattack', 'aerialace'] },
           { speciesId: 'fearow', level: 20, moves: ['peck', 'leer', 'furyattack', 'pursuit'] },
+          { speciesId: 'spearow', level: 18, moves: ['peck', 'leer', 'furyattack', 'aerialace'] },
         ],
       }),
     ],
@@ -283,6 +292,12 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
 
 
     cianwood_city: [
+      makeNpc('cianwood_city_rock_1', 8, 16, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_2', 9, 17, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_3', 4, 25, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_4', 5, 29, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_5', 10, 27, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('cianwood_city_rock_6', 4, 19, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('cianwood_suicune', 10, 14, 'DOWN', 'suicune', '💎 SUICUNE', [
         'SUICUNE: Gurr-oooh!',
       ]),

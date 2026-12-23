@@ -280,6 +280,7 @@ export class StartMenuUI {
     if (this.trainerCardModal) this.trainerCardModal.style.display = 'none';
     if (this.contestLeaderboardModal) this.contestLeaderboardModal.style.display = 'none';
     this.trainerCardAndSaveRenderer?.resetContestLeaderboardReturnTarget();
+    this.trainerCardAndSaveRenderer?.releaseFocusTraps();
     if (this.saveConfirmModal) this.saveConfirmModal.style.display = 'none';
     if (this.settingsModal) this.settingsModal.style.display = 'none';
   }
@@ -306,14 +307,15 @@ export class StartMenuUI {
 
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.isOpen()) return false;
+    const isEsc = e.code === 'Escape' || e.key === 'Escape';
 
     if (this.pokedexModal.style.display === 'flex') {
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
       const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
       if (isInput && e.code !== 'Escape') {
-        return false;
+        if (e.key !== 'Escape') return false;
       }
-      if (e.code === 'Escape' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.pokedexModal.style.display = 'none';
@@ -324,7 +326,7 @@ export class StartMenuUI {
     }
 
     if (this.trainerCardModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.trainerCardModal.style.display = 'none';
@@ -342,7 +344,7 @@ export class StartMenuUI {
     }
 
     if (this.contestLeaderboardModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'KeyZ') {
         e.preventDefault();
         this.trainerCardAndSaveRenderer.closeBugContestLeaderboard();
         return true;
@@ -351,18 +353,16 @@ export class StartMenuUI {
     }
 
     if (this.saveConfirmModal.style.display === 'flex') {
-      if (e.code === 'Escape') {
+      if (isEsc) {
         e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.saveConfirmModal.style.display = 'none';
-        this.menuPanel.style.display = 'flex';
+        this.trainerCardAndSaveRenderer.closeSaveConfirm();
         return true;
       }
       return true;
     }
 
     if (this.settingsModal.style.display === 'flex') {
-      if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
+      if (isEsc || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.settingsModal.style.display = 'none';
@@ -396,7 +396,7 @@ export class StartMenuUI {
       if (chosen) chosen.action();
       return true;
     }
-    if (e.code === 'Escape') {
+    if (isEsc) {
       e.preventDefault();
       BattleAudio.playMenuSound('CANCEL');
       this.closeAll();
@@ -446,6 +446,13 @@ export class StartMenuUI {
    * - Pressing Shift+M toggles the Start Menu directly.
    */
   public handleOverworldShortcutKey(code: string, shiftKey: boolean = false): boolean {
+    if (code === 'Escape') {
+      if (!this.isOpen()) {
+        this.open();
+        return true;
+      }
+      return false;
+    }
     if (code === 'KeyM') {
       if (shiftKey) {
         this.toggle();

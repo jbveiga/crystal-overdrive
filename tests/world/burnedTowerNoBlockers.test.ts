@@ -25,8 +25,11 @@ function reachable(blocked: Set<string>): Set<string> {
 }
 
 describe('Burned Tower 1F: no NPC may cut the floor in two', () => {
-  // Rival Silver is a one-off story fight that despawns once beaten, so he is excluded
-  const npcs: any[] = (createNpcsByMap() as any).burned_tower_1f.filter((n: any) => n.id !== 'silver_burned');
+  // Rival Silver is a one-off story fight that despawns once beaten, and smashable rocks (e.g. canonical
+  // BURNEDTOWER1F_ROCK at 15,4 in maps__BurnedTower1F.asm:305) are temporary obstacles cleared with Rock Smash
+  const npcs: any[] = (createNpcsByMap() as any).burned_tower_1f.filter(
+    (n: any) => n.id !== 'silver_burned' && n.action !== 'SMASHABLE_ROCK'
+  );
   const base = reachable(new Set());
 
   it('every permanent NPC (all of them at once, even defeated trainers) leaves every other floor tile reachable', () => {

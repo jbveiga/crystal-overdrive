@@ -136,6 +136,16 @@
       "targetY": 20
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 2,
+      "y": 1,
+      "action": "CELADON_PRIZE_TM_VENDOR",
+      "speaker": "🎩 PRIZE CLERK",
+      "pages": [
+        "Welcome!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

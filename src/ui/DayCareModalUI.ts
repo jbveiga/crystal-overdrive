@@ -10,6 +10,7 @@
 import type { PokemonInstance } from '../types/game';
 import { DayCareManager, type DayCareSlot } from '../world/DayCareManager';
 import { BattleAudio } from '../audio/BattleAudio';
+import { PokemonFactory } from '../battle/PokemonFactory';
 
 export interface DayCareModalCallbacks {
   onClose: () => void;
@@ -399,7 +400,7 @@ export class DayCareModalUI {
       <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 64px; height: 64px; background: rgba(7, 11, 20, 0.5); border: 1px solid #2A3A5E; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <img src="./assets/sprites/pokemon/${slot.pokemon.speciesId}_front.png"
-               alt="${slot.pokemon.nickname}"
+               alt="${PokemonFactory.formatSpeciesName(slot.pokemon.speciesId)}"
                onerror="this.onerror=null; this.src='./assets/sprites/pokemon/icons/egg.png';"
                style="width: 56px; height: 56px; image-rendering: pixelated; object-fit: contain;" />
         </div>
@@ -526,7 +527,7 @@ export class DayCareModalUI {
       item.innerHTML = `
         <div style="display: flex; align-items: center; gap: 10px;">
           <img src="./assets/sprites/pokemon/${p.speciesId}_front.png"
-               alt="${p.nickname}"
+               alt="${PokemonFactory.formatSpeciesName(p.speciesId)}"
                onerror="this.onerror=null; this.src='./assets/sprites/pokemon/icons/egg.png';"
                style="width: 36px; height: 36px; image-rendering: pixelated; object-fit: contain;" />
           <div style="text-align: left;">

@@ -105,6 +105,23 @@ export function isCaveMap(mapId: string): boolean {
   );
 }
 
+// Outdoor, gate and indoor maps whose ids match the cave pattern above
+const NOT_CAVE_ENVIRONMENT = new Set([
+  'silver_cave_outside',
+  'silver_cave_poke_center',
+  'mount_moon_square',
+  'mount_moon_gift_shop',
+  'victory_road_gate',
+]);
+
+/**
+ * Whether the Dusk Ball counts a map as a cave: `CAVE` environment in data/maps/maps.asm.
+ */
+export function isDuskBallCave(mapId: string): boolean {
+  const isCave = isCaveMap(mapId) || mapId.startsWith('mount_mortar') || mapId === 'ilex_forest';
+  return isCave && !NOT_CAVE_ENVIRONMENT.has(mapId);
+}
+
 /**
  * Checks whether a map ID represents a cave, dungeon, tower, ruins, or forest interior
  * where wild encounters can trigger on standard walkable floor tiles (tileType === 0).

@@ -12,6 +12,7 @@ import type { GridEntity } from './GridPhysics';
 import { MapManager } from './MapManager';
 import { OverworldItemManager } from './OverworldItemManager';
 import { applyMapNpcStoryMutations } from './npcData';
+import { resetBrokenRocksForMap } from './npcs/npcShared';
 import { BOX_FULL_FLAG, pickPokegearCall } from './PokegearCalls';
 import { BattleAudio } from '../audio/BattleAudio';
 import { checkHasAllJohtoBadges } from './interactions/VictoryRoadGateInteractions';
@@ -20,6 +21,7 @@ import type { OverworldTransitionContext } from '../types/gameContext';
 import { evaluateWarpProgressionGuards } from './OverworldWarpProgressionGuards';
 import { TwoPointWarpLinkRegistry } from './map/TwoPointWarpLinkRegistry';
 import { resolveCurrentLandmark } from './map/townMapResolvers';
+import { recordDigWarp } from './escapeRope';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
@@ -35,6 +37,7 @@ export class OverworldWarpAndMapTransitionController {
     ctx: OverworldTransitionContext,
     mapId: string
   ): void {
+    resetBrokenRocksForMap(mapId);
     if (ctx.npcsByMap[mapId]) {
       ctx.npcsByMap[mapId] = applyMapNpcStoryMutations(
         mapId,
@@ -344,7 +347,9 @@ export class OverworldWarpAndMapTransitionController {
 
   public static async executeWarpTransition(
     ctx: OverworldTransitionContext,
-    warp: WarpEvent
+    warp: WarpEvent,
+    /** `scripted` warps (Escape Rope) skip story guards and keep the remembered entrance. */
+    opts?: { scripted?: boolean; onArrive?: () => void }
   ): Promise<void> {
     const {
       mapManager,
@@ -390,9 +395,10 @@ export class OverworldWarpAndMapTransitionController {
       return;
     }
 
-    if (evaluateWarpProgressionGuards(ctx, currentM, warp)) {
+    if (!opts?.scripted && evaluateWarpProgressionGuards(ctx, currentM, warp)) {
       return;
     }
+    if (!opts?.scripted) recordDigWarp(currentM, targetMapExists, warp);
 
     const previousMapId = currentM.id;
     const transitionConfig = mapManager.resolveWarpTransition(warp);
@@ -439,6 +445,7 @@ export class OverworldWarpAndMapTransitionController {
       }, transitionConfig.fadeDurationMs)
       .then(() => {
         setCutsceneLocked(false);
+        opts?.onArrive?.();
 
         // Trigger Prof. Elm's emergency Pokégear phone call upon stepping out of Mr. Pokémon's House with the Mystery Egg
         if (

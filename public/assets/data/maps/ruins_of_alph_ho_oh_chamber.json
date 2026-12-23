@@ -280,6 +280,13 @@
       "targetMapId": "ruins_of_alph_outside",
       "targetX": 16,
       "targetY": 33
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "targetMapId": "ruins_of_alph_ho_oh_item_room",
+      "targetX": 3,
+      "targetY": 9
     }
   ],
   "bgEvents": [

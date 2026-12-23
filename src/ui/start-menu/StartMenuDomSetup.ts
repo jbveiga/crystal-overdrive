@@ -161,6 +161,9 @@ export function createStartMenuModalElements(container: HTMLElement): {
   const contestLeaderboardModal = document.createElement('div');
   contestLeaderboardModal.id = 'bug-contest-leaderboard-modal';
   contestLeaderboardModal.className = 'neo-kanto-scrollbar';
+  contestLeaderboardModal.setAttribute('role', 'dialog');
+  contestLeaderboardModal.setAttribute('aria-modal', 'true');
+  contestLeaderboardModal.setAttribute('aria-labelledby', 'bug-contest-leaderboard-title');
   contestLeaderboardModal.style.cssText =
     'position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(920px, 95vw); max-height: 90vh; overflow-y: auto; background: #0D1322; border: 2px solid #22324F; border-radius: 12px; padding: 18px 20px; box-shadow: 0 6px 0 0 #070B14, 0 16px 48px rgba(0, 0, 0, 0.9); display: none; flex-direction: column; gap: 14px; z-index: 65; pointer-events: auto; color: #dde2f7; box-sizing: border-box; font-family: "Plus Jakarta Sans", system-ui, sans-serif;';
   container.appendChild(contestLeaderboardModal);
@@ -168,6 +171,9 @@ export function createStartMenuModalElements(container: HTMLElement): {
   const saveConfirmModal = document.createElement('div');
   saveConfirmModal.id = 'save-confirm-modal';
   saveConfirmModal.className = 'neo-kanto-scrollbar';
+  saveConfirmModal.setAttribute('role', 'dialog');
+  saveConfirmModal.setAttribute('aria-modal', 'true');
+  saveConfirmModal.setAttribute('aria-labelledby', 'save-confirm-title');
   saveConfirmModal.style.cssText =
     'position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, 94vw); background: rgba(15, 23, 42, 0.98); border: 3px solid #f8fafc; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), inset 0 0 0 2px #38bdf8; border-radius: 12px; padding: 20px; display: none; flex-direction: column; gap: 14px; z-index: 65; pointer-events: auto; color: #f8fafc; box-sizing: border-box;';
   container.appendChild(saveConfirmModal);

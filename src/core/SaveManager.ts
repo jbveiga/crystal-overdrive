@@ -8,6 +8,7 @@
  */
 
 import { openDB, type IDBPDatabase } from 'idb';
+import type { DigWarp } from './digWarp';
 import type {
   PokemonInstance,
   RoamerState,
@@ -27,18 +28,37 @@ import { deduplicateAndSortTms } from './tmIds';
 import { stripMarkupDeep } from './textSanitizer';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
-import { SaveStateReconciler } from './SaveStateReconciler';
+import { SaveStateReconciler, normalizeLegacySpeciesIds } from './SaveStateReconciler';
 import { signSaveData, verifySaveEnvelope } from './SaveIntegrity';
 
 const isSpeed = (v: unknown): v is SpeedMultiplier => v === 1 || v === 2 || v === 3 || v === 4;
+const isPlainObject = (v: unknown): v is Record<string, any> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v);
+const clampNonNegativeInt = (v: unknown, fallback: number): number => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback;
+  return Math.max(0, Math.floor(v));
+};
+const sanitizePokemonLevels = (list: Array<PokemonInstance | null | undefined>): void => {
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    if (typeof p.level !== 'number' || !Number.isFinite(p.level)) {
+      p.level = 5;
+    } else {
+      p.level = Math.max(1, Math.min(100, Math.floor(p.level)));
+    }
+  }
+};
 
 export interface SaveData {
+  /** Where Escape Rope leads (absent in older saves). */
+  digWarp?: DigWarp | null;
   version: number;
   timestamp: number;
   playTimeSeconds?: number;
   player: {
     name: string;
     gender: PlayerGender;
+    trainerId?: number;
     mapId: string;
     x: number;
     y: number;
@@ -127,10 +147,33 @@ const LOCATION_NAME_TABLE: Record<string, string> = {
   sprout_tower_3f: 'Sprout Tower 3F',
   violet_gym: 'Violet Gym',
 };
+export type BootLoadRepair = 'corrupt_save_discarded' | 'unknown_map_fallback';
+
+/**
+ * Formats recorded boot load repairs into a single plain player-facing toast message,
+ * or null when the save loaded cleanly with no repairs.
+ */
+export function formatBootLoadRepairToast(repairs: readonly BootLoadRepair[]): string | null {
+  const unique = new Set(repairs);
+  const parts: string[] = [];
+  if (unique.has('corrupt_save_discarded')) {
+    parts.push('Saved game could not be read and was discarded.');
+  }
+  if (unique.has('unknown_map_fallback')) {
+    parts.push('Saved location was not found; returned to New Bark Town.');
+  }
+  return parts.length > 0 ? parts.join(' ') : null;
+}
+
 export class SaveManager {
   private dbPromise: Promise<IDBPDatabase> | null = null;
   private memoryStore: Map<string, SaveData> = new Map();
   private saveQueue: Promise<void> = Promise.resolve();
+  private lastLoadRepairs: BootLoadRepair[] = [];
+
+  public getLastLoadRepairs(): BootLoadRepair[] {
+    return [...this.lastLoadRepairs];
+  }
   constructor() {
     if (typeof indexedDB !== 'undefined') {
       this.dbPromise = openDB(DB_NAME, DB_VERSION, {
@@ -185,6 +228,28 @@ export class SaveManager {
   }
 
   /**
+   * Generates a canonical 16-bit player Trainer ID in [0, 65535].
+   */
+  public static generateTrainerId(): number {
+    return Math.floor(Math.random() * 65536);
+  }
+
+  /**
+   * Returns a valid integer Trainer ID in [0, 65535], or generates a new one if missing/invalid.
+   */
+  public static normalizeTrainerId(value: unknown): number {
+    if (
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 65535
+    ) {
+      return value;
+    }
+    return SaveManager.generateTrainerId();
+  }
+
+  /**
    * Returns a fresh, pristine SaveData structure for a new game adventure (Ticket 4.3).
    */
   public static createFreshSaveData(name: string, gender: PlayerGender): SaveData {
@@ -195,6 +260,7 @@ export class SaveManager {
       player: {
         name,
         gender,
+        trainerId: SaveManager.generateTrainerId(),
         mapId: 'players_house_2f',
         x: 7,
         y: 1,
@@ -208,28 +274,7 @@ export class SaveManager {
       rivalName: 'SILVER',
       party: [],
       storage: StorageManager.createDefaultStorage(),
-      inventory: {
-        balls: {
-          'quick-ball': 5,
-          'fast-ball': 5,
-          'net-ball': 5,
-          'ultra-ball': 10,
-          'great-ball': 15,
-          'poke-ball': 30,
-          'master-ball': 1,
-        },
-        items: {
-          potion: 5,
-          'super-potion': 2,
-          antidote: 3,
-          'parlyz-heal': 2,
-          awakening: 2,
-          revive: 1,
-        },
-        berries: {},
-        tms: ['TM54', 'TM73', 'TM99'],
-        keyItems: [],
-      },
+      inventory: { balls: {}, items: {}, berries: {}, tms: [], keyItems: [] },
       roamers: [],
       defeatedTrainers: [],
       storyFlags: [],
@@ -384,18 +429,22 @@ export class SaveManager {
   }
 
   public async loadGame(): Promise<SaveData | null> {
+    this.lastLoadRepairs = [];
+    let sawCorruptSave = false;
     try {
       await this.saveQueue.catch(() => {});
       let loaded: SaveData | null = null;
       if (this.dbPromise) {
         const db = await this.dbPromise;
         const save = await db.get(STORE_NAME, SAVE_KEY);
-        if (save) {
-          loaded = save;
+        if (isPlainObject(save) && isPlainObject(save.player)) {
+          loaded = save as SaveData;
+        } else if (save !== undefined && save !== null) {
+          sawCorruptSave = true;
         } else {
           try {
             const allSaves = await db.getAll(STORE_NAME);
-            const found = allSaves.find((s) => s && typeof s === 'object' && s.player);
+            const found = allSaves.find((s) => isPlainObject(s) && isPlainObject(s.player));
             if (found) loaded = found;
           } catch {
             // ignore getAll errors
@@ -408,12 +457,11 @@ export class SaveManager {
             if (rawMirror) {
               const parsedMirror = JSON.parse(rawMirror);
               if (
-                parsedMirror &&
-                typeof parsedMirror === 'object' &&
-                parsedMirror.player &&
+                isPlainObject(parsedMirror) &&
+                isPlainObject(parsedMirror.player) &&
                 (!loaded || (parsedMirror.timestamp ?? 0) > (loaded.timestamp ?? 0))
               ) {
-                loaded = parsedMirror;
+                loaded = parsedMirror as SaveData;
                 await db.put(STORE_NAME, loaded, SAVE_KEY);
               }
             }
@@ -425,11 +473,11 @@ export class SaveManager {
       if (!loaded && typeof localStorage !== 'undefined') {
         for (const k of LEGACY_STORAGE_KEYS) {
           const raw = localStorage.getItem(k);
-          if (raw) {
+          if (raw !== null) {
             try {
               const parsed = JSON.parse(raw);
-              if (parsed && typeof parsed === 'object' && parsed.player) {
-                loaded = parsed;
+              if (isPlainObject(parsed) && isPlainObject(parsed.player)) {
+                loaded = parsed as SaveData;
                 // Auto-migrate legacy localStorage save into IndexedDB
                 if (this.dbPromise) {
                   const db = await this.dbPromise;
@@ -437,8 +485,9 @@ export class SaveManager {
                 }
                 break;
               }
+              sawCorruptSave = true;
             } catch {
-              // Ignore corrupt legacy JSON
+              sawCorruptSave = true;
             }
           }
         }
@@ -451,8 +500,8 @@ export class SaveManager {
               if (raw && (raw.startsWith('{') || raw.startsWith('"{\\'))) {
                 try {
                   const parsed = JSON.parse(raw);
-                  if (parsed && typeof parsed === 'object' && parsed.player && Array.isArray(parsed.party)) {
-                    loaded = parsed;
+                  if (isPlainObject(parsed) && isPlainObject(parsed.player) && Array.isArray(parsed.party)) {
+                    loaded = parsed as SaveData;
                     if (this.dbPromise) {
                       const db = await this.dbPromise;
                       await db.put(STORE_NAME, loaded, SAVE_KEY);
@@ -473,6 +522,9 @@ export class SaveManager {
         const memSave = this.memoryStore.get(SAVE_KEY);
         loaded = memSave ? JSON.parse(JSON.stringify(memSave)) : null;
       }
+      if (!loaded && sawCorruptSave) {
+        this.lastLoadRepairs.push('corrupt_save_discarded');
+      }
       if (loaded) {
         loaded = stripMarkupDeep(loaded);
         try {
@@ -481,18 +533,77 @@ export class SaveManager {
           } else {
             loaded.party = [];
           }
+          sanitizePokemonLevels(loaded.party);
           const legacyBox = StorageManager.sanitizeLegacyBox(loaded.box);
-          if (!loaded.storage) {
+          if (!loaded.storage || !Array.isArray(loaded.storage.boxes)) {
             loaded.storage = StorageManager.createDefaultStorage(legacyBox);
           }
+          for (const b of loaded.storage.boxes) {
+            if (b && Array.isArray(b.pokemon)) {
+              sanitizePokemonLevels(b.pokemon);
+            }
+          }
           delete loaded.box;
+          normalizeLegacySpeciesIds(loaded);
           StorageManager.reconcilePartyAndStorageIntegrity(loaded.party, loaded.storage);
           SaveManager.reconcileStarterFlags(loaded);
+          if (!isPlainObject(loaded.inventory)) {
+            loaded.inventory = { balls: {}, items: {}, berries: {}, tms: [], keyItems: [] };
+          } else {
+            if (!isPlainObject(loaded.inventory.balls)) loaded.inventory.balls = {};
+            if (loaded.inventory.items !== undefined && !isPlainObject(loaded.inventory.items)) loaded.inventory.items = {};
+            if (loaded.inventory.berries !== undefined && !isPlainObject(loaded.inventory.berries)) loaded.inventory.berries = {};
+            if (!Array.isArray(loaded.inventory.tms)) loaded.inventory.tms = [];
+            if (loaded.inventory.keyItems !== undefined && !Array.isArray(loaded.inventory.keyItems)) loaded.inventory.keyItems = [];
+          }
+          if (!Array.isArray(loaded.defeatedTrainers)) loaded.defeatedTrainers = [];
+          if (!Array.isArray(loaded.roamers)) loaded.roamers = [];
+          if (typeof loaded.player.mapId !== 'string' || !loaded.player.mapId.trim()) {
+            loaded.player.mapId = 'new_bark_town';
+            this.lastLoadRepairs.push('unknown_map_fallback');
+          }
+          if (!Array.isArray(loaded.player.badges)) loaded.player.badges = [];
+          loaded.player.money = clampNonNegativeInt(loaded.player.money, 3000);
+          loaded.player.x = clampNonNegativeInt(loaded.player.x, 7);
+          loaded.player.y = clampNonNegativeInt(loaded.player.y, 1);
+          if (loaded.playTimeSeconds !== undefined) {
+            loaded.playTimeSeconds = clampNonNegativeInt(loaded.playTimeSeconds, 0);
+          }
+          if (typeof loaded.timestamp !== 'number' || !Number.isFinite(loaded.timestamp) || loaded.timestamp < 0) {
+            loaded.timestamp = 0;
+          }
           loaded.options = SaveManager.normalizeOptions(loaded.options, loaded.player);
           if (loaded.player && !loaded.player.rivalName && loaded.rivalName) {
             loaded.player.rivalName = loaded.rivalName;
           } else if (loaded.player && loaded.player.rivalName && !loaded.rivalName) {
             loaded.rivalName = loaded.player.rivalName;
+          }
+          // Backfill missing/invalid Trainer ID for older saves and persist so subsequent loads keep it
+          const rawTrainerId = loaded.player?.trainerId;
+          const hasValidTrainerId =
+            typeof rawTrainerId === 'number' &&
+            Number.isInteger(rawTrainerId) &&
+            rawTrainerId >= 0 &&
+            rawTrainerId <= 65535;
+          if (!hasValidTrainerId && loaded.player) {
+            loaded.player.trainerId = SaveManager.generateTrainerId();
+            const migratedSnapshot: SaveData = JSON.parse(JSON.stringify(loaded));
+            this.memoryStore.set(SAVE_KEY, migratedSnapshot);
+            if (typeof localStorage !== 'undefined') {
+              try {
+                localStorage.setItem('crystal-overdrive-save', JSON.stringify(migratedSnapshot));
+              } catch {
+                // ignore storage mirror errors during migration
+              }
+            }
+            if (this.dbPromise) {
+              try {
+                const db = await this.dbPromise;
+                await db.put(STORE_NAME, migratedSnapshot, SAVE_KEY);
+              } catch {
+                // ignore db persist errors during migration
+              }
+            }
           }
           // Gen 2 has no TM70: Flash is exclusively HM05. Prune legacy duplicate.
           if (loaded.inventory && Array.isArray(loaded.inventory.tms)) {

@@ -13,6 +13,9 @@ import { makeNpc } from './npcShared';
 export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
   return {
     route_40: [
+      makeNpc('route_40_rock_1', 7, 11, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('route_40_rock_2', 6, 9, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
+      makeNpc('route_40_rock_3', 7, 8, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('monica_of_monday', 8, 10, 'DOWN', 'girl', '🎀 MONICA OF MONDAY', 
         [
           "MONICA: Hello! I'm MONICA of Monday! As a token of friendship, please take this!",
@@ -94,6 +97,28 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       makeNpc('route_40_gate_officer', 5, 2, 'DOWN', 'officer', '👮 GATE OFFICER', [
         'Straight ahead is the BATTLE TOWER, where trainers face 7 opponents in a row for a bundle of vitamins!',
       ]),
+    ],
+
+    // Canonical BattleTowerOutside object_events from scripts/pokecrystal_raw/maps__BattleTowerOutside.asm
+    battle_tower_outside: [
+      makeNpc('battle_tower_outside_youngster', 6, 12, 'UP', 'youngster', '👦 YOUNGSTER', [
+        'Wow, the BATTLE TOWER is huge!',
+        'There must be many kinds of POKéMON in there!',
+      ], { movementType: 'STILL', wanders: false }),
+      makeNpc('battle_tower_outside_beauty', 13, 11, 'DOWN', 'beauty', '👩 BEAUTY', [
+        'You can use only three POKéMON.',
+        "It's so hard to decide which three should go into battle…",
+      ], { movementType: 'WANDER', wanders: true, wanderRadius: 1 }),
+      makeNpc('battle_tower_outside_sailor', 12, 18, 'LEFT', 'fisherman', '⚓ SAILOR', [
+        'Hehehe, I snuck out from work.',
+        "I can't bail out until I've won!",
+        'I have to win it all. That I must!',
+      ], { movementType: 'WALK_LEFT_RIGHT', wanders: true, wanderRadius: 1 }),
+      makeNpc('battle_tower_outside_lass', 12, 24, 'DOWN', 'lass', '👧 LASS', [], {
+        movementType: 'SPINRANDOM',
+        wanders: true,
+        wanderRadius: 0,
+      }),
     ],
 
     battle_tower_lobby: [

@@ -31,11 +31,11 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           trainerId: 'janine',
           trainerName: 'Leader Janine',
           team: [
-            { speciesId: 'crobat', level: 36, moves: ['confuseray', 'screech', 'leechlife', 'wingattack'] },
-            { speciesId: 'weezing', level: 36, moves: ['sludgebomb', 'smog', 'toxic', 'explosion'] },
-            { speciesId: 'weezing', level: 36, moves: ['sludgebomb', 'smog', 'toxic', 'explosion'] },
+            { speciesId: 'crobat', level: 36, moves: ['screech', 'supersonic', 'confuseray', 'wingattack'] },
+            { speciesId: 'weezing', level: 36, moves: ['smog', 'sludgebomb', 'toxic', 'explosion'] },
+            { speciesId: 'weezing', level: 36, moves: ['smog', 'sludgebomb', 'toxic', 'explosion'] },
             { speciesId: 'ariados', level: 33, moves: ['scaryface', 'gigadrain', 'stringshot', 'nightshade'] },
-            { speciesId: 'venomoth', level: 39, moves: ['gust', 'supersonic', 'toxic', 'psychic'] },
+            { speciesId: 'venomoth', level: 39, moves: ['foresight', 'doubleteam', 'gust', 'psychic'] },
           ],
         }
       ),
@@ -55,7 +55,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           team: [
             { speciesId: 'gloom', level: 30 },
             { speciesId: 'arbok', level: 34 },
-            { speciesId: 'vileplume', level: 30 },
+            { speciesId: 'gloom', level: 30 },
           ],
         }
       ),
@@ -196,7 +196,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['My engine sputtered out... Good race, kid!'],
           team: [
             { speciesId: 'koffing', level: 28 },
-            { speciesId: 'magmar', level: 32 },
+            { speciesId: 'magmar', level: 30 },
             { speciesId: 'weezing', level: 32 },
           ],
         }
@@ -237,7 +237,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['Crash and burn! Your skills are top notch!'],
           team: [
             { speciesId: 'koffing', level: 30 },
-            { speciesId: 'weezing', level: 30 },
+            { speciesId: 'charmeleon', level: 30 },
             { speciesId: 'weezing', level: 30 },
           ],
         }
@@ -261,8 +261,8 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['My flock took a nosedive!'],
           team: [
             { speciesId: 'doduo', level: 30 },
-            { speciesId: 'doduo', level: 32 },
-            { speciesId: 'dodrio', level: 34 },
+            { speciesId: 'doduo', level: 28 },
+            { speciesId: 'dodrio', level: 32 },
           ],
         }
       ),
@@ -340,6 +340,24 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
       makeNpc('fuchsia_mart_customer_2', 7, 6, 'LEFT', 'girl', 'GIRL', [
         'Hyper Potions and Full Heals are essential for long journeys through Kanto!',
       ]),
+    ],
+
+    // Route 12 Super Rod House (scripts/pokecrystal_raw/maps__Route12SuperRodHouse.asm)
+    route_12_super_rod_house: [
+      makeNpc('route_12_super_rod_guru', 5, 3, 'DOWN', 'fisherman', '🎣 FISHING GURU', [
+        "I'm the FISHING GURU's younger brother.",
+        'I can see that you like fishing.',
+        "There's no doubt in my mind at all!",
+        "So? I know I'm right.",
+      ]),
+    ],
+    bills_older_sisters_house: [
+      makeNpc('bills_older_sister', 2, 3, 'RIGHT', 'pokefan_f', 'POKEFAN F', [
+        "My grandpa is at my brother BILL's on CERULEAN CAPE.",
+      ], { movementType: 'STILL' }),
+      makeNpc('bills_older_sisters_house_youngster', 6, 4, 'DOWN', 'youngster', 'YOUNGSTER', [
+        'I saw these weird, slow POKéMON on CYCLING ROAD.',
+      ], { movementType: 'WALK_UP_DOWN', wanderRadius: 1 }),
     ],
   };
 }

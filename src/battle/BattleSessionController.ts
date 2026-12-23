@@ -17,7 +17,11 @@ import type { BattleSessionContext, TriggerBattleOptions } from '../types/gameCo
 import { BattleStateMachine, type BattleTurnResult } from './BattleStateMachine';
 import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
+import { toSpeciesId } from '../core/speciesId';
+import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
+import { getHealingItemInventoryKeys } from '../core/healingItems';
+import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { EvolutionManager } from '../world/EvolutionManager';
 
 export class BattleSessionController {
@@ -53,6 +57,39 @@ export class BattleSessionController {
     ctx.itemfinderHUD.suspend();
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
+
+    if (options.isTutorial) {
+      ctx.audioManager.playBattleBgm('wild');
+      ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
+      ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
+      const demoPlayerPokemon = PokemonFactory.create('rattata', 5);
+      await ctx.battleRenderer.startBattle(demoPlayerPokemon, opponentPokemon);
+      await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
+      await ctx.battleHUD.showMessage('DUDE threw a POKé BALL!');
+      const ballGraphic = await ctx.battleRenderer.animateThrowBall('poke-ball');
+      if (ballGraphic) {
+        await ctx.battleRenderer.animateShake(ballGraphic, 3, true);
+      }
+      await ctx.battleHUD.showMessage(`Gotcha! ${opponentPokemon.nickname} was caught!`);
+      ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
+      ctx.battleRenderer.endBattle();
+      ctx.battleHUD.hide();
+      ctx.setGameState('OVERWORLD');
+      ctx.audioManager.restoreOverworldBgm(0.6);
+      ctx.overworldHUD.show();
+      ctx.itemfinderHUD.resume();
+      if (options.onBattleEnd) {
+        await options.onBattleEnd({
+          turnNumber: 1,
+          isBattleOver: true,
+          caught: true,
+          winner: 'PLAYER',
+          events: [],
+        });
+      }
+      return;
+    }
+
     const isLegendaryBeast =
       opponentPokemon.speciesId === 'suicune' ||
       opponentPokemon.speciesId === 'entei' ||
@@ -99,7 +136,8 @@ export class BattleSessionController {
     ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
     ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
 
-    const caughtSpeciesIds = new Set<string>();
+    // Everything registered as caught, including Pokémon since released
+    const caughtSpeciesIds = new Set<string>(ctx.caughtSpecies);
     for (const p of ctx.playerParty) {
       for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) {
         caughtSpeciesIds.add(id);
@@ -177,26 +215,41 @@ export class BattleSessionController {
               ctx.inventory.balls[ballId]!--;
             }
 
-            const result = battleSM.executeRound({ type: 'BAG', ballId });
+            const result = battleSM.executeRound({
+              type: 'BAG',
+              ballId,
+              catchContext: {
+                isNight: ctx.gameClock.getTimeOfDay() === 'NIGHT',
+                isCave: isDuskBallCave(ctx.mapManager.getCurrentMap()?.id ?? ''),
+                isSpeciesRegistered: caughtSpeciesIds.has(opponentPokemon.speciesId),
+                isFishing: Boolean(options.isFishing),
+                targetWeightKg: PokemonFactory.getWeightKg(opponentPokemon.speciesId),
+              },
+            });
             await playTurnEventsAndFinishCheck(result);
           },
           onItemUsed: async (itemId: string, targetPokemon: PokemonInstance) => {
-            const underscoreId = itemId.replace(/-/g, '_');
+            const keys = getHealingItemInventoryKeys(itemId);
             const items = ctx.inventory.items;
-            if (items && (items[itemId] ?? 0) > 0) {
-              items[itemId] = (items[itemId] ?? 0) - 1;
-            } else if (items && (items[underscoreId] ?? 0) > 0) {
-              items[underscoreId] = (items[underscoreId] ?? 0) - 1;
-            } else if (
-              ctx.inventory.berries &&
-              (ctx.inventory.berries[itemId as keyof typeof ctx.inventory.berries] ?? 0) > 0
-            ) {
-              ctx.inventory.berries[itemId as keyof typeof ctx.inventory.berries]!--;
-            } else if (
-              ctx.inventory.berries &&
-              (ctx.inventory.berries[underscoreId as keyof typeof ctx.inventory.berries] ?? 0) > 0
-            ) {
-              ctx.inventory.berries[underscoreId as keyof typeof ctx.inventory.berries]!--;
+            const berries = ctx.inventory.berries;
+            let decremented = false;
+            if (items) {
+              for (const k of keys) {
+                if ((items[k] ?? 0) > 0) {
+                  items[k] = (items[k] ?? 0) - 1;
+                  decremented = true;
+                  break;
+                }
+              }
+            }
+            if (!decremented && berries) {
+              for (const k of keys) {
+                const bk = k as keyof typeof berries;
+                if ((berries[bk] ?? 0) > 0) {
+                  berries[bk]!--;
+                  break;
+                }
+              }
             }
 
             const result = battleSM.executeRound({ type: 'USE_ITEM', itemId, targetPokemon });
@@ -248,6 +301,10 @@ export class BattleSessionController {
 
     const playTurnEventsAndFinishCheck = async (result: BattleTurnResult) => {
       let ballGraphic: any = null;
+      // A Stadium partner is a copy sharing the real Pokémon's uid, so Stadium faints cost nothing
+      if (!options.doubleConfig?.stadiumRules) {
+        applyFaintFriendship(ctx.playerParty, result.events, opponentPokemon.level);
+      }
 
       for (const ev of result.events) {
         if (ev.type === 'MESSAGE') {
@@ -313,13 +370,13 @@ export class BattleSessionController {
       }
 
       if (result.isBattleOver) {
-        const oppSpecies = opponentPokemon.speciesId.toLowerCase();
+        const oppSpecies = toSpeciesId(opponentPokemon.speciesId);
         const isRoamerSpecies =
           Boolean(options.isRoamer) || ['raikou', 'entei', 'suicune'].includes(oppSpecies);
         const recordSingleEncounterLegendaryResolution = (wasCaught: boolean) => {
           if (wasCaught) {
             caughtSpeciesIds.add(oppSpecies);
-            (ctx as { caughtSpecies?: Set<string> }).caughtSpecies?.add(oppSpecies);
+            ctx.caughtSpecies?.add(oppSpecies);
           }
           if (isRoamerSpecies) {
             if (wasCaught) {
@@ -342,7 +399,7 @@ export class BattleSessionController {
             ctx.storyFlags.add('lugia_defeated');
             ctx.storyFlags.add('EVENT_FOUGHT_LUGIA');
             if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_LUGIA');
-          } else if (oppSpecies === 'ho-oh' || oppSpecies === 'ho_oh') {
+          } else if (oppSpecies === 'hooh') {
             ctx.storyFlags.add('ho_oh_defeated');
             ctx.storyFlags.add('EVENT_FOUGHT_HO_OH');
             if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_HO_OH');
@@ -399,6 +456,7 @@ export class BattleSessionController {
           const processLevelUpAndMoves = async (award: PartyExpAward) => {
             if (!award.leveledUp) return;
             const member = award.pokemon;
+            gainLevelFriendship(member);
             BattleAudio.playBallEvent('LEVEL_UP');
             await ctx.battleHUD.showMessage(
               `🎉 ${member.nickname} grew to Lv. ${award.newLevel}!`
@@ -576,7 +634,9 @@ export class BattleSessionController {
                 if (member.speciesId.toLowerCase() !== targetSpecies.toLowerCase()) {
                   EvolutionManager.executeEvolution(member, targetSpecies);
                 }
+                // The original marks an evolved species seen and caught (engine/pokemon/evolve.asm)
                 ctx.seenSpecies.add(member.speciesId);
+                ctx.caughtSpecies.add(member.speciesId);
                 const evoMoves = await PokemonFactory.getLearnableMovesAtLevel(
                   member.speciesId,
                   member.level

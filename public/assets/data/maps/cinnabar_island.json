@@ -1111,5 +1111,25 @@
     }
   ],
   "bgEvents": [],
-  "grassEncounters": []
+  "grassEncounters": [],
+  "waterEncounters": [
+    {
+      "speciesId": "tentacool",
+      "minLevel": 35,
+      "maxLevel": 35,
+      "weight": 60
+    },
+    {
+      "speciesId": "tentacool",
+      "minLevel": 30,
+      "maxLevel": 30,
+      "weight": 30
+    },
+    {
+      "speciesId": "tentacruel",
+      "minLevel": 35,
+      "maxLevel": 35,
+      "weight": 10
+    }
+  ]
 }

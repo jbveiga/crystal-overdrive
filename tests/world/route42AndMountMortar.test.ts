@@ -103,7 +103,7 @@ describe('TICKET-WORLD-ROUTE42-AND-MT-MORTAR-01: Route 42 & Mount Mortar Caverns
       expect(tully?.visionRange).toBe(1);
       expect(tully?.action).toBe('TRAINER_BATTLE');
       expect(tully?.trainerTeam).toEqual([
-        { speciesId: 'qwilfish', level: 19, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
+        { speciesId: 'qwilfish', level: 18, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
       ]);
     });
 
@@ -235,7 +235,7 @@ describe('TICKET-WORLD-ROUTE42-AND-MT-MORTAR-01: Route 42 & Mount Mortar Caverns
       expect(markus?.x).toBe(24);
       expect(markus?.y).toBe(28);
       expect(markus?.trainerTeam).toEqual([
-        { speciesId: 'slowpoke', level: 19, moves: ['tackle', 'growl', 'watergun', 'confusion'] },
+        { speciesId: 'slowpoke', level: 19, moves: ['curse', 'watergun', 'growl', 'strength'] },
       ]);
 
       const boulder = m1fInsideNpcs.find((n) => n.id === 'mount_mortar_1f_inside_boulder');
@@ -252,7 +252,7 @@ describe('TICKET-WORLD-ROUTE42-AND-MT-MORTAR-01: Route 42 & Mount Mortar Caverns
       expect(hugh?.direction).toBe('DOWN');
       expect(hugh?.visionRange).toBe(2);
       expect(hugh?.trainerTeam).toEqual([
-        { speciesId: 'seadra', level: 39, moves: ['bubblebeam', 'smokescreen', 'twister', 'agility'] },
+        { speciesId: 'seadra', level: 39, moves: ['smokescreen', 'twister', 'surf', 'waterfall'] },
       ]);
     });
 

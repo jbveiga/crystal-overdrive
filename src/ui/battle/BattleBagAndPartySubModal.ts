@@ -9,6 +9,7 @@
 
 import type { PokemonInstance, PokeballId } from '../../types/game';
 import { EffectivenessHelper } from '../../battle/EffectivenessHelper';
+import { getHealingItemInventoryKeys } from '../../core/healingItems';
 import {
   BATTLE_ITEM_CATALOG,
   type BattleBagTab,
@@ -57,13 +58,11 @@ export class BattleBagAndPartySubModal {
     berriesInventory: Record<string, number>,
     itemId: string
   ): number {
-    const underscoreId = itemId.replace(/-/g, '_');
-    return (
-      (itemsInventory[itemId] ?? 0) +
-      (underscoreId !== itemId ? (itemsInventory[underscoreId] ?? 0) : 0) +
-      (berriesInventory[itemId] ?? 0) +
-      (underscoreId !== itemId ? (berriesInventory[underscoreId] ?? 0) : 0)
-    );
+    let total = 0;
+    for (const key of getHealingItemInventoryKeys(itemId)) {
+      total += (itemsInventory[key] ?? 0) + (berriesInventory[key] ?? 0);
+    }
+    return total;
   }
 
   public static showPartyMenu(
@@ -332,7 +331,7 @@ export class BattleBagAndPartySubModal {
               this.showBagMenu(ctx);
               return;
             }
-            if (useTarget.currentHp >= useTarget.stats.hp && useTarget.status === 'NONE') {
+            if (useTarget.currentHp >= useTarget.stats.hp && (!useTarget.status || useTarget.status === 'NONE')) {
               await ctx.showMessage(`It won't have any effect on ${useTarget.nickname}!`);
               this.showBagMenu(ctx);
               return;
@@ -373,6 +372,12 @@ export class BattleBagAndPartySubModal {
         { id: 'repeat-ball', name: 'Repeat Ball', desc: '3.5x if species registered', color: '#f59e0b' },
         { id: 'nest-ball', name: 'Nest Ball', desc: 'Up to 4.0x on lower levels', color: '#10b981' },
         { id: 'dream-ball', name: 'Dream Ball', desc: '4.0x if target is Asleep (SLP)', color: '#ec4899' },
+        { id: 'lure-ball', name: 'Lure Ball', desc: '3.0x when fishing', color: '#0ea5e9' },
+        { id: 'level-ball', name: 'Level Ball', desc: 'Up to 8.0x on lower levels', color: '#f59e0b' },
+        { id: 'heavy-ball', name: 'Heavy Ball', desc: 'Bonus catch rate on heavy targets', color: '#94a3b8' },
+        { id: 'love-ball', name: 'Love Ball', desc: '8.0x same species, opp. gender', color: '#f472b6' },
+        { id: 'friend-ball', name: 'Friend Ball', desc: 'Sets Friendship to 200', color: '#22c55e' },
+        { id: 'moon-ball', name: 'Moon Ball', desc: '4.0x on Moon Stone evolvers', color: '#818cf8' },
         { id: 'ultra-ball', name: 'Ultra Ball', desc: '2.0x high catch rate', color: '#ca8a04' },
         { id: 'great-ball', name: 'Great Ball', desc: '1.5x moderate catch rate', color: '#2563eb' },
         { id: 'poke-ball', name: 'Poké Ball', desc: '1.0x standard catch rate', color: '#ef4444' },

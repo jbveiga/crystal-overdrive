@@ -63,6 +63,9 @@ export interface BaseStats {
   speed: number;
 }
 
+/** 'N' is a genderless species. */
+export type PokemonGender = 'M' | 'F' | 'N';
+
 export interface PokemonInstance {
   uid: string;
   id?: string;
@@ -85,6 +88,7 @@ export interface PokemonInstance {
   eggSteps?: number;
   isOddEgg?: boolean;
   isShiny?: boolean;
+  gender?: PokemonGender;
   friendship?: number;
   originalTrainer?: string;
   otId?: string;

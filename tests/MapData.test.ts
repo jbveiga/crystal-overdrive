@@ -604,7 +604,7 @@ describe('MapData & Authentic Tile Integrity', () => {
 
     expect(mainSrc).toContain("action: 'ELDER_LI_EVENT'");
     expect(mainSrc).toContain("speciesId: 'bellsprout', level: 7");
-    expect(mainSrc).toContain("speciesId: 'hoot-hoot', level: 10");
+    expect(mainSrc).toContain("speciesId: 'hoothoot', level: 10");
     expect(mainSrc).toContain("inventory.tms.push('HM05')");
     expect(mainSrc).not.toContain("inventory.tms.push('TM70')");
     expect(mainSrc).toContain("storyFlags.add('sprout_tower_cleared')");
@@ -625,8 +625,8 @@ describe('MapData & Authentic Tile Integrity', () => {
     expect(mainSrc).toContain("trainerId: 'falkner'");
     expect(mainSrc).toContain("action: 'FALKNER_EVENT'");
     expect(mainSrc).toContain("speciesId: 'spearow', level: 9");
-    expect(mainSrc).toContain("speciesId: 'pidgey', level: 9, moves: ['tackle', 'sandattack', 'mudslap']");
-    expect(mainSrc).toContain("speciesId: 'pidgeotto', level: 13, moves: ['gust', 'tackle', 'mudslap', 'roost']");
+    expect(mainSrc).toContain("speciesId: 'pidgey', level: 7, moves: ['tackle', 'mudslap']");
+    expect(mainSrc).toContain("speciesId: 'pidgeotto', level: 9, moves: ['tackle', 'mudslap', 'gust']");
     expect(mainSrc).toContain("isGymLeader: true");
     expect(mainSrc).toContain("inventory.badges.push('zephyr')");
     expect(mainSrc).toContain("inventory.tms.push('TM31')");
@@ -648,8 +648,8 @@ describe('MapData & Authentic Tile Integrity', () => {
     expect(mainSrc).toContain("action: 'ELMS_AIDE_EVENT'");
     expect(mainSrc).toContain("PokemonFactory.createEgg('togepi', 256)");
     expect(mainSrc).toContain("storyFlags.add('togepi_egg_received')");
-    expect(mainSrc).toContain("p.nickname = 'TOGEPI'");
-    expect(mainSrc).toContain("Huh? The EGG hatched! ... A lively TOGEPI hatched from the EGG!");
+    expect(mainSrc).toContain('p.nickname = PokemonFactory.formatSpeciesName(hatchSpecies);');
+    expect(mainSrc).toContain('Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the EGG!');
   });
 
   it('asserts that every NPC across all maps stands on a strictly walkable tile (0 or 2) and Violet City interiors are populated (Ticket 5.5)', () => {

@@ -238,16 +238,23 @@ describe("MapData & Authentic Tile Integrity — Mid & Late Johto", () => {
     expect(goldenrodData.connections.SOUTH?.mapId).toBe('route_34');
     expect(goldenrodData.connections.SOUTH?.offset).toBe(10);
 
-    // Azalea Town <-> Ilex Forest <-> Route 34 Gate <-> Route 34
+    // Azalea Town <-> Ilex Forest Azalea Gate <-> Ilex Forest <-> Route 34 Gate <-> Route 34
     const azaleaData: MapData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/assets/data/maps/azalea_town.json'), 'utf8'));
+    const azaleaGateData: MapData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/assets/data/maps/ilex_forest_azalea_gate.json'), 'utf8'));
     const ilexData: MapData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/assets/data/maps/ilex_forest.json'), 'utf8'));
     const gateData: MapData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/assets/data/maps/route_34_ilex_forest_gate.json'), 'utf8'));
 
-    const azaleaToIlex = azaleaData.warps.find((w) => w.targetMapId === 'ilex_forest');
-    expect(azaleaToIlex).toBeDefined();
+    const azaleaToIlexGate = azaleaData.warps.find((w) => w.targetMapId === 'ilex_forest_azalea_gate');
+    expect(azaleaToIlexGate).toBeDefined();
 
-    const ilexToAzalea = ilexData.warps.find((w) => w.targetMapId === 'azalea_town');
-    expect(ilexToAzalea).toBeDefined();
+    const azaleaGateToIlex = azaleaGateData.warps.find((w) => w.targetMapId === 'ilex_forest');
+    expect(azaleaGateToIlex).toBeDefined();
+
+    const azaleaGateToAzalea = azaleaGateData.warps.find((w) => w.targetMapId === 'azalea_town');
+    expect(azaleaGateToAzalea).toBeDefined();
+
+    const ilexToAzaleaGate = ilexData.warps.find((w) => w.targetMapId === 'ilex_forest_azalea_gate');
+    expect(ilexToAzaleaGate).toBeDefined();
 
     const ilexToGate = ilexData.warps.find((w) => w.targetMapId === 'route_34_ilex_forest_gate');
     expect(ilexToGate).toBeDefined();

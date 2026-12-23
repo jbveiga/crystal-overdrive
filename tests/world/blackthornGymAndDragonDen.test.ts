@@ -79,6 +79,7 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
       triggerBattle: (enemy, opts) => {
         triggeredBattleEnemy = enemy;
         triggeredBattleOptions = opts;
+        return Promise.resolve();
       },
       buildTrainerTeamInstances: (npc: any) => {
         const team = (npc as any).team || [];

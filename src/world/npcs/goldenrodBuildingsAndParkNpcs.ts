@@ -98,6 +98,57 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         { action: 'VENDING_MACHINE' }
       ),
     ],
+    goldenrod_dept_store_b1f: [
+      makeNpc(
+        'dept_b1f_black_belt_1',
+        9,
+        10,
+        'DOWN',
+        'black_belt',
+        '🥋 BLACK BELT',
+        [
+          "Hey, kid! You're holding us up!",
+          'Our policy is to work behind the scenes where no one can see us!',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+      makeNpc(
+        'dept_b1f_black_belt_2',
+        4,
+        8,
+        'DOWN',
+        'black_belt',
+        '🥋 BLACK BELT',
+        [
+          "I lose my passion for work if someone's watching.",
+          'Come on, kid, scoot!',
+        ],
+        { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc(
+        'dept_b1f_black_belt_3',
+        6,
+        13,
+        'RIGHT',
+        'black_belt',
+        '🥋 BLACK BELT',
+        [
+          'Oohah! Oohah!',
+          "The stuff on the ground's junk.",
+          'Take it if you want it!',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+      makeNpc(
+        'dept_b1f_machop',
+        7,
+        7,
+        'DOWN',
+        'black_belt',
+        '🥊 MACHOKE',
+        ['MACHOKE: Maaacho!']
+      ),
+    ],
     goldenrod_dept_store_elevator: [
       makeNpc('dept_elevator_attendant', 2, 1, 'DOWN', 'receptionist', '🛗 ELEVATOR ATTENDANT', [
         'Welcome to the GOLDENROD DEPT. STORE elevator!',
@@ -158,6 +209,19 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       makeNpc('sound_engineer', 6, 5, 'RIGHT', 'fat_man', '🎧 SOUND ENGINEER', 
         [
           'We broadcast the POKéMON MARCH to energize traveling trainers, and POKéMON LULLABY to soothe wild monsters!',
+        ]
+      ),
+      makeNpc(
+        'radio_tower_3f_cooltrainer_f',
+        11,
+        3,
+        'DOWN',
+        'cooltrainer_f',
+        'COOLTRAINER',
+        [
+          'The TEAM ROCKET boss has locked himself in.',
+          'But the DIRECTOR can open it. He is up on the fifth floor.',
+          'Please save him!',
         ]
       ),
       // Executives ambush behind the Card Key shutter (visible only after it opens)
@@ -306,9 +370,9 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Picnicker Brooke',
           visionRange: 3,
           challengePages: ['PICNICKER BROOKE: My Pikachu is the cutest in all Johto!'],
-          trainerPokemon: { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'tailwhip'] },
+          trainerPokemon: { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'doubleteam'] },
           trainerTeam: [
-            { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'tailwhip'] },
+            { speciesId: 'pikachu', level: 16, moves: ['thundershock', 'growl', 'quickattack', 'doubleteam'] },
           ],
         }
       ),
@@ -529,11 +593,11 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Psychic Mark',
           visionRange: 3,
           challengePages: ['PSYCHIC MARK: Can you outthink the power of telekinesis?'],
-          trainerPokemon: { speciesId: 'abra', level: 13, moves: ['teleport'] },
+          trainerPokemon: { speciesId: 'abra', level: 13, moves: ['teleport', 'flash'] },
           trainerTeam: [
-            { speciesId: 'abra', level: 13, moves: ['teleport'] },
-            { speciesId: 'abra', level: 13, moves: ['teleport'] },
-            { speciesId: 'kadabra', level: 15, moves: ['confusion', 'kinesis', 'disable'] },
+            { speciesId: 'abra', level: 13, moves: ['teleport', 'flash'] },
+            { speciesId: 'abra', level: 13, moves: ['teleport', 'flash'] },
+            { speciesId: 'kadabra', level: 15, moves: ['teleport', 'kinesis', 'confusion'] },
           ],
         }
       ),

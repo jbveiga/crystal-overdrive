@@ -82,11 +82,11 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           challengePages: [
             "BUGSY: I'm BUGSY! I never lose when it comes to bug POKéMON. My research is going to make me the authority on bug POKéMON! Let me demonstrate what I've learned from my studies!",
           ],
-          trainerPokemon: { speciesId: 'scyther', level: 16, moves: ['furycutter', 'quickattack', 'leer'] },
+          trainerPokemon: { speciesId: 'scyther', level: 16, moves: ['quickattack', 'leer', 'furycutter'] },
           trainerTeam: [
-            { speciesId: 'metapod', level: 14, moves: ['tackle', 'stringshot'] },
-            { speciesId: 'kakuna', level: 14, moves: ['poisonsting', 'harden'] },
-            { speciesId: 'scyther', level: 16, moves: ['furycutter', 'quickattack', 'leer'] },
+            { speciesId: 'metapod', level: 14, moves: ['tackle', 'stringshot', 'harden'] },
+            { speciesId: 'kakuna', level: 14, moves: ['poisonsting', 'stringshot', 'harden'] },
+            { speciesId: 'scyther', level: 16, moves: ['quickattack', 'leer', 'furycutter'] },
           ],
         }
       ),
@@ -98,11 +98,11 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Bug Catcher Benny',
           visionRange: 3,
           challengePages: ['BUG CATCHER BENNY: Bug POKéMON evolve young. So they get stronger that much faster.'],
-          trainerPokemon: { speciesId: 'weedle', level: 12, moves: ['poisonsting', 'stringshot'] },
+          trainerPokemon: { speciesId: 'weedle', level: 7, moves: ['poisonsting', 'stringshot'] },
           trainerTeam: [
-            { speciesId: 'weedle', level: 12, moves: ['poisonsting', 'stringshot'] },
-            { speciesId: 'kakuna', level: 12, moves: ['poisonsting', 'harden'] },
-            { speciesId: 'beedrill', level: 12, moves: ['furyattack', 'poisonsting'] },
+            { speciesId: 'weedle', level: 7, moves: ['poisonsting', 'stringshot'] },
+            { speciesId: 'kakuna', level: 9, moves: ['harden'] },
+            { speciesId: 'beedrill', level: 12, moves: ['furyattack'] },
           ],
         }
       ),
@@ -117,7 +117,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerPokemon: { speciesId: 'caterpie', level: 12, moves: ['tackle', 'stringshot'] },
           trainerTeam: [
             { speciesId: 'caterpie', level: 12, moves: ['tackle', 'stringshot'] },
-            { speciesId: 'metapod', level: 12, moves: ['harden', 'tackle'] },
+            { speciesId: 'weedle', level: 12, moves: ['poisonsting', 'stringshot'] },
           ],
         }
       ),
@@ -143,9 +143,10 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Twin Amy',
           visionRange: 2,
           challengePages: ["TWIN AMY: Hi! You want to see the LEADER? We come first!"],
-          trainerPokemon: { speciesId: 'spinarak', level: 10, moves: ['poisonsting', 'stringshot', 'scaryface'] },
+          trainerPokemon: { speciesId: 'spinarak', level: 10 },
           trainerTeam: [
-            { speciesId: 'spinarak', level: 10, moves: ['poisonsting', 'stringshot', 'scaryface'] },
+            { speciesId: 'spinarak', level: 10 },
+            { speciesId: 'ledyba', level: 10 },
           ],
         }
       ),
@@ -157,9 +158,10 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Twin May',
           visionRange: 2,
           challengePages: ["TWIN MAY: Hi! You want to see the LEADER? We come first!"],
-          trainerPokemon: { speciesId: 'ledyba', level: 10, moves: ['tackle', 'supersonic', 'cometpunch'] },
+          trainerPokemon: { speciesId: 'ledyba', level: 10 },
           trainerTeam: [
-            { speciesId: 'ledyba', level: 10, moves: ['tackle', 'supersonic', 'cometpunch'] },
+            { speciesId: 'ledyba', level: 10 },
+            { speciesId: 'spinarak', level: 10 },
           ],
         }
       ),
@@ -322,10 +324,10 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Bug Catcher Wayne',
           visionRange: 2,
           challengePages: ["BUG CATCHER WAYNE: Don't sneak up on me in the dark forest!"],
-          trainerPokemon: { speciesId: 'paras', level: 10, moves: ['scratch', 'stunspore'] },
+          trainerPokemon: { speciesId: 'ledyba', level: 8, moves: ['tackle', 'supersonic'] },
           trainerTeam: [
+            { speciesId: 'ledyba', level: 8, moves: ['tackle', 'supersonic'] },
             { speciesId: 'paras', level: 10, moves: ['scratch', 'stunspore'] },
-            { speciesId: 'spinarak', level: 12, moves: ['poisonsting', 'stringshot', 'scaryface'] },
           ],
         }
       ),
@@ -346,6 +348,29 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
       ),
       makeNpc('gate_butterfree', 4, 3, 'LEFT', 'butterfree', '🦋 BUTTERFREE', 
         ['BUTTERFREE: Freeh! It spreads a sweet, soothing floral scent around the gatehouse.']
+      ),
+    ],
+    ilex_forest_azalea_gate: [
+      makeNpc(
+        'ilex_azalea_gate_officer',
+        5,
+        2,
+        'DOWN',
+        'officer',
+        '👮 OFFICER',
+        ["ILEX FOREST is big. Be careful! Don't get lost."]
+      ),
+      makeNpc(
+        'ilex_azalea_gate_granny',
+        1,
+        3,
+        'DOWN',
+        'granny',
+        '👵 GRANNY',
+        [
+          'The FOREST is watched over by its protector.',
+          'Stay out of mischief!',
+        ]
       ),
     ],
   };

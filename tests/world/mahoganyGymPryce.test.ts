@@ -69,6 +69,7 @@ describe('TICKET-BATTLE-MAHOGANY-GYM-PRYCE-01: Mahogany Gym, Ice Floor & Leader 
       triggerBattle: (enemy, opts) => {
         triggeredBattleEnemy = enemy;
         triggeredBattleOptions = opts;
+        return Promise.resolve();
       },
       audioManager: {
         playSfx: () => {},

@@ -24,11 +24,18 @@ import { getFastShipAndVermilionInteractions } from './FastShipAndVermilionInter
 import { getVermilionGymInteractions } from './VermilionGymInteractions';
 import { getSaffronAndRoute6Interactions } from './SaffronAndRoute6Interactions';
 import { getCeladonAndGymErikaInteractions } from './CeladonAndGymErikaInteractions';
+import { getCeladonPrizeRoomInteractions } from './CeladonPrizeRoomInteractions';
 import { getCeruleanPowerPlantAndMistyInteractions } from './CeruleanPowerPlantAndMistyInteractions';
 import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuchsiaJanineInteractions';
+import { getRockSmashInteractions } from './RockSmashInteractions';
+import { getRoute29TutorialInteractions } from './Route29TutorialInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
+export * from './HeadbuttInteractions';
+export * from './FishingInteractions';
+export * from './RockSmashInteractions';
+export * from './Route29TutorialInteractions';
 export * from './GymLeaderInteractions';
 export * from './EarlyJohtoQuestInteractions';
 export * from './IlexForestInteractions';
@@ -54,6 +61,7 @@ export * from './FastShipAndVermilionInteractions';
 export * from './VermilionGymInteractions';
 export * from './SaffronAndRoute6Interactions';
 export * from './CeladonAndGymErikaInteractions';
+export * from './CeladonPrizeRoomInteractions';
 export * from './CeruleanPowerPlantAndMistyInteractions';
 export * from './CyclingRoadAndFuchsiaJanineInteractions';
 
@@ -87,7 +95,10 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getVermilionGymInteractions(),
     ...getSaffronAndRoute6Interactions(),
     ...getCeladonAndGymErikaInteractions(),
+    ...getCeladonPrizeRoomInteractions(),
     ...getCeruleanPowerPlantAndMistyInteractions(),
     ...getCyclingRoadAndFuchsiaJanineInteractions(),
+    ...getRockSmashInteractions(),
+    ...getRoute29TutorialInteractions(),
   ]);
 }

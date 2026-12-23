@@ -327,7 +327,7 @@ export const MART_POKEBALL_CATALOG: MartBallItem[] = [
   {
     id: 'ultra-ball',
     name: 'Ultra Ball',
-    price: 800,
+    price: 1200,
     requiredBadges: 3,
     multiplierLabel: '2.0x',
     desc: 'Ultra-high performance Ball with double the standard catch rate.',
@@ -367,7 +367,7 @@ export const MART_POKEBALL_CATALOG: MartBallItem[] = [
   {
     id: 'fast-ball',
     name: 'Fast Ball',
-    price: 1000,
+    price: 150,
     requiredBadges: 5,
     multiplierLabel: '4.0x Speed ≥ 100',
     desc: '4.0x catch rate on Pokémon with Base Speed ≥ 100 (Raikou, Entei & Suicune!).',
@@ -458,7 +458,7 @@ export const EVOLUTION_STONE_CATALOG: EvolutionStoneItemDef[] = [
     id: 'moon-stone',
     altId: 'moon_stone',
     name: 'Moon Stone',
-    price: 2100,
+    price: 0, // the original's price: sells for $0
     badgeLabel: 'EVOLVE STONE',
     desc: 'A peculiar stone that makes certain Pokémon evolve (e.g. Clefairy, Jigglypuff, Nidorino, Nidorina).',
     icon: '🌙',
@@ -488,3 +488,111 @@ export type BagTabId = 'ITEMS' | 'TMS' | 'BALLS' | 'MART';
 
 export const CARD_STYLE =
   'background:#141E33;border:1.5px solid #22324F;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 3px 0 0 #070B14;';
+
+/**
+ * Canonical original Pokémon Crystal item display names keyed by lowercase hyphen-normalized id.
+ * Covers items not listed in MART_MEDICINE_CATALOG / MART_REPEL_CATALOG / EVOLUTION_STONE_CATALOG
+ * as well as berries/apricorns with non-trivial casing.
+ */
+export const ITEM_DISPLAY_NAMES: Record<string, string> = {
+  // Medicine & healing not in Mart catalog
+  'hyper-potion': 'Hyper Potion',
+  'max-potion': 'Max Potion',
+  'full-restore': 'Full Restore',
+  'burn-heal': 'Burn Heal',
+  'ice-heal': 'Ice Heal',
+  'full-heal': 'Full Heal',
+  'max-revive': 'Max Revive',
+  'sacred-ash': 'Sacred Ash',
+  ether: 'Ether',
+  'max-ether': 'Max Ether',
+  elixer: 'Elixer',
+  'max-elixer': 'Max Elixer',
+  'pp-up': 'PP Up',
+  'rare-candy': 'Rare Candy',
+  // Herb shop
+  energypowder: 'EnergyPowder',
+  'energy-root': 'Energy Root',
+  'heal-powder': 'Heal Powder',
+  'revival-herb': 'Revival Herb',
+  // Battle & field items
+  'x-accuracy': 'X Accuracy',
+  'escape-rope': 'Escape Rope',
+  everstone: 'Everstone',
+  // Treasures, held items & gifts
+  nugget: 'Nugget',
+  stardust: 'Stardust',
+  'star-piece': 'Star Piece',
+  'rage-candy-bar': 'RageCandyBar',
+  ragecandybar: 'RageCandyBar',
+  'exp-share': 'Exp. Share',
+  'cleanse-tag': 'Cleanse Tag',
+  leftovers: 'Leftovers',
+  'smoke-ball': 'Smoke Ball',
+  'focus-band': 'Focus Band',
+  'quick-claw': 'Quick Claw',
+  'kings-rock': "King's Rock",
+  'metal-coat': 'Metal Coat',
+  'dragon-scale': 'Dragon Scale',
+  'up-grade': 'Up-Grade',
+  'berserk-gene': 'Berserk Gene',
+  charcoal: 'Charcoal',
+  'mystic-water': 'Mystic Water',
+  'miracle-seed': 'Miracle Seed',
+  'soft-sand': 'Soft Sand',
+  'sharp-beak': 'Sharp Beak',
+  'pink-bow': 'Pink Bow',
+  'black-belt': 'Blackbelt',
+  'hard-stone': 'Hard Stone',
+  'poison-barb': 'Poison Barb',
+  'spell-tag': 'Spell Tag',
+  magnet: 'Magnet',
+  nevermeltice: 'NeverMeltIce',
+  // Fossils & special items placed in inventory.items by scripts
+  'dome-fossil': 'Dome Fossil',
+  'helix-fossil': 'Helix Fossil',
+  'old-amber': 'Old Amber',
+  'coin-case': 'Coin Case',
+  coins: 'Coins',
+  'expn-card': 'EXPN Card',
+  'flower-mail': 'Flower Mail',
+  'ss-ticket': 'S.S. Ticket',
+  'basement-key': 'Basement Key',
+  'card-key': 'Card Key',
+  // Berries & Apricorns
+  berry: 'Berry',
+  'gold-berry': 'Gold Berry',
+  goldberry: 'Gold Berry',
+  psncureberry: 'PSNCureBerry',
+  przcureberry: 'PRZCureBerry',
+  'burnt-berry': 'Burnt Berry',
+  'ice-berry': 'Ice Berry',
+  'bitter-berry': 'Bitter Berry',
+  'mint-berry': 'Mint Berry',
+  mysteryberry: 'MysteryBerry',
+  'oran-berry': 'Oran Berry',
+  'pecha-berry': 'Pecha Berry',
+  'red-apricorn': 'Red Apricorn',
+  'blu-apricorn': 'Blu Apricorn',
+  'ylw-apricorn': 'Ylw Apricorn',
+  'grn-apricorn': 'Grn Apricorn',
+  'wht-apricorn': 'Wht Apricorn',
+  'blk-apricorn': 'Blk Apricorn',
+  'pnk-apricorn': 'Pnk Apricorn',
+};
+
+export function formatBagItemName(itemId: string): string {
+  const norm = itemId.toLowerCase().replace(/[\s_]+/g, '-');
+  return (
+    ITEM_DISPLAY_NAMES[norm] ??
+    norm.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  );
+}
+
+export const CATALOG_RENDERED_ITEM_IDS: ReadonlySet<string> = new Set([
+  ...MART_MEDICINE_CATALOG.map((m) => m.id),
+  ...MART_REPEL_CATALOG.map((r) => r.id),
+  ...EVOLUTION_STONE_CATALOG.flatMap((s) =>
+    s.isLinkStone ? [s.id, s.altId, 'linking_cord', 'linking-cord'] : [s.id, s.altId]
+  ),
+]);

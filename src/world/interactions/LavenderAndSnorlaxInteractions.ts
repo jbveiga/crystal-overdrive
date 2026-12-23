@@ -209,6 +209,13 @@ export function handleRoute5CleanseTagGrandma(
   return true;
 }
 
+/** Mr. Fuji's House pets (maps__MrFujisHouse.asm): print the text, then play that species' cry. */
+const MR_FUJIS_PET_CRIES: Record<string, string> = {
+  mr_fujis_house_psyduck: 'psyduck',
+  mr_fujis_house_nidorino: 'nidorino',
+  mr_fujis_house_pidgey: 'pidgey',
+};
+
 export function getLavenderAndSnorlaxInteractions(): NpcInteractionRegistration[] {
   return [
     {
@@ -225,6 +232,14 @@ export function getLavenderAndSnorlaxInteractions(): NpcInteractionRegistration[
       npcIds: ['route_5_cleanse_tag_grandma'],
       actions: ['ROUTE_5_CLEANSE_TAG_GRANDMA'],
       handler: (targetNpc, _map, ctx) => handleRoute5CleanseTagGrandma(targetNpc, ctx),
+    },
+    {
+      npcIds: Object.keys(MR_FUJIS_PET_CRIES),
+      handler: (targetNpc, _map, ctx) => {
+        ctx.openDialogue(targetNpc.pages ?? [], targetNpc.speaker);
+        BattleAudio.playCry(MR_FUJIS_PET_CRIES[targetNpc.id]);
+        return true;
+      },
     },
   ];
 }

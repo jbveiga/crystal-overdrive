@@ -3303,19 +3303,33 @@
       "x": 13,
       "y": 3,
       "type": "SIGN",
-      "text": "ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN"
+      "text": "ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN",
+      "pages": [
+        "ROUTE 43",
+        "LAKE OF RAGE - MAHOGANY TOWN"
+      ]
     },
     {
       "x": 11,
       "y": 49,
       "type": "SIGN",
-      "text": "ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN"
+      "text": "ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN",
+      "pages": [
+        "ROUTE 43",
+        "LAKE OF RAGE - MAHOGANY TOWN"
+      ]
     },
     {
       "x": 16,
       "y": 38,
       "type": "SIGN",
-      "text": "TRAINER TIPS\nAll POKéMON have pros and cons depending on their types."
+      "text": "TRAINER TIPS\nAll POKéMON have pros and cons depending on their types.",
+      "pages": [
+        "TRAINER TIPS",
+        "All POKéMON have pros and cons depending on their types.",
+        "If their types differ, a higher-level POKéMON may lose in battle.",
+        "Learn which types are strong and weak against your POKéMON's type."
+      ]
     }
   ],
   "grassEncounters": [

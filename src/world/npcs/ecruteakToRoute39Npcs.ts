@@ -21,10 +21,10 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerName: 'Twins Ann & Anne',
           visionRange: 2,
           challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
-          trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['pound', 'doubleslap', 'sing'] },
+          trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
           trainerTeam: [
-            { speciesId: 'clefairy', level: 16, moves: ['pound', 'doubleslap', 'sing'] },
-            { speciesId: 'jigglypuff', level: 16, moves: ['sing', 'pound', 'defensecurl'] },
+            { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
+            { speciesId: 'jigglypuff', level: 16, moves: ['sing', 'defensecurl', 'pound', 'disable'] },
           ],
         }
       ),
@@ -45,9 +45,9 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           challengePages: [
             "PSYCHIC GREG: POKéMON can't do a thing if they are asleep! I'll show you how scary that is!",
           ],
-          trainerPokemon: { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'confusion'] },
+          trainerPokemon: { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'dreameater'] },
           trainerTeam: [
-            { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'confusion'] },
+            { speciesId: 'drowzee', level: 17, moves: ['hypnosis', 'disable', 'dreameater'] },
           ],
         }
       ),
@@ -108,12 +108,12 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           challengePages: [
             "MORTY: Where is the legendary rainbow bird? I have meditated with ghost POKéMON in solitude waiting for its arrival. I see a shadow of greatness within you… Let us test your spirit!",
           ],
-          trainerPokemon: { speciesId: 'gengar', level: 25, moves: ['shadowball', 'hypnosis', 'dreameater', 'meanlook'] },
+          trainerPokemon: { speciesId: 'gengar', level: 25, moves: ['hypnosis', 'shadowball', 'meanlook', 'dreameater'] },
           trainerTeam: [
-            { speciesId: 'gastly', level: 21, moves: ['lick', 'spite', 'curse', 'meanlook'] },
-            { speciesId: 'haunter', level: 21, moves: ['hypnosis', 'dreameater', 'curse', 'nightshade'] },
-            { speciesId: 'gengar', level: 25, moves: ['shadowball', 'hypnosis', 'dreameater', 'meanlook'] },
-            { speciesId: 'haunter', level: 23, moves: ['spite', 'curse', 'nightshade', 'confuseray'] },
+            { speciesId: 'gastly', level: 21, moves: ['lick', 'spite', 'meanlook', 'curse'] },
+            { speciesId: 'haunter', level: 21, moves: ['hypnosis', 'mimic', 'curse', 'nightshade'] },
+            { speciesId: 'gengar', level: 25, moves: ['hypnosis', 'shadowball', 'meanlook', 'dreameater'] },
+            { speciesId: 'haunter', level: 23, moves: ['spite', 'meanlook', 'mimic', 'nightshade'] },
           ],
         }
       ),
@@ -278,7 +278,36 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ]
       ),
     ],
+    ecruteak_lugia_speech_house: [
+      makeNpc(
+        'ecruteak_lugia_gramps',
+        2,
+        3,
+        'DOWN',
+        'gramps',
+        '👴 OLD MAN',
+        [
+          'This happened when I was young.',
+          'The sky suddenly turned black. A giant flying POKéMON was blocking out the sun.',
+          'I wonder what that POKéMON was? It was like a bird and a dragon.',
+        ],
+        { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc(
+        'ecruteak_lugia_youngster',
+        5,
+        4,
+        'LEFT',
+        'youngster',
+        '👦 YOUNGSTER',
+        [
+          'Is there really a POKéMON that big?',
+          'If it exists, it must be powerful.',
+        ]
+      ),
+    ],
     burned_tower_1f: [
+      makeNpc('burned_tower_1f_rock_1', 15, 4, 'DOWN', 'boulder', '🪨 ROCK', ['Maybe a POKéMON can break this.'], { action: 'SMASHABLE_ROCK' }),
       makeNpc('eusine', 12, 12, 'LEFT', 'eusine', '🎩 EUSINE', 
         [
           "I'm EUSINE! I’ve spent my entire life pursuing the legendary SUICUNE across the world!",
@@ -308,7 +337,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerPokemon: { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'poisongas'] },
           trainerTeam: [
             { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'poisongas'] },
-            { speciesId: 'growlithe', level: 13, moves: ['ember', 'roar', 'bite'] },
+            { speciesId: 'growlithe', level: 16, moves: ['ember', 'roar', 'bite'] },
             { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'sludge'] },
           ],
         }
@@ -364,6 +393,118 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       makeNpc('burned_entei', 12, 3, 'DOWN', 'entei', '🔥 ENTEI',
         ['ENTEI stands petrified like a statue atop the stone pedestal…'],
         { action: 'BEASTS_AWAKENING' }
+      ),
+    ],
+    ecruteak_tin_tower_entrance: [
+      makeNpc('tin_tower_entrance_sage_1', 4, 6, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+          "Sorry, but you'll have to leave.",
+        ],
+        { action: 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' }
+      ),
+      makeNpc('tin_tower_entrance_sage_2', 5, 6, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+          "Sorry, but you'll have to leave.",
+        ],
+        { action: 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' }
+      ),
+      makeNpc('tin_tower_entrance_wandering_sage', 6, 9, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          'The TIN TOWER ahead is a nine-tier tower of divine beauty.',
+          'It soothes the soul of all who see it.',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1, action: 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT' }
+      ),
+      makeNpc('tin_tower_entrance_gramps', 3, 11, 'DOWN', 'elder', '👴 ELDER',
+        [
+          'Two towers… Two POKéMON…',
+          'But when one burned down, both POKéMON flew away, never to return.',
+        ],
+        { movementType: 'WANDER', wanderRadius: 1 }
+      ),
+    ],
+    wise_trios_room: [
+      makeNpc('wise_trio_room_sage_1', 6, 2, 'DOWN', 'sage', '🏮 SAGE',
+        [
+          'Astounding…',
+          'SUICUNE, ENTEI and RAIKOU have arisen from their sleep…',
+          'Is the legend coming true?',
+        ],
+        { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc('wise_trio_room_sage_2', 6, 7, 'LEFT', 'sage', '🏮 SAGE',
+        [
+          'We train at the BURNED TOWER, but we’ve never heard of a hole opening up there before.',
+          'It must have been deliberately made by someone.',
+        ],
+        { movementType: 'WALK_LEFT_RIGHT', wanderRadius: 1 }
+      ),
+      makeNpc('wise_trio_room_sage_3', 7, 5, 'LEFT', 'sage', '🏮 SAGE',
+        [
+          'We, the WISE TRIO, are the protectors of the legendary POKéMON.',
+        ]
+      ),
+      makeNpc('wise_trio_room_gaku', 4, 2, 'DOWN', 'sage', '🏮 SAGE GAKU',
+        [
+          'Ah, so it is you who claim to have seen SUICUNE, ENTEI and RAIKOU while they slept?',
+          'Unbelievable!',
+          "Legend has it that they can't be seen while they sleep…",
+        ],
+        {
+          action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
+          trainerId: 'wise_trio_gaku',
+          trainerName: 'Sage Gaku',
+          visionRange: 2,
+          challengePages: [
+            'Legend has it that upon the emergence of a trainer who has the ability to touch the souls of POKéMON, a POKéMON will come forth to put that trainer to test at the TIN TOWER.',
+            'The legend has come true! The legendary POKéMON SUICUNE has arrived!',
+            'We, the WISE TRIO, shall test your worthiness to go inside!',
+          ],
+          defeatPages: ['Stronger than we thought? Perhaps…'],
+          trainerTeam: [
+            { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+            { speciesId: 'flareon', level: 32, moves: ['flamethrower', 'quickattack', 'bite', 'sandattack'] },
+          ],
+        }
+      ),
+      makeNpc('wise_trio_room_masa', 4, 6, 'UP', 'sage', '🏮 SAGE MASA',
+        [
+          'In the past, there were two nine-tier towers here: the BRASS TOWER and the TIN TOWER.',
+          'About 150 years ago, a lightning bolt struck one of the TOWERS. It burned for three days until a sudden downpour put out the blaze.',
+          'And that is how the BURNED TOWER came to be.',
+        ],
+        {
+          action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
+          trainerId: 'wise_trio_masa',
+          trainerName: 'Sage Masa',
+          visionRange: 2,
+          challengePages: ['Can you be trusted with the truth? I must ascertain your worthiness.'],
+          defeatPages: ['…I will tell you the truth…'],
+          trainerTeam: [
+            { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+            { speciesId: 'jolteon', level: 32, moves: ['thundershock', 'quickattack', 'pinmissile', 'sandattack'] },
+          ],
+        }
+      ),
+      makeNpc('wise_trio_room_koji', 6, 4, 'LEFT', 'sage', '🏮 SAGE KOJI',
+        [
+          'Please, do go on.',
+          'SUICUNE will put you to the test.',
+        ],
+        {
+          action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
+          trainerId: 'wise_trio_koji',
+          trainerName: 'Sage Koji',
+          visionRange: 2,
+          challengePages: ['Let me see your power!'],
+          defeatPages: ['Too strong! Why?'],
+          trainerTeam: [
+            { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
+            { speciesId: 'vaporeon', level: 32, moves: ['watergun', 'quickattack', 'aurorabeam', 'sandattack'] },
+          ],
+        }
       ),
     ],
     tin_tower_1f: [
@@ -450,8 +591,11 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Lass Dana',
         visionRange: 2,
         challengePages: ['DANA: My Flaaffy is cute and shockingly strong!'],
-        trainerPokemon: { speciesId: 'flaaffy', level: 18, moves: ['thundershock', 'thunderwave', 'tackle'] },
-        trainerTeam: [{ speciesId: 'flaaffy', level: 18, moves: ['thundershock', 'thunderwave', 'tackle'] }],
+        trainerPokemon: { speciesId: 'flaaffy', level: 18, moves: ['tackle', 'growl', 'thundershock', 'thunderwave'] },
+        trainerTeam: [
+          { speciesId: 'flaaffy', level: 18, moves: ['tackle', 'growl', 'thundershock', 'thunderwave'] },
+          { speciesId: 'psyduck', level: 18, moves: ['scratch', 'tailwhip', 'disable', 'confusion'] },
+        ],
       }),
       makeNpc('beauty_valerie', 19, 9, 'DOWN', 'girl', '💄 BEAUTY VALERIE', ['Dandelion Pokémon drift on the breeze.'], {
         action: 'TRAINER_BATTLE',
@@ -459,10 +603,10 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Beauty Valerie',
         visionRange: 2,
         challengePages: ['VALERIE: Hi there! Care for a lovely battle along Route 38?'],
-        trainerPokemon: { speciesId: 'hoppip', level: 17, moves: ['tackle', 'tailwhip', 'synthesis'] },
+        trainerPokemon: { speciesId: 'hoppip', level: 17, moves: ['synthesis', 'tailwhip', 'tackle', 'poisonpowder'] },
         trainerTeam: [
-          { speciesId: 'hoppip', level: 17, moves: ['tackle', 'tailwhip', 'synthesis'] },
-          { speciesId: 'skiploom', level: 17, moves: ['tackle', 'tailwhip', 'leechseed'] },
+          { speciesId: 'hoppip', level: 17, moves: ['synthesis', 'tailwhip', 'tackle', 'poisonpowder'] },
+          { speciesId: 'skiploom', level: 17, moves: ['synthesis', 'tailwhip', 'tackle', 'stunspore'] },
         ],
       }),
       makeNpc('sailor_harry', 24, 5, 'LEFT', 'fisherman', '⚓ SAILOR HARRY', ['Wooper loves damp marshes!'], {
@@ -533,8 +677,8 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Pokéfan Derek',
         visionRange: 2,
         challengePages: ['DEREK: Look at my adorable partner Pikachu! Isn’t it the greatest?'],
-        trainerPokemon: { speciesId: 'pikachu', level: 18, moves: ['thunderbolt', 'quickattack', 'tailwhip'] },
-        trainerTeam: [{ speciesId: 'pikachu', level: 18, moves: ['thunderbolt', 'quickattack', 'tailwhip'] }],
+        trainerPokemon: { speciesId: 'pikachu', level: 17, moves: ['thundershock', 'growl', 'tailwhip', 'thunderwave'], heldItem: 'berry' },
+        trainerTeam: [{ speciesId: 'pikachu', level: 17, moves: ['thundershock', 'growl', 'tailwhip', 'thunderwave'], heldItem: 'berry' }],
       }),
       makeNpc('pokefan_ruth', 11, 19, 'RIGHT', 'teacher', '👒 POKéFAN RUTH',
         ["Do you know about baby POKéMON? I bet they're just adorable!"],
@@ -601,6 +745,5 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         'Drinking nutritious milk every morning keeps our family full of energy!',
       ]),
     ],
-
   };
 }

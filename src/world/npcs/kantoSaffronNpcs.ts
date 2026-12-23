@@ -67,7 +67,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Camper Jerry',
           challengePages: ['JERRY: The wilderness along Route 6 is perfect for training!'],
           trainerTeam: [
-            { speciesId: 'sandslash', level: 34, moves: ['slash', 'poisonsting', 'defensecurl', 'swift'] },
+            { speciesId: 'sandslash', level: 37, moves: ['slash', 'poisonsting', 'defensecurl', 'swift'] },
           ],
         }
       ),
@@ -253,9 +253,9 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
             "I had a vision of your arrival! I have had psychic powers since I was a child. It started when a spoon I carelessly threw didn't fall to the floor! You desire the MARSHBADGE? I do not like to fight, but it is my duty as a GYM LEADER to confer BADGES on anyone who has proven themselves worthy!",
           ],
           trainerTeam: [
-            { speciesId: 'alakazam', level: 48, moves: ['psychic', 'reflect', 'futuresight', 'recover'] },
-            { speciesId: 'espeon', level: 46, moves: ['psychic', 'swift', 'quickattack', 'sandattack'] },
-            { speciesId: 'mrmime', level: 46, moves: ['psychic', 'barrier', 'lightscreen', 'batonpass'] },
+            { speciesId: 'espeon', level: 46, moves: ['sandattack', 'quickattack', 'swift', 'psychic'] },
+            { speciesId: 'mrmime', level: 46, moves: ['barrier', 'reflect', 'batonpass', 'psychic'] },
+            { speciesId: 'alakazam', level: 48, moves: ['recover', 'futuresight', 'psychic', 'reflect'] },
           ],
         }
       ),

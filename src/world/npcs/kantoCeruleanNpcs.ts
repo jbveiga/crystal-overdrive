@@ -64,8 +64,8 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         team: [
           { speciesId: 'golduck', level: 42, moves: ['surf', 'disable', 'psychup', 'psychic'] },
           { speciesId: 'quagsire', level: 42, moves: ['surf', 'amnesia', 'earthquake', 'raindance'] },
-          { speciesId: 'lapras', level: 44, moves: ['surf', 'blizzard', 'bodyslam', 'raindance'] },
-          { speciesId: 'starmie', level: 47, moves: ['surf', 'recover', 'confuseray', 'icebeam'] },
+          { speciesId: 'lapras', level: 44, moves: ['surf', 'perishsong', 'blizzard', 'raindance'] },
+          { speciesId: 'starmie', level: 47, moves: ['surf', 'confuseray', 'recover', 'icebeam'] },
         ],
       }),
       makeNpc('cerulean_gym_swimmer_diana', 4, 6, 'RIGHT', 'girl', '⚔️ SWIMMER DIANA', [
@@ -274,6 +274,22 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       makeNpc('cerulean_poke_center_gym_guide', 1, 5, 'DOWN', 'boy', '🏆 GYM GUIDE', [
         'The MAGNET TRAIN travels at over 340 mph. It goes between KANTO and JOHTO in almost no time at all.',
       ]),
+    ],
+    mr_fujis_house: [
+      makeNpc('mr_fujis_house_super_nerd', 4, 1, 'DOWN', 'super_nerd', 'SUPER NERD', [
+        "MR.FUJI does live here, but he's not",
+        'home now.',
+        'He should be at the SOUL HOUSE.',
+      ], { movementType: 'STILL' }),
+      makeNpc('mr_fujis_house_lass', 3, 4, 'DOWN', 'lass', 'LASS', [
+        'Some cold-hearted people stop caring for their POKéMON.',
+        'Grandpa takes in the poor homeless',
+        'POKéMON and takes care of them.',
+      ], { movementType: 'WANDER', wanderRadius: 1 }),
+      // The original draws these three with the RHYDON, GROWLITHE and MOLTRES stand-in sprites.
+      makeNpc('mr_fujis_house_psyduck', 7, 4, 'DOWN', 'slowpoke', 'PSYDUCK', ['PSYDUCK: Gu-guwa?'], { movementType: 'STILL' }),
+      makeNpc('mr_fujis_house_nidorino', 5, 5, 'DOWN', 'raikou', 'NIDORINO', ['NIDORINO: Gyun!'], { movementType: 'STILL' }),
+      makeNpc('mr_fujis_house_pidgey', 1, 3, 'DOWN', 'murkrow', 'PIDGEY', ['PIDGEY: Pijji!'], { movementType: 'STILL' }),
     ],
   };
 }

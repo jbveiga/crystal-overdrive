@@ -57,7 +57,7 @@ describe('Azalea Town & Route 33 Authentic johto_modern Tile & Collision Fixes',
 describe('Modern HM Field Move System (No Battle Move Slot Required)', () => {
   const createMockInventory = (badges: string[], tms: string[]): BagInventory => ({
     money: 3000,
-    balls: { pokeball: 5 },
+    balls: { 'poke-ball': 5 },
     items: {},
     tms,
     badges,

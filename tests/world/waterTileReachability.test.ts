@@ -32,11 +32,6 @@ const MISSING_CANONICAL_BLK_ALLOWLIST: Record<
     expectedMissingBlk: 'maps__DarkCaveBlackthornEntrance.blk',
     reason: 'Placeholder 20x18 map with 0 water tiles; canonical .blk not in scripts/pokecrystal_raw/',
   },
-  silver_cave_outside: {
-    expectedMissingBlk: 'maps__SilverCaveOutside.blk',
-    reason:
-      'Built from maps__unused__BetaSilverCaveOutside.blk whose 4 water tiles are walled off even under raw kanto_collision.asm; canonical .blk not in scripts/pokecrystal_raw/',
-  },
 };
 
 const mapFiles = fs
@@ -87,7 +82,7 @@ function collectEntryTiles(map: MapData): EntryTile[] {
   for (const [side, conn] of Object.entries(map.connections ?? {})) {
     const other = allMapsById.get(conn.mapId);
     if (!other) continue;
-    const off = (conn.offset ?? 0) * 2;
+    const off = conn.offset ?? 0;
     if (side === 'NORTH') {
       for (let x = 0; x < W; x++) {
         const ox = x - off;
@@ -229,7 +224,7 @@ function analyzeWaterReachability(map: MapData, seedCoords?: Array<{ x: number; 
 
 describe('Dataset-wide water tile reachability for maps with waterEncounters', () => {
   it('scans all maps with non-empty waterEncounters and keeps world_maps.json in sync', () => {
-    expect(waterMapIds.length).toBe(38);
+    expect(waterMapIds.length).toBe(62);
     for (const id of waterMapIds) {
       const fileMap = allMapsById.get(id)!;
       const bundleMap = bundleById.get(id);
@@ -325,7 +320,7 @@ describe('Canonical Blackthorn City water moat restoration', () => {
   });
 
   it('places all Blackthorn City NPCs (including Santos at canonical 22, 20) on walkable tiles', () => {
-    const manualNpcs = createMahoganyToIndigoNpcs(() => ({})).blackthorn_city ?? [];
+    const manualNpcs = createMahoganyToIndigoNpcs().blackthorn_city ?? [];
     const generatedNpcs = EAST_JOHTO_GENERATED_NPCS.blackthorn_city ?? [];
     const allNpcs = [...manualNpcs, ...generatedNpcs];
     expect(allNpcs.length).toBeGreaterThanOrEqual(8);

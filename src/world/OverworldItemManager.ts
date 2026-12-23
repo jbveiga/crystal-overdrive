@@ -298,7 +298,10 @@ export class OverworldItemManager {
       norm === 'red-scale' ||
       norm === 'squirtbottle' ||
       norm === 'secretpotion' ||
-      norm === 'itemfinder'
+      norm === 'itemfinder' ||
+      norm === 'old-rod' ||
+      norm === 'good-rod' ||
+      norm === 'super-rod'
     ) {
       return 'KEY_ITEMS';
     }

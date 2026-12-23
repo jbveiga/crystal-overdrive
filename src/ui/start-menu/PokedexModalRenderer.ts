@@ -166,7 +166,7 @@ export class PokedexModalRenderer {
             placeholder="NAME, # OR TYPE"
             aria-label="Search Pokédex by name, number, or type"
             value="${this.dexSearchQuery}"
-            style="width: 100%; background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; font-family: 'Space Mono', monospace; font-size: 16px; color: #F6F8F3; box-sizing: border-box;"
+            style="width: 100%; min-height: 44px; background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; font-family: 'Space Mono', monospace; font-size: 16px; color: #F6F8F3; box-sizing: border-box;"
           />
         </div>
 
@@ -181,7 +181,7 @@ export class PokedexModalRenderer {
 
         <div style="display: flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0;">
           <label for="dex-sort-select" style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; white-space: nowrap;">SORT:</label>
-          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer; max-width: 100%; min-width: 0;">
+          <select id="dex-sort-select" style="background: #080E1D; border: 1px solid #22324F; color: #FFD028; border-radius: 4px; padding: 4px 6px; min-height: 44px; font-family: 'Space Mono', monospace; font-size: 16px; cursor: pointer; max-width: 100%; min-width: 0;">
             <option value="num" ${this.dexSort === 'num' ? 'selected' : ''}>#001 - #251 NUMERICAL</option>
             <option value="bst" ${this.dexSort === 'bst' ? 'selected' : ''}>BASE STAT TOTAL (HIGH-LOW)</option>
             <option value="name" ${this.dexSort === 'name' ? 'selected' : ''}>ALPHABETICAL (A-Z)</option>
@@ -222,7 +222,7 @@ export class PokedexModalRenderer {
 
             <img
               id="dex-stage-sprite"
-              alt="Specimen Bay"
+              alt="Unknown species"
               src="./assets/sprites/pokemon/unown_front.png"
               onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';"
               style="width: 110px; height: 110px; object-fit: contain; image-rendering: pixelated; position: relative; z-index: 3; transition: transform 0.2s ease;"
@@ -543,6 +543,7 @@ export class PokedexModalRenderer {
     const stageSprite = this.pokedexModal.querySelector('#dex-stage-sprite') as HTMLImageElement | null;
     if (stageSprite) {
       stageSprite.src = `./assets/sprites/pokemon/${sp.id}_front.png`;
+      stageSprite.alt = isSeen ? sp.name : 'Unknown species';
       stageSprite.style.filter = isSeen ? 'none' : 'brightness(0)';
       stageSprite.style.opacity = isSeen ? '1' : '0.25';
     }

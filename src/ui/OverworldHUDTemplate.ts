@@ -86,7 +86,7 @@ export function getOverworldHudTemplateHtml(): string {
       </div>
     </div>
 
-    <div id="pokegear-modal" style="
+    <div id="pokegear-modal" role="dialog" aria-modal="true" aria-labelledby="pokegear-modal-title" style="
       display: none;
       align-self: center;
       background: rgba(15, 23, 42, 0.96);
@@ -101,7 +101,7 @@ export function getOverworldHudTemplateHtml(): string {
       pointer-events: auto;
     ">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: #2dd4bf;">📻 POKÉGEAR ROAMER RADAR</h3>
+        <h3 id="pokegear-modal-title" style="margin: 0; font-size: 17px; font-weight: 800; color: #2dd4bf;">📻 POKÉGEAR ROAMER RADAR</h3>
         <button id="close-pokegear-btn" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
       </div>
       <div id="roamer-status-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
@@ -239,6 +239,23 @@ export function getOverworldHudTemplateHtml(): string {
             text-align: left;
           "><span id="dialogue-choice-cursor-1" style="color: #38bdf8; width: 14px; display: inline-block;"></span><span id="dialogue-choice-label-1">NO</span></button>
         </div>
+        <div id="dialogue-menu-box" style="
+          display: none;
+          position: absolute;
+          right: 12px;
+          bottom: calc(100% + 8px);
+          min-width: 196px;
+          background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 29, 0.99) 100%);
+          border: 3px solid #f8fafc;
+          outline: 3px solid #1e293b;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), inset 0 0 0 2px #38bdf8;
+          border-radius: 8px;
+          padding: 8px 10px;
+          flex-direction: column;
+          gap: 4px;
+          z-index: 48;
+          pointer-events: auto;
+        "></div>
       </div>
 
       <div id="desktop-controls-bar" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">

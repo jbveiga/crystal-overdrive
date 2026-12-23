@@ -183,7 +183,7 @@ describe('TICKET-WORLD-CELADON-AND-GYM-ERIKA-01: Celadon City, Celadon Gym & Rou
       currentMap = loadMap('celadon_city');
       mockContext.inventory.keyItems.push('hm01');
       // Player party Typhlosion can cut or compatible pokemon
-      mockContext.playerParty[0].moves.push({ moveId: 'cut', name: 'Cut', pp: 30, maxPp: 30, currentPp: 30, power: 50, accuracy: 95, type: 'normal', category: 'physical' });
+      mockContext.playerParty[0].moves.push({ moveId: 'cut', currentPp: 30, maxPp: 30 });
 
       const result = handleCeladonCutTree(mockContext, 10, 31);
       expect(result).toBe(true);
@@ -304,7 +304,13 @@ describe('TICKET-WORLD-CELADON-AND-GYM-ERIKA-01: Celadon City, Celadon Gym & Rou
 
       const dwayne = r8Trainers.find((t) => t.trainerId === 'biker_dwayne')!;
       expect(dwayne).toBeDefined();
-      expect(dwayne.trainerTeam?.length).toBe(2);
+      expect(dwayne.trainerTeam?.length).toBe(4);
+      expect(dwayne.trainerTeam?.map((m) => [m.speciesId, m.level])).toEqual([
+        ['koffing', 27],
+        ['koffing', 28],
+        ['koffing', 29],
+        ['koffing', 30],
+      ]);
 
       const harris = r8Trainers.find((t) => t.trainerId === 'biker_harris')!;
       expect(harris).toBeDefined();

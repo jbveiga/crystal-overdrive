@@ -8,6 +8,9 @@ const BASE_URL = 'https://raw.githubusercontent.com/pret/pokecrystal/master';
 
 const FILES = [
   'data/maps/attributes.asm',
+  // Level-up learnsets, and FillMoves (the routine that gives a new Pokémon its moves)
+  'data/pokemon/evos_attacks.asm',
+  'engine/pokemon/evolve.asm',
   // Overworld Johto tileset
   'gfx/tilesets/johto.png',
   'gfx/tilesets/roofs/new_bark.png',

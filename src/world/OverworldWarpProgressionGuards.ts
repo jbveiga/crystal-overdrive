@@ -73,6 +73,29 @@ export function evaluateWarpProgressionGuards(
       return true;
     }
 
+    const RUINS_ITEM_ROOM_WALL_FLAGS: Record<string, string[]> = {
+      ruins_of_alph_kabuto_item_room: ['ruins_kabuto_vault_opened', 'EVENT_WALL_OPENED_IN_KABUTO_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+      ruins_of_alph_omanyte_item_room: ['ruins_omanyte_vault_opened', 'EVENT_WALL_OPENED_IN_OMANYTE_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+      ruins_of_alph_aerodactyl_item_room: ['ruins_aerodactyl_vault_opened', 'EVENT_WALL_OPENED_IN_AERODACTYL_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+      ruins_of_alph_ho_oh_item_room: ['ruins_ho_oh_vault_opened', 'EVENT_WALL_OPENED_IN_HO_OH_CHAMBER', 'EVENT_MADE_UNOWN_APPEAR_IN_RUINS'],
+    };
+    const requiredWallFlags = RUINS_ITEM_ROOM_WALL_FLAGS[warp.targetMapId];
+    if (
+      currentM.id.endsWith('_chamber') &&
+      requiredWallFlags &&
+      !requiredWallFlags.some((f) => storyFlags.has(f))
+    ) {
+      player.isMoving = false;
+      player.progress = 0;
+      setCutsceneLocked(false);
+      BattleAudio.playMenuSound('CANCEL');
+      overworldHUD.openDialogue(
+        ['The stone wall is sealed shut. Mysterious glyphs cover the surface.'],
+        '📜 SEALED WALL'
+      );
+      return true;
+    }
+
     if (warp.targetMapId === 'ecruteak_gym' && !storyFlags.has('beasts_awakened')) {
       player.isMoving = false;
       player.progress = 0;
@@ -228,6 +251,79 @@ export function evaluateWarpProgressionGuards(
       overworldHUD.openDialogue(
         ['WISE SAGE: Tin Tower is forbidden to all unless they bear the sacred CLEAR BELL!'],
         '🏮 WISE SAGE'
+      );
+      return true;
+    }
+
+    const hasClearBell =
+      storyFlags.has('has_clear_bell') ||
+      storyFlags.has('EVENT_GOT_CLEAR_BELL') ||
+      Boolean(inventory.keyItems?.some((k: string) => k.toLowerCase().includes('clear bell') || k.toLowerCase().includes('clear_bell')));
+    const hasFogBadge =
+      storyFlags.has('fog_badge') ||
+      storyFlags.has('morty_defeated') ||
+      Boolean(inventory.badges?.includes('fog'));
+    const isRadioTowerCleared =
+      storyFlags.has('EVENT_CLEARED_RADIO_TOWER') || storyFlags.has('radio_tower_liberated');
+    const isSuicuneResolved =
+      storyFlags.has('suicune_caught_or_defeated') ||
+      storyFlags.has('EVENT_FOUGHT_SUICUNE') ||
+      storyFlags.has('EVENT_CAUGHT_SUICUNE');
+    const kojiAllows = storyFlags.has('EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER');
+
+    if (
+      currentM.id === 'ecruteak_tin_tower_entrance' &&
+      (warp.targetMapId === 'wise_trios_room' || (warp.x === 5 && warp.y === 3)) &&
+      !isSuicuneResolved &&
+      !kojiAllows
+    ) {
+      if (isRadioTowerCleared && !hasClearBell) {
+        player.isMoving = false;
+        player.progress = 0;
+        setCutsceneLocked(false);
+        BattleAudio.playMenuSound('CANCEL');
+        overworldHUD.openDialogue(
+          [
+            'A momentous event has occurred. I beg your pardon, but I must ask you to leave.',
+            '…What soothes the soul… The WISE TRIO say things that are so very difficult to understand…',
+          ],
+          '🏮 SAGE'
+        );
+        return true;
+      }
+      if (!isRadioTowerCleared && !hasFogBadge) {
+        player.isMoving = false;
+        player.progress = 0;
+        setCutsceneLocked(false);
+        BattleAudio.playMenuSound('CANCEL');
+        overworldHUD.openDialogue(
+          [
+            "TIN TOWER is off limits to anyone without ECRUTEAK GYM's BADGE.",
+            "Sorry, but you'll have to leave.",
+          ],
+          '🏮 SAGE'
+        );
+        return true;
+      }
+    }
+
+    if (
+      currentM.id === 'wise_trios_room' &&
+      warp.targetMapId === 'ecruteak_city' &&
+      !isSuicuneResolved &&
+      !kojiAllows &&
+      !hasClearBell
+    ) {
+      player.isMoving = false;
+      player.progress = 0;
+      setCutsceneLocked(false);
+      BattleAudio.playMenuSound('CANCEL');
+      overworldHUD.openDialogue(
+        [
+          "TIN TOWER may be entered by those bearing ECRUTEAK's GYM BADGE.",
+          'However, now that SUICUNE, RAIKOU and ENTEI have arisen, I ask you to refrain from entering!',
+        ],
+        '🏮 SAGE'
       );
       return true;
     }

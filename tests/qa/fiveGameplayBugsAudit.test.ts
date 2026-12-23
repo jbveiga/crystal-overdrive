@@ -88,15 +88,21 @@ describe('TICKET-BUGFIX-AUDIT-FIVE-01: Five High-Impact Gameplay Bug Remediation
       expect(roaWarp.targetY).toBe(19);
     });
 
-    it('wires the ladder at whirl_island_nw (7, 15) to whirl_island_sw (3, 15)', () => {
+    it('wires the ladder at whirl_island_nw (7, 15) to whirl_island_cave (3, 13) and (3, 15) to whirl_island_sw (3, 15)', () => {
       const winwPath = path.resolve(__dirname, '../../public/assets/data/maps/whirl_island_nw.json');
       const winw = JSON.parse(fs.readFileSync(winwPath, 'utf8'));
 
-      const ladderWarp = winw.warps.find((w: any) => w.x === 7 && w.y === 15);
-      expect(ladderWarp, 'whirl_island_nw must have ladder warp at (7, 15)').toBeDefined();
-      expect(ladderWarp.targetMapId).toBe('whirl_island_sw');
-      expect(ladderWarp.targetX).toBe(3);
-      expect(ladderWarp.targetY).toBe(15);
+      const caveWarp = winw.warps.find((w: any) => w.x === 7 && w.y === 15);
+      expect(caveWarp, 'whirl_island_nw must have ladder warp at (7, 15)').toBeDefined();
+      expect(caveWarp.targetMapId).toBe('whirl_island_cave');
+      expect(caveWarp.targetX).toBe(3);
+      expect(caveWarp.targetY).toBe(13);
+
+      const swWarp = winw.warps.find((w: any) => w.x === 3 && w.y === 15);
+      expect(swWarp, 'whirl_island_nw must have warp at (3, 15)').toBeDefined();
+      expect(swWarp.targetMapId).toBe('whirl_island_sw');
+      expect(swWarp.targetX).toBe(3);
+      expect(swWarp.targetY).toBe(15);
     });
 
     it('wires additional chamber entrances on ruins_of_alph_outside', () => {

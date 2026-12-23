@@ -10,15 +10,23 @@ import {
 const load = (m: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, `../../public/assets/data/maps/${m}.json`), 'utf8'));
 
 describe('Battle Tower', () => {
-  it('lobby and gate are reciprocally linked on walkable tiles; receptionist is walkable', () => {
-    const gate = load('route_40_battle_tower_gate'), lobby = load('battle_tower_lobby');
+  it('lobby, outside, and gate are reciprocally linked on walkable tiles; receptionist is walkable', () => {
+    const gate = load('route_40_battle_tower_gate');
+    const outside = load('battle_tower_outside');
+    const lobby = load('battle_tower_lobby');
     const ok = (m: any, x: number, y: number) => [0, 2].includes(m.collisionGrid[y * m.width + x]);
-    for (const w of gate.warps.filter((w: any) => w.targetMapId === 'battle_tower_lobby')) {
+    for (const w of gate.warps.filter((w: any) => w.targetMapId === 'battle_tower_outside')) {
+      expect(ok(outside, w.targetX, w.targetY)).toBe(true);
+    }
+    for (const w of outside.warps.filter((w: any) => w.targetMapId === 'route_40_battle_tower_gate')) {
+      expect(ok(gate, w.targetX, w.targetY)).toBe(true);
+    }
+    for (const w of outside.warps.filter((w: any) => w.targetMapId === 'battle_tower_lobby')) {
       expect(ok(lobby, w.targetX, w.targetY)).toBe(true);
     }
     for (const w of lobby.warps) {
-      expect(w.targetMapId).toBe('route_40_battle_tower_gate');
-      expect(ok(gate, w.targetX, w.targetY)).toBe(true);
+      expect(w.targetMapId).toBe('battle_tower_outside');
+      expect(ok(outside, w.targetX, w.targetY)).toBe(true);
     }
     const r: any = (createNpcsByMap() as any).battle_tower_lobby.find((n: any) => n.id === 'battle_tower_receptionist');
     expect(ok(lobby, r.x, r.y)).toBe(true);

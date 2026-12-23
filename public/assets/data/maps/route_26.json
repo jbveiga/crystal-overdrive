@@ -6511,6 +6511,13 @@
       "targetMapId": "route_26_heal_house",
       "targetX": 2,
       "targetY": 7
+    },
+    {
+      "x": 5,
+      "y": 71,
+      "targetMapId": "day_of_week_siblings_house",
+      "targetX": 2,
+      "targetY": 7
     }
   ],
   "bgEvents": [
@@ -6670,6 +6677,26 @@
       "maxLevel": 30,
       "weight": 1,
       "timeOfDay": "NIGHT"
+    }
+  ],
+  "waterEncounters": [
+    {
+      "speciesId": "tentacool",
+      "minLevel": 30,
+      "maxLevel": 30,
+      "weight": 60
+    },
+    {
+      "speciesId": "tentacool",
+      "minLevel": 25,
+      "maxLevel": 25,
+      "weight": 30
+    },
+    {
+      "speciesId": "tentacruel",
+      "minLevel": 30,
+      "maxLevel": 30,
+      "weight": 10
     }
   ]
 }

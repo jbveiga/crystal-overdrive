@@ -84,7 +84,7 @@ export const DEPT_STORE_FLOORS: DeptStoreFloor[] = [
     name: 'B1F: WAREHOUSE VAULT',
     shortName: 'B1F',
     tagline: 'Subterranean Storage Depot',
-    mapId: 'goldenrod_underground_warehouse',
+    mapId: 'goldenrod_dept_store_b1f',
     stockSummary: ['Storage Crates', 'Underground Passage'],
     description: 'Subterranean storage depot beneath the department store connected directly to the Goldenrod Underground.',
   },

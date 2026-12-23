@@ -45,6 +45,7 @@ describe('TICKET-ARCH-NPC-SPAWN-MAP-LIFECYCLE-SYNC-01: NPC & Map Lifecycle Synch
     height,
     tileSize: 16,
     collisionGrid: new Array(width * height).fill(0),
+    groundLayer: [], objectLayer: [], grassEncounters: [],
     connections: connections || {},
     warps,
   });
@@ -187,7 +188,7 @@ describe('TICKET-ARCH-NPC-SPAWN-MAP-LIFECYCLE-SYNC-01: NPC & Map Lifecycle Synch
     });
 
     it('enforces Friday Lapras in Union Cave B2F with Friday toggle and capture flags', () => {
-      const lapras = makeNpc('union_cave_lapras', 12, 14, 'DOWN', 'monster', 'LAPRAS', ['Awooo!']);
+      const lapras = makeNpc('union_cave_lapras', 12, 14, 'DOWN', 'lapras', 'LAPRAS', ['Awooo!']);
 
       // Non-Friday
       expect(applyMapNpcStoryMutations('union_cave_b2f', [lapras], storyFlags, undefined, false).length).toBe(0);
@@ -201,7 +202,7 @@ describe('TICKET-ARCH-NPC-SPAWN-MAP-LIFECYCLE-SYNC-01: NPC & Map Lifecycle Synch
     });
 
     it('preserves unherded Farfetchd position in Ilex Forest until returned to Charcoal Kiln', () => {
-      const farfetchd = makeNpc('forest_farfetchd', 10, 10, 'DOWN', 'bird', 'FARFETCHD', ['Quaa!']);
+      const farfetchd = makeNpc('forest_farfetchd', 10, 10, 'DOWN', 'farfetchd', 'FARFETCHD', ['Quaa!']);
       farfetchd.x = 18; // Chased to (18, 22) during mini-game
       farfetchd.y = 22;
 

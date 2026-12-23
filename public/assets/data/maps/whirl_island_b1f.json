@@ -4388,6 +4388,13 @@
       "targetMapId": "whirl_island_b2f",
       "targetX": 7,
       "targetY": 11
+    },
+    {
+      "x": 17,
+      "y": 21,
+      "targetMapId": "whirl_island_cave",
+      "targetX": 7,
+      "targetY": 5
     }
   ],
   "bgEvents": [],

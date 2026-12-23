@@ -27,6 +27,7 @@ export class PartyManagementUI {
   private summaryIndex: number | null = null;
   private speedMultiplier: SpeedMultiplier = 1;
   private onPartyChanged?: () => void;
+  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -64,12 +65,30 @@ export class PartyManagementUI {
     this.summaryIndex = null;
     this.modal.style.display = 'flex';
     this.render();
+    this.attachKeyHandler();
   }
   public hide(): void {
+    this.detachKeyHandler();
     this.modal.style.display = 'none';
     this.selectedIndex = null;
     this.switchSourceIndex = null;
     this.summaryIndex = null;
+  }
+  private attachKeyHandler(): void {
+    this.detachKeyHandler();
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    this.boundKeyHandler = (e: KeyboardEvent) => {
+      if (!this.isOpen() || (e.key !== 'Escape' && e.code !== 'Escape')) return;
+      e.preventDefault();
+      BattleAudio.playMenuSound('CANCEL');
+      this.hide();
+    };
+    window.addEventListener('keydown', this.boundKeyHandler);
+  }
+  private detachKeyHandler(): void {
+    if (!this.boundKeyHandler || typeof window === 'undefined' || typeof window.removeEventListener !== 'function') return;
+    window.removeEventListener('keydown', this.boundKeyHandler);
+    this.boundKeyHandler = null;
   }
   private createUI(): void {
     const modal = document.createElement('div');
@@ -78,25 +97,12 @@ export class PartyManagementUI {
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'party-management-title');
     modal.style.cssText = `
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(860px, 95vw);
-      max-height: 90vh;
-      background: #0D1322;
-      border: 2px solid #22324F;
-      border-radius: 12px;
-      padding: 18px 20px;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: min(860px, 95vw); max-height: 90vh; background: #0D1322;
+      border: 2px solid #22324F; border-radius: 12px; padding: 18px 20px;
       box-shadow: 0 6px 0 0 #070B14, 0 16px 48px rgba(0, 0, 0, 0.9);
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 55;
-      pointer-events: auto;
-      color: #dde2f7;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      box-sizing: border-box;
+      display: none; flex-direction: column; gap: 12px; z-index: 55;
+      pointer-events: auto; color: #dde2f7; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; box-sizing: border-box;
     `;
     modal.innerHTML = `
       <!-- Header -->
@@ -214,29 +220,11 @@ export class PartyManagementUI {
       card.className = 'party-slot-card party-tactile-btn';
       card.dataset.slotIndex = String(idx);
       card.style.cssText = `
-        background: ${
-          isSwitchSource
-            ? 'linear-gradient(135deg, rgba(255, 208, 40, 0.18) 0%, #141E33 100%)'
-            : isSelected
-              ? 'linear-gradient(135deg, rgba(42, 117, 211, 0.25) 0%, #141E33 100%)'
-              : '#141E33'
-        };
-        border: 2px solid ${
-          isSwitchSource ? '#FFD028' : isSelected ? '#38BDF8' : isLead ? '#48C774' : '#22324F'
-        };
-        box-shadow: ${
-          isSwitchSource || isSelected
-            ? '0 0 12px rgba(255,208,40,0.35), 0 4px 0 0 #070B14'
-            : '0 4px 0 0 #070B14'
-        };
-        border-radius: 10px;
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        cursor: pointer;
-        position: relative;
-        overflow: hidden;
+        background: ${isSwitchSource ? 'linear-gradient(135deg, rgba(255, 208, 40, 0.18) 0%, #141E33 100%)' : isSelected ? 'linear-gradient(135deg, rgba(42, 117, 211, 0.25) 0%, #141E33 100%)' : '#141E33'};
+        border: 2px solid ${isSwitchSource ? '#FFD028' : isSelected ? '#38BDF8' : isLead ? '#48C774' : '#22324F'};
+        box-shadow: ${isSwitchSource || isSelected ? '0 0 12px rgba(255,208,40,0.35), 0 4px 0 0 #070B14' : '0 4px 0 0 #070B14'};
+        border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+        cursor: pointer; position: relative; overflow: hidden;
       `;
 
       const typeBadgesHtml = (pkmn.types || [])
@@ -268,7 +256,7 @@ export class PartyManagementUI {
       const isEgg = Boolean(pkmn.isEgg);
       const avatarHtml = isEgg
         ? `<span style="font-size: 28px;" role="img" aria-label="EGG">🥚</span>`
-        : `<img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${pkmn.nickname}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 50px; height: 50px; image-rendering: pixelated; object-fit: contain;" />`;
+        : `<img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 50px; height: 50px; image-rendering: pixelated; object-fit: contain;" />`;
 
       card.innerHTML = `
         <div style="display: flex; align-items: center; gap: 10px;">

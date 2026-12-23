@@ -16,7 +16,7 @@ export const JOHTO_DEX_SPECIES: Array<{ id: string; name: string; types: string[
   { id: 'pidgeotto', name: 'Pidgeotto', types: ['Normal', 'Flying'] },
   { id: 'spearow', name: 'Spearow', types: ['Normal', 'Flying'] },
   { id: 'rattata', name: 'Rattata', types: ['Normal'] },
-  { id: 'hoot-hoot', name: 'Hoothoot', types: ['Normal', 'Flying'] },
+  { id: 'hoothoot', name: 'Hoothoot', types: ['Normal', 'Flying'] },
   { id: 'hoppip', name: 'Hoppip', types: ['Grass', 'Flying'] },
   { id: 'caterpie', name: 'Caterpie', types: ['Bug'] },
   { id: 'weedle', name: 'Weedle', types: ['Bug', 'Poison'] },

@@ -66,7 +66,7 @@ export function resolveCurrentLandmark(mapId: string): TownMapLandmark | null {
   if (clean.startsWith('route_46')) return JOHTO_LANDMARKS.route_46;
   if (clean.includes('tohjo_falls')) return JOHTO_LANDMARKS.tohjo_falls;
   if (clean.startsWith('route_27')) return JOHTO_LANDMARKS.route_27;
-  if (clean.startsWith('route_26')) return JOHTO_LANDMARKS.route_26;
+  if (clean.startsWith('route_26') || clean === 'day_of_week_siblings_house') return JOHTO_LANDMARKS.route_26;
   if (clean.startsWith('victory_road')) return JOHTO_LANDMARKS.victory_road;
   if (clean.startsWith('silver_cave')) return JOHTO_LANDMARKS.silver_cave_outside;
   if (

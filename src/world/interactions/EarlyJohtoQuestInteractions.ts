@@ -273,6 +273,7 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
 
           ctx.playerParty.push(PokemonFactory.createEgg('togepi', 256));
           ctx.storyFlags.add('togepi_egg_received');
+          ctx.storyFlags.add('EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE');
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
             [

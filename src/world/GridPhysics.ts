@@ -172,6 +172,7 @@ export interface GridEntity {
     | 'HEADBUTT_TUTOR_EVENT'
     | 'DEPT_ELEVATOR'
     | 'ROCK_SMASH_GUY_EVENT'
+    | 'SMASHABLE_ROCK'
     | 'QUICK_CLAW_EVENT'
     | 'BUG_CONTEST_OFFICER_EVENT'
     | 'RIVAL_BURNED_TOWER_BATTLE'
@@ -191,6 +192,8 @@ export interface GridEntity {
     | 'RADIO_DIRECTOR_AFTER_EVENT'
     | 'SUICUNE_TIN_TOWER_EVENT'
     | 'WISE_TRIO_SAGE_EVENT'
+    | 'ECRUTEAK_TIN_TOWER_ENTRANCE_SAGE_EVENT'
+    | 'WISE_TRIOS_ROOM_SAGE_EVENT'
     | 'TIN_TOWER_EUSINE_EVENT'
     | 'ROUTE_36_SUICUNE_EVENT'
     | 'VERMILION_PORT_SUICUNE_EVENT'
@@ -298,6 +301,7 @@ export interface GridEntity {
     | 'CELADON_GYM_STATUE'
     | 'CELADON_MANSION_STORYTELLER'
     | 'CELADON_CAFE_TRASH'
+    | 'CELADON_PRIZE_MON_VENDOR'
     | 'ROUTE_8_TRAINER'
     | 'POWER_PLANT_MANAGER'
     | 'CERULEAN_GYM_ROCKET_GRUNT'
@@ -316,7 +320,8 @@ export interface GridEntity {
     | 'ROUTE_16_RECLUSE'
     | 'WARDEN_GRANDDAUGHTER'
     | 'BIKER_TRAINER'
-    | 'BIRD_KEEPER_TRAINER';
+    | 'BIRD_KEEPER_TRAINER'
+    | 'GOLDENROD_HAPPINESS_RATER';
   trainerId?: string;
   trainerName?: string;
   visionRange?: number;

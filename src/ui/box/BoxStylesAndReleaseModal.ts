@@ -9,6 +9,8 @@
 
 import type { PokemonInstance } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { PokemonFactory } from '../../battle/PokemonFactory';
+import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
 export const TYPE_COLORS: Record<string, string> = {
   normal: '#8A9BA8',
@@ -44,8 +46,20 @@ export function getBoxSpeciesFrontSprite(speciesId: string): string {
   return `./assets/sprites/pokemon/${cleanBoxSpeciesId(speciesId)}_front.png`;
 }
 
+function getBoxSpriteAlt(pkmn: PokemonInstance): string {
+  return pkmn.isEgg ? 'EGG' : PokemonFactory.formatSpeciesName(pkmn.speciesId);
+}
+
 export function getBoxSpeciesIcon(speciesId: string): string {
   return `./assets/sprites/pokemon/icons/${cleanBoxSpeciesId(speciesId)}.png`;
+}
+
+function getBoxPokemonIcon(pkmn: PokemonInstance): string {
+  return getBoxSpeciesIcon(pkmn.isEgg ? 'egg' : pkmn.speciesId);
+}
+
+function getBoxPokemonFrontSprite(pkmn: PokemonInstance): string {
+  return getBoxSpeciesFrontSprite(pkmn.isEgg ? 'egg' : pkmn.speciesId);
 }
 
 /**
@@ -171,6 +185,8 @@ export interface ReleaseConfirmModalOptions {
   onCancel?: () => void;
 }
 
+let activeReleaseFocusTrap: DialogFocusTrap | null = null;
+
 /**
  * Displays the Release Confirmation Modal for a stored Pokémon.
  */
@@ -181,6 +197,9 @@ export function showReleaseConfirmModal({
   onCancel,
 }: ReleaseConfirmModalOptions): void {
   if (!rootElement) return;
+
+  activeReleaseFocusTrap?.release({ restoreFocus: false });
+  activeReleaseFocusTrap = null;
 
   const prev = rootElement.querySelector('#release-confirm-modal');
   if (prev) {
@@ -200,6 +219,9 @@ export function showReleaseConfirmModal({
   const card = document.createElement('div');
   card.id = 'release-confirm-card';
   card.className = 'interactive';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'release-confirm-title');
   card.style.cssText = `
     background: #0D1322; border: 2px solid #EE4238; border-radius: 8px;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9); padding: 20px; width: min(440px, 90vw);
@@ -208,11 +230,10 @@ export function showReleaseConfirmModal({
     pointer-events: auto !important;
   `;
 
-  const pAny = pkmn as any;
-  const genderText = pAny.gender ? ` • ${pAny.gender === 'M' ? 'Male ♂' : 'Female ♀'}` : '';
+  const genderText = pkmn.isEgg ? '' : pkmn.gender === 'M' ? ' • Male ♂' : pkmn.gender === 'F' ? ' • Female ♀' : '';
 
   card.innerHTML = `
-    <div style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #EE4238; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
+    <div id="release-confirm-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #EE4238; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
       ⚠️ RELEASE CONFIRMATION
     </div>
     <div style="font-size: 14px; color: #F6F8F3; font-weight: 700;">
@@ -241,7 +262,14 @@ export function showReleaseConfirmModal({
   modal.appendChild(card);
   rootElement.appendChild(modal);
 
+  const focusTrap = trapDialogFocus(card);
+  activeReleaseFocusTrap = focusTrap;
+
   const closeConfirm = () => {
+    focusTrap.release();
+    if (activeReleaseFocusTrap === focusTrap) {
+      activeReleaseFocusTrap = null;
+    }
     if ((modal as any).remove) (modal as any).remove();
     else if (modal.parentNode) modal.parentNode.removeChild(modal);
   };
@@ -310,12 +338,12 @@ export function renderStorageGrid(
           ${
             pkmn
               ? `
-              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${pkmn.speciesId}" style="
+              <img src="${getBoxPokemonIcon(pkmn)}" alt="${getBoxSpriteAlt(pkmn)}" style="
                 width: 38px;
                 height: 38px;
                 object-fit: contain;
                 image-rendering: pixelated;
-              " onerror="this.onerror=null; this.src='${getBoxSpeciesFrontSprite(pkmn.speciesId)}';" />
+              " onerror="this.onerror=null; this.src='${getBoxPokemonFrontSprite(pkmn)}';" />
               <div style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #8A9BA8; margin-top: -2px;">
                 Lv.${pkmn.level}
               </div>
@@ -377,13 +405,13 @@ export function renderPartyList(
           ${
             pkmn
               ? `
-              <img src="${getBoxSpeciesIcon(pkmn.speciesId)}" alt="${pkmn.speciesId}" style="
+              <img src="${getBoxPokemonIcon(pkmn)}" alt="${getBoxSpriteAlt(pkmn)}" style="
                 width: 36px;
                 height: 36px;
                 object-fit: contain;
                 image-rendering: pixelated;
                 flex-shrink: 0;
-              " onerror="this.onerror=null; this.src='${getBoxSpeciesFrontSprite(pkmn.speciesId)}';" />
+              " onerror="this.onerror=null; this.src='${getBoxPokemonFrontSprite(pkmn)}';" />
               <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline;">
                   <span style="font-size: 12px; font-weight: 800; color: #F6F8F3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
@@ -433,11 +461,11 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
   }
 
   return `
-    <img id="inspector-front-sprite" src="${getBoxSpeciesFrontSprite(selectedPkmn.speciesId)}" alt="${selectedPkmn.speciesId}" style="
+    <img id="inspector-front-sprite" src="${getBoxPokemonFrontSprite(selectedPkmn)}" alt="${getBoxSpriteAlt(selectedPkmn)}" style="
       width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated;
       background: #0D1322; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px;
       padding: 2px; flex-shrink: 0;
-    " onerror="this.onerror=null; this.src='${getBoxSpeciesIcon(selectedPkmn.speciesId)}';" />
+    " onerror="this.onerror=null; this.src='${getBoxPokemonIcon(selectedPkmn)}';" />
 
     <div style="flex: 1; min-width: 0;">
       <div style="display: flex; align-items: center; gap: 8px;">

@@ -10,14 +10,17 @@
 import type { MapData } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { toSpeciesId } from '../../core/speciesId';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
 import { handleVermilionGymTrashCan } from './VermilionGymInteractions';
 import { handleCeladonCafeTrashCan, handleCeladonGymGuideAndStatues } from './CeladonAndGymErikaInteractions';
+import { handleCeladonPrizeTmVendor } from './CeladonPrizeRoomInteractions';
 import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from './CeruleanPowerPlantAndMistyInteractions';
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
+import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
 import {
   resolveCutReplacementTile,
   handleOverworldItemsAndHMObstacles,
@@ -53,8 +56,12 @@ export class FieldObstacleDispatcher {
     if (
       ((currentMap.id.startsWith('goldenrod_dept_store_') &&
         currentMap.id !== 'goldenrod_dept_store_roof' &&
+        currentMap.id !== 'goldenrod_dept_store_b1f' &&
         (facingX === 2 || facingX === 3) &&
         facingY === 0) ||
+        (currentMap.id === 'goldenrod_dept_store_b1f' &&
+          (facingX === 9 || facingX === 10) &&
+          facingY === 4) ||
         (currentMap.id === 'goldenrod_underground_warehouse' &&
           (facingX === 16 || facingX === 17) &&
           facingY === 0)) &&
@@ -69,15 +76,19 @@ export class FieldObstacleDispatcher {
             targetX:
               targetMapId === 'goldenrod_dept_store_roof'
                 ? 13
-                : targetMapId === 'goldenrod_underground_warehouse'
-                  ? 17
-                  : 2,
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 9
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 17
+                    : 2,
             targetY:
               targetMapId === 'goldenrod_dept_store_roof'
                 ? 2
-                : targetMapId === 'goldenrod_underground_warehouse'
-                  ? 2
-                  : 1,
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 5
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 2
+                    : 1,
             direction: 'DOWN',
           });
         }
@@ -90,6 +101,10 @@ export class FieldObstacleDispatcher {
       ? (ctx.mapManager.checkBgEvent(facingX, facingY) ?? currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY))
       : currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY);
     if (bgEvent && bgEvent.pages && bgEvent.pages.length > 0) {
+      if (bgEvent.action === 'CELADON_PRIZE_TM_VENDOR') {
+        return handleCeladonPrizeTmVendor(bgEvent.speaker || '🎩 PRIZE CLERK', ctx);
+      }
+
       // Starter Pokéball Selection in Elm's Lab (Ticket 6.1)
       if (
         bgEvent.action === 'STARTER_CYNDAQUIL' ||
@@ -137,6 +152,7 @@ export class FieldObstacleDispatcher {
             chosen.type,
             () => {
               const starterPokemon = PokemonFactory.create(chosen.speciesId, 5);
+              starterPokemon.heldItem = 'berry';
               ctx.playerParty.push(starterPokemon);
               ctx.storyFlags.add('starter_chosen');
               ctx.storyFlags.add(`starter_${chosen.speciesId}`);
@@ -418,6 +434,7 @@ export class FieldObstacleDispatcher {
             if (hasEscapeRope) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_kabuto_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_KABUTO_CHAMBER');
               helperAddItem('heal_powder', 1); helperAddItem('energypowder', 1); helperAddItem('oran_berry', 1); helperAddItem('pecha_berry', 1);
               ctx.openDialogue(
                 [
@@ -445,6 +462,7 @@ export class FieldObstacleDispatcher {
             if (hasWaterStone) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_omanyte_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_OMANYTE_CHAMBER');
               helperAddItem('mystic_water', 1); helperAddItem('star_piece', 1); helperAddItem('stardust', 2);
               ctx.openDialogue(
                 [
@@ -472,6 +490,7 @@ export class FieldObstacleDispatcher {
             if (hasFlash) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_aerodactyl_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_AERODACTYL_CHAMBER');
               helperAddItem('moon_stone', 1); helperAddItem('heal_powder', 2); helperAddItem('energy_root', 1);
               ctx.openDialogue(
                 [
@@ -495,10 +514,11 @@ export class FieldObstacleDispatcher {
               ctx.openDialogue(['The hidden royal vault in the rear stone wall stands open.'], '📜 ANCIENT INSCRIPTION');
               return true;
             }
-            const hasHoOh = ctx.playerParty.some((p) => p.speciesId === 'ho-oh' || p.speciesId === 'ho_oh') || ctx.inventory.keyItems?.includes('RAINBOW_WING') || ctx.inventory.keyItems?.includes('rainbow_wing') || ctx.storyFlags.has('caught_ho_oh');
+            const hasHoOh = ctx.playerParty.some((p) => toSpeciesId(p.speciesId) === 'hooh') || ctx.inventory.keyItems?.includes('RAINBOW_WING') || ctx.inventory.keyItems?.includes('rainbow_wing') || ctx.storyFlags.has('caught_ho_oh');
             if (hasHoOh) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_ho_oh_vault_opened');
+              ctx.storyFlags.add('EVENT_WALL_OPENED_IN_HO_OH_CHAMBER');
               helperAddItem('sacred_ash', 1); helperAddItem('revival_herb', 2); helperAddItem('charcoal', 1);
               ctx.openDialogue(
                 [
@@ -543,8 +563,20 @@ export class FieldObstacleDispatcher {
             x: ctx.player.x,
             y: ctx.player.y,
             targetMapId,
-            targetX: targetMapId === 'goldenrod_dept_store_roof' ? 13 : targetMapId === 'goldenrod_underground_warehouse' ? 17 : 2,
-            targetY: targetMapId === 'goldenrod_dept_store_roof' || targetMapId === 'goldenrod_underground_warehouse' ? 2 : 1,
+            targetX:
+              targetMapId === 'goldenrod_dept_store_roof'
+                ? 13
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 9
+                  : targetMapId === 'goldenrod_underground_warehouse'
+                    ? 17
+                    : 2,
+            targetY:
+              targetMapId === 'goldenrod_dept_store_roof' || targetMapId === 'goldenrod_underground_warehouse'
+                ? 2
+                : targetMapId === 'goldenrod_dept_store_b1f'
+                  ? 5
+                  : 1,
             direction: 'DOWN',
           });
         });
@@ -595,6 +627,7 @@ export class FieldObstacleDispatcher {
       if (bgEvent.action === 'FUCHSIA_GYM_STATUE') { handleFuchsiaGymGuideAndStatues({ id: 'fuchsia_gym_statue', x: facingX, y: facingY, action: 'FUCHSIA_GYM_STATUE' } as any, ctx as any); return true; }
       if (bgEvent.action === 'ROCKET_BASE_OFFICE_DOOR') { handleOfficeDoor({ id: 'team_rocket_base_b3f_office_door', x: facingX, y: facingY } as any, currentMap, ctx as any); return true; }
       if (bgEvent.action === 'ROCKET_BASE_TRANSMITTER_DOOR') { handleTransmitterDoor({ id: 'team_rocket_base_b2f_transmitter_door', x: facingX, y: facingY } as any, currentMap, ctx as any); return true; }
+      if (bgEvent.action === 'DAY_OF_WEEK_SIBLINGS_NOTEBOOK') { return handleDayOfWeekSiblingsNotebook(bgEvent, ctx); }
 
       ctx.openDialogue(bgEvent.pages, bgEvent.speaker, () => {
         if (

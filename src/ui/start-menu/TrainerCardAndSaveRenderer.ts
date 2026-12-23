@@ -11,6 +11,7 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { DEFAULT_NPC_CONTEST_RECORDS } from '../../world/BugContestManager';
 import { STADIUM_CHALLENGERS, STADIUM_CUPS } from '../../battle/StadiumArenaManager';
 import type { StartMenuStateProvider, StartMenuCallbacks } from '../StartMenuUI';
+import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
 export const JOHTO_BADGES = [
   { id: 'zephyr', name: 'Zephyr', leader: 'Falkner', icon: '🦅' },
@@ -30,6 +31,8 @@ const S = {
 
 export class TrainerCardAndSaveRenderer {
   private contestLeaderboardReturnTarget: 'menu' | 'trainerCard' = 'menu';
+  private contestLeaderboardFocusTrap: DialogFocusTrap | null = null;
+  private saveConfirmFocusTrap: DialogFocusTrap | null = null;
 
   constructor(
     private trainerCardModal: HTMLDivElement,
@@ -221,6 +224,23 @@ export class TrainerCardAndSaveRenderer {
     } else {
       this.menuPanel.style.display = 'flex';
     }
+    this.contestLeaderboardFocusTrap?.release();
+    this.contestLeaderboardFocusTrap = null;
+  }
+
+  public closeSaveConfirm(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    this.saveConfirmModal.style.display = 'none';
+    this.menuPanel.style.display = 'flex';
+    this.saveConfirmFocusTrap?.release();
+    this.saveConfirmFocusTrap = null;
+  }
+
+  public releaseFocusTraps(): void {
+    this.contestLeaderboardFocusTrap?.release({ restoreFocus: false });
+    this.contestLeaderboardFocusTrap = null;
+    this.saveConfirmFocusTrap?.release({ restoreFocus: false });
+    this.saveConfirmFocusTrap = null;
   }
 
   public resetContestLeaderboardReturnTarget(): void {
@@ -229,6 +249,8 @@ export class TrainerCardAndSaveRenderer {
 
   public openBugContestLeaderboard(returnTo: 'menu' | 'trainerCard' = 'menu'): void {
     BattleAudio.playMenuSound('CONFIRM');
+    this.contestLeaderboardFocusTrap?.release({ restoreFocus: false });
+    this.contestLeaderboardFocusTrap = null;
     this.contestLeaderboardReturnTarget = returnTo;
     this.menuPanel.style.display = 'none';
     this.trainerCardModal.style.display = 'none';
@@ -314,7 +336,7 @@ export class TrainerCardAndSaveRenderer {
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px #4ADE80;"></span>
           <div>
             <div style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #4ADE80; letter-spacing: 0.8px;">NATIONAL PARK & GOLDENROD COLOSSEUM // OFFICIAL STANDINGS</div>
-            <h2 style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 18px; font-weight: 900; color: #F6F8F3;">🏆 BUG-CATCHING CONTEST & STADIUM ARENA</h2>
+            <h2 id="bug-contest-leaderboard-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 18px; font-weight: 900; color: #F6F8F3;">🏆 BUG-CATCHING CONTEST & STADIUM ARENA</h2>
           </div>
         </div>
         <button id="close-contest-leaderboard-btn" class="neo-kanto-tactile-btn" style="${S.backBtn}">${backBtnLabel}</button>
@@ -383,10 +405,14 @@ export class TrainerCardAndSaveRenderer {
         }
       });
     });
+
+    this.contestLeaderboardFocusTrap = trapDialogFocus(this.contestLeaderboardModal);
   }
 
   public openSaveConfirm(): void {
     BattleAudio.playMenuSound('CONFIRM');
+    this.saveConfirmFocusTrap?.release({ restoreFocus: false });
+    this.saveConfirmFocusTrap = null;
     this.menuPanel.style.display = 'none';
     this.saveConfirmModal.style.display = 'flex';
 
@@ -400,7 +426,7 @@ export class TrainerCardAndSaveRenderer {
       <div style="${S.flexBetween} border-bottom: 1.5px solid #22324F; padding-bottom: 10px;">
         <div style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38bdf8; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;">
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8;"></span>
-          <span>💾 MEMORY CARD // SAVE CONSOLE</span>
+          <span id="save-confirm-title">💾 MEMORY CARD // SAVE CONSOLE</span>
         </div>
         <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #4ADE80; background: #080E1D; border: 1px solid #22324F; padding: 2px 6px; border-radius: 4px;">SLOT 1</span>
       </div>
@@ -467,9 +493,9 @@ export class TrainerCardAndSaveRenderer {
     });
 
     noBtn.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CANCEL');
-      this.saveConfirmModal.style.display = 'none';
-      this.menuPanel.style.display = 'flex';
+      this.closeSaveConfirm();
     });
+
+    this.saveConfirmFocusTrap = trapDialogFocus(this.saveConfirmModal);
   }
 }

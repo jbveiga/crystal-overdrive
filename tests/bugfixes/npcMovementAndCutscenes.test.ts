@@ -59,7 +59,7 @@ describe('Gen 2 NPC Movement, Ilex Forest Farfetchd Pathing, Burned Tower Cutsce
         animTimer: 0,
       };
 
-      GridPhysics.updateEntity(npc, 0.1);
+      GridPhysics.updateEntity(npc, 0.1, null, () => true, () => 0);
       expect(npc.isMoving).toBe(false);
       expect(npc.x).toBe(6);
       expect(npc.y).toBe(5);

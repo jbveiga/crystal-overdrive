@@ -19,6 +19,7 @@ import {
   type MedicineItemDef,
   type BagInventory,
 } from './BagItemCatalogs';
+import { PokeMartSellRenderer } from './PokeMartSellRenderer';
 
 export interface MartRendererContext {
   container: HTMLElement;
@@ -74,6 +75,13 @@ export class PokeMartRenderer {
     if (!inventory.items) {
       inventory.items = {};
     }
+
+    // Shop clerks buy and sell; the 6F / Roof vending machines only sell drinks.
+    const isVendingMachine =
+      martId === 'goldenrod_dept_store_6f' ||
+      martId === 'goldenrod_dept_store_roof' ||
+      martId === 'celadon_dept_store_6f';
+    if (!isVendingMachine) PokeMartSellRenderer.renderModeBar(ctx, 'BUY');
 
     const renderMedSection = (items: MedicineItemDef[], headerTitle: string) => {
       const header = document.createElement('div');
@@ -147,11 +155,7 @@ export class PokeMartRenderer {
       return;
     }
 
-    if (
-      martId === 'goldenrod_dept_store_6f' ||
-      martId === 'goldenrod_dept_store_roof' ||
-      martId === 'celadon_dept_store_6f'
-    ) {
+    if (isVendingMachine) {
       renderMedSection(
         MART_MEDICINE_CATALOG.filter((m) => m.deptStoreFloor === '6F'),
         '🥤 VENDING MACHINE REFRESHMENTS'

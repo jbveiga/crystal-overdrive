@@ -52,7 +52,7 @@ describe('TICKET-WORLD-ROUTE45-46-AND-MASTER-BALL-01: Route 45/46 Ledges, 11 Tra
       inventory: {
         money: 50000,
         badges: ['zephyr', 'hive', 'plain', 'fog', 'storm', 'mineral', 'glacier', 'rising'],
-        items: [],
+        items: {},
         keyItems: [],
         balls: { 'poke-ball': 10 },
         tms: ['TM24'],
@@ -90,6 +90,7 @@ describe('TICKET-WORLD-ROUTE45-46-AND-MASTER-BALL-01: Route 45/46 Ledges, 11 Tra
       triggerBattle: (enemy: any, options: any) => {
         triggeredBattleEnemy = enemy;
         triggeredBattleOptions = options;
+        return Promise.resolve();
       },
       handleTrainerDefeatRewards: (entity: any) => {
         if (entity.trainerId) mockContext.defeatedTrainers?.add(entity.trainerId);

@@ -19,6 +19,8 @@ import type {
   OddEggCandidate,
 } from '../types/game';
 
+import { genderFromSeed } from '../core/gender';
+import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import {
   type PartyExpAward,
   LEVEL_CAPS_BY_BADGE,
@@ -83,6 +85,11 @@ export class PokemonFactory {
       }
     }
     return Array.from(lineage);
+  }
+
+  /** Species weight in kg from Showdown Dex data; undefined for an unknown species. */
+  public static getWeightKg(speciesId: string): number | undefined {
+    return Dex.species.get(speciesId).weightkg || undefined;
   }
 
   public static formatSpeciesName(speciesId: string, fallbackName?: string): string {
@@ -304,6 +311,24 @@ export class PokemonFactory {
   }
 
   /**
+   * The moves a new Pokémon knows at a level, as the original's FillMoves picks them
+   * (engine/pokemon/evolve.asm): walk the learnset up to the level, skip moves already
+   * known, and push out the oldest once all four slots are full.
+   */
+  private static getDefaultMoveIds(speciesId: string, level: number): string[] {
+    const known: string[] = [];
+    for (const entry of LEVEL_UP_MOVES[speciesId]?.split(',') ?? []) {
+      const [learnedAt, moveId] = entry.split(' ');
+      if (Number(learnedAt) > level) break;
+      if (known.includes(moveId)) continue;
+      known.push(moveId);
+      if (known.length > 4) known.shift();
+    }
+    // Species outside the Gen 2 Pokédex have no learnset.
+    return known.length ? known : ['tackle'];
+  }
+
+  /**
    * Instantiates a fully hydrated PokemonInstance based on species and level
    */
   public static create(speciesId: string, level: number, customMoves?: string[]): PokemonInstance {
@@ -333,29 +358,7 @@ export class PokemonFactory {
       speed: Math.floor(((2 * baseStats.speed + iv) * level) / 100) + 5,
     };
 
-    // Default moves if not specified
-    const defaultMovesMap: Record<string, string[]> = {
-      cyndaquil: ['tackle', 'leer', 'smokescreen', 'ember'],
-      totodile: ['scratch', 'leer', 'rage', 'watergun'],
-      chikorita: ['tackle', 'growl', 'razorleaf', 'poisonpowder'],
-      pidgey: ['tackle', 'sandattack', 'gust', 'quickattack'],
-      sentret: ['scratch', 'defensecurl', 'quickattack'],
-      rattata: ['tackle', 'tailwhip', 'quickattack', 'bite'],
-      hoothoot: ['tackle', 'growl', 'hypnosis', 'peck'],
-      caterpie: ['tackle', 'stringshot'],
-      weedle: ['poisonsting', 'stringshot'],
-      bellsprout: ['vinewhip', 'growth'],
-      gastly: ['lick', 'hypnosis', 'spite'],
-      geodude: ['tackle', 'defensecurl', 'rockthrow'],
-      ledyba: ['tackle', 'supersonic'],
-      spinarak: ['poisonsting', 'stringshot'],
-      togepi: ['metronome', 'charm'],
-      raikou: ['thundershock', 'quickattack', 'spark', 'bite'],
-      entei: ['ember', 'firespin', 'stomp', 'bite'],
-      suicune: ['watergun', 'gust', 'aurorabeam', 'bubblebeam'],
-    };
-
-    const moveIds = customMoves || defaultMovesMap[species.id] || ['tackle'];
+    const moveIds = customMoves || this.getDefaultMoveIds(species.id, level);
     const moves = moveIds.map((mId) => {
       const moveData = this.getMoveData(mId);
       return {
@@ -382,8 +385,10 @@ export class PokemonFactory {
       nickname = 'NIDORAN♀';
     }
 
+    const uid = `${species.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}-${++uidCounter}`;
     return {
-      uid: `${species.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}-${++uidCounter}`,
+      uid,
+      gender: genderFromSeed(species.id, uid),
       speciesId: species.id,
       nickname,
       level,
@@ -411,20 +416,27 @@ export class PokemonFactory {
       ...gyarados,
       nickname: 'GYARADOS',
       isShiny: true,
+      // Shiny DVs give Attack 14, which is male at Gyarados' ratio.
+      gender: 'M',
       heldItem: 'red-scale',
       catchRate: 45,
     };
   }
 
   /**
+   * Canonical Pokémon Crystal EGG_LEVEL (see scripts/pokecrystal_raw/maps__VioletPokecenter1F.asm:27).
+   */
+  public static readonly EGG_LEVEL = 5;
+
+  /**
    * Instantiates an unhatched Pokémon Egg (Ticket 5.4)
    */
   public static createEgg(speciesId: string, hatchSteps: number = 256): PokemonInstance {
-    const base = this.create(speciesId, 1, []);
+    const base = this.create(speciesId, PokemonFactory.EGG_LEVEL, []);
     return {
       ...base,
       nickname: 'EGG',
-      level: 1,
+      level: PokemonFactory.EGG_LEVEL,
       currentHp: 10,
       status: 'NONE',
       moves: [],

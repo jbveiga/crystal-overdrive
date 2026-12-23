@@ -13,33 +13,74 @@ import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 
+// Canon text from maps__Route32Pokecenter1F.asm. Kept here (not imported from `../npcs/`)
+// to preserve bundle init order. Verified against asm by `tests/world/fishingRods.test.ts`.
+export const OLD_ROD_GURU_OFFER_TEXT: readonly string[] = [
+  'This is a great fishing spot.',
+  'You saw people fishing? How about you?',
+  'Would you like one of my RODS?',
+];
+export const OLD_ROD_GURU_YES_TEXT: readonly string[] = [
+  "Heh, that's good to hear.",
+  "Now you're an angler too!",
+];
+export const OLD_ROD_GURU_GAVE_TEXT: readonly string[] = [
+  'Fishing is great!',
+  "If there's water, be it the sea or a stream, try out your ROD.",
+];
+export const OLD_ROD_GURU_NO_TEXT: readonly string[] = [
+  "Oh. That's rather disappointing…",
+];
+export const OLD_ROD_GURU_AFTER_TEXT: readonly string[] = [
+  'Yo, kid. How are they biting?',
+];
+
 export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistration[] {
   return [
-    // 0a. Route 32 Pokémon Center: Fisherman gifts the Old Rod
+    // 0a. Route 32 Pokémon Center: Fishing Guru gifts the Old Rod
     {
       npcIds: ['r32_old_rod_fisherman'],
       handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('has_old_rod')) {
-          ctx.openDialogue(['FISHERMAN: Fishing is all about patience. Keep casting that OLD ROD!'], targetNpc.speaker);
+        const speaker = targetNpc.speaker || '🎣 FISHING GURU';
+        if (ctx.storyFlags.has('has_old_rod') || ctx.storyFlags.has('EVENT_GOT_OLD_ROD')) {
+          ctx.openDialogue([...OLD_ROD_GURU_AFTER_TEXT], speaker);
           return true;
         }
-        ctx.storyFlags.add('has_old_rod');
-        ctx.storyFlags.add('EVENT_GOT_OLD_ROD');
-        if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
-        if (!ctx.inventory.keyItems.includes('old_rod')) ctx.inventory.keyItems.push('old_rod');
-        BattleAudio.playOverworldSound('KEY_ITEM');
-        ctx.openDialogue(
-          [
-            'FISHERMAN: Ah, a young trainer! The water is full of POKéMON waiting to be caught.',
-            'Take this OLD ROD! Cast it at any pond, lake or shore.',
-            `${ctx.playerName} received OLD ROD!`,
-          ],
-          targetNpc.speaker,
-          () => {
-            ctx.saveCurrentGame();
-            ctx.showToast('🎣 Received OLD ROD from the Fisherman!');
+        const grantOldRod = () => {
+          ctx.storyFlags.add('has_old_rod');
+          ctx.storyFlags.add('EVENT_GOT_OLD_ROD');
+          if (ctx.addOverworldItemToInventory) {
+            ctx.addOverworldItemToInventory('old_rod');
+          } else {
+            if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
+            if (!ctx.inventory.keyItems.includes('old_rod')) ctx.inventory.keyItems.push('old_rod');
           }
-        );
+          ctx.audioManager?.playSfx?.('sfx_badge_get');
+          BattleAudio.playOverworldSound('KEY_ITEM');
+          ctx.openDialogue(
+            [
+              ...OLD_ROD_GURU_YES_TEXT,
+              `${ctx.playerName} received OLD ROD!`,
+              ...OLD_ROD_GURU_GAVE_TEXT,
+            ],
+            speaker,
+            () => {
+              ctx.saveCurrentGame();
+              ctx.showToast('🎣 Received OLD ROD from Fishing Guru!');
+            }
+          );
+        };
+        if (ctx.openChoiceDialogue) {
+          ctx.openChoiceDialogue([...OLD_ROD_GURU_OFFER_TEXT], speaker, (choice) => {
+            if (choice === 'YES') {
+              grantOldRod();
+            } else {
+              ctx.openDialogue([...OLD_ROD_GURU_NO_TEXT], speaker);
+            }
+          });
+        } else {
+          grantOldRod();
+        }
         return true;
       },
     },
@@ -458,6 +499,46 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
             targetNpc.direction = 'UP';
           },
         });
+        return true;
+      },
+    },
+    {
+      // Route 32 Roar TM Guy — TM05 ROAR (`scripts/pokecrystal_raw/maps__Route32.asm`, `Route32RoarTMGuyScript`).
+      npcIds: ['route_32_roar_tm_guy'],
+      handler: (targetNpc, _map, ctx) => {
+        const speaker = targetNpc?.speaker || 'FISHER';
+        if (ctx.storyFlags.has('EVENT_GOT_TM05_ROAR')) {
+          ctx.openDialogue(
+            [
+              "WROOOAR! IT'S ROAR!",
+              'EVEN POKéMON RUN FROM A GOOD ROAR!',
+            ],
+            speaker
+          );
+          return true;
+        }
+        ctx.storyFlags.add('EVENT_GOT_TM05_ROAR');
+        if (ctx.addOverworldItemToInventory) {
+          ctx.addOverworldItemToInventory('tm05');
+        } else {
+          if (!ctx.inventory.tms) ctx.inventory.tms = [];
+          if (!ctx.inventory.tms.includes('TM05')) ctx.inventory.tms.push('TM05');
+        }
+        ctx.audioManager?.playSfx?.('sfx_badge_get');
+        ctx.openDialogue(
+          [
+            'WROOOOAR! PEOPLE RUN WHEN I ROAR! BUT YOU CAME LOOKING!',
+            'THAT PLEASES ME! NOW TAKE THIS!',
+            `${ctx.playerName || 'Player'} received TM05 ROAR!`,
+            "WROOOAR! IT'S ROAR!",
+            'EVEN POKéMON RUN FROM A GOOD ROAR!',
+          ],
+          speaker,
+          () => {
+            ctx.saveCurrentGame?.();
+            ctx.showToast?.('📀 Received TM05 ROAR!');
+          }
+        );
         return true;
       },
     },

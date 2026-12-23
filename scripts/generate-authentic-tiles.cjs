@@ -275,6 +275,9 @@ const TILESETS = {
 
 const generatedTiles = new Set();
 
+// Tilesets whose tiles $0a-$12 are replaced by the map group's roof graphics.
+const ROOF_TILESETS = new Set(['johto', 'johto_modern', 'battle_tower_outside']);
+
 function buildQuadrantBuffer(ts, quad8x8, roofGroup, waterFrameIdx = 0) {
   const rgba = Buffer.alloc(64 * 64 * 4);
   const palettes = ts.isOutdoor ? OUTDOOR_PALETTES : INDOOR_PALETTES;
@@ -284,13 +287,13 @@ function buildQuadrantBuffer(ts, quad8x8, roofGroup, waterFrameIdx = 0) {
       const tid = quad8x8[qy * 2 + qx];
       const palName = (tid >= 0x80 ? ts.pal1[tid - 0x80] : ts.pal0[tid]) || 'GRAY';
       const pal =
-        (ts.tsName === 'johto' || ts.tsName === 'johto_modern') && palName === 'ROOF'
+        ROOF_TILESETS.has(ts.tsName) && palName === 'ROOF'
           ? ROOF_PALETTES[roofGroup] || ROOF_PALETTES.nb
           : palettes[palName] || palettes.GRAY;
       const pngTid = tid >= 0x80 ? (ts.png.height > 48 ? tid - 0x20 : tid - 0x80) : tid;
       const srcX = (pngTid % 16) * 8;
       const srcY = Math.floor(pngTid / 16) * 8;
-      const isRoofTile = (ts.tsName === 'johto' || ts.tsName === 'johto_modern') && tid >= 0x0a && tid <= 0x12;
+      const isRoofTile = ROOF_TILESETS.has(ts.tsName) && tid >= 0x0a && tid <= 0x12;
 
       for (let py = 0; py < 8; py++) {
         for (let px = 0; px < 8; px++) {
@@ -333,11 +336,13 @@ function renderQuadrant64(ts, quad8x8, roofGroup) {
         ? 'jt_m'
         : ts.tsName === 'park'
           ? 'park'
-          : ts.isOutdoor
-            ? 'jt'
-            : `in_${ts.tsName}`;
+          : ts.tsName === 'battle_tower_outside'
+            ? 'bto'
+            : ts.isOutdoor
+              ? 'jt'
+              : `in_${ts.tsName}`;
   const hasRoof =
-    (ts.tsName === 'johto' || ts.tsName === 'johto_modern') &&
+    ROOF_TILESETS.has(ts.tsName) &&
     (quad8x8.some((tid) => ts.pal0[tid] === 'ROOF') || quad8x8.some((tid) => tid >= 0x0a && tid <= 0x12));
   const hasWater = (ts.isOutdoor || ts.tsName === 'cave' || ts.tsName === 'forest' || ts.tsName === 'port') && quad8x8.includes(0x14);
   const suffix = hasRoof ? `_${roofGroup}` : '';
@@ -381,7 +386,8 @@ function buildMapFromBlk({
       tileset === 'johto' ||
       tileset === 'johto_modern' ||
       tileset === 'kanto' ||
-      tileset === 'park';
+      tileset === 'park' ||
+      tileset === 'battle_tower_outside';
     TILESETS[tileset] = loadTileset(tileset, isOutdoor);
   }
   const ts = TILESETS[tileset];
@@ -413,8 +419,10 @@ function buildMapFromBlk({
         const idx = my * width + mx;
         tileMap[idx] = renderQuadrant64(ts, quads[q], roofGroup);
         // Mark South-facing one-way ledge cliff tiles (bottom 8x8 tiles 0x4b/0x4c/0x4d) as collision 4
+        // Battle Tower Outside has no HOP collisions; $4b-$4d are plain paving there.
         const isSouthLedgeRim =
           ts.isOutdoor &&
+          ts.tsName !== 'battle_tower_outside' &&
           (quads[q][2] === 0x4b || quads[q][2] === 0x4c || quads[q][2] === 0x4d) &&
           (quads[q][3] === 0x4b || quads[q][3] === 0x4c || quads[q][3] === 0x4d);
         let coll = colls[q];
@@ -3630,6 +3638,7 @@ buildMapFromBlk({
     { x: 5, y: 7, targetMapId: 'route_41', targetX: 12, targetY: 18 },
     { x: 5, y: 3, targetMapId: 'whirl_island_b1f', targetX: 5, targetY: 5 },
     { x: 3, y: 15, targetMapId: 'whirl_island_sw', targetX: 3, targetY: 15 },
+    { x: 7, y: 15, targetMapId: 'whirl_island_cave', targetX: 3, targetY: 13 },
   ],
   bgEvents: [],
   grassEncounters: [
@@ -3637,6 +3646,43 @@ buildMapFromBlk({
     { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30 },
     { speciesId: 'seel', minLevel: 22, maxLevel: 24, weight: 20 },
     { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 10 },
+  ],
+});
+
+buildMapFromBlk({
+  id: 'whirl_island_cave',
+  name: 'Whirl Island Cave',
+  tileset: 'cave',
+  blkFile: 'maps__WhirlIslandCave.blk',
+  blocksW: 5,
+  blocksH: 9,
+  warps: [
+    { x: 7, y: 5, targetMapId: 'whirl_island_b1f', targetX: 17, targetY: 21 },
+    { x: 3, y: 13, targetMapId: 'whirl_island_nw', targetX: 7, targetY: 15 },
+  ],
+  bgEvents: [],
+  grassEncounters: [
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 30, timeOfDay: 'MORNING' },
+    { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30, timeOfDay: 'MORNING' },
+    { speciesId: 'seel', minLevel: 22, maxLevel: 22, weight: 20, timeOfDay: 'MORNING' },
+    { speciesId: 'krabby', minLevel: 24, maxLevel: 24, weight: 10, timeOfDay: 'MORNING' },
+    { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 5, timeOfDay: 'MORNING' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 4, timeOfDay: 'MORNING' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 1, timeOfDay: 'MORNING' },
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 30, timeOfDay: 'DAY' },
+    { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30, timeOfDay: 'DAY' },
+    { speciesId: 'seel', minLevel: 22, maxLevel: 22, weight: 20, timeOfDay: 'DAY' },
+    { speciesId: 'krabby', minLevel: 24, maxLevel: 24, weight: 10, timeOfDay: 'DAY' },
+    { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 5, timeOfDay: 'DAY' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 4, timeOfDay: 'DAY' },
+    { speciesId: 'seel', minLevel: 24, maxLevel: 24, weight: 1, timeOfDay: 'DAY' },
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 30, timeOfDay: 'NIGHT' },
+    { speciesId: 'zubat', minLevel: 23, maxLevel: 23, weight: 30, timeOfDay: 'NIGHT' },
+    { speciesId: 'krabby', minLevel: 22, maxLevel: 22, weight: 20, timeOfDay: 'NIGHT' },
+    { speciesId: 'krabby', minLevel: 24, maxLevel: 24, weight: 10, timeOfDay: 'NIGHT' },
+    { speciesId: 'golbat', minLevel: 25, maxLevel: 25, weight: 5, timeOfDay: 'NIGHT' },
+    { speciesId: 'golbat', minLevel: 24, maxLevel: 24, weight: 4, timeOfDay: 'NIGHT' },
+    { speciesId: 'golbat', minLevel: 24, maxLevel: 24, weight: 1, timeOfDay: 'NIGHT' },
   ],
 });
 
@@ -3656,6 +3702,7 @@ buildMapFromBlk({
     { x: 31, y: 29, targetMapId: 'whirl_island_se', targetX: 5, targetY: 3 },
     { x: 25, y: 21, targetMapId: 'whirl_island_b2f', targetX: 11, targetY: 5 },
     { x: 13, y: 27, targetMapId: 'whirl_island_b2f', targetX: 7, targetY: 11 },
+    { x: 17, y: 21, targetMapId: 'whirl_island_cave', targetX: 7, targetY: 5 },
   ],
   bgEvents: [],
   grassEncounters: [
@@ -3810,10 +3857,10 @@ buildMapFromBlk({
   connections: {"NORTH":{"mapId":"route_43","offset":0},"WEST":{"mapId":"route_42","offset":0},"EAST":{"mapId":"route_44","offset":0}},
   warps: [{"x":11,"y":7,"targetMapId":"mahogany_mart","targetX":3,"targetY":7},{"x":17,"y":7,"targetMapId":"mahogany_red_gyarados_speech_house","targetX":2,"targetY":7},{"x":6,"y":13,"targetMapId":"mahogany_gym","targetX":4,"targetY":17},{"x":15,"y":13,"targetMapId":"mahogany_poke_center","targetX":3,"targetY":7},{"x":3,"y":13,"targetMapId":"mahogany_poke_center","targetX":3,"targetY":7},{"x":9,"y":1,"targetMapId":"route_43_mahogany_gate","targetX":4,"targetY":7}],
   bgEvents: [
-    {"x":3,"y":13,"type":"sign","text":"MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\nThe Teacher of Winter's Harshness","pages":["MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\nThe Teacher of Winter's Harshness"]},
-    {"x":16,"y":13,"type":"sign","text":"POKéMON CENTER\nHeal your POKéMON!","pages":["POKéMON CENTER\nHeal your POKéMON!"]},
-    {"x":1,"y":9,"type":"sign","text":"MAHOGANY TOWN\nWelcome to the Home of the Ninja!","pages":["MAHOGANY TOWN\nWelcome to the Home of the Ninja!"]},
-    {"x":9,"y":9,"type":"sign","text":"Just a Souvenir Shop\nGrandma's Specialty Shop","pages":["Just a Souvenir Shop\nGrandma's Specialty Shop"]}
+    {"x":1,"y":5,"type":"SIGN","text":"MAHOGANY TOWN\nWelcome to the Home of the Ninja","pages":["MAHOGANY TOWN","Welcome to the Home of the Ninja"]},
+    {"x":9,"y":7,"type":"SIGN","text":"While visiting MAHOGANY TOWN, try a RAGECANDYBAR!","pages":["While visiting MAHOGANY TOWN, try a RAGECANDYBAR!"]},
+    {"x":3,"y":13,"type":"SIGN","text":"MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE\nThe Teacher of Winter's Harshness","pages":["MAHOGANY TOWN POKéMON GYM\nLEADER: PRYCE","The Teacher of Winter's Harshness"]},
+    {"x":16,"y":13,"type":"SIGN","text":"POKéMON CENTER\nHeal Your POKéMON!","pages":["POKéMON CENTER\nHeal Your POKéMON!"]}
   ],
   grassEncounters: [],
 });
@@ -3919,7 +3966,11 @@ buildMapFromBlk({
   roofGroup: 'mh',
   connections: {"NORTH":{"mapId":"lake_of_rage","offset":-10},"SOUTH":{"mapId":"mahogany_town","offset":0}},
   warps: [{"x":9,"y":51,"targetMapId":"route_43_mahogany_gate","targetX":4,"targetY":0},{"x":10,"y":51,"targetMapId":"route_43_mahogany_gate","targetX":5,"targetY":0},{"x":17,"y":35,"targetMapId":"route_43_gate","targetX":4,"targetY":7},{"x":17,"y":31,"targetMapId":"route_43_gate","targetX":4,"targetY":0},{"x":18,"y":31,"targetMapId":"route_43_gate","targetX":5,"targetY":0}],
-  bgEvents: [],
+  bgEvents: [
+    {"x":13,"y":3,"type":"SIGN","text":"ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN","pages":["ROUTE 43","LAKE OF RAGE - MAHOGANY TOWN"]},
+    {"x":11,"y":49,"type":"SIGN","text":"ROUTE 43\nLAKE OF RAGE - MAHOGANY TOWN","pages":["ROUTE 43","LAKE OF RAGE - MAHOGANY TOWN"]},
+    {"x":16,"y":38,"type":"SIGN","text":"TRAINER TIPS\nAll POKéMON have pros and cons depending on their types.","pages":["TRAINER TIPS","All POKéMON have pros and cons depending on their types.","If their types differ, a higher-level POKéMON may lose in battle.","Learn which types are strong and weak against your POKéMON's type."]}
+  ],
   grassEncounters: [{"speciesId":"sentret","minLevel":15,"maxLevel":15,"weight":30},{"speciesId":"pidgeotto","minLevel":16,"maxLevel":16,"weight":30},{"speciesId":"farfetchd","minLevel":16,"maxLevel":16,"weight":20},{"speciesId":"furret","minLevel":15,"maxLevel":17,"weight":15},{"speciesId":"raticate","minLevel":17,"maxLevel":17,"weight":5}],
 });
 
@@ -3959,7 +4010,10 @@ buildMapFromBlk({
   roofGroup: 'lr',
   connections: {"SOUTH":{"mapId":"route_43","offset":10}},
   warps: [{"x":7,"y":3,"targetMapId":"lake_of_rage_hidden_power_house","targetX":2,"targetY":7},{"x":27,"y":31,"targetMapId":"lake_of_rage_magikarp_house","targetX":2,"targetY":7}],
-  bgEvents: [],
+  bgEvents: [
+    {"x":21,"y":27,"type":"SIGN","text":"LAKE OF RAGE,\nalso known as GYARADOS LAKE.","pages":["LAKE OF RAGE, also known as GYARADOS LAKE."]},
+    {"x":25,"y":31,"type":"SIGN","text":"FISHING GURU'S HOUSE","pages":["FISHING GURU'S HOUSE"]}
+  ],
   grassEncounters: [],
 });
 
@@ -4357,13 +4411,15 @@ buildMapFromBlk({
   id: 'route_23',
   name: "Route 23",
   tileset: 'kanto',
-  blkFile: 'maps__unused__BetaRoute23.blk',
+  blkFile: 'maps__Route23.blk',
   blocksW: 10,
   blocksH: 9,
   roofGroup: 'in',
   connections: {},
   warps: [{"x":9,"y":5,"targetMapId":"indigo_plateau_poke_center","targetX":5,"targetY":13},{"x":10,"y":5,"targetMapId":"indigo_plateau_poke_center","targetX":6,"targetY":13},{"x":9,"y":13,"targetMapId":"victory_road","targetX":13,"targetY":5},{"x":10,"y":13,"targetMapId":"victory_road","targetX":13,"targetY":5}],
-  bgEvents: [],
+  bgEvents: [
+    { x: 11, y: 7, speaker: '🪧 INDIGO PLATEAU SIGN', pages: ['INDIGO PLATEAU', 'The Ultimate Goal for Trainers!', 'POKéMON LEAGUE HQ'] },
+  ],
   grassEncounters: [],
 });
 
@@ -4489,13 +4545,16 @@ buildMapFromBlk({
   id: 'silver_cave_outside',
   name: "Silver Cave",
   tileset: 'kanto',
-  blkFile: 'maps__unused__BetaSilverCaveOutside.blk',
+  blkFile: 'maps__SilverCaveOutside.blk',
   blocksW: 20,
   blocksH: 18,
   roofGroup: 'in',
   connections: {"EAST":{"mapId":"route_28","offset":18}},
   warps: [{"x":23,"y":19,"targetMapId":"silver_cave_poke_center","targetX":3,"targetY":7},{"x":18,"y":11,"targetMapId":"silver_cave_room_1","targetX":9,"targetY":33}],
-  bgEvents: [],
+  bgEvents: [
+    { x: 24, y: 19, speaker: '🪧 POKéMON CENTER SIGN', pages: ['Heal Your POKéMON!', 'POKéMON CENTER'] },
+    { x: 17, y: 13, speaker: '🪧 MT.SILVER SIGN', pages: ['MT.SILVER'] },
+  ],
   grassEncounters: [{"speciesId":"tangela","minLevel":41,"maxLevel":41,"weight":30},{"speciesId":"ponyta","minLevel":42,"maxLevel":42,"weight":30},{"speciesId":"arbok","minLevel":42,"maxLevel":42,"weight":20},{"speciesId":"rapidash","minLevel":44,"maxLevel":44,"weight":10},{"speciesId":"doduo","minLevel":41,"maxLevel":41,"weight":5},{"speciesId":"dodrio","minLevel":43,"maxLevel":43,"weight":5}],
 });
 
@@ -6459,6 +6518,16 @@ buildMapFromBlk({
   grassEncounters: [{"speciesId":"tangela","minLevel":30,"maxLevel":35,"weight":50},{"speciesId":"rattata","minLevel":25,"maxLevel":25,"weight":30},{"speciesId":"raticate","minLevel":20,"maxLevel":20,"weight":10},{"speciesId":"mrmime","minLevel":28,"maxLevel":30,"weight":10}],
 });
 // >>> phase15 specs end
+
+buildMapFromBlk({
+  id: 'battle_tower_outside',
+  name: 'Battle Tower Outside',
+  tileset: 'battle_tower_outside',
+  blkFile: 'maps__BattleTowerOutside.blk',
+  blocksW: 10,
+  blocksH: 14,
+  roofGroup: 'ci', // MapGroup_Cianwood (22): olivine roof graphics, group 22 roof colours
+});
 
 console.log(`Total authentic 64x64 quadrant PNGs generated: ${generatedTiles.size}`);
 console.log('TILE_LIST_JSON=' + JSON.stringify(Array.from(generatedTiles).sort()));

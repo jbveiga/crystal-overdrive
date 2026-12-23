@@ -87,7 +87,7 @@ describe('TICKET-WORLD-GLITTER-LIGHTHOUSE-COMPLETE-01: Glitter Lighthouse Multi-
         x: 3,
         y: 9,
         dir: 'UP',
-        species: ['fearow'],
+        species: ['pidgey', 'pidgey', 'pidgey', 'pidgey', 'pidgey'],
       },
       {
         mapId: 'olivine_lighthouse_3f',
@@ -95,7 +95,7 @@ describe('TICKET-WORLD-GLITTER-LIGHTHOUSE-COMPLETE-01: Glitter Lighthouse Multi-
         x: 9,
         y: 2,
         dir: 'DOWN',
-        species: ['poliwhirl', 'poliwhirl'],
+        species: ['poliwhirl'],
       },
       {
         mapId: 'olivine_lighthouse_3f',
@@ -135,7 +135,7 @@ describe('TICKET-WORLD-GLITTER-LIGHTHOUSE-COMPLETE-01: Glitter Lighthouse Multi-
         x: 8,
         y: 3,
         dir: 'LEFT',
-        species: ['spearow', 'fearow'],
+        species: ['spearow', 'fearow', 'spearow'],
       },
     ];
 

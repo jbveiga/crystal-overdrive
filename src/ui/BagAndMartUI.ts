@@ -8,6 +8,7 @@
  */
 
 import type { PokemonInstance, SpeedMultiplier } from '../types/game';
+import type { FishingRod } from '../world/fishingData';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EvolutionManager } from '../world/EvolutionManager';
 import {
@@ -17,6 +18,8 @@ import {
   MART_POKEBALL_CATALOG,
   INFINITE_TMS,
   EVOLUTION_STONE_CATALOG,
+  CATALOG_RENDERED_ITEM_IDS,
+  formatBagItemName,
   normalizeTmId,
   deduplicateAndSortTms,
   type BagInventory,
@@ -30,6 +33,7 @@ import {
 import { BagPartyTargetRenderer } from './bag/BagPartyTargetRenderer';
 import { PokeMartRenderer } from './bag/PokeMartRenderer';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
+import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
 
 // Re-export catalogs and types for 100% backward compatibility
 export type {
@@ -47,6 +51,8 @@ export {
   MART_POKEBALL_CATALOG,
   INFINITE_TMS,
   EVOLUTION_STONE_CATALOG,
+  CATALOG_RENDERED_ITEM_IDS,
+  formatBagItemName,
   normalizeTmId,
   deduplicateAndSortTms,
 };
@@ -64,6 +70,9 @@ export class BagAndMartUI {
   private onInventoryChanged?: () => void;
   private onUseItemfinder?: () => void;
   private onUseRepel?: (steps: number, itemName: string) => void;
+  private onUseFishingRod?: (rod: FishingRod) => void;
+  public fieldHooks: FieldHooks = {};
+  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -90,9 +99,8 @@ export class BagAndMartUI {
     this.createUI();
   }
 
-  public setOnUseRepel(handler: (steps: number, itemName: string) => void): void {
-    this.onUseRepel = handler;
-  }
+  public setOnUseRepel(handler: (steps: number, itemName: string) => void): void { this.onUseRepel = handler; }
+  public setOnUseFishingRod(handler: (rod: FishingRod) => void): void { this.onUseFishingRod = handler; }
 
   public setSpeedMultiplier(speed: SpeedMultiplier): void {
     this.speedMultiplier = speed;
@@ -317,6 +325,7 @@ export class BagAndMartUI {
       this.selectedPartyIndex = 0;
     }
     this.switchTab(safeTab);
+    this.attachKeyHandler();
   }
 
   public openMart(martId?: string): void {
@@ -339,10 +348,33 @@ export class BagAndMartUI {
 
     this.updateHeaderDisplay();
     this.renderMartTab();
+    this.attachKeyHandler();
   }
 
   public hide(): void {
+    this.detachKeyHandler();
     this.bagModal.style.display = 'none';
+  }
+
+  private attachKeyHandler(): void {
+    this.detachKeyHandler();
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    this.boundKeyHandler = (e: KeyboardEvent) => {
+      if (!this.isOpen()) return;
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        e.preventDefault();
+        BattleAudio.playMenuSound('CANCEL');
+        this.hide();
+      }
+    };
+    window.addEventListener('keydown', this.boundKeyHandler);
+  }
+
+  private detachKeyHandler(): void {
+    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('keydown', this.boundKeyHandler);
+      this.boundKeyHandler = null;
+    }
   }
 
   private showFeedback(message: string, isError: boolean = false): void {
@@ -387,7 +419,7 @@ export class BagAndMartUI {
       inventory: this.inventory,
       hideModal: () => this.hide(),
       showFeedback: (msg, isErr) => this.showFeedback(msg, isErr),
-      onInventoryChanged: this.onInventoryChanged,
+      onInventoryChanged: this.onInventoryChanged, onEvolved: this.fieldHooks.onEvolved,
     });
   }
 
@@ -426,6 +458,9 @@ export class BagAndMartUI {
     const ownedItems = MART_MEDICINE_CATALOG.filter((m) => (this.inventory.items?.[m.id] ?? 0) > 0);
     const ownedRepels = MART_REPEL_CATALOG.filter((r) => (this.inventory.items?.[r.id] ?? 0) > 0);
     const ownedStones = EVOLUTION_STONE_CATALOG.filter((s) => this.getOwnedStoneCount(s) > 0);
+    const otherItems = Object.entries(this.inventory.items || {})
+      .filter((entry): entry is [string, number] => (entry[1] ?? 0) > 0 && !CATALOG_RENDERED_ITEM_IDS.has(entry[0]))
+      .sort(([a], [b]) => formatBagItemName(a).localeCompare(formatBagItemName(b)));
     const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(
       this.inventory,
       Boolean(this.onUseItemfinder)
@@ -435,6 +470,7 @@ export class BagAndMartUI {
       ownedItems.length === 0 &&
       ownedRepels.length === 0 &&
       ownedStones.length === 0 &&
+      otherItems.length === 0 &&
       ownedKeyItems.length === 0 &&
       !this.onUseItemfinder &&
       !hasBerries
@@ -593,32 +629,21 @@ export class BagAndMartUI {
         ">SCAN NEARBY</button>
       `;
       const scanBtn = finderCard.querySelector('.use-itemfinder-btn') as HTMLButtonElement;
-      scanBtn.addEventListener('click', () => {
-        this.hide();
-        this.onUseItemfinder?.();
-      });
+      scanBtn.addEventListener('click', () => { this.hide(); this.onUseItemfinder?.(); });
       container.appendChild(finderCard);
     }
 
-    BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems);
-
-    const berryEntries = Object.entries(this.inventory.berries || {}).filter(([, c]) => (c ?? 0) > 0);
-    for (const [berryId, count] of berryEntries) {
-      const berryCard = document.createElement('div');
-      berryCard.style.cssText = CARD_STYLE;
-      const formattedName = berryId.replace(/[_-]+/g, ' ').toUpperCase();
-      berryCard.innerHTML = `
-        <div style="flex: 1;">
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <span style="font-weight: 800; color: #F43F5E; font-size: 14px;">🍒 ${formattedName}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #BE123C; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">BERRY / APRICORN</span>
-          </div>
-          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Picked fresh from a fruit-bearing tree in Johto or Kanto.</div>
-        </div>
-        <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FB7185;">x${count}</div>
-      `;
-      container.appendChild(berryCard);
-    }
+    BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems, { onUseFishingRod: this.onUseFishingRod, onHideBag: () => this.hide() });
+    const healButton = (bucket: Partial<Record<string, number>>) =>
+      BagPartyTargetRenderer.healButtons({
+        bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged,
+        showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab(),
+      });
+    const fieldItems = (bucket: Partial<Record<string, number>>) => BagFieldItems.decorator({ ...this.fieldHooks, bucket, target: targetPkmn,
+      onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), hideBag: () => this.hide(), reRender: () => { if (this.isOpen()) this.renderItemsTab(); } });
+    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), fieldItems(this.inventory.items));
+    const berries = (this.inventory.berries ||= {});
+    BagPartyTargetRenderer.renderBerryCards(container, Object.entries(berries).filter(([, c]) => (c ?? 0) > 0), healButton(berries), fieldItems(berries));
   }
 
   public setActiveTeachingTM(tm: TMDefinition | null): void {

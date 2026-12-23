@@ -52,7 +52,7 @@ describe('BUGFIX-POST-REFACTOR-AUDIT-01: Regression Invariant Tests', () => {
       expect(frames.sideWalk2).toBeDefined();
 
       // Verify exact 16x32 dimensions and horizontal frame offsets
-      const verifyFrame = (tex: Texture, expectedIdx: number) => {
+      const verifyFrame = (tex: import('pixi.js').Texture, expectedIdx: number) => {
         expect(tex.frame.width).toBe(16);
         expect(tex.frame.height).toBe(32);
         expect(tex.frame.y).toBe(0);

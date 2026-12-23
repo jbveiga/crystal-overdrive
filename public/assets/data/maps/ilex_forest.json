@@ -4883,16 +4883,16 @@
     {
       "x": 3,
       "y": 42,
-      "targetMapId": "azalea_town",
-      "targetX": 2,
-      "targetY": 10
+      "targetMapId": "ilex_forest_azalea_gate",
+      "targetX": 0,
+      "targetY": 4
     },
     {
       "x": 3,
       "y": 43,
-      "targetMapId": "azalea_town",
-      "targetX": 2,
-      "targetY": 11
+      "targetMapId": "ilex_forest_azalea_gate",
+      "targetX": 0,
+      "targetY": 5
     }
   ],
   "bgEvents": [

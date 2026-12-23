@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createNpcsByMap } from '../src/world/npcData';
-import type { NpcSpriteType } from '../src/rendering/npcSprites';
+import type { NpcSpriteType } from '../src/world/GridPhysics';
 
 interface MapJson {
   id: string;
@@ -347,8 +347,15 @@ describe('NPC Path and Sprite Audit', () => {
       for (const n of npcs) {
         checkedNpcs++;
 
-        // 1. Warp overlap check (for human/pokemon NPCs, excluding puzzle boulders that bridge holes)
-        if (mapData.warps && mapData.warps.length > 0 && !OBSTACLE_SPRITES.has(n.spriteType || '')) {
+        // 1. Warp overlap check (for human/pokemon NPCs, excluding puzzle boulders that bridge holes
+        // and canonical pokecrystal doorway blockers such as wise_trio_room_sage_3 at (7,5) per maps__WiseTriosRoom.asm)
+        const CANONICAL_WARP_BLOCKERS = new Set(['wise_trio_room_sage_3']);
+        if (
+          mapData.warps &&
+          mapData.warps.length > 0 &&
+          !OBSTACLE_SPRITES.has(n.spriteType || '') &&
+          !CANONICAL_WARP_BLOCKERS.has(n.id)
+        ) {
           const overlapsWarp = mapData.warps.some((w) => w.x === n.x && w.y === n.y);
           expect(
             overlapsWarp,

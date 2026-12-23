@@ -38,7 +38,7 @@ describe('GitHub Issues #22 & #23 Regression & Validation Suite', () => {
         collisionGrid: new Array(100).fill(0),
         tileMap: new Array(100).fill('test'),
         warps: [],
-        doors: [],
+        tileSize: 64, groundLayer: [], objectLayer: [], connections: {}, grassEncounters: [],
         bgEvents: [],
       };
       const westWarp: WarpEvent = { x: 0, y: 5, targetMapId: 'west_route', targetX: 10, targetY: 10 };

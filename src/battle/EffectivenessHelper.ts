@@ -342,6 +342,12 @@ export class EffectivenessHelper {
       'repeat-ball': { topColor: 0xdc2626, accentColor: 0xfacc15, bottomColor: 0xf8fafc },
       'nest-ball': { topColor: 0x65a30d, accentColor: 0xeab308, bottomColor: 0xf8fafc },
       'dream-ball': { topColor: 0xec4899, accentColor: 0xa855f7, bottomColor: 0xfbcfe8 },
+      'lure-ball': { topColor: 0x0ea5e9, accentColor: 0xef4444, bottomColor: 0xf8fafc },
+      'level-ball': { topColor: 0x1e293b, accentColor: 0xfacc15, bottomColor: 0xef4444 },
+      'heavy-ball': { topColor: 0x475569, accentColor: 0x3b82f6, bottomColor: 0xf8fafc },
+      'love-ball': { topColor: 0xf472b6, accentColor: 0xfce7f3, bottomColor: 0xf8fafc },
+      'friend-ball': { topColor: 0x16a34a, accentColor: 0xfacc15, bottomColor: 0xf8fafc },
+      'moon-ball': { topColor: 0x1e293b, accentColor: 0x0ea5e9, bottomColor: 0xfacc15 },
     };
     const entry = table[normalizedId] ?? table['poke-ball'];
     return {

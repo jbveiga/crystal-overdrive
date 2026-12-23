@@ -15,6 +15,7 @@
  * - Mobile:  08e0f772bb264d5abb00151e81e7712a
  */
 import type { PokemonInstance } from '../types/game';
+import { PokemonFactory } from '../battle/PokemonFactory';
 import { calculateJudgeScore, getJudgeGrade } from '../world/BugContestManager';
 
 export interface BugContestSpecimenSwapModalOptions {
@@ -119,7 +120,7 @@ export class BugContestSpecimenSwapModal {
             ">
               <img
                 src="./assets/sprites/pokemon/${pkmn.speciesId.toLowerCase()}_front.png"
-                alt="${pkmn.nickname || pkmn.speciesId}"
+                alt="${PokemonFactory.formatSpeciesName(pkmn.speciesId)}"
                 style="width: 64px; height: 64px; image-rendering: pixelated;"
                 onerror="this.onerror=null;this.src='./assets/sprites/pokemon/caterpie_front.png';"
               />

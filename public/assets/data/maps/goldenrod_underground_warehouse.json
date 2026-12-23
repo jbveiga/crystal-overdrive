@@ -1109,9 +1109,9 @@
     {
       "x": 18,
       "y": 1,
-      "targetMapId": "goldenrod_dept_store_1f",
-      "targetX": 7,
-      "targetY": 7
+      "targetMapId": "goldenrod_dept_store_b1f",
+      "targetX": 17,
+      "targetY": 2
     }
   ],
   "bgEvents": [

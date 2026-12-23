@@ -9,9 +9,9 @@
 
 import type { Direction, SpeedMultiplier, RoamerState, TouchControlStyle } from '../types/game';
 import { eventBus } from '../core/EventBus';
-import { BattleAudio } from '../audio/BattleAudio';
 import { OverworldTouchAndKeyController } from './hud/OverworldTouchAndKeyController';
 import { OverworldCutsceneAndPokegearModals } from './hud/OverworldCutsceneAndPokegearModals';
+import { OverworldDialogueChoiceController } from './hud/OverworldDialogueChoiceController';
 import { getOverworldHudTemplateHtml, getOverworldHudResponsiveStyles } from './OverworldHUDTemplate';
 import { updateRouteNameBanner } from './OverworldSignpostBanner';
 
@@ -67,6 +67,7 @@ export class OverworldHUD {
   private dialogueText!: HTMLDivElement;
   private dialoguePrompt!: HTMLDivElement;
   private dialogueChoiceBox!: HTMLDivElement;
+  private dialogueMenuBox!: HTMLDivElement;
   private dialoguePages: string[] = [];
   private dialoguePageIndex: number = 0;
   private dialogueCharIndex: number = 0;
@@ -75,11 +76,7 @@ export class OverworldHUD {
   private dialogueOnComplete?: () => void;
   private dialogueOnPageChange?: (pageIndex: number) => void;
   private dialogueActive: boolean = false;
-  private choicePending: boolean = false;
-  private choiceActive: boolean = false;
-  private choiceIndex: 0 | 1 = 0;
-  private choiceLabels: [string, string] = ['YES', 'NO'];
-  private choiceOnSelect?: (choice: 'YES' | 'NO') => void;
+  private choiceController!: OverworldDialogueChoiceController;
   private rootElement!: HTMLDivElement;
   private options: OverworldHUDOptions;
   private touchAndKeyController!: OverworldTouchAndKeyController;
@@ -113,8 +110,9 @@ export class OverworldHUD {
       cancelChoice: () => this.cancelChoice(),
       isModalOpen: this.options.isModalOpen,
       isPokegearOpen: () => this.isPokegearOpen(),
+      closePokegear: () => this.closePokegear(),
       onInteract: () => {
-        if (this.choiceActive) {
+        if (this.choiceController.isOpen()) {
           this.confirmChoice();
         } else if (this.dialogueActive) {
           this.advanceDialogue();
@@ -234,23 +232,20 @@ export class OverworldHUD {
     this.dialogueText = this.rootElement.querySelector('#dialogue-text') as HTMLDivElement;
     this.dialoguePrompt = this.rootElement.querySelector('#dialogue-prompt') as HTMLDivElement;
     this.dialogueChoiceBox = this.rootElement.querySelector('#dialogue-choice-box') as HTMLDivElement;
-
-    const choiceYesBtn = this.rootElement.querySelector('#dialogue-choice-yes') as HTMLButtonElement | null;
-    const choiceNoBtn = this.rootElement.querySelector('#dialogue-choice-no') as HTMLButtonElement | null;
-    choiceYesBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!this.choiceActive) return;
-      this.choiceIndex = 0;
-      this.renderChoiceBoxCursor();
-      this.confirmChoice();
+    this.dialogueMenuBox = this.rootElement.querySelector('#dialogue-menu-box') as HTMLDivElement;
+    this.choiceController = new OverworldDialogueChoiceController({
+      dialogueChoiceBox: this.dialogueChoiceBox,
+      dialogueMenuBox: this.dialogueMenuBox,
+      dialoguePrompt: this.dialoguePrompt,
+      onFinalize: () => {
+        if (this.dialogueTypeTimer) clearInterval(this.dialogueTypeTimer);
+        this.dialogueTypeTimer = undefined;
+        this.dialogueActive = false;
+        this.dialogueBox.style.display = 'none';
+        this.touchAndKeyController.computeActiveDirection();
+      },
     });
-    choiceNoBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!this.choiceActive) return;
-      this.choiceIndex = 1;
-      this.renderChoiceBoxCursor();
-      this.confirmChoice();
-    });
+    this.choiceController.bindYesNoButtons(this.rootElement);
 
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', () => {
@@ -259,7 +254,6 @@ export class OverworldHUD {
     }
 
     const startMenuBtn = this.startMenuButton;
-    const pokegearModal = this.rootElement.querySelector('#pokegear-modal') as HTMLDivElement;
     const closePokegearBtn = this.rootElement.querySelector('#close-pokegear-btn') as HTMLButtonElement;
     const roamerStatusList = this.rootElement.querySelector('#roamer-status-list') as HTMLDivElement;
 
@@ -281,7 +275,7 @@ export class OverworldHUD {
     this.dialogueBox.addEventListener('click', () => this.advanceDialogue());
 
     closePokegearBtn.addEventListener('click', () => {
-      pokegearModal.style.display = 'none';
+      this.closePokegear();
     });
 
     this.speedButton?.addEventListener('click', (e) => {
@@ -339,82 +333,40 @@ export class OverworldHUD {
   }
 
   public isChoiceOpen(): boolean {
-    return this.choiceActive;
-  }
-
-  private renderChoiceBoxCursor(): void {
-    if (!this.dialogueChoiceBox) return;
-    const cursor0 = this.dialogueChoiceBox.querySelector('#dialogue-choice-cursor-0') as HTMLElement | null;
-    const cursor1 = this.dialogueChoiceBox.querySelector('#dialogue-choice-cursor-1') as HTMLElement | null;
-    const btn0 = this.dialogueChoiceBox.querySelector('#dialogue-choice-yes') as HTMLElement | null;
-    const btn1 = this.dialogueChoiceBox.querySelector('#dialogue-choice-no') as HTMLElement | null;
-    const label0 = this.dialogueChoiceBox.querySelector('#dialogue-choice-label-0') as HTMLElement | null;
-    const label1 = this.dialogueChoiceBox.querySelector('#dialogue-choice-label-1') as HTMLElement | null;
-
-    if (label0) label0.innerText = this.choiceLabels[0];
-    if (label1) label1.innerText = this.choiceLabels[1];
-    if (cursor0) cursor0.innerText = this.choiceIndex === 0 ? '▶' : '';
-    if (cursor1) cursor1.innerText = this.choiceIndex === 1 ? '▶' : '';
-    if (btn0) btn0.style.background = this.choiceIndex === 0 ? 'rgba(56, 189, 248, 0.2)' : 'transparent';
-    if (btn1) btn1.style.background = this.choiceIndex === 1 ? 'rgba(56, 189, 248, 0.2)' : 'transparent';
+    return this.choiceController.isOpen();
   }
 
   private showPendingChoiceIfReady(): void {
     if (
-      this.choicePending &&
+      this.choiceController.isPending() &&
       this.dialoguePageIndex === this.dialoguePages.length - 1 &&
       this.dialogueCharIndex >= (this.dialoguePages[this.dialoguePageIndex] || '').length
     ) {
-      this.choiceActive = true;
-      this.renderChoiceBoxCursor();
-      if (this.dialogueChoiceBox) {
-        this.dialogueChoiceBox.style.display = 'flex';
-      }
-      this.dialoguePrompt.innerHTML = '<span>▲/▼ Select • A/Enter Confirm</span>';
-      this.dialoguePrompt.style.opacity = '1';
+      this.choiceController.showPendingIfReady();
     }
   }
 
   public moveChoiceCursor(delta: -1 | 1): void {
-    if (!this.choiceActive) return;
-    const next: 0 | 1 = delta < 0 ? 0 : 1;
-    if (next !== this.choiceIndex) {
-      this.choiceIndex = next;
-      BattleAudio.playMenuSound('CURSOR');
-      this.renderChoiceBoxCursor();
-    }
+    this.choiceController.moveCursor(delta);
   }
 
   public confirmChoice(): void {
-    if (!this.choiceActive) return;
-    const selected: 'YES' | 'NO' = this.choiceIndex === 0 ? 'YES' : 'NO';
-    BattleAudio.playMenuSound(selected === 'YES' ? 'CONFIRM' : 'CANCEL');
-    this.finalizeChoice(selected);
+    this.choiceController.confirm();
   }
 
   public cancelChoice(): void {
-    if (!this.choiceActive) return;
-    this.choiceIndex = 1;
-    this.renderChoiceBoxCursor();
-    BattleAudio.playMenuSound('CANCEL');
-    this.finalizeChoice('NO');
+    this.choiceController.cancel();
   }
 
-  private finalizeChoice(selected: 'YES' | 'NO'): void {
-    if (this.dialogueTypeTimer) clearInterval(this.dialogueTypeTimer);
-    this.dialogueTypeTimer = undefined;
-    this.choicePending = false;
-    this.choiceActive = false;
-    if (this.dialogueChoiceBox) {
-      this.dialogueChoiceBox.style.display = 'none';
-    }
-    this.dialogueActive = false;
-    this.dialogueBox.style.display = 'none';
-    this.touchAndKeyController.computeActiveDirection();
-
-    const cb = this.choiceOnSelect;
-    this.choiceOnSelect = undefined;
-    if (cb) cb(selected);
+  public openMenuDialogue(
+    pages: string[],
+    speaker: string | undefined,
+    options: Array<{ label: string; value: string }>,
+    onSelect: (value: string | null) => void
+  ): void {
+    if (!pages || pages.length === 0 || !options || options.length === 0) return;
+    this.choiceController.prepareMenuChoice(options, onSelect);
+    this.openDialogue(pages, speaker, undefined, undefined, true);
   }
 
   public openChoiceDialogue(
@@ -424,15 +376,7 @@ export class OverworldHUD {
     options?: { yesLabel?: string; noLabel?: string; defaultChoice?: 'YES' | 'NO' }
   ): void {
     if (!pages || pages.length === 0) return;
-    this.choicePending = true;
-    this.choiceActive = false;
-    this.choiceIndex = options?.defaultChoice === 'NO' ? 1 : 0;
-    this.choiceLabels = [options?.yesLabel || 'YES', options?.noLabel || 'NO'];
-    this.choiceOnSelect = onSelect;
-    if (this.dialogueChoiceBox) {
-      this.dialogueChoiceBox.style.display = 'none';
-    }
-
+    this.choiceController.prepareYesNoChoice(onSelect, options);
     this.openDialogue(pages, speaker, undefined, undefined, true);
   }
 
@@ -447,12 +391,7 @@ export class OverworldHUD {
     if (this.dialogueTypeTimer) clearInterval(this.dialogueTypeTimer);
 
     if (!keepChoicePending) {
-      this.choicePending = false;
-      this.choiceActive = false;
-      this.choiceOnSelect = undefined;
-      if (this.dialogueChoiceBox) {
-        this.dialogueChoiceBox.style.display = 'none';
-      }
+      this.choiceController.clearAll();
     }
 
     this.dialoguePages = pages;
@@ -517,7 +456,7 @@ export class OverworldHUD {
       return;
     }
 
-    if (this.choiceActive) {
+    if (this.choiceController.isOpen()) {
       this.confirmChoice();
       return;
     }
@@ -531,7 +470,7 @@ export class OverworldHUD {
       return;
     }
 
-    if (this.choicePending) {
+    if (this.choiceController.isPending()) {
       this.showPendingChoiceIfReady();
       return;
     }
@@ -645,6 +584,10 @@ export class OverworldHUD {
 
   public openPokegear(): void {
     this.cutsceneModals.openPokegear();
+  }
+
+  public closePokegear(): void {
+    this.cutsceneModals.closePokegear();
   }
 
   public isPokegearOpen(): boolean {

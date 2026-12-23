@@ -239,7 +239,7 @@ describe('Global :focus-visible outline & outline suppression guard', () => {
   it('renders NamingModalUI #rival-name-input without outline: none while preserving styling and input handling', () => {
     const container = createMockContainer('overworld-hud-container', doc);
     const modal = new NamingModalUI('overworld-hud-container');
-    modal.open({ defaultName: 'SILVER', onConfirm: () => {} });
+    modal.open({ onConfirm: () => {} }, 'SILVER');
 
     const rawStyle = extractRawStyleAttr(container.innerHTML, 'rival-name-input');
     expect(rawStyle).not.toBeNull();
