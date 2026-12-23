@@ -113,7 +113,13 @@
 - [ ] Mart selling: `dome_fossil`, `helix_fossil`, `old_amber`, `oran-berry` and `pecha-berry` do not exist in Crystal and have no sell price.
 - [ ] Mart selling: Pearl, Big Pearl, TinyMushroom and BigMushroom can be sold but nothing in the game gives them yet.
 - [ ] Mart selling has no live browser check yet (Vitest mock DOM only).
-- [ ] Out-of-battle use buttons/effects for non-Mart items now rendered in `BagAndMartUI.ts` (`hyper-potion`, `max-potion`, `full-restore`, `burn-heal`, `ice-heal`, `full-heal`, `max-revive`, `escape-rope`, `ether`, `rare-candy`, etc.) are not yet wired in the overworld Bag.
+- [x] Healing items (HP, status, revival, herbs, berries, drinks, Sacred Ash) can be used from the overworld Bag (`src/core/healingItems.ts`, task 089).
+- [ ] Still no Bag use: `ether`, `max-ether`, `elixer`, `max-elixer`, `mysteryberry` (PP; Ether needs a move picker), `pp-up`, `rare-candy`, `escape-rope`.
+- [ ] Heal amounts, status cures (incl. Ice Berry = burn, Burnt Berry = freeze) and herb friendship drops in `healingItems.ts` are Gen 2 values written from memory: `data/items/heal_hp.asm`, `heal_status.asm` and `data/events/happiness_changes.asm` are not vendored.
+- [ ] `oran-berry` / `pecha-berry` (Ruins of Alph vault) are not Crystal items; they act as Berry / PSNCureBerry. Decide whether the vault should give the original items.
+- [ ] Battle Bag gaps: no herbs, RageCandyBar or status berries in `BATTLE_ITEM_CATALOG`, and it does not look up the underscore keys (`energy_root`, `gold_berry`, ...). Not changed by task 089.
+- [ ] `BattleItemAndResidualExecutor.ts` clears any status for `ice-berry` / `burnt-berry`, while the Bag cures only burn / only freeze; align the battle side.
+- [ ] Healing Bag buttons not checked in a live browser.
 - [ ] `scripts/pokecrystal_raw/` in this workspace does not include `data/items/names.asm`; `ITEM_DISPLAY_NAMES` in `src/ui/bag/BagItemCatalogs.ts` uses canonical Gen II Crystal item names matching existing Bag/Battle catalogs.
 - [ ] Live browser visual verification of the newly rendered Bag item cards has not been performed yet (verified via Vitest DOM tests only).
 - [ ] `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, wild encounters, overworld/bug-contest asm, and palette/gfx files only (no menu/dialog UI asm files).

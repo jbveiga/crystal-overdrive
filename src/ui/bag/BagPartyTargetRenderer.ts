@@ -2,9 +2,9 @@
  * @fileoverview BagPartyTargetRenderer domain module implementation.
  * @module ui/bag/BagPartyTargetRenderer
  * @role BagPartyTargetRenderer Component
- * @exports KeyItemCardEntry, PartySelectorContext, UseStoneContext, UseMedicineContext, UseRepelContext, BagPartyTargetRenderer
+ * @exports KeyItemCardEntry, PartySelectorContext, UseStoneContext, UseMedicineContext, UseHealingContext, HealButtonOptions, UseRepelContext,BagPartyTargetRenderer
  * @layer ui
- * @sections L1-25: Micro-Header & Imports | L26-435: Party/Stone/Medicine/Repel Helpers | L436-499: Key Item Card Renderer
+ * @sections L1-85: Micro-Header, Imports & Contexts | L86-468: Party/Stone/Medicine/Healing/Repel Helpers | L469-end: Item Card Renderers
  */
 
 import type { PokemonInstance } from '../../types/game';
@@ -14,6 +14,7 @@ import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import type { FishingRod } from '../../world/fishingData';
+import { applyHealingItem, applySacredAsh, getHealingItem } from '../../core/healingItems';
 import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteractions';
 import {
   CARD_STYLE,
@@ -56,6 +57,21 @@ export interface UseMedicineContext {
   showFeedback: (msg: string, isError?: boolean) => void;
   onInventoryChanged?: () => void;
   reRender: () => void;
+}
+
+export interface UseHealingContext {
+  itemId: string;
+  bucket: Partial<Record<string, number>>;
+  party: PokemonInstance[];
+  target: PokemonInstance | undefined;
+  showFeedback: (msg: string, isError?: boolean) => void;
+  onInventoryChanged?: () => void;
+  reRender: () => void;
+}
+
+export interface HealButtonOptions {
+  targetName: string | undefined;
+  onUse: (itemId: string) => void;
 }
 
 export interface UseRepelContext {
@@ -116,8 +132,8 @@ export class BagPartyTargetRenderer {
       `;
 
       const statusBadge =
-        pkmn.status !== 'NONE'
-          ? `<span style="background: #EE4238; color: #FFFFFF; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${pkmn.status}</span>`
+        pkmn.status && pkmn.status !== 'NONE'
+          ?`<span style="background: #EE4238; color: #FFFFFF; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${pkmn.status}</span>`
           : '';
 
       const canAnyOwnedStoneEvolve =
@@ -281,41 +297,17 @@ export class BagPartyTargetRenderer {
     const currentCount = inventory.items[med.id] ?? 0;
     if (currentCount <= 0) return false;
 
-    if (
-      med.id === 'potion' ||
-      med.id === 'super-potion' ||
-      med.id === 'moomoo-milk' ||
-      med.id === 'fresh-water' ||
-      med.id === 'soda-pop' ||
-      med.id === 'lemonade'
-    ) {
-      if (target.currentHp <= 0) {
-        BattleAudio.playMenuSound('CANCEL');
-        showFeedback(`${target.nickname} has fainted! Use a Revive first.`, true);
-        return false;
-      }
-      if (target.currentHp >= target.stats.hp) {
-        BattleAudio.playMenuSound('CANCEL');
-        showFeedback(`It won't have any effect! (${target.nickname} is already at full HP)`, true);
-        return false;
-      }
-      const healAmount =
-        med.id === 'potion'
-          ? 20
-          : med.id === 'super-potion' || med.id === 'fresh-water'
-          ? 50
-          : med.id === 'soda-pop'
-          ? 60
-          : med.id === 'lemonade'
-          ? 80
-          : 100;
-      const before = target.currentHp;
-      target.currentHp = Math.min(target.stats.hp, target.currentHp + healAmount);
-      const recovered = target.currentHp - before;
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`💖 ${target.nickname}'s HP was restored by ${recovered} point(s)!`);
-    } else if (med.id === 'hp-up') {
+    if (getHealingItem(med.id)) {
+      return this.useHealingItem({ ...ctx, itemId: med.id, bucket: inventory.items, party: [] });
+    }
+
+    if (target.isEgg) {
+      BattleAudio.playMenuSound('CANCEL');
+      showFeedback("It won't have any effect on an EGG!", true);
+      return false;
+    }
+
+    if (med.id === 'hp-up') {
       target.stats.hp += 4;
       target.currentHp += 4;
       if (target.baseStats) target.baseStats.hp += 2;
@@ -367,53 +359,53 @@ export class BagPartyTargetRenderer {
       inventory.items[med.id] = currentCount - 1;
       BattleAudio.playMenuSound('HEAL');
       showFeedback(`✨ Used ${med.name} on ${target.nickname}! Readiness and friendship rose.`);
-    } else if (med.id === 'antidote') {
-      if (target.status !== 'PSN' && target.status !== 'TOX') {
-        BattleAudio.playMenuSound('CANCEL');
-        showFeedback(`It won't have any effect on ${target.nickname}!`, true);
-        return false;
-      }
-      target.status = 'NONE';
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`✨ ${target.nickname} was cured of its poisoning!`);
-    } else if (med.id === 'parlyz-heal') {
-      if (target.status !== 'PAR') {
-        BattleAudio.playMenuSound('CANCEL');
-        showFeedback(`It won't have any effect on ${target.nickname}!`, true);
-        return false;
-      }
-      target.status = 'NONE';
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`✨ ${target.nickname} was cured of paralysis!`);
-    } else if (med.id === 'awakening') {
-      if (target.status !== 'SLP') {
-        BattleAudio.playMenuSound('CANCEL');
-        showFeedback(`It won't have any effect on ${target.nickname}!`, true);
-        return false;
-      }
-      target.status = 'NONE';
-      target.sleepTurns = 0;
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`✨ ${target.nickname} woke up!`);
-    } else if (med.id === 'revive') {
-      if (target.currentHp > 0) {
-        BattleAudio.playMenuSound('CANCEL');
-        showFeedback(`${target.nickname} hasn't fainted!`, true);
-        return false;
-      }
-      target.currentHp = Math.max(1, Math.floor(target.stats.hp / 2));
-      target.status = 'NONE';
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`💎 ${target.nickname} recovered from fainting!`);
     }
 
     reRender();
     if (onInventoryChanged) onInventoryChanged();
     return true;
+  }
+
+  /** Uses one healing item out of `bucket[itemId]`; nothing is consumed when it would have no effect. */
+  public static useHealingItem(ctx: UseHealingContext): boolean {
+    const { itemId, bucket, party, target, showFeedback, onInventoryChanged, reRender } = ctx;
+    const def = getHealingItem(itemId);
+    const count = bucket[itemId] ?? 0;
+    if (!def || count <= 0) return false;
+    const result = def.wholeParty ? applySacredAsh(party) : target ? applyHealingItem(target, def) : null;
+    if (!result) return false;
+    if (!result.ok) {
+      BattleAudio.playMenuSound('CANCEL');
+      showFeedback(result.message, true);
+      return false;
+    }
+    bucket[itemId] = count - 1;
+    BattleAudio.playMenuSound('HEAL');
+    showFeedback(result.message);
+    reRender();
+    onInventoryChanged?.();
+    return true;
+  }
+
+  public static healButtons(ctx: Omit<UseHealingContext, 'itemId'>): HealButtonOptions {
+    return {
+      targetName: ctx.target?.nickname,
+      onUse: (itemId) => {
+        this.useHealingItem({ ...ctx, itemId });
+      },
+    };
+  }
+
+  private static appendHealButton(card: HTMLElement, itemId: string, heal?: HealButtonOptions): void {
+    const def = getHealingItem(itemId);
+    if (!heal || !def) return;
+    const btn = document.createElement('button');
+    btn.className = 'use-heal-btn';
+    btn.style.cssText =
+      "background: #16A34A; color: white; border: 1.5px solid #22C55E; border-radius: 6px; padding: 8px 14px; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 0 #070B14;";
+    btn.textContent = `USE ON ${def.wholeParty ? 'PARTY' : (heal.targetName?.toUpperCase() ?? 'PARTY')}`;
+    btn.addEventListener('click', () => heal.onUse(itemId));
+    card.appendChild(btn);
   }
 
   public static useRepelItem(ctx: UseRepelContext): boolean {
@@ -534,7 +526,8 @@ export class BagPartyTargetRenderer {
 
   public static renderOtherItemCards(
     container: HTMLElement,
-    otherItems: Array<[string, number]>
+    otherItems: Array<[string, number]>,
+    heal?: HealButtonOptions
   ): void {
     for (const [itemId, count] of otherItems) {
       const itemCard = document.createElement('div');
@@ -552,13 +545,15 @@ export class BagPartyTargetRenderer {
       `;
       const nameSpan = itemCard.querySelector('.bag-item-name');
       if (nameSpan) nameSpan.textContent = `📦 ${formattedName}`;
+      this.appendHealButton(itemCard, itemId, heal);
       container.appendChild(itemCard);
     }
   }
 
   public static renderBerryCards(
     container: HTMLElement,
-    berryEntries: Array<[string, number | undefined]>
+    berryEntries: Array<[string, number | undefined]>,
+    heal?: HealButtonOptions
   ): void {
     for (const [berryId, count] of berryEntries) {
       const berryCard = document.createElement('div');
@@ -576,6 +571,7 @@ export class BagPartyTargetRenderer {
       `;
       const berryNameSpan = berryCard.querySelector('.bag-berry-name');
       if (berryNameSpan) berryNameSpan.textContent = `🍒 ${formattedName}`;
+      this.appendHealButton(berryCard, berryId, heal);
       container.appendChild(berryCard);
     }
   }

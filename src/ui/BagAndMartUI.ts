@@ -632,9 +632,15 @@ export class BagAndMartUI {
     }
 
     BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems, { onUseFishingRod: this.onUseFishingRod, onHideBag: () => this.hide() });
-    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems);
-    const berryEntries = Object.entries(this.inventory.berries || {}).filter(([, c]) => (c ?? 0) > 0);
-    BagPartyTargetRenderer.renderBerryCards(container, berryEntries);
+    const healButton = (bucket: Partial<Record<string, number>>) =>
+      BagPartyTargetRenderer.healButtons({
+        bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged,
+        showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab(),
+      });
+    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items));
+    const berries = (this.inventory.berries ||= {});
+    const berryEntries = Object.entries(berries).filter(([, c]) => (c ?? 0) > 0);
+    BagPartyTargetRenderer.renderBerryCards(container, berryEntries, healButton(berries));
   }
 
   public setActiveTeachingTM(tm: TMDefinition | null): void {

@@ -205,6 +205,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Save State Reconciler** | Save state hydration, save snapshot builder, default boot state, and initial map fallback resolution | `src/core/SaveStateReconciler.ts` | < 650 lines |
 | **Untrusted Text Sanitizer** | Strips `< > " &` from every string and key of loaded / imported saves and from typed nicknames | `src/core/textSanitizer.ts` | < 100 lines |
 | **TM/HM ID Utilities** | TM/HM identifier normalization, dedup and sort (re-exported by `BagItemCatalogs`) | `src/core/tmIds.ts` | < 100 lines |
+| **Field Healing Items** | Out-of-battle HP, status, revival, herb and berry effects used from the Bag | `src/core/healingItems.ts` | < 200 lines |
 | **Build Tag** | Commit hash and date written into `index.html` by `vite.config.ts`; shown on the title screen and in bug reports | `src/ui/buildId.ts` | < 50 lines |
 | **Smoke Check** | `npm run smoke` (after build): headless Chrome must boot the game, show the title screen and draw the overworld canvas from a seeded save | `scripts/smoke-check.cjs` | < 150 lines |
 | **Changed-Test Warning** | `npm run check:tests -- <base>`: warn-only report of edits to existing tests; self-test `tests/CheckTestChanges.test.ts` | `scripts/check-test-changes.cjs` | < 400 lines |
@@ -739,7 +740,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `mr_fujis_house.json` / `bills_older_sisters_house.json` / `LavenderAndSnorlaxInteractions.ts` / `mapBgmTable.ts` | `tests/world/missingKantoHouses.test.ts` | 16 | ✅ Covered | Mr. Fuji's House (Lavender Town) and Bill's Older Sister's House (Fuchsia City), 362 maps total: walks all 6 door tiles with real arrow keys, talks to all 7 original NPCs/Pokémon with real Enter presses (3 pet cries asserted) and reads both bookshelves. |
 | `ItemSellPrices.ts` / `PokeMartSellRenderer.ts` / `PokeMartRenderer.ts` | `tests/ui/martSelling.test.ts` | 8 | ✅ Covered | Mart selling through real clicks on `BagAndMartUI.openMart`: every sellable item, ball, berry and Apricorn at half price; key items, TMs, HMs and Master Ball absent; quantity bounds; CANCEL and Escape change nothing; all shop counters (no Sell at vending machines); 999999 wallet cap. |
 | `levelUpMoves.generated.ts` / `PokemonFactory.ts` | `tests/LevelUpMoves.test.ts` | 9 | ✅ Covered | All 251 species at 7 levels get the original `FillMoves` result (checked against the asm), Dex differences pinned, every NPC trainer Pokémon without listed moves, every learnable move resolves a round, move names shown in the real FIGHT menu for every species, and the 3 Elm starters taken with a real YES click. |
-| **Current Baseline** | **254 Suites** | **2894 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `core/healingItems.ts` / `BagAndMartUI.ts` / `BagPartyTargetRenderer.ts` | `tests/ui/bagHealingItems.test.ts` | 83 | ✅ Covered | Out-of-battle healing from the Bag through real clicks: every healing id from item balls, fruit trees, Herb Shop, Mart and gifts, under its stored spelling (`items` or `berries`); HP, status, count, friendship, and refusal (egg, fainted, full HP, wrong status) with nothing consumed. |
+| **Current Baseline** | **255 Suites** | **2977 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:
