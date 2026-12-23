@@ -253,6 +253,8 @@ export function getOverworldHudTemplateHtml(): string {
           padding: 8px 10px;
           flex-direction: column;
           gap: 4px;
+          max-height: min(320px, 45dvh);
+          overflow-y: auto;
           z-index: 48;
           pointer-events: auto;
         "></div>

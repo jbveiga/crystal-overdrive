@@ -31,8 +31,8 @@
   - `route_1`: added canonical sign at `(7,27)`.
   - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
   - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
-- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **879 missing** (down from 898) and **271 extra** (down from 273):
-  - `missing_obj:npc`: 451 | `extra_obj:npc`: 217
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **878 missing** (down from 898) and **271 extra** (down from 273):
+  - `missing_obj:npc`: 450 | `extra_obj:npc`: 217
   - `missing_bg:bg`: 425 | `extra_bg:bg`: 53
   - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball — deferred because custom warehouse layout has a warp at `(2,1)`).
   - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
@@ -45,7 +45,7 @@
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
   - `MoveDeletion` (`move_deleter.asm`), `MoveTutor` (`move_tutor.asm`), `BankOfMom` (`mom.asm` / `mom_phone.asm`), `CheckForLuckyNumberWinners` / `lucky_number.asm`, `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `CheckPokerus` (`pokerus/`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `TrainerHouse`, `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `SlotMachine`, `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
 - [ ] **Partial specials/families needing parity follow-ups**:
-  - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `BuenaPrize` / `buena.asm` (fixed password & Ultra Ball extra to confirm instead of Blue Card point shop), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
+  - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
 
 ## Move effects audit follow-ups (251 moves / 135 `EFFECT_*`), 2026-12-23
 - [x] Fixed 3 effects verified against vendored original asm (`scripts/pokecrystal_raw/engine__battle__move_effects__heal_bell.asm`, `engine__battle__move_effects__psych_up.asm`, `data__moves__moves.asm`):
@@ -258,9 +258,15 @@
 - [ ] Saves made before this keep both keys, so those players still count two. Saves may also hold a Lure or Ultra Ball under `items` (the Bag shows it; it cannot be thrown) or a Master Ball under `balls.master_ball` (not recognised in battle). Nothing was migrated or removed.
 - [ ] Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
 - [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does.
-- [ ] Extras to confirm: Buena's Ultra Ball prize, Giovanni's Master Ball (Celebi memory), and the RAINBOW WING handed out at the Radio Tower.
+- [ ] Extras to confirm: Giovanni's Master Ball (Celebi memory), and the RAINBOW WING handed out at the Radio Tower.
 - [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
 - [ ] The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
+
+## Buena's password points and prize exchange, 2026-12-23
+- [x] A right password gives one Blue Card point (cap 30), one try per day; the receptionist at Radio Tower 2F (12, 7) trades points for the nine original prizes (`data/items/buena_prizes.asm`).
+- [ ] Two existing tests need a written exception (both fail now): `tests/world/aidePotionAndSingleGifts.test.ts:218` (the `Buena Ultra Ball` gift row, which no longer exists in the original) and `tests/world/originalMapEventsBaseline.json` (`radio_tower_2f.missing` still lists `obj:npc@12,7`, now filled).
+- [ ] The password is not broadcast anywhere the player can hear it (`src/ui/RadioTowerQuizUI.ts` only lists a `105.7 MHz [PASSWORD]` label on the quiz terminal), and it is always CYNDAQUIL from the original's first category (`data/radio/buenas_passwords.asm` picks one of 33 per day).
+- [ ] Not done from `maps__RadioTower2F.asm`: Buena only from 18:00, the "HELP" line and hidden receptionist during the Rocket takeover, forgetting the Blue Card, and her phone number at 30 points. Buena stands at (6, 6); the original is (14, 5).
 
 ## Lockfile sync & bun.lock check, 2026-12-19
 - [ ] `bun.lock` is unused by scripts, README, `package.json`, and `.github/workflows`, and is only read by `tests/PackageDependencies.test.ts:101`. Deleting `bun.lock` requires a written exception to remove the `bun.lock` read/assertion from that test; until then, `playwright-core` (`^1.65.1` / `1.65.1`) was added by hand, while `@vitest/coverage-v8` (`^2.1.9`) and its transitive dependencies remain missing from `bun.lock`.

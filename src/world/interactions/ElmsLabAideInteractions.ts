@@ -54,7 +54,7 @@ export function handleElmsAidePotionStep(
 
   storyFlags.add(ELMS_AIDE_POTION_FLAG);
   if (!inventory.items) inventory.items = {};
-  inventory.items.potion = (inventory.items.potion || 0) + 1;
+  inventory.items['potion'] = (inventory.items['potion'] || 0) + 1;
   BattleAudio.playOverworldSound('KEY_ITEM');
 
   ctx.overworldHUD.openDialogue(
