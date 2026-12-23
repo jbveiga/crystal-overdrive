@@ -277,3 +277,10 @@
 - [ ] `DayCareManager.collectEgg()` (`src/world/DayCareManager.ts:271`) still calls `PokemonFactory.createEgg(species, 256)` with `moves: []`; populating inherited egg moves during breeding is not yet implemented (hatching now preserves any moves stored on `p.moves`).
 - [ ] `PokemonFactory.create(speciesId, 5)` uses the synchronous `defaultMovesMap` (fallback `['tackle']`) rather than full async Gen 2 `Dex.forGen(2).learnsets` level-5 learnsets (e.g. `cyndaquil` gets `ember` which is Lv. 12 in Gen 2).
 - [ ] Live browser verification of hatching a Day-Care egg, Togepi egg, and Odd Egg has not been performed yet.
+
+## Kyle trade & Bug Contest swap modal lock, 2026-12-23
+- [x] Added `#kyle-trade-confirm-modal` to `OverworldModalRegistry.isAnyModalOpen()` (`src/ui/OverworldModalRegistry.ts`); `#bug-contest-swap-modal-overlay` (`BugContestSpecimenSwapModal`) was already counted there on the preceding line.
+- [x] Added `role="dialog"`, `aria-modal="true"`, `aria-labelledby="kyle-trade-modal-title"`, and `Escape`-to-decline (`preventDefault()` / `stopPropagation()`, listener cleanup on button click, Escape, and reopen) to `OverworldModalRegistry.openKyleTradeModal()`.
+- [x] Added `tests/ui/kyleTradeAndBugContestModalLock.test.ts` (4 tests) verifying dialog role/name, `isAnyModalOpen()`, movement blocking across Arrow/WASD keys while open, Escape decline/close, movement restoration after Escape, button cleanup, and reopen listener replacement.
+- [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#kyle-trade-confirm-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid modifying an existing test).
+- [ ] Live browser visual/keyboard verification of Kyle's trade dialog and the Bug Contest specimen swap modal has not been performed yet (verified via Vitest mock-DOM tests only).

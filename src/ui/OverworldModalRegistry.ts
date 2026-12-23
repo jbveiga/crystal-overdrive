@@ -76,6 +76,7 @@ export class OverworldModalRegistry {
   private _deptStoreElevatorUI: DeptStoreElevatorUI | null = null;
   private _radioTowerQuizUI: RadioTowerQuizUI | null = null;
   private _kurtCraftingModalUI: KurtCraftingModalUI | null = null;
+  private kyleTradeKeyListener: ((e: KeyboardEvent) => void) | null = null;
   public startMenuUI!: StartMenuUI;
 
   public readonly boxManagementUI = {
@@ -235,7 +236,8 @@ export class OverworldModalRegistry {
       Boolean(this._deptStoreElevatorUI?.isOpen()) ||
       Boolean(this._radioTowerQuizUI?.isOpen()) ||
       Boolean(this._kurtCraftingModalUI?.isOpen()) ||
-      Boolean(typeof document !== 'undefined' && document.getElementById('bug-contest-swap-modal-overlay'))
+      Boolean(typeof document !== 'undefined' && document.getElementById('bug-contest-swap-modal-overlay')) ||
+      Boolean(typeof document !== 'undefined' && document.getElementById('kyle-trade-confirm-modal'))
     );
   }
 
@@ -340,19 +342,45 @@ export class OverworldModalRegistry {
   public openKyleTradeModal(callbacks: { onConfirm: () => void; onCancel: () => void }): void {
     const existingTradeModal = document.getElementById('kyle-trade-confirm-modal');
     existingTradeModal?.remove();
+    if (this.kyleTradeKeyListener) {
+      window.removeEventListener('keydown', this.kyleTradeKeyListener);
+      this.kyleTradeKeyListener = null;
+    }
     const tradeModal = document.createElement('div');
     tradeModal.id = 'kyle-trade-confirm-modal';
     tradeModal.style.cssText =
       'position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 95; pointer-events: auto;';
     tradeModal.innerHTML =
-      '<div style="width: 380px; max-width: 92vw; background: rgba(15, 23, 42, 0.98); border: 3px solid #38bdf8; border-radius: 14px; padding: 20px; color: #f8fafc; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85); display: flex; flex-direction: column; gap: 14px;"><div style="font-size: 16px; font-weight: 900; color: #38bdf8;">🔄 KYLE\'S POKéMON TRADE</div><div style="font-size: 13px; line-height: 1.5; color: #e2e8f0;">Trade your <strong>BELLSPROUT</strong> for Kyle\'s <strong>ONIX (\"ROCKY\")</strong> holding a Bitter Berry?</div><div style="display: flex; gap: 10px;"><button id="kyle-trade-yes-btn" style="flex: 1; background: #0284c7; color: #fff; border: 1px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer;">YES, TRADE</button><button id="kyle-trade-no-btn" style="flex: 1; background: #334155; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer;">NO THANKS</button></div></div>';
+      '<div role="dialog" aria-modal="true" aria-labelledby="kyle-trade-modal-title" style="width: 380px; max-width: 92vw; background: rgba(15, 23, 42, 0.98); border: 3px solid #38bdf8; border-radius: 14px; padding: 20px; color: #f8fafc; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85); display: flex; flex-direction: column; gap: 14px;"><div id="kyle-trade-modal-title" style="font-size: 16px; font-weight: 900; color: #38bdf8;">🔄 KYLE\'S POKéMON TRADE</div><div style="font-size: 13px; line-height: 1.5; color: #e2e8f0;">Trade your <strong>BELLSPROUT</strong> for Kyle\'s <strong>ONIX (\"ROCKY\")</strong> holding a Bitter Berry?</div><div style="display: flex; gap: 10px;"><button id="kyle-trade-yes-btn" style="flex: 1; background: #0284c7; color: #fff; border: 1px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer;">YES, TRADE</button><button id="kyle-trade-no-btn" style="flex: 1; background: #334155; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer;">NO THANKS</button></div></div>';
     document.body.appendChild(tradeModal);
-    tradeModal.querySelector('#kyle-trade-yes-btn')?.addEventListener('click', () => {
+
+    let closed = false;
+    const cleanup = () => {
+      if (closed) return;
+      closed = true;
+      if (this.kyleTradeKeyListener === onKeyDown) {
+        window.removeEventListener('keydown', onKeyDown);
+        this.kyleTradeKeyListener = null;
+      }
       tradeModal.remove();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        cleanup();
+        callbacks.onCancel();
+      }
+    };
+    this.kyleTradeKeyListener = onKeyDown;
+    window.addEventListener('keydown', onKeyDown);
+
+    tradeModal.querySelector('#kyle-trade-yes-btn')?.addEventListener('click', () => {
+      cleanup();
       callbacks.onConfirm();
     });
     tradeModal.querySelector('#kyle-trade-no-btn')?.addEventListener('click', () => {
-      tradeModal.remove();
+      cleanup();
       callbacks.onCancel();
     });
   }
