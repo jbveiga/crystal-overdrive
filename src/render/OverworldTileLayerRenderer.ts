@@ -44,8 +44,12 @@ export class OverworldTileLayerRenderer {
     waterAnimFrames: Map<string, [Texture, Texture, Texture, Texture]>;
     waterAnimStep: number;
     mapContainer: Container;
-    animatedWaterSprites: Array<{ sprite: Sprite; frames: [Texture, Texture, Texture, Texture] }>;
+    animatedWaterSprites: Array<{ sprite: Sprite; frames: [Texture, Texture, Texture, Texture]; tileName?: string }>;
     animatedWhirlpools?: Array<{ container: Container; speed: number }>;
+    isClockMap?: boolean;
+    resolveTileTexture?: (tileName: string) => Texture | undefined;
+    resolveWaterFrames?: (tileName: string) => [Texture, Texture, Texture, Texture] | undefined;
+    renderedClockTiles?: Array<{ sprite: Sprite; tileName: string }>;
   }): void {
     const {
       map,
@@ -59,6 +63,10 @@ export class OverworldTileLayerRenderer {
       mapContainer,
       animatedWaterSprites,
       animatedWhirlpools,
+      isClockMap = false,
+      resolveTileTexture,
+      resolveWaterFrames,
+      renderedClockTiles,
     } = opts;
 
     const isOutdoor = Object.keys(map.connections || {}).length > 0;
@@ -86,10 +94,14 @@ export class OverworldTileLayerRenderer {
           mapContainer.addChild(baseSprite);
         }
 
-        const waterFrames = waterAnimFrames.get(tileName);
+        const waterFrames = resolveWaterFrames
+          ? resolveWaterFrames(tileName)
+          : waterAnimFrames.get(tileName);
         const resolvedTex = waterFrames
           ? waterFrames[waterAnimStep]
-          : tileTextures.get(tileName);
+          : resolveTileTexture
+            ? resolveTileTexture(tileName)
+            : tileTextures.get(tileName);
 
         const tex = resolvedTex || (isOutdoor ? grassTex : Texture.WHITE);
         const featureSprite = new Sprite(tex);
@@ -99,7 +111,13 @@ export class OverworldTileLayerRenderer {
         mapContainer.addChild(featureSprite);
 
         if (waterFrames) {
-          animatedWaterSprites.push({ sprite: featureSprite, frames: waterFrames });
+          animatedWaterSprites.push({
+            sprite: featureSprite,
+            frames: waterFrames,
+            tileName: isClockMap ? tileName : undefined,
+          });
+        } else if (isClockMap && renderedClockTiles) {
+          renderedClockTiles.push({ sprite: featureSprite, tileName });
         }
 
         // Active Moving Whirlpool Vortex Overlay (Ticket 7: Animated churning whirlpools)
@@ -151,13 +169,19 @@ export class OverworldTileLayerRenderer {
         }
 
         if (map.overlayMap && map.overlayMap[index]) {
-          const overlayTex = tileTextures.get(map.overlayMap[index]!);
+          const overlayName = map.overlayMap[index]!;
+          const overlayTex = resolveTileTexture
+            ? resolveTileTexture(overlayName)
+            : tileTextures.get(overlayName);
           if (overlayTex) {
             const overlaySprite = new Sprite(overlayTex);
             overlaySprite.position.set(px, py);
             overlaySprite.width = tileSize;
             overlaySprite.height = tileSize;
             mapContainer.addChild(overlaySprite);
+            if (isClockMap && renderedClockTiles) {
+              renderedClockTiles.push({ sprite: overlaySprite, tileName: overlayName });
+            }
           }
         }
       }
@@ -169,8 +193,9 @@ export class OverworldTileLayerRenderer {
     lookupMap?: (mapId: string) => MapData | undefined;
     tileTextures: Map<string, Texture>;
     waterAnimFrames: Map<string, [Texture, Texture, Texture, Texture]>;
+    onActiveTileNames?: (activeTileNames: Set<string>) => void;
   }): number {
-    const { currentMap, lookupMap, tileTextures, waterAnimFrames } = opts;
+    const { currentMap, lookupMap, tileTextures, waterAnimFrames, onActiveTileNames } = opts;
     const activeTileNames = new Set<string>(BASELINE_TILES);
 
     const mapsToScan: MapData[] = [currentMap, ...this.getConnectedMaps(currentMap, lookupMap)];
@@ -193,6 +218,8 @@ export class OverworldTileLayerRenderer {
         }
       }
     }
+
+    onActiveTileNames?.(activeTileNames);
 
     let evictedCount = 0;
     const toEvict: string[] = [];
