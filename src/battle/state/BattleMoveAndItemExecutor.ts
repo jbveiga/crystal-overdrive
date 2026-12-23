@@ -14,6 +14,7 @@ import { EffectivenessHelper } from '../EffectivenessHelper';
 import { PokemonFactory } from '../PokemonFactory';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
 import { executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, type HitRecord } from './OhkoAndCounterMoves';
+import { executeMultiHitMove } from './MultiHitMoves';
 import {
   checkVolatileTurnBlockers,
   getVolatile,
@@ -369,49 +370,55 @@ export function executeMove({
     };
   }
 
-  let result = DamageCalculator.calculate(attacker, defender, effectiveMove);
+  let result: ReturnType<typeof DamageCalculator.calculate>;
 
-  // Fixed Damage Overrides (Night Shade, Seismic Toss, Dragon Rage, Sonic Boom, Super Fang)
-  if (move.fixedDamage !== undefined) {
-    let fixVal = 0;
-    if (move.fixedDamage === 'level') {
-      fixVal = attacker.level || 50;
-    } else if (move.fixedDamage === 'half_current_hp') {
-      fixVal = Math.max(1, Math.floor(defender.currentHp / 2));
-    } else if (move.fixedDamage === 'psywave') {
-      fixVal = psywaveDamage(attacker.level);
-    } else if (typeof move.fixedDamage === 'number') {
-      fixVal = move.fixedDamage;
+  if (move.multiHit) {
+    result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events);
+  } else {
+    result = DamageCalculator.calculate(attacker, defender, effectiveMove);
+
+    // Fixed Damage Overrides (Night Shade, Seismic Toss, Dragon Rage, Sonic Boom, Super Fang)
+    if (move.fixedDamage !== undefined) {
+      let fixVal = 0;
+      if (move.fixedDamage === 'level') {
+        fixVal = attacker.level || 50;
+      } else if (move.fixedDamage === 'half_current_hp') {
+        fixVal = Math.max(1, Math.floor(defender.currentHp / 2));
+      } else if (move.fixedDamage === 'psywave') {
+        fixVal = psywaveDamage(attacker.level);
+      } else if (typeof move.fixedDamage === 'number') {
+        fixVal = move.fixedDamage;
+      }
+      result = {
+        damage: fixVal,
+        effectiveness: 1,
+        isCritical: false,
+        isStab: false,
+      };
     }
-    result = {
-      damage: fixVal,
-      effectiveness: 1,
-      isCritical: false,
-      isStab: false,
-    };
-  }
 
-  defender.currentHp = Math.max(0, defender.currentHp - result.damage);
+    defender.currentHp = Math.max(0, defender.currentHp - result.damage);
 
-  events.push({
-    type: 'DAMAGE',
-    targetId: defender.uid,
-    damage: result.damage,
-    remainingHp: defender.currentHp,
-    effectiveness: result.effectiveness,
-    isCritical: result.isCritical,
-  });
+    events.push({
+      type: 'DAMAGE',
+      targetId: defender.uid,
+      damage: result.damage,
+      remainingHp: defender.currentHp,
+      effectiveness: result.effectiveness,
+      isCritical: result.isCritical,
+    });
 
-  if (result.isCritical) {
-    events.push({ type: 'MESSAGE', text: 'A critical hit!' });
-  }
+    if (result.isCritical) {
+      events.push({ type: 'MESSAGE', text: 'A critical hit!' });
+    }
 
-  if (result.effectiveness >= 2) {
-    events.push({ type: 'MESSAGE', text: "It's super effective!" });
-  } else if (result.effectiveness > 0 && result.effectiveness < 1) {
-    events.push({ type: 'MESSAGE', text: "It's not very effective..." });
-  } else if (result.effectiveness === 0) {
-    events.push({ type: 'MESSAGE', text: `It doesn't affect ${defender.nickname}...` });
+    if (result.effectiveness >= 2) {
+      events.push({ type: 'MESSAGE', text: "It's super effective!" });
+    } else if (result.effectiveness > 0 && result.effectiveness < 1) {
+      events.push({ type: 'MESSAGE', text: "It's not very effective..." });
+    } else if (result.effectiveness === 0) {
+      events.push({ type: 'MESSAGE', text: `It doesn't affect ${defender.nickname}...` });
+    }
   }
 
   // Drain Effect (Absorb, Mega Drain, Giga Drain, Leech Life, Dream Eater)
@@ -498,8 +505,9 @@ export function executeMove({
     const sec = move.secondaryStatus;
     const isImmuneFireBurn = sec.status === 'BRN' && defender.types.includes('Fire');
     const isImmuneElecPar = sec.status === 'PAR' && defender.types.includes('Electric');
+    const isImmunePoison = sec.status === 'PSN' && defender.types.includes('Poison');
 
-    if (!isImmuneFireBurn && !isImmuneElecPar && Math.random() < sec.chance) {
+    if (!isImmuneFireBurn && !isImmuneElecPar && !isImmunePoison && Math.random() < sec.chance) {
       defender.status = sec.status;
       events.push({
         type: 'STATUS',
@@ -509,6 +517,8 @@ export function executeMove({
       const secMsg =
         sec.status === 'BRN'
           ? `${defender.nickname} was burned!`
+          : sec.status === 'PSN'
+          ? `${defender.nickname} was poisoned!`
           : `${defender.nickname} is paralyzed! It may be unable to move!`;
       events.push({
         type: 'MESSAGE',

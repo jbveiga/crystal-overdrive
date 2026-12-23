@@ -153,6 +153,8 @@ export class PokemonFactory {
       secondaryStatus = { status: 'PAR', chance: 0.3 };
     } else if (dexMove.id === 'poisonsting') {
       secondaryStatus = { status: 'PSN', chance: 0.3 };
+    } else if (dexMove.id === 'twineedle') {
+      secondaryStatus = { status: 'PSN', chance: 0.2 };
     }
 
     // Gen 2 flinch chances (data/moves/moves.asm: EFFECT_FLINCH_HIT, EFFECT_STOMP, EFFECT_TWISTER)
@@ -278,6 +280,25 @@ export class PokemonFactory {
       fixedDamage = 'psywave';
     }
 
+    // Gen 2 multi-hit move effects (data/moves/moves.asm: EFFECT_MULTI_HIT, EFFECT_DOUBLE_HIT, EFFECT_POISON_MULTI_HIT, EFFECT_TRIPLE_KICK)
+    let multiHit: MoveData['multiHit'] = undefined;
+    if (
+      dexMove.id === 'doubleslap' ||
+      dexMove.id === 'cometpunch' ||
+      dexMove.id === 'furyattack' ||
+      dexMove.id === 'pinmissile' ||
+      dexMove.id === 'spikecannon' ||
+      dexMove.id === 'barrage' ||
+      dexMove.id === 'furyswipes' ||
+      dexMove.id === 'bonerush'
+    ) {
+      multiHit = '2-5';
+    } else if (dexMove.id === 'doublekick' || dexMove.id === 'bonemerang' || dexMove.id === 'twineedle') {
+      multiHit = '2';
+    } else if (dexMove.id === 'triplekick') {
+      multiHit = 'triplekick';
+    }
+
     // Gen 2 values where the current Dex differs (data/moves/moves.asm)
     let power = dexMove.basePower;
     let accuracy = typeof dexMove.accuracy === 'number' ? dexMove.accuracy : 100;
@@ -313,6 +334,7 @@ export class PokemonFactory {
       drainFraction,
       recoilFraction,
       fixedDamage,
+      multiHit,
     };
     PokemonFactory.moveDataCache.set(moveId, moveObj);
     return moveObj;
