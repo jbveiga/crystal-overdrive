@@ -13,6 +13,46 @@ import { createNpcsByMap } from '../../src/world/npcData';
 import { isNpcActiveForStoryFlags } from '../../src/world/npcs/npcShared';
 import { StoryCutscenes } from '../../src/world/StoryCutscenes';
 import { RoamingManager } from '../../src/world/RoamingManager';
+import { SaveStateReconciler } from '../../src/core/SaveStateReconciler';
+import { SaveManager } from '../../src/core/SaveManager';
+import { OverworldItemManager } from '../../src/world/OverworldItemManager';
+import { createHarness } from './playthroughHarness';
+import type { Direction } from '../../src/types/game';
+
+const STEPS: Array<[Direction, number, number]> = [['UP', 0, -1], ['DOWN', 0, 1], ['LEFT', -1, 0], ['RIGHT', 1, 0]];
+const BT1F = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/burned_tower_1f.json'), 'utf8')
+);
+const BTB1F = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/burned_tower_b1f.json'), 'utf8')
+);
+const walkable1F =(x: number, y: number) => BT1F.collisionGrid[y * BT1F.width + x] === 0;
+/** Every single-step way onto a tile matching `into`, coming from a tile matching `from`. */
+function stepsInto(into: (d: number) => boolean, from: (d: number) => boolean) {
+  const dist = (x: number, y: number) => Math.abs(x - 10) + Math.abs(y - 10);
+  const out: Array<[number, number, Direction]> = [];
+  for (let y = 1; y < BT1F.height - 1; y++) {
+    for (let x = 1; x < BT1F.width - 1; x++) {
+      for (const [dir, dx, dy] of STEPS) {
+        if (walkable1F(x, y) && walkable1F(x + dx, y + dy) && from(dist(x, y)) && into(dist(x + dx, y + dy))) {
+          out.push([x, y, dir]);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+async function stepOnBurnedTower(x: number, y: number, dir: Direction, flags: string[] = []) {
+  const h = createHarness();
+  for (const f of flags) h.storyFlags.add(f);
+  h.mapManager.registerMap(BT1F);
+  h.mapManager.registerMap(BTB1F);
+  h.mapManager.setCurrentMap('burned_tower_1f');
+  Object.assign(h.player, { x, y, targetX: x, targetY: y, renderX: x, renderY: y, direction: dir, isMoving: false, progress: 0 });
+  await h.stepDir(dir);
+  return h;
+}
 
 describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awakening Audit', () => {
   // =========================================================================
@@ -215,6 +255,69 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
     });
   });
 
+  describe('4b. Held-direction steps through the real overworld ticker', () => {
+    it.each(stepsInto((d) => d === 2, (d) => d > 2))(
+      'fresh save: stepping from (%i,%i) %s fights the rival and lands in B1F (10,9)',
+      async (x, y, dir) => {
+        const h = await stepOnBurnedTower(x, y, dir);
+        expect(h.battles).toHaveLength(1);
+        expect(h.mapManager.getCurrentMap()?.id).toBe('burned_tower_b1f');
+        expect([h.player.x, h.player.y]).toEqual([10, 9]);
+        expect(h.storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')).toBe(true);
+      }
+    );
+
+    it.each(stepsInto((d) => d === 1, (d) => d >= 1))(
+      'rival already beaten: stepping from (%i,%i) %s has no battle and only the hole drops',
+      async (x, y, dir) => {
+        const h = await stepOnBurnedTower(x, y, dir, ['EVENT_BEAT_BURNED_TOWER_SILVER']);
+        const [, dx, dy] = STEPS.find(([d]) => d === dir)!;
+        const onHole = x + dx === 10 && y + dy === 9;
+        expect(h.battles).toHaveLength(0);
+        expect(h.mapManager.getCurrentMap()?.id).toBe(onHole ? 'burned_tower_b1f' : 'burned_tower_1f');
+      }
+    );
+
+    it('loads a save that beat both removed Firebreathers and took the removed Ultra Ball', () => {
+      const defeatedTrainers = new Set<string>();
+      const items = new OverworldItemManager();
+      SaveStateReconciler.hydrateGameState(
+        {
+          version: 1,
+          timestamp: 1,
+          player: {
+            name: 'GOLD', gender: 'BOY', trainerId: 1, mapId: 'burned_tower_b1f', x: 15, y: 12,
+            direction: 'DOWN', speedMultiplier: 1, badges: [], money: 0,
+          },
+          party: [],
+          inventory: { balls: {}, items: { ultra_ball: 1 }, tms: [] },
+          roamers: [],
+          storyFlags: [],
+          defeatedTrainers: ['firebreather_ned', 'firebreather_richard'],
+          collectedItems: ['EVENT_BURNED_TOWER_B1F_ULTRA_BALL', 'burned_tower_b1f_15_12_ultra_ball'],
+        },
+        {
+          playTimeSeconds: { val: 0 },
+          playerName: { val: 'GOLD' },
+          playerGender: { val: 'BOY' },
+          rivalName: { val: 'SILVER' },
+          playerParty: [],
+          gameOptions: SaveManager.getDefaultOptions(),
+          inventory: { balls: {}, items: {}, berries: {}, keyItems: [], tms: [], money: 0, badges: [] },
+          defeatedTrainers,
+          storyFlags: new Set(),
+          seenSpecies: new Set(),
+          overworldItemManager: items,
+          missionManager: { deserialize: () => {}, reconcileStarterState: () => {} },
+          gameClock: { playerSpeed: 1, battleSpeed: 1 },
+          roamingManager: { hydrateRoamers: () => {}, awakenBeasts: () => {}, sleepBeasts: () => {}, getAllRoamers: () => [] },
+        }
+      );
+      expect([...defeatedTrainers]).toEqual(['firebreather_ned', 'firebreather_richard']);
+      expect(items.checkItemBall('burned_tower_b1f', 15, 12)).toBeNull();
+    });
+  });
+
   // =========================================================================
   // 5. Overworld BGM Restoration on Rival Silver Defeat
   // =========================================================================
@@ -295,7 +398,7 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
       vi.useRealTimers();
     });
 
-    it('updates Silver renderX/renderY and triggers chasm warp drop into B1F when player stands on a chasm tile', () => {
+    it('keeps Silver in place and drops the player through the (10,9) hole into B1F', () => {
       const silverObj: any = { id: 'silver_burned', x: 10, y: 10, renderX: 10, renderY: 10, gridX: 10, gridY: 10, targetX: 10, targetY: 10 };
       const executeWarpMock = vi.fn();
       let dialogueCompleteCb: (() => void) | undefined;
@@ -316,7 +419,7 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
         npcsByMap: { burned_tower_1f: [silverObj] },
         mapManager: {
           checkWarp: ({ x, y }: { x: number; y: number }) =>
-            x === 10 && y === 11 ? { x: 10, y: 11, targetMapId: 'burned_tower_b1f', targetX: 10, targetY: 9 } : null,
+            x === 10 && y === 9 ? { x: 10, y: 9, targetMapId: 'burned_tower_b1f', targetX: 10, targetY: 9 } : null,
         },
         executeWarpTransition: executeWarpMock,
         triggerBattle: (_opp: any, opts: any) => {
@@ -332,17 +435,18 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
         if (dialogueCompleteCb) dialogueCompleteCb();
         if (battleVictoryCb) battleVictoryCb();
         if (dialogueCompleteCb) dialogueCompleteCb();
+        if (dialogueCompleteCb) dialogueCompleteCb();
         vi.runAllTimers();
       } finally {
         vi.useRealTimers();
       }
 
-      expect(silverObj.x).toBe(8);
-      expect(silverObj.renderX).toBe(8);
+      expect(silverObj.x).toBe(10);
+      expect(silverObj.renderX).toBe(10);
       expect(silverObj.renderY).toBe(10);
       expect(executeWarpMock).toHaveBeenCalledWith({
         x: 10,
-        y: 11,
+        y: 9,
         targetMapId: 'burned_tower_b1f',
         targetX: 10,
         targetY: 9,

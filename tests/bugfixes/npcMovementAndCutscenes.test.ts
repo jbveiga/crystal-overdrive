@@ -95,8 +95,8 @@ describe('Gen 2 NPC Movement, Ilex Forest Farfetchd Pathing, Burned Tower Cutsce
       expect(eusine?.movementType).toBe('WANDER');
       expect(eusine?.wanderRadius).toBe(1);
       expect(morty?.movementType).toBe('SPINRANDOM');
-      expect(ned?.movementType).toBe('SPINRANDOM');
-      expect(richard?.movementType).toBe('SPINRANDOM');
+      expect(ned).toBeUndefined(); // not in maps/BurnedTower1F.asm
+      expect(richard).toBeUndefined();
     });
   });
 
@@ -275,7 +275,7 @@ describe('Gen 2 NPC Movement, Ilex Forest Farfetchd Pathing, Burned Tower Cutsce
       expect(ctx.npcsByMap.burned_tower_b1f.some((n: any) => n.id === 'eusine_b1f_cutscene')).toBe(false);
     });
 
-    it('animates Rival Silver stepping aside after Burned Tower 1F battle', () => {
+    it('keeps Rival Silver in place after Burned Tower 1F battle', () => {
       const storyFlags = new Set<string>();
       const rival: any = {
         id: 'silver_burned',
@@ -326,9 +326,9 @@ describe('Gen 2 NPC Movement, Ilex Forest Farfetchd Pathing, Burned Tower Cutsce
 
       StoryCutscenes.triggerBurnedTowerRivalBattle(ctx);
       vi.advanceTimersByTime(300);
-      expect(rival.x).toBe(8);
+      expect(rival.x).toBe(9);
       expect(rival.y).toBe(10);
-      expect(rival.renderX).toBe(8);
+      expect(rival.renderX).toBe(9);
       expect(rival.renderY).toBe(10);
       expect(storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')).toBe(true);
       expect(ctx.defeatedTrainers.has('silver_burned')).toBe(true);

@@ -85,9 +85,7 @@
     ],
     "extra": [
       "obj:npc@10,10",
-      "obj:npc@13,11",
-      "obj:npc@16,4",
-      "obj:npc@5,12"
+      "obj:npc@13,11"
     ]
   },
   "burned_tower_b1f": {
@@ -99,7 +97,6 @@
     ],
     "extra": [
       "bg:bg@10,3",
-      "obj:itemball@15,12",
       "obj:npc@10,3",
       "obj:npc@8,3"
     ]

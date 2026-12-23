@@ -2,11 +2,19 @@
 
 ## Shared scripted-walk helper & cutscene walk-ups, 2026-12-23
 - [x] Added pure-TypeScript `src/world/ScriptedWalk.ts` (zero PixiJS/DOM imports, 387 lines) supporting tile-by-tile normal walk animation (`requestAnimationFrame` interpolation + deterministic `schedule` mode), game-speed scaling (`1x`/`2x`/`3x`), `!` emotion bubble (`showExclamation`), `faceEachOther`, walkability guard (`isWalkable`), abort guard (`shouldContinue`), lockstep `follower` escort, and `withCutsceneLock` guaranteed unlock.
-- [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!` + post-battle step-aside replacing raw `setTimeout` jump/wiggle), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
+- [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!`; the post-battle step-aside was later replaced by the original fall, see below), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
 - [x] Verified against `.pokecrystal-ref/maps/` (`AzaleaTown.asm`, `CherrygroveCity.asm`, `BurnedTower1F.asm`, `OlivineCity.asm`, `CianwoodCity.asm`, `TeamRocketBaseB1F.asm`) and added `tests/world/scriptedWalkAndCutscenes.test.ts` (16 tests, 34ms).
 - [ ] `SuicuneAndBeastsCutscenes.ts` beast-leap animations and Eusine rush still use their existing `schedule` delay timings because `tests/world/suicuneAndBeastsCutscenes.test.ts` asserts the exact delay arrays verbatim (`[60, 160, 280, ...]`, `[600, 400, 500]`, `[550, 400, 450]`).
 - [ ] In `AzaleaTown.asm` and `CherrygroveCity.asm`, the rival uses `big_step` / longer off-screen approach distances; our paths start on adjacent in-bounds walkable tiles along the same corridor so Silver never spawns out of bounds or on a solid tile.
 - [ ] Live browser visual verification of the smooth walk animations and `!` bubbles has not been performed yet (verified via Vitest + `MockDomEnv` + mocked `requestAnimationFrame`).
+
+## Burned Tower matched to the original, 2026-12-23
+- [x] Removed `firebreather_ned` / `firebreather_richard` (no map places them: `FIREBREATHER (3) NED` is an unused party left from G/S; our "Richard" carried the level 17 Charmeleon of `FIREBREATHER (2) DICK`, also unused in Crystal) and the B1F `(15,12)` Ultra Ball. Saves holding their ids still load.
+- [x] After the rival battle the floor gives way: the player lands on B1F `(10,9)` from any trigger tile, and Silver does not move.
+- [ ] Silver stands at `(10,10)` and ambushes within 2 tiles; `maps/BurnedTower1F.asm` has him at `(8,9)` with one trigger at `(11,9)` and a one-step walk-up for both. Existing tests pin the radius.
+- [ ] Morty is at `(13,11)` (original `(14,14)`), and Eusine has no entry cutscene (`BurnedTower1FMeetEusineScript`).
+- [ ] The hole is drawn open before the battle (original `changeblock 10, 8` opens it afterwards); the fall has no earthquake shake or falling animation (wiring the shake would push `src/main.ts` past the 42,000-byte limit of `AgentModularArchitectureSlice4`).
+- [ ] The live browser check of the fall has not been performed yet.
 
 ## Burned Tower 1F holes & all-map WALL-warp audit, 2026-12-23
 - [x] Fixed `burned_tower_1f.json` (and `scripts/generate-authentic-tiles.cjs`) to match `maps__BurnedTower1F.blk` + `data__tilesets__tower_collision.asm`: restored the 21 left-over G/S `WALL` tiles (`(6..7,4)`, `(12..13,4)`, `(6,5..11)`, `(13,5..9)`, `(7..11,11)`) to solid (`1`) and removed their extra `burned_tower_b1f` warps. Only `(10,9)` (hole) and `(7,15)` (ladder, paired with B1F `(7,15)`) warp to B1F.
@@ -52,10 +60,10 @@
   - `route_1`: added canonical sign at `(7,27)`.
   - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
   - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
-- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **209 maps** (down from 221), **657 missing** (down from 737) and **271 extra** (unchanged):
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **209 maps** (down from 221), **657 missing** (down from 737) and **268 extra** (down from 271):
   - `missing_obj:npc`: 358 | `missing_bg:bg`: 296
-  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball; `tests/OverworldItems.test.ts` pins 174 item balls, and `(2,1)` is a warp in our warehouse layout).
-  - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
+  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball; `tests/OverworldItems.test.ts` pins 173 item balls, and `(2,1)` is a warp in our warehouse layout).
+  - `extra_obj:itemball`: 0.
   - `bg:hidden_item`: **0 missing, 0 extra**. `obj:fruit_tree`: **0 missing, 0 extra**.
 - [ ] **2 game maps not in `scripts/pokecrystal_raw/` snapshot**: `battle_tower_lobby` and `lavender_radio_tower_1f` (correspond to `.pokecrystal-ref/maps/BattleTower1F.asm` and `LavRadioTower1F.asm`, which would require aliases in `originalMapCoverage.test.ts`).
 - [ ] Live browser visual verification of the 14 added signs and 5 fixed hidden items has not been performed yet (verified via Vitest + `FieldObstacleDispatcher` / `OverworldItemManager`).
@@ -767,8 +775,8 @@
   - `azalea_poke_center`: sign 9,1, person 8,4
   - `azalea_town`: person 17,10, person 21,10, person 21,8, person 9,6
   - `goldenrod_bill_house`: person 2,4
-  - `burned_tower_1f`: person 10,10, person 13,11, person 16,4, person 5,12
-  - `burned_tower_b1f`: sign 10,3, item 15,12, person 10,3, person 8,3
+  - `burned_tower_1f`: person 10,10, person 13,11
+  - `burned_tower_b1f`: sign 10,3, person 10,3, person 8,3
   - `charcoal_kiln`: person 6,3
   - `cherrygrove_poke_center`: sign 9,1
   - `dance_theater`: person 10,4, person 2,5, person 4,5, person 6,5, person 8,5, person 9,10

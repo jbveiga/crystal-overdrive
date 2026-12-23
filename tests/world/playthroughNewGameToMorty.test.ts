@@ -306,7 +306,8 @@ describe('Playthrough: New Game through Badge 4 (Ecruteak / Fog Badge)', () => {
         await h.walkTo((x, y) => Math.abs(x - 10) + Math.abs(y - 10) <= 2, 'burned_tower_rival');
         note(`49. Burned Tower rival: defeated=${h.storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')}`);
 
-        const btb1 = await h.warpTo('burned_tower_b1f');
+        // The floor gives way after the rival battle (maps/BurnedTower1F.asm), so the player is already on B1F.
+        const btb1 = h.mapManager.getCurrentMap()?.id === 'burned_tower_b1f';
         note(`50. burned_tower_1f -> burned_tower_b1f: ${btb1}`);
         if (btb1) {
           await h.walkTo((x, y) => y <= 6 && x >= 7 && x <= 12, 'beasts_awakening');

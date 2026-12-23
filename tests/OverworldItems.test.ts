@@ -89,29 +89,29 @@ describe('Overworld Items & Authentic Pret Extraction', () => {
     const data: OverworldItemsData = JSON.parse(fs.readFileSync(filePath, 'utf8'));
 
     // Category Totals
-    expect(data.summary.totalItemBalls).toBe(174);
+    expect(data.summary.totalItemBalls).toBe(173);
     expect(data.summary.totalHiddenItems).toBe(84);
     expect(data.summary.totalFruitTrees).toBe(30);
-    expect(data.summary.total).toBe(288);
+    expect(data.summary.total).toBe(287);
     expect(data.summary.totalMapsWithItems).toBe(107);
 
     // Array Lengths Match Summary
-    expect(data.itemBalls.length).toBe(174);
+    expect(data.itemBalls.length).toBe(173);
     expect(data.hiddenItems.length).toBe(84);
     expect(data.fruitTrees.length).toBe(30);
 
     // Regional Distribution
-    expect(data.summary.johto.itemBalls).toBe(141);
+    expect(data.summary.johto.itemBalls).toBe(140);
     expect(data.summary.johto.hiddenItems).toBe(52);
     expect(data.summary.johto.fruitTrees).toBe(22);
-    expect(data.summary.johto.total).toBe(215);
+    expect(data.summary.johto.total).toBe(214);
 
     expect(data.summary.kanto.itemBalls).toBe(33);
     expect(data.summary.kanto.hiddenItems).toBe(32);
     expect(data.summary.kanto.fruitTrees).toBe(8);
     expect(data.summary.kanto.total).toBe(73);
 
-    expect(data.summary.johto.total + data.summary.kanto.total).toBe(288);
+    expect(data.summary.johto.total + data.summary.kanto.total).toBe(287);
   });
 
   it('verifies authentic pret/pokecrystal Johto items', () => {
