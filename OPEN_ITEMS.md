@@ -56,28 +56,15 @@
   - Copied `engine/battle/move_effects/bide.asm` from `.pokecrystal-ref/` into `scripts/pokecrystal_raw/engine__battle__move_effects__bide.asm`.
   - Implemented `EFFECT_BIDE` (`bide`): 2–3 turn lock (`getLockedMoveId`), `bideDamageTaken` accumulation on direct HP damage (capped at `65535`), `<USER> is storing energy!` / `<USER> unleashed energy!` texts, exact `2×` unleash damage (`resettypematchup` hits Ghosts; no crit/STAB/variation; `checkhit` on release), and `But it failed!` when 0 damage was taken.
   - Fixed `Flail` / `Reversal` (`Reversal:` has no `critical` or `damagevariation`), `Beat Up` (`BeatUp:` has no `stab`), and `Counter` / `Mirror Coat` (`Counter:` / `MirrorCoat:` have no `checkhit`, so they now bypass accuracy/evasion checks). Verified across all 19 task 119/120 moves via `tests/battle/bideAndEffectScriptsParity.test.ts` (31 tests).
-- [ ] **3 completely unimplemented move effects** (execute as plain hit / no special behavior):
-  - `EFFECT_RAGE` (`rage`): does not boost Attack +1 each time the user is hit while locked into Rage.
-  - `EFFECT_FUTURE_SIGHT` (`futuresight`): deals damage immediately instead of queuing a delayed 2-turn typeless strike.
-  - `EFFECT_PAY_DAY` (`payday`): does not scatter coins or add bonus prize money at battle end (also see Amulet Coin note below).
-- [ ] **33 secondary-effect hydration gaps** in `PokemonFactory.getMoveData` (post-damage engine already supports `secondaryStatus` and `statChanges`, but these moves are missing metadata):
-  - `EFFECT_BURN_HIT`: `fireblast` (missing 10% `BRN`).
-  - `EFFECT_FREEZE_HIT`: `icepunch`, `icebeam`, `blizzard`, `powdersnow` (missing 10% `FRZ`).
-  - `EFFECT_PARALYZE_HIT`: `thunderpunch`, `bodyslam`, `thunderbolt`, `lick` (30% vs non-Normal target), `zapcannon`, `dragonbreath` (missing `PAR`).
-  - `EFFECT_THUNDER`: `thunder` (missing 30% `PAR` secondaryStatus; weather accuracy is implemented).
-  - `EFFECT_POISON_HIT`: `smog`, `sludge`, `sludgebomb` (missing `PSN`).
-  - `EFFECT_ACCURACY_DOWN_HIT`: `octazooka` (missing `-1 acc`).
-  - `EFFECT_ATTACK_DOWN_HIT`: `aurorabeam` (missing `-1 atk`).
-  - `EFFECT_DEFENSE_DOWN_HIT`: `acid`, `irontail`, `rocksmash` (missing `-1 def`).
-  - `EFFECT_SPEED_DOWN_HIT`: `bubblebeam`, `constrict`, `bubble`, `icywind` (missing `-1 spe`).
-  - `EFFECT_SP_DEF_DOWN_HIT`: `psychic`, `crunch`, `shadowball` (missing `-1 spd`).
-  - `EFFECT_ATTACK_UP_HIT`: `metalclaw` (missing `+1 atk` self).
-  - `EFFECT_DEFENSE_UP_HIT`: `steelwing` (missing `+1 def` self).
-  - `EFFECT_ALL_UP_HIT`: `ancientpower` (missing 10% `+1` to all 5 stats on self).
-  - `EFFECT_SACRED_FIRE`: `sacredfire` (missing 50% `BRN` and thaw-user behavior).
-  - `EFFECT_FLAME_WHEEL`: `flamewheel` (missing 10% `BRN` and thaw-user behavior).
-  - `EFFECT_TRI_ATTACK`: `triattack` (missing 20% random `BRN`/`PAR`/`FRZ`).
-- [ ] Live browser visual verification of `bide`, `healbell`, `psychup`, and `feintattack`/`vitalthrow` has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
+- [x] **3 previously unimplemented move effects implemented (2026-12-23, `tests/battle/rageFutureSightPayDayAndSecondaries.test.ts`)**:
+  - Copied `rage.asm`, `future_sight.asm`, and `pay_day.asm` from `.pokecrystal-ref/engine/battle/move_effects/` into `scripts/pokecrystal_raw/`.
+  - `EFFECT_RAGE` (`rage`): sets `SUBSTATUS_RAGE` (`rageActive`), increments `rageCounter` (capped at `255`) with `<USER>'s RAGE is building!` on being hit (matching `effect_commands.asm:2425-2449`), scales Rage damage by `(rageCounter + 1)` capped at `65535`, and clears when selecting another move (`core.asm:658-664`).
+  - `EFFECT_FUTURE_SIGHT` (`futuresight`): queues a side-scoped delayed typeless strike (`futureSightTurns = 4`, strikes when decrementing `2 -> 1`, no crit/STAB/variation, hits Dark-types at 1×), prints `<USER> foresaw an attack!` / `<TARGET> was hit by FUTURE SIGHT!`, and fails while pending.
+  - `EFFECT_PAY_DAY` (`payday`): scatters `2 × user.level` coins (`Coins scattered everywhere!`), preserves `payDayMoney` across multi-Pokémon trainer swaps, doubles with Amulet Coin (`core.asm:8333`), and pays out `<PLAYER> picked up $<N>!` on player victory in `BattleSessionController.ts`.
+- [x] **33 secondary-effect hydration gaps resolved (2026-12-23, `tests/battle/rageFutureSightPayDayAndSecondaries.test.ts`)**:
+  - Added exact `data__moves__moves.asm` secondary-effect metadata in `PokemonFactory.getMoveData` (`secondaryStatus`, `statChanges.chance`, `allStatsUpChance`, `triAttackChance`, `thawsUser`) for `fireblast`, `icepunch`, `icebeam`, `blizzard`, `powdersnow`, `thunderpunch`, `bodyslam`, `thunderbolt`, `lick`, `zapcannon`, `dragonbreath`, `thunder`, `smog`, `sludge`, `sludgebomb`, `octazooka`, `aurorabeam`, `acid`, `irontail`, `rocksmash`, `bubblebeam`, `constrict`, `bubble`, `icywind`, `psychic`, `crunch`, `shadowball`, `metalclaw`, `steelwing`, `ancientpower`, `sacredfire`, `flamewheel`, and `triattack`.
+  - Updated `MovePostDamageEffects.ts` to roll `statChanges.chance ?? 1`, handle `allStatsUpChance` (5 stats +1), `triAttackChance` (random 1/3 `PAR`/`FRZ`/`BRN`), and print `was frozen solid!` for `FRZ`. Updated `BattleMoveAndItemExecutor.ts` to defrost the user on `thawsUser` (`flamewheel`, `sacredfire`).
+- [ ] Live browser visual verification of `bide`, `healbell`, `psychup`, `feintattack`/`vitalthrow`, `rage`, `futuresight`, `payday`, and newly hydrated secondary effects has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
 
 ## Trainer AI layers follow-ups, 2026-12-23
 - [ ] NPC definitions and interaction handlers do not yet set an explicit `trainerClass` property; `resolveTrainerClass` infers the canonical class from `trainerName`, `trainerId`, `isGymLeader`, and `inBattleTower`. Explicit `trainerClass` can be added incrementally on trainers whose names do not contain their class label.
@@ -87,7 +74,7 @@
 
 ## Passive held items follow-ups, 2026-12-23
 - [ ] Everstone egg nature inheritance: Pokémon Crystal (Gen 2) has no natures system, and Crystal Overdrive has no nature generation/breeding inheritance (`nature?: string` is only an optional display field defaulting to `'Hardy'` in `BoxManagementUI.ts`). Everstone currently blocks all evolution triggers per `engine/pokemon/evolve.asm:386`.
-- [ ] Amulet Coin & Pay Day: `engine/battle/core.asm:8333` doubles Pay Day money when `wAmuletCoin` is set; Pay Day battle money payout is not yet wired into `BattleSessionController.ts`.
+- [x] Amulet Coin & Pay Day (2026-12-23, `tests/battle/rageFutureSightPayDayAndSecondaries.test.ts`): `BattleSessionController.ts` now doubles `payDayMoney` when `battleSM.amuletCoinActive` is set and pays it out on player victory (`core.asm:8326-8353`).
 - [x] Wild Run escape roll (2026-12-23, `tests/battle/specialBattleTypesAndRunEscape.test.ts`): `BattleStateMachine.executeRound({ type: 'RUN' })` now enforces `isSpecialBattleBlockingEscape(this.battleType)`, trainer battle block, Mean Look (`isTrapped`) / Wrap (`wrapTurns`) trap blocks, Smoke Ball guaranteed flee (`"<USER> fled using a SMOKE BALL!"`), and `calculateEscapeSuccess(this.rng)` (granting the enemy a counter-attack turn when a wild escape roll fails); `BattleSessionController.onRunSelected` plays the turn events when flee fails instead of closing the battle.
 - [ ] Minor `calculateEscapeSuccess` formula difference vs `engine/battle/core.asm:3755-3790`: `calculateEscapeSuccess` currently computes `floor((ps * 128) / es) + 30 * escapeAttempts >= 255` with `roll < f`, whereas `core.asm` uses `floor((ps * 32) / floor(es / 4)) + 30 * (escapeAttempts - 1) >= 256` with `roll <= f`. Kept as-is because `tests/battle/battleRoundsAndStatus.test.ts:39-46` explicitly asserts the existing formula.
 - [ ] Live browser visual verification of Amulet Coin, Cleanse Tag, Smoke Ball, Lucky Egg, and Everstone has not been performed yet (verified via Vitest only).

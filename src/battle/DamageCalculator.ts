@@ -63,9 +63,10 @@ export class DamageCalculator {
 
     const rng = options?.rng || Math.random;
 
-    // 2. Type effectiveness (Foresight removes Ghost's immunity to Normal/Fighting; Struggle is typeless 1x in Gen 2)
+    // 2. Type effectiveness (Foresight removes Ghost's immunity to Normal/Fighting; Struggle & Future Sight are typeless 1x in Gen 2)
     const isStruggle = move.id === 'struggle';
-    const effectiveness = isStruggle
+    const isTypeless = isStruggle || move.id === 'futuresight';
+    const effectiveness = isTypeless
       ? 1
       : EffectivenessHelper.calculateMultiplier(move.type, defender.types, {
           defenderIdentified: options?.defenderIdentified,

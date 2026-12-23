@@ -4,9 +4,8 @@
  * @layer types */
 
 export type PokemonType =
-  | 'Normal' | 'Fire' | 'Water' | 'Grass' | 'Electric' | 'Ice'
-  | 'Fighting' | 'Poison' | 'Ground' | 'Flying' | 'Psychic'
-  | 'Bug' | 'Rock' | 'Ghost' | 'Dragon' | 'Steel' | 'Dark';
+  | 'Normal' | 'Fire' | 'Water' | 'Grass' | 'Electric' | 'Ice' | 'Fighting' | 'Poison' | 'Ground'
+  | 'Flying' | 'Psychic' | 'Bug' | 'Rock' | 'Ghost' | 'Dragon' | 'Steel' | 'Dark';
 
 export type MoveCategory = 'Physical' | 'Special' | 'Status';
 export type StatusCondition = 'NONE' | 'PAR' | 'SLP' | 'FRZ' | 'BRN' | 'PSN' | 'TOX';
@@ -14,15 +13,13 @@ export type StatId = 'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'acc' | 'eva';
 export type StatStages = Record<StatId, number>;
 
 export type PokeballId =
-  | 'poke-ball' | 'great-ball' | 'ultra-ball' | 'master-ball'
-  | 'quick-ball' | 'dusk-ball' | 'net-ball' | 'nest-ball'
-  | 'timer-ball' | 'repeat-ball' | 'fast-ball' | 'dream-ball'
+  | 'poke-ball' | 'great-ball' | 'ultra-ball' | 'master-ball' | 'quick-ball' | 'dusk-ball'
+  | 'net-ball' | 'nest-ball' | 'timer-ball' | 'repeat-ball' | 'fast-ball' | 'dream-ball'
   | 'lure-ball' | 'level-ball' | 'heavy-ball' | 'love-ball' | 'friend-ball' | 'moon-ball';
 
 export type MedicineId =
   | 'potion' | 'super-potion' | 'moomoo-milk' | 'antidote' | 'parlyz-heal' | 'awakening' | 'revive'
-  | 'fresh-water' | 'soda-pop' | 'lemonade'
-  | 'hp-up' | 'protein' | 'iron' | 'carbos' | 'calcium'
+  | 'fresh-water' | 'soda-pop' | 'lemonade' | 'hp-up' | 'protein' | 'iron' | 'carbos' | 'calcium'
   | 'x-attack' | 'x-defend' | 'x-speed' | 'x-special' | 'dire-hit' | 'guard-spec';
 
 export interface MoveData {
@@ -41,7 +38,10 @@ export interface MoveData {
   flinchChance?: number;
   confusionChance?: number;
   inflictsConfusion?: boolean;
-  statChanges?: { target: 'self' | 'foe'; stat: StatId; stages: number };
+  statChanges?: { target: 'self' | 'foe'; stat: StatId; stages: number; chance?: number };
+  allStatsUpChance?: number;
+  triAttackChance?: number;
+  thawsUser?: boolean;
   healFraction?: number;
   drainFraction?: number;
   recoilFraction?: number;
@@ -51,11 +51,7 @@ export interface MoveData {
   isRest?: boolean;
 }
 
-export interface EffectivenessBadge {
-  multiplier: 0 | 0.25 | 0.5 | 1 | 2 | 4;
-  label: string;
-  colorClass: string;
-}
+export interface EffectivenessBadge { multiplier: 0 | 0.25 | 0.5 | 1 | 2 | 4; label: string; colorClass: string; }
 
 export interface BaseStats {
   hp: number;

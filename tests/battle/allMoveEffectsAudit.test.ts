@@ -138,7 +138,7 @@ const EFFECT_MAP: Record<string, EffectMapping> = {
   EFFECT_RAIN_DANCE: { module: 'WeatherMoves', status: 'implemented' },
   EFFECT_SUNNY_DAY: { module: 'WeatherMoves', status: 'implemented' },
   EFFECT_SANDSTORM: { module: 'WeatherMoves', status: 'implemented' },
-  EFFECT_THUNDER: { module: 'WeatherMoves', status: 'known_gap', note: 'Thunder weather accuracy implemented; 30% PAR secondaryStatus missing in PokemonFactory' },
+  EFFECT_THUNDER: { module: 'WeatherMoves / MovePostDamageEffects / PokemonFactory', status: 'implemented' },
   EFFECT_METRONOME: { module: 'CopyAndTransformMoves', status: 'implemented' },
   EFFECT_MIRROR_MOVE: { module: 'CopyAndTransformMoves', status: 'implemented' },
   EFFECT_MIMIC: { module: 'CopyAndTransformMoves', status: 'implemented' },
@@ -183,27 +183,27 @@ const EFFECT_MAP: Record<string, EffectMapping> = {
   EFFECT_SPEED_DOWN_2: { module: 'StatHealAndStatusMoves', status: 'implemented' },
   EFFECT_ACCURACY_DOWN: { module: 'StatHealAndStatusMoves', status: 'implemented' },
   EFFECT_EVASION_DOWN: { module: 'StatHealAndStatusMoves', status: 'implemented' },
-  EFFECT_BURN_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'fireblast missing secondaryStatus BRN in PokemonFactory' },
-  EFFECT_FREEZE_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'icebeam, icepunch, blizzard, powdersnow missing secondaryStatus FRZ in PokemonFactory' },
-  EFFECT_PARALYZE_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'thunderpunch, bodyslam, thunderbolt, zapcannon, dragonbreath missing secondaryStatus PAR in PokemonFactory' },
-  EFFECT_POISON_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'smog, sludge, sludgebomb missing secondaryStatus PSN in PokemonFactory' },
-  EFFECT_ACCURACY_DOWN_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'octazooka missing statChanges in PokemonFactory' },
-  EFFECT_ATTACK_DOWN_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'aurorabeam missing statChanges in PokemonFactory' },
-  EFFECT_DEFENSE_DOWN_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'acid, irontail, rocksmash missing statChanges in PokemonFactory' },
-  EFFECT_SPEED_DOWN_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'bubblebeam, constrict, bubble, icywind missing statChanges in PokemonFactory' },
-  EFFECT_SP_DEF_DOWN_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'psychic, crunch, shadowball missing statChanges in PokemonFactory' },
-  EFFECT_ATTACK_UP_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'metalclaw missing statChanges in PokemonFactory' },
-  EFFECT_DEFENSE_UP_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'steelwing missing statChanges in PokemonFactory' },
-  EFFECT_ALL_UP_HIT: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'ancientpower missing +1 all-stats secondary boost' },
-  EFFECT_SACRED_FIRE: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'sacredfire missing 50% BRN and thaw-user behavior' },
-  EFFECT_FLAME_WHEEL: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'flamewheel missing 10% BRN and thaw-user behavior' },
-  EFFECT_TRI_ATTACK: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'triattack missing 20% random BRN/PAR/FRZ' },
+  EFFECT_BURN_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_FREEZE_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_PARALYZE_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_POISON_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_ACCURACY_DOWN_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_ATTACK_DOWN_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_DEFENSE_DOWN_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_SPEED_DOWN_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_SP_DEF_DOWN_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_ATTACK_UP_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_DEFENSE_UP_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_ALL_UP_HIT: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
+  EFFECT_SACRED_FIRE: { module: 'MovePostDamageEffects / BattleMoveAndItemExecutor / PokemonFactory', status: 'implemented' },
+  EFFECT_FLAME_WHEEL: { module: 'MovePostDamageEffects / BattleMoveAndItemExecutor / PokemonFactory', status: 'implemented' },
+  EFFECT_TRI_ATTACK: { module: 'MovePostDamageEffects / PokemonFactory', status: 'implemented' },
   EFFECT_HEAL_BELL: { module: 'FieldAndSupportMoves', status: 'implemented' },
   EFFECT_PSYCH_UP: { module: 'FieldAndSupportMoves', status: 'implemented' },
   EFFECT_BIDE: { module: 'OhkoAndCounterMoves / BattleMoveAndItemExecutor', status: 'implemented' },
-  EFFECT_RAGE: { module: 'MISSING', status: 'known_gap', note: 'rage executes as normal hit without Attack-on-hit boost' },
-  EFFECT_FUTURE_SIGHT: { module: 'MISSING', status: 'known_gap', note: 'futuresight executes immediately instead of delayed 2-turn strike' },
-  EFFECT_PAY_DAY: { module: 'MISSING', status: 'known_gap', note: 'payday executes as normal hit without scattering coins' },
+  EFFECT_RAGE: { module: 'BattleMoveAndItemExecutor / VolatileStatus', status: 'implemented' },
+  EFFECT_FUTURE_SIGHT: { module: 'BattleMoveAndItemExecutor / BattleStateMachine / FieldAndSupportMoves', status: 'implemented' },
+  EFFECT_PAY_DAY: { module: 'BattleMoveAndItemExecutor / BattleStateMachine / BattleSessionController', status: 'implemented' },
   EFFECT_SPLASH: { module: 'BattleMoveAndItemExecutor (nothing happened)', status: 'implemented' },
 };
 
@@ -332,8 +332,11 @@ describe('All 251 Crystal moves EFFECT_* dataset audit', () => {
     // Assert no charge/announcement anomalies remain
     const missingAnnouncements = anomalies.filter((a) => a.includes('move announcement missing'));
     expect(missingAnnouncements).toEqual([]);
-    // Verify remaining gaps are strictly secondary-effect hydration gaps (documented in OPEN_ITEMS.md)
-    expect(anomalies.length).toBe(33);
+    // Only LICK and SHADOW_BALL (both Ghost) vs Normal-type Snorlax in this generic loop are immune.
+    expect(anomalies).toEqual([
+      'LICK (EFFECT_PARALYZE_HIT): expected secondary STATUS at r=0.05, got none',
+      'SHADOW_BALL (EFFECT_SP_DEF_DOWN_HIT): expected secondary STAT_CHANGE at r=0.05, got none',
+    ]);
   });
 
   it('verifies fixed EFFECT_HEAL_BELL, EFFECT_PSYCH_UP, and EFFECT_ALWAYS_HIT against original asm', () => {

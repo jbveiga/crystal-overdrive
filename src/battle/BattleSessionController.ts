@@ -554,6 +554,7 @@ export class BattleSessionController {
             opponentPokemon.isTrapped = false;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
             const prevAmuletCoin = battleSM.amuletCoinActive;
+            const prevPayDayMoney = battleSM.payDayMoney;
             const prevTrainerClass = battleSM.trainerClass;
             const prevTrainerItems = battleSM.trainerItems;
             const prevPlayerUsedMoves = battleSM.playerUsedMoves;
@@ -562,6 +563,7 @@ export class BattleSessionController {
             battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
             battleSM.battleType = prevBattleType;
             battleSM.amuletCoinActive = prevAmuletCoin || battleSM.amuletCoinActive;
+            battleSM.payDayMoney = prevPayDayMoney;
             battleSM.trainerClass = prevTrainerClass;
             battleSM.trainerName = options.trainerName || battleSM.trainerName;
             battleSM.trainerItems = prevTrainerItems;
@@ -582,6 +584,15 @@ export class BattleSessionController {
             ctx.inventory.money += prizeMoney;
             await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
             await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+          }
+
+          // CheckPayDay (engine/battle/core.asm:8326-8353): double with Amulet Coin, pay out on victory
+          if (battleSM.payDayMoney > 0) {
+            const payDayPayout = battleSM.amuletCoinActive
+              ? battleSM.payDayMoney * 2
+              : battleSM.payDayMoney;
+            ctx.inventory.money += payDayPayout;
+            await ctx.battleHUD.showMessage(`${ctx.playerName} picked up $${payDayPayout}!`);
           }
         } else if (result.winner === 'ENEMY') {
           const remainingConscious = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);

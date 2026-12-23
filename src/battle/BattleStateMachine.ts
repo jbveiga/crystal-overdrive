@@ -29,6 +29,7 @@ import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMove
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
 import {
   createBattleSidesState,
+  tickFutureSightSide,
   tickSideScreens,
   type BattleSidesState,
 } from './state/FieldAndSupportMoves';
@@ -99,6 +100,8 @@ export class BattleStateMachine {
   public isBattleOver: boolean = false;
   /** Set true if any player Pokémon participates while holding Amulet Coin (HELD_AMULET_COIN). */
   public amuletCoinActive: boolean = false;
+  /** Accumulated Pay Day coins (wPayDayMoney), paid out on player victory (doubled by Amulet Coin). */
+  public payDayMoney: number = 0;
   public furyCutterStreaks: Map<string, number> = new Map();
   /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
   public volatiles: Map<string, VolatileState> = new Map();
@@ -664,6 +667,8 @@ export class BattleStateMachine {
       },
     });
     tickEncoreEndOfTurn(combatants, this.volatiles, events);
+    tickFutureSightSide(this.sides.player, this.enemyPokemon, this.volatiles, events);
+    tickFutureSightSide(this.sides.enemy, this.playerPokemon, this.volatiles, events);
     tickSideScreens(this.sides, events);
     clearEndOfTurnProtectAndEndure(this.volatiles);
   }
@@ -717,6 +722,7 @@ export class BattleStateMachine {
       defenderParty: isDefenderPlayerSide ? (this.playerParty ?? [defender]) : this.enemyParty,
       onWildFlee: (runnerId) => { events.push({ type: 'FLEE', runnerId, success: true }); this.isBattleOver = true; },
       onForcedSwitch: (incoming) => executeForcedSwitchSwap({ state: this, defender, incoming, isDefenderPlayerSide, events }),
+      onPayDay: (coins) => { this.payDayMoney += coins; },
     });
     for (let i = firstNewEvent; i < events.length; i++) {
       const ev = events[i];

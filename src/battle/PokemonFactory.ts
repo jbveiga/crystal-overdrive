@@ -130,6 +130,9 @@ export class PokemonFactory {
     let confusionChance: number | undefined = undefined;
     let inflictsConfusion = false;
     let statChanges: MoveData['statChanges'] = undefined;
+    let allStatsUpChance: number | undefined = undefined;
+    let triAttackChance: number | undefined = undefined;
+    let thawsUser = false;
 
     if (dexMove.id === 'falseswipe') {
       leavesOneHp = true;
@@ -145,16 +148,86 @@ export class PokemonFactory {
       inflictsStatus = 'PSN';
     }
 
-    if (dexMove.id === 'ember' || dexMove.id === 'flamethrower' || dexMove.id === 'firepunch') {
+    // Gen 2 secondary status chances (scripts/pokecrystal_raw/data__moves__moves.asm)
+    if (
+      dexMove.id === 'ember' ||
+      dexMove.id === 'flamethrower' ||
+      dexMove.id === 'firepunch' ||
+      dexMove.id === 'fireblast'
+    ) {
       secondaryStatus = { status: 'BRN', chance: 0.1 };
-    } else if (dexMove.id === 'thundershock') {
+    } else if (dexMove.id === 'flamewheel') {
+      secondaryStatus = { status: 'BRN', chance: 0.1 };
+      thawsUser = true;
+    } else if (dexMove.id === 'sacredfire') {
+      secondaryStatus = { status: 'BRN', chance: 0.5 };
+      thawsUser = true;
+    } else if (
+      dexMove.id === 'icepunch' ||
+      dexMove.id === 'icebeam' ||
+      dexMove.id === 'blizzard' ||
+      dexMove.id === 'powdersnow'
+    ) {
+      secondaryStatus = { status: 'FRZ', chance: 0.1 };
+    } else if (
+      dexMove.id === 'thundershock' ||
+      dexMove.id === 'thunderpunch' ||
+      dexMove.id === 'thunderbolt'
+    ) {
       secondaryStatus = { status: 'PAR', chance: 0.1 };
-    } else if (dexMove.id === 'spark' || dexMove.id === 'lick') {
+    } else if (
+      dexMove.id === 'spark' ||
+      dexMove.id === 'lick' ||
+      dexMove.id === 'bodyslam' ||
+      dexMove.id === 'thunder' ||
+      dexMove.id === 'dragonbreath'
+    ) {
       secondaryStatus = { status: 'PAR', chance: 0.3 };
-    } else if (dexMove.id === 'poisonsting') {
+    } else if (dexMove.id === 'zapcannon') {
+      secondaryStatus = { status: 'PAR', chance: 1.0 };
+    } else if (
+      dexMove.id === 'poisonsting' ||
+      dexMove.id === 'sludge' ||
+      dexMove.id === 'sludgebomb'
+    ) {
       secondaryStatus = { status: 'PSN', chance: 0.3 };
+    } else if (dexMove.id === 'smog') {
+      secondaryStatus = { status: 'PSN', chance: 0.4 };
     } else if (dexMove.id === 'twineedle') {
       secondaryStatus = { status: 'PSN', chance: 0.2 };
+    } else if (dexMove.id === 'triattack') {
+      triAttackChance = 0.2;
+    }
+
+    // Gen 2 secondary stat-change chances on damaging moves (data__moves__moves.asm)
+    if (dexMove.id === 'octazooka') {
+      statChanges = { target: 'foe', stat: 'acc', stages: -1, chance: 0.5 };
+    } else if (dexMove.id === 'aurorabeam') {
+      statChanges = { target: 'foe', stat: 'atk', stages: -1, chance: 0.1 };
+    } else if (dexMove.id === 'acid') {
+      statChanges = { target: 'foe', stat: 'def', stages: -1, chance: 0.1 };
+    } else if (dexMove.id === 'irontail') {
+      statChanges = { target: 'foe', stat: 'def', stages: -1, chance: 0.3 };
+    } else if (dexMove.id === 'rocksmash') {
+      statChanges = { target: 'foe', stat: 'def', stages: -1, chance: 0.5 };
+    } else if (
+      dexMove.id === 'bubblebeam' ||
+      dexMove.id === 'constrict' ||
+      dexMove.id === 'bubble'
+    ) {
+      statChanges = { target: 'foe', stat: 'spe', stages: -1, chance: 0.1 };
+    } else if (dexMove.id === 'icywind') {
+      statChanges = { target: 'foe', stat: 'spe', stages: -1, chance: 1.0 };
+    } else if (dexMove.id === 'psychic') {
+      statChanges = { target: 'foe', stat: 'spd', stages: -1, chance: 0.1 };
+    } else if (dexMove.id === 'crunch' || dexMove.id === 'shadowball') {
+      statChanges = { target: 'foe', stat: 'spd', stages: -1, chance: 0.2 };
+    } else if (dexMove.id === 'metalclaw') {
+      statChanges = { target: 'self', stat: 'atk', stages: 1, chance: 0.1 };
+    } else if (dexMove.id === 'steelwing') {
+      statChanges = { target: 'self', stat: 'def', stages: 1, chance: 0.1 };
+    } else if (dexMove.id === 'ancientpower') {
+      allStatsUpChance = 0.1;
     }
 
     // Gen 2 flinch chances (data/moves/moves.asm: EFFECT_FLINCH_HIT, EFFECT_STOMP, EFFECT_TWISTER)
@@ -329,6 +402,9 @@ export class PokemonFactory {
       confusionChance,
       inflictsConfusion: inflictsConfusion || undefined,
       statChanges,
+      allStatsUpChance,
+      triAttackChance,
+      thawsUser: thawsUser || undefined,
       healFraction,
       isWeatherHeal,
       isRest,

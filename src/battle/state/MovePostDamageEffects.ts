@@ -13,9 +13,87 @@ import { handleRechargeAfterMove } from './MultiTurnMoves';
 import { applyRapidSpinClear, tryApplyWrapTrap } from './ResidualAndHazardMoves';
 import { tryApplyFlinch, tryInflictConfusion, type VolatileState } from './VolatileStatus';
 import { isFreezeBlockedByWeather } from './WeatherMoves';
-import { isSelfdestructMove, tryTriggerDestinyBond } from './SpecialOutcomeMoves';
+import { applySelfdestructUserFaint, isSelfdestructMove, tryTriggerDestinyBond } from './SpecialOutcomeMoves';
 import { tryThiefSteal } from './DisruptionAndSwitchMoves';
 import { tryApplyKingsRockFlinch } from './HeldItemEffects';
+
+export interface EmitDirectHitOutcomeParams {
+  attacker: PokemonInstance;
+  defender: PokemonInstance;
+  move: MoveData;
+  events: BattleEvent[];
+  appliedDamage: number;
+  endured: boolean;
+  focusBandTriggered: boolean;
+  isCritical: boolean;
+  effectiveness: number;
+  attackerVolatile?: VolatileState;
+  defenderVolatile?: VolatileState;
+  onPayDay?: (coins: number) => void;
+}
+
+/**
+ * Emits direct-hit DAMAGE, survival/crit/effectiveness messages, Selfdestruct recoil,
+ * Pay Day coin scatter, and opponent RAGE building.
+ */
+export function emitDirectHitOutcome({
+  attacker,
+  defender,
+  move,
+  events,
+  appliedDamage,
+  endured,
+  focusBandTriggered,
+  isCritical,
+  effectiveness,
+  attackerVolatile,
+  defenderVolatile,
+  onPayDay,
+}: EmitDirectHitOutcomeParams): void {
+  events.push({
+    type: 'DAMAGE',
+    targetId: defender.uid,
+    damage: appliedDamage,
+    remainingHp: defender.currentHp,
+    effectiveness,
+    isCritical,
+  });
+
+  if (endured) {
+    events.push({ type: 'MESSAGE', text: `${defender.nickname} ENDURED the hit!` });
+  } else if (focusBandTriggered) {
+    events.push({ type: 'MESSAGE', text: `${defender.nickname} hung on with FOCUS BAND!` });
+  }
+
+  if (isCritical) {
+    events.push({ type: 'MESSAGE', text: 'A critical hit!' });
+  }
+
+  if (effectiveness >= 2) {
+    events.push({ type: 'MESSAGE', text: "It's super effective!" });
+  } else if (effectiveness > 0 && effectiveness < 1) {
+    events.push({ type: 'MESSAGE', text: "It's not very effective..." });
+  } else if (effectiveness === 0) {
+    events.push({ type: 'MESSAGE', text: `It doesn't affect ${defender.nickname}...` });
+  }
+
+  if (isSelfdestructMove(move.id)) {
+    applySelfdestructUserFaint(attacker, attackerVolatile, defenderVolatile, events);
+  }
+
+  // Pay Day (engine/battle/move_effects/pay_day.asm): scatters 2 * user's level coins
+  if (move.id === 'payday') {
+    const coins = Math.max(0, (attacker.level || 1) * 2);
+    onPayDay?.(coins);
+    events.push({ type: 'MESSAGE', text: 'Coins scattered everywhere!' });
+  }
+
+  // BuildOpponentRageSetting (effect_commands.asm:2425-2449)
+  if (defenderVolatile?.rageActive && defender.currentHp > 0 && defenderVolatile.rageCounter < 255) {
+    defenderVolatile.rageCounter++;
+    events.push({ type: 'MESSAGE', text: `${defender.nickname}'s RAGE is building!` });
+  }
+}
 
 export interface ApplyPostDamageEffectsParams {
   attacker: PokemonInstance;
@@ -97,13 +175,14 @@ export function applyPostDamageEffects({
     }
   }
 
-  // 9. Secondary Stat Stage Effect on Damaging Moves (e.g. TM31 Mud-Slap accuracy drop)
+  // 9. Secondary Stat Stage Effect on Damaging Moves (e.g. Mud-Slap 100%, Iron Tail 30%, Octazooka 50%)
   if (
     move.statChanges &&
     move.category !== 'Status' &&
     defender.currentHp > 0 &&
     effectiveness > 0 &&
-    !(move.statChanges.target === 'foe' && hitSubstitute)
+    !(move.statChanges.target === 'foe' && hitSubstitute) &&
+    Math.random() < (move.statChanges.chance ?? 1)
   ) {
     const targetPkmn = move.statChanges.target === 'self' ? attacker : defender;
     const delta = move.statChanges.stages;
@@ -137,16 +216,55 @@ export function applyPostDamageEffects({
     }
   }
 
-  // 10. Secondary Status Effect Check (e.g. Ember 10% Burn, Spark 30% Paralysis)
+  // 9b. AncientPower all-stats-up secondary boost (EFFECT_ALL_UP_HIT: 10% +1 to atk/def/spa/spd/spe)
   if (
-    move.secondaryStatus &&
+    move.allStatsUpChance &&
+    defender.currentHp > 0 &&
+    effectiveness > 0 &&
+    attacker.currentHp > 0 &&
+    Math.random() < move.allStatsUpChance
+  ) {
+    if (!attacker.statStages) {
+      attacker.statStages = PokemonFactory.createDefaultStatStages();
+    }
+    const allStats: StatId[] = ['atk', 'def', 'spa', 'spd', 'spe'];
+    for (const stat of allStats) {
+      const currentStage = attacker.statStages[stat];
+      if (currentStage < 6) {
+        attacker.statStages[stat] = currentStage + 1;
+        events.push({
+          type: 'STAT_CHANGE',
+          targetId: attacker.uid,
+          stat,
+          stages: 1,
+        });
+        events.push({
+          type: 'MESSAGE',
+          text: `${attacker.nickname}'s ${statLabels[stat]} rose!`,
+        });
+      }
+    }
+  }
+
+  // 10. Secondary Status Effect Check (e.g. Ember 10% Burn, Spark 30% Paralysis, Ice Beam 10% Freeze)
+  const resolvedSecondaryStatus =
+    move.secondaryStatus ??
+    (move.triAttackChance
+      ? {
+          status: (['PAR', 'FRZ', 'BRN'] as const)[Math.floor(Math.random() * 3)],
+          chance: move.triAttackChance,
+        }
+      : undefined);
+
+  if (
+    resolvedSecondaryStatus &&
     defender.currentHp > 0 &&
     defender.status === 'NONE' &&
     effectiveness > 0 &&
     !hitSubstitute &&
     !isSafeguardActive(defenderScreens)
   ) {
-    const sec = move.secondaryStatus;
+    const sec = resolvedSecondaryStatus;
     const isImmuneFireBurn = sec.status === 'BRN' && defender.types.includes('Fire');
     const isImmuneElecPar = sec.status === 'PAR' && defender.types.includes('Electric');
     const isImmunePoison = sec.status === 'PSN' && defender.types.includes('Poison');
@@ -166,6 +284,8 @@ export function applyPostDamageEffects({
           ? `${defender.nickname} was burned!`
           : sec.status === 'PSN'
           ? `${defender.nickname} was poisoned!`
+          : sec.status === 'FRZ'
+          ? `${defender.nickname} was frozen solid!`
           : `${defender.nickname} is paralyzed! It may be unable to move!`;
       events.push({
         type: 'MESSAGE',

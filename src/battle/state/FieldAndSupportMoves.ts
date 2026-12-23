@@ -19,6 +19,7 @@
 import type { MoveData, PokemonInstance } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import { PokemonFactory } from '../PokemonFactory';
+import { DamageCalculator } from '../DamageCalculator';
 import type { VolatileState } from './VolatileStatus';
 
 export type BattleSide = 'player' | 'enemy';
@@ -29,6 +30,10 @@ export interface SideScreensState {
   lightScreenTurns: number;
   safeguardTurns: number;
   spikes: boolean;
+  /** Pending Future Sight countdown (wPlayerFutureSightCount / wEnemyFutureSightCount); 0 when idle, 4 on cast, strikes when decrementing to 1. */
+  futureSightTurns: number;
+  /** Pre-computed typeless Future Sight damage (wPlayerFutureSightDamage / wEnemyFutureSightDamage). */
+  futureSightDamage: number;
 }
 
 export interface BattleSidesState {
@@ -42,6 +47,8 @@ export function createSideScreensState(): SideScreensState {
     lightScreenTurns: 0,
     safeguardTurns: 0,
     spikes: false,
+    futureSightTurns: 0,
+    futureSightDamage: 0,
   };
 }
 
@@ -308,5 +315,71 @@ export function tickSideScreens(sides: BattleSidesState, events: BattleEvent[]):
         events.push({ type: 'MESSAGE', text: `${label} Pokémon's Reflect faded!` });
       }
     }
+  }
+}
+
+/**
+ * Future Sight (engine/battle/move_effects/future_sight.asm): queues a delayed typeless strike.
+ */
+export function queueFutureSight(
+  attacker: PokemonInstance,
+  defender: PokemonInstance,
+  move: MoveData,
+  attackerScreens: SideScreensState | undefined,
+  defenderScreens: SideScreensState | undefined,
+  defenderVolatile: VolatileState | undefined,
+  events: BattleEvent[]
+): void {
+  if (attackerScreens && attackerScreens.futureSightTurns > 0) {
+    events.push({ type: 'MESSAGE', text: 'But it failed!' });
+    return;
+  }
+  const fsCalc = DamageCalculator.calculate(attacker, defender, move, {
+    noCritical: true,
+    noVariation: true,
+    noStab: true,
+    reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
+    lightScreenActive: Boolean(defenderScreens && defenderScreens.lightScreenTurns > 0),
+    defenderIdentified: Boolean(defenderVolatile?.identified),
+  });
+  if (attackerScreens) {
+    attackerScreens.futureSightTurns = 4;
+    attackerScreens.futureSightDamage = fsCalc.damage;
+  }
+  events.push({ type: 'MESSAGE', text: `${attacker.nickname} foresaw an attack!` });
+}
+
+/**
+ * HandleFutureSight (engine/battle/core.asm:1466-1515):
+ * decrements the side counter from 4 -> 3 -> 2 -> 1, dealing the stored typeless strike on reaching 1.
+ */
+export function tickFutureSightSide(
+  screens: SideScreensState,
+  target: PokemonInstance,
+  volatiles: Map<string, VolatileState>,
+  events: BattleEvent[]
+): void {
+  if (screens.futureSightTurns <= 0) return;
+  screens.futureSightTurns--;
+  if (screens.futureSightTurns !== 1) return;
+  screens.futureSightTurns = 0;
+  const damage = screens.futureSightDamage;
+  screens.futureSightDamage = 0;
+  if (target.currentHp <= 0) return;
+  events.push({ type: 'MESSAGE', text: `${target.nickname} was hit by FUTURE SIGHT!` });
+  const targetVolatile = volatiles.get(target.uid);
+  const dmg = Math.max(1, damage);
+  target.currentHp = Math.max(0, target.currentHp - dmg);
+  events.push({
+    type: 'DAMAGE',
+    targetId: target.uid,
+    damage: dmg,
+    remainingHp: target.currentHp,
+    effectiveness: 1,
+    isCritical: false,
+  });
+  if (targetVolatile?.rageActive && target.currentHp > 0 && targetVolatile.rageCounter < 255) {
+    targetVolatile.rageCounter++;
+    events.push({ type: 'MESSAGE', text: `${target.nickname}'s RAGE is building!` });
   }
 }
