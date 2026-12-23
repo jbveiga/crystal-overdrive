@@ -382,7 +382,11 @@
 ## Level-up default moves, 2026-12-23
 - [x] The 3 tests that pinned old default moves now expect the original ones (2026-12-23).
 - [ ] `PokemonFactory.getMoveData` reads current-generation `Dex`, not `Dex.forGen(2)`, so move data differs from Gen 2 (e.g. Low Kick is 50 power and Beat Up 10 in Gen 2, both 0 in current data).
-- [ ] Variable-power and one-hit-KO moves have no engine support and deal 0 damage (`DamageCalculator.ts:42`): horndrill, magnitude, fissure, guillotine, mirrorcoat, reversal, counter, flail, psywave, bide, present. Wild and default Pokémon can now know them.
+- [x] Horn Drill, Fissure, Guillotine, Counter and Mirror Coat now work (2026-12-23, `OhkoAndCounterMoves.ts`); the other variable-power moves were done just before.
+- [ ] Bide still deals no damage: `engine/battle/move_effects/bide.asm` (turn count, stored damage, unleash) is not vendored in `scripts/pokecrystal_raw/`.
+- [ ] `data/moves/effects.asm` and the battle texts are not vendored: the one-hit-KO and "unaffected" wording is ours, and whether Counter rolls accuracy is unverified (it uses the normal accuracy check).
+- [ ] The original bug where Counter and Mirror Coat still work after the opponent uses an item is not reproduced.
+- [ ] In double battles (a game extra) Counter and Mirror Coat fail unless the chosen target is the foe that hit the user.
 - [ ] Not audited: which other newly reachable move effects (e.g. Teleport, Roar, Whirlwind, Transform, Metronome) the battle engine performs. Every learnable move resolves a round without throwing.
 - [x] Level-up learning in battle (`getLearnableMovesAtLevel`) no longer reads `Dex.forGen(2)`, which differs from Crystal for ariados, eevee, hoppip, magneton, porygon, porygon2, spinarak, suicune and yanma (listed in `tests/LevelUpMoves.test.ts`).
 - [ ] Pokémon already in a save keep the moves they have.

@@ -19,6 +19,7 @@ import {
   applyBattleItemEffect as executeBattleItemEffect,
 } from './state/BattleMoveAndItemExecutor';
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
+import type { HitRecord } from './state/OhkoAndCounterMoves';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -104,6 +105,8 @@ export class BattleStateMachine {
   public escapeAttempts: number = 0;
   public isBattleOver: boolean = false;
   public furyCutterStreaks: Map<string, number> = new Map();
+  /** Last direct hit each Pokémon took this turn, keyed by the uid of the one hit. */
+  private hitsTaken: Map<string, HitRecord> = new Map();
 
   constructor(
     playerPokemon: PokemonInstance,
@@ -182,6 +185,7 @@ export class BattleStateMachine {
     }
 
     this.turnCount++;
+    this.hitsTaken.clear();
     const events: BattleEvent[] = [];
 
     // 1. Handle Run action
@@ -533,6 +537,7 @@ export class BattleStateMachine {
     events: BattleEvent[],
     spreadMultiplier: number = 1.0
   ): void {
+    const firstNewEvent = events.length;
     executeCombatMove({
       attacker,
       defender,
@@ -545,7 +550,18 @@ export class BattleStateMachine {
         attacker === this.playerPokemon || attacker === this.playerPartner
           ? (this.playerParty ?? [attacker])
           : this.enemyParty,
+      hitTaken: this.hitsTaken.get(attacker.uid),
     });
+    for (let i = firstNewEvent; i < events.length; i++) {
+      const ev = events[i];
+      if (ev.type !== 'DAMAGE' || ev.targetId !== defender.uid) continue;
+      this.hitsTaken.set(defender.uid, {
+        attackerId: attacker.uid,
+        moveId: move.id,
+        category: move.category,
+        damage: ev.damage,
+      });
+    }
   }
 
   private applyBattleItemEffect(

@@ -13,6 +13,7 @@ import { DamageCalculator } from '../DamageCalculator';
 import { EffectivenessHelper } from '../EffectivenessHelper';
 import { PokemonFactory } from '../PokemonFactory';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
+import { executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, type HitRecord } from './OhkoAndCounterMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -67,6 +68,8 @@ export interface ExecuteMoveParams {
   weather?: StadiumWeather;
   /** The attacker's whole team, for Beat Up. Absent for a wild Pokémon. */
   attackerParty?: PokemonInstance[];
+  /** The hit the attacker took earlier this turn, for Counter and Mirror Coat. */
+  hitTaken?: HitRecord;
 }
 
 /**
@@ -81,6 +84,7 @@ export function executeMove({
   furyCutterStreaks,
   weather = 'NONE',
   attackerParty,
+  hitTaken,
 }: ExecuteMoveParams): void {
   // 1. Sleep Check
   if (attacker.status === 'SLP') {
@@ -133,6 +137,12 @@ export function executeMove({
 
   if (move.id !== 'furycutter') {
     furyCutterStreaks.set(attacker.uid, 0);
+  }
+
+  // One-hit KOs have their own level rule and accuracy roll
+  if (OHKO_MOVE_IDS.has(move.id)) {
+    executeOhko(attacker, defender, move, events);
+    return;
   }
 
   // 4. Accuracy & Evasion Check (Self-targeting status moves and Swift never miss)
@@ -301,6 +311,11 @@ export function executeMove({
   // 7c. Beat Up strikes once per team member
   if (move.id === 'beatup') {
     executeBeatUp(attacker, defender, move, attackerParty, events);
+    return;
+  }
+
+  if (isCounterMove(move.id)) {
+    executeCounter(defender, move, hitTaken, events);
     return;
   }
 
