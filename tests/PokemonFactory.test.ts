@@ -9,7 +9,7 @@ describe('PokemonFactory & Egg Hatching System (Ticket 5.4)', () => {
     expect(egg.isEgg).toBe(true);
     expect(egg.nickname).toBe('EGG');
     expect(egg.speciesId).toBe('togepi');
-    expect(egg.level).toBe(1);
+    expect(egg.level).toBe(5);
     expect(egg.eggSteps).toBe(256);
     expect(egg.currentHp).toBe(10);
     expect(egg.status).toBe('NONE');

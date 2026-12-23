@@ -244,3 +244,11 @@
 - [x] Rebuilt `public/assets/data/world_maps.json` (`353` maps) via `node scripts/build-world-maps.cjs`.
 - [x] Regenerated `public/assets/data/fishing.json` (`353` maps) via `node scripts/build-fishing-data.cjs` and aligned `public/assets/data/overworld_items.json` summary totals (`164` item balls, `274` total items, `104` maps with items, `131` Johto item balls / `201` Johto total; removed stray duplicate `totalItems`/`mapsWithItems` keys).
 - [x] Updated stale count assertions to match the real canonical totals (353 maps, 164 item balls) in `tests/OverworldItems.test.ts`, `tests/regression/fullGameMasterRegression.test.ts`, and `tests/world/ceruleanPowerPlantAndMisty.test.ts`.
+
+## Egg level 5 (`EGG_LEVEL`), 2026-12-23
+- [x] Added `PokemonFactory.EGG_LEVEL = 5` (`src/battle/PokemonFactory.ts`, matching `giveegg TOGEPI, EGG_LEVEL` in `scripts/pokecrystal_raw/maps__VioletPokecenter1F.asm:27`; note `constants/pokemon_constants.asm` defining `EGG_LEVEL` is absent from `scripts/pokecrystal_raw/`). `createEgg` now creates eggs at level 5 with level-5 stats and EXP.
+- [x] Updated `src/world/OverworldTickerCoordinator.ts` egg hatching to create `hatchedTemplate` at `PokemonFactory.EGG_LEVEL` (5) and copy `level`, `exp`, and `nextLevelExp` onto the hatched Pokémon so both new level-5 eggs and legacy level-1 eggs already stored in a save hatch at level 5 with level-5 stats and moves.
+- [x] Added `tests/world/eggHatchLevel5.test.ts` (3 tests) covering Togepi + all 7 Odd Egg candidates (`pichu`, `cleffa`, `igglybuff`, `tyrogue`, `smoochum`, `elekid`, `magby`), full 256-step hatching through `OverworldTickerCoordinator.updateOverworldTick`, and legacy level-1 eggs loaded via `SaveManager`.
+- [ ] `src/world/OverworldTickerCoordinator.ts` currently assigns nickname `'TOGEPI'` and moves `['metronome', 'charm']` to any hatched egg that is not an Odd Egg (including Day-Care eggs for other species).
+- [ ] `tests/PokemonFactory.test.ts:32-36` (`'hydrates Togepi Lv.1 with Metronome and Charm upon hatching'`) calls `PokemonFactory.create('togepi', 1, ['metronome', 'charm'])` directly and still asserts `toBe(1)`; left unchanged because it tests `PokemonFactory.create(..., 1)` directly rather than `createEgg`.
+- [ ] Live browser visual verification of egg creation, hatching dialogue, and Party Summary level display has not been performed yet.

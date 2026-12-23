@@ -371,7 +371,10 @@ export class OverworldTickerCoordinator {
                   return { moveId: m, currentPp: d.pp, maxPp: d.pp };
                 });
 
-                const hatchedTemplate = PokemonFactory.create(hatchSpecies, 1, movesToSet);
+                const hatchedTemplate = PokemonFactory.create(hatchSpecies, PokemonFactory.EGG_LEVEL, movesToSet);
+                p.level = hatchedTemplate.level;
+                p.exp = hatchedTemplate.exp;
+                p.nextLevelExp = hatchedTemplate.nextLevelExp;
                 p.baseStats = hatchedTemplate.baseStats;
                 p.stats = hatchedTemplate.stats;
                 p.currentHp = hatchedTemplate.stats.hp;

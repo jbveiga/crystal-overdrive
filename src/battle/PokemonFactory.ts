@@ -417,14 +417,19 @@ export class PokemonFactory {
   }
 
   /**
+   * Canonical Pokémon Crystal EGG_LEVEL (see scripts/pokecrystal_raw/maps__VioletPokecenter1F.asm:27).
+   */
+  public static readonly EGG_LEVEL = 5;
+
+  /**
    * Instantiates an unhatched Pokémon Egg (Ticket 5.4)
    */
   public static createEgg(speciesId: string, hatchSteps: number = 256): PokemonInstance {
-    const base = this.create(speciesId, 1, []);
+    const base = this.create(speciesId, PokemonFactory.EGG_LEVEL, []);
     return {
       ...base,
       nickname: 'EGG',
-      level: 1,
+      level: PokemonFactory.EGG_LEVEL,
       currentHp: 10,
       status: 'NONE',
       moves: [],
