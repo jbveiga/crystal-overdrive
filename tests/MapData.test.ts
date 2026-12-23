@@ -648,8 +648,8 @@ describe('MapData & Authentic Tile Integrity', () => {
     expect(mainSrc).toContain("action: 'ELMS_AIDE_EVENT'");
     expect(mainSrc).toContain("PokemonFactory.createEgg('togepi', 256)");
     expect(mainSrc).toContain("storyFlags.add('togepi_egg_received')");
-    expect(mainSrc).toContain("p.nickname = 'TOGEPI'");
-    expect(mainSrc).toContain("Huh? The EGG hatched! ... A lively TOGEPI hatched from the EGG!");
+    expect(mainSrc).toContain('p.nickname = PokemonFactory.formatSpeciesName(hatchSpecies);');
+    expect(mainSrc).toContain('Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the EGG!');
   });
 
   it('asserts that every NPC across all maps stands on a strictly walkable tile (0 or 2) and Violet City interiors are populated (Ticket 5.5)', () => {

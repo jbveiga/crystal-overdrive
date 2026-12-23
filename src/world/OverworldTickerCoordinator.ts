@@ -360,23 +360,22 @@ export class OverworldTickerCoordinator {
                   magby: ['ember', 'leer', 'dizzypunch'],
                 };
 
-                const isOdd = p.isOddEgg || Boolean(oddEggMoves[p.speciesId]);
+                const isOdd = Boolean(p.isOddEgg);
                 const hatchSpecies = p.speciesId || (isOdd ? 'pichu' : 'togepi');
-                const movesToSet = isOdd
-                  ? oddEggMoves[hatchSpecies] || ['tackle', 'dizzypunch']
-                  : ['metronome', 'charm'];
+                const existingMoves = Array.isArray(p.moves)
+                  ? p.moves.map((m) => m.moveId).filter((id): id is string => Boolean(id))
+                  : [];
+                const movesToSet =
+                  existingMoves.length > 0
+                    ? existingMoves
+                    : isOdd
+                      ? oddEggMoves[hatchSpecies] || ['tackle', 'dizzypunch']
+                      : undefined;
 
-                if (!isOdd) {
-                  p.nickname = 'TOGEPI';
-                } else {
-                  p.nickname = hatchSpecies.toUpperCase();
-                }
-                p.moves = movesToSet.map((m: string) => {
-                  const d = PokemonFactory.getMoveData(m);
-                  return { moveId: m, currentPp: d.pp, maxPp: d.pp };
-                });
+                p.nickname = PokemonFactory.formatSpeciesName(hatchSpecies);
 
                 const hatchedTemplate = PokemonFactory.create(hatchSpecies, PokemonFactory.EGG_LEVEL, movesToSet);
+                p.moves = hatchedTemplate.moves;
                 p.level = hatchedTemplate.level;
                 p.exp = hatchedTemplate.exp;
                 p.nextLevelExp = hatchedTemplate.nextLevelExp;
@@ -392,7 +391,7 @@ export class OverworldTickerCoordinator {
 
                 const hatchMsg = isOdd
                   ? `Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the ODD EGG! It knows DIZZY PUNCH!`
-                  : 'Huh? The EGG hatched! ... A lively TOGEPI hatched from the EGG!';
+                  : `Huh? The EGG hatched! ... A lively ${p.nickname} hatched from the EGG!`;
 
                 overworldHUD.openDialogue(
                   [hatchMsg],
