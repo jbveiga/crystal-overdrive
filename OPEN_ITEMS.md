@@ -401,3 +401,12 @@
 - [ ] In-game trades neither check the gender of the offered Pokémon nor fix the gender of the received one (not checked against `data/events/npc_trades.asm`).
 - [ ] The Legendary Beasts keep the ★ on battle cards (they are genderless).
 - [ ] Not tried in the running game.
+
+## Modal dialog ARIA roles & focus trap (Batch 3), 2026-12-23
+- [x] Added `src/ui/dialogFocus.ts` (`trapDialogFocus` / `DialogFocusTrap`) to move focus into an open dialog, trap `Tab` / `Shift+Tab` inside it, and restore focus to the previously active element on close.
+- [x] Added `role="dialog"`, `aria-modal="true"`, accessible name (`aria-labelledby` or `aria-label` on `#field-rest-overlay`), and focus trap/restore to all 8 dialogs: `#move-learn-modal`, `#evolution-scene-modal`, `#starter-choice-modal`, `#pokegear-modal`, `#pokecenter-heal-overlay`, `#field-rest-overlay`, `#pokemon-trade-overlay`, and `#kyle-trade-confirm-modal`.
+- [x] Added `tests/ui/modalDialogRolesBatch3.test.ts` (8 tests) verifying role, `aria-modal`, accessible name, initial focus, `Tab` / `Shift+Tab` wrap containment, and focus restoration on close for all 8 dialogs.
+- [ ] `src/ui/EvolutionSceneUI.ts` uses `this.rootElement.setAttribute?.(...)` solely because `tests/EvolutionSceneUI.test.ts`'s private `MockElement` omits `setAttribute` (left untouched to avoid editing an existing test).
+- [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#move-learn-modal`, `#evolution-scene-modal`, `#starter-choice-modal / #pokegear-modal / #pokecenter-heal-overlay / #field-rest-overlay / #pokemon-trade-overlay`, and `#kyle-trade-confirm-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid editing an existing test).
+- [ ] Still outside this task: `#release-confirm-card`, `#bug-contest-leaderboard-modal`, `#save-confirm-modal`, `#title-overwrite-modal`, `#title-options-modal`, and `#title-save-modal`.
+- [ ] Live browser / screen-reader announcement and keyboard Tab-loop verification has not been run yet (verified via Vitest mock-DOM tests only).

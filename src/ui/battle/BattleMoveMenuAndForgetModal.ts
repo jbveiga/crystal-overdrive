@@ -11,6 +11,7 @@ import type { PokemonInstance, MoveData } from '../../types/game';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { EffectivenessHelper } from '../../battle/EffectivenessHelper';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 import {
   TYPE_COLORS,
   MOVE_SHORTCUT_LABELS,
@@ -371,6 +372,9 @@ export class BattleMoveMenuAndForgetModal {
       const modal = document.createElement('div');
       modal.id = 'move-learn-modal';
       modal.className = 'interactive';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'move-learn-title');
       modal.style.cssText = `
         position: absolute;
         top: 50%;
@@ -400,7 +404,7 @@ export class BattleMoveMenuAndForgetModal {
       const newAcc = newMove.accuracy > 0 ? `${newMove.accuracy}%` : '—';
 
       modal.innerHTML = `
-        <div style="font-weight: 800; font-size: 16px; color: #38bdf8; font-family: 'Space Mono', monospace;">
+        <div id="move-learn-title" style="font-weight: 800; font-size: 16px; color: #38bdf8; font-family: 'Space Mono', monospace;">
           ✨ LEARN A NEW MOVE?
         </div>
         <div style="font-size: 13px; color: #cbd5e1; line-height: 1.4;">
@@ -436,11 +440,14 @@ export class BattleMoveMenuAndForgetModal {
 
       let resolved = false;
       let cursorIndex = 0; // 0..3 = move slots, 4 = cancel
+      let focusTrap: DialogFocusTrap | null = null;
       const slotButtons: HTMLButtonElement[] = [];
 
       const cleanupAndResolve = (choice: number | null) => {
         if (resolved) return;
         resolved = true;
+        focusTrap?.release();
+        focusTrap = null;
         if (typeof window !== 'undefined') {
           window.removeEventListener('keydown', onKeyDown);
         }
@@ -566,6 +573,7 @@ export class BattleMoveMenuAndForgetModal {
 
       container.appendChild(backdrop);
       container.appendChild(modal);
+      focusTrap = trapDialogFocus(modal);
     });
   }
 }

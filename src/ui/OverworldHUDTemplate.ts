@@ -86,7 +86,7 @@ export function getOverworldHudTemplateHtml(): string {
       </div>
     </div>
 
-    <div id="pokegear-modal" style="
+    <div id="pokegear-modal" role="dialog" aria-modal="true" aria-labelledby="pokegear-modal-title" style="
       display: none;
       align-self: center;
       background: rgba(15, 23, 42, 0.96);
@@ -101,7 +101,7 @@ export function getOverworldHudTemplateHtml(): string {
       pointer-events: auto;
     ">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: #2dd4bf;">📻 POKÉGEAR ROAMER RADAR</h3>
+        <h3 id="pokegear-modal-title" style="margin: 0; font-size: 17px; font-weight: 800; color: #2dd4bf;">📻 POKÉGEAR ROAMER RADAR</h3>
         <button id="close-pokegear-btn" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
       </div>
       <div id="roamer-status-list" style="display: flex; flex-direction: column; gap: 12px;"></div>

@@ -106,7 +106,7 @@ export function renderEvolutionModalDom({
       <header class="nk-evo-header">
         <div class="nk-evo-protocol-tag">
           <span class="nk-evo-led"></span>
-          <span>GENETIC METAMORPHOSIS // PHASE: ${phase}</span>
+          <span>GENETIC METAMORPHOSIS // PHASE: <span id="evo-scene-title">EVOLUTION</span> (${phase})</span>
         </div>
         ${
           cancelAllowed

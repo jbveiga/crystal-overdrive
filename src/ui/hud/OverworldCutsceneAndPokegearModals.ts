@@ -9,6 +9,7 @@
 
 import type { RoamerState } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
 export interface CutsceneAndPokegearContext {
   rootElement: HTMLElement;
@@ -19,6 +20,11 @@ export interface CutsceneAndPokegearContext {
 export class OverworldCutsceneAndPokegearModals {
   private ctx: CutsceneAndPokegearContext;
   private toastTimeout?: ReturnType<typeof setTimeout>;
+  private starterFocusTrap: DialogFocusTrap | null = null;
+  private pokegearFocusTrap: DialogFocusTrap | null = null;
+  private healFocusTrap: DialogFocusTrap | null = null;
+  private fieldRestFocusTrap: DialogFocusTrap | null = null;
+  private tradeFocusTrap: DialogFocusTrap | null = null;
 
   constructor(ctx: CutsceneAndPokegearContext) {
     this.ctx = ctx;
@@ -51,6 +57,10 @@ export class OverworldCutsceneAndPokegearModals {
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'pokemon-trade-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'pokemon-trade-title');
+      overlay.setAttribute('tabindex', '-1');
       overlay.style.cssText = `
         position: absolute;
         top: 0;
@@ -85,7 +95,7 @@ export class OverworldCutsceneAndPokegearModals {
         align-items: center;
         gap: 14px;
       ">
-        <div style="font-size: 11px; font-weight: 800; color: #38bdf8; letter-spacing: 1.2px;">🔄 LINK CABLE POKéMON TRADE</div>
+        <div id="pokemon-trade-title" style="font-size: 11px; font-weight: 800; color: #38bdf8; letter-spacing: 1.2px;">🔄 LINK CABLE POKéMON TRADE</div>
         <div style="
           position: relative;
           width: 100%;
@@ -130,6 +140,8 @@ export class OverworldCutsceneAndPokegearModals {
     `;
 
     overlay.style.display = 'flex';
+    this.tradeFocusTrap?.release({ restoreFocus: false });
+    this.tradeFocusTrap = trapDialogFocus(overlay);
     BattleAudio.playCry(params.givenSpeciesId.toLowerCase());
 
     setTimeout(() => {
@@ -177,6 +189,8 @@ export class OverworldCutsceneAndPokegearModals {
 
     setTimeout(() => {
       if (overlay) overlay.style.display = 'none';
+      this.tradeFocusTrap?.release();
+      this.tradeFocusTrap = null;
       if (onComplete) onComplete();
     }, 2250);
   }
@@ -187,6 +201,10 @@ export class OverworldCutsceneAndPokegearModals {
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'field-rest-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Resting and healing party');
+      overlay.setAttribute('tabindex', '-1');
       overlay.style.cssText = `
         position: fixed;
         top: 0;
@@ -207,6 +225,8 @@ export class OverworldCutsceneAndPokegearModals {
 
     overlay.style.display = 'block';
     overlay.style.opacity = '1';
+    this.fieldRestFocusTrap?.release({ restoreFocus: false });
+    this.fieldRestFocusTrap = trapDialogFocus(overlay);
     BattleAudio.playOverworldSound('HEAL_JINGLE');
 
     setTimeout(() => {
@@ -215,6 +235,8 @@ export class OverworldCutsceneAndPokegearModals {
 
     setTimeout(() => {
       if (overlay) overlay.style.display = 'none';
+      this.fieldRestFocusTrap?.release();
+      this.fieldRestFocusTrap = null;
       if (onComplete) onComplete();
     }, 1120);
   }
@@ -227,6 +249,10 @@ export class OverworldCutsceneAndPokegearModals {
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'pokecenter-heal-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'pokecenter-heal-title');
+      overlay.setAttribute('tabindex', '-1');
       overlay.style.cssText = `
         position: absolute;
         top: 0;
@@ -280,7 +306,7 @@ export class OverworldCutsceneAndPokegearModals {
         align-items: center;
         gap: 14px;
       ">
-        <div style="font-size: 11px; font-weight: 800; color: #facc15; letter-spacing: 1.2px;">💖 POKéMON CENTER HEALING MACHINE</div>
+        <div id="pokecenter-heal-title" style="font-size: 11px; font-weight: 800; color: #facc15; letter-spacing: 1.2px;">💖 POKéMON CENTER HEALING MACHINE</div>
         <div style="
           display: grid;
           grid-template-columns: repeat(3, 1fr);
@@ -300,6 +326,8 @@ export class OverworldCutsceneAndPokegearModals {
 
     overlay.style.opacity = '1';
     overlay.style.display = 'flex';
+    this.healFocusTrap?.release({ restoreFocus: false });
+    this.healFocusTrap = trapDialogFocus(overlay);
     BattleAudio.playOverworldSound('HEAL_JINGLE');
 
     const stepMs = 180;
@@ -335,6 +363,8 @@ export class OverworldCutsceneAndPokegearModals {
     const totalDuration = pulseDelay + 1400;
     setTimeout(() => {
       if (overlay) overlay.style.display = 'none';
+      this.healFocusTrap?.release();
+      this.healFocusTrap = null;
       if (onComplete) onComplete();
     }, totalDuration);
   }
@@ -351,6 +381,9 @@ export class OverworldCutsceneAndPokegearModals {
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'starter-choice-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'starter-choice-title');
       modal.style.cssText = `
         position: absolute;
         top: 50%;
@@ -378,7 +411,7 @@ export class OverworldCutsceneAndPokegearModals {
       speciesId === 'cyndaquil' ? '#ef4444' : speciesId === 'totodile' ? '#38bdf8' : '#22c55e';
 
     modal.innerHTML = `
-      <div style="font-size: 11px; font-weight: 800; color: ${accentColor}; letter-spacing: 1px;">🔴 PROF. ELM'S STARTER POKé BALL</div>
+      <div id="starter-choice-title" style="font-size: 11px; font-weight: 800; color: ${accentColor}; letter-spacing: 1px;">🔴 PROF. ELM'S STARTER POKé BALL</div>
       <div style="
         width: 88px;
         height: 88px;
@@ -423,10 +456,14 @@ export class OverworldCutsceneAndPokegearModals {
     `;
 
     modal.style.display = 'flex';
+    this.starterFocusTrap?.release({ restoreFocus: false });
+    this.starterFocusTrap = trapDialogFocus(modal);
 
     const close = () => {
       if (modal) modal.style.display = 'none';
       window.removeEventListener('keydown', keyHandler);
+      this.starterFocusTrap?.release();
+      this.starterFocusTrap = null;
     };
 
     const keyHandler = (e: KeyboardEvent) => {
@@ -572,7 +609,20 @@ export class OverworldCutsceneAndPokegearModals {
 
   public openPokegear(): void {
     const pokegearModal = this.ctx.rootElement.querySelector('#pokegear-modal') as HTMLDivElement;
-    if (pokegearModal) pokegearModal.style.display = 'block';
+    if (pokegearModal) {
+      pokegearModal.style.display = 'block';
+      this.pokegearFocusTrap?.release({ restoreFocus: false });
+      this.pokegearFocusTrap = trapDialogFocus(pokegearModal);
+    }
+  }
+
+  public closePokegear(): void {
+    const pokegearModal = this.ctx.rootElement.querySelector('#pokegear-modal') as HTMLDivElement | null;
+    if (pokegearModal) {
+      pokegearModal.style.display = 'none';
+    }
+    this.pokegearFocusTrap?.release();
+    this.pokegearFocusTrap = null;
   }
 
   public isPokegearOpen(): boolean {

@@ -16,6 +16,7 @@ import {
   renderEvolutionModalDom,
   injectNeoKantoEvolutionStyles,
 } from './evolution/EvolutionDomAndStyles';
+import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
 
 export type EvolutionPhase = 'IDLE' | 'PROMPT' | 'PULSE' | 'TRANSFORM' | 'TRIUMPH' | 'CANCELLED';
 
@@ -100,6 +101,7 @@ export class EvolutionSceneUI {
   private options: EvolutionSceneOptions = {};
   private resolvePromise: ((result: EvolutionSceneResult) => void) | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusTrap: DialogFocusTrap | null = null;
   private phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
   constructor(containerId: string = 'modal-container') {
@@ -419,6 +421,9 @@ export class EvolutionSceneUI {
       this.rootElement = null;
     }
 
+    this.focusTrap?.release();
+    this.focusTrap = null;
+
     if (this.options.onComplete) {
       this.options.onComplete(result);
     }
@@ -482,6 +487,9 @@ export class EvolutionSceneUI {
       this.rootElement = document.createElement('div');
       this.rootElement.id = 'evolution-scene-modal';
       this.rootElement.className = 'nk-evo-overlay';
+      this.rootElement.setAttribute?.('role', 'dialog');
+      this.rootElement.setAttribute?.('aria-modal', 'true');
+      this.rootElement.setAttribute?.('aria-labelledby', 'evo-scene-title');
       this.container.appendChild(this.rootElement);
     }
 
@@ -503,6 +511,10 @@ export class EvolutionSceneUI {
       onComplete: () => this.completeEvolution(),
       onDismissCancel: () => this.finishCancelled(),
     });
+
+    if (!this.focusTrap) {
+      this.focusTrap = trapDialogFocus(this.rootElement);
+    }
   }
 
   private injectNeoKantoEvolutionStyles(): void {

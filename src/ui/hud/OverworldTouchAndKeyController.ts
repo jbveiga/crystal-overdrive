@@ -18,6 +18,7 @@ export interface TouchAndKeyControllerOptions {
   cancelChoice?: () => void;
   isModalOpen?: () => boolean;
   isPokegearOpen?: () => boolean;
+  closePokegear?: () => void;
   onInteract?: () => void;
   onMenuToggle?: () => void;
   onSpeedCycle?: () => SpeedMultiplier;
@@ -350,8 +351,12 @@ export class OverworldTouchAndKeyController {
         return;
       }
       if (this.opts.isPokegearOpen?.()) {
-        const pokegearModal = root.querySelector('#pokegear-modal') as HTMLDivElement | null;
-        if (pokegearModal) pokegearModal.style.display = 'none';
+        if (this.opts.closePokegear) {
+          this.opts.closePokegear();
+        } else {
+          const pokegearModal = root.querySelector('#pokegear-modal') as HTMLDivElement | null;
+          if (pokegearModal) pokegearModal.style.display = 'none';
+        }
         return;
       }
       if (this.opts.isModalOpen?.() && this.opts.onMenuToggle) {
@@ -401,8 +406,12 @@ export class OverworldTouchAndKeyController {
       if (e.code === 'Escape' && !e.repeat && this.opts.isVisible() && !this.opts.isDialogueOpen()) {
         if (this.opts.isPokegearOpen?.()) {
           e.preventDefault();
-          const pokegearModal = this.opts.rootElement.querySelector('#pokegear-modal') as HTMLDivElement | null;
-          if (pokegearModal) pokegearModal.style.display = 'none';
+          if (this.opts.closePokegear) {
+            this.opts.closePokegear();
+          } else {
+            const pokegearModal = this.opts.rootElement.querySelector('#pokegear-modal') as HTMLDivElement | null;
+            if (pokegearModal) pokegearModal.style.display = 'none';
+          }
           return;
         }
       }

@@ -110,6 +110,7 @@ export class OverworldHUD {
       cancelChoice: () => this.cancelChoice(),
       isModalOpen: this.options.isModalOpen,
       isPokegearOpen: () => this.isPokegearOpen(),
+      closePokegear: () => this.closePokegear(),
       onInteract: () => {
         if (this.choiceController.isOpen()) {
           this.confirmChoice();
@@ -253,7 +254,6 @@ export class OverworldHUD {
     }
 
     const startMenuBtn = this.startMenuButton;
-    const pokegearModal = this.rootElement.querySelector('#pokegear-modal') as HTMLDivElement;
     const closePokegearBtn = this.rootElement.querySelector('#close-pokegear-btn') as HTMLButtonElement;
     const roamerStatusList = this.rootElement.querySelector('#roamer-status-list') as HTMLDivElement;
 
@@ -275,7 +275,7 @@ export class OverworldHUD {
     this.dialogueBox.addEventListener('click', () => this.advanceDialogue());
 
     closePokegearBtn.addEventListener('click', () => {
-      pokegearModal.style.display = 'none';
+      this.closePokegear();
     });
 
     this.speedButton?.addEventListener('click', (e) => {
@@ -584,6 +584,10 @@ export class OverworldHUD {
 
   public openPokegear(): void {
     this.cutsceneModals.openPokegear();
+  }
+
+  public closePokegear(): void {
+    this.cutsceneModals.closePokegear();
   }
 
   public isPokegearOpen(): boolean {
