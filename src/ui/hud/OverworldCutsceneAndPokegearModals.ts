@@ -11,6 +11,11 @@ import type { RoamerState } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
+export type HealMachinePlayer = (partyCount: number, onDone: () => void) => boolean;
+
+/** Input hold when no renderer is attached. */
+const HEAL_HOLD_MS = 2000;
+
 export interface CutsceneAndPokegearContext {
   rootElement: HTMLElement;
   toastBanner: HTMLDivElement;
@@ -241,9 +246,19 @@ export class OverworldCutsceneAndPokegearModals {
     }, 1120);
   }
 
+  /** Draws the healing machine on the map; returns false when this map has none. */
+  private healMachine: HealMachinePlayer | null = null;
+
+  public setHealMachinePlayer(player: HealMachinePlayer): void {
+    this.healMachine = player;
+  }
+
+  /**
+   * The animation itself is drawn on the map. This only holds input with an
+   * invisible dialog, which also tells screen readers what is happening.
+   */
   public playHealingAnimation(partyCount: number, onComplete?: () => void): void {
     this.ctx.onClearActiveDirection();
-    const clampedCount = Math.max(1, Math.min(6, partyCount || 1));
 
     let overlay = this.ctx.rootElement.querySelector('#pokecenter-heal-overlay') as HTMLDivElement | null;
     if (!overlay) {
@@ -251,122 +266,33 @@ export class OverworldCutsceneAndPokegearModals {
       overlay.id = 'pokecenter-heal-overlay';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-labelledby', 'pokecenter-heal-title');
+      overlay.setAttribute('aria-label', 'Healing your Pokémon');
       overlay.setAttribute('tabindex', '-1');
-      overlay.style.cssText = `
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: radial-gradient(circle, rgba(250, 204, 21, 0.16) 0%, rgba(15, 23, 42, 0.55) 100%);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 65;
-        pointer-events: auto;
-        transition: opacity 0.22s ease;
-      `;
+      overlay.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:none;z-index:65;pointer-events:auto;';
       this.ctx.rootElement.appendChild(overlay);
     }
+    const blocker = overlay;
 
-    const slotsHtml = Array.from({ length: 6 })
-      .map((_, i) => {
-        const occupied = i < clampedCount;
-        return `
-          <div id="heal-tray-slot-${i}" data-occupied="${occupied}" style="
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: rgba(15, 23, 42, 0.9);
-            border: 2px solid ${occupied ? '#64748b' : 'rgba(71, 85, 105, 0.35)'};
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            opacity: ${occupied ? '0.45' : '0.2'};
-            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
-          ">${occupied ? '🔴' : '⚪'}</div>
-        `;
-      })
-      .join('');
-
-    overlay.innerHTML = `
-      <div style="
-        width: min(380px, 90vw);
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(10, 15, 29, 0.99) 100%);
-        border: 3px solid #facc15;
-        outline: 3px solid #1e293b;
-        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 28px rgba(250, 204, 21, 0.35);
-        border-radius: 14px;
-        padding: 20px 22px;
-        color: #f8fafc;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-      ">
-        <div id="pokecenter-heal-title" style="font-size: 11px; font-weight: 800; color: #facc15; letter-spacing: 1.2px;">💖 POKéMON CENTER HEALING MACHINE</div>
-        <div style="
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 12px 18px;
-          padding: 12px 18px;
-          background: rgba(30, 41, 59, 0.85);
-          border: 1.5px solid rgba(250, 204, 21, 0.35);
-          border-radius: 12px;
-        ">
-          ${slotsHtml}
-        </div>
-        <div id="heal-tray-status" style="font-size: 14px; font-weight: 800; color: #fef08a; text-align: center;">
-          Restoring POKéMON to full health…
-        </div>
-      </div>
-    `;
-
-    overlay.style.opacity = '1';
-    overlay.style.display = 'flex';
-    this.healFocusTrap?.release({ restoreFocus: false });
-    this.healFocusTrap = trapDialogFocus(overlay);
-    BattleAudio.playOverworldSound('HEAL_JINGLE');
-
-    const stepMs = 180;
-    for (let i = 0; i < clampedCount; i++) {
-      setTimeout(() => {
-        const slotEl = overlay?.querySelector(`#heal-tray-slot-${i}`) as HTMLElement | null;
-        if (slotEl) {
-          slotEl.style.opacity = '1';
-          slotEl.style.borderColor = '#facc15';
-          slotEl.style.boxShadow = '0 0 14px #facc15';
-          slotEl.style.transform = 'scale(1.14)';
-        }
-      }, i * stepMs);
-    }
-
-    const pulseDelay = clampedCount * stepMs + 250;
-    setTimeout(() => {
-      for (let i = 0; i < clampedCount; i++) {
-        const slotEl = overlay?.querySelector(`#heal-tray-slot-${i}`) as HTMLElement | null;
-        if (slotEl) {
-          slotEl.style.borderColor = '#4ade80';
-          slotEl.style.boxShadow = '0 0 18px #4ade80';
-          slotEl.style.transform = 'scale(1.0)';
-        }
-      }
-      const statusEl = overlay?.querySelector('#heal-tray-status') as HTMLElement | null;
-      if (statusEl) {
-        statusEl.style.color = '#4ade80';
-        statusEl.innerText = '✨ Your POKéMON were fully healed!';
-      }
-    }, pulseDelay);
-
-    const totalDuration = pulseDelay + 1400;
-    setTimeout(() => {
-      if (overlay) overlay.style.display = 'none';
+    const done = (): void => {
+      blocker.style.display = 'none';
       this.healFocusTrap?.release();
       this.healFocusTrap = null;
-      if (onComplete) onComplete();
-    }, totalDuration);
+      onComplete?.();
+    };
+
+    blocker.style.display = 'flex';
+    this.healFocusTrap?.release({ restoreFocus: false });
+    this.healFocusTrap = trapDialogFocus(blocker);
+
+    if (!this.healMachine) {
+      setTimeout(done, HEAL_HOLD_MS);
+    } else if (!this.healMachine(partyCount, done)) {
+      // Healed somewhere without a machine: the original only fades the screen.
+      blocker.style.display = 'none';
+      this.healFocusTrap?.release({ restoreFocus: false });
+      this.healFocusTrap = null;
+      this.playFieldRestAnimation(onComplete);
+    }
   }
 
   public openStarterChoiceModal(
