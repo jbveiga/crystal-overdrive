@@ -24,18 +24,11 @@ import type {
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
 import { deduplicateAndSortTms } from './tmIds';
+import { toSpeciesId } from './speciesId';
 import { getDigWarp, setDigWarp } from './digWarp';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveManager, type BootLoadRepair, type SaveData } from './SaveManager';
-
-const LEGACY_SPECIES_ID_MAP: Readonly<Record<string, string>> = {
-  'hoot-hoot': 'hoothoot',
-};
-
-function normalizeSpeciesId(id: string): string {
-  return LEGACY_SPECIES_ID_MAP[id.toLowerCase()] ?? id;
-}
 
 function normalizeSpeciesIdArray(list: string[]): string[] {
   let changed = false;
@@ -46,14 +39,13 @@ function normalizeSpeciesIdArray(list: string[]): string[] {
       changed = true;
       continue;
     }
-    const next = normalizeSpeciesId(raw);
+    const next = toSpeciesId(raw);
     if (next !== raw) changed = true;
-    const key = next.toLowerCase();
-    if (seen.has(key)) {
+    if (seen.has(next)) {
       changed = true;
       continue;
     }
-    seen.add(key);
+    seen.add(next);
     out.push(next);
   }
   return changed ? out : list;
@@ -63,7 +55,7 @@ function normalizePokemonListSpeciesIds(list?: Array<PokemonInstance | null | un
   if (!Array.isArray(list)) return;
   for (const p of list) {
     if (p && typeof p === 'object' && typeof p.speciesId === 'string') {
-      p.speciesId = normalizeSpeciesId(p.speciesId);
+      p.speciesId = toSpeciesId(p.speciesId);
     }
   }
 }
@@ -72,6 +64,8 @@ export function normalizeLegacySpeciesIds(save: SaveData): void {
   if (!save) return;
   normalizePokemonListSpeciesIds(save.party);
   normalizePokemonListSpeciesIds(save.box);
+  normalizePokemonListSpeciesIds([save.dayCare?.slot1?.pokemon, save.dayCare?.slot2?.pokemon]);
+  if (save.dayCare?.eggSpeciesId) save.dayCare.eggSpeciesId = toSpeciesId(save.dayCare.eggSpeciesId);
   if (save.storage && Array.isArray(save.storage.boxes)) {
     for (const box of save.storage.boxes) {
       if (box && Array.isArray(box.pokemon)) {
@@ -204,12 +198,7 @@ export class SaveStateReconciler {
       state.storyFlags.add('EVENT_FOUGHT_LUGIA');
       state.storyFlags.add('EVENT_CAUGHT_LUGIA');
     }
-    if (
-      ownedSpecies.has('ho-oh') ||
-      ownedSpecies.has('ho_oh') ||
-      state.caughtSpecies?.has('ho-oh') ||
-      state.caughtSpecies?.has('ho_oh')
-    ) {
+    if (ownedSpecies.has('hooh') || state.caughtSpecies?.has('hooh')) {
       state.storyFlags.add('ho_oh_defeated');
       state.storyFlags.add('EVENT_FOUGHT_HO_OH');
       state.storyFlags.add('EVENT_CAUGHT_HO_OH');

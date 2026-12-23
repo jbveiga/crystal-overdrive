@@ -10,6 +10,7 @@
 import type { MapData } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { toSpeciesId } from '../../core/speciesId';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
@@ -512,7 +513,7 @@ export class FieldObstacleDispatcher {
               ctx.openDialogue(['The hidden royal vault in the rear stone wall stands open.'], '📜 ANCIENT INSCRIPTION');
               return true;
             }
-            const hasHoOh = ctx.playerParty.some((p) => p.speciesId === 'ho-oh' || p.speciesId === 'ho_oh') || ctx.inventory.keyItems?.includes('RAINBOW_WING') || ctx.inventory.keyItems?.includes('rainbow_wing') || ctx.storyFlags.has('caught_ho_oh');
+            const hasHoOh = ctx.playerParty.some((p) => toSpeciesId(p.speciesId) === 'hooh') || ctx.inventory.keyItems?.includes('RAINBOW_WING') || ctx.inventory.keyItems?.includes('rainbow_wing') || ctx.storyFlags.has('caught_ho_oh');
             if (hasHoOh) {
               BattleAudio.playOverworldSound('FANFARE');
               ctx.storyFlags.add('ruins_ho_oh_vault_opened');

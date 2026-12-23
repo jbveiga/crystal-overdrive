@@ -371,5 +371,11 @@
 - [ ] Heavy Ball weighs species with current `@pkmn/dex` data; the original Pokédex weight entries are not vendored.
 - [ ] Dusk, Repeat, Quick, Net, Nest, Timer and Dream Balls are not in Crystal. Dusk counts a `CAVE` map in `maps.asm` (this includes Ilex Forest); Repeat counts a species caught or owned.
 - [ ] `isCaveMap` (warp sounds, encounters) still matches `silver_cave_outside`, `silver_cave_poke_center`, `mount_moon_square`, `mount_moon_gift_shop` and `victory_road_gate`, and misses Mount Mortar. Only the Dusk Ball check (`isDuskBallCave`) corrects this.
-- [ ] Noticed, not fixed: a Ho-Oh instance has `speciesId` `hooh`, but `BattleSessionController` sets the Ho-Oh battle flags only for `ho-oh` / `ho_oh`. Whether another path sets them was not checked.
+- [x] A Ho-Oh instance (`speciesId` `hooh`) is now recognised by the battle, save loading and Ruins of Alph checks. Old spellings (`ho-oh`, `mr-mime`, `nidoran_f`, ...) load under the Dex id, including in the Day Care (2026-12-23).
+- [ ] Not tried in the running game.
+
+## Ho-Oh species id, 2026-12-23
+- [ ] `JOHTO_DEX_SPECIES` still says `ho-oh`: `tests/core/hoothootIdMigration.test.ts` pins that value, which contradicts the Dex id `hooh`. Changing both needs a written exception. Nothing at runtime reads the list (the Pokédex uses `getCompleteDexSpecies()`).
+- [ ] `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. We keep it on the roof, and `tests/world/tinTowerHoOh.test.ts` test 15 asserts that.
+- [ ] The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
 - [ ] Not tried in the running game.

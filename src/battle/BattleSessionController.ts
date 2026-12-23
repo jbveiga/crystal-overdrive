@@ -17,6 +17,7 @@ import type { BattleSessionContext, TriggerBattleOptions } from '../types/gameCo
 import { BattleStateMachine, type BattleTurnResult } from './BattleStateMachine';
 import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
+import { toSpeciesId } from '../core/speciesId';
 import { MapManager } from '../world/MapManager';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { EvolutionManager } from '../world/EvolutionManager';
@@ -358,7 +359,7 @@ export class BattleSessionController {
       }
 
       if (result.isBattleOver) {
-        const oppSpecies = opponentPokemon.speciesId.toLowerCase();
+        const oppSpecies = toSpeciesId(opponentPokemon.speciesId);
         const isRoamerSpecies =
           Boolean(options.isRoamer) || ['raikou', 'entei', 'suicune'].includes(oppSpecies);
         const recordSingleEncounterLegendaryResolution = (wasCaught: boolean) => {
@@ -387,7 +388,7 @@ export class BattleSessionController {
             ctx.storyFlags.add('lugia_defeated');
             ctx.storyFlags.add('EVENT_FOUGHT_LUGIA');
             if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_LUGIA');
-          } else if (oppSpecies === 'ho-oh' || oppSpecies === 'ho_oh') {
+          } else if (oppSpecies === 'hooh') {
             ctx.storyFlags.add('ho_oh_defeated');
             ctx.storyFlags.add('EVENT_FOUGHT_HO_OH');
             if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_HO_OH');
