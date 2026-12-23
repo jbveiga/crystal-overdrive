@@ -458,12 +458,11 @@ export class BattleSessionController {
               `🎉 ${member.nickname} grew to Lv. ${award.newLevel}!`
             );
 
-            // As the original (engine/battle/core.asm .level_loop): the moves of every level
-            // gained, in order, checking the current moves at each one.
-            const learnableMoveIds: string[] = [];
-            for (let level = (award.oldLevel ?? award.newLevel - 1) + 1; level <= award.newLevel; level++) {
-              learnableMoveIds.push(...(await PokemonFactory.getLearnableMovesAtLevel(member.speciesId, level)));
-            }
+            // Level-Up Learnset Move Learning (Ticket 6.4)
+            const learnableMoveIds = await PokemonFactory.getLearnableMovesAtLevel(
+              member.speciesId,
+              award.newLevel
+            );
 
             for (const newMoveId of learnableMoveIds) {
               const alreadyKnown = member.moves.some((m) => m.moveId === newMoveId);
