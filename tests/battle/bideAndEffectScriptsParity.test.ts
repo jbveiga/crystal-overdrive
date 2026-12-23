@@ -61,6 +61,13 @@ async function clickMove(root: any, moveIndex = 0) {
   for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0));
 }
 
+/** While Bide is stored, FIGHT alone plays the turn: no move list (core.asm ParsePlayerAction .locked_in). */
+async function clickFightDuringBide(root: any) {
+  root.querySelector('#btn-fight').click();
+  expect(root.querySelector('#battle-fight-menu').style.display).toBe('none');
+  for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0));
+}
+
 async function startDomBattle(player: PokemonInstance, foe: PokemonInstance) {
   const noop = vi.fn();
   const anim = vi.fn(async () => {});
@@ -120,14 +127,14 @@ describe('Bide (engine/battle/move_effects/bide.asm)', () => {
 
     // Turn 2: user stores energy (bideTurns = 1), foe deals 30 -> stored = 60
     messages.length = 0;
-    await clickMove(root, 0);
+    await clickFightDuringBide(root);
     expect(user.currentHp).toBe(440);
     expect(foe.currentHp).toBe(500);
     expect(messages).toContain(`${user.nickname} is storing energy!`);
 
     // Turn 3: user unleashes 2 * 60 = 120 damage (exact, no crit/STAB/variation)
     messages.length = 0;
-    await clickMove(root, 0);
+    await clickFightDuringBide(root);
     expect(messages).toContain(`${user.nickname} unleashed energy!`);
     expect(foe.stats.hp - foe.currentHp).toBe(120);
   });

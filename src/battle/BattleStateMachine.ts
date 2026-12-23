@@ -238,6 +238,12 @@ export class BattleStateMachine {
       };
     }
 
+    // core.asm ParsePlayerAction .reset_bide: using an item or ball ends Bide
+    const ownVolatile = this.volatiles.get(this.playerPokemon.uid);
+    if (ownVolatile && (playerAction.type === 'BAG' || playerAction.type === 'USE_ITEM')) {
+      ownVolatile.bideTurns = 0;
+    }
+
     // 2. Handle Party Switch action
     if (playerAction.type === 'SWITCH' && playerAction.switchPokemon) {
       if (hasAmuletCoin(playerAction.switchPokemon)) {
@@ -352,7 +358,7 @@ export class BattleStateMachine {
         resolveMoveIdOrStruggle(this.playerPokemon, playerAction.moveId)
       );
     } else if (isMustRecharge(this.volatiles, this.playerPokemon.uid)) {
-      playerMove = PokemonFactory.getMoveData(this.playerPokemon.moves[0]?.moveId || 'hyperbeam');
+      playerMove = PokemonFactory.getMoveData('hyperbeam');
     }
 
     if (playerMove) {

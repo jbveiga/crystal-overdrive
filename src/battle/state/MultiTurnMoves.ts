@@ -80,6 +80,40 @@ export function getLockedMoveId(
   return v.chargingMoveId ?? v.rampageMoveId ?? v.rolloutMoveId ?? null;
 }
 
+/**
+ * CheckPlayerLockedIn (engine/battle/core.asm): recharge, charge, rampage and Rollout get no
+ * battle menu. Bide and Encore are not in it; their menu stays and only the move list is skipped.
+ */
+export function isBattleMenuSkipped(volatile: VolatileState | undefined): boolean {
+  return Boolean(
+    volatile &&
+      (volatile.mustRecharge ||
+        volatile.chargingMoveId ||
+        volatile.rampageMoveId ||
+        volatile.rolloutMoveId)
+  );
+}
+
+/**
+ * The move FIGHT uses without asking; `lockedId` is BattleStateMachine.getLockedMoveId.
+ * As `doturn`: Encore and Rollout hits spend PP; recharge, charge, rampage and Bide do not.
+ */
+export function getForcedFightMove(
+  volatile: VolatileState | undefined,
+  lockedId: string | null
+): { moveId: string; spendsPp: boolean } | null {
+  const moveId = volatile?.mustRecharge ? 'hyperbeam' : lockedId;
+  const free =
+    volatile?.mustRecharge || volatile?.chargingMoveId || volatile?.rampageMoveId || volatile?.bideTurns;
+  return moveId ? { moveId, spendsPp: !free } : null;
+}
+
+/** A Rollout hit with no menu still spends PP (rollout.asm skips to `doturn`). */
+export function spendRolloutPp(pkmn: PokemonInstance, volatile: VolatileState | undefined): void {
+  const slot = volatile?.rolloutMoveId && pkmn.moves.find((m) => m.moveId === 'rollout');
+  if (slot && slot.currentPp > 0) slot.currentPp--;
+}
+
 /** True when the combatant must skip its next turn to recharge (SUBSTATUS_RECHARGE). */
 export function isMustRecharge(
   volatiles: Map<string, VolatileState>,

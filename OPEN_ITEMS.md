@@ -121,9 +121,12 @@
 - [ ] Live browser visual verification of all 9 moves has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
 ## Multi-turn moves follow-ups, 2026-12-23
-- [ ] `DoubleBattleRoundExecutor` calls `executeMove` directly, so charging, semi-invulnerability, recharge, rampage, and Rollout/Defense Curl execute per move in doubles/Stadium, but `DoubleBattleRoundExecutor` does not yet override `moveId` or enemy AI choice with `getLockedMoveId`.
-- [ ] `BattleStateMachine.executeRound` strictly enforces move locking on `FIGHT` actions for both player and AI, and `BattleHUD` has not yet been updated to visually disable alternate moves / switch / bag / run while locked into a charging, rampage, rollout, or recharge turn.
-- [ ] Switching (`SWITCH`), `RUN`, `BAG`, and `USE_ITEM` actions are not blocked in `BattleStateMachine.executeRound` while locked in (switching clears volatile multi-turn state as intended on switch-out).
+- [x] No battle menu while locked in (charge, recharge, rampage, Rollout); Bide and Encore keep the menu and FIGHT skips the move list, as in the original; double battles use the locked move for all four Pokémon (2026-12-23, `tests/battle/lockedInMenu.test.ts`). `BattleStateMachine.executeRound` still accepts SWITCH/BAG/RUN while locked. In singles no menu offers them; in doubles with only one of the two player Pokémon locked the action menu opens, so BAG, POKéMON and RUN are reachable even when the locked one is in the first slot.
+- [ ] A trainer's next Pokémon gets a new `BattleStateMachine`, which wipes the player's volatiles: after a knock-out with Hyper Beam there is no recharge, and a rampage or Rollout ends. `HandleEnemyMonFaint` in `engine/battle/core.asm` clears none of these.
+- [ ] Item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there. The trainer AI can also switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles pick a recharging foe's priority from Hyper Beam but ordinary foe moves at random, without the trainer AI.
+- [ ] Choosing the last PP of the last move with any PP can turn that same use into Struggle (the menu spends PP before `resolveMoveIdOrStruggle` looks); this includes an Encored move. Seen in the code, not reproduced.
+- [ ] A Rollout hit with 0 PP still attacks; the original's `doturn` ends the move.
+- [ ] A frozen (`FRZ`) Pokémon is not stopped from moving (`BattleMoveAndItemExecutor.ts` has no freeze check, unlike `CheckPlayerTurn`); seen in the code, not reproduced. When added, it must clear the multi-turn state, or a frozen locked-in Pokémon would have no menu until it thaws.
 - [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
 
 ## Project review, 2026-11-28

@@ -26,6 +26,8 @@ export interface BattleHUDCallbacks {
   onBagSelected: (ballId: PokeballId) => void;
   onItemUsed?: (itemId: string, targetPokemon: PokemonInstance) => void;
   onPokemonSelected?: (pokemon: PokemonInstance) => void;
+  /** The move FIGHT uses without asking (locked in, Bide, Encore), or null. */
+  getForcedMove?: (uid: string) => { moveId: string; spendsPp: boolean } | null;
   onRunSelected: () => void;
   onSpeedToggle: () => any;
 }

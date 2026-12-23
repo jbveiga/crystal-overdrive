@@ -398,8 +398,10 @@ describe('Multi-turn moves — pokecrystal parity', () => {
       resetDefaultContainers(doc);
       const battleHUD = new BattleHUD('battle-hud-container');
       const messages: string[] = [];
+      let foeHpAtChargeText: number | null = null;
       vi.spyOn(battleHUD, 'showMessage').mockImplementation(async (text: string) => {
         messages.push(text);
+        if (text.endsWith(` ${CHARGING_MOVE_TEXT[moveId]}`)) foeHpAtChargeText = foe.currentHp;
       });
 
       const player = makeFighter('mewtwo', 50, [moveId, 'tackle'], { uid: 'p1', speed: 200, hp: 9999 });
@@ -449,7 +451,9 @@ describe('Multi-turn moves — pokecrystal parity', () => {
       const chargeText = CHARGING_MOVE_TEXT[moveId];
       if (chargeText) {
         expect(messages.some((m) => m === `${player.nickname} ${chargeText}`)).toBe(true);
-        expect(foe.currentHp).toBe(foe.stats.hp);
+        // The charge turn does no damage; the release then plays with no menu (core.asm .skip_iteration).
+        expect(foeHpAtChargeText).toBe(foe.stats.hp);
+        expect(foe.currentHp).toBeLessThan(foe.stats.hp);
       } else if (moveId === 'defensecurl') {
         expect(player.statStages?.def).toBe(1);
         expect(foe.currentHp).toBe(foe.stats.hp);
