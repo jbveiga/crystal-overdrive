@@ -193,7 +193,10 @@
 
 ## Gift Pokémon & Static Encounter Audit Gaps (verified against `scripts/pokecrystal_raw/maps__*.asm`)
 
-- **Celadon Game Corner Prize Room (`maps__CeladonGameCornerPrizeRoom.asm:156,174,192`)** — Missing prize exchange handler and UI for Pikachu (Lv. 25), Porygon (Lv. 15), and Larvitar (Lv. 40). NPCs exist in `src/world/npcs/kantoCeladonNpcs.ts` with flavor dialogue only.
+- [x] **Celadon Game Corner Prize Room Pokémon Vendor (`maps__CeladonGameCornerPrizeRoom.asm:156,174,192`)** — Implemented repeatable coin-for-Pokémon prize menu in `src/world/interactions/CeladonPrizeRoomInteractions.ts` with `OverworldHUD.openMenuDialogue` (`#dialogue-menu-box`): Pikachu Lv. 25 (2222 coins), Porygon Lv. 15 (5555 coins), Larvitar Lv. 40 (8888 coins), Coin Case check, not-enough-coins and party-full guards, YES/NO confirmation, Cancel/Escape support, Pokédex seen/caught updates, and loop-back with updated coin balance. Verified via `tests/world/celadonGameCornerPrizeRoom.test.ts` (13 tests).
+  - [ ] Celadon Game Corner Prize Room TM vendor (`TM32` 1500, `TM29` 3500, `TM15` 7500) is not implemented yet.
+  - [ ] Move the 3 Celadon `givepoke` keys (`PIKACHU:25`, `PORYGON:15`, `LARVITAR:40`) from `ALLOWED_GAPS` to `COVERED_KEYS` in `tests/world/GiftAndStaticEncountersAudit.test.ts` (existing test left unmodified per task rules).
+  - [ ] Live browser visual verification of the Celadon prize menu overlay has not been performed yet (verified via Vitest + MockDomEnv).
 - **Team Rocket Base B1F Exploding Traps (`maps__TeamRocketBaseB1F.asm:454,464,474`)** — Missing floor-trap static battles (`BATTLETYPE_TRAP`): Voltorb (Lv. 23), Geodude (Lv. 21), and Koffing (Lv. 21).
 - **Route 29 Catching Tutorial (`maps__Route29.asm:53,78,118`)** — Missing Rattata (Lv. 5) catching tutorial scripted encounter (`BATTLETYPE_TUTORIAL`).
 - **Goldenrod Game Corner Prize Exchange (`maps__GoldenrodGameCorner.asm:192,210,228`)** — Species, levels, and coin costs match (Abra Lv. 5 / 100, Cubone Lv. 15 / 800, Wobbuffet Lv. 15 / 1500), but `GoldenrodExpansionInteractions.ts` awards each once sequentially with a money fallback (`cost * 10`) instead of a repeatable coin selection menu.

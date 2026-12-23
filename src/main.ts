@@ -560,6 +560,7 @@ async function bootstrap() {
     kurtCraftingManager, boxManager, lastVisitedPokecenter,
     getRivalName: () => rivalName, setRivalName: (name: string) => { rivalName = name; }, setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },
     openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
+    openMenuDialogue: (p, s, opts, cb) => overworldHUD.openMenuDialogue(p, s, opts, cb),
     playTradeAnimation: (p, cb) => overworldHUD.playTradeAnimation(p, cb), showToast: (m) => overworldHUD.showToast(m),
     healPlayerParty, playHealingAnimation: (c, cb) => overworldHUD.playHealingAnimation(c ?? 1, cb), playFieldRestAnimation: (cb) => overworldHUD.playFieldRestAnimation(cb),
     saveCurrentGame, openMart: (id?: string) => bagUI.openMart(id || mapManager.getCurrentMap()?.id),

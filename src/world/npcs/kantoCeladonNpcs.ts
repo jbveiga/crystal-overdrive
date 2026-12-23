@@ -292,7 +292,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
     ],
 
     celadon_game_corner_prize_room: [
-      makeNpc('celadon_prize_room_gentleman', 0, 2, 'DOWN', 'gentleman', '🎩 PRIZE CLERK', ["Welcome to the PRIZE EXCHANGE!"]),
+      makeNpc('celadon_prize_room_gentleman', 0, 2, 'DOWN', 'gentleman', '🎩 PRIZE CLERK', ["Welcome to the PRIZE EXCHANGE!"], { action: 'CELADON_PRIZE_MON_VENDOR' }),
       makeNpc('celadon_prize_room_pharmacist', 4, 4, 'UP', 'super_nerd', '👓 COLLECTOR', ["You can trade your coins for rare TMs and Pokémon here!"]),
     ],
   };
