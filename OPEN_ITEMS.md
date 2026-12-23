@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Force switch & Teleport moves follow-ups, 2026-12-23
+- [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly without wiring `isTrainerBattle`, `defenderParty`, `onWildFlee`, or `onForcedSwitch`, so Roar, Whirlwind, and Teleport currently only resolve full forced-switch/wild-flee semantics in singles. In Stadium/Doubles, these moves should either be blocked or swap the targeted opponent slot with an unfielded party member without ending the battle via wild flee.
+- [ ] Known Crystal bug note: `engine/battle/move_effects/teleport.asm:66` allows wild Pokémon to always flee on Teleport regardless of level difference (`jr nc, .run_away` falls through to `.run_away`). Our implementation applies the intended failure branch (`r < floor(defender.level / 4)` -> `But it failed!`).
+- [ ] `roar`, `whirlwind`, and `teleport` keep their modern `@pkmn/dex` priority (`-6`) per the project's modern move data baseline (original Crystal `data/moves/effects_priorities.asm` gives `EFFECT_FORCE_SWITCH` priority `0`).
+- [ ] Live battle encounters (Tin Tower Suicune, Lake of Rage Red Gyarados, Ilex Celebi, trapped encounters) do not yet set `battleSM.battleType` in `BattleSessionController.ts`; the `BattleSpecialType` guard (`FORCESHINY`, `TRAP`, `CELEBI`, `SUICUNE`) is implemented in `ForceSwitchAndTeleportMoves.ts` and `BattleStateMachine.ts`.
+- [ ] Live browser visual verification of Roar, Whirlwind, and Teleport (including enemy trainer drag-out animations in `BattleSessionController`) has not been performed yet (verified via Vitest + `MockDomEnv` only).
+
 ## Copy, random-call, type-shift & sleep moves follow-ups, 2026-12-23
 - [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly, so Metronome, Mirror Move, Mimic, Sketch, Transform, Conversion, Conversion 2, Sleep Talk, and Snore execute per target. However, `lastMoveUsed` is tracked per combatant rather than as a single field-wide last opposing move, and `Transform` does not yet update `BattleHUD` sprites dynamically mid-battle.
 - [ ] Link battle restriction on `Sketch` (`wLinkMode` in `engine/battle/move_effects/sketch.asm`) is not applicable yet because link battles are not implemented.

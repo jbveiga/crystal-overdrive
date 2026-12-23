@@ -34,6 +34,12 @@ import {
   executeDisruptionMove,
   getPursuitDamageMultiplier,
 } from './DisruptionAndSwitchMoves';
+import {
+  FORCE_SWITCH_OR_TELEPORT_MOVE_IDS,
+  FORCE_SWITCH_SELF_STATUS_IDS,
+  executeForceSwitchOrTeleport,
+  type BattleSpecialType,
+} from './ForceSwitchAndTeleportMoves';
 import { executeStatHealOrStatusMove } from './StatHealAndStatusMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
@@ -98,6 +104,16 @@ export interface ExecuteMoveParams {
   preferredBatonPassTarget?: PokemonInstance;
   /** Callback invoked when Baton Pass switches the user out to `incoming`. */
   onBatonPass?: (incoming: PokemonInstance) => void;
+  /** True when the battle is a trainer battle (for Roar, Whirlwind, Teleport). */
+  isTrainerBattle?: boolean;
+  /** Special Crystal battle type blocking Roar, Whirlwind, and Teleport. */
+  battleType?: BattleSpecialType;
+  /** The defender's whole team, for trainer Roar/Whirlwind forced switches. */
+  defenderParty?: PokemonInstance[];
+  /** Callback invoked when Roar, Whirlwind, or Teleport ends a wild battle. */
+  onWildFlee?: (runnerId: string) => void;
+  /** Callback invoked when Roar or Whirlwind drags out `incoming` in a trainer battle. */
+  onForcedSwitch?: (incoming: PokemonInstance) => void;
 }
 
 /**
@@ -124,6 +140,11 @@ export function executeMove({
   defenderIsSwitching = false,
   preferredBatonPassTarget,
   onBatonPass,
+  isTrainerBattle = false,
+  battleType,
+  defenderParty,
+  onWildFlee,
+  onForcedSwitch,
 }: ExecuteMoveParams): void {
   const activeWeather = weatherState?.weather ?? weather;
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
@@ -256,7 +277,8 @@ export function executeMove({
       WEATHER_MOVE_IDS.has(move.id) ||
       SPECIAL_OUTCOME_SELF_STATUS_IDS.has(move.id) ||
       COPY_AND_TRANSFORM_SELF_STATUS_IDS.has(move.id) ||
-      DISRUPTION_SELF_STATUS_IDS.has(move.id));
+      DISRUPTION_SELF_STATUS_IDS.has(move.id) ||
+      FORCE_SWITCH_SELF_STATUS_IDS.has(move.id));
 
   // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
   if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
@@ -448,6 +470,25 @@ export function executeMove({
       attackerParty,
       preferredBatonPassTarget,
       onBatonPass,
+    })
+  ) {
+    return;
+  }
+
+  // 4h. Forced Switch & Escape Moves (Roar, Whirlwind, Teleport)
+  if (
+    FORCE_SWITCH_OR_TELEPORT_MOVE_IDS.has(move.id) &&
+    executeForceSwitchOrTeleport({
+      attacker,
+      defender,
+      move,
+      events,
+      isTrainerBattle,
+      battleType,
+      wentFirst,
+      defenderParty,
+      onWildFlee,
+      onForcedSwitch,
     })
   ) {
     return;
