@@ -50,6 +50,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **PixiJS Battle Render Facade** | 2.5D layered arena, GSAP battle animations, particle VFX | `src/render/BattleRenderer.ts` | < 600 lines |
 | **Battle Pokeball & Switch VFX** | Parabolic Pokeball toss, switch recall, faint collapse, capture shake | `src/render/BattlePokeballAndSwitchAnimations.ts` | < 450 lines |
 | **Grid Physics & Motion** | 1x/2x/3x speed, tile collisions, ledges, trainer vision, zero-alloc loop | `src/world/GridPhysics.ts` | < 550 lines |
+| **One-Sided Walls** | `MapData.sideWalls` (generator `wallMask`), `GridPhysics.isStepWalled`, lookup `MapManager.getSideWalls` carried on `getTileType` | `src/world/GridPhysics.ts` | < 700 lines |
 | **Map Engine Facade** | Binary .blk maps, streaming, collision queries, encounter rolling | `src/world/MapManager.ts` | < 750 lines |
 | **Headbutt & Rock Smash Data** | Canonical TreeMon / RockMon table loader (`public/assets/data/headbutt.json`, built by `scripts/build-headbutt-data.cjs`) and cumulative-percentage encounter selector (`getHeadbuttEncounter`, `getRockSmashEncounter`) | `src/world/headbuttData.ts` | < 150 lines |
 | **Fishing Data** | Canonical `FishGroups` / `TimeFishGroups` table loader (`public/assets/data/fishing.json`, built by `scripts/build-fishing-data.cjs`) using rgbds `percent` threshold bytes (`floor(N * 255 / 100) + offset`, 0–255) and cumulative-threshold encounter selector (`rollFishing`, `doesFishingBite`) | `src/world/fishingData.ts` | < 150 lines |
@@ -397,6 +398,7 @@ export interface MapData {
   height: number;
   tileMap?: string[];           // Array of 64x64 metatile IDs (length = width * height)
   collisionGrid: number[][];    // 0 = Walkable, 1 = Solid, 2 = Tall Grass, 3 = Water, 4 = Ledge DOWN, 5 = Ledge UP, 6 = Ledge LEFT, 7 = Ledge RIGHT
+  sideWalls?: Record<number, number>; // One-sided walls (original *_WALL): cell index -> blocked edges, 1 up, 2 down, 4 left, 8 right. The cell itself is floor; GridPhysics blocks the step across that edge in both directions
   warps: WarpEvent[];           // Warp triggers to interior/exterior maps
   entities: EntitySpawn[];      // NPC spawns with dialogue, direction, and sight range
   wildEncounters?: WildEncounterTable; // Morning, Day, and Night spawn tables
@@ -776,7 +778,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `public/assets/tiles/in_*.png` / `scripts/build-tin-tower-maps.cjs` / `scripts/build-tin-tower-entrance-maps.cjs` | `tests/world/indoorTileArtMatchesTileset.test.ts` | 23 | ✅ Covered | Every indoor tile (on disk or drawn by a map), per tileset, is pixel-identical to the original sheet + palette map + indoor palettes (PNG gray shade `v` = palette colour `3 - v`); Wise Trio's Room exit mat is the red and cream carpet |
 | `battle_tower_outside.json` / `world_maps.json` / `public/assets/tiles/bto_*.png` / `scripts/generate-authentic-tiles.cjs` | `tests/world/battleTowerOutsideArt.test.ts` | 4 | ✅ Covered | Battle Tower Outside art and collision match the original blocks, metatiles and collision file cell by cell; arrow keys walk from the gate to the tower door and back; no walkable cell of any map is drawn as open water except the listed National Park fountain and Union Cave Lapras cells |
 | `generate-authentic-tiles.cjs` / `violetToUnionCaveNpcs.ts` / `Route45And46Interactions.ts` / `overworld_items.json` | `tests/world/darkCaveMaps.test.ts` | 28 | ✅ Covered | All 8 Dark Cave warps (both directions) land on floor with a way off; a save on any cell of either map loads on land; the Pharmacist puts BlackGlasses in the Bag once, read through the real dialogue box; size, tiles, warps, people, rocks, 6 item balls and the hidden Elixer match the `.asm`/`.blk`; from every door, with and without Rock Smash and Surf, the real movement engine reaches the same doors and items as the original collision; all 7 items are picked up with the A key |
-| **Current Baseline** | **279 Suites** | **4013 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
+| `generate-authentic-tiles.cjs` / `GridPhysics.ts` / `MapManager.ts` / `VictoryRoadInteractions.ts` | `tests/world/sideWalls.test.ts` | 90 | ✅ Covered | `sideWalls` of every map equals the original `*_WALL` collision (81 maps, 2355 cells); on each, the arrow keys are stopped across every walled edge from both sides (also while a key is held) and pass the open ones; one wall across a north map connection; saves on reachable wall cells of the 4 rebuilt maps stay put; STRENGTH does not push the Victory Road boulder across a wall; no trainer sees across a wall |
+| **Current Baseline** | **280 Suites** | **4103 Tests** | **100% Pass** | **All Active Tests Passing (`npm test`)** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

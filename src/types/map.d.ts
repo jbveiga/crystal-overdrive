@@ -46,6 +46,8 @@ export interface MapData {
   id: string; name: string; isIndoor?: boolean;
   width: number; height: number; tileSize: number;
   groundLayer: number[]; objectLayer: number[]; collisionGrid: number[];
+  /** Cell index -> blocked edges of a one-sided wall: 1 up, 2 down, 4 left, 8 right. */
+  sideWalls?: Record<number, number>;
   tileMap?: string[]; overlayMap?: (string | null)[];
   connections: Partial<Record<'NORTH' | 'EAST' | 'SOUTH' | 'WEST', MapConnection>>;
   warps: WarpEvent[]; bgEvents?: BgEvent[];

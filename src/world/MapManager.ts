@@ -9,6 +9,7 @@
 
 import type { BgEvent, Direction, EncounterRateMode, MapData, TileCoord, WarpEvent, WarpSoundCue, WarpTransitionConfig } from '../types/game';
 import type { AdjacentMapPrefetcher } from './AdjacentMapPrefetcher';
+import type { TileTypeLookup } from './GridPhysics';
 import {
   isOutdoorMap,
   isCaveMap,
@@ -359,7 +360,26 @@ export class MapManager {
     return this.isWalkableInMapBounds(this.neighborScratchMap, x, y);
   };
 
-  getTileType = (x: number, y: number): number => {
+  /**
+   * One-sided wall mask of a cell. While neighbor map NPCs step, their coordinates belong to the
+   * scratch map. Only north/south neighbours are followed: no side wall sits on an east/west seam.
+   */
+  private getSideWalls = (x: number, y: number): number => {
+    let map = this.neighborScratchMap ?? this.currentMap;
+    if (map && (y < 0 || y >= map.height)) {
+      const link: MapData['connections']['NORTH'] = y < 0 ? map.connections?.NORTH : map.connections?.SOUTH;
+      const next: MapData | undefined = link && this.maps.get(link.mapId);
+      if (next) {
+        x -= link!.offset ?? 0;
+        y += y < 0 ? next.height : -map.height;
+      }
+      map = next ?? null;
+    }
+    if (!map?.sideWalls || x < 0 || y < 0 || x >= map.width || y >= map.height) return 0;
+    return map.sideWalls[y * map.width + x] ?? 0;
+  };
+
+  getTileType: TileTypeLookup = Object.assign((x: number, y: number): number => {
     if (!this.currentMap) return 1;
 
     if (x >= 0 && x < this.currentMap.width && y >= 0 && y < this.currentMap.height) {
@@ -408,7 +428,7 @@ export class MapManager {
     }
 
     return 1;
-  };
+  }, { sideWalls: this.getSideWalls });
 
   /**
    * Checks if coordinate lands on a warp point (O(1) spatial lookup)

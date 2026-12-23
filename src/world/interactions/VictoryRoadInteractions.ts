@@ -15,7 +15,7 @@
  */
 
 import type { MapData } from '../../types/game';
-import type { GridEntity } from '../GridPhysics';
+import { GridPhysics, type GridEntity } from '../GridPhysics';
 import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import type { NpcInteractionContext } from '../../types/worldContext';
 import type { PokemonInstance } from '../../types/pokemon';
@@ -173,7 +173,10 @@ export const handleVictoryRoadBoulder: NpcInteractionHandler = (
     (n) => n.id !== targetNpc.id && n.x === targetX && n.y === targetY
   );
 
-  if (isOutOfBounds || tileCollision !== 0 || isOccupiedByNpc) {
+  const lookup = ctx.mapManager?.getTileType;
+  const isWalled = !!lookup && GridPhysics.isStepWalled(targetNpc.x, targetNpc.y, dx, dy, lookup);
+
+  if (isOutOfBounds || tileCollision !== 0 || isWalled || isOccupiedByNpc) {
     BattleAudio.playOverworldSound('BUMP');
     openDialogue?.([`${userName}'s STRENGTH couldn't budge the boulder in that direction!`], '🪨 BOULDER');
     return true;
