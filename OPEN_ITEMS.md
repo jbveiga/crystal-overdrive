@@ -127,7 +127,7 @@
 - [x] `mysteryberry` can be used from the Bag's berry entry: 5 PP to one picked move (task 097).
 - [ ] MysteryBerry's 5 PP comes from the task and from memory of `engine/items/item_effects.asm` (not vendored; its attribute parameter is -1). No live browser check yet (Vitest mock DOM only).
 - [ ] Written from memory, `engine/items/item_effects.asm` and `engine/overworld/warp_connection.asm` not being vendored: Rare Candy also raising a fainted Pokémon's HP, the PP Up step, and Mount Moon Square / Tin Tower Roof never becoming the Escape Rope destination.
-- [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap), and gives no friendship (neither do battle level-ups here).
+- [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap).
 - [x] Stone, Link Stone and battle evolutions mark the new species seen and caught, as Rare Candy does (task 096).
 - [x] Battle level-ups and Rare Candy read level moves from the original learnsets (`levelUpMoves.generated.ts`, task 096).
 - [ ] The party menu's EVOLVE button does not add the new species to the Pokédex sets (it shows as caught only while the Pokémon is owned) and teaches no moves; the original does both after any evolution (`evolve.asm`).
@@ -378,4 +378,15 @@
 - [ ] `JOHTO_DEX_SPECIES` still says `ho-oh`: `tests/core/hoothootIdMigration.test.ts` pins that value, which contradicts the Dex id `hooh`. Changing both needs a written exception. Nothing at runtime reads the list (the Pokédex uses `getCompleteDexSpecies()`).
 - [ ] `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. We keep it on the roof, and `tests/world/tinTowerHoOh.test.ts` test 15 asserts that.
 - [ ] The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
+- [ ] Not tried in the running game.
+
+## Friendship from level-ups, walking and fainting, 2026-12-23
+- [ ] Unverified: `data/events/happiness_changes.asm` and the routines that call it are not vendored and could not be downloaded. The values in `src/core/friendship.ts` are from memory.
+- [ ] Walking interval conflict: we add +1 every 128 steps (as the task states). From memory, the original calls `StepHappiness` every 256 steps and it acts on every other call (+1 per 512 steps). Check, then change `FRIENDSHIP_STEP_INTERVAL` and the test.
+- [ ] Rare Candy gives no friendship. From memory the original gives the level-up gain, but `tests/ui/bagRareCandyAndPp.test.ts` ("does not evolve by friendship below 220", Golbat at 219) would then evolve. Needs a written exception.
+- [ ] Not done: the larger level-up gain where the Pokémon was caught (no caught location is stored), Gym Leader battle and learned-move gains, overworld poison fainting (there is no overworld poison).
+- [ ] Vitamins (+10) and the Goldenrod haircuts (+15/+10) do not use the original's tiered values.
+- [ ] After a won battle every conscious party member is checked for evolution, not only those that levelled up. With walking now raising friendship, a Pokémon can reach 220 on foot and evolve after a battle it gained no level in.
+- [ ] One gain per EXP award, even when it covers two or more levels; not checked against the original.
+- [ ] Stadium faints cost no friendship: the doubles partner is a copy that shares the real Pokémon's uid.
 - [ ] Not tried in the running game.

@@ -18,6 +18,7 @@ import { BattleStateMachine, type BattleTurnResult } from './BattleStateMachine'
 import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
+import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { EvolutionManager } from '../world/EvolutionManager';
@@ -294,6 +295,10 @@ export class BattleSessionController {
 
     const playTurnEventsAndFinishCheck = async (result: BattleTurnResult) => {
       let ballGraphic: any = null;
+      // A Stadium partner is a copy sharing the real Pokémon's uid, so Stadium faints cost nothing
+      if (!options.doubleConfig?.stadiumRules) {
+        applyFaintFriendship(ctx.playerParty, result.events, opponentPokemon.level);
+      }
 
       for (const ev of result.events) {
         if (ev.type === 'MESSAGE') {
@@ -445,6 +450,7 @@ export class BattleSessionController {
           const processLevelUpAndMoves = async (award: PartyExpAward) => {
             if (!award.leveledUp) return;
             const member = award.pokemon;
+            gainLevelFriendship(member);
             BattleAudio.playBallEvent('LEVEL_UP');
             await ctx.battleHUD.showMessage(
               `🎉 ${member.nickname} grew to Lv. ${award.newLevel}!`

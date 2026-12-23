@@ -21,6 +21,7 @@ import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteract
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
+import { applyStepFriendship } from '../core/friendship';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -349,8 +350,8 @@ export class OverworldTickerCoordinator {
             });
           }
 
-          // Advance Day-Care growth & egg checks
-          dayCareManager.onStepTaken();
+          // Advance Day-Care growth & egg checks; its saved step count also paces friendship
+          applyStepFriendship(playerParty, dayCareManager.onStepTaken());
 
           // Step-based Egg Hatching
           for (let i = 0; i < playerParty.length; i++) {

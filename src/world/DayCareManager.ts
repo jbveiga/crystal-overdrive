@@ -203,8 +203,9 @@ export class DayCareManager {
   /**
    * Called each step taken by the player.
    * Advances EXP and levels for deposited Pokémon, and rolls for Egg discovery.
+   * Returns the saved step count, which also paces walking friendship.
    */
-  public onStepTaken(): void {
+  public onStepTaken(): number {
     this.stepCounter++;
 
     for (const slot of [this.slot1, this.slot2]) {
@@ -243,6 +244,7 @@ export class DayCareManager {
         }
       }
     }
+    return this.stepCounter;
   }
 
   /**
