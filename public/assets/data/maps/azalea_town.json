@@ -2283,6 +2283,23 @@
       "pages": [
         "CHARCOAL KILN"
       ]
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "speaker": "POKéMON CENTER",
+      "pages": [
+        "Heal Your #MON! #MON CENTER"
+      ]
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "speaker": "POKé MART",
+      "pages": [
+        "For All Your #MON Needs",
+        "#MON MART"
+      ]
     }
   ],
   "grassEncounters": []

@@ -1,5 +1,27 @@
 # Open items (noticed, not yet queued)
 
+## Map `object_events` and `bg_events` parity audit (362 maps), 2026-12-23
+- [x] Added `tests/world/originalMapEventsParity.test.ts` and explicit per-map baseline `tests/world/originalMapEventsBaseline.json` comparing every `object_event` (item ball, fruit tree, NPC) and `bg_event` (hidden item, sign/readable bg) by position and type across all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots (copied 16 previously missing real map `.asm` files from `.pokecrystal-ref/maps/`). Lossless parse: 1,425/1,425 `object_event` lines and 771/771 `bg_event` lines.
+- [x] Pure-data fixes applied on **10 maps** (rebuilt `public/assets/data/world_maps.json` and updated `overworld_items.json` summary to `174` balls / `84` hidden / `30` fruit trees):
+  - `ice_path_b1f`: moved hidden `max_potion` from `(17,27)` to canonical `(17,30)`.
+  - `ice_path_b2f_blackthorn_side`: moved hidden `ice_heal` from `(3,7)` to canonical `(2,10)`.
+  - `tin_tower_4f`: added hidden `max_potion` at `(11,6)`.
+  - `tin_tower_5f`: added hidden `full_restore` at `(16,14)` and `carbos` at `(3,15)`.
+  - `pallet_town`: added 4 canonical signs (`(7,9)`, `(3,5)`, `(13,13)`, `(11,5)`).
+  - `cinnabar_island`: added 3 canonical signs (`(12,11)`, `(9,11)`, `(7,7)`).
+  - `azalea_town`: added 2 canonical signs (`(16,9)` Poké Center, `(22,5)` Mart).
+  - `route_1`: added canonical sign at `(7,27)`.
+  - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
+  - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **879 missing** (down from 898) and **271 extra** (down from 273):
+  - `missing_obj:npc`: 451 | `extra_obj:npc`: 217
+  - `missing_bg:bg`: 425 | `extra_bg:bg`: 53
+  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball — deferred because custom warehouse layout has a warp at `(2,1)`).
+  - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
+  - `bg:hidden_item`: **0 missing, 0 extra**. `obj:fruit_tree`: **0 missing, 0 extra**.
+- [ ] **2 game maps not in `scripts/pokecrystal_raw/` snapshot**: `battle_tower_lobby` and `lavender_radio_tower_1f` (correspond to `.pokecrystal-ref/maps/BattleTower1F.asm` and `LavRadioTower1F.asm`, which would require aliases in `originalMapCoverage.test.ts`).
+- [ ] Live browser visual verification of the 14 added signs and 5 fixed hidden items has not been performed yet (verified via Vitest + `FieldObstacleDispatcher` / `OverworldItemManager`).
+
 ## Original feature audit (169 specials / 55 event families), 2026-12-23
 - [x] Full audit written to `docs/original-feature-audit.md` from vendored `scripts/pokecrystal_raw/data__events__special_pointers.asm` (169 specials: `33 present`, `33 partial`, `103 missing`) and `.pokecrystal-ref/engine/events/` (55 event script families: `28 present`, `15 partial`, `12 missing`), checked by `tests/docs/originalFeatureAudit.test.ts`.
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):

@@ -258,12 +258,26 @@ describe('TICKET-QA-SEVEN-PILLARS-02: Universal Behavioral, Algorithmic BFS & DO
       const ipB1f = JSON.parse(fs.readFileSync(path.join(mapsDir, 'ice_path_b1f.json'), 'utf8'));
       const reachableB1f = runBfsFromWarps(ipB1f);
       const ipB1fMaxPotion = itemsData.hiddenItems.find((h: any) => h.id === 'ice_path_b1f_hidden_17_30_max_potion');
-      expect(reachableB1f.has(ipB1fMaxPotion.y * ipB1f.width + ipB1fMaxPotion.x)).toBe(true);
+      // In pokecrystal IcePathB1F.blk, block (8,15)=0x2e makes tile (17,30) a WALL rock; players collect it from an adjacent reachable tile.
+      const b1fNeighbors = [
+        [ipB1fMaxPotion.x, ipB1fMaxPotion.y - 1],
+        [ipB1fMaxPotion.x, ipB1fMaxPotion.y + 1],
+        [ipB1fMaxPotion.x - 1, ipB1fMaxPotion.y],
+        [ipB1fMaxPotion.x + 1, ipB1fMaxPotion.y],
+      ];
+      expect(b1fNeighbors.some(([nx, ny]) => reachableB1f.has(ny * ipB1f.width + nx))).toBe(true);
 
       const ipB2f = JSON.parse(fs.readFileSync(path.join(mapsDir, 'ice_path_b2f_blackthorn_side.json'), 'utf8'));
       const ipB2fIceHeal = itemsData.hiddenItems.find((h: any) => h.id === 'ice_path_b2f_blackthorn_side_hidden_2_10_ice_heal');
-      // Verify tile exists and is strictly walkable (0)
-      expect(ipB2f.collisionGrid[ipB2fIceHeal.y * ipB2f.width + ipB2fIceHeal.x]).toBe(0);
+      // In pokecrystal IcePathB2FBlackthornSide.blk, block (1,5)=0x2c makes tile (2,10) a WALL rock; players collect it from an adjacent reachable tile.
+      const reachableB2f = runBfsFromWarps(ipB2f);
+      const b2fNeighbors = [
+        [ipB2fIceHeal.x, ipB2fIceHeal.y - 1],
+        [ipB2fIceHeal.x, ipB2fIceHeal.y + 1],
+        [ipB2fIceHeal.x - 1, ipB2fIceHeal.y],
+        [ipB2fIceHeal.x + 1, ipB2fIceHeal.y],
+      ];
+      expect(b2fNeighbors.some(([nx, ny]) => reachableB2f.has(ny * ipB2f.width + nx))).toBe(true);
       expect(ipB2f.collisionGrid[(ipB2fIceHeal.y - 1) * ipB2f.width + ipB2fIceHeal.x]).toBe(0);
     });
   });

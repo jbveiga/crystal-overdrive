@@ -3306,7 +3306,25 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 7,
+      "y": 51,
+      "speaker": "SIGN",
+      "pages": [
+        "ROUTE 2",
+        "VIRIDIAN CITY - PEWTER CITY"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "speaker": "SIGN",
+      "pages": [
+        "DIGLETT'S CAVE"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "caterpie",

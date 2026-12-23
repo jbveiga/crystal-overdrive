@@ -1,15 +1,15 @@
 {
   "summary": {
     "totalItemBalls": 174,
-    "totalHiddenItems": 81,
+    "totalHiddenItems": 84,
     "totalFruitTrees": 30,
-    "total": 285,
+    "total": 288,
     "totalMapsWithItems": 107,
     "johto": {
       "itemBalls": 141,
-      "hiddenItems": 49,
+      "hiddenItems": 52,
       "fruitTrees": 22,
-      "total": 212
+      "total": 215
     },
     "kanto": {
       "itemBalls": 33,
@@ -1763,7 +1763,7 @@
       "mapId": "ice_path_b1f",
       "region": "johto",
       "x": 17,
-      "y": 27,
+      "y": 30,
       "itemId": "max_potion",
       "eventFlag": "EVENT_ICE_PATH_B1F_HIDDEN_MAX_POTION"
     },
@@ -1771,8 +1771,8 @@
       "id": "ice_path_b2f_blackthorn_side_hidden_2_10_ice_heal",
       "mapId": "ice_path_b2f_blackthorn_side",
       "region": "johto",
-      "x": 3,
-      "y": 7,
+      "x": 2,
+      "y": 10,
       "itemId": "ice_heal",
       "eventFlag": "EVENT_ICE_PATH_B2F_BLACKTHORN_SIDE_HIDDEN_ICE_HEAL"
     },
@@ -2315,6 +2315,33 @@
       "y": 3,
       "itemId": "elixer",
       "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
+    },
+    {
+      "id": "tin_tower_4f_hidden_11_6_max_potion",
+      "mapId": "tin_tower_4f",
+      "region": "johto",
+      "x": 11,
+      "y": 6,
+      "itemId": "max_potion",
+      "eventFlag": "EVENT_TIN_TOWER_4F_HIDDEN_MAX_POTION"
+    },
+    {
+      "id": "tin_tower_5f_hidden_16_14_full_restore",
+      "mapId": "tin_tower_5f",
+      "region": "johto",
+      "x": 16,
+      "y": 14,
+      "itemId": "full_restore",
+      "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_FULL_RESTORE"
+    },
+    {
+      "id": "tin_tower_5f_hidden_3_15_carbos",
+      "mapId": "tin_tower_5f",
+      "region": "johto",
+      "x": 3,
+      "y": 15,
+      "itemId": "carbos",
+      "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_CARBOS"
     }
   ],
   "fruitTrees": [
@@ -3084,7 +3111,7 @@
           "mapId": "ice_path_b1f",
           "region": "johto",
           "x": 17,
-          "y": 27,
+          "y": 30,
           "itemId": "max_potion",
           "eventFlag": "EVENT_ICE_PATH_B1F_HIDDEN_MAX_POTION"
         }
@@ -3110,8 +3137,8 @@
           "id": "ice_path_b2f_blackthorn_side_hidden_2_10_ice_heal",
           "mapId": "ice_path_b2f_blackthorn_side",
           "region": "johto",
-          "x": 3,
-          "y": 7,
+          "x": 2,
+          "y": 10,
           "itemId": "ice_heal",
           "eventFlag": "EVENT_ICE_PATH_B2F_BLACKTHORN_SIDE_HIDDEN_ICE_HEAL"
         }
@@ -5700,7 +5727,17 @@
           "eventFlag": "EVENT_TIN_TOWER_4F_ESCAPE_ROPE"
         }
       ],
-      "hiddenItems": [],
+      "hiddenItems": [
+        {
+          "id": "tin_tower_4f_hidden_11_6_max_potion",
+          "mapId": "tin_tower_4f",
+          "region": "johto",
+          "x": 11,
+          "y": 6,
+          "itemId": "max_potion",
+          "eventFlag": "EVENT_TIN_TOWER_4F_HIDDEN_MAX_POTION"
+        }
+      ],
       "fruitTrees": []
     },
     "tin_tower_5f": {
@@ -5717,7 +5754,26 @@
           "eventFlag": "EVENT_TIN_TOWER_5F_RARE_CANDY"
         }
       ],
-      "hiddenItems": [],
+      "hiddenItems": [
+        {
+          "id": "tin_tower_5f_hidden_16_14_full_restore",
+          "mapId": "tin_tower_5f",
+          "region": "johto",
+          "x": 16,
+          "y": 14,
+          "itemId": "full_restore",
+          "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_FULL_RESTORE"
+        },
+        {
+          "id": "tin_tower_5f_hidden_3_15_carbos",
+          "mapId": "tin_tower_5f",
+          "region": "johto",
+          "x": 3,
+          "y": 15,
+          "itemId": "carbos",
+          "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_CARBOS"
+        }
+      ],
       "fruitTrees": []
     },
     "tin_tower_6f": {

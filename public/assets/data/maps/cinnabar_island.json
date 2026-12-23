@@ -1123,7 +1123,35 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 12,
+      "y": 11,
+      "speaker": "POKéMON CENTER",
+      "pages": [
+        "Heal Your #MON! #MON CENTER"
+      ]
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "speaker": "SIGN",
+      "pages": [
+        "There's a notice here…",
+        "CINNABAR GYM has relocated to SEAFOAM ISLANDS.",
+        "BLAINE"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "speaker": "SIGN",
+      "pages": [
+        "CINNABAR ISLAND",
+        "The Fiery Town of Burning Desire"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {
