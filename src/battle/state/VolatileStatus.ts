@@ -39,6 +39,10 @@ export interface VolatileState {
   /** Active Rollout move ID and consecutive hit count (0..4 while rolling out; reset on miss or 5th hit). */
   rolloutMoveId: string | null;
   rolloutCount: number;
+  /** Remaining turns of Bide (SUBSTATUS_BIDE); 0 when inactive, 2..3 on start. */
+  bideTurns: number;
+  /** Accumulated direct HP damage taken while storing energy for Bide (wPlayerDamageTaken / wEnemyDamageTaken). */
+  bideDamageTaken: number;
   /** True after using Defense Curl; doubles Rollout damage (SUBSTATUS_CURLED). */
   curled: boolean;
   /** True while shrouded in Mist (SUBSTATUS_MIST); blocks foe stat-lowering effects until switch-out. */
@@ -106,6 +110,8 @@ export function createVolatileState(): VolatileState {
     rampageTurnsRemaining: 0,
     rolloutMoveId: null,
     rolloutCount: 0,
+    bideTurns: 0,
+    bideDamageTaken: 0,
     curled: false,
     mist: false,
     focusEnergy: false,

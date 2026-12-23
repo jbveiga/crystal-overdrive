@@ -19,7 +19,7 @@ import {
   applyBattleItemEffect as executeBattleItemEffect,
 } from './state/BattleMoveAndItemExecutor';
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
-import type { HitRecord } from './state/OhkoAndCounterMoves';
+import { recordBideDamage, type HitRecord } from './state/OhkoAndCounterMoves';
 import { clearAllFlinch, restoreVolatileBackups, type VolatileState } from './state/VolatileStatus';
 import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMoves';
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
@@ -722,6 +722,7 @@ export class BattleStateMachine {
         category: move.category,
         damage: ev.damage,
       });
+      recordBideDamage(this.volatiles.get(defender.uid), ev.damage);
     }
   }
 

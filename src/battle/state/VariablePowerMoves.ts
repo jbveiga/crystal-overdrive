@@ -164,7 +164,8 @@ export function executeBeatUp(
         }
       : defender;
 
-    const result = DamageCalculator.calculate(hitter, target, move);
+    // Beat Up has no STAB in data/moves/effects.asm (BeatUp skips `stab`).
+    const result = DamageCalculator.calculate(hitter, target, move, { noStab: true });
     defender.currentHp = Math.max(0, defender.currentHp - result.damage);
     events.push({
       type: 'DAMAGE',

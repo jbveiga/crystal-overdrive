@@ -46,6 +46,9 @@ export class DamageCalculator {
       lightScreenActive?: boolean;
       focusEnergyActive?: boolean;
       defenderIdentified?: boolean;
+      noCritical?: boolean;
+      noStab?: boolean;
+      noVariation?: boolean;
     }
   ): DamageResult {
     // 1. Status moves deal 0 direct damage
@@ -80,7 +83,7 @@ export class DamageCalculator {
     const critLevel = (options?.focusEnergyActive ? 1 : 0) + getCriticalStageBonus(attacker);
     const critChance =
       critLevel === 0 ? 0.0625 : critLevel === 1 ? 1 / 8 : critLevel === 2 ? 1 / 4 : critLevel === 3 ? 1 / 3 : 1 / 2;
-    const isCritical = options?.forceCritical ?? rng() < critChance;
+    const isCritical = options?.noCritical ? false : (options?.forceCritical ?? rng() < critChance);
     const criticalMult = isCritical ? 1.5 : 1.0;
 
     // 4. Attack and Defense based on Gen 4+ Split + Stat Stages
@@ -130,7 +133,7 @@ export class DamageCalculator {
     defenseStat = Math.max(1, defenseStat);
 
     // 5. STAB (Same-Type Attack Bonus; Struggle never gets STAB per effect_commands.asm:1218) & Burn Physical Penalty
-    const isStab = !isStruggle && attacker.types.includes(move.type);
+    const isStab = !isStruggle && !options?.noStab && attacker.types.includes(move.type);
     const stabMult = isStab ? 1.5 : 1.0;
     const burnMult = move.category === 'Physical' && attacker.status === 'BRN' && !move.leavesOneHp ? 0.5 : 1.0;
 
@@ -140,7 +143,7 @@ export class DamageCalculator {
 
     // 7. Modifiers (Critical, STAB, Burn, Type Boost Item, Type Effectiveness, Random [0.85, 1.00])
     const typeBoostMult = getTypeBoostMultiplier(attacker.heldItem, move.type);
-    const randomFactor = 0.85 + rng() * 0.15;
+    const randomFactor = options?.noVariation ? 1.0 : 0.85 + rng() * 0.15;
     let totalDamage = Math.floor(
       baseDamage * criticalMult * stabMult * burnMult * typeBoostMult * effectiveness * randomFactor
     );

@@ -11,7 +11,16 @@ import type { MoveData, PokemonInstance, StatId } from '../../types/game';
 import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
-import { executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, type HitRecord } from './OhkoAndCounterMoves';
+import {
+  applyBideUnleashDamage,
+  executeCounter,
+  executeOhko,
+  isCounterMove,
+  OHKO_MOVE_IDS,
+  startBide,
+  stepBideTurn,
+  type HitRecord,
+} from './OhkoAndCounterMoves';
 import { executeMultiHitMove } from './MultiHitMoves';
 import { checkVolatileTurnBlockers, getVolatile, type VolatileState } from './VolatileStatus';
 import { applyPostDamageEffects } from './MovePostDamageEffects';
@@ -157,7 +166,17 @@ export function executeMove({
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
   const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
 
-  if (!skipPreTurnChecks) {
+  let bideUnleashDamage: number | null = null;
+  if (!skipPreTurnChecks && move.id === 'bide' && attackerVolatile && attackerVolatile.bideTurns > 0) {
+    const bideStep = stepBideTurn(attacker, attackerVolatile, events);
+    if (bideStep.status === 'storing') {
+      furyCutterStreaks.set(attacker.uid, 0);
+      return;
+    }
+    bideUnleashDamage = bideStep.damage;
+  }
+
+  if (!skipPreTurnChecks && bideUnleashDamage === null) {
     // Clear attacker's previous-turn Destiny Bond once its new turn begins
     clearDestinyBond(attackerVolatile);
 
@@ -222,19 +241,30 @@ export function executeMove({
     }
   }
 
-  // 3. Announce Attack
-  events.push({
-    type: 'ATTACK',
-    attackerId: attacker.uid,
-    defenderId: defender.uid,
-    moveName: move.name,
-    moveType: move.type,
-    moveCategory: move.category,
-  });
-  events.push({
-    type: 'MESSAGE',
-    text: `${attacker.nickname} used ${move.name}!`,
-  });
+  // 3. Announce Attack (Bide unleash already emitted "<USER> unleashed energy!" in storeenergy)
+  if (bideUnleashDamage === null) {
+    events.push({
+      type: 'ATTACK',
+      attackerId: attacker.uid,
+      defenderId: defender.uid,
+      moveName: move.name,
+      moveType: move.type,
+      moveCategory: move.category,
+    });
+    events.push({
+      type: 'MESSAGE',
+      text: `${attacker.nickname} used ${move.name}!`,
+    });
+  } else {
+    events.push({
+      type: 'ATTACK',
+      attackerId: attacker.uid,
+      defenderId: defender.uid,
+      moveName: move.name,
+      moveType: move.type,
+      moveCategory: move.category,
+    });
+  }
 
   if (move.id !== 'furycutter') {
     furyCutterStreaks.set(attacker.uid, 0);
@@ -245,6 +275,12 @@ export function executeMove({
   // Delegating moves (Metronome, Mirror Move, Sleep Talk) leave lastMoveUsed to the called sub-move.
   if (attackerVolatile && !DELEGATING_MOVE_IDS.has(move.id)) {
     attackerVolatile.lastMoveUsed = move.id;
+  }
+
+  // Bide start turn (BattleCommand_UnleashEnergy in bide.asm): begin storing for 2-3 turns
+  if (move.id === 'bide' && bideUnleashDamage === null) {
+    startBide(attackerVolatile);
+    return;
   }
 
   // 3a. Protect, Detect, Endure, and Substitute (self-targeting; bypass Protect/accuracy/semi-invulnerability)
@@ -313,6 +349,12 @@ export function executeMove({
     return;
   }
 
+  // Counter and Mirror Coat have no `checkhit` in data/moves/effects.asm (bypass accuracy/evasion checks).
+  if (isCounterMove(move.id)) {
+    executeCounter(defender, move, hitTaken, events);
+    return;
+  }
+
   // 4. Accuracy & Evasion Check (Self/field status moves and Swift never miss, except semi-invulnerability)
   if (!isSelfStatus && !lockedOnHit && checkSemiInvulnerableMiss(defenderVolatile, move)) {
     furyCutterStreaks.set(attacker.uid, 0);
@@ -368,6 +410,12 @@ export function executeMove({
       });
       return;
     }
+  }
+
+  // Bide unleash turn (after Protect + checkhit): ignores type immunity, no crit/STAB/variation
+  if (move.id === 'bide' && bideUnleashDamage !== null) {
+    applyBideUnleashDamage(defender, defenderVolatile, bideUnleashDamage, events);
+    return;
   }
 
   // 4b. Field, Screen, and Support Moves (Reflect, Light Screen, Safeguard, Mist, Haze, Focus Energy, Foresight, Lock-On/Mind Reader)
@@ -546,11 +594,6 @@ export function executeMove({
     return;
   }
 
-  if (isCounterMove(move.id)) {
-    executeCounter(defender, move, hitTaken, events);
-    return;
-  }
-
   // 8. Calculate & Apply Direct Damage (including TM49 Fury Cutter consecutive streak doubling, Weather & Spread modifiers)
   const resolvedMove = resolveVariablePower(attacker, defender, move, events);
   if (!resolvedMove) return;
@@ -577,11 +620,14 @@ export function executeMove({
   if (move.multiHit) {
     result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events, defenderVolatile);
   } else {
+    // Flail and Reversal have no `critical` or `damagevariation` in data/moves/effects.asm (Reversal).
+    const isFlailReversal = move.id === 'flail' || move.id === 'reversal';
     result = DamageCalculator.calculate(attacker, defender, effectiveMove, {
       reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
       lightScreenActive: Boolean(defenderScreens && defenderScreens.lightScreenTurns > 0),
       focusEnergyActive: Boolean(attackerVolatile?.focusEnergy),
       defenderIdentified: Boolean(defenderVolatile?.identified),
+      ...(isFlailReversal ? { noCritical: true, noVariation: true } : {}),
     });
 
     // Double damage for Gust/Twister vs Flying and Earthquake/Magnitude vs Underground

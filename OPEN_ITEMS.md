@@ -54,8 +54,11 @@
   - `EFFECT_HEAL_BELL` (`healbell`): clears `attackerVolatile.nightmare`, cures user and entire `attackerParty` status, emits `A bell chimed!`.
   - `EFFECT_PSYCH_UP` (`psychup`): fails with `But it failed!` when all 7 defender stat stages are `0`; otherwise copies all 7 stages to attacker and emits `<USER> copied the stat changes of <TARGET>!`.
   - `EFFECT_ALWAYS_HIT` (`swift`, `feintattack`, `vitalthrow`): added `ALWAYS_HIT_MOVE_IDS` in `BattleMoveAndItemExecutor.ts` so all three bypass accuracy/evasion checks (still checked by semi-invulnerability).
-- [ ] **4 completely unimplemented move effects** (execute as plain hit / no special behavior):
-  - `EFFECT_BIDE` (`bide`): does not store incoming damage for 2–3 turns or unleash 2× damage.
+- [x] **Bide & task 119/120 `data__moves__effects.asm` parity fixes (2026-12-23)**:
+  - Copied `engine/battle/move_effects/bide.asm` from `.pokecrystal-ref/` into `scripts/pokecrystal_raw/engine__battle__move_effects__bide.asm`.
+  - Implemented `EFFECT_BIDE` (`bide`): 2–3 turn lock (`getLockedMoveId`), `bideDamageTaken` accumulation on direct HP damage (capped at `65535`), `<USER> is storing energy!` / `<USER> unleashed energy!` texts, exact `2×` unleash damage (`resettypematchup` hits Ghosts; no crit/STAB/variation; `checkhit` on release), and `But it failed!` when 0 damage was taken.
+  - Fixed `Flail` / `Reversal` (`Reversal:` has no `critical` or `damagevariation`), `Beat Up` (`BeatUp:` has no `stab`), and `Counter` / `Mirror Coat` (`Counter:` / `MirrorCoat:` have no `checkhit`, so they now bypass accuracy/evasion checks). Verified across all 19 task 119/120 moves via `tests/battle/bideAndEffectScriptsParity.test.ts` (31 tests).
+- [ ] **3 completely unimplemented move effects** (execute as plain hit / no special behavior):
   - `EFFECT_RAGE` (`rage`): does not boost Attack +1 each time the user is hit while locked into Rage.
   - `EFFECT_FUTURE_SIGHT` (`futuresight`): deals damage immediately instead of queuing a delayed 2-turn typeless strike.
   - `EFFECT_PAY_DAY` (`payday`): does not scatter coins or add bonus prize money at battle end (also see Amulet Coin note below).
@@ -76,7 +79,7 @@
   - `EFFECT_SACRED_FIRE`: `sacredfire` (missing 50% `BRN` and thaw-user behavior).
   - `EFFECT_FLAME_WHEEL`: `flamewheel` (missing 10% `BRN` and thaw-user behavior).
   - `EFFECT_TRI_ATTACK`: `triattack` (missing 20% random `BRN`/`PAR`/`FRZ`).
-- [ ] Live browser visual verification of `healbell`, `psychup`, and `feintattack`/`vitalthrow` has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
+- [ ] Live browser visual verification of `bide`, `healbell`, `psychup`, and `feintattack`/`vitalthrow` has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
 
 ## Trainer AI layers follow-ups, 2026-12-23
 - [ ] NPC definitions and interaction handlers do not yet set an explicit `trainerClass` property; `resolveTrainerClass` infers the canonical class from `trainerName`, `trainerId`, `isGymLeader`, and `inBattleTower`. Explicit `trainerClass` can be added incrementally on trainers whose names do not contain their class label.

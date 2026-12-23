@@ -200,7 +200,7 @@ const EFFECT_MAP: Record<string, EffectMapping> = {
   EFFECT_TRI_ATTACK: { module: 'MovePostDamageEffects', status: 'known_gap', note: 'triattack missing 20% random BRN/PAR/FRZ' },
   EFFECT_HEAL_BELL: { module: 'FieldAndSupportMoves', status: 'implemented' },
   EFFECT_PSYCH_UP: { module: 'FieldAndSupportMoves', status: 'implemented' },
-  EFFECT_BIDE: { module: 'MISSING', status: 'known_gap', note: 'bide executes as normal 0-power hit / no damage storage' },
+  EFFECT_BIDE: { module: 'OhkoAndCounterMoves / BattleMoveAndItemExecutor', status: 'implemented' },
   EFFECT_RAGE: { module: 'MISSING', status: 'known_gap', note: 'rage executes as normal hit without Attack-on-hit boost' },
   EFFECT_FUTURE_SIGHT: { module: 'MISSING', status: 'known_gap', note: 'futuresight executes immediately instead of delayed 2-turn strike' },
   EFFECT_PAY_DAY: { module: 'MISSING', status: 'known_gap', note: 'payday executes as normal hit without scattering coins' },

@@ -76,6 +76,7 @@ export function getLockedMoveId(
 ): string | null {
   const v = volatiles.get(uid);
   if (!v) return null;
+  if (v.bideTurns > 0) return 'bide';
   return v.chargingMoveId ?? v.rampageMoveId ?? v.rolloutMoveId ?? null;
 }
 
