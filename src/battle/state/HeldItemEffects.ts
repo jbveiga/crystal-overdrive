@@ -351,3 +351,33 @@ export function hasSmokeBall(pkmn: PokemonInstance): boolean {
 export function hasAmuletCoin(pkmn: PokemonInstance): boolean {
   return getHeldEffect(pkmn.heldItem)?.effect === 'HELD_AMULET_COIN';
 }
+
+/** Returns true if the Pokémon holds Cleanse Tag (HELD_CLEANSE_TAG). */
+export function hasCleanseTag(pkmn: PokemonInstance): boolean {
+  return getHeldEffect(pkmn.heldItem)?.effect === 'HELD_CLEANSE_TAG';
+}
+
+/**
+ * Returns true if any Pokémon in the party holds Cleanse Tag.
+ * Matches ApplyCleanseTagEffectOnEncounterRate (engine/overworld/wildmons.asm:233):
+ * checks every party slot (does not stack).
+ */
+export function partyHasCleanseTag(party: ReadonlyArray<PokemonInstance>): boolean {
+  return party.some((p) => hasCleanseTag(p));
+}
+
+/**
+ * Returns true if the Pokémon holds Lucky Egg.
+ * Matches engine/battle/core.asm:7112 (checked by item id, since attributes.asm sets HELD_NONE).
+ */
+export function hasLuckyEgg(pkmn: PokemonInstance): boolean {
+  return normalizeHeldItemId(pkmn.heldItem) === 'lucky-egg';
+}
+
+/**
+ * Returns true if the Pokémon holds Everstone.
+ * Matches IsMonHoldingEverstone (engine/pokemon/evolve.asm:386).
+ */
+export function hasEverstone(pkmn: PokemonInstance): boolean {
+  return normalizeHeldItemId(pkmn.heldItem) === 'everstone';
+}

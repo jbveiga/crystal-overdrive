@@ -23,6 +23,7 @@ import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { runPostBattleEvolutions } from './state/PostBattleEvolutionHelper';
+import { hasAmuletCoin } from './state/HeldItemEffects';
 
 export class BattleSessionController {
   /**
@@ -261,7 +262,9 @@ export class BattleSessionController {
             if (options.isRoamer) {
               ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
             }
-            await ctx.battleHUD.showMessage('Got away safely!');
+            const fleeMsg =
+              runResult.events.find((e) => e.type === 'MESSAGE')?.text ?? 'Got away safely!';
+            await ctx.battleHUD.showMessage(fleeMsg);
             ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
             ctx.battleRenderer.endBattle();
             ctx.battleHUD.hide();
@@ -555,7 +558,9 @@ export class BattleSessionController {
             opponentPokemon = remainingTrainerParty.shift()!;
             opponentPokemon.isTrapped = false;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
+            const prevAmuletCoin = battleSM.amuletCoinActive;
             battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
+            battleSM.amuletCoinActive = prevAmuletCoin || battleSM.amuletCoinActive;
             await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
             await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
             bindBattleHudForActiveFoe();
@@ -582,6 +587,9 @@ export class BattleSessionController {
               onSelected: async (nextPokemon: PokemonInstance) => {
                 activePlayerPokemon = nextPokemon;
                 battleSM.playerPokemon = nextPokemon;
+                if (hasAmuletCoin(nextPokemon)) {
+                  battleSM.amuletCoinActive = true;
+                }
                 battleSM.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
                 battleSM.isBattleOver = false;
                 await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);

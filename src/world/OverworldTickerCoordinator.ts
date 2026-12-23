@@ -13,6 +13,7 @@ import { GridPhysics } from './GridPhysics';
 import { MapManager } from './MapManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
+import { partyHasCleanseTag } from '../battle/state/HeldItemEffects';
 import { ItemfinderRadar } from '../world/ItemfinderRadar';
 import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
 import { handleVictoryRoadGateStep } from './interactions/VictoryRoadGateInteractions';
@@ -470,7 +471,8 @@ export class OverworldTickerCoordinator {
                 roamer?.speciesId,
                 Math.random,
                 currentTimeOfDay,
-                isBugContestActive
+                isBugContestActive,
+                partyHasCleanseTag(playerParty)
               );
 
               if (encounter) {

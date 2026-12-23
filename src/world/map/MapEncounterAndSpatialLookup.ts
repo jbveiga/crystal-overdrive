@@ -133,6 +133,7 @@ export class MapEncounterAndSpatialLookup {
     getEncounterProbabilityForStep: (stepAfterGrace: number, isCaveOrRuins: boolean) => number;
     setGraceAndStepState: (graceStepsRemaining: number, stepsSinceGraceEnd: number) => void;
     isBugContestActive?: boolean;
+    hasCleanseTag?: boolean;
   }): WildEncounterResult | null {
     const {
       currentMap,
@@ -148,6 +149,7 @@ export class MapEncounterAndSpatialLookup {
       getEncounterProbabilityForStep,
       setGraceAndStepState,
       isBugContestActive = false,
+      hasCleanseTag = false,
     } = opts;
 
     if (!currentMap) return null;
@@ -173,10 +175,14 @@ export class MapEncounterAndSpatialLookup {
       setGraceAndStepState(graceStepsRemaining, nextStepsSinceGraceEnd);
     }
 
-    const threshold = getEncounterProbabilityForStep(
+    let threshold = getEncounterProbabilityForStep(
       nextStepsSinceGraceEnd,
       isCaveOrRuins || isWaterTile
     );
+    if (hasCleanseTag) {
+      // Matches ApplyCleanseTagEffectOnEncounterRate (engine/overworld/wildmons.asm:233): halves rate.
+      threshold *= 0.5;
+    }
     const encounterRoll = rng();
     if (encounterRoll > threshold) {
       return null;

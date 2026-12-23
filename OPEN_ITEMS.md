@@ -1,5 +1,11 @@
 # Open items (noticed, not yet queued)
 
+## Passive held items follow-ups, 2026-12-23
+- [ ] Everstone egg nature inheritance: Pokémon Crystal (Gen 2) has no natures system, and Crystal Overdrive has no nature generation/breeding inheritance (`nature?: string` is only an optional display field defaulting to `'Hardy'` in `BoxManagementUI.ts`). Everstone currently blocks all evolution triggers per `engine/pokemon/evolve.asm:386`.
+- [ ] Amulet Coin & Pay Day: `engine/battle/core.asm:8333` doubles Pay Day money when `wAmuletCoin` is set; Pay Day battle money payout is not yet wired into `BattleSessionController.ts`.
+- [ ] Wild Run escape roll: `BattleStateMachine.executeRound({ type: 'RUN' })` currently always succeeds so existing tests relying on instant battle end continue to pass; Smoke Ball uses `calculateEscapeSuccess` (guaranteed escape) and emits the authentic `"<USER> fled using a SMOKE BALL!"` message in `BattleStateMachine` and `BattleSessionController`.
+- [ ] Live browser visual verification of Amulet Coin, Cleanse Tag, Smoke Ball, Lucky Egg, and Everstone has not been performed yet (verified via Vitest only).
+
 ## Force switch & Teleport moves follow-ups, 2026-12-23
 - [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly without wiring `isTrainerBattle`, `defenderParty`, `onWildFlee`, or `onForcedSwitch`, so Roar, Whirlwind, and Teleport currently only resolve full forced-switch/wild-flee semantics in singles. In Stadium/Doubles, these moves should either be blocked or swap the targeted opponent slot with an unfielded party member without ending the battle via wild flee.
 - [ ] Known Crystal bug note: `engine/battle/move_effects/teleport.asm:66` allows wild Pokémon to always flee on Teleport regardless of level difference (`jr nc, .run_away` falls through to `.run_away`). Our implementation applies the intended failure branch (`r < floor(defender.level / 4)` -> `But it failed!`).
@@ -607,6 +613,6 @@
 
 ## Held Item Effects (`data/items/attributes.asm`), 2026-12-23
 - [x] Implemented `src/battle/state/HeldItemEffects.ts` with `HELD_ITEM_REGISTRY` and pure helpers, wired into `DamageCalculator.ts`, `BattleStateMachine.ts`, `BattleSessionController.ts`, `BattleItemAndResidualExecutor.ts`, `BattleMoveAndItemExecutor.ts`, `MovePostDamageEffects.ts`, `ProtectAndSubstituteMoves.ts`, and `src/core/healingItems.ts`. Vendored `constants__item_data_constants.asm`, `data__items__attributes.asm`, `data__types__type_boost_items.asm`, `data__battle__held_heal_status.asm`, and `data__moves__critical_hit_moves.asm` into `scripts/pokecrystal_raw/`. Covered by `tests/battle/heldItemEffects.test.ts` (13 tests, dataset-wide check of every non-`HELD_NONE` item in `data__items__attributes.asm`).
-- [ ] `HELD_CLEANSE_TAG` (Cleanse Tag) is an overworld wild encounter rate reduction effect rather than a battle-turn effect; not yet wired into overworld encounter rolling.
-- [ ] Non-`HELD_*` Crystal special held items not covered by `data/items/attributes.asm`'s held effect byte: `BERSERK_GENE` (switch-in +2 Atk and confuse, consumed) and `LUCKY_EGG` (1.5× EXP gain) are not yet wired into switch-in / EXP distribution.
+- [x] `HELD_CLEANSE_TAG` (Cleanse Tag) is now wired into overworld encounter rolling (`OverworldTickerCoordinator.ts` + `MapManager.ts` / `MapEncounterAndSpatialLookup.ts`).
+- [ ] Non-`HELD_*` Crystal special held items not covered by `data/items/attributes.asm`'s held effect byte: `BERSERK_GENE` (switch-in +2 Atk and confuse, consumed) is not yet wired into switch-in (`LUCKY_EGG` 1.5× EXP gain is now wired in `PokemonExpAndBadgeScaling.ts`).
 - [ ] Live browser visual verification of held item battle messages (`LEFTOVERS`, `QUICK CLAW`, `FOCUS BAND`, `MYSTERYBERRY`, confusion berries) has not been performed yet.

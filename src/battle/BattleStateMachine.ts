@@ -10,7 +10,7 @@
 import type { PokemonInstance, MoveData, PokemonType } from '../types/game';
 import { DamageCalculator } from './DamageCalculator';
 import { PokemonFactory } from './PokemonFactory';
-import { CatchCalculator } from './CatchCalculator';
+import { executeBagCatchRound, executeUseItemRound } from './state/BattleBagAndItemTurn';
 import {
   SPREAD_MOVE_IDS,
   getWeatherDamageMultiplier as calculateWeatherMultiplier,
@@ -202,8 +202,14 @@ export class BattleStateMachine {
     // 1. Handle Run action
     if (playerAction.type === 'RUN') {
       this.escapeAttempts++;
+      const usedSmokeBall = hasSmokeBall(this.playerPokemon);
       events.push({ type: 'FLEE', runnerId: this.playerPokemon.uid, success: true });
-      events.push({ type: 'MESSAGE', text: 'Got away safely!' });
+      events.push({
+        type: 'MESSAGE',
+        text: usedSmokeBall
+          ? `${this.playerPokemon.nickname} fled using a SMOKE BALL!`
+          : 'Got away safely!',
+      });
       this.isBattleOver = true;
       this.restoreAllBackups();
       return {
@@ -216,6 +222,9 @@ export class BattleStateMachine {
 
     // 2. Handle Party Switch action
     if (playerAction.type === 'SWITCH' && playerAction.switchPokemon) {
+      if (hasAmuletCoin(playerAction.switchPokemon)) {
+        this.amuletCoinActive = true;
+      }
       return executePlayerSwitchRound({
         state: this,
         switchPokemon: playerAction.switchPokemon,
@@ -229,95 +238,40 @@ export class BattleStateMachine {
 
     // 3. Handle Bag (Pokéball Throw) action
     if (playerAction.type === 'BAG') {
-      const ballId = playerAction.ballId || 'poke-ball';
-      events.push({ type: 'THROW_BALL', ballId });
-      events.push({ type: 'MESSAGE', text: `You threw a ${ballId.replace('-', ' ').toUpperCase()}!` });
-
-      const catchResult = CatchCalculator.attemptCatch(ballId, this.enemyPokemon, {
-        turnNumber: this.turnCount,
+      return executeBagCatchRound({
+        turnCount: this.turnCount,
         isRoamer: this.isRoamer,
         playerPokemon: this.playerPokemon,
-        ...playerAction.catchContext,
+        enemyPokemon: this.enemyPokemon,
+        playerAction,
+        events,
+        executeMove: (attacker, defender, move, evts) =>
+          this.executeMove(attacker, defender, move, evts),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+        onBattleEnd: () => {
+          this.isBattleOver = true;
+          this.restoreAllBackups();
+        },
       });
-
-      events.push({ type: 'SHAKE', shakes: catchResult.shakes, caught: catchResult.caught });
-
-      if (catchResult.caught) {
-        events.push({ type: 'CAUGHT', targetId: this.enemyPokemon.uid });
-        events.push({ type: 'MESSAGE', text: `Gotcha! ${this.enemyPokemon.nickname} was caught!` });
-        this.isBattleOver = true;
-        this.restoreAllBackups();
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: true,
-          winner: 'PLAYER',
-          caught: true,
-        };
-      } else {
-        const shakeMessages = [
-          'Oh no! The Pokémon broke free!',
-          'Aww! It appeared to be caught!',
-          'Aargh! Almost had it!',
-          'Shoot! It was so close, too!',
-        ];
-        events.push({ type: 'MESSAGE', text: shakeMessages[catchResult.shakes] || shakeMessages[0] });
-
-        // Enemy gets to attack after failed catch
-        const enemyMoves = this.enemyPokemon.moves;
-        const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
-        const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
-        this.executeMove(this.enemyPokemon, this.playerPokemon, enemyMove, events);
-
-        const faintResult = this.checkFaints(events);
-        if (faintResult) return faintResult;
-
-        this.applyEndOfTurnResiduals(events);
-        const residualFaintResult = this.checkFaints(events);
-        if (residualFaintResult) return residualFaintResult;
-
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: false,
-        };
-      }
     }
 
     // 3b. Handle Medicine / Battle Item Usage
     if (playerAction.type === 'USE_ITEM' && playerAction.itemId) {
-      if (this.stadiumRules?.itemClause) {
-        events.push({
-          type: 'MESSAGE',
-          text: '🚫 Stadium Item Clause is active! Bag items are prohibited in this Cup!',
-        });
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: false,
-        };
-      }
-      const target = playerAction.targetPokemon || this.playerPokemon;
-      this.applyBattleItemEffect(playerAction.itemId, target, events);
-
-      // Enemy acts after player uses an item
-      const enemyMoves = this.enemyPokemon.moves;
-      const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
-      const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
-      this.executeMove(this.enemyPokemon, this.playerPokemon, enemyMove, events);
-
-      const faintResult = this.checkFaints(events);
-      if (faintResult) return faintResult;
-
-      this.applyEndOfTurnResiduals(events);
-      const residualFaintResult = this.checkFaints(events);
-      if (residualFaintResult) return residualFaintResult;
-
-      return {
-        turnNumber: this.turnCount,
+      return executeUseItemRound({
+        turnCount: this.turnCount,
+        stadiumRules: this.stadiumRules,
+        playerPokemon: this.playerPokemon,
+        enemyPokemon: this.enemyPokemon,
+        playerAction,
         events,
-        isBattleOver: false,
-      };
+        executeMove: (attacker, defender, move, evts) =>
+          this.executeMove(attacker, defender, move, evts),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+        applyBattleItemEffect: (itemId, target, evts) =>
+          this.applyBattleItemEffect(itemId, target, evts),
+      });
     }
 
     // Delegate to 2v2 simultaneous combat resolution if Double Battle is active with FIGHT action

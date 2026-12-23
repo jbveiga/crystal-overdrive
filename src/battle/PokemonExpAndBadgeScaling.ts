@@ -8,6 +8,7 @@
  */
 
 import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
+import { hasLuckyEgg } from './state/HeldItemEffects';
 import type { ExpShareMode, PokemonInstance } from '../types/game';
 
 export interface PartyExpAward {
@@ -149,7 +150,11 @@ export class PokemonExpAndBadgeScaling {
         continue;
       }
 
-      const rawShare = isActiveBattler ? baseExpGained : Math.max(1, Math.floor(baseExpGained * 0.5));
+      let rawShare = isActiveBattler ? baseExpGained : Math.max(1, Math.floor(baseExpGained * 0.5));
+      if (hasLuckyEgg(member)) {
+        // Matches BoostExp in engine/battle/core.asm:7397 (1.5x integer floor).
+        rawShare = rawShare + Math.floor(rawShare / 2);
+      }
       const isCapped = mode === 'CAPPED' && member.level >= levelCap;
       const expAwarded = isCapped ? 1 : rawShare;
 
