@@ -454,25 +454,6 @@
       "bg:bg@3,1"
     ]
   },
-  "fuchsia_city": {
-    "missing": [
-      "bg:bg@13,15",
-      "bg:bg@17,5",
-      "bg:bg@20,27",
-      "bg:bg@21,15",
-      "bg:bg@25,15",
-      "bg:bg@27,29",
-      "bg:bg@5,29",
-      "bg:bg@6,13"
-    ],
-    "extra": []
-  },
-  "fuchsia_poke_center": {
-    "missing": [
-      "obj:npc@5,3"
-    ],
-    "extra": []
-  },
   "goldenrod_city": {
     "missing": [
       "obj:npc@11,27",
@@ -808,24 +789,6 @@
       "obj:npc@5,6"
     ]
   },
-  "lavender_speech_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
-  },
-  "lavender_town": {
-    "missing": [
-      "bg:bg@11,3",
-      "bg:bg@15,13",
-      "bg:bg@15,7",
-      "bg:bg@2,5",
-      "bg:bg@3,9",
-      "bg:bg@6,5"
-    ],
-    "extra": []
-  },
   "mahogany_gym": {
     "missing": [
       "obj:npc@0,17",
@@ -1004,10 +967,7 @@
   },
   "pokemon_fan_club": {
     "missing": [
-      "bg:bg@7,0",
-      "bg:bg@9,0",
       "obj:npc@2,4",
-      "obj:npc@7,2",
       "obj:npc@7,3"
     ],
     "extra": [
@@ -1016,13 +976,7 @@
   },
   "power_plant": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
-      "obj:npc@4,14",
-      "obj:npc@5,5",
-      "obj:npc@6,11",
-      "obj:npc@7,2",
-      "obj:npc@9,3"
+      "obj:npc@5,5"
     ],
     "extra": [
       "obj:npc@0,3",
@@ -1123,42 +1077,6 @@
       "obj:npc@4,11"
     ]
   },
-  "route_10_south": {
-    "missing": [
-      "bg:bg@5,3"
-    ],
-    "extra": []
-  },
-  "route_11": {
-    "missing": [
-      "bg:bg@3,7"
-    ],
-    "extra": []
-  },
-  "route_12": {
-    "missing": [
-      "bg:bg@11,27",
-      "bg:bg@13,9",
-      "obj:npc@10,38",
-      "obj:npc@14,23",
-      "obj:npc@6,7"
-    ],
-    "extra": []
-  },
-  "route_13": {
-    "missing": [
-      "bg:bg@17,13",
-      "bg:bg@29,13",
-      "bg:bg@41,11"
-    ],
-    "extra": []
-  },
-  "route_15": {
-    "missing": [
-      "bg:bg@19,9"
-    ],
-    "extra": []
-  },
   "route_17": {
     "missing": [
       "obj:npc@6,80"
@@ -1167,16 +1085,8 @@
       "obj:npc@6,79"
     ]
   },
-  "route_18": {
-    "missing": [
-      "bg:bg@9,5"
-    ],
-    "extra": []
-  },
   "route_19": {
     "missing": [
-      "bg:bg@11,1",
-      "bg:bg@11,13",
       "obj:npc@11,17",
       "obj:npc@13,28",
       "obj:npc@8,23",
@@ -1186,7 +1096,6 @@
   },
   "route_20": {
     "missing": [
-      "bg:bg@37,11",
       "obj:npc@12,13",
       "obj:npc@45,13",
       "obj:npc@52,8"
@@ -1196,7 +1105,6 @@
   "route_21": {
     "missing": [
       "obj:npc@11,16",
-      "obj:npc@14,22",
       "obj:npc@2,30"
     ],
     "extra": []
@@ -1221,8 +1129,6 @@
   },
   "route_28_steel_wing_house": {
     "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
       "obj:npc@6,5"
     ],
     "extra": []
@@ -1508,15 +1414,6 @@
       "obj:npc@3,2"
     ]
   },
-  "safari_zone_wardens_home": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1",
-      "bg:bg@7,0",
-      "bg:bg@9,0"
-    ],
-    "extra": []
-  },
   "saffron_gym": {
     "missing": [
       "bg:bg@8,15",
@@ -1684,15 +1581,7 @@
     ]
   },
   "vermilion_city": {
-    "missing": [
-      "bg:bg@10,5",
-      "bg:bg@22,13",
-      "bg:bg@25,3",
-      "bg:bg@27,15",
-      "bg:bg@33,9",
-      "bg:bg@5,13",
-      "bg:bg@5,19"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@10,20"
     ]
@@ -1704,9 +1593,7 @@
     ]
   },
   "vermilion_fishing_house": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@2,3"
     ]
@@ -1718,13 +1605,6 @@
       "obj:npc@2,8",
       "obj:npc@5,12"
     ]
-  },
-  "vermilion_magnet_train_house": {
-    "missing": [
-      "bg:bg@0,1",
-      "bg:bg@1,1"
-    ],
-    "extra": []
   },
   "vermilion_port": {
     "missing": [

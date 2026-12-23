@@ -3262,7 +3262,35 @@
     }
   },
   "warps": [],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 17,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "NORTH TO LAVENDER TOWN",
+        "WEST TO FUCHSIA CITY"
+      ]
+    },
+    {
+      "x": 29,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "TRAINER TIPS",
+        "Look! Right there, at the left side of the post."
+      ]
+    },
+    {
+      "x": 41,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 13",
+        "NORTH TO SILENCE BRIDGE"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "nidorino",

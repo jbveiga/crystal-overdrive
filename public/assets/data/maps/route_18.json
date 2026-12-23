@@ -1117,7 +1117,17 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 9,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 18",
+        "CELADON CITY - FUCHSIA CITY"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "grimer",

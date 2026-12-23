@@ -928,3 +928,28 @@
   - `route_6`: person 15,15, person 4,8
   - `saffron_gym`: person 10,16, person 7,16, person 9,16
   - `saffron_magnet_train_station`: person 11,11
+
+## Rest of Kanto and Silver Cave map events, 2026-12-23
+- [x] Added 12 people (4 of them trainers) and 48 signs from the original maps. Silver Cave already had no difference in the baseline.
+- [ ] **9 swimmer trainers are not added** (Route 19: Jerome, Harold, Tucker, Dawn; Route 20: Cameron, Lori, Nicole; Route 21: Seth, Nikki). The original puts them on water, and `tests/world/mapEntityInvariants.test.ts` allows water people only on Routes 40/41, Cerulean Gym and Whirl Islands. Adding them needs a written exception to add `route_19`, `route_20`, `route_21` to its `allowsWater` list.
+- [ ] Lavender Radio Tower 1F signs 11,0 and 5,0 are not added: in our collision grid the only tile in front of each is a wall, so they could not be read. The parity test does not scan this map (`LavRadioTower1F.asm` is not in `scripts/pokecrystal_raw`). Its receptionist, gentleman and music director already stand on other tiles.
+- [ ] Still missing in the baseline:
+  - No sprite: Fan Club Clefairy doll (`pokemon_fan_club` 2,4) and Bayleef (7,3), Celebrity's Fearow (`route_28_steel_wing_house` 6,5).
+  - Story scenes: Indigo Plateau rival (16,9), Victory Road rival (18,13), Vermilion Port gangway sailor (7,17).
+  - Same character already on another tile: Biker Charles (`route_17` 6,80); Bruno, Karen, Koga, Will and Lance in their rooms.
+- [ ] Stand-in sprites: Janine impersonator uses `lass` (and does not spin or change look), Power Plant gym guides use `fat_man`.
+- [ ] **Forest's trade is not added** (`power_plant` 5,5; DUGTRIO for MAGNETON "MAGGIE", METAL_COAT, OT FOREST 50082; `data/events/npc_trades.asm`, dialog set 1). `tests/ui/imgAltText.test.ts` pins `expect(trades).toHaveLength(4)`, but the original has 7 trades. Adding Forest needs a written exception to change that line to 5.
+- [ ] `npm test` output prints `FAIL walkTo warp->blackthorn_gym_1f ... no path` and `FAIL surfWarpTo dragons_den_1f ... no path`: log lines from a test run that otherwise passes. Blackthorn was not touched here; not investigated.
+- [ ] Older trainers in these maps keep invented lines and, in places, sprites; not compared in this pass.
+- [ ] Live browser check of the added people and signs has not been performed.
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; none removed):
+  - `power_plant`: person 0,3, person 18,13, person 8,9
+  - `pokemon_fan_club`: person 7,4
+  - `route_17`: person 6,79
+  - `vermilion_city`: person 10,20
+  - `vermilion_port`: person 12,10, person 8,11
+  - `vermilion_gym`: person 2,16, person 2,8, person 5,12
+  - `vermilion_digletts_house`, `vermilion_fishing_house`: person 2,3
+  - `indigo_plateau_poke_center`: person 14,4
+  - `brunos_room`, `karens_room`, `kogas_room`, `wills_room`: person 5,5; `lances_room`: person 5,6; `hall_of_fame`: person 4,2
+  - `lavender_radio_tower_1f`: person 2,3, person 9,2, person 15,3

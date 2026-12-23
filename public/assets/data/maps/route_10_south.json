@@ -1124,6 +1124,16 @@
       "targetY": 25
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 5,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 10",
+        "CERULEAN CITY - LAVENDER TOWN"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -3280,7 +3280,17 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 37,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "What does this sign say?",
+        "CINNABAR GYM LEADER: BLAINE"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {
