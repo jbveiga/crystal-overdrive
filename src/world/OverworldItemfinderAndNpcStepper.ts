@@ -449,6 +449,7 @@ export class OverworldItemfinderAndNpcStepper {
               ctx.setCutsceneLocked?.(false);
               ctx.triggerBattle?.(wildTrapMon, {
                 isRoamer: false,
+                battleType: 'TRAP',
                 onBattleEnd: () => {
                   void saveCurrentGame();
                 },

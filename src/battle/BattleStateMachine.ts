@@ -10,7 +10,11 @@
 import type { PokemonInstance, MoveData, PokemonType } from '../types/game';
 import { DamageCalculator } from './DamageCalculator';
 import { PokemonFactory } from './PokemonFactory';
-import { executeBagCatchRound, executeUseItemRound } from './state/BattleBagAndItemTurn';
+import {
+  executeBagCatchRound,
+  executeRunRound,
+  executeUseItemRound,
+} from './state/BattleBagAndItemTurn';
 import {
   SPREAD_MOVE_IDS,
   getWeatherDamageMultiplier as calculateWeatherMultiplier,
@@ -36,15 +40,8 @@ import {
   getEncoreForcedMoveId,
   tickEncoreEndOfTurn,
 } from './state/DisruptionAndSwitchMoves';
-import {
-  executeForcedSwitchSwap,
-  type BattleSpecialType,
-} from './state/ForceSwitchAndTeleportMoves';
-import {
-  hasAmuletCoin,
-  hasSmokeBall,
-  rollQuickClaw,
-} from './state/HeldItemEffects';
+import { executeForcedSwitchSwap, type BattleSpecialType } from './state/ForceSwitchAndTeleportMoves';
+import { hasAmuletCoin, hasSmokeBall, rollQuickClaw } from './state/HeldItemEffects';
 import {
   applyTrainerAIOptions,
   chooseEnemyMoveId,
@@ -217,25 +214,27 @@ export class BattleStateMachine {
     }
     const events: BattleEvent[] = [];
 
-    // 1. Handle Run action
+    // 1. Handle Run action (engine/battle/core.asm TryToRunAwayFromBattle)
     if (playerAction.type === 'RUN') {
-      this.escapeAttempts++;
-      const usedSmokeBall = hasSmokeBall(this.playerPokemon);
-      events.push({ type: 'FLEE', runnerId: this.playerPokemon.uid, success: true });
-      events.push({
-        type: 'MESSAGE',
-        text: usedSmokeBall
-          ? `${this.playerPokemon.nickname} fled using a SMOKE BALL!`
-          : 'Got away safely!',
-      });
-      this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
+      return executeRunRound({
+        turnCount: this.turnCount,
+        battleType: this.battleType,
+        isTrainerBattle: Boolean(this.enemyParty),
+        playerPokemon: this.playerPokemon,
+        enemyPokemon: this.enemyPokemon,
+        playerVolatiles: this.volatiles.get(this.playerPokemon.uid),
+        rng: this.rng,
         events,
-        isBattleOver: true,
-        winner: 'NONE',
-      };
+        calculateEscapeSuccess: (rng) => this.calculateEscapeSuccess(rng),
+        executeMove: (attacker, defender, move, evts) =>
+          this.executeMove(attacker, defender, move, evts),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+        onBattleEnd: () => {
+          this.isBattleOver = true;
+          this.restoreAllBackups();
+        },
+      });
     }
 
     // core.asm ParsePlayerAction .reset_bide: using an item or ball ends Bide

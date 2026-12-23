@@ -197,6 +197,7 @@ describe('CopyAndTransformMoves (pokecrystal parity)', () => {
         expect(user.moves[0]).toEqual({ moveId: 'flamethrower', currentPp: 5, maxPp: 5 });
 
         // End battle -> Mimic restored
+        bsm.rng = () => 0;
         bsm.executeRound({ type: 'RUN' });
         expect(user.moves[0].moveId).toBe('mimic');
       }

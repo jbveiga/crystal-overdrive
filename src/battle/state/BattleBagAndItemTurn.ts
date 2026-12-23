@@ -1,14 +1,18 @@
 /**
- * @fileoverview Pure battle turn handlers for BAG (Pokéball throw) and USE_ITEM actions.
+ * @fileoverview Pure battle turn handlers for BAG (Pokéball throw), USE_ITEM, and RUN actions.
  * @module battle/state/BattleBagAndItemTurn
  * @role Battle Bag & Item Turn Executor
- * @exports executeBagCatchRound, executeUseItemRound
+ * @exports executeBagCatchRound, executeUseItemRound, executeRunRound
  * @layer battle
+ * @sections L1-32: Header & Types | L33-112: Bag Catch | L113-173: Use Item | L174-243: Run Escape
  */
 
 import type { PokemonInstance, MoveData } from '../../types/game';
 import { CatchCalculator } from '../CatchCalculator';
 import { PokemonFactory } from '../PokemonFactory';
+import { isSpecialBattleBlockingEscape, type BattleSpecialType } from './ForceSwitchAndTeleportMoves';
+import { hasSmokeBall } from './HeldItemEffects';
+import type { VolatileState } from './VolatileStatus';
 import type {
   BattleAction,
   BattleEvent,
@@ -166,4 +170,74 @@ export function executeUseItemRound(params: UseItemRoundParams): BattleTurnResul
     events,
     isBattleOver: false,
   };
+}
+
+export interface RunRoundParams extends BagAndItemTurnCallbacks {
+  turnCount: number;
+  battleType?: BattleSpecialType;
+  isTrainerBattle: boolean;
+  playerPokemon: PokemonInstance;
+  enemyPokemon: PokemonInstance;
+  playerVolatiles?: VolatileState;
+  rng: () => number;
+  events: BattleEvent[];
+  calculateEscapeSuccess: (rng: () => number) => boolean;
+  onBattleEnd: () => void;
+}
+
+/**
+ * Resolves a RUN action matching engine/battle/core.asm TryToRunAwayFromBattle.
+ */
+export function executeRunRound(params: RunRoundParams): BattleTurnResult {
+  const {
+    turnCount,
+    battleType,
+    isTrainerBattle,
+    playerPokemon,
+    enemyPokemon,
+    playerVolatiles,
+    rng,
+    events,
+    calculateEscapeSuccess,
+    executeMove,
+    checkFaints,
+    applyEndOfTurnResiduals,
+    onBattleEnd,
+  } = params;
+
+  const cantEscape = (text: string): BattleTurnResult => {
+    events.push({ type: 'FLEE', runnerId: playerPokemon.uid, success: false });
+    events.push({ type: 'MESSAGE', text });
+    return { turnNumber: turnCount, events, isBattleOver: false };
+  };
+  if (isSpecialBattleBlockingEscape(battleType)) return cantEscape("Can't escape!");
+  if (isTrainerBattle) return cantEscape("No! There's no running from a Trainer battle!");
+  if (playerPokemon.isTrapped || (playerVolatiles?.wrapTurns ?? 0) > 0) {
+    return cantEscape("Can't escape!");
+  }
+  const usedSmokeBall = hasSmokeBall(playerPokemon);
+  if (calculateEscapeSuccess(rng)) {
+    events.push({ type: 'FLEE', runnerId: playerPokemon.uid, success: true });
+    events.push({
+      type: 'MESSAGE',
+      text: usedSmokeBall
+        ? `${playerPokemon.nickname} fled using a SMOKE BALL!`
+        : 'Got away safely!',
+    });
+    onBattleEnd();
+    return { turnNumber: turnCount, events, isBattleOver: true, winner: 'NONE' };
+  }
+  events.push({ type: 'FLEE', runnerId: playerPokemon.uid, success: false });
+  events.push({ type: 'MESSAGE', text: "Can't escape!" });
+  const enemyMoves = enemyPokemon.moves;
+  if (enemyMoves.length > 0) {
+    const enemyMoveId = enemyMoves[Math.floor(rng() * enemyMoves.length)].moveId;
+    executeMove(enemyPokemon, playerPokemon, PokemonFactory.getMoveData(enemyMoveId), events);
+  }
+  const faintResult = checkFaints(events);
+  if (faintResult) return faintResult;
+  applyEndOfTurnResiduals(events);
+  const residualFaintResult = checkFaints(events);
+  if (residualFaintResult) return residualFaintResult;
+  return { turnNumber: turnCount, events, isBattleOver: false };
 }

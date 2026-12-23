@@ -33,6 +33,7 @@ export const handleRedGyarados: NpcInteractionHandler = (_targetNpc, _map, ctx) 
     () => {
       const redGyarados = PokemonFactory.createShinyRedGyarados(30);
       ctx.triggerBattle(redGyarados, {
+        battleType: 'FORCESHINY',
         onBattleEnd: (result) => {
           if (result.winner === 'PLAYER' || result.caught) {
             ctx.storyFlags.add('red_gyarados_subdued');

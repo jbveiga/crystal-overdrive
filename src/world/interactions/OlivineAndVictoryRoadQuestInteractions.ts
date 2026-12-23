@@ -50,6 +50,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
           () => {
             const suicunePkmn = PokemonFactory.create('suicune', 40, ['aurorabeam', 'gust', 'raindance', 'surf']);
             ctx.triggerBattle(suicunePkmn, {
+              battleType: 'SUICUNE',
               onBattleEnd: (_res) => {
                 if (_res.winner === 'PLAYER' || _res.caught) {
                   ctx.storyFlags.add('suicune_caught_or_defeated');

@@ -9,6 +9,7 @@ import type { Direction, MapData } from './map';
 import type { SpeedMultiplier } from './optionsAndSave';
 import type { BagInventory } from '../ui/BagAndMartUI';
 import type { BattleStateMachine, BattleTurnResult, DoubleBattleConfig } from '../battle/BattleStateMachine';
+import type { BattleSpecialType } from '../battle/state/ForceSwitchAndTeleportMoves';
 import type { BattleHUD } from '../ui/BattleHUD';
 import type { BattleRenderer } from '../render/BattleRenderer';
 import type { BoxManager } from '../world/BoxManager';
@@ -29,6 +30,8 @@ export interface TriggerBattleOptions {
   isTutorial?: boolean;
   /** The wild battle started from a fishing rod bite (BATTLETYPE_FISH). */
   isFishing?: boolean;
+  /** Optional special Crystal battle type blocking Roar, Whirlwind, Teleport, and Run. */
+  battleType?: BattleSpecialType;
   trainerName?: string;
   trainerId?: string;
   trainerClass?: string;
