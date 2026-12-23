@@ -141,10 +141,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Cooltrainer Kate',
           visionRange: 2,
           challengePages: ["COOLTRAINER KATE: I'm the strongest sister! Let's see what you've got!"],
-          trainerPokemon: { speciesId: 'shellder', level: 26, moves: ['tackle', 'withdraw', 'iciclespear', 'clamp'] },
+          trainerPokemon: { speciesId: 'shellder', level: 26, moves: ['withdraw', 'supersonic', 'aurorabeam', 'protect'] },
           trainerTeam: [
-            { speciesId: 'shellder', level: 26, moves: ['tackle', 'withdraw', 'iciclespear', 'clamp'] },
-            { speciesId: 'cloyster', level: 28, moves: ['withdraw', 'aurorabeam', 'spikedepp', 'clamp'] },
+            { speciesId: 'shellder', level: 26, moves: ['withdraw', 'supersonic', 'aurorabeam', 'protect'] },
+            { speciesId: 'cloyster', level: 28, moves: ['withdraw', 'supersonic', 'aurorabeam', 'protect'] },
           ],
         }
       ),
