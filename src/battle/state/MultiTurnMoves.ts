@@ -228,7 +228,8 @@ export function handleRampageBeforeAttack(
   volatile: VolatileState,
   move: MoveData,
   events: BattleEvent[],
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  safeguardActive: boolean = false
 ): void {
   if (!RAMPAGE_MOVE_IDS.has(move.id)) return;
 
@@ -237,8 +238,8 @@ export function handleRampageBeforeAttack(
     if (volatile.rampageTurnsRemaining <= 0) {
       volatile.rampageMoveId = null;
       volatile.rampageTurnsRemaining = 0;
-      // Gen 2: confusion counter = (BattleRandom & 1) + 2 -> 2 or 3 (1..2 confused turns)
-      if (volatile.confusionTurns === 0) {
+      // Gen 2: SafeCheckSafeguard blocks rampage-end confusion (effect_commands.asm:4906)
+      if (!safeguardActive && volatile.confusionTurns === 0) {
         volatile.confusionTurns = 2 + Math.floor(rng() * 2);
         events.push({ type: 'MESSAGE', text: `${attacker.nickname} became confused!` });
       }

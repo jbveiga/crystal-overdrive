@@ -22,6 +22,11 @@ import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecu
 import type { HitRecord } from './state/OhkoAndCounterMoves';
 import { clearAllFlinch, resetVolatile, type VolatileState } from './state/VolatileStatus';
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
+import {
+  createBattleSidesState,
+  tickSideScreens,
+  type BattleSidesState,
+} from './state/FieldAndSupportMoves';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -109,6 +114,8 @@ export class BattleStateMachine {
   public furyCutterStreaks: Map<string, number> = new Map();
   /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
   public volatiles: Map<string, VolatileState> = new Map();
+  /** Per-side active screens (Reflect, Light Screen, Safeguard) matching wPlayerScreens / wEnemyScreens. */
+  public sides: BattleSidesState = createBattleSidesState();
   /** Last direct hit each Pokémon took this turn, keyed by the uid of the one hit. */
   private hitsTaken: Map<string, HitRecord> = new Map();
 
@@ -578,6 +585,7 @@ export class BattleStateMachine {
       isDoubleBattle: this.isDoubleBattle,
       events,
     });
+    tickSideScreens(this.sides, events);
   }
 
   public getWeatherDamageMultiplier(moveType: PokemonType): number {
@@ -593,6 +601,17 @@ export class BattleStateMachine {
     wentFirst: boolean = false
   ): void {
     const firstNewEvent = events.length;
+    const isAttackerPlayerSide =
+      attacker === this.playerPokemon || attacker === this.playerPartner;
+    const isDefenderPlayerSide =
+      defender === this.playerPokemon || defender === this.playerPartner;
+    const allCombatants = [
+      this.playerPokemon,
+      this.playerPartner,
+      this.enemyPokemon,
+      this.enemyPartner,
+    ].filter((p): p is PokemonInstance => Boolean(p));
+
     executeCombatMove({
       attacker,
       defender,
@@ -601,13 +620,15 @@ export class BattleStateMachine {
       spreadMultiplier,
       furyCutterStreaks: this.furyCutterStreaks,
       weather: this.stadiumRules?.weather,
-      attackerParty:
-        attacker === this.playerPokemon || attacker === this.playerPartner
-          ? (this.playerParty ?? [attacker])
-          : this.enemyParty,
+      attackerParty: isAttackerPlayerSide
+        ? (this.playerParty ?? [attacker])
+        : this.enemyParty,
       hitTaken: this.hitsTaken.get(attacker.uid),
       volatiles: this.volatiles,
       wentFirst,
+      attackerScreens: isAttackerPlayerSide ? this.sides.player : this.sides.enemy,
+      defenderScreens: isDefenderPlayerSide ? this.sides.player : this.sides.enemy,
+      allCombatants,
     });
     for (let i = firstNewEvent; i < events.length; i++) {
       const ev = events[i];

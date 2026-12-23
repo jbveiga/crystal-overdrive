@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Field & support moves follow-ups, 2026-12-23
+- [ ] Reflect and Light Screen halve Physical/Special damage (`defenseStat *= 2`) on both singles and doubles/Stadium (matching Gen 2 Crystal; modern Gen 3+ doubles uses a 2/3 multiplier).
+- [ ] `Focus Energy` raises critical hit probability from the game's existing `1/16` (0.0625) to `1/8` (0.125); base stage 0 in `data/battle/critical_hit_chances.asm` is `1 out_of 15` (`17/256`), and Scope Lens / high-crit moves / Lucky Punch / Stick are not yet modeled in `DamageCalculator.calculate`.
+- [ ] `BattleHUD` does not yet display side screen badges (Reflect / Light Screen / Safeguard turn counters) or Mist / Focus Energy / Foresight / Lock-On icons.
+- [ ] `EffectivenessHelper.evaluate` (Unbound effectiveness pills in the move menu) does not yet receive `defenderIdentified`, so Normal/Fighting moves against an identified Ghost still show `0x IMMUNE` on the pill even though `executeMove` deals `1x`/`0.5x` damage.
+- [ ] Live browser visual verification of all 9 moves has not been performed yet (verified via Vitest + `MockDomEnv` only).
+
 ## Multi-turn moves follow-ups, 2026-12-23
 - [ ] `DoubleBattleRoundExecutor` calls `executeMove` directly, so charging, semi-invulnerability, recharge, rampage, and Rollout/Defense Curl execute per move in doubles/Stadium, but `DoubleBattleRoundExecutor` does not yet override `moveId` or enemy AI choice with `getLockedMoveId`.
 - [ ] `BattleStateMachine.executeRound` strictly enforces move locking on `FIGHT` actions for both player and AI, and `BattleHUD` has not yet been updated to visually disable alternate moves / switch / bag / run while locked into a charging, rampage, rollout, or recharge turn.

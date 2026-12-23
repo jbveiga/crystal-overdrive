@@ -36,6 +36,10 @@ export class DamageCalculator {
     options?: {
       rng?: () => number;
       forceCritical?: boolean;
+      reflectActive?: boolean;
+      lightScreenActive?: boolean;
+      focusEnergyActive?: boolean;
+      defenderIdentified?: boolean;
     }
   ): DamageResult {
     // 1. Status moves deal 0 direct damage
@@ -50,8 +54,10 @@ export class DamageCalculator {
 
     const rng = options?.rng || Math.random;
 
-    // 2. Type effectiveness
-    const effectiveness = EffectivenessHelper.calculateMultiplier(move.type, defender.types);
+    // 2. Type effectiveness (Foresight removes Ghost's immunity to Normal/Fighting)
+    const effectiveness = EffectivenessHelper.calculateMultiplier(move.type, defender.types, {
+      defenderIdentified: options?.defenderIdentified,
+    });
     if (effectiveness === 0) {
       return {
         damage: 0,
@@ -61,12 +67,14 @@ export class DamageCalculator {
       };
     }
 
-    // 3. Critical hit check (~6.25% base or forced)
-    const isCritical = options?.forceCritical ?? rng() < 0.0625;
+    // 3. Critical hit check (base 1/16; Focus Energy adds +1 crit level -> 1/8)
+    const critChance = options?.focusEnergyActive ? 1 / 8 : 0.0625;
+    const isCritical = options?.forceCritical ?? rng() < critChance;
     const criticalMult = isCritical ? 1.5 : 1.0;
 
     // 4. Attack and Defense based on Gen 4+ Split + Stat Stages
-    // Authentic rule: Critical hits ignore attacker's negative stages and defender's positive stages
+    // Authentic rule: Critical hits ignore attacker's negative stages, defender's positive stages,
+    // and Reflect / Light Screen (effect_commands.asm:2554,2578).
     let attackStat: number;
     let defenseStat: number;
 
@@ -77,6 +85,9 @@ export class DamageCalculator {
       const defStage = isCritical ? Math.min(0, rawDefStage) : rawDefStage;
       attackStat = attacker.stats.attack * this.getStatStageMultiplier(atkStage);
       defenseStat = defender.stats.defense * this.getStatStageMultiplier(defStage);
+      if (options?.reflectActive && !isCritical) {
+        defenseStat *= 2;
+      }
     } else {
       const rawSpaStage = attacker.statStages?.spa ?? 0;
       const rawSpdStage = defender.statStages?.spd ?? 0;
@@ -84,6 +95,9 @@ export class DamageCalculator {
       const spdStage = isCritical ? Math.min(0, rawSpdStage) : rawSpdStage;
       attackStat = attacker.stats.spAttack * this.getStatStageMultiplier(spaStage);
       defenseStat = defender.stats.spDefense * this.getStatStageMultiplier(spdStage);
+      if (options?.lightScreenActive && !isCritical) {
+        defenseStat *= 2;
+      }
     }
 
     // Safeguard against divide by zero

@@ -23,6 +23,15 @@ import {
   type VolatileState,
 } from './VolatileStatus';
 import {
+  consumeLockOnGuaranteedHit,
+  executeFieldOrSupportMove,
+  FIELD_AND_SUPPORT_MOVE_IDS,
+  isMistActive,
+  isSafeguardActive,
+  SELF_OR_FIELD_SUPPORT_MOVE_IDS,
+  type SideScreensState,
+} from './FieldAndSupportMoves';
+import {
   applyRolloutOnHit,
   checkSemiInvulnerableMiss,
   clearMultiTurnOnCantMove,
@@ -94,6 +103,12 @@ export interface ExecuteMoveParams {
   volatiles?: Map<string, VolatileState>;
   /** True if the attacker is acting before the defender this turn (required to flinch). */
   wentFirst?: boolean;
+  /** Active side screens (Reflect, Light Screen, Safeguard) for the attacker's side. */
+  attackerScreens?: SideScreensState;
+  /** Active side screens (Reflect, Light Screen, Safeguard) for the defender's side. */
+  defenderScreens?: SideScreensState;
+  /** All active combatants on the field (for Haze resetting everyone in singles/doubles). */
+  allCombatants?: PokemonInstance[];
 }
 
 /**
@@ -111,6 +126,9 @@ export function executeMove({
   hitTaken,
   volatiles,
   wentFirst = false,
+  attackerScreens,
+  defenderScreens,
+  allCombatants,
 }: ExecuteMoveParams): void {
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
   const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
@@ -192,12 +210,22 @@ export function executeMove({
 
   // 3b. Rampage Start/Continue (Outrage, Thrash, Petal Dance) before hit check (matches effects.asm)
   if (attackerVolatile) {
-    handleRampageBeforeAttack(attacker, attackerVolatile, move, events);
+    handleRampageBeforeAttack(
+      attacker,
+      attackerVolatile,
+      move,
+      events,
+      Math.random,
+      isSafeguardActive(attackerScreens)
+    );
   }
 
-  // One-hit KOs have their own level rule and accuracy roll (still blocked by semi-invulnerability unless Fissure vs Underground)
+  // Lock-On / Mind Reader guaranteed hit check (consumes SUBSTATUS_LOCK_ON on defender)
+  const lockedOnHit = consumeLockOnGuaranteedHit(defenderVolatile, move);
+
+  // One-hit KOs have their own level rule and accuracy roll (still blocked by semi-invulnerability unless Fissure vs Underground or Lock-On)
   if (OHKO_MOVE_IDS.has(move.id)) {
-    if (checkSemiInvulnerableMiss(defenderVolatile, move)) {
+    if (!lockedOnHit && checkSemiInvulnerableMiss(defenderVolatile, move)) {
       events.push({ type: 'MISS', attackerId: attacker.uid });
       events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s attack missed!` });
       return;
@@ -206,9 +234,14 @@ export function executeMove({
     return;
   }
 
-  // 4. Accuracy & Evasion Check (Self-targeting status moves and Swift never miss, except semi-invulnerability)
-  const isSelfStatus = move.category === 'Status' && (move.statChanges?.target === 'self' || move.healFraction !== undefined || move.isRest);
-  if (!isSelfStatus && checkSemiInvulnerableMiss(defenderVolatile, move)) {
+  // 4. Accuracy & Evasion Check (Self/field status moves and Swift never miss, except semi-invulnerability)
+  const isSelfStatus =
+    move.category === 'Status' &&
+    (move.statChanges?.target === 'self' ||
+      move.healFraction !== undefined ||
+      move.isRest ||
+      SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id));
+  if (!isSelfStatus && !lockedOnHit && checkSemiInvulnerableMiss(defenderVolatile, move)) {
     furyCutterStreaks.set(attacker.uid, 0);
     clearRolloutOnMiss(attackerVolatile, move);
     handleRechargeAfterMove(attackerVolatile, move);
@@ -219,12 +252,17 @@ export function executeMove({
     });
     return;
   }
-  if (!isSelfStatus && move.id !== 'swift') {
+  if (!isSelfStatus && !lockedOnHit && move.id !== 'swift') {
     const accStage = attacker.statStages?.acc ?? 0;
     const evaStage = defender.statStages?.eva ?? 0;
+    // Foresight: when target is identified and target's evasion >= attacker's accuracy, ignore acc/eva check
+    // (matches effect_commands.asm:1780-1786).
+    const foresightBypassesEva = Boolean(defenderVolatile?.identified && evaStage >= accStage);
     const accMult = DamageCalculator.getAccEvaStageMultiplier(accStage);
     const evaMult = DamageCalculator.getAccEvaStageMultiplier(evaStage);
-    const hitChance = (move.accuracy / 100) * (accMult / evaMult);
+    const hitChance = foresightBypassesEva
+      ? move.accuracy / 100
+      : (move.accuracy / 100) * (accMult / evaMult);
 
     if (Math.random() > hitChance) {
       furyCutterStreaks.set(attacker.uid, 0);
@@ -237,6 +275,23 @@ export function executeMove({
       });
       return;
     }
+  }
+
+  // 4b. Field, Screen, and Support Moves (Reflect, Light Screen, Safeguard, Mist, Haze, Focus Energy, Foresight, Lock-On/Mind Reader)
+  if (
+    FIELD_AND_SUPPORT_MOVE_IDS.has(move.id) &&
+    executeFieldOrSupportMove({
+      attacker,
+      defender,
+      move,
+      events,
+      attackerVolatile,
+      defenderVolatile,
+      attackerScreens,
+      allCombatants,
+    })
+  ) {
+    return;
   }
 
   // 5. Trapping move check (e.g. Mean Look)
@@ -252,11 +307,19 @@ export function executeMove({
   // 6. Stat Stage Modification move check (e.g. Leer, Growl, Tail Whip, Sand-Attack, Defense Curl)
   if (move.statChanges && move.category === 'Status') {
     const targetPkmn = move.statChanges.target === 'self' ? attacker : defender;
+    const delta = move.statChanges.stages;
+    // Mist blocks opponent stat-lowering moves (CheckMist in engine/battle/effect_commands.asm)
+    if (move.statChanges.target === 'foe' && delta < 0 && isMistActive(defenderVolatile)) {
+      events.push({
+        type: 'MESSAGE',
+        text: `${defender.nickname}'s protected by Mist.`,
+      });
+      return;
+    }
     if (!targetPkmn.statStages) {
       targetPkmn.statStages = PokemonFactory.createDefaultStatStages();
     }
     const stat = move.statChanges.stat;
-    const delta = move.statChanges.stages;
     const currentStage = targetPkmn.statStages[stat];
     const nextStage = Math.max(-6, Math.min(6, currentStage + delta));
     const statLabel = STAT_LABELS[stat];
@@ -286,7 +349,10 @@ export function executeMove({
     handleDefenseCurlUsed(attackerVolatile, move);
     // Swagger: raise target Attack +2, then confuse (even if Attack was already +6; matching pokecrystal Swagger)
     if (move.inflictsConfusion && defenderVolatile) {
-      tryInflictConfusion(targetPkmn, defenderVolatile, events, { isSecondary: true });
+      tryInflictConfusion(targetPkmn, defenderVolatile, events, {
+        isSecondary: true,
+        safeguardActive: isSafeguardActive(defenderScreens),
+      });
     }
     return;
   }
@@ -344,6 +410,13 @@ export function executeMove({
 
   // 7. Status move check (e.g. Thunder Wave, Hypnosis, Poison Powder)
   if (move.inflictsStatus) {
+    if (isSafeguardActive(defenderScreens)) {
+      events.push({
+        type: 'MESSAGE',
+        text: `${defender.nickname} is protected by Safeguard!`,
+      });
+      return;
+    }
     const typeMult = EffectivenessHelper.calculateMultiplier(move.type, defender.types);
     if (typeMult === 0) {
       events.push({
@@ -384,7 +457,10 @@ export function executeMove({
 
   // 7a. Pure Confusion Moves (Supersonic, Confuse Ray, Sweet Kiss)
   if (move.category === 'Status' && move.inflictsConfusion && defenderVolatile) {
-    tryInflictConfusion(defender, defenderVolatile, events, { isSecondary: false });
+    tryInflictConfusion(defender, defenderVolatile, events, {
+      isSecondary: false,
+      safeguardActive: isSafeguardActive(defenderScreens),
+    });
     return;
   }
 
@@ -430,7 +506,12 @@ export function executeMove({
   if (move.multiHit) {
     result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events);
   } else {
-    result = DamageCalculator.calculate(attacker, defender, effectiveMove);
+    result = DamageCalculator.calculate(attacker, defender, effectiveMove, {
+      reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
+      lightScreenActive: Boolean(defenderScreens && defenderScreens.lightScreenTurns > 0),
+      focusEnergyActive: Boolean(attackerVolatile?.focusEnergy),
+      defenderIdentified: Boolean(defenderVolatile?.identified),
+    });
 
     // Double damage for Gust/Twister vs Flying and Earthquake/Magnitude vs Underground
     const semiInvulnMult = getSemiInvulnerableDamageMultiplier(defenderVolatile, move);
@@ -541,29 +622,34 @@ export function executeMove({
     result.effectiveness > 0
   ) {
     const targetPkmn = move.statChanges.target === 'self' ? attacker : defender;
-    if (!targetPkmn.statStages) {
-      targetPkmn.statStages = PokemonFactory.createDefaultStatStages();
-    }
-    const stat = move.statChanges.stat;
     const delta = move.statChanges.stages;
-    const currentStage = targetPkmn.statStages[stat];
-    const nextStage = Math.max(-6, Math.min(6, currentStage + delta));
-    const statLabel = STAT_LABELS[stat];
+    // Mist silently blocks opponent secondary stat drops (CheckMist checks EFFECT_*_DOWN_HIT)
+    if (move.statChanges.target === 'foe' && delta < 0 && isMistActive(defenderVolatile)) {
+      // blocked by Mist
+    } else {
+      if (!targetPkmn.statStages) {
+        targetPkmn.statStages = PokemonFactory.createDefaultStatStages();
+      }
+      const stat = move.statChanges.stat;
+      const currentStage = targetPkmn.statStages[stat];
+      const nextStage = Math.max(-6, Math.min(6, currentStage + delta));
+      const statLabel = STAT_LABELS[stat];
 
-    if (nextStage !== currentStage) {
-      targetPkmn.statStages[stat] = nextStage;
-      events.push({
-        type: 'STAT_CHANGE',
-        targetId: targetPkmn.uid,
-        stat,
-        stages: delta,
-      });
-      const changeText =
-        delta >= 2 ? 'sharply rose!' : delta === 1 ? 'rose!' : delta <= -2 ? 'harshly fell!' : 'fell!';
-      events.push({
-        type: 'MESSAGE',
-        text: `${targetPkmn.nickname}'s ${statLabel} ${changeText}`,
-      });
+      if (nextStage !== currentStage) {
+        targetPkmn.statStages[stat] = nextStage;
+        events.push({
+          type: 'STAT_CHANGE',
+          targetId: targetPkmn.uid,
+          stat,
+          stages: delta,
+        });
+        const changeText =
+          delta >= 2 ? 'sharply rose!' : delta === 1 ? 'rose!' : delta <= -2 ? 'harshly fell!' : 'fell!';
+        events.push({
+          type: 'MESSAGE',
+          text: `${targetPkmn.nickname}'s ${statLabel} ${changeText}`,
+        });
+      }
     }
   }
 
@@ -572,7 +658,8 @@ export function executeMove({
     move.secondaryStatus &&
     defender.currentHp > 0 &&
     defender.status === 'NONE' &&
-    result.effectiveness > 0
+    result.effectiveness > 0 &&
+    !isSafeguardActive(defenderScreens)
   ) {
     const sec = move.secondaryStatus;
     const isImmuneFireBurn = sec.status === 'BRN' && defender.types.includes('Fire');
@@ -608,7 +695,10 @@ export function executeMove({
       tryApplyFlinch(defender, move, defenderVolatile, wentFirst);
     }
     if (move.confusionChance && Math.random() < move.confusionChance) {
-      tryInflictConfusion(defender, defenderVolatile, events, { isSecondary: true });
+      tryInflictConfusion(defender, defenderVolatile, events, {
+        isSecondary: true,
+        safeguardActive: isSafeguardActive(defenderScreens),
+      });
     }
   }
 }

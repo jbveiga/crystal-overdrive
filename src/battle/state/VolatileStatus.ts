@@ -32,6 +32,14 @@ export interface VolatileState {
   rolloutCount: number;
   /** True after using Defense Curl; doubles Rollout damage (SUBSTATUS_CURLED). */
   curled: boolean;
+  /** True while shrouded in Mist (SUBSTATUS_MIST); blocks foe stat-lowering effects until switch-out. */
+  mist: boolean;
+  /** True while pumped up by Focus Energy (SUBSTATUS_FOCUS_ENERGY); +1 crit stage until switch-out. */
+  focusEnergy: boolean;
+  /** True while identified by Foresight (SUBSTATUS_IDENTIFIED); removes Ghost Normal/Fighting immunity and foe +eva. */
+  identified: boolean;
+  /** True while targeted by Lock-On / Mind Reader (SUBSTATUS_LOCK_ON); next move bypasses accuracy check. */
+  lockedOn: boolean;
 }
 
 export function createVolatileState(): VolatileState {
@@ -46,6 +54,10 @@ export function createVolatileState(): VolatileState {
     rolloutMoveId: null,
     rolloutCount: 0,
     curled: false,
+    mist: false,
+    focusEnergy: false,
+    identified: false,
+    lockedOn: false,
   };
 }
 
@@ -188,8 +200,14 @@ export function tryInflictConfusion(
   defender: PokemonInstance,
   defenderVolatile: VolatileState,
   events: BattleEvent[],
-  opts?: { isSecondary?: boolean }
+  opts?: { isSecondary?: boolean; safeguardActive?: boolean }
 ): boolean {
+  if (opts?.safeguardActive) {
+    if (!opts?.isSecondary) {
+      events.push({ type: 'MESSAGE', text: `${defender.nickname} is protected by Safeguard!` });
+    }
+    return false;
+  }
   if (defenderVolatile.confusionTurns > 0) {
     if (!opts?.isSecondary) {
       events.push({ type: 'MESSAGE', text: `${defender.nickname}'s already confused!` });

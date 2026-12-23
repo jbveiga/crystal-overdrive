@@ -161,9 +161,20 @@ export class EffectivenessHelper {
   /**
    * Calculates elemental type multiplier against a single type or dual-type Pokémon
    */
-  public static calculateMultiplier(attackType: PokemonType, defenderTypes: PokemonType[]): number {
+  public static calculateMultiplier(
+    attackType: PokemonType,
+    defenderTypes: PokemonType[],
+    options?: { defenderIdentified?: boolean }
+  ): number {
     let mult = 1.0;
     for (const defType of defenderTypes) {
+      if (
+        options?.defenderIdentified &&
+        defType === 'Ghost' &&
+        (attackType === 'Normal' || attackType === 'Fighting')
+      ) {
+        continue;
+      }
       const typeMod = TYPE_CHART[attackType]?.[defType];
       if (typeMod !== undefined) {
         mult *= typeMod;
