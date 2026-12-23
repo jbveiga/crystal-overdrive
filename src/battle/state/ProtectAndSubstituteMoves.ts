@@ -18,6 +18,7 @@
 import type { MoveData, PokemonInstance } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import type { VolatileState } from './VolatileStatus';
+import { rollFocusBand } from './HeldItemEffects';
 
 /** Moves that share the Gen 2 Protect consecutive-use counter. */
 export const PROTECT_COUNTER_MOVE_IDS: ReadonlySet<string> = new Set([
@@ -212,6 +213,8 @@ export interface ApplyDamageOutcome {
   subBroke: boolean;
   /** True when Endure prevented a KO, leaving the defender at 1 HP. */
   endured: boolean;
+  /** True when Focus Band prevented a KO, leaving the defender at 1 HP. */
+  focusBandTriggered?: boolean;
 }
 
 /**
@@ -244,10 +247,16 @@ export function applyDamageWithSubstituteAndEndure(
 
   let appliedDamage = rawDamage;
   let endured = false;
-  if (defenderVolatile?.enduring && rawDamage >= defender.currentHp && defender.currentHp > 0) {
-    appliedDamage = defender.currentHp - 1;
-    endured = true;
+  let focusBandTriggered = false;
+  if (rawDamage >= defender.currentHp && defender.currentHp > 0) {
+    if (defenderVolatile?.enduring) {
+      appliedDamage = defender.currentHp - 1;
+      endured = true;
+    } else if (rollFocusBand(defender, rawDamage)) {
+      appliedDamage = defender.currentHp - 1;
+      focusBandTriggered = true;
+    }
   }
   defender.currentHp = Math.max(0, defender.currentHp - appliedDamage);
-  return { appliedDamage, hitSubstitute: false, subBroke: false, endured };
+  return { appliedDamage, hitSubstitute: false, subBroke: false, endured, focusBandTriggered };
 }

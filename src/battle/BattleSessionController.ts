@@ -565,7 +565,8 @@ export class BattleSessionController {
 
           if (options.isTrainer) {
             const fullTrainerTeam = options.trainerTeam || [opponentPokemon];
-            const prizeMoney = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
+            const basePrize = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
+            const prizeMoney = battleSM.amuletCoinActive ? basePrize * 2 : basePrize;
             ctx.inventory.money += prizeMoney;
             await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
             await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);

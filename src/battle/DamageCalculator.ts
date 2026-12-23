@@ -1,5 +1,11 @@
 import type { MoveData, PokemonInstance } from '../types/game';
 import { EffectivenessHelper } from './EffectivenessHelper';
+import {
+  getCriticalStageBonus,
+  getMetalPowderMultiplier,
+  getSpeciesAttackMultiplier,
+  getTypeBoostMultiplier,
+} from './state/HeldItemEffects';
 
 export interface DamageResult {
   damage: number;
@@ -70,8 +76,10 @@ export class DamageCalculator {
       };
     }
 
-    // 3. Critical hit check (base 1/16; Focus Energy adds +1 crit level -> 1/8)
-    const critChance = options?.focusEnergyActive ? 1 / 8 : 0.0625;
+    // 3. Critical hit check (base 1/16; Focus Energy +1, Scope Lens +1, Lucky Punch/Stick +2)
+    const critLevel = (options?.focusEnergyActive ? 1 : 0) + getCriticalStageBonus(attacker);
+    const critChance =
+      critLevel === 0 ? 0.0625 : critLevel === 1 ? 1 / 8 : critLevel === 2 ? 1 / 4 : critLevel === 3 ? 1 / 3 : 1 / 2;
     const isCritical = options?.forceCritical ?? rng() < critChance;
     const criticalMult = isCritical ? 1.5 : 1.0;
 
@@ -86,8 +94,14 @@ export class DamageCalculator {
       const rawDefStage = defender.statStages?.def ?? 0;
       const atkStage = isCritical ? Math.max(0, rawAtkStage) : rawAtkStage;
       const defStage = isCritical ? Math.min(0, rawDefStage) : rawDefStage;
-      attackStat = attacker.stats.attack * this.getStatStageMultiplier(atkStage);
-      defenseStat = defender.stats.defense * this.getStatStageMultiplier(defStage);
+      attackStat =
+        attacker.stats.attack *
+        this.getStatStageMultiplier(atkStage) *
+        getSpeciesAttackMultiplier(attacker, 'Physical');
+      defenseStat =
+        defender.stats.defense *
+        this.getStatStageMultiplier(defStage) *
+        getMetalPowderMultiplier(defender);
       if (move.id === 'selfdestruct' || move.id === 'explosion') {
         defenseStat = Math.max(1, Math.floor(defenseStat / 2));
       }
@@ -99,8 +113,14 @@ export class DamageCalculator {
       const rawSpdStage = defender.statStages?.spd ?? 0;
       const spaStage = isCritical ? Math.max(0, rawSpaStage) : rawSpaStage;
       const spdStage = isCritical ? Math.min(0, rawSpdStage) : rawSpdStage;
-      attackStat = attacker.stats.spAttack * this.getStatStageMultiplier(spaStage);
-      defenseStat = defender.stats.spDefense * this.getStatStageMultiplier(spdStage);
+      attackStat =
+        attacker.stats.spAttack *
+        this.getStatStageMultiplier(spaStage) *
+        getSpeciesAttackMultiplier(attacker, 'Special');
+      defenseStat =
+        defender.stats.spDefense *
+        this.getStatStageMultiplier(spdStage) *
+        getMetalPowderMultiplier(defender);
       if (options?.lightScreenActive && !isCritical) {
         defenseStat *= 2;
       }
@@ -118,10 +138,11 @@ export class DamageCalculator {
     const levelFactor = Math.floor((2 * attacker.level) / 5) + 2;
     const baseDamage = Math.floor((levelFactor * move.power * (attackStat / defenseStat)) / 50) + 2;
 
-    // 7. Modifiers (Critical, STAB, Burn, Type Effectiveness, Random [0.85, 1.00])
+    // 7. Modifiers (Critical, STAB, Burn, Type Boost Item, Type Effectiveness, Random [0.85, 1.00])
+    const typeBoostMult = getTypeBoostMultiplier(attacker.heldItem, move.type);
     const randomFactor = 0.85 + rng() * 0.15;
     let totalDamage = Math.floor(
-      baseDamage * criticalMult * stabMult * burnMult * effectiveness * randomFactor
+      baseDamage * criticalMult * stabMult * burnMult * typeBoostMult * effectiveness * randomFactor
     );
 
     // Guaranteed at least 1 damage if not immune

@@ -19,9 +19,15 @@ import {
 } from './ResidualAndHazardMoves';
 import { getVolatile, type VolatileState } from './VolatileStatus';
 import { tickWeatherEndOfTurn, type WeatherState } from './WeatherMoves';
+import {
+  tryApplyLeftovers,
+  tryApplyMysteryBerry,
+  tryConsumeConfusionBerry,
+} from './HeldItemEffects';
 
 const HELD_HEALING_BERRIES = new Set([
   'berry',
+  'berry-juice',
   'gold-berry',
   'goldberry',
   'oran-berry',
@@ -203,10 +209,13 @@ export function applyEndOfTurnResiduals({
     if (!isDoubleBattle && combatants.some((p) => p.currentHp <= 0)) return;
   }
 
-  // 5. Held berries
+  // 5. Held items (Leftovers, MysteryBerry, healing berries, confusion berries)
   for (const pkmn of combatants) {
     if (pkmn.currentHp > 0) {
+      tryApplyLeftovers(pkmn, events);
+      tryApplyMysteryBerry(pkmn, events);
       tryConsumeHeldBerry(pkmn, events, volatiles?.get(pkmn.uid));
+      tryConsumeConfusionBerry(pkmn, volatiles?.get(pkmn.uid), events);
     }
   }
 }

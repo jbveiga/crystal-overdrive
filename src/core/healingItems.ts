@@ -62,6 +62,7 @@ const HEALING_ITEMS: Record<string, HealingItemDef> = {
   'heal-powder': { cures: ALL, bitter: POWDER },
   'revival-herb': { revive: 1, bitter: HERB },
   berry: { heal: 10 },
+  'berry-juice': { heal: 20 },
   'gold-berry': { heal: 30 },
   goldberry: { heal: 30 },
   psncureberry: { cures: ['PSN', 'TOX'] },

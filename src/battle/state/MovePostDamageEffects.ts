@@ -15,6 +15,7 @@ import { tryApplyFlinch, tryInflictConfusion, type VolatileState } from './Volat
 import { isFreezeBlockedByWeather } from './WeatherMoves';
 import { isSelfdestructMove, tryTriggerDestinyBond } from './SpecialOutcomeMoves';
 import { tryThiefSteal } from './DisruptionAndSwitchMoves';
+import { tryApplyKingsRockFlinch } from './HeldItemEffects';
 
 export interface ApplyPostDamageEffectsParams {
   attacker: PokemonInstance;
@@ -182,11 +183,12 @@ export function applyPostDamageEffects({
   // Rapid Spin hazard clearing (Leech Seed, Spikes, Wrap)
   applyRapidSpinClear(attacker, defender, move, events, attackerVolatile, attackerScreens, effectiveness);
 
-  // 10b. Secondary Volatile Effects (Flinch & Confusion on damaging moves)
+  // 10b. Secondary Volatile Effects (Flinch, King's Rock Flinch & Confusion on damaging moves)
   if (!hitSubstitute && defender.currentHp > 0 && effectiveness > 0 && defenderVolatile) {
     if (move.flinchChance) {
       tryApplyFlinch(defender, move, defenderVolatile, wentFirst);
     }
+    tryApplyKingsRockFlinch(attacker, defender, defenderVolatile, wentFirst);
     if (move.confusionChance && Math.random() < move.confusionChance) {
       tryInflictConfusion(defender, defenderVolatile, events, {
         isSecondary: true,

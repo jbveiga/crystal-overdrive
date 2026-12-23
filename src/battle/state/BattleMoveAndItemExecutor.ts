@@ -41,6 +41,7 @@ import {
   type BattleSpecialType,
 } from './ForceSwitchAndTeleportMoves';
 import { executeStatHealOrStatusMove } from './StatHealAndStatusMoves';
+import { getBrightPowderPenalty } from './HeldItemEffects';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -336,9 +337,10 @@ export function executeMove({
     const foresightBypassesEva = Boolean(defenderVolatile?.identified && evaStage >= accStage);
     const accMult = DamageCalculator.getAccEvaStageMultiplier(accStage);
     const evaMult = DamageCalculator.getAccEvaStageMultiplier(evaStage);
-    const hitChance = foresightBypassesEva
+    const baseHitChance = foresightBypassesEva
       ? thunderWeatherAcc / 100
       : (thunderWeatherAcc / 100) * (accMult / evaMult);
+    const hitChance = Math.max(0, baseHitChance - getBrightPowderPenalty(defender));
 
     if (Math.random() > hitChance) {
       furyCutterStreaks.set(attacker.uid, 0);
@@ -639,6 +641,8 @@ export function executeMove({
 
     if (dmgOutcome.endured) {
       events.push({ type: 'MESSAGE', text: `${defender.nickname} ENDURED the hit!` });
+    } else if (dmgOutcome.focusBandTriggered) {
+      events.push({ type: 'MESSAGE', text: `${defender.nickname} hung on with FOCUS BAND!` });
     }
 
     if (result.isCritical) {

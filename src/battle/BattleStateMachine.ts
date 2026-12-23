@@ -40,6 +40,11 @@ import {
   executeForcedSwitchSwap,
   type BattleSpecialType,
 } from './state/ForceSwitchAndTeleportMoves';
+import {
+  hasAmuletCoin,
+  hasSmokeBall,
+  rollQuickClaw,
+} from './state/HeldItemEffects';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -77,6 +82,8 @@ export class BattleStateMachine {
   public turnCount: number = 0;
   public escapeAttempts: number = 0;
   public isBattleOver: boolean = false;
+  /** Set true if any player Pokémon participates while holding Amulet Coin (HELD_AMULET_COIN). */
+  public amuletCoinActive: boolean = false;
   public furyCutterStreaks: Map<string, number> = new Map();
   /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
   public volatiles: Map<string, VolatileState> = new Map();
@@ -117,6 +124,9 @@ export class BattleStateMachine {
         this.enemyPartner.statStages = PokemonFactory.createDefaultStatStages();
       }
     }
+    if (hasAmuletCoin(this.playerPokemon) || (this.playerPartner && hasAmuletCoin(this.playerPartner))) {
+      this.amuletCoinActive = true;
+    }
   }
 
   public getLockedMoveId(uid: string): string | null {
@@ -145,6 +155,9 @@ export class BattleStateMachine {
    */
   public calculateEscapeSuccess(rng: () => number = Math.random): boolean {
     this.escapeAttempts++;
+    if (hasSmokeBall(this.playerPokemon)) {
+      return true;
+    }
     const playerSpeed = this.getEffectiveSpeed(this.playerPokemon);
     const enemySpeed = Math.max(1, this.getEffectiveSpeed(this.enemyPokemon));
     if (playerSpeed >= enemySpeed) {
@@ -181,6 +194,9 @@ export class BattleStateMachine {
     this.hitsTaken.clear();
     clearAllFlinch(this.volatiles);
     clearEndOfTurnProtectAndEndure(this.volatiles);
+    if (hasAmuletCoin(this.playerPokemon) || (this.playerPartner && hasAmuletCoin(this.playerPartner))) {
+      this.amuletCoinActive = true;
+    }
     const events: BattleEvent[] = [];
 
     // 1. Handle Run action
@@ -364,10 +380,20 @@ export class BattleStateMachine {
     let playerFirst = true;
     if (playerPriority !== enemyPriority) {
       playerFirst = playerPriority > enemyPriority;
-    } else if (playerSpeed !== enemySpeed) {
-      playerFirst = playerSpeed > enemySpeed;
     } else {
-      playerFirst = Math.random() < 0.5;
+      const playerQuickClaw = rollQuickClaw(this.playerPokemon);
+      const enemyQuickClaw = rollQuickClaw(this.enemyPokemon);
+      if (playerQuickClaw && !enemyQuickClaw) {
+        playerFirst = true;
+        events.push({ type: 'MESSAGE', text: `${this.playerPokemon.nickname}'s QUICK CLAW let it move first!` });
+      } else if (enemyQuickClaw && !playerQuickClaw) {
+        playerFirst = false;
+        events.push({ type: 'MESSAGE', text: `${this.enemyPokemon.nickname}'s QUICK CLAW let it move first!` });
+      } else if (playerSpeed !== enemySpeed) {
+        playerFirst = playerSpeed > enemySpeed;
+      } else {
+        playerFirst = Math.random() < 0.5;
+      }
     }
 
     const firstAttacker = playerFirst ? this.playerPokemon : this.enemyPokemon;
