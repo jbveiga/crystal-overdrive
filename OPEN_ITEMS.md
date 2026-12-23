@@ -508,3 +508,8 @@
 - [ ] The `MISTY_EVENT` entry in `KantoAndLeagueInteractions.ts` is never reached (the Cerulean handler replaces it); it stays because `tests/MapDataEndgameAndDoors.test.ts:134` requires it in the source.
 - [ ] `applyStoryRecoveryFlags` (`npcData.ts:307`) marks the Game Corner promo TM as received for any save owning TM25 or TM38, so an old save that got TM38 from Blaine gets that mark (behaviour unchanged here).
 - [ ] Not checked in a live browser (Vitest mock DOM only).
+
+## Playthrough check: New Game through Badge 4 (Ecruteak / Fog Badge), 2026-12-23
+- [x] Full headless replay (`tests/world/playthroughNewGameToMorty.test.ts`, 2 tests) completed New Game (`players_house_2f`) through all 4 badges (`zephyr`, `hive`, `plain`, `fog`), `HM05`, `HM01`, `TM31`, `TM49`, `TM45`, `TM30`, and `SQUIRTBOTTLE` with zero dead ends, softlocks, or progress blockers found.
+- [ ] **Missing non-blocking gate on Route 30:** `scripts/pokecrystal_raw/maps__Route30.asm` has `YoungsterJoey_ImportantBattleScript` (two battling youngsters blocking the west fork toward Route 31 until `EVENT_GAVE_MYSTERY_EGG_TO_ELM`). In our game, Route 30 has no blocking battle scene, so a player can walk north past Route 30 early (left unchanged because it does not block progress).
+- [ ] Headless test forces battles to a win and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 4 has not been run yet.
