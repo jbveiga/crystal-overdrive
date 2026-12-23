@@ -28,6 +28,64 @@ import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveManager, type SaveData } from './SaveManager';
 
+const LEGACY_SPECIES_ID_MAP: Readonly<Record<string, string>> = {
+  'hoot-hoot': 'hoothoot',
+};
+
+function normalizeSpeciesId(id: string): string {
+  return LEGACY_SPECIES_ID_MAP[id.toLowerCase()] ?? id;
+}
+
+function normalizeSpeciesIdArray(list: string[]): string[] {
+  let changed = false;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of list) {
+    if (typeof raw !== 'string') {
+      changed = true;
+      continue;
+    }
+    const next = normalizeSpeciesId(raw);
+    if (next !== raw) changed = true;
+    const key = next.toLowerCase();
+    if (seen.has(key)) {
+      changed = true;
+      continue;
+    }
+    seen.add(key);
+    out.push(next);
+  }
+  return changed ? out : list;
+}
+
+function normalizePokemonListSpeciesIds(list?: Array<PokemonInstance | null | undefined>): void {
+  if (!Array.isArray(list)) return;
+  for (const p of list) {
+    if (p && typeof p === 'object' && typeof p.speciesId === 'string') {
+      p.speciesId = normalizeSpeciesId(p.speciesId);
+    }
+  }
+}
+
+export function normalizeLegacySpeciesIds(save: SaveData): void {
+  if (!save) return;
+  normalizePokemonListSpeciesIds(save.party);
+  normalizePokemonListSpeciesIds(save.box);
+  if (save.storage && Array.isArray(save.storage.boxes)) {
+    for (const box of save.storage.boxes) {
+      if (box && Array.isArray(box.pokemon)) {
+        normalizePokemonListSpeciesIds(box.pokemon);
+      }
+    }
+  }
+  if (Array.isArray(save.seenSpecies)) {
+    save.seenSpecies = normalizeSpeciesIdArray(save.seenSpecies);
+  }
+  if (Array.isArray(save.caughtSpecies)) {
+    save.caughtSpecies = normalizeSpeciesIdArray(save.caughtSpecies);
+  }
+}
+
 export class SaveStateReconciler {
   public static hydrateGameState(
     existingSave: SaveData,
@@ -66,6 +124,7 @@ export class SaveStateReconciler {
     direction: Direction;
     lastVisitedPokecenter: { mapId: string; x: number; y: number };
   } {
+    normalizeLegacySpeciesIds(existingSave);
     state.playTimeSeconds.val = existingSave.playTimeSeconds || 0;
     state.playerName.val = existingSave.player.name || 'GOLD';
     state.playerGender.val = existingSave.player.gender || 'BOY';

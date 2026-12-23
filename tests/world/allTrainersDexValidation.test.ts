@@ -17,13 +17,10 @@ const interactionsDir = path.join(repoRoot, 'src/world/interactions');
 const partiesAsmPath = path.join(repoRoot, 'scripts/pokecrystal_raw/data__trainers__parties.asm');
 
 /**
- * Known non-canonical speciesIds pinned by existing test:
- * tests/MapData.test.ts:607 asserts `speciesId: 'hoot-hoot', level: 10`.
+ * All trainer species IDs now resolve canonically to Dex IDs
+ * (`sage_troy` and `elder_li` updated from `'hoot-hoot'` to `'hoothoot'`).
  */
-const PINNED_NON_CANONICAL_SPECIES = [
-  'newBarkToSproutTowerNpcs.ts:sprout_tower_3f:sage_troy:trainerTeam[1]:hoot-hoot->hoothoot',
-  'newBarkToSproutTowerNpcs.ts:sprout_tower_3f:elder_li:trainerTeam[2]:hoot-hoot->hoothoot',
-];
+const PINNED_NON_CANONICAL_SPECIES: string[] = [];
 
 async function loadAllNpcTrainers(): Promise<
   Array<{ file: string; mapId: string; npc: GridEntity }>

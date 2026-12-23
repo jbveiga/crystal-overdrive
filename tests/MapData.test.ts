@@ -604,7 +604,7 @@ describe('MapData & Authentic Tile Integrity', () => {
 
     expect(mainSrc).toContain("action: 'ELDER_LI_EVENT'");
     expect(mainSrc).toContain("speciesId: 'bellsprout', level: 7");
-    expect(mainSrc).toContain("speciesId: 'hoot-hoot', level: 10");
+    expect(mainSrc).toContain("speciesId: 'hoothoot', level: 10");
     expect(mainSrc).toContain("inventory.tms.push('HM05')");
     expect(mainSrc).not.toContain("inventory.tms.push('TM70')");
     expect(mainSrc).toContain("storyFlags.add('sprout_tower_cleared')");

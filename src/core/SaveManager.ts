@@ -27,7 +27,7 @@ import { deduplicateAndSortTms } from './tmIds';
 import { stripMarkupDeep } from './textSanitizer';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
-import { SaveStateReconciler } from './SaveStateReconciler';
+import { SaveStateReconciler, normalizeLegacySpeciesIds } from './SaveStateReconciler';
 import { signSaveData, verifySaveEnvelope } from './SaveIntegrity';
 
 const isSpeed = (v: unknown): v is SpeedMultiplier => v === 1 || v === 2 || v === 3 || v === 4;
@@ -531,6 +531,7 @@ export class SaveManager {
             }
           }
           delete loaded.box;
+          normalizeLegacySpeciesIds(loaded);
           StorageManager.reconcilePartyAndStorageIntegrity(loaded.party, loaded.storage);
           SaveManager.reconcileStarterFlags(loaded);
           if (!isPlainObject(loaded.inventory)) {

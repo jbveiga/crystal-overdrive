@@ -529,7 +529,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           },
           trainerTeam: [
             { speciesId: 'bellsprout', level: 7, moves: ['vinewhip', 'growth'] },
-            { speciesId: 'hoot-hoot', level: 7, moves: ['tackle', 'growl', 'peck'] },
+            { speciesId: 'hoothoot', level: 7, moves: ['tackle', 'growl', 'peck'] },
           ],
         }
       ),
@@ -553,7 +553,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           trainerTeam: [
             { speciesId: 'bellsprout', level: 7, moves: ['vinewhip', 'growth'] },
             { speciesId: 'bellsprout', level: 7, moves: ['vinewhip', 'wrap'] },
-            { speciesId: 'hoot-hoot', level: 10, moves: ['tackle', 'hypnosis', 'peck'] },
+            { speciesId: 'hoothoot', level: 10, moves: ['tackle', 'hypnosis', 'peck'] },
           ],
         }
       ),
