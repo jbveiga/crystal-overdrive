@@ -5,6 +5,7 @@ import { getMidToLateJohtoQuestInteractions } from './MidToLateJohtoQuestInterac
 import { getGoldenrodAndRoute34Interactions } from './GoldenrodAndRoute34Interactions';
 import { getJohtoTownServiceInteractions } from './JohtoTownServiceInteractions';
 import { getGoldenrodExpansionInteractions } from './GoldenrodExpansionInteractions';
+import { getBuenaInteractions } from './BuenaInteractions';
 import { getEastJohtoQuestInteractions } from './EastJohtoQuestInteractions';
 import { createBattleTowerInteractions } from './BattleTowerInteractions';
 import { createGoldenrodTakeoverInteractions } from './GoldenrodTakeoverInteractions';
@@ -76,6 +77,7 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getGoldenrodAndRoute34Interactions(),
     ...getJohtoTownServiceInteractions(),
     ...getGoldenrodExpansionInteractions(),
+    ...getBuenaInteractions(),
     ...getEastJohtoQuestInteractions(),
     ...createGoldenrodTakeoverInteractions(),
     ...createBattleTowerInteractions(),

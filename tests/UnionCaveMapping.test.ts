@@ -121,7 +121,7 @@ describe('Union Cave Full Mapping & Level Audit (TICKET-WORLD-UNION-CAVE-MAPPING
     expect(speciesB1f).toContain('onix');
 
     const speciesB2f = ucb2f.grassEncounters?.map((e) => e.speciesId) || [];
-    expect(speciesB2f).toContain('wooper');
+    expect(speciesB2f).not.toContain('wooper');
     expect(speciesB2f).toContain('quagsire');
     expect(speciesB2f).toContain('golbat');
   });

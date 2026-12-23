@@ -315,7 +315,7 @@ export class FieldObstacleDispatcher {
                       (k) => k !== 'GS_BALL' && k !== 'gs_ball'
                     );
                   }
-                  void ctx.triggerBattle(celebi, { isLegendary: true });
+                  void ctx.triggerBattle(celebi, { isLegendary: true, battleType: 'CELEBI' });
                 }
               );
             } else {

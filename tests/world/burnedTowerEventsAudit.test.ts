@@ -326,10 +326,16 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
         setCutsceneLocked: vi.fn(),
       };
 
-      StoryCutscenes.triggerBurnedTowerRivalBattle(mockContext);
-      if (dialogueCompleteCb) dialogueCompleteCb();
-      if (battleVictoryCb) battleVictoryCb();
-      if (dialogueCompleteCb) dialogueCompleteCb();
+      vi.useFakeTimers();
+      try {
+        StoryCutscenes.triggerBurnedTowerRivalBattle(mockContext);
+        if (dialogueCompleteCb) dialogueCompleteCb();
+        if (battleVictoryCb) battleVictoryCb();
+        if (dialogueCompleteCb) dialogueCompleteCb();
+        vi.runAllTimers();
+      } finally {
+        vi.useRealTimers();
+      }
 
       expect(silverObj.x).toBe(8);
       expect(silverObj.renderX).toBe(8);

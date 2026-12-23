@@ -9,7 +9,7 @@
 
 import type { Direction, PokemonInstance } from '../types/game';
 import type { GridEntity } from './GridPhysics';
-import { GridPhysics } from './GridPhysics';
+import { ScriptedWalk } from './ScriptedWalk';
 import { BattleAudio } from '../audio/BattleAudio';
 import type { AudioManager } from '../audio/AudioManager';
 import { PokemonFactory } from '../battle/PokemonFactory';
@@ -75,76 +75,45 @@ export class StoryCutscenes {
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
 
-    BattleAudio.playOverworldSound('EXCLAMATION');
-    await ctx.overworldRenderer.showExclamationBubble(grunt, Math.round(520 / ctx.gameClock.playerSpeed));
+    let dialogueOpened = false;
+    try {
+      await ScriptedWalk.showExclamation(grunt, ctx);
 
-    const animateNpcStep = async (entity: GridEntity, nextX: number, nextY: number, dir: Direction) => {
-      const startX = entity.x;
-      const startY = entity.y;
-      entity.direction = dir;
-      entity.targetX = nextX;
-      entity.targetY = nextY;
-      entity.isMoving = true;
-      entity.progress = 0;
-      const stepMs = (GridPhysics.BASE_TRAVERSAL_TIME * 1000) / ctx.gameClock.playerSpeed;
-      await new Promise<void>((resolve) => {
-        const t0 = performance.now();
-        const animate = (now: number) => {
-          const p = Math.min(1, (now - t0) / stepMs);
-          entity.progress = p;
-          entity.renderX = startX + (nextX - startX) * p;
-          entity.renderY = startY + (nextY - startY) * p;
-          if (p < 1) {
-            requestAnimationFrame(animate);
-          } else {
-            entity.x = nextX;
-            entity.y = nextY;
-            entity.gridX = nextX;
-            entity.gridY = nextY;
-            entity.renderX = nextX;
-            entity.renderY = nextY;
-            entity.isMoving = false;
-            entity.progress = 0;
-            resolve();
-          }
-        };
-        requestAnimationFrame(animate);
+      const targetY = Math.max(grunt.y, ctx.player.y - 1);
+      const steps = ScriptedWalk.buildManhattanSteps(grunt.x, grunt.y, ctx.player.x, targetY);
+      await ScriptedWalk.walkPath(grunt, steps, {
+        speed: ctx.gameClock.playerSpeed,
+        isWalkable: ScriptedWalk.createWalkabilityCheck(ctx.mapManager),
+        schedule: ctx.schedule,
       });
-    };
 
-    while (grunt.x !== ctx.player.x) {
-      const stepDir: Direction = ctx.player.x < grunt.x ? 'LEFT' : 'RIGHT';
-      const nextX = grunt.x + (stepDir === 'LEFT' ? -1 : 1);
-      await animateNpcStep(grunt, nextX, grunt.y, stepDir);
-    }
+      ScriptedWalk.faceEachOther(grunt, ctx.player);
+      const dialoguePages =
+        grunt.challengePages && grunt.challengePages.length > 0
+          ? grunt.challengePages
+          : grunt.pages || ["ROCKET GRUNT: Hold it right there, brat! You're not getting past me!"];
 
-    grunt.direction = 'DOWN';
-    const targetY = Math.max(grunt.y, ctx.player.y - 1);
-    while (grunt.y < targetY) {
-      await animateNpcStep(grunt, grunt.x, grunt.y + 1, 'DOWN');
-    }
-
-    ctx.player.direction = 'UP';
-    const dialoguePages =
-      grunt.challengePages && grunt.challengePages.length > 0
-        ? grunt.challengePages
-        : grunt.pages || ["ROCKET GRUNT: Hold it right there, brat! You're not getting past me!"];
-
-    ctx.overworldHUD.openDialogue(dialoguePages, grunt.speaker, () => {
-      ctx.setCutsceneLocked(false);
-      const team = ctx.buildTrainerTeamInstances(grunt);
-      if (team.length === 0) return;
-      ctx.triggerBattle(team[0], {
-        isTrainer: true,
-        trainerName: grunt.trainerName || grunt.speaker || 'Rocket Grunt',
-        trainerTeam: team,
-        onVictory: () => {
-          ctx.defeatedTrainers.add(grunt.trainerId!);
-          ctx.handleTrainerDefeatRewards(grunt);
-          ctx.saveCurrentGame();
-        },
+      dialogueOpened = true;
+      ctx.overworldHUD.openDialogue(dialoguePages, grunt.speaker, () => {
+        ctx.setCutsceneLocked(false);
+        const team = ctx.buildTrainerTeamInstances(grunt);
+        if (team.length === 0) return;
+        ctx.triggerBattle(team[0], {
+          isTrainer: true,
+          trainerName: grunt.trainerName || grunt.speaker || 'Rocket Grunt',
+          trainerTeam: team,
+          onVictory: () => {
+            ctx.defeatedTrainers.add(grunt.trainerId!);
+            ctx.handleTrainerDefeatRewards(grunt);
+            ctx.saveCurrentGame();
+          },
+        });
       });
-    });
+    } finally {
+      if (!dialogueOpened) {
+        ctx.setCutsceneLocked(false);
+      }
+    }
   }
 
   /**
@@ -156,101 +125,139 @@ export class StoryCutscenes {
     ctx.player.progress = 0;
     ctx.player.direction = 'LEFT';
 
-    const rivalX = Math.max(1, ctx.player.x - 1);
-    const rivalY = ctx.player.y;
-    const silverNpc = makeNpc(
+    const rivalNpc = makeNpc(
       'azalea_rival_cutscene',
-      rivalX,
-      rivalY,
-      'RIGHT',
+      Math.min(11, ctx.player.x + 5),
+      ctx.player.y,
+      'LEFT',
       'silver',
       `❓ RIVAL ${ctx.rivalName || 'SILVER'}`,
       []
     );
     if (!ctx.npcsByMap.azalea_town) ctx.npcsByMap.azalea_town = [];
     ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter((n) => n.id !== 'azalea_rival_cutscene');
-    ctx.npcsByMap.azalea_town.push(silverNpc);
+    ctx.npcsByMap.azalea_town.push(rivalNpc);
     (ctx.storyFlags as any).bumpVersion?.();
 
-    let starterSpeciesId: 'croconaw' | 'bayleef' | 'quilava' = 'croconaw';
-    let starterMoves = ['scratch', 'leer', 'rage', 'watergun'];
-
-    if (
-      ctx.storyFlags.has('starter_cyndaquil') ||
-      ctx.playerParty.some((p) => p.speciesId === 'cyndaquil' || p.speciesId === 'quilava' || p.speciesId === 'typhlosion')
-    ) {
-      starterSpeciesId = 'croconaw';
-      starterMoves = ['scratch', 'leer', 'rage', 'watergun'];
-    } else if (
-      ctx.storyFlags.has('starter_totodile') ||
-      ctx.playerParty.some((p) => p.speciesId === 'totodile' || p.speciesId === 'croconaw' || p.speciesId === 'feraligatr')
-    ) {
-      starterSpeciesId = 'bayleef';
-      starterMoves = ['tackle', 'growl', 'razorleaf', 'reflect'];
-    } else {
-      starterSpeciesId = 'quilava';
-      starterMoves = ['tackle', 'leer', 'smokescreen', 'ember'];
-    }
-
-    const rivalTeam = [
-      PokemonFactory.create('gastly', 12, ['lick', 'spite', 'meanlook', 'curse']),
-      PokemonFactory.create('zubat', 14, ['leechlife', 'supersonic', 'bite']),
-      PokemonFactory.create(starterSpeciesId, 16, starterMoves),
-    ];
-
-    ctx.audioManager.playBattleBgm('trainer');
-    ctx.overworldHUD.openDialogue(
-      [
-        `${ctx.rivalName || 'SILVER'}: …Tell me something. Is it true that TEAM ROCKET has returned?`,
-        "What? You beat them? Hah! Quit lying!",
-        "You're not joking? Then let's see how good you really are!",
-      ],
-      `❓ RIVAL ${ctx.rivalName || 'SILVER'}`,
-      () => {
-        ctx.triggerBattle(rivalTeam[0], {
-          isTrainer: true,
-          trainerName: `Rival ${ctx.rivalName || 'Silver'}`,
-          trainerTeam: rivalTeam,
-          onVictory: () => {
-            ctx.storyFlags.add('azalea_rival_defeated');
-            ctx.storyFlags.add('EVENT_BEAT_RIVAL_IN_AZALEA');
-            ctx.defeatedTrainers.add('rival_azalea');
-            ctx.overworldHUD.openDialogue(
-              [
-                `${ctx.rivalName || 'SILVER'}: …Humph! Useless POKéMON!`,
-                'Listen, you. You only won because my POKéMON were weak!',
-                "I hate the weak. POKéMON, trainers. It doesn't matter who or what.",
-                "I'm going to be strong and wipe out the weak. That goes for TEAM ROCKET too.",
-                `Rival ${ctx.rivalName || 'Silver'} glared coldly and strode away!`,
-              ],
-              `❓ RIVAL ${ctx.rivalName || 'SILVER'}`,
-              () => {
-                if (ctx.npcsByMap.azalea_town) {
-                  ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter(
-                    (n) => n.id !== 'azalea_rival_cutscene'
-                  );
-                }
-                (ctx.storyFlags as any).bumpVersion?.();
-                ctx.setCutsceneLocked(false);
-                ctx.saveCurrentGame();
-                ctx.overworldHUD.showToast(`⚔️ Defeated Rival ${ctx.rivalName || 'Silver'}! The way to Ilex Forest is open!`);
-              }
-            );
-          },
-          onBattleEnd: (res: any) => {
-            if (res.winner !== 'PLAYER') {
-              if (ctx.npcsByMap.azalea_town) {
-                ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter(
-                  (n) => n.id !== 'azalea_rival_cutscene'
-                );
-              }
-              (ctx.storyFlags as any).bumpVersion?.();
-              ctx.setCutsceneLocked(false);
-            }
-          },
-        });
+    const cleanupAzaleaRival = () => {
+      if (ctx.npcsByMap.azalea_town) {
+        ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter(
+          (n) => n.id !== 'azalea_rival_cutscene'
+        );
       }
-    );
+      (ctx.storyFlags as any).bumpVersion?.();
+    };
+
+    const isWalkable = ScriptedWalk.createWalkabilityCheck(ctx.mapManager);
+    const speed = ctx.gameClock?.playerSpeed || 1;
+    const approachTargetX = ctx.player.x + 1;
+    const approachSteps = ScriptedWalk.buildManhattanSteps(rivalNpc.x, rivalNpc.y, approachTargetX, ctx.player.y);
+
+    // Matches AzaleaTown.asm: showemote EMOTE_SHOCK, PLAYER, 15 then rival walks LEFT to meet player
+    void ScriptedWalk.showExclamation(ctx.player, ctx, 450);
+
+    const openAzaleaDialogue = () => {
+      ScriptedWalk.faceEachOther(rivalNpc, ctx.player);
+      let starterSpeciesId: 'croconaw' | 'bayleef' | 'quilava' = 'croconaw';
+      let starterMoves = ['scratch', 'leer', 'rage', 'watergun'];
+
+      if (
+        ctx.storyFlags.has('starter_cyndaquil') ||
+        ctx.playerParty.some((p) => p.speciesId === 'cyndaquil' || p.speciesId === 'quilava' || p.speciesId === 'typhlosion')
+      ) {
+        starterSpeciesId = 'croconaw';
+        starterMoves = ['scratch', 'leer', 'rage', 'watergun'];
+      } else if (
+        ctx.storyFlags.has('starter_totodile') ||
+        ctx.playerParty.some((p) => p.speciesId === 'totodile' || p.speciesId === 'croconaw' || p.speciesId === 'feraligatr')
+      ) {
+        starterSpeciesId = 'bayleef';
+        starterMoves = ['tackle', 'growl', 'razorleaf', 'reflect'];
+      } else {
+        starterSpeciesId = 'quilava';
+        starterMoves = ['tackle', 'leer', 'smokescreen', 'ember'];
+      }
+
+      const rivalTeam = [
+        PokemonFactory.create('gastly', 12, ['lick', 'spite', 'meanlook', 'curse']),
+        PokemonFactory.create('zubat', 14, ['leechlife', 'supersonic', 'bite']),
+        PokemonFactory.create(starterSpeciesId, 16, starterMoves),
+      ];
+
+      ctx.audioManager.playBattleBgm('trainer');
+      ctx.overworldHUD.openDialogue(
+        [
+          `${ctx.rivalName || 'SILVER'}: …Tell me something. Is it true that TEAM ROCKET has returned?`,
+          "What? You beat them? Hah! Quit lying!",
+          "You're not joking? Then let's see how good you really are!",
+        ],
+        `❓ RIVAL ${ctx.rivalName || 'SILVER'}`,
+        () => {
+          ctx.triggerBattle(rivalTeam[0], {
+            isTrainer: true,
+            trainerName: `Rival ${ctx.rivalName || 'Silver'}`,
+            trainerTeam: rivalTeam,
+            onVictory: () => {
+              ctx.storyFlags.add('azalea_rival_defeated');
+              ctx.storyFlags.add('EVENT_BEAT_RIVAL_IN_AZALEA');
+              ctx.defeatedTrainers.add('rival_azalea');
+              ctx.overworldHUD.openDialogue(
+                [
+                  `${ctx.rivalName || 'SILVER'}: …Humph! Useless POKéMON!`,
+                  'Listen, you. You only won because my POKéMON were weak!',
+                  "I hate the weak. POKéMON, trainers. It doesn't matter who or what.",
+                  "I'm going to be strong and wipe out the weak. That goes for TEAM ROCKET too.",
+                  `Rival ${ctx.rivalName || 'Silver'} glared coldly and strode away!`,
+                ],
+                `❓ RIVAL ${ctx.rivalName || 'SILVER'}`,
+                () => {
+                  ctx.player.direction = 'LEFT';
+                  const exitSteps: Direction[] = ['LEFT', 'LEFT', 'LEFT'];
+                  void ScriptedWalk.walkPath(rivalNpc, exitSteps, {
+                    speed,
+                    isWalkable,
+                    schedule: ctx.schedule,
+                    shouldContinue: () => Boolean(ctx.npcsByMap.azalea_town?.some((n) => n.id === 'azalea_rival_cutscene')),
+                    onComplete: () => {
+                      cleanupAzaleaRival();
+                      ctx.setCutsceneLocked(false);
+                      ctx.saveCurrentGame();
+                      ctx.overworldHUD.showToast(`⚔️ Defeated Rival ${ctx.rivalName || 'Silver'}! The way to Ilex Forest is open!`);
+                    },
+                  });
+                }
+              );
+            },
+            onBattleEnd: (res: any) => {
+              if (res?.winner !== 'PLAYER') {
+                cleanupAzaleaRival();
+                ctx.setCutsceneLocked(false);
+              }
+            },
+          });
+        }
+      );
+    };
+
+    try {
+      void ScriptedWalk.walkPath(rivalNpc, approachSteps, {
+        speed,
+        isWalkable,
+        schedule: ctx.schedule,
+        shouldContinue: () => Boolean(ctx.npcsByMap.azalea_town?.some((n) => n.id === 'azalea_rival_cutscene')),
+        onComplete: (completed) => {
+          if (!completed) {
+            cleanupAzaleaRival();
+            ctx.setCutsceneLocked(false);
+            return;
+          }
+          openAzaleaDialogue();
+        },
+      });
+    } catch {
+      cleanupAzaleaRival();
+      ctx.setCutsceneLocked(false);
+    }
   }
 
   /**
@@ -262,9 +269,10 @@ export class StoryCutscenes {
     ctx.player.progress = 0;
     ctx.player.direction = 'RIGHT';
 
+    const startX = Math.min(39, ctx.player.x + 2);
     const rivalNpc = makeNpc(
       'cherrygrove_rival_cutscene',
-      ctx.player.x + 1,
+      startX,
       ctx.player.y,
       'LEFT',
       'silver',
@@ -276,85 +284,136 @@ export class StoryCutscenes {
       (n) => n.id !== 'cherrygrove_rival_cutscene'
     );
     ctx.npcsByMap.cherrygrove_city.push(rivalNpc);
+    (ctx.storyFlags as any).bumpVersion?.();
 
-    let rivalSpeciesId: 'totodile' | 'chikorita' | 'cyndaquil' = 'totodile';
-    let rivalMoves = ['scratch', 'leer'];
-    if (ctx.storyFlags.has('starter_cyndaquil') || ctx.playerParty.some((p) => p.speciesId === 'cyndaquil')) {
-      rivalSpeciesId = 'totodile';
-      rivalMoves = ['scratch', 'leer'];
-    } else if (ctx.storyFlags.has('starter_totodile') || ctx.playerParty.some((p) => p.speciesId === 'totodile')) {
-      rivalSpeciesId = 'chikorita';
-      rivalMoves = ['tackle', 'growl'];
-    } else if (ctx.storyFlags.has('starter_chikorita') || ctx.playerParty.some((p) => p.speciesId === 'chikorita')) {
-      rivalSpeciesId = 'cyndaquil';
-      rivalMoves = ['tackle', 'leer'];
-    }
-
-    const rivalPokemon = PokemonFactory.create(rivalSpeciesId, 5, rivalMoves);
-    ctx.audioManager.playBattleBgm('trainer');
-    ctx.overworldHUD.openDialogue(
-      [
-        '❓ PASSERBY BOY: <……> <……> <……>',
-        'You got a POKéMON at the LAB. What a waste. A wimp like you.',
-        '<……> <……> <……>',
-        "Don't you get what I'm saying?",
-        "Well, I too, have a good POKéMON. I'll show you what I mean!",
-      ],
-      '❓ PASSERBY BOY',
-      () => {
-        ctx.triggerBattle(rivalPokemon, {
-          isTrainer: true,
-          trainerName: 'Passerby ???',
-          trainerTeam: [rivalPokemon],
-          onVictory: () => {
-            ctx.overworldHUD.openDialogue(
-              [
-                '❓ PASSERBY BOY: Humph. Are you happy you won?',
-                '<……> <……> <……>',
-                "My name's ???. I'm going to be the world's greatest POKéMON trainer.",
-                'Get out of my way!',
-                `*BUMP!* The boy shoved past ${ctx.playerName || 'Gold'} and bolted toward Route 29!`,
-                'As the boy shoved past, a card slipped from his jacket pocket!',
-                `${ctx.playerName || 'Gold'} picked up the dropped TRAINER CARD!`,
-                'The name printed on the card reads: SILVER!',
-              ],
-              '❓ PASSERBY BOY',
-              () => {
-                if (ctx.npcsByMap.cherrygrove_city) {
-                  ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
-                    (n) => n.id !== 'cherrygrove_rival_cutscene'
-                  );
-                }
-                BattleAudio.playOverworldSound('BUMP');
-                BattleAudio.playOverworldSound('KEY_ITEM');
-                ctx.storyFlags.add('EVENT_RIVAL_CHERRYGROVE_DEFEATED');
-                ctx.defeatedTrainers.add('rival_cherrygrove');
-                ctx.setCutsceneLocked(false);
-                const freshNpcs = createNpcsByMap();
-                if (freshNpcs.elms_lab && ctx.npcsByMap.elms_lab) {
-                  const officer = freshNpcs.elms_lab.find((n) => n.id === 'lab_police_officer');
-                  if (officer && !ctx.npcsByMap.elms_lab.some((n) => n.id === 'lab_police_officer')) {
-                    ctx.npcsByMap.elms_lab.push(officer);
-                  }
-                }
-                ctx.saveCurrentGame();
-                ctx.overworldHUD.showToast('Dropped TRAINER CARD acquired! Suspect: SILVER');
-              }
-            );
-          },
-          onBattleEnd: (res: any) => {
-            if (res.winner !== 'PLAYER') {
-              if (ctx.npcsByMap.cherrygrove_city) {
-                ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
-                  (n) => n.id !== 'cherrygrove_rival_cutscene'
-                );
-              }
-              ctx.setCutsceneLocked(false);
-            }
-          },
-        });
+    const cleanupCherrygroveRival = () => {
+      if (ctx.npcsByMap.cherrygrove_city) {
+        ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
+          (n) => n.id !== 'cherrygrove_rival_cutscene'
+        );
+        (ctx.storyFlags as any).bumpVersion?.();
       }
-    );
+    };
+
+    const isWalkable = ScriptedWalk.createWalkabilityCheck(ctx.mapManager);
+    const speed = ctx.gameClock?.playerSpeed || 1;
+    const approachTargetX = Math.min(39, ctx.player.x + 1);
+    const approachSteps = ScriptedWalk.buildManhattanSteps(rivalNpc.x, rivalNpc.y, approachTargetX, ctx.player.y);
+
+    // Matches CherrygroveCity.asm: showemote EMOTE_SHOCK, PLAYER, 15 then rival walks LEFT
+    void ScriptedWalk.showExclamation(ctx.player, ctx, 450);
+
+    const openCherrygroveDialogue = () => {
+      ScriptedWalk.faceEachOther(rivalNpc, ctx.player);
+
+      let rivalSpeciesId: 'totodile' | 'chikorita' | 'cyndaquil' = 'totodile';
+      let rivalMoves = ['scratch', 'leer'];
+      if (ctx.storyFlags.has('starter_cyndaquil') || ctx.playerParty.some((p) => p.speciesId === 'cyndaquil')) {
+        rivalSpeciesId = 'totodile';
+        rivalMoves = ['scratch', 'leer'];
+      } else if (ctx.storyFlags.has('starter_totodile') || ctx.playerParty.some((p) => p.speciesId === 'totodile')) {
+        rivalSpeciesId = 'chikorita';
+        rivalMoves = ['tackle', 'growl'];
+      } else if (ctx.storyFlags.has('starter_chikorita') || ctx.playerParty.some((p) => p.speciesId === 'chikorita')) {
+        rivalSpeciesId = 'cyndaquil';
+        rivalMoves = ['tackle', 'leer'];
+      }
+
+      const rivalPokemon = PokemonFactory.create(rivalSpeciesId, 5, rivalMoves);
+      ctx.audioManager.playBattleBgm('trainer');
+      ctx.overworldHUD.openDialogue(
+        [
+          '❓ PASSERBY BOY: <……> <……> <……>',
+          'You got a POKéMON at the LAB. What a waste. A wimp like you.',
+          '<……> <……> <……>',
+          "Don't you get what I'm saying?",
+          "Well, I too, have a good POKéMON. I'll show you what I mean!",
+        ],
+        '❓ PASSERBY BOY',
+        () => {
+          ctx.triggerBattle(rivalPokemon, {
+            isTrainer: true,
+            trainerName: 'Passerby ???',
+            trainerTeam: [rivalPokemon],
+            onVictory: () => {
+              ctx.overworldHUD.openDialogue(
+                [
+                  '❓ PASSERBY BOY: Humph. Are you happy you won?',
+                  '<……> <……> <……>',
+                  "My name's ???. I'm going to be the world's greatest POKéMON trainer.",
+                  'Get out of my way!',
+                  `*BUMP!* The boy shoved past ${ctx.playerName || 'Gold'} and bolted toward Route 29!`,
+                  'As the boy shoved past, a card slipped from his jacket pocket!',
+                  `${ctx.playerName || 'Gold'} picked up the dropped TRAINER CARD!`,
+                  'The name printed on the card reads: SILVER!',
+                ],
+                '❓ PASSERBY BOY',
+                () => {
+                  BattleAudio.playOverworldSound('BUMP');
+                  // Matches CherrygroveCity_RivalPushesYouOutOfTheWay (step DOWN, turn UP)
+                  if (!isWalkable || isWalkable(ctx.player.x, ctx.player.y + 1)) {
+                    ScriptedWalk.snapToTile(ctx.player, ctx.player.x, ctx.player.y + 1, 'LEFT');
+                  } else {
+                    ctx.player.direction = 'LEFT';
+                  }
+                  const exitSteps: Direction[] = ['LEFT', 'LEFT', 'LEFT', 'LEFT'];
+                  void ScriptedWalk.walkPath(rivalNpc, exitSteps, {
+                    speed,
+                    isWalkable,
+                    schedule: ctx.schedule,
+                    shouldContinue: () =>
+                      Boolean(ctx.npcsByMap.cherrygrove_city?.some((n) => n.id === 'cherrygrove_rival_cutscene')),
+                    onComplete: () => {
+                      cleanupCherrygroveRival();
+                      BattleAudio.playOverworldSound('KEY_ITEM');
+                      ctx.storyFlags.add('EVENT_RIVAL_CHERRYGROVE_DEFEATED');
+                      ctx.defeatedTrainers.add('rival_cherrygrove');
+                      ctx.setCutsceneLocked(false);
+                      const freshNpcs = createNpcsByMap();
+                      if (freshNpcs.elms_lab && ctx.npcsByMap.elms_lab) {
+                        const officer = freshNpcs.elms_lab.find((n) => n.id === 'lab_police_officer');
+                        if (officer && !ctx.npcsByMap.elms_lab.some((n) => n.id === 'lab_police_officer')) {
+                          ctx.npcsByMap.elms_lab.push(officer);
+                        }
+                      }
+                      ctx.saveCurrentGame();
+                      ctx.overworldHUD.showToast('Dropped TRAINER CARD acquired! Suspect: SILVER');
+                    },
+                  });
+                }
+              );
+            },
+            onBattleEnd: (res: any) => {
+              if (res?.winner !== 'PLAYER') {
+                cleanupCherrygroveRival();
+                ctx.setCutsceneLocked(false);
+              }
+            },
+          });
+        }
+      );
+    };
+
+    try {
+      void ScriptedWalk.walkPath(rivalNpc, approachSteps, {
+        speed,
+        isWalkable,
+        schedule: ctx.schedule,
+        shouldContinue: () =>
+          Boolean(ctx.npcsByMap.cherrygrove_city?.some((n) => n.id === 'cherrygrove_rival_cutscene')),
+        onComplete: (completed) => {
+          if (!completed) {
+            cleanupCherrygroveRival();
+            ctx.setCutsceneLocked(false);
+            return;
+          }
+          openCherrygroveDialogue();
+        },
+      });
+    } catch {
+      cleanupCherrygroveRival();
+      ctx.setCutsceneLocked(false);
+    }
   }
 
   /**
@@ -369,7 +428,9 @@ export class StoryCutscenes {
     ctx.player.direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy < 0 ? 'UP' : 'DOWN');
     const silverPre = (ctx.npcsByMap['burned_tower_1f'] || []).find((n) => n.id === 'silver_burned');
     if (silverPre) {
-      silverPre.direction = ctx.player.direction === 'RIGHT' ? 'LEFT' : ctx.player.direction === 'LEFT' ? 'RIGHT' : 'DOWN';
+      ScriptedWalk.faceEachOther(silverPre, ctx.player);
+      // Matches BurnedTower1F.asm: showemote EMOTE_SHOCK, BURNEDTOWER1F_RIVAL, 15
+      void ScriptedWalk.showExclamation(silverPre, ctx, 450);
     }
     const rName = (ctx.rivalName || 'SILVER').toUpperCase();
     const rSpeaker = `❓ RIVAL ${rName}`;
@@ -413,26 +474,14 @@ export class StoryCutscenes {
                 const mapNpcs = ctx.npcsByMap['burned_tower_1f'] || [];
                 const silverNpc = mapNpcs.find((n) => n.id === 'silver_burned');
                 if (silverNpc) {
-                  silverNpc.direction = 'LEFT';
-                  silverNpc.x = 8;
-                  silverNpc.y = 10;
-                  silverNpc.gridX = 8;
-                  silverNpc.gridY = 10;
-                  silverNpc.targetX = 8;
-                  silverNpc.targetY = 10;
-                  silverNpc.renderX = 8;
-                  silverNpc.renderY = 10;
-                  setTimeout(() => {
-                    silverNpc.isMoving = true;
-                    silverNpc.progress = 0.5;
-                    silverNpc.renderX = 8.5;
-                  }, 30);
-                  setTimeout(() => {
-                    silverNpc.renderX = 8;
-                    silverNpc.isMoving = false;
-                    silverNpc.progress = 0;
-                    silverNpc.direction = 'DOWN';
-                  }, 140);
+                  const stepAsideSteps = ScriptedWalk.buildManhattanSteps(silverNpc.x, silverNpc.y, 8, 10);
+                  const stepSchedule: CutsceneScheduler = ctx.schedule ?? ((cb, ms) => setTimeout(cb, ms));
+                  void ScriptedWalk.walkPath(silverNpc, stepAsideSteps, {
+                    speed: ctx.gameClock?.playerSpeed || 1,
+                    isWalkable: ScriptedWalk.createWalkabilityCheck(ctx.mapManager),
+                    schedule: stepSchedule,
+                    endDirection: 'DOWN',
+                  });
                 }
                 ctx.saveCurrentGame();
                 ctx.overworldHUD.showToast('Rival Silver stepped aside from the Burned Tower hole!');
@@ -450,30 +499,132 @@ export class StoryCutscenes {
 
   /**
    * Rival Silver Confrontation Outside Olivine Gym
+   * Matches pokecrystal maps/OlivineCity.asm:
+   * - OlivineCityRivalSceneTop (player at 13, 12)
+   * - OlivineCityRivalSceneBottom (player at 13, 13)
    */
   public static triggerOlivineRivalConfrontation(ctx: StoryCutsceneContext): void {
+    if (ctx.storyFlags.has('EVENT_RIVAL_OLIVINE_CITY')) return;
+    if (ctx.npcsByMap?.olivine_city?.some((n) => n.id === 'olivine_rival_cutscene')) return;
+
     ctx.setCutsceneLocked(true);
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
-    ctx.audioManager.playBattleBgm('trainer');
-    ctx.overworldHUD.openDialogue(
-      [
-        "RIVAL: …You again?",
-        "There's no need to panic. I don't bother with wimps like you.",
-        "Speaking of weaklings, the city's GYM LEADER isn't here.",
-        "Supposedly taking care of a sick POKéMON at the LIGHTHOUSE.",
-        "Humph! Boo-hoo! Just let sick POKéMON go! A POKéMON that can't battle is worthless!",
-        "Why don't you go train at the LIGHTHOUSE? Who knows. It may make you a bit less weak!",
-      ],
-      '🥊 RIVAL SILVER',
-      () => {
+    ctx.player.direction = 'LEFT';
+
+    const rivalPages = [
+      "RIVAL: …You again?",
+      "There's no need to panic. I don't bother with wimps like you.",
+      "Speaking of weaklings, the city's GYM LEADER isn't here.",
+      "Supposedly taking care of a sick POKéMON at the LIGHTHOUSE.",
+      "Humph! Boo-hoo! Just let sick POKéMON go! A POKéMON that can't battle is worthless!",
+      "Why don't you go train at the LIGHTHOUSE? Who knows. It may make you a bit less weak!",
+    ];
+
+    const cleanupOlivineRival = () => {
+      if (ctx.npcsByMap?.olivine_city) {
+        ctx.npcsByMap.olivine_city = ctx.npcsByMap.olivine_city.filter(
+          (n) => n.id !== 'olivine_rival_cutscene'
+        );
+        (ctx.storyFlags as any).bumpVersion?.();
+      }
+    };
+
+    const finishCutscene = (withCompletion: boolean) => {
+      cleanupOlivineRival();
+      if (withCompletion) {
         ctx.storyFlags.add('EVENT_RIVAL_OLIVINE_CITY');
-        ctx.setCutsceneLocked(false);
-        ctx.audioManager.restoreOverworldBgm();
+      }
+      ctx.setCutsceneLocked(false);
+      ctx.audioManager.restoreOverworldBgm();
+      if (withCompletion) {
         void ctx.saveCurrentGame();
         ctx.overworldHUD.showToast('⚔️ Rival Silver departed for the Lighthouse!');
       }
+    };
+
+    // Fallback for minimal headless contexts without map NPC storage
+    if (!ctx.npcsByMap) {
+      ctx.audioManager.playBattleBgm('trainer');
+      ctx.overworldHUD.openDialogue(rivalPages, '🥊 RIVAL SILVER', () => {
+        finishCutscene(true);
+      });
+      return;
+    }
+
+    const schedule: CutsceneScheduler = ctx.schedule ?? ((cb, ms) => setTimeout(cb, ms));
+    const speed = Math.max(1, ctx.gameClock?.playerSpeed || 1);
+    const isBottom = ctx.player.y === 13;
+
+    const approachSteps: Direction[] = isBottom
+      ? ['DOWN', 'DOWN', 'RIGHT', 'RIGHT']
+      : ['DOWN', 'RIGHT', 'RIGHT'];
+    const playerStepAsideDir: Direction = isBottom ? 'UP' : 'DOWN';
+    const leaveSteps: Direction[] = isBottom
+      ? ['RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'UP', 'UP', 'UP', 'UP', 'UP']
+      : ['RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'RIGHT', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP'];
+
+    const rivalNpc = makeNpc(
+      'olivine_rival_cutscene',
+      10,
+      11,
+      'DOWN',
+      'silver',
+      '🥊 RIVAL SILVER',
+      []
     );
+    if (!ctx.npcsByMap.olivine_city) ctx.npcsByMap.olivine_city = [];
+    ctx.npcsByMap.olivine_city = ctx.npcsByMap.olivine_city.filter(
+      (n) => n.id !== 'olivine_rival_cutscene'
+    );
+    ctx.npcsByMap.olivine_city.push(rivalNpc);
+    (ctx.storyFlags as any).bumpVersion?.();
+
+    void ScriptedWalk.showExclamation(ctx.player, ctx, 450);
+
+    const isWalkable = ScriptedWalk.createWalkabilityCheck(ctx.mapManager);
+    const isRivalStillPresent = () =>
+      Boolean(ctx.npcsByMap?.olivine_city?.some((n) => n.id === 'olivine_rival_cutscene'));
+
+    try {
+      void ScriptedWalk.walkPath(rivalNpc, approachSteps, {
+        speed,
+        isWalkable,
+        shouldContinue: isRivalStillPresent,
+        schedule,
+        onComplete: (completed) => {
+          if (!completed) {
+            finishCutscene(false);
+            return;
+          }
+          try {
+            ScriptedWalk.faceEachOther(rivalNpc, ctx.player);
+            ctx.audioManager.playBattleBgm('trainer');
+            ctx.overworldHUD.openDialogue(rivalPages, '🥊 RIVAL SILVER', () => {
+              try {
+                const asideY = ctx.player.y + (playerStepAsideDir === 'UP' ? -1 : 1);
+                ScriptedWalk.snapToTile(ctx.player, ctx.player.x, asideY, 'RIGHT');
+                void ScriptedWalk.walkPath(rivalNpc, leaveSteps, {
+                  speed,
+                  isWalkable,
+                  shouldContinue: isRivalStillPresent,
+                  schedule,
+                  onComplete: (leftCompleted) => {
+                    finishCutscene(leftCompleted);
+                  },
+                });
+              } catch {
+                finishCutscene(true);
+              }
+            });
+          } catch {
+            finishCutscene(false);
+          }
+        },
+      });
+    } catch {
+      finishCutscene(false);
+    }
   }
 
   /**

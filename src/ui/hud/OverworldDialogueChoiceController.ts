@@ -155,6 +155,8 @@ export class OverworldDialogueChoiceController {
         this.confirm();
       });
       this.dialogueMenuBox.appendChild(btn);
+      // Long lists scroll; keep the cursor in view
+      if (isSelected) btn.scrollIntoView?.({ block: 'nearest' });
     });
   }
 

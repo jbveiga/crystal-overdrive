@@ -204,6 +204,11 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         ],
         { action: 'BUENA_PASSWORD_EVENT' }
       ),
+      // Blue Card prize counter (maps/RadioTower2F.asm RadioTowerBuenaPrizeReceptionist)
+      makeNpc('buena_prize_receptionist', 12, 7, 'RIGHT', 'receptionist', 'RECEPTIONIST',
+        ['You can cash in your saved points for a lovely prize of your choice!'],
+        { action: 'BUENA_PRIZE_EVENT' }
+      ),
     ],
     radio_tower_3f: [
       makeNpc('sound_engineer', 6, 5, 'RIGHT', 'fat_man', '🎧 SOUND ENGINEER', 

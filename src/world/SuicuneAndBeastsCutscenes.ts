@@ -292,6 +292,23 @@ export class SuicuneAndBeastsCutscenes {
     }
 
     const onSuicuneFinished = () => {
+      // Bring Eusine up to stand right in front of the player while speaking
+      const cianwoodNpcs = ctx.npcsByMap?.['cianwood_city'];
+      if (cianwoodNpcs) {
+        const eusine = cianwoodNpcs.find((n) => n.id === 'cianwood_eusine');
+        if (eusine) {
+          const targetY = (ctx.player.y || 16) + 1;
+          eusine.x = 11;
+          eusine.y = targetY;
+          eusine.gridX = 11;
+          eusine.gridY = targetY;
+          eusine.targetX = 11;
+          eusine.targetY = targetY;
+          eusine.renderX = 11;
+          eusine.renderY = targetY;
+          eusine.direction = 'UP';
+        }
+      }
       // Eusine arrives
       ctx.overworldHUD.openDialogue(
         [

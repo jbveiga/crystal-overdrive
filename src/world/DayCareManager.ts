@@ -95,18 +95,56 @@ export class DayCareManager {
   }
 
   /**
-   * Withdraws a Pokémon from a slot, clearing the slot.
+   * Withdraws a Pokémon from a slot, filling in any level-up moves learned between
+   * depositLevel and its current level (skipping already-known moves and pushing out
+   * the oldest when all 4 slots are full), then clearing the slot.
+   * Mirrors RetrieveBreedmon + FillMoves (wSkipMovesBeforeLevelUp = TRUE) in
+   * engine/pokemon/move_mon.asm and engine/pokemon/evolve.asm.
    */
   public withdraw(slotIndex: 0 | 1): PokemonInstance | null {
+    const slot = slotIndex === 0 ? this.slot1 : this.slot2;
     if (slotIndex === 0) {
-      const s = this.slot1;
       this.slot1 = null;
-      return s ? s.pokemon : null;
     } else {
-      const s = this.slot2;
       this.slot2 = null;
-      return s ? s.pokemon : null;
     }
+    if (!slot) return null;
+    DayCareManager.applyLevelUpMoves(slot);
+    return slot.pokemon;
+  }
+
+  /**
+   * Applies level-up moves gained in the Day-Care (depositLevel < learnedAt <= level)
+   * using pokecrystal's FillMoves / ShiftMoves rules with wSkipMovesBeforeLevelUp = TRUE.
+   */
+  private static applyLevelUpMoves(slot: DayCareSlot): void {
+    const { pokemon, depositLevel } = slot;
+    if (pokemon.level <= depositLevel) return;
+
+    const learnsetKey = pokemon.speciesId.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const learnset = LEVEL_UP_MOVES[learnsetKey];
+    if (!learnset) return;
+
+    const moves = [...pokemon.moves];
+    for (const entry of learnset.split(',')) {
+      const [learnedAtStr, moveId] = entry.split(' ');
+      const learnedAt = Number(learnedAtStr);
+      if (!moveId || Number.isNaN(learnedAt)) continue;
+      if (learnedAt > pokemon.level) break;
+      if (learnedAt <= depositLevel) continue;
+      if (moves.some((m) => m.moveId === moveId)) continue;
+
+      const moveData = PokemonFactory.getMoveData(moveId);
+      if (moves.length >= 4) {
+        moves.shift();
+      }
+      moves.push({
+        moveId: moveData.id,
+        currentPp: moveData.pp,
+        maxPp: moveData.pp,
+      });
+    }
+    pokemon.moves = moves;
   }
 
   /**

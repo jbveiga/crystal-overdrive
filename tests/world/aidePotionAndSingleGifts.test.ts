@@ -215,7 +215,6 @@ const GIFTS: Gift[] = [
   { name: 'Kate on talk', give: talk('cooltrainer_kate'), pocket: 'items', key: 'soft-sand', shown: /Soft Sand/, beaten: ['cooltrainer_kate'] },
   { name: "Cavern explorer King's Rock", give: talk('well_guide'), pocket: 'items', key: 'kings-rock', shown: /King's Rock/ },
   { name: 'Well victory Lure Ball', give: talk('well_kurt'), pocket: 'balls', key: 'lure-ball', shown: /Lure Ball/i, tab: 'BALLS', beaten: ['executive_proton'] },
-  { name: 'Buena Ultra Ball', give: talk('buena'), pocket: 'balls', key: 'ultra-ball', shown: /Ultra Ball/i, tab: 'BALLS', flags: ['HAS_BLUE_CARD'] },
   { name: 'Power Plant TM07', give: talk('power_plant_manager'), pocket: 'tms', key: 'TM07', shown: /TM07/, tab: 'TMS', flags: ['EVENT_FOUND_MACHINE_PART'] },
   { name: 'Lavender EXPN Card', give: talk('lavender_radio_tower_director'), pocket: 'keyItems', key: 'expn-card', shown: /EXPN Card/i, flags: ['EVENT_RESTORED_POWER_TO_KANTO', 'power_plant_restored'] },
   {

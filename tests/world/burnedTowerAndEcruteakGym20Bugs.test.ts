@@ -115,11 +115,11 @@ describe('TICKET-BUGFIX-BT10-EG10-MOBILE-TURN-01: 10 Burned Tower Bugs, 10 Ecrut
       expect(isCaveMap('burned_tower_b1f')).toBe(true);
     });
 
-    it('BT-04: includes wild Magmar in burned_tower_b1f.json grassEncounters and townMapData', () => {
+    it('BT-04: has no wild Magmar in burned_tower_b1f.json grassEncounters or townMapData (not in the original)', () => {
       const btb1f = JSON.parse(fs.readFileSync(path.join(mapsDir, 'burned_tower_b1f.json'), 'utf8'));
       const magmarSlots = btb1f.grassEncounters.filter((s: any) => s.speciesId === 'magmar');
-      expect(magmarSlots.length).toBeGreaterThanOrEqual(3);
-      expect(JOHTO_LANDMARKS.burned_tower.wildSpecies).toContain('magmar');
+      expect(magmarSlots.length).toBe(0);
+      expect(JOHTO_LANDMARKS.burned_tower.wildSpecies).not.toContain('magmar');
     });
 
     it('BT-05, BT-06 & BT-07: uses dynamic rivalName, faces Silver horizontally, and unlocks cutscene on defeat in triggerBurnedTowerRivalBattle', () => {

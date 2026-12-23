@@ -39,6 +39,8 @@ export class OverworldWarpAndMapTransitionController {
   ): void {
     resetBrokenRocksForMap(mapId);
     if (ctx.npcsByMap[mapId]) {
+      // Remove any temporary cutscene-only NPCs (e.g. *_cutscene) on map change/reload
+      ctx.npcsByMap[mapId] = ctx.npcsByMap[mapId].filter((n) => !n.id.endsWith('_cutscene'));
       // Reset active NPC coordinates in place without dropping currently inactive
       // NPCs from ctx.npcsByMap[mapId]; otherwise visiting a map before an NPC's
       // unlock flag (e.g., Cerulean Gym before meeting Misty on Route 25) deletes
@@ -56,6 +58,7 @@ export class OverworldWarpAndMapTransitionController {
 
   public static applyMapStoryMutations(ctx: OverworldTransitionContext, map: MapData | null): void {
     if (!map) return;
+    if (map.id === 'route_31') ctx.storyFlags.add('route_31_entered');
     if (map.id === 'route_32') ctx.storyFlags.add('route_32_entered');
     if (map.id === 'ilex_forest' && ctx.storyFlags.has('ilex_tree_cut')) {
       map.collisionGrid[25 * map.width + 8] = 0;

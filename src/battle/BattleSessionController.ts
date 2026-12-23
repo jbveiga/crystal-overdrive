@@ -22,7 +22,10 @@ import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
-import { runPostBattleEvolutions } from './state/PostBattleEvolutionHelper';
+import {
+  recordLegendaryEncounterResolution,
+  runPostBattleEvolutions,
+} from './state/PostBattleEvolutionHelper';
 import { hasAmuletCoin } from './state/HeldItemEffects';
 import { getForcedFightMove, isBattleMenuSkipped, spendRolloutPp } from './state/MultiTurnMoves';
 
@@ -130,6 +133,7 @@ export class BattleSessionController {
     }
     const teams = { playerParty: ctx.playerParty, enemyParty: options.isTrainer ? (options.trainerTeam ?? [opponentPokemon]) : undefined };
     let battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, options.isRoamer, options.doubleConfig), teams);
+    battleSM.battleType = options.battleType;
     if (options.isTrainer) {
       battleSM.setTrainerAI({
         trainerClass: options.trainerClass,
@@ -271,6 +275,11 @@ export class BattleSessionController {
               return;
             }
             const runResult = battleSM.executeRound({ type: 'RUN' });
+            const fled = runResult.events.some((e) => e.type === 'FLEE' && e.success);
+            if (!fled) {
+              await playTurnEventsAndFinishCheck(runResult);
+              return;
+            }
             if (options.isRoamer) {
               ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
             }
@@ -401,41 +410,14 @@ export class BattleSessionController {
         const oppSpecies = toSpeciesId(opponentPokemon.speciesId);
         const isRoamerSpecies =
           Boolean(options.isRoamer) || ['raikou', 'entei', 'suicune'].includes(oppSpecies);
-        const recordSingleEncounterLegendaryResolution = (wasCaught: boolean) => {
-          if (wasCaught) {
-            caughtSpeciesIds.add(oppSpecies);
-            ctx.caughtSpecies?.add(oppSpecies);
-          }
-          if (isRoamerSpecies) {
-            if (wasCaught) {
-              ctx.roamingManager.markCaught(oppSpecies);
-              ctx.storyFlags.add(`caught_${oppSpecies}`);
-              ctx.storyFlags.add(`EVENT_CAUGHT_${oppSpecies.toUpperCase()}`);
-            } else {
-              ctx.roamingManager.markDefeated(oppSpecies);
-              ctx.storyFlags.add(`${oppSpecies}_defeated`);
-              ctx.storyFlags.add(`EVENT_FOUGHT_${oppSpecies.toUpperCase()}`);
-            }
-            ctx.overworldHUD.hideRoamerAlert();
-            ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
-          }
-          if (oppSpecies === 'suicune') {
-            ctx.storyFlags.add('suicune_caught_or_defeated');
-            ctx.storyFlags.add('EVENT_FOUGHT_SUICUNE');
-            if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_SUICUNE');
-          } else if (oppSpecies === 'lugia') {
-            ctx.storyFlags.add('lugia_defeated');
-            ctx.storyFlags.add('EVENT_FOUGHT_LUGIA');
-            if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_LUGIA');
-          } else if (oppSpecies === 'hooh') {
-            ctx.storyFlags.add('ho_oh_defeated');
-            ctx.storyFlags.add('EVENT_FOUGHT_HO_OH');
-            if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_HO_OH');
-          } else if (oppSpecies === 'celebi') {
-            ctx.storyFlags.add('EVENT_FOUGHT_CELEBI');
-            if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_CELEBI');
-          }
-        };
+        const recordSingleEncounterLegendaryResolution = (wasCaught: boolean) =>
+          recordLegendaryEncounterResolution(
+            ctx,
+            caughtSpeciesIds,
+            oppSpecies,
+            isRoamerSpecies,
+            wasCaught
+          );
 
         if (result.caught) {
           if (ctx.bugContestManager.state.isActive) {
@@ -572,12 +554,16 @@ export class BattleSessionController {
             opponentPokemon.isTrapped = false;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
             const prevAmuletCoin = battleSM.amuletCoinActive;
+            const prevPayDayMoney = battleSM.payDayMoney;
             const prevTrainerClass = battleSM.trainerClass;
             const prevTrainerItems = battleSM.trainerItems;
             const prevPlayerUsedMoves = battleSM.playerUsedMoves;
             const prevPlayerTurnsTaken = battleSM.playerTurnsTaken;
+            const prevBattleType = battleSM.battleType;
             battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
+            battleSM.battleType = prevBattleType;
             battleSM.amuletCoinActive = prevAmuletCoin || battleSM.amuletCoinActive;
+            battleSM.payDayMoney = prevPayDayMoney;
             battleSM.trainerClass = prevTrainerClass;
             battleSM.trainerName = options.trainerName || battleSM.trainerName;
             battleSM.trainerItems = prevTrainerItems;
@@ -598,6 +584,15 @@ export class BattleSessionController {
             ctx.inventory.money += prizeMoney;
             await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
             await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+          }
+
+          // CheckPayDay (engine/battle/core.asm:8326-8353): double with Amulet Coin, pay out on victory
+          if (battleSM.payDayMoney > 0) {
+            const payDayPayout = battleSM.amuletCoinActive
+              ? battleSM.payDayMoney * 2
+              : battleSM.payDayMoney;
+            ctx.inventory.money += payDayPayout;
+            await ctx.battleHUD.showMessage(`${ctx.playerName} picked up $${payDayPayout}!`);
           }
         } else if (result.winner === 'ENEMY') {
           const remainingConscious = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);

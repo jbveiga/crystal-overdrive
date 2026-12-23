@@ -8188,26 +8188,7 @@
       ]
     }
   ],
-  "grassEncounters": [
-    {
-      "speciesId": "tentacool",
-      "minLevel": 20,
-      "maxLevel": 20,
-      "weight": 60
-    },
-    {
-      "speciesId": "tentacruel",
-      "minLevel": 20,
-      "maxLevel": 20,
-      "weight": 20
-    },
-    {
-      "speciesId": "mantine",
-      "minLevel": 20,
-      "maxLevel": 20,
-      "weight": 20
-    }
-  ],
+  "grassEncounters": [],
   "waterEncounters": [
     {
       "speciesId": "tentacool",

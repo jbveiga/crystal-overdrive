@@ -23,8 +23,8 @@ import {
 } from './OhkoAndCounterMoves';
 import { executeMultiHitMove } from './MultiHitMoves';
 import { checkVolatileTurnBlockers, getVolatile, type VolatileState } from './VolatileStatus';
-import { applyPostDamageEffects } from './MovePostDamageEffects';
-import { consumeLockOnGuaranteedHit, executeFieldOrSupportMove, FIELD_AND_SUPPORT_MOVE_IDS, isSafeguardActive, SELF_OR_FIELD_SUPPORT_MOVE_IDS, type SideScreensState } from './FieldAndSupportMoves';
+import { applyPostDamageEffects, emitDirectHitOutcome } from './MovePostDamageEffects';
+import { consumeLockOnGuaranteedHit, executeFieldOrSupportMove, FIELD_AND_SUPPORT_MOVE_IDS, isSafeguardActive, queueFutureSight, SELF_OR_FIELD_SUPPORT_MOVE_IDS, type SideScreensState } from './FieldAndSupportMoves';
 import { applyRolloutOnHit, checkSemiInvulnerableMiss, clearMultiTurnOnCantMove, clearRolloutOnMiss, getSemiInvulnerableDamageMultiplier, handleChargeTurn, handleRampageBeforeAttack, handleRechargeAfterMove, handleRechargeBeforeTurn } from './MultiTurnMoves';
 import { applyDamageWithSubstituteAndEndure, checkDefenderProtected, executeProtectEndureOrSubstitute, hasActiveSubstitute, PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS, resetProtectCountIfOtherMove } from './ProtectAndSubstituteMoves';
 import { executeResidualOrHazardMove, RESIDUAL_AND_HAZARD_MOVE_IDS, SELF_OR_FIELD_HAZARD_MOVE_IDS } from './ResidualAndHazardMoves';
@@ -59,23 +59,12 @@ export const ALWAYS_HIT_MOVE_IDS: ReadonlySet<string> = new Set([
 ]);
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
-  'surf',
-  'earthquake',
-  'razorleaf',
-  'icywind',
-  'rockslide',
-  'mudslap',
-  'swift',
+  'surf', 'earthquake', 'razorleaf', 'icywind', 'rockslide', 'mudslap', 'swift',
 ]);
 
 export const STAT_LABELS: Record<StatId, string> = {
-  atk: 'Attack',
-  def: 'Defense',
-  spa: 'Sp. Atk',
-  spd: 'Sp. Def',
-  spe: 'Speed',
-  acc: 'Accuracy',
-  eva: 'Evasion',
+  atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def',
+  spe: 'Speed', acc: 'Accuracy', eva: 'Evasion',
 };
 
 export { getWeatherDamageMultiplier };
@@ -130,6 +119,8 @@ export interface ExecuteMoveParams {
   onWildFlee?: (runnerId: string) => void;
   /** Callback invoked when Roar or Whirlwind drags out `incoming` in a trainer battle. */
   onForcedSwitch?: (incoming: PokemonInstance) => void;
+  /** Callback invoked when Pay Day scatters coins (adds `attacker.level * 2`). */
+  onPayDay?: (coins: number) => void;
 }
 
 /**
@@ -161,6 +152,7 @@ export function executeMove({
   defenderParty,
   onWildFlee,
   onForcedSwitch,
+  onPayDay,
 }: ExecuteMoveParams): void {
   const activeWeather = weatherState?.weather ?? weather;
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
@@ -268,6 +260,10 @@ export function executeMove({
 
   if (move.id !== 'furycutter') {
     furyCutterStreaks.set(attacker.uid, 0);
+  }
+  if (move.id !== 'rage' && attackerVolatile) {
+    attackerVolatile.rageActive = false;
+    attackerVolatile.rageCounter = 0;
   }
   resetProtectCountIfOtherMove(attackerVolatile, move.id);
 
@@ -594,6 +590,19 @@ export function executeMove({
     return;
   }
 
+  // Flame Wheel / Sacred Fire defrost the user (defrost in data/moves/effects.asm)
+  if (move.thawsUser && attacker.status === 'FRZ') {
+    attacker.status = 'NONE';
+    events.push({ type: 'STATUS', targetId: attacker.uid, status: 'NONE' });
+    events.push({ type: 'MESSAGE', text: `${attacker.nickname} defrosted!` });
+  }
+
+  // Future Sight (engine/battle/move_effects/future_sight.asm): queues a delayed typeless strike
+  if (move.id === 'futuresight') {
+    queueFutureSight(attacker, defender, move, attackerScreens, defenderScreens, defenderVolatile, events);
+    return;
+  }
+
   // 8. Calculate & Apply Direct Damage (including TM49 Fury Cutter consecutive streak doubling, Weather & Spread modifiers)
   const resolvedMove = resolveVariablePower(attacker, defender, move, events);
   if (!resolvedMove) return;
@@ -655,6 +664,18 @@ export function executeMove({
       };
     }
 
+    // Rage (rage.asm & effect_commands.asm BattleCommand_RageDamage):
+    // multiplies damage by (rageCounter + 1), capped at 65535, and activates SUBSTATUS_RAGE.
+    if (move.id === 'rage' && attackerVolatile) {
+      attackerVolatile.rageActive = true;
+      if (attackerVolatile.rageCounter > 0 && result.damage > 0) {
+        result = {
+          ...result,
+          damage: Math.min(65535, result.damage * (attackerVolatile.rageCounter + 1)),
+        };
+      }
+    }
+
     // Fixed Damage Overrides (Night Shade, Seismic Toss, Dragon Rage, Sonic Boom, Super Fang)
     if (move.fixedDamage !== undefined) {
       let fixVal = 0;
@@ -683,36 +704,15 @@ export function executeMove({
     );
     hitSubstitute = dmgOutcome.hitSubstitute;
 
-    events.push({
-      type: 'DAMAGE',
-      targetId: defender.uid,
-      damage: dmgOutcome.appliedDamage,
-      remainingHp: defender.currentHp,
-      effectiveness: result.effectiveness,
+    emitDirectHitOutcome({
+      attacker, defender, move, events,
+      appliedDamage: dmgOutcome.appliedDamage,
+      endured: dmgOutcome.endured,
+      focusBandTriggered: dmgOutcome.focusBandTriggered,
       isCritical: result.isCritical,
+      effectiveness: result.effectiveness,
+      attackerVolatile, defenderVolatile, onPayDay,
     });
-
-    if (dmgOutcome.endured) {
-      events.push({ type: 'MESSAGE', text: `${defender.nickname} ENDURED the hit!` });
-    } else if (dmgOutcome.focusBandTriggered) {
-      events.push({ type: 'MESSAGE', text: `${defender.nickname} hung on with FOCUS BAND!` });
-    }
-
-    if (result.isCritical) {
-      events.push({ type: 'MESSAGE', text: 'A critical hit!' });
-    }
-
-    if (result.effectiveness >= 2) {
-      events.push({ type: 'MESSAGE', text: "It's super effective!" });
-    } else if (result.effectiveness > 0 && result.effectiveness < 1) {
-      events.push({ type: 'MESSAGE', text: "It's not very effective..." });
-    } else if (result.effectiveness === 0) {
-      events.push({ type: 'MESSAGE', text: `It doesn't affect ${defender.nickname}...` });
-    }
-
-    if (isSelfdestructMove(move.id)) {
-      applySelfdestructUserFaint(attacker, attackerVolatile, defenderVolatile, events);
-    }
   }
 
   applyPostDamageEffects({

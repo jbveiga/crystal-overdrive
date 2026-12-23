@@ -1681,7 +1681,6 @@ buildMapFromBlk({
   warps: [
     { x: 3, y: 9, targetMapId: 'ruins_of_alph_outside', targetX: 14, targetY: 7 },
     { x: 4, y: 9, targetMapId: 'ruins_of_alph_outside', targetX: 14, targetY: 7 },
-    { x: 5, y: 9, targetMapId: 'ruins_of_alph_outside', targetX: 14, targetY: 7 },
   ],
   bgEvents: [
     {
@@ -1828,7 +1827,6 @@ buildMapFromBlk({
   bgEvents: [],
   grassEncounters: [
     { speciesId: 'lapras', minLevel: 20, maxLevel: 20, weight: 20 },
-    { speciesId: 'wooper', minLevel: 18, maxLevel: 22, weight: 35 },
     { speciesId: 'quagsire', minLevel: 20, maxLevel: 24, weight: 25 },
     { speciesId: 'golbat', minLevel: 20, maxLevel: 22, weight: 20 },
   ],
@@ -2979,6 +2977,7 @@ buildMapFromBlk({
   warps: [
     { x: 9, y: 15, targetMapId: 'ecruteak_city', targetX: 5, targetY: 5 },
     { x: 10, y: 15, targetMapId: 'ecruteak_city', targetX: 5, targetY: 5 },
+    { x: 7, y: 15, targetMapId: 'burned_tower_b1f', targetX: 7, targetY: 15 },
     { x: 10, y: 9, targetMapId: 'burned_tower_b1f', targetX: 10, targetY: 9 },
   ],
   bgEvents: [],
@@ -2997,7 +2996,7 @@ buildMapFromBlk({
   blocksW: 10,
   blocksH: 9,
   warps: [
-    { x: 10, y: 9, targetMapId: 'burned_tower_1f', targetX: 10, targetY: 9 },
+    { x: 7, y: 15, targetMapId: 'burned_tower_1f', targetX: 7, targetY: 15 },
   ],
   bgEvents: [
     {
@@ -3014,7 +3013,6 @@ buildMapFromBlk({
   grassEncounters: [
     { speciesId: 'koffing', minLevel: 14, maxLevel: 16, weight: 50 },
     { speciesId: 'zubat', minLevel: 14, maxLevel: 16, weight: 30 },
-    { speciesId: 'magmar', minLevel: 14, maxLevel: 16, weight: 20 },
   ],
 });
 
@@ -3433,10 +3431,7 @@ buildMapFromBlk({
       pages: ['ROUTE 40', 'Cianwood City Ahead across the sea'],
     },
   ],
-  grassEncounters: [
-    { speciesId: 'tentacool', minLevel: 15, maxLevel: 20, weight: 80 },
-    { speciesId: 'tentacruel', minLevel: 20, maxLevel: 20, weight: 20 },
-  ],
+  grassEncounters: [],
 });
 
 buildMapFromBlk({
@@ -3465,11 +3460,7 @@ buildMapFromBlk({
       pages: ['WHIRL ISLANDS', 'Dangerous whirlpools swirl around these mysterious caverns.'],
     },
   ],
-  grassEncounters: [
-    { speciesId: 'tentacool', minLevel: 20, maxLevel: 20, weight: 60 },
-    { speciesId: 'tentacruel', minLevel: 20, maxLevel: 20, weight: 20 },
-    { speciesId: 'mantine', minLevel: 20, maxLevel: 20, weight: 20 },
-  ],
+  grassEncounters: [],
 });
 
 buildMapFromBlk({

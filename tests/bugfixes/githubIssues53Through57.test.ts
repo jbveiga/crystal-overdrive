@@ -20,151 +20,158 @@ describe('GitHub Issues #53, #54, #55, #56, and #57 Regression Suite', () => {
       expect(tickerMatch![1]).toContain('npcsByMap');
     });
 
-    it('triggers Azalea Rival Ambush at azalea_town (4, 10) facing LEFT without freezing the ticker', () => {
-      const storyFlags = new TrackedStoryFlagSet(['slowpoke_well_cleared', 'bugsy_defeated']);
-      let cutsceneLocked = false;
-      const npcsByMap: Record<string, GridEntity[]> = { azalea_town: [] };
-      const activeNpcCache = new ActiveNpcCache();
+    it('triggers Azalea Rival Ambush at azalea_town (4, 10) facing LEFT without freezing the ticker', async () => {
+      vi.useFakeTimers();
+      try {
+        const storyFlags = new TrackedStoryFlagSet(['slowpoke_well_cleared', 'bugsy_defeated']);
+        let cutsceneLocked = false;
+        const npcsByMap: Record<string, GridEntity[]> = { azalea_town: [] };
+        const activeNpcCache = new ActiveNpcCache();
 
-      const player: GridEntity = {
-        id: 'player',
-        x: 5,
-        y: 10,
-        gridX: 5,
-        gridY: 10,
-        targetX: 4,
-        targetY: 10,
-        renderX: 4.9,
-        renderY: 10,
-        direction: 'LEFT',
-        isMoving: true,
-        isJumping: false,
-        progress: 0.95,
-        isPlayer: true,
-      };
+        const player: GridEntity = {
+          id: 'player',
+          x: 5,
+          y: 10,
+          gridX: 5,
+          gridY: 10,
+          targetX: 4,
+          targetY: 10,
+          renderX: 4.9,
+          renderY: 10,
+          direction: 'LEFT',
+          isMoving: true,
+          isJumping: false,
+          progress: 0.95,
+          isPlayer: true,
+        };
 
-      const openedDialogues: { pages: string[]; speaker?: string }[] = [];
-      const triggerAzaleaRivalAmbush = vi.fn(() => {
-        StoryCutscenes.triggerAzaleaRivalAmbush({
-          player,
-          storyFlags,
-          defeatedTrainers: new Set(),
-          playerParty: [PokemonFactory.create('quilava', 18)],
-          rivalName: 'SILVER',
-          playerName: 'GOLD',
-          audioManager: { playBattleBgm: vi.fn() } as any,
-          overworldRenderer: {} as any,
-          overworldHUD: {
-            openDialogue: (pages: string[], speaker?: string) => {
-              openedDialogues.push({ pages, speaker });
+        const openedDialogues: { pages: string[]; speaker?: string }[] = [];
+        const triggerAzaleaRivalAmbush = vi.fn(() => {
+          StoryCutscenes.triggerAzaleaRivalAmbush({
+            player,
+            storyFlags,
+            defeatedTrainers: new Set(),
+            playerParty: [PokemonFactory.create('quilava', 18)],
+            rivalName: 'SILVER',
+            playerName: 'GOLD',
+            audioManager: { playBattleBgm: vi.fn() } as any,
+            overworldRenderer: {} as any,
+            overworldHUD: {
+              openDialogue: (pages: string[], speaker?: string) => {
+                openedDialogues.push({ pages, speaker });
+              },
+              showToast: vi.fn(),
+            } as any,
+            npcsByMap,
+            gameClock: { playerSpeed: 1, battleSpeed: 1 },
+            mapManager: {} as any,
+            roamingManager: {} as any,
+            triggerBattle: vi.fn(),
+            buildTrainerTeamInstances: vi.fn(() => []),
+            handleTrainerDefeatRewards: vi.fn(),
+            saveCurrentGame: vi.fn(),
+            setCutsceneLocked: (locked: boolean) => {
+              cutsceneLocked = locked;
             },
-            showToast: vi.fn(),
-          } as any,
-          npcsByMap,
-          gameClock: { playerSpeed: 1, battleSpeed: 1 },
-          mapManager: {} as any,
-          roamingManager: {} as any,
-          triggerBattle: vi.fn(),
-          buildTrainerTeamInstances: vi.fn(() => []),
-          handleTrainerDefeatRewards: vi.fn(),
-          saveCurrentGame: vi.fn(),
-          setCutsceneLocked: (locked: boolean) => {
-            cutsceneLocked = locked;
-          },
+          });
         });
-      });
 
-      const currentMap = {
-        id: 'azalea_town',
-        name: 'Azalea Town',
-        width: 20,
-        height: 18,
-        collisionGrid: new Array(20 * 18).fill(0),
-        warps: [],
-      };
+        const currentMap = {
+          id: 'azalea_town',
+          name: 'Azalea Town',
+          width: 20,
+          height: 18,
+          collisionGrid: new Array(20 * 18).fill(0),
+          warps: [],
+        };
 
-      const ctx: any = {
-        getGameState: () => 'OVERWORLD',
-        isCutsceneLocked: () => cutsceneLocked,
-        isDialogueOpen: () => openedDialogues.length > 0,
-        isMenuOpen: () => false,
-        isAnyModalOpen: () => false,
-        player,
-        mapManager: {
-          getCurrentMap: () => currentMap,
-          isCurrentMapOutdoor: () => true,
-          isWalkable: () => true,
-          getTileType: () => 0,
-          checkWarp: () => null,
-          decrementRepelStep: () => ({ active: false, remaining: 0, expiredJustNow: false }),
-          rollWildEncounter: () => null,
-        },
-        overworldItemManager: {
-          isSolidObstacle: () => false,
-        },
-        gameClock: {
-          tick: (dt: number) => ({ dtWorld: dt, dtPlayer: dt }),
-          getTimeOfDay: () => 'DAY',
-        },
-        storyFlags,
-        visitedMaps: new Set(['azalea_town']),
-        roamingManager: {
-          getActiveRoamerOnRoute: () => undefined,
-        },
-        missionManager: {},
-        itemfinderHUD: { isActive: () => false },
-        overworldHUD: {
-          consumePendingTouchTurnDirection: () => null,
-          setPlayerDirection: vi.fn(),
-          getHeldDirection: () => 'LEFT',
+        const ctx: any = {
+          getGameState: () => 'OVERWORLD',
+          isCutsceneLocked: () => cutsceneLocked,
           isDialogueOpen: () => openedDialogues.length > 0,
-          openDialogue: vi.fn(),
-          showToast: vi.fn(),
-        },
-        audioManager: {},
-        overworldRenderer: {
-          updateAmbientLighting: vi.fn(),
-          update: vi.fn(),
-        },
-        getActiveMapNpcs: (id: string) =>
-          activeNpcCache.getActiveNpcs(id, npcsByMap[id], storyFlags, () => true),
-        populateWorldNpcs: () =>
-          activeNpcCache.getActiveNpcs('azalea_town', npcsByMap.azalea_town, storyFlags, () => true),
-        handleMapTransition: vi.fn(),
-        executeWarpTransition: vi.fn(),
-        runTrainerSightSequence: vi.fn(),
-        triggerSlowpokeWellGruntIntercept: vi.fn(),
-        triggerBeastsAwakeningCutscene: vi.fn(),
-        triggerBurnedTowerRivalBattle: vi.fn(),
-        triggerCherrygroveRivalAmbush: vi.fn(),
-        triggerAzaleaRivalAmbush,
-        saveCurrentGame: vi.fn(),
-        triggerWildEncounter: vi.fn(),
-        addPlayTimeDelta: vi.fn(),
-        isSurfEnabled: () => false,
-        dayCareManager: { onStepTaken: vi.fn() },
-        playerParty: [PokemonFactory.create('quilava', 18)],
-        seenSpecies: new Set(['quilava']),
-        defeatedTrainers: new Set(),
-        inventory: { items: {}, keyItems: [], balls: {}, tms: [], berries: {}, money: 1000, badges: ['zephyr', 'hive'] },
-      };
+          isMenuOpen: () => false,
+          isAnyModalOpen: () => false,
+          player,
+          mapManager: {
+            getCurrentMap: () => currentMap,
+            isCurrentMapOutdoor: () => true,
+            isWalkable: () => true,
+            getTileType: () => 0,
+            checkWarp: () => null,
+            decrementRepelStep: () => ({ active: false, remaining: 0, expiredJustNow: false }),
+            rollWildEncounter: () => null,
+          },
+          overworldItemManager: {
+            isSolidObstacle: () => false,
+          },
+          gameClock: {
+            tick: (dt: number) => ({ dtWorld: dt, dtPlayer: dt }),
+            getTimeOfDay: () => 'DAY',
+          },
+          storyFlags,
+          visitedMaps: new Set(['azalea_town']),
+          roamingManager: {
+            getActiveRoamerOnRoute: () => undefined,
+          },
+          missionManager: {},
+          itemfinderHUD: { isActive: () => false },
+          overworldHUD: {
+            consumePendingTouchTurnDirection: () => null,
+            setPlayerDirection: vi.fn(),
+            getHeldDirection: () => 'LEFT',
+            isDialogueOpen: () => openedDialogues.length > 0,
+            openDialogue: vi.fn(),
+            showToast: vi.fn(),
+          },
+          audioManager: {},
+          overworldRenderer: {
+            updateAmbientLighting: vi.fn(),
+            update: vi.fn(),
+          },
+          getActiveMapNpcs: (id: string) =>
+            activeNpcCache.getActiveNpcs(id, npcsByMap[id], storyFlags, () => true),
+          populateWorldNpcs: () =>
+            activeNpcCache.getActiveNpcs('azalea_town', npcsByMap.azalea_town, storyFlags, () => true),
+          handleMapTransition: vi.fn(),
+          executeWarpTransition: vi.fn(),
+          runTrainerSightSequence: vi.fn(),
+          triggerSlowpokeWellGruntIntercept: vi.fn(),
+          triggerBeastsAwakeningCutscene: vi.fn(),
+          triggerBurnedTowerRivalBattle: vi.fn(),
+          triggerCherrygroveRivalAmbush: vi.fn(),
+          triggerAzaleaRivalAmbush,
+          saveCurrentGame: vi.fn(),
+          triggerWildEncounter: vi.fn(),
+          addPlayTimeDelta: vi.fn(),
+          isSurfEnabled: () => false,
+          dayCareManager: { onStepTaken: vi.fn() },
+          playerParty: [PokemonFactory.create('quilava', 18)],
+          seenSpecies: new Set(['quilava']),
+          defeatedTrainers: new Set(),
+          inventory: { items: {}, keyItems: [], balls: {}, tms: [], berries: {}, money: 1000, badges: ['zephyr', 'hive'] },
+        };
 
-      // Prime cache before stepping onto (4, 10)
-      expect(ctx.getActiveMapNpcs('azalea_town')).toHaveLength(0);
+        // Prime cache before stepping onto (4, 10)
+        expect(ctx.getActiveMapNpcs('azalea_town')).toHaveLength(0);
 
-      // Step completes onto (4, 10)
-      expect(() => OverworldTickerCoordinator.updateOverworldTick(0.05, ctx)).not.toThrow();
-      expect(player.x).toBe(4);
-      expect(player.y).toBe(10);
-      expect(player.isMoving).toBe(false);
-      expect(player.progress).toBe(0);
-      expect(triggerAzaleaRivalAmbush).toHaveBeenCalledTimes(1);
-      expect(cutsceneLocked).toBe(true);
-      expect(openedDialogues).toHaveLength(1);
-      expect(openedDialogues[0].pages[0]).toContain('TEAM ROCKET');
+        // Step completes onto (4, 10)
+        expect(() => OverworldTickerCoordinator.updateOverworldTick(0.05, ctx)).not.toThrow();
+        expect(player.x).toBe(4);
+        expect(player.y).toBe(10);
+        expect(player.isMoving).toBe(false);
+        expect(player.progress).toBe(0);
+        expect(triggerAzaleaRivalAmbush).toHaveBeenCalledTimes(1);
+        expect(cutsceneLocked).toBe(true);
+        // ActiveNpcCache immediately includes the spawned cutscene rival NPC
+        expect(ctx.getActiveMapNpcs('azalea_town').some((n: GridEntity) => n.id === 'azalea_rival_cutscene')).toBe(true);
 
-      // ActiveNpcCache immediately includes the spawned cutscene rival NPC
-      expect(ctx.getActiveMapNpcs('azalea_town').some((n: GridEntity) => n.id === 'azalea_rival_cutscene')).toBe(true);
+        // Advance timers so the rival finishes walking tile-by-tile up to the player before speaking (matches AzaleaTown.asm)
+        await vi.runAllTimersAsync();
+        expect(openedDialogues).toHaveLength(1);
+        expect(openedDialogues[0].pages[0]).toContain('TEAM ROCKET');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

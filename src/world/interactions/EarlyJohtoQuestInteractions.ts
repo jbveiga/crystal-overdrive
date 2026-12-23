@@ -443,6 +443,7 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
 
         if (elmDialogue.action === 'DELIVER_MYSTERY_EGG') {
           ctx.storyFlags.add('EVENT_GAVE_MYSTERY_EGG_TO_ELM');
+          ctx.storyFlags.add('EVENT_ROUTE_30_BATTLE');
           if (ctx.inventory.keyItems) {
             ctx.inventory.keyItems = ctx.inventory.keyItems.filter((k) => k !== 'MYSTERY EGG');
           }

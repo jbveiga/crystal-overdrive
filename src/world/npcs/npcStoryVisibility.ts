@@ -95,6 +95,23 @@ export function isNpcActiveForStoryFlags(
     );
   if (npcId === 'forest_farfetchd') return !isFarfetchdReturned;
 
+  // Route 30 west fork battling youngster (blocks path to Route 31 until Mystery Egg is delivered; ElmsLab.asm:341-345)
+  if (npcId === 'r30_battle_youngster') {
+    const cleared =
+      storyFlags.has('EVENT_GAVE_MYSTERY_EGG_TO_ELM') ||
+      storyFlags.has('EVENT_ROUTE_30_BATTLE');
+    // Save safety: players who are already past Route 30 are never blocked
+    const alreadyPast =
+      storyFlags.has('route_31_entered') ||
+      storyFlags.has('route_32_entered') ||
+      storyFlags.has('route32_attendant_cleared') ||
+      storyFlags.has('falkner_defeated') ||
+      storyFlags.has('bugsy_defeated') ||
+      storyFlags.has('slowpoke_well_cleared') ||
+      storyFlags.has('EVENT_CLEARED_SLOWPOKE_WELL');
+    return !cleared && !alreadyPast;
+  }
+
   // Violet City Route 32 checkpoint (attendants block the south corridor until Zephyr Badge + Mystery Egg)
   if (npcId === 'violet_r32_attendant_w' || npcId === 'violet_r32_attendant_e' || npcId === 'violet_r32_attendant_side') {
     const cleared = storyFlags.has('route32_attendant_cleared');

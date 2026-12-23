@@ -10,6 +10,7 @@
 import type { GridEntity } from './GridPhysics';
 import type { Direction, MapData } from '../types/game';
 import { GridPhysics } from './GridPhysics';
+import { ScriptedWalk } from './ScriptedWalk';
 import { MapManager } from './MapManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
@@ -449,6 +450,7 @@ export class OverworldItemfinderAndNpcStepper {
               ctx.setCutsceneLocked?.(false);
               ctx.triggerBattle?.(wildTrapMon, {
                 isRoamer: false,
+                battleType: 'TRAP',
                 onBattleEnd: () => {
                   void saveCurrentGame();
                 },
@@ -555,50 +557,22 @@ export class OverworldItemfinderAndNpcStepper {
               if (typeof ctx.setCutsceneLocked === 'function' && typeof requestAnimationFrame === 'function') {
                 ctx.setCutsceneLocked(true);
                 void (async () => {
-                  BattleAudio.playOverworldSound('EXCLAMATION');
-                  const playerSpeed = ctx.gameClock?.playerSpeed || 1;
-                  await ctx.overworldRenderer?.showExclamationBubble?.(
-                    player,
-                    Math.round(360 / playerSpeed)
-                  );
-                  const stepMs = (GridPhysics.BASE_TRAVERSAL_TIME * 1000) / playerSpeed;
-                  while (cameraGrunt.x < stopX) {
-                    const currX = cameraGrunt.x;
-                    const nextX = currX + 1;
-                    cameraGrunt.direction = 'RIGHT';
-                    cameraGrunt.targetX = nextX;
-                    cameraGrunt.targetY = gruntY;
-                    cameraGrunt.isMoving = true;
-                    cameraGrunt.progress = 0;
-                    await new Promise<void>((resolve) => {
-                      const t0 = performance.now();
-                      const animateStep = (now: number) => {
-                        const p = Math.min(1, (now - t0) / stepMs);
-                        cameraGrunt.progress = p;
-                        cameraGrunt.renderX = currX + (nextX - currX) * p;
-                        cameraGrunt.renderY = gruntY;
-                        if (p < 1) {
-                          requestAnimationFrame(animateStep);
-                        } else {
-                          cameraGrunt.x = nextX;
-                          cameraGrunt.gridX = nextX;
-                          cameraGrunt.renderX = nextX;
-                          cameraGrunt.isMoving = false;
-                          cameraGrunt.progress = 0;
-                          resolve();
-                        }
-                      };
-                      requestAnimationFrame(animateStep);
+                  try {
+                    await ScriptedWalk.showExclamation(player, ctx, 360);
+                    const approachSteps = ScriptedWalk.buildManhattanSteps(cameraGrunt.x, cameraGrunt.y, stopX, gruntY);
+                    await ScriptedWalk.walkPath(cameraGrunt, approachSteps, {
+                      speed: ctx.gameClock?.playerSpeed || 1,
+                      isWalkable: ScriptedWalk.createWalkabilityCheck(ctx.mapManager),
                     });
+                    ScriptedWalk.faceEachOther(cameraGrunt, player);
+                    openAlarmDialogueAndBattle();
+                  } catch {
+                    ctx.setCutsceneLocked?.(false);
                   }
-                  player.direction = 'LEFT';
-                  openAlarmDialogueAndBattle();
                 })();
               } else {
-                cameraGrunt.x = stopX;
-                cameraGrunt.gridX = stopX;
-                cameraGrunt.targetX = stopX;
-                cameraGrunt.renderX = stopX;
+                ScriptedWalk.snapToTile(cameraGrunt, stopX, gruntY, 'RIGHT');
+                ScriptedWalk.faceEachOther(cameraGrunt, player);
                 openAlarmDialogueAndBattle();
               }
               return true;

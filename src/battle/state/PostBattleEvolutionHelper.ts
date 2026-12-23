@@ -9,6 +9,51 @@ import { EvolutionManager } from '../../world/EvolutionManager';
 import { PokemonFactory } from '../PokemonFactory';
 
 /**
+ * Records capture or defeat flags for roaming beasts and single-encounter legendaries.
+ */
+export function recordLegendaryEncounterResolution(
+  ctx: BattleSessionContext,
+  caughtSpeciesIds: Set<string>,
+  oppSpecies: string,
+  isRoamerSpecies: boolean,
+  wasCaught: boolean
+): void {
+  if (wasCaught) {
+    caughtSpeciesIds.add(oppSpecies);
+    ctx.caughtSpecies?.add(oppSpecies);
+  }
+  if (isRoamerSpecies) {
+    if (wasCaught) {
+      ctx.roamingManager.markCaught(oppSpecies);
+      ctx.storyFlags.add(`caught_${oppSpecies}`);
+      ctx.storyFlags.add(`EVENT_CAUGHT_${oppSpecies.toUpperCase()}`);
+    } else {
+      ctx.roamingManager.markDefeated(oppSpecies);
+      ctx.storyFlags.add(`${oppSpecies}_defeated`);
+      ctx.storyFlags.add(`EVENT_FOUGHT_${oppSpecies.toUpperCase()}`);
+    }
+    ctx.overworldHUD.hideRoamerAlert();
+    ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
+  }
+  if (oppSpecies === 'suicune') {
+    ctx.storyFlags.add('suicune_caught_or_defeated');
+    ctx.storyFlags.add('EVENT_FOUGHT_SUICUNE');
+    if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_SUICUNE');
+  } else if (oppSpecies === 'lugia') {
+    ctx.storyFlags.add('lugia_defeated');
+    ctx.storyFlags.add('EVENT_FOUGHT_LUGIA');
+    if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_LUGIA');
+  } else if (oppSpecies === 'hooh') {
+    ctx.storyFlags.add('ho_oh_defeated');
+    ctx.storyFlags.add('EVENT_FOUGHT_HO_OH');
+    if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_HO_OH');
+  } else if (oppSpecies === 'celebi') {
+    ctx.storyFlags.add('EVENT_FOUGHT_CELEBI');
+    if (wasCaught) ctx.storyFlags.add('EVENT_CAUGHT_CELEBI');
+  }
+}
+
+/**
  * Checks and runs post-battle Level-Up Evolution sequences for any eligible party Pokémon.
  */
 export async function runPostBattleEvolutions(ctx: BattleSessionContext): Promise<void> {

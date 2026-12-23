@@ -43,6 +43,10 @@ export interface VolatileState {
   bideTurns: number;
   /** Accumulated direct HP damage taken while storing energy for Bide (wPlayerDamageTaken / wEnemyDamageTaken). */
   bideDamageTaken: number;
+  /** True while Rage is active (SUBSTATUS_RAGE); cleared when user selects any other move. */
+  rageActive: boolean;
+  /** Number of hits taken while Rage is active (wPlayerRageCounter / wEnemyRageCounter, 0..255). */
+  rageCounter: number;
   /** True after using Defense Curl; doubles Rollout damage (SUBSTATUS_CURLED). */
   curled: boolean;
   /** True while shrouded in Mist (SUBSTATUS_MIST); blocks foe stat-lowering effects until switch-out. */
@@ -112,6 +116,8 @@ export function createVolatileState(): VolatileState {
     rolloutCount: 0,
     bideTurns: 0,
     bideDamageTaken: 0,
+    rageActive: false,
+    rageCounter: 0,
     curled: false,
     mist: false,
     focusEnergy: false,

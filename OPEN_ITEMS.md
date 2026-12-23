@@ -1,5 +1,26 @@
 # Open items (noticed, not yet queued)
 
+## Shared scripted-walk helper & cutscene walk-ups, 2026-12-23
+- [x] Added pure-TypeScript `src/world/ScriptedWalk.ts` (zero PixiJS/DOM imports, 387 lines) supporting tile-by-tile normal walk animation (`requestAnimationFrame` interpolation + deterministic `schedule` mode), game-speed scaling (`1x`/`2x`/`3x`), `!` emotion bubble (`showExclamation`), `faceEachOther`, walkability guard (`isWalkable`), abort guard (`shouldContinue`), lockstep `follower` escort, and `withCutsceneLock` guaranteed unlock.
+- [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!` + post-battle step-aside replacing raw `setTimeout` jump/wiggle), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
+- [x] Verified against `.pokecrystal-ref/maps/` (`AzaleaTown.asm`, `CherrygroveCity.asm`, `BurnedTower1F.asm`, `OlivineCity.asm`, `CianwoodCity.asm`, `TeamRocketBaseB1F.asm`) and added `tests/world/scriptedWalkAndCutscenes.test.ts` (16 tests, 34ms).
+- [ ] `SuicuneAndBeastsCutscenes.ts` beast-leap animations and Eusine rush still use their existing `schedule` delay timings because `tests/world/suicuneAndBeastsCutscenes.test.ts` asserts the exact delay arrays verbatim (`[60, 160, 280, ...]`, `[600, 400, 500]`, `[550, 400, 450]`).
+- [ ] In `AzaleaTown.asm` and `CherrygroveCity.asm`, the rival uses `big_step` / longer off-screen approach distances; our paths start on adjacent in-bounds walkable tiles along the same corridor so Silver never spawns out of bounds or on a solid tile.
+- [ ] Live browser visual verification of the smooth walk animations and `!` bubbles has not been performed yet (verified via Vitest + `MockDomEnv` + mocked `requestAnimationFrame`).
+
+## Burned Tower 1F holes & all-map WALL-warp audit, 2026-12-23
+- [x] Fixed `burned_tower_1f.json` (and `scripts/generate-authentic-tiles.cjs`) to match `maps__BurnedTower1F.blk` + `data__tilesets__tower_collision.asm`: restored the 21 left-over G/S `WALL` tiles (`(6..7,4)`, `(12..13,4)`, `(6,5..11)`, `(13,5..9)`, `(7..11,11)`) to solid (`1`) and removed their extra `burned_tower_b1f` warps. Only `(10,9)` (hole) and `(7,15)` (ladder, paired with B1F `(7,15)`) warp to B1F.
+- [x] Added `'burned_tower_1f'` to `REBUILT_LAYOUT_MAPS` in `src/core/SaveStateReconciler.ts` so older saves standing on any of the 21 newly-solid tiles rescue to the nearest walkable 1F tile.
+- [x] Verified `burned_tower_b1f.json`: every playable tile already matches `cave_collision.asm` + `sideWalls`; the exterior `in_cave_16_16_16_16` void stays sealed (`1`). Updated `scripts/generate-authentic-tiles.cjs` B1F spec warp to `(7,15)` to match the ladder.
+- [x] Fixed `ruins_of_alph_kabuto_chamber.json` (and `scripts/generate-authentic-tiles.cjs`): removed extra warp `(5,9)` on original `WALL` tile and restored collision to `1`.
+- [ ] **Remaining walkable warps on original `WALL` tiles (left untouched; existing tests assert them or they are `changeblock` doors):**
+  - Elite Four / Champion doors (intentional `changeblock` doors in original `.asm`): `wills_room (4..5,2)`, `kogas_room (4..5,2)`, `brunos_room (4..5,2)`, `karens_room (4..5,2)`, `lances_room (4..5,1)`.
+  - `goldenrod_city (20,1)` -> `route_35_goldenrod_gate (5,7)` (original only has `(19,1)`; asserted by `tests/world/goldenrodExpansionAndGateFixes.test.ts:45-48`).
+  - `mahogany_town (3,13)` -> `mahogany_poke_center (3,7)` (duplicate of `(15,13)`; asserted by `tests/bugfixes/githubIssues67And68.test.ts:61`).
+  - `saffron_city (0,18..19)`, `(39,18..19)`, `(16..17,0)` (asserted by `tests/world/celadonAndGymErika.test.ts:104-138`; original gate warps are at `(0,24..25)`, `(39,22..23)`, and `(18,3)`).
+- [ ] **Generator note for `burned_tower_b1f`**: `scripts/generate-authentic-tiles.cjs` does not seal exterior `in_cave_16_16_16_16` void tiles to `1` on B1F, so do not overwrite `burned_tower_b1f.json` wholesale without adding void sealing.
+- [ ] Live browser visual verification of Burned Tower 1F walls and `(10,9)` hole drop has not been performed yet (verified via Vitest + `GridPhysics` / `MapManager` / `SaveStateReconciler`).
+
 ## Dataset-wide parity audit (wild tables, swarms, marts, evolutions), 2026-12-23
 - [x] Added `tests/world/originalDataDatasetsParity.test.ts` comparing all 8 datasets against vendored `scripts/pokecrystal_raw/` snapshots (copied `data__wild__swarm_water.asm`, `data__items__marts.asm`, `data__items__rooftop_sale.asm`, `data__items__bargain_shop.asm`, `data__items__buena_prizes.asm` from `.pokecrystal-ref/`).
 - [x] **Fixed data bug**: `ruins_of_alph_outside` had empty `grassEncounters: []` instead of the 21 canonical slots from `data__wild__johto_grass.asm` (Natu 18–24, Smeargle 20–22 morn/day, Wooper 22 & Quagsire 22 night). Removed the mistaken override in `scripts/sync-canonical-wild-encounters.cjs`, updated `public/assets/data/maps/ruins_of_alph_outside.json` and `public/assets/data/world_maps.json`, and verified runtime rolling across MORNING/DAY/NIGHT via `MapManager.rollWildEncounter`.
@@ -9,11 +30,9 @@
   - Headbutt & Rock Smash: 8/8 sets, 74/74 rows, 34/34 tree maps, 4/4 rock maps match `treemons.asm` / `treemon_maps.asm`.
   - Bug Contest: 10/10 rows + fallback match `bug_contest_mons.asm`.
   - Evolutions: 251/251 Gen 1–2 species in `EvolutionManager` / `@pkmn/dex` match `evos_attacks.asm`.
-  - Wild grass: 88/91 maps exact; `ruins_of_alph_inner_chamber` is a compact equivalent (1× Unown Lv. 5 w=100 vs 21× Unown Lv. 5).
-- [ ] **Extras to confirm (left in place)**:
-  - `burned_tower_b1f` extra `magmar` grass slots (3 slots: morn/day/nite Lv. 14–16 w=10; documented in `wildEncounterTimeOfDayCanon.test.ts`).
-  - `union_cave_b2f` extra `wooper` grass slot (night Lv. 18–22 w=5; documented in `wildEncounterTimeOfDayCanon.test.ts`).
-  - `route_40` (2 grass slots: tentacool, tentacruel) and `route_41` (3 grass slots: tentacool, tentacruel, mantine) on water-only routes that have no `def_grass_wildmons` in asm.
+  - Wild grass: 90/91 maps exact; `ruins_of_alph_inner_chamber` is a compact equivalent (1× Unown Lv. 5 w=100 vs 21× Unown Lv. 5).
+- [x] **Extra wild Pokémon removed (2026-12-23)**: `burned_tower_b1f` Magmar grass slots, `union_cave_b2f` Wooper grass slot, and the grass tables of the water-only `route_40` / `route_41` (their `waterEncounters` are unchanged). Removed from the sync and generator scripts too.
+- [ ] The `union_cave_b2f` fallback grass table in `scripts/generate-authentic-tiles.cjs` still lists a non-original `lapras` slot (and placeholder Quagsire/Golbat levels). The committed map JSON, which the generator keeps, does not.
 - [ ] **Needs new mechanics**:
   - **Swarms** (`data__wild__swarm_grass.asm`, `data__wild__swarm_water.asm`): no swarm runtime state, phone callback activation, or grass encounter override in `MapEncounterAndSpatialLookup.rollWildEncounter` for `dark_cave_violet_entrance` (Dunsparce) or `route_35` (Yanma); `qwilfish_swarm` / `remoraid_swarm` exist in `fishing.json` but are never activated.
   - **Per-town marts & specialty shops** (`data__items__marts.asm` 34 marts, `rooftop_sale.asm` 2 marts, `bargain_shop.asm`, `buena_prizes.asm`): `PokeMartRenderer.ts` uses a single global badge-gated catalog plus Goldenrod Dept. Store 3F/4F/5F/6F/roof and Celadon 6F vending machine (`celadon_dept_store_3f/4f/5f` titles fall through to the generic catalog). 22 canonical mart items are not sold in the global catalog: `BURN_HEAL`, `CHARCOAL`, `ENERGYPOWDER`, `ENERGY_ROOT`, `ESCAPE_ROPE`, `FLOWER_MAIL`, `FULL_HEAL`, `FULL_RESTORE`, `HEAL_POWDER`, `HYPER_POTION`, `ICE_HEAL`, `LITEBLUEMAIL`, `LOVELY_MAIL`, `MAX_POTION`, `POKE_DOLL`, `PORTRAITMAIL`, `RAGECANDYBAR`, `REVIVAL_HERB`, `SLOWPOKETAIL`, `SURF_MAIL`, `TINYMUSHROOM`, `X_ACCURACY`.
@@ -33,8 +52,8 @@
   - `route_1`: added canonical sign at `(7,27)`.
   - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
   - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
-- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **879 missing** (down from 898) and **271 extra** (down from 273):
-  - `missing_obj:npc`: 451 | `extra_obj:npc`: 217
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **878 missing** (down from 898) and **271 extra** (down from 273):
+  - `missing_obj:npc`: 450 | `extra_obj:npc`: 217
   - `missing_bg:bg`: 425 | `extra_bg:bg`: 53
   - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball — deferred because custom warehouse layout has a warp at `(2,1)`).
   - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
@@ -47,7 +66,7 @@
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
   - `MoveDeletion` (`move_deleter.asm`), `MoveTutor` (`move_tutor.asm`), `BankOfMom` (`mom.asm` / `mom_phone.asm`), `CheckForLuckyNumberWinners` / `lucky_number.asm`, `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `CheckPokerus` (`pokerus/`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `TrainerHouse`, `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `SlotMachine`, `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
 - [ ] **Partial specials/families needing parity follow-ups**:
-  - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `BuenaPrize` / `buena.asm` (fixed password & Ultra Ball extra to confirm instead of Blue Card point shop), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
+  - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
 
 ## Move effects audit follow-ups (251 moves / 135 `EFFECT_*`), 2026-12-23
 - [x] Fixed 3 effects verified against vendored original asm (`scripts/pokecrystal_raw/engine__battle__move_effects__heal_bell.asm`, `engine__battle__move_effects__psych_up.asm`, `data__moves__moves.asm`):
@@ -58,28 +77,15 @@
   - Copied `engine/battle/move_effects/bide.asm` from `.pokecrystal-ref/` into `scripts/pokecrystal_raw/engine__battle__move_effects__bide.asm`.
   - Implemented `EFFECT_BIDE` (`bide`): 2–3 turn lock (`getLockedMoveId`), `bideDamageTaken` accumulation on direct HP damage (capped at `65535`), `<USER> is storing energy!` / `<USER> unleashed energy!` texts, exact `2×` unleash damage (`resettypematchup` hits Ghosts; no crit/STAB/variation; `checkhit` on release), and `But it failed!` when 0 damage was taken.
   - Fixed `Flail` / `Reversal` (`Reversal:` has no `critical` or `damagevariation`), `Beat Up` (`BeatUp:` has no `stab`), and `Counter` / `Mirror Coat` (`Counter:` / `MirrorCoat:` have no `checkhit`, so they now bypass accuracy/evasion checks). Verified across all 19 task 119/120 moves via `tests/battle/bideAndEffectScriptsParity.test.ts` (31 tests).
-- [ ] **3 completely unimplemented move effects** (execute as plain hit / no special behavior):
-  - `EFFECT_RAGE` (`rage`): does not boost Attack +1 each time the user is hit while locked into Rage.
-  - `EFFECT_FUTURE_SIGHT` (`futuresight`): deals damage immediately instead of queuing a delayed 2-turn typeless strike.
-  - `EFFECT_PAY_DAY` (`payday`): does not scatter coins or add bonus prize money at battle end (also see Amulet Coin note below).
-- [ ] **33 secondary-effect hydration gaps** in `PokemonFactory.getMoveData` (post-damage engine already supports `secondaryStatus` and `statChanges`, but these moves are missing metadata):
-  - `EFFECT_BURN_HIT`: `fireblast` (missing 10% `BRN`).
-  - `EFFECT_FREEZE_HIT`: `icepunch`, `icebeam`, `blizzard`, `powdersnow` (missing 10% `FRZ`).
-  - `EFFECT_PARALYZE_HIT`: `thunderpunch`, `bodyslam`, `thunderbolt`, `lick` (30% vs non-Normal target), `zapcannon`, `dragonbreath` (missing `PAR`).
-  - `EFFECT_THUNDER`: `thunder` (missing 30% `PAR` secondaryStatus; weather accuracy is implemented).
-  - `EFFECT_POISON_HIT`: `smog`, `sludge`, `sludgebomb` (missing `PSN`).
-  - `EFFECT_ACCURACY_DOWN_HIT`: `octazooka` (missing `-1 acc`).
-  - `EFFECT_ATTACK_DOWN_HIT`: `aurorabeam` (missing `-1 atk`).
-  - `EFFECT_DEFENSE_DOWN_HIT`: `acid`, `irontail`, `rocksmash` (missing `-1 def`).
-  - `EFFECT_SPEED_DOWN_HIT`: `bubblebeam`, `constrict`, `bubble`, `icywind` (missing `-1 spe`).
-  - `EFFECT_SP_DEF_DOWN_HIT`: `psychic`, `crunch`, `shadowball` (missing `-1 spd`).
-  - `EFFECT_ATTACK_UP_HIT`: `metalclaw` (missing `+1 atk` self).
-  - `EFFECT_DEFENSE_UP_HIT`: `steelwing` (missing `+1 def` self).
-  - `EFFECT_ALL_UP_HIT`: `ancientpower` (missing 10% `+1` to all 5 stats on self).
-  - `EFFECT_SACRED_FIRE`: `sacredfire` (missing 50% `BRN` and thaw-user behavior).
-  - `EFFECT_FLAME_WHEEL`: `flamewheel` (missing 10% `BRN` and thaw-user behavior).
-  - `EFFECT_TRI_ATTACK`: `triattack` (missing 20% random `BRN`/`PAR`/`FRZ`).
-- [ ] Live browser visual verification of `bide`, `healbell`, `psychup`, and `feintattack`/`vitalthrow` has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
+- [x] **3 previously unimplemented move effects implemented (2026-12-23, `tests/battle/rageFutureSightPayDayAndSecondaries.test.ts`)**:
+  - Copied `rage.asm`, `future_sight.asm`, and `pay_day.asm` from `.pokecrystal-ref/engine/battle/move_effects/` into `scripts/pokecrystal_raw/`.
+  - `EFFECT_RAGE` (`rage`): sets `SUBSTATUS_RAGE` (`rageActive`), increments `rageCounter` (capped at `255`) with `<USER>'s RAGE is building!` on being hit (matching `effect_commands.asm:2425-2449`), scales Rage damage by `(rageCounter + 1)` capped at `65535`, and clears when selecting another move (`core.asm:658-664`).
+  - `EFFECT_FUTURE_SIGHT` (`futuresight`): queues a side-scoped delayed typeless strike (`futureSightTurns = 4`, strikes when decrementing `2 -> 1`, no crit/STAB/variation, hits Dark-types at 1×), prints `<USER> foresaw an attack!` / `<TARGET> was hit by FUTURE SIGHT!`, and fails while pending.
+  - `EFFECT_PAY_DAY` (`payday`): scatters `2 × user.level` coins (`Coins scattered everywhere!`), preserves `payDayMoney` across multi-Pokémon trainer swaps, doubles with Amulet Coin (`core.asm:8333`), and pays out `<PLAYER> picked up $<N>!` on player victory in `BattleSessionController.ts`.
+- [x] **33 secondary-effect hydration gaps resolved (2026-12-23, `tests/battle/rageFutureSightPayDayAndSecondaries.test.ts`)**:
+  - Added exact `data__moves__moves.asm` secondary-effect metadata in `PokemonFactory.getMoveData` (`secondaryStatus`, `statChanges.chance`, `allStatsUpChance`, `triAttackChance`, `thawsUser`) for `fireblast`, `icepunch`, `icebeam`, `blizzard`, `powdersnow`, `thunderpunch`, `bodyslam`, `thunderbolt`, `lick`, `zapcannon`, `dragonbreath`, `thunder`, `smog`, `sludge`, `sludgebomb`, `octazooka`, `aurorabeam`, `acid`, `irontail`, `rocksmash`, `bubblebeam`, `constrict`, `bubble`, `icywind`, `psychic`, `crunch`, `shadowball`, `metalclaw`, `steelwing`, `ancientpower`, `sacredfire`, `flamewheel`, and `triattack`.
+  - Updated `MovePostDamageEffects.ts` to roll `statChanges.chance ?? 1`, handle `allStatsUpChance` (5 stats +1), `triAttackChance` (random 1/3 `PAR`/`FRZ`/`BRN`), and print `was frozen solid!` for `FRZ`. Updated `BattleMoveAndItemExecutor.ts` to defrost the user on `thawsUser` (`flamewheel`, `sacredfire`).
+- [ ] Live browser visual verification of `bide`, `healbell`, `psychup`, `feintattack`/`vitalthrow`, `rage`, `futuresight`, `payday`, and newly hydrated secondary effects has not been performed yet (verified via Vitest + `MockDomEnv` FIGHT menu DOM clicks only).
 
 ## Trainer AI layers follow-ups, 2026-12-23
 - [ ] NPC definitions and interaction handlers do not yet set an explicit `trainerClass` property; `resolveTrainerClass` infers the canonical class from `trainerName`, `trainerId`, `isGymLeader`, and `inBattleTower`. Explicit `trainerClass` can be added incrementally on trainers whose names do not contain their class label.
@@ -89,15 +95,16 @@
 
 ## Passive held items follow-ups, 2026-12-23
 - [ ] Everstone egg nature inheritance: Pokémon Crystal (Gen 2) has no natures system, and Crystal Overdrive has no nature generation/breeding inheritance (`nature?: string` is only an optional display field defaulting to `'Hardy'` in `BoxManagementUI.ts`). Everstone currently blocks all evolution triggers per `engine/pokemon/evolve.asm:386`.
-- [ ] Amulet Coin & Pay Day: `engine/battle/core.asm:8333` doubles Pay Day money when `wAmuletCoin` is set; Pay Day battle money payout is not yet wired into `BattleSessionController.ts`.
-- [ ] Wild Run escape roll: `BattleStateMachine.executeRound({ type: 'RUN' })` currently always succeeds so existing tests relying on instant battle end continue to pass; Smoke Ball uses `calculateEscapeSuccess` (guaranteed escape) and emits the authentic `"<USER> fled using a SMOKE BALL!"` message in `BattleStateMachine` and `BattleSessionController`.
+- [x] Amulet Coin & Pay Day (2026-12-23, `tests/battle/rageFutureSightPayDayAndSecondaries.test.ts`): `BattleSessionController.ts` now doubles `payDayMoney` when `battleSM.amuletCoinActive` is set and pays it out on player victory (`core.asm:8326-8353`).
+- [x] Wild Run escape roll (2026-12-23, `tests/battle/specialBattleTypesAndRunEscape.test.ts`): `BattleStateMachine.executeRound({ type: 'RUN' })` now enforces `isSpecialBattleBlockingEscape(this.battleType)`, trainer battle block, Mean Look (`isTrapped`) / Wrap (`wrapTurns`) trap blocks, Smoke Ball guaranteed flee (`"<USER> fled using a SMOKE BALL!"`), and `calculateEscapeSuccess(this.rng)` (granting the enemy a counter-attack turn when a wild escape roll fails); `BattleSessionController.onRunSelected` plays the turn events when flee fails instead of closing the battle.
+- [ ] Minor `calculateEscapeSuccess` formula difference vs `engine/battle/core.asm:3755-3790`: `calculateEscapeSuccess` currently computes `floor((ps * 128) / es) + 30 * escapeAttempts >= 255` with `roll < f`, whereas `core.asm` uses `floor((ps * 32) / floor(es / 4)) + 30 * (escapeAttempts - 1) >= 256` with `roll <= f`. Kept as-is because `tests/battle/battleRoundsAndStatus.test.ts:39-46` explicitly asserts the existing formula.
 - [ ] Live browser visual verification of Amulet Coin, Cleanse Tag, Smoke Ball, Lucky Egg, and Everstone has not been performed yet (verified via Vitest only).
 
 ## Force switch & Teleport moves follow-ups, 2026-12-23
 - [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly without wiring `isTrainerBattle`, `defenderParty`, `onWildFlee`, or `onForcedSwitch`, so Roar, Whirlwind, and Teleport currently only resolve full forced-switch/wild-flee semantics in singles. In Stadium/Doubles, these moves should either be blocked or swap the targeted opponent slot with an unfielded party member without ending the battle via wild flee.
 - [ ] Known Crystal bug note: `engine/battle/move_effects/teleport.asm:66` allows wild Pokémon to always flee on Teleport regardless of level difference (`jr nc, .run_away` falls through to `.run_away`). Our implementation applies the intended failure branch (`r < floor(defender.level / 4)` -> `But it failed!`).
 - [ ] `roar`, `whirlwind`, and `teleport` keep their modern `@pkmn/dex` priority (`-6`) per the project's modern move data baseline (original Crystal `data/moves/effects_priorities.asm` gives `EFFECT_FORCE_SWITCH` priority `0`).
-- [ ] Live battle encounters (Tin Tower Suicune, Lake of Rage Red Gyarados, Ilex Celebi, trapped encounters) do not yet set `battleSM.battleType` in `BattleSessionController.ts`; the `BattleSpecialType` guard (`FORCESHINY`, `TRAP`, `CELEBI`, `SUICUNE`) is implemented in `ForceSwitchAndTeleportMoves.ts` and `BattleStateMachine.ts`.
+- [x] Live battle encounters (Tin Tower Suicune, Lake of Rage Red Gyarados, Ilex Celebi, Team Rocket Base B1F exploding traps) now pass `battleType` (`'SUICUNE'`, `'FORCESHINY'`, `'CELEBI'`, `'TRAP'`) into `BattleSessionController` and `battleSM.battleType` (2026-12-23, `tests/battle/specialBattleTypesAndRunEscape.test.ts`; copied `engine/events/celebi.asm` into `scripts/pokecrystal_raw/engine__events__celebi.asm`). Live browser visual verification has not been performed yet.
 - [ ] Live browser visual verification of Roar, Whirlwind, and Teleport (including enemy trainer drag-out animations in `BattleSessionController`) has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
 ## Copy, random-call, type-shift & sleep moves follow-ups, 2026-12-23
@@ -172,6 +179,7 @@
 - [ ] `tests/ui/levelUpMovesAndEvolvedDex.test.ts` (Rare Candy at every learnset level) can exceed the 5 s test limit when the machine is busy: it timed out once in a full run, takes about 2.1 s alone and passed on the next full run (2026-12-23). The test was not changed.
 - [x] Dark maps (the 13 `PALETTE_DARK` ones) are dark until FLASH is used from the party menu (2026-12-23, `tests/world/darkCaveLighting.test.ts`). Not looked at in a live browser.
 - [x] Time-of-day map colors (`PALETTE_AUTO`) implemented from `scripts/pokecrystal_raw/gfx__tilesets__bg_tiles.pal` and `gfx__tilesets__roofs.pal` (2026-12-23, `scripts/build-time-of-day-tiles.cjs` generated 1,777 PNGs in `public/assets/tiles_tod/{morn,day,nite}/`; `src/render/timeOfDayPalette.ts` swaps textures in place once per period change on the 76 `PALETTE_AUTO` maps in `src/world/map/clockMaps.ts`, indoor/cave maps unchanged, legacy `ambientOverlay` disabled; covered by `tests/world/timeOfDayColors.test.ts`). Not looked at in a live browser.
+- [x] Night glow overlay restricted to real Poké Mart sign tiles (`jt_18_19_17_17`, `jt_m_18_19_17_17`) in `src/render/OverworldTileLayerRenderer.ts` (2026-12-23, `tests/render/nightWindowGlow.test.ts`): removed the broad `10_11`/`11_12`/`18_19` substring match that drew pale yellow squares on Johto/Kanto/Battle Tower Outside roofs, National Park red gate tiles, and Olivine/Vermilion Port water tiles at night (verified against `scripts/pokecrystal_raw/gfx__tilesets__*_palette_map.asm` and night PNGs). Live browser check of Route 39 at night has not been performed yet.
 - [ ] Time-of-day colors follow-ups: NPC/player object palettes are not recolored for morning/night; `NationalParkBugContest` and `SafariZoneBeta` (`PALETTE_AUTO` in `maps.asm`) are not separate maps in `world_maps.json`; live browser visual verification across morning (`4:00–9:59`), day (`10:00–17:59`), and night (`18:00–3:59`) has not been performed yet.
 - [ ] Flash follow-ups: Auto-HM does not light caves by itself (a Flash user is still chosen in the party menu). Inside the Aerodactyl chamber the party-menu FLASH says "Can't use that here.", while the original opens the wall from there (our A-button interaction still does). Not copied from the original: the darkness battle transition, the two yellow tiles of the dark cave palette, black Rock Smash rocks in the dark, night colours on people after FLASH, the `SFX_FLASH` sound.
 - [ ] Dark Cave: It is drawn with the `cave` tileset files (no separate Dark Cave tileset is vendored; not checked against `gfx/tilesets.asm`). The Pharmacist does not spin in place. BlackGlasses has no held-item effect in battle.
@@ -226,7 +234,7 @@
 
 ## Map species ID normalization, 2026-12-19
 - [ ] Live browser visual verification of Nidoran♂/♀/Farfetch’d wild battles, Town Map cards, and Pokédex habitat chips has not been performed.
-- [ ] Running `scripts/sync-canonical-wild-encounters.cjs` without map ID arguments would also overwrite two unrelated maps: `burned_tower_b1f.json` (removing the documented `magmar` extra asserted by `tests/world/burnedTowerAndEcruteakGym20Bugs.test.ts`) and `ruins_of_alph_outside.json` (replacing its 0 grass encounters with the script's hardcoded `unown` override, whereas `scripts/pokecrystal_raw/data__wild__johto_grass.asm:369-395` lists Natu/Smeargle/Wooper/Quagsire).
+- [ ] Running `scripts/sync-canonical-wild-encounters.cjs` without map ID arguments would also overwrite an unrelated map: `ruins_of_alph_outside.json` (replacing its 0 grass encounters with the script's hardcoded `unown` override, whereas `scripts/pokecrystal_raw/data__wild__johto_grass.asm:369-395` lists Natu/Smeargle/Wooper/Quagsire).
 
 ## Moon Stone evolvers & trainer species IDs, 2026-12-19
 - [x] `src/world/npcs/newBarkToSproutTowerNpcs.ts` lines 532 (`sage_troy`, Lv. 7) and 556 (`elder_li`, Lv. 10) renamed from `'hoot-hoot'` to canonical `'hoothoot'` matching `scripts/pokecrystal_raw/data__trainers__parties.asm` (`TROY`, `LI`). Updated `tests/MapData.test.ts:607` per written exception and emptied pinned allowlists in `tests/battle/moonStoneAndTrainerSpeciesIds.test.ts` and `tests/world/allTrainersDexValidation.test.ts`. Verified via `tests/core/hoothootIdMigration.test.ts` (4 tests) plus legacy save migration in `SaveManager.loadGame()` and `SaveStateReconciler.hydrateGameState()`. Live browser battle inspection has not been run yet.
@@ -260,9 +268,15 @@
 - [ ] Saves made before this keep both keys, so those players still count two. Saves may also hold a Lure or Ultra Ball under `items` (the Bag shows it; it cannot be thrown) or a Master Ball under `balls.master_ball` (not recognised in battle). Nothing was migrated or removed.
 - [ ] Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
 - [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does.
-- [ ] Extras to confirm: Buena's Ultra Ball prize, Giovanni's Master Ball (Celebi memory), and the RAINBOW WING handed out at the Radio Tower.
+- [ ] Extras to confirm: Giovanni's Master Ball (Celebi memory). (The RAINBOW WING hand-out at the Radio Tower was removed on 2026-12-23; see below.)
 - [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
 - [ ] The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
+
+## Buena's password points and prize exchange, 2026-12-23
+- [x] A right password gives one Blue Card point (cap 30), one try per day; the receptionist at Radio Tower 2F (12, 7) trades points for the nine original prizes (`data/items/buena_prizes.asm`).
+- [ ] Two existing tests need a written exception (both fail now): `tests/world/aidePotionAndSingleGifts.test.ts:218` (the `Buena Ultra Ball` gift row, which no longer exists in the original) and `tests/world/originalMapEventsBaseline.json` (`radio_tower_2f.missing` still lists `obj:npc@12,7`, now filled).
+- [ ] The password is not broadcast anywhere the player can hear it (`src/ui/RadioTowerQuizUI.ts` only lists a `105.7 MHz [PASSWORD]` label on the quiz terminal), and it is always CYNDAQUIL from the original's first category (`data/radio/buenas_passwords.asm` picks one of 33 per day).
+- [ ] Not done from `maps__RadioTower2F.asm`: Buena only from 18:00, the "HELP" line and hidden receptionist during the Rocket takeover, forgetting the Blue Card, and her phone number at 30 points. Buena stands at (6, 6); the original is (14, 5).
 
 ## Lockfile sync & bun.lock check, 2026-12-19
 - [ ] `bun.lock` is unused by scripts, README, `package.json`, and `.github/workflows`, and is only read by `tests/PackageDependencies.test.ts:101`. Deleting `bun.lock` requires a written exception to remove the `bun.lock` read/assertion from that test; until then, `playwright-core` (`^1.65.1` / `1.65.1`) was added by hand, while `@vitest/coverage-v8` (`^2.1.9`) and its transitive dependencies remain missing from `bun.lock`.
@@ -299,7 +313,7 @@
 - [x] Battle level-ups and Rare Candy read level moves from the original learnsets (`levelUpMoves.generated.ts`, task 096).
 - [ ] The party menu's EVOLVE button does not add the new species to the Pokédex sets (it shows as caught only while the Pokémon is owned) and teaches no moves; the original does both after any evolution (`evolve.asm`).
 - [x] A battle that gives two or more levels offers the moves of every level gained, in order (`engine__battle__core.asm` `.level_loop`, tasks 122 / 155, 2026-12-23). Evolution learns only the current level's moves, as `engine__pokemon__evolve.asm` `.proceed` does; Rare Candy raises exactly one level, learns its moves, then evolves, as the original does (`engine__items__item_effects.asm` `RareCandyEffect`).
-- [ ] Day Care levelling teaches no moves (`DayCareManager.onStepTaken` / `withdraw`). On withdrawal the original fills in the moves of the levels gained without asking, pushing out the oldest (`FillMoves` with `wSkipMovesBeforeLevelUp`; `engine__pokemon__move_mon.asm` and `engine__pokemon__evolve.asm`).
+- [x] Day Care levelling teaches moves on withdrawal without asking, pushing out the oldest (`FillMoves` with `wSkipMovesBeforeLevelUp = TRUE`; `scripts/pokecrystal_raw/engine__pokemon__move_mon.asm:872-881` and `engine__pokemon__evolve.asm:477-594`, 2026-12-23, `tests/world/dayCareWithdrawMoves.test.ts` — 7 tests covering all 251 Gen 1–2 species via the Day-Care Lady NPC modal). Not yet checked in a live browser.
 - [x] The Rare Candy every-level test (`tests/ui/levelUpMovesAndEvolvedDex.test.ts` "teaches exactly the original moves at every learnset level of every species") timeout was raised from the default 5 s to 30000 ms (task 155, 2026-12-23) with no assertion changed.
 - [ ] `src/ui/BagAndMartUI.ts` is at its 700-line ceiling (`tests/AgentModularArchitectureSlice7.test.ts`; task 096 joined two properties onto one line to fit). Split it before adding more.
 - [ ] Escape Rope in the Kabuto chamber does not open the hidden wall (`SpecialKabutoChamber`); the wall still opens on examining it with a rope in the Bag.
@@ -648,7 +662,8 @@
 
 ## Playthrough check: New Game through Badge 4 (Ecruteak / Fog Badge), 2026-12-23
 - [x] Full headless replay (`tests/world/playthroughNewGameToMorty.test.ts`, 2 tests) completed New Game (`players_house_2f`) through all 4 badges (`zephyr`, `hive`, `plain`, `fog`), `HM05`, `HM01`, `TM31`, `TM49`, `TM45`, `TM30`, and `SQUIRTBOTTLE` with zero dead ends, softlocks, or progress blockers found.
-- [ ] **Missing non-blocking gate on Route 30:** `scripts/pokecrystal_raw/maps__Route30.asm` has `YoungsterJoey_ImportantBattleScript` (two battling youngsters blocking the west fork toward Route 31 until `EVENT_GAVE_MYSTERY_EGG_TO_ELM`). In our game, Route 30 has no blocking battle scene, so a player can walk north past Route 30 early (left unchanged because it does not block progress).
+- [x] **Route 30 west fork gate added (2026-12-23):** Added stationary battling youngster `r30_battle_youngster` at `(5, 26)` facing `UP` (`src/world/npcs/newBarkToSproutTowerNpcs.ts`, `src/world/npcs/npcStoryVisibility.ts`) with the original `YoungsterJoey_ImportantBattleScript` dialogue (`scripts/pokecrystal_raw/maps__Route30.asm:256-265`). Blocks the sole walkable north tile `(5, 26)` on the west fork toward Route 31 until `EVENT_GAVE_MYSTERY_EGG_TO_ELM` / `EVENT_ROUTE_30_BATTLE` is set (`ElmsLab.asm:341-345`); `EarlyJohtoQuestInteractions.ts` now also sets `EVENT_ROUTE_30_BATTLE` on Egg delivery. Save-safety flags (`route_31_entered`, `route_32_entered`, `route32_attendant_cleared`, `falkner_defeated`, `bugsy_defeated`, `slowpoke_well_cleared`, `EVENT_CLEARED_SLOWPOKE_WELL`) ensure saves past Route 30 are never blocked; `OverworldWarpAndMapTransitionController.ts` now sets `route_31_entered` when entering `route_31`. Removed `obj:npc@5,26` from `tests/world/originalMapEventsBaseline.json` (`878 -> 877` missing). Covered by `tests/world/route30BattleGate.test.ts` (14 tests).
+- [ ] Route 30 gate follow-up: the two battling Rattata `SPRITE_MONSTER` props at `(5, 24)` and `(5, 25)` are not spawned (no `rattata` / `monster` overworld sprite sheet exists in `public/assets/sprites/characters/`), and the cutscene tackle animation is static dialogue only. Not yet inspected in a live browser.
 - [ ] Headless test forces battles to a win and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 4 has not been run yet.
 
 ## Playthrough check: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Rising Badge), 2026-12-23
@@ -714,3 +729,17 @@
 - [x] `HELD_CLEANSE_TAG` (Cleanse Tag) is now wired into overworld encounter rolling (`OverworldTickerCoordinator.ts` + `MapManager.ts` / `MapEncounterAndSpatialLookup.ts`).
 - [ ] Non-`HELD_*` Crystal special held items not covered by `data/items/attributes.asm`'s held effect byte: `BERSERK_GENE` (switch-in +2 Atk and confuse, consumed) is not yet wired into switch-in (`LUCKY_EGG` 1.5× EXP gain is now wired in `PokemonExpAndBadgeScaling.ts`).
 - [ ] Live browser visual verification of held item battle messages (`LEFTOVERS`, `QUICK CLAW`, `FOCUS BAND`, `MYSTERYBERRY`, confusion berries) has not been performed yet.
+
+## Radio Tower Rainbow Wing removal, 2026-12-23
+- [x] Removed `rainbow-wing` hand-out (item, dialogue, toast) from `src/world/interactions/MidToLateJohtoQuestInteractions.ts` (`ARCHER_EVENT` / `archer_radio_3f`, which is registered before `GoldenrodTakeoverInteractions.ts` in `src/world/interactions/index.ts`) and removed `rainbow-wing` from Mission `M09` rewards in `src/world/missions/earlyJohtoMissions.ts`. Matches `scripts/pokecrystal_raw/maps__RadioTower5F.asm:123` (Director gives only `CLEAR_BELL`); the Rainbow Wing comes from the Tin Tower sages (`maps__TinTower1F.asm:196`, `TinTowerHoOhInteractions.ts`). Saves that already hold `rainbow-wing` keep it without duplication. Covered by `tests/world/radioTowerNoRainbowWing.test.ts` (7 tests).
+- [ ] `src/world/missions/midToLateJohtoMissions.ts:57` (Mission `M11`, "The Crystal Beast") still lists `{ type: 'ITEM', value: 'rainbow-wing', label: '🌈 HO-OH CLEARANCE' }` as display metadata on a mission completed at `suicune_caught_or_defeated`, though the Tin Tower sages actually bestow the Rainbow Wing only after all three legendary beasts (Suicune, Raikou, Entei) are mastered.
+
+## Olivine Rival & Scripted Scene Speaker Visibility, 2026-12-23
+- [x] Implemented full `OlivineCity.asm` parity in `StoryCutscenes.triggerOlivineRivalConfrontation`: Silver (`olivine_rival_cutscene`, sprite `silver`) spawns at `(10, 11)` facing `DOWN`, walks the exact Top (`(13, 12)`) or Bottom (`(13, 13)`) approach path, speaks, player steps aside (`DOWN` for Top, `UP` for Bottom), Silver walks off-screen (`RIGHT×6`, `UP×6` / `UP×5`) and disappears. Input stays locked throughout and always unlocks (including on error or mid-scene map change/reload).
+- [x] `OverworldWarpAndMapTransitionController.resetMapNpcsToOrigin` strips all temporary `*_cutscene` NPCs on map change/reload so cutscene sprites never linger.
+- [x] `SuicuneAndBeastsCutscenes.triggerCianwoodSuicuneAndEusine` now moves `cianwood_eusine` up from `(11, 21)` to `(11, 17)` facing `UP` when he begins speaking.
+- [x] `StoryCutscenes.triggerCherrygroveRivalAmbush` now calls `storyFlags.bumpVersion?.()` when adding/removing `cherrygrove_rival_cutscene`.
+- [x] Covered by `tests/world/olivineRivalCutscene.test.ts` (4 tests, 21ms).
+- [ ] Live browser visual verification of the Olivine Rival animation (sprite rendering, step pacing, camera centering, and emotion bubble timing) and Cianwood Eusine step-up has not been performed yet.
+- [ ] `CianwoodCity.asm` animates Eusine walking 4 steps UP (`CianwoodCityEusineApproachMovement`) and 4 steps DOWN (`CianwoodCityEusineDepartMovement`); currently he snaps to `(11, 17)` synchronously on `onSuicuneFinished` to preserve existing timer-budget expectations in `cianwoodCityAndPharmacy.test.ts` and `suicuneAndBeastsCutscenes.test.ts`.
+- [ ] Not every single secondary NPC dialogue in `src/world/interactions/` was individually re-audited against `.pokecrystal-ref/` for walk-up animations; only the scripted rival, Rocket, Lance, Eusine, Suicune, and professor scenes were checked for on-screen speaker presence.

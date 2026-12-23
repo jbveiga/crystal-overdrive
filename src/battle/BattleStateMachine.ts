@@ -10,7 +10,11 @@
 import type { PokemonInstance, MoveData, PokemonType } from '../types/game';
 import { DamageCalculator } from './DamageCalculator';
 import { PokemonFactory } from './PokemonFactory';
-import { executeBagCatchRound, executeUseItemRound } from './state/BattleBagAndItemTurn';
+import {
+  executeBagCatchRound,
+  executeRunRound,
+  executeUseItemRound,
+} from './state/BattleBagAndItemTurn';
 import {
   SPREAD_MOVE_IDS,
   getWeatherDamageMultiplier as calculateWeatherMultiplier,
@@ -25,6 +29,7 @@ import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMove
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
 import {
   createBattleSidesState,
+  tickFutureSightSide,
   tickSideScreens,
   type BattleSidesState,
 } from './state/FieldAndSupportMoves';
@@ -36,15 +41,8 @@ import {
   getEncoreForcedMoveId,
   tickEncoreEndOfTurn,
 } from './state/DisruptionAndSwitchMoves';
-import {
-  executeForcedSwitchSwap,
-  type BattleSpecialType,
-} from './state/ForceSwitchAndTeleportMoves';
-import {
-  hasAmuletCoin,
-  hasSmokeBall,
-  rollQuickClaw,
-} from './state/HeldItemEffects';
+import { executeForcedSwitchSwap, type BattleSpecialType } from './state/ForceSwitchAndTeleportMoves';
+import { hasAmuletCoin, hasSmokeBall, rollQuickClaw } from './state/HeldItemEffects';
 import {
   applyTrainerAIOptions,
   chooseEnemyMoveId,
@@ -102,6 +100,8 @@ export class BattleStateMachine {
   public isBattleOver: boolean = false;
   /** Set true if any player Pokémon participates while holding Amulet Coin (HELD_AMULET_COIN). */
   public amuletCoinActive: boolean = false;
+  /** Accumulated Pay Day coins (wPayDayMoney), paid out on player victory (doubled by Amulet Coin). */
+  public payDayMoney: number = 0;
   public furyCutterStreaks: Map<string, number> = new Map();
   /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
   public volatiles: Map<string, VolatileState> = new Map();
@@ -217,25 +217,27 @@ export class BattleStateMachine {
     }
     const events: BattleEvent[] = [];
 
-    // 1. Handle Run action
+    // 1. Handle Run action (engine/battle/core.asm TryToRunAwayFromBattle)
     if (playerAction.type === 'RUN') {
-      this.escapeAttempts++;
-      const usedSmokeBall = hasSmokeBall(this.playerPokemon);
-      events.push({ type: 'FLEE', runnerId: this.playerPokemon.uid, success: true });
-      events.push({
-        type: 'MESSAGE',
-        text: usedSmokeBall
-          ? `${this.playerPokemon.nickname} fled using a SMOKE BALL!`
-          : 'Got away safely!',
-      });
-      this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
+      return executeRunRound({
+        turnCount: this.turnCount,
+        battleType: this.battleType,
+        isTrainerBattle: Boolean(this.enemyParty),
+        playerPokemon: this.playerPokemon,
+        enemyPokemon: this.enemyPokemon,
+        playerVolatiles: this.volatiles.get(this.playerPokemon.uid),
+        rng: this.rng,
         events,
-        isBattleOver: true,
-        winner: 'NONE',
-      };
+        calculateEscapeSuccess: (rng) => this.calculateEscapeSuccess(rng),
+        executeMove: (attacker, defender, move, evts) =>
+          this.executeMove(attacker, defender, move, evts),
+        checkFaints: (evts) => this.checkFaints(evts),
+        applyEndOfTurnResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+        onBattleEnd: () => {
+          this.isBattleOver = true;
+          this.restoreAllBackups();
+        },
+      });
     }
 
     // core.asm ParsePlayerAction .reset_bide: using an item or ball ends Bide
@@ -665,6 +667,8 @@ export class BattleStateMachine {
       },
     });
     tickEncoreEndOfTurn(combatants, this.volatiles, events);
+    tickFutureSightSide(this.sides.player, this.enemyPokemon, this.volatiles, events);
+    tickFutureSightSide(this.sides.enemy, this.playerPokemon, this.volatiles, events);
     tickSideScreens(this.sides, events);
     clearEndOfTurnProtectAndEndure(this.volatiles);
   }
@@ -718,6 +722,7 @@ export class BattleStateMachine {
       defenderParty: isDefenderPlayerSide ? (this.playerParty ?? [defender]) : this.enemyParty,
       onWildFlee: (runnerId) => { events.push({ type: 'FLEE', runnerId, success: true }); this.isBattleOver = true; },
       onForcedSwitch: (incoming) => executeForcedSwitchSwap({ state: this, defender, incoming, isDefenderPlayerSide, events }),
+      onPayDay: (coins) => { this.payDayMoney += coins; },
     });
     for (let i = firstNewEvent; i < events.length; i++) {
       const ev = events[i];

@@ -52,7 +52,7 @@ export function bestowRainbowWing(
   ctx.storyFlags.add('has_rainbow_wing');
   ctx.storyFlags.add('EVENT_GOT_RAINBOW_WING');
   if (Array.isArray(ctx.inventory?.keyItems)) {
-    // The Radio Tower hand-out may already have stored it as `rainbow-wing`
+    // Earlier saves from the old Radio Tower hand-out may already have stored it as `rainbow-wing`
     if (!ctx.inventory.keyItems.some((k) => k.toLowerCase().replace(/[^a-z]/g, '') === 'rainbowwing')) {
       ctx.inventory.keyItems.push('RAINBOW WING');
     }
