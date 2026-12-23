@@ -90,6 +90,9 @@ export type BattleEvent =
 
 
 export class BattleStateMachine {
+  /** Whole teams, for Beat Up. enemyParty stays unset for a wild Pokémon. */
+  public playerParty?: PokemonInstance[];
+  public enemyParty?: PokemonInstance[];
   public playerPokemon: PokemonInstance;
   public enemyPokemon: PokemonInstance;
   public playerPartner?: PokemonInstance;
@@ -538,6 +541,10 @@ export class BattleStateMachine {
       spreadMultiplier,
       furyCutterStreaks: this.furyCutterStreaks,
       weather: this.stadiumRules?.weather,
+      attackerParty:
+        attacker === this.playerPokemon || attacker === this.playerPartner
+          ? (this.playerParty ?? [attacker])
+          : this.enemyParty,
     });
   }
 

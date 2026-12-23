@@ -12,6 +12,7 @@ import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
 import { EffectivenessHelper } from '../EffectivenessHelper';
 import { PokemonFactory } from '../PokemonFactory';
+import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -64,6 +65,8 @@ export interface ExecuteMoveParams {
   spreadMultiplier?: number;
   furyCutterStreaks: Map<string, number>;
   weather?: StadiumWeather;
+  /** The attacker's whole team, for Beat Up. Absent for a wild Pokémon. */
+  attackerParty?: PokemonInstance[];
 }
 
 /**
@@ -77,6 +80,7 @@ export function executeMove({
   spreadMultiplier = 1.0,
   furyCutterStreaks,
   weather = 'NONE',
+  attackerParty,
 }: ExecuteMoveParams): void {
   // 1. Sleep Check
   if (attacker.status === 'SLP') {
@@ -294,8 +298,16 @@ export function executeMove({
     return;
   }
 
+  // 7c. Beat Up strikes once per team member
+  if (move.id === 'beatup') {
+    executeBeatUp(attacker, defender, move, attackerParty, events);
+    return;
+  }
+
   // 8. Calculate & Apply Direct Damage (including TM49 Fury Cutter consecutive streak doubling, Weather & Spread modifiers)
-  let effectiveMove = move;
+  const resolvedMove = resolveVariablePower(attacker, defender, move, events);
+  if (!resolvedMove) return;
+  let effectiveMove = resolvedMove;
   if (move.id === 'furycutter') {
     const streak = furyCutterStreaks.get(attacker.uid) ?? 0;
     const scaledPower = Math.min(160, move.power * Math.pow(2, streak));
@@ -321,6 +333,8 @@ export function executeMove({
       fixVal = attacker.level || 50;
     } else if (move.fixedDamage === 'half_current_hp') {
       fixVal = Math.max(1, Math.floor(defender.currentHp / 2));
+    } else if (move.fixedDamage === 'psywave') {
+      fixVal = psywaveDamage(attacker.level);
     } else if (typeof move.fixedDamage === 'number') {
       fixVal = move.fixedDamage;
     }

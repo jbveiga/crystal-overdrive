@@ -237,6 +237,20 @@ export class PokemonFactory {
       fixedDamage = 20;
     } else if (dexMove.id === 'superfang') {
       fixedDamage = 'half_current_hp';
+    } else if (dexMove.id === 'psywave') {
+      fixedDamage = 'psywave';
+    }
+
+    // Gen 2 values where the current Dex differs (data/moves/moves.asm)
+    let power = dexMove.basePower;
+    let accuracy = typeof dexMove.accuracy === 'number' ? dexMove.accuracy : 100;
+    if (dexMove.id === 'lowkick') {
+      power = 50;
+      accuracy = 90;
+    } else if (dexMove.id === 'psywave') {
+      accuracy = 80;
+    } else if (dexMove.id === 'beatup') {
+      power = 10;
     }
 
     const moveObj: MoveData = {
@@ -244,8 +258,8 @@ export class PokemonFactory {
       name: dexMove.name,
       type,
       category,
-      power: dexMove.basePower,
-      accuracy: typeof dexMove.accuracy === 'number' ? dexMove.accuracy : 100,
+      power,
+      accuracy,
       pp: dexMove.pp,
       priority: dexMove.priority,
       leavesOneHp,

@@ -126,12 +126,8 @@ export class BattleSessionController {
       ctx.healPlayerParty();
       activePlayerPokemon = ctx.playerParty.find((p) => !p.isEgg) || ctx.playerParty[0];
     }
-    let battleSM = new BattleStateMachine(
-      activePlayerPokemon,
-      opponentPokemon,
-      options.isRoamer,
-      options.doubleConfig
-    );
+    const teams = { playerParty: ctx.playerParty, enemyParty: options.isTrainer ? (options.trainerTeam ?? [opponentPokemon]) : undefined };
+    let battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, options.isRoamer, options.doubleConfig), teams);
 
     ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
     ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
@@ -542,7 +538,7 @@ export class BattleSessionController {
             opponentPokemon = remainingTrainerParty.shift()!;
             opponentPokemon.isTrapped = false;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
-            battleSM = new BattleStateMachine(activePlayerPokemon, opponentPokemon, false);
+            battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
             await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
             await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
             bindBattleHudForActiveFoe();

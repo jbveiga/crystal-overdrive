@@ -465,3 +465,11 @@
 - [x] 19 indoor tiles had their shades swapped (light drawn as dark) and were regenerated from the original sheets: 2 `traditional_house` (Wise Trio's Room mat), 3 `ruins_of_alph`, 14 `tower` (Tin Tower, added before 2026-12-22, same cause). Both Tin Tower build scripts are fixed.
 - [ ] Outdoor tile pixels (`jt_*`, `jt_m_*`, `kt_*`, `park_*`, `bto_*`) are not covered by `indoorTileArtMatchesTileset.test.ts`; none was added since 2026-12-22.
 - [ ] The regenerated rooms have not been looked at in a live browser (tile PNGs inspected and compared by test only).
+
+## Variable power moves, 2026-12-23
+- [ ] `data/moves/effects.asm` is not vendored, so which of critical hit, damage variation, STAB and type immunity apply to Flail, Reversal, Present, Psywave and Beat Up is unverified. They use the normal damage pipeline (Psywave behaves like the other fixed-damage moves and ignores Dark immunity).
+- [ ] No flinch mechanic exists, so Low Kick's 30% flinch (and every other flinch move) does nothing extra.
+- [ ] No Dig/Fly semi-invulnerable turn exists, so Magnitude's double damage against an underground target is not implemented.
+- [ ] The Present text for a full-HP target, the healed text and the `percent` macro (assumed `n * 255 / 100`) are not in `scripts/pokecrystal_raw`.
+- [ ] Beat Up reads base stats from the Gen 2 Dex; the rest of the game's species stats come from the current-generation Dex, and most move accuracy/power values are not checked against `moves.asm` (only these nine).
+- [ ] Not checked in a live browser (Vitest mock DOM only).

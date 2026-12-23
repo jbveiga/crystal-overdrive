@@ -43,7 +43,7 @@ export interface MoveData {
   healFraction?: number;
   drainFraction?: number;
   recoilFraction?: number;
-  fixedDamage?: number | 'level' | 'half_current_hp';
+  fixedDamage?: number | 'level' | 'half_current_hp' | 'psywave';
   isWeatherHeal?: boolean;
   isRest?: boolean;
 }
