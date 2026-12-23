@@ -28,6 +28,7 @@ import {
   tickSideScreens,
   type BattleSidesState,
 } from './state/FieldAndSupportMoves';
+import { applySpikesOnSwitch } from './state/ResidualAndHazardMoves';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -246,6 +247,10 @@ export class BattleStateMachine {
       events.push({ type: 'MESSAGE', text: `${oldName}, switch out! Come back!` });
       events.push({ type: 'SWITCH', newPokemon: this.playerPokemon });
       events.push({ type: 'MESSAGE', text: `Go! ${this.playerPokemon.nickname}!` });
+
+      applySpikesOnSwitch(this.playerPokemon, this.sides.player, events);
+      const faintAfterSpikes = this.checkFaints(events);
+      if (faintAfterSpikes) return faintAfterSpikes;
 
       // Enemy acts after player switches
       const enemyMoves = this.enemyPokemon.moves;
@@ -586,6 +591,14 @@ export class BattleStateMachine {
       weather: this.stadiumRules?.weather,
       isDoubleBattle: this.isDoubleBattle,
       events,
+      volatiles: this.volatiles,
+      getOpponent: (pkmn) => {
+        const isPlayerSide = pkmn === this.playerPokemon || pkmn === this.playerPartner;
+        if (isPlayerSide) {
+          return this.enemyPokemon.currentHp > 0 ? this.enemyPokemon : this.enemyPartner;
+        }
+        return this.playerPokemon.currentHp > 0 ? this.playerPokemon : this.playerPartner;
+      },
     });
     tickSideScreens(this.sides, events);
     clearEndOfTurnProtectAndEndure(this.volatiles);

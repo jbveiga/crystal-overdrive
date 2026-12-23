@@ -10,6 +10,7 @@ import type { BattleEvent } from '../BattleStateMachine';
 import { PokemonFactory } from '../PokemonFactory';
 import { isMistActive, isSafeguardActive, type SideScreensState } from './FieldAndSupportMoves';
 import { handleRechargeAfterMove } from './MultiTurnMoves';
+import { applyRapidSpinClear, tryApplyWrapTrap } from './ResidualAndHazardMoves';
 import { tryApplyFlinch, tryInflictConfusion, type VolatileState } from './VolatileStatus';
 
 export interface ApplyPostDamageEffectsParams {
@@ -24,6 +25,7 @@ export interface ApplyPostDamageEffectsParams {
   statLabels: Record<StatId, string>;
   attackerVolatile?: VolatileState;
   defenderVolatile?: VolatileState;
+  attackerScreens?: SideScreensState;
   defenderScreens?: SideScreensState;
 }
 
@@ -43,6 +45,7 @@ export function applyPostDamageEffects({
   statLabels,
   attackerVolatile,
   defenderVolatile,
+  attackerScreens,
   defenderScreens,
 }: ApplyPostDamageEffectsParams): void {
   // Drain Effect (Absorb, Mega Drain, Giga Drain, Leech Life, Dream Eater) — cannot drain from a Substitute
@@ -161,6 +164,12 @@ export function applyPostDamageEffects({
 
   // Hyper Beam: must recharge next turn (Gen 2 sets SUBSTATUS_RECHARGE on hit or miss)
   handleRechargeAfterMove(attackerVolatile, move);
+
+  // Wrap-family partial trapping (Bind, Wrap, Fire Spin, Clamp, Whirlpool)
+  tryApplyWrapTrap(attacker, defender, move, events, defenderVolatile, effectiveness, hitSubstitute);
+
+  // Rapid Spin hazard clearing (Leech Seed, Spikes, Wrap)
+  applyRapidSpinClear(attacker, defender, move, events, attackerVolatile, attackerScreens, effectiveness);
 
   // 10b. Secondary Volatile Effects (Flinch & Confusion on damaging moves)
   if (!hitSubstitute && defender.currentHp > 0 && effectiveness > 0 && defenderVolatile) {

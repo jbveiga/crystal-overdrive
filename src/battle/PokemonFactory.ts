@@ -219,7 +219,7 @@ export class PokemonFactory {
     }
 
     // Dynamically hydrate stat boosts & status conditions from @pkmn/dex for all remaining moves
-    if (!statChanges && dexMove.boosts) {
+    if (!statChanges && dexMove.boosts && dexMove.id !== 'curse') {
       const statMap: Record<string, 'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'acc' | 'eva'> = {
         atk: 'atk', def: 'def', spa: 'spa', spd: 'spd', spe: 'spe', accuracy: 'acc', evasion: 'eva',
       };
@@ -233,7 +233,7 @@ export class PokemonFactory {
     }
     if (!inflictsStatus && dexMove.status) {
       const statusMap: Record<string, StatusCondition> = {
-        par: 'PAR', slp: 'SLP', psn: 'PSN', tox: 'PSN', brn: 'BRN', frz: 'FRZ',
+        par: 'PAR', slp: 'SLP', psn: 'PSN', tox: 'TOX', brn: 'BRN', frz: 'FRZ',
       };
       if (statusMap[dexMove.status]) {
         inflictsStatus = statusMap[dexMove.status];

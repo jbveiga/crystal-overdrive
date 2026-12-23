@@ -28,6 +28,7 @@ export interface SideScreensState {
   reflectTurns: number;
   lightScreenTurns: number;
   safeguardTurns: number;
+  spikes: boolean;
 }
 
 export interface BattleSidesState {
@@ -40,6 +41,7 @@ export function createSideScreensState(): SideScreensState {
     reflectTurns: 0,
     lightScreenTurns: 0,
     safeguardTurns: 0,
+    spikes: false,
   };
 }
 

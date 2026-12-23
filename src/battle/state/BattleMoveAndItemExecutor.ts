@@ -51,6 +51,11 @@ import {
   PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS,
   resetProtectCountIfOtherMove,
 } from './ProtectAndSubstituteMoves';
+import {
+  executeResidualOrHazardMove,
+  RESIDUAL_AND_HAZARD_MOVE_IDS,
+  SELF_OR_FIELD_HAZARD_MOVE_IDS,
+} from './ResidualAndHazardMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -161,6 +166,7 @@ export function executeMove({
       return;
     } else {
       attacker.status = 'NONE';
+      if (attackerVolatile) attackerVolatile.nightmare = false;
       clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
       events.push({
         type: 'STATUS',
@@ -249,7 +255,8 @@ export function executeMove({
     (move.statChanges?.target === 'self' ||
       move.healFraction !== undefined ||
       move.isRest ||
-      SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id));
+      SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id) ||
+      SELF_OR_FIELD_HAZARD_MOVE_IDS.has(move.id));
 
   // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
   if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
@@ -321,6 +328,24 @@ export function executeMove({
       defenderVolatile,
       attackerScreens,
       allCombatants,
+    })
+  ) {
+    return;
+  }
+
+  // 4c. Residual, Hazard, and Song Moves (Leech Seed, Nightmare, Curse, Spikes, Perish Song)
+  if (
+    RESIDUAL_AND_HAZARD_MOVE_IDS.has(move.id) &&
+    executeResidualOrHazardMove({
+      attacker,
+      defender,
+      move,
+      events,
+      attackerVolatile,
+      defenderVolatile,
+      defenderScreens,
+      allCombatants,
+      volatiles,
     })
   ) {
     return;
@@ -482,6 +507,9 @@ export function executeMove({
     if (move.inflictsStatus === 'SLP') {
       defender.sleepTurns = 1 + Math.floor(Math.random() * 2);
     }
+    if (move.inflictsStatus === 'TOX' && defenderVolatile) {
+      defenderVolatile.toxicCount = 0;
+    }
     events.push({
       type: 'STATUS',
       targetId: defender.uid,
@@ -491,11 +519,16 @@ export function executeMove({
       PAR: 'is paralyzed! It may be unable to move!',
       SLP: 'fell asleep!',
       PSN: 'was poisoned!',
+      TOX: 'badly poisoned!',
       BRN: 'was burned!',
     };
+    const msg =
+      move.inflictsStatus === 'TOX'
+        ? `${defender.nickname}'s badly poisoned!`
+        : `${defender.nickname} ${statusTextMap[move.inflictsStatus] || 'was afflicted!'}`;
     events.push({
       type: 'MESSAGE',
-      text: `${defender.nickname} ${statusTextMap[move.inflictsStatus] || 'was afflicted!'}`,
+      text: msg,
     });
     return;
   }
@@ -646,6 +679,7 @@ export function executeMove({
     statLabels: STAT_LABELS,
     attackerVolatile,
     defenderVolatile,
+    attackerScreens,
     defenderScreens,
   });
 }

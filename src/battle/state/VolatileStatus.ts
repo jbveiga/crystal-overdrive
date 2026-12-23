@@ -48,6 +48,20 @@ export interface VolatileState {
   protectCount: number;
   /** Remaining HP of active Substitute (wPlayerSubstituteHP / wEnemySubstituteHP); 0 when none. */
   substituteHp: number;
+  /** True while afflicted by Leech Seed (SUBSTATUS_LEECH_SEED). */
+  leechSeed: boolean;
+  /** Escalating Toxic counter (wPlayerToxicCount / wEnemyToxicCount); incremented before each hit. */
+  toxicCount: number;
+  /** True while afflicted by Nightmare (SUBSTATUS_NIGHTMARE); cleared on wake-up or status cure. */
+  nightmare: boolean;
+  /** True while afflicted by Ghost-type Curse (SUBSTATUS_CURSE). */
+  cursed: boolean;
+  /** Remaining turns of Wrap-family trap (wPlayerWrapCount / wEnemyWrapCount); 0 when free. */
+  wrapTurns: number;
+  /** Name of the active trapping move (e.g. BIND, WRAP, FIRE SPIN, CLAMP, WHIRLPOOL). */
+  trappingMoveName: string | null;
+  /** Perish Song countdown (wPlayerPerishCount / wEnemyPerishCount); 0 when inactive, 4 on infliction. */
+  perishCount: number;
 }
 
 export function createVolatileState(): VolatileState {
@@ -70,6 +84,13 @@ export function createVolatileState(): VolatileState {
     enduring: false,
     protectCount: 0,
     substituteHp: 0,
+    leechSeed: false,
+    toxicCount: 0,
+    nightmare: false,
+    cursed: false,
+    wrapTurns: 0,
+    trappingMoveName: null,
+    perishCount: 0,
   };
 }
 
