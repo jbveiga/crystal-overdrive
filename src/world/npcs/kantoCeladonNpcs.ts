@@ -38,7 +38,9 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           defeatPages: ['S-sorry!'],
           trainerTeam: [
             { speciesId: 'koffing', level: 27, moves: ['tackle', 'smog', 'poisongas'] },
-            { speciesId: 'koffing', level: 27, moves: ['tackle', 'smog', 'poisongas'] },
+            { speciesId: 'koffing', level: 28, moves: ['tackle', 'smog', 'poisongas'] },
+            { speciesId: 'koffing', level: 29, moves: ['tackle', 'smog', 'poisongas'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'smog', 'poisongas'] },
           ],
         }
       ),

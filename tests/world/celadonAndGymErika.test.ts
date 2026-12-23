@@ -304,7 +304,13 @@ describe('TICKET-WORLD-CELADON-AND-GYM-ERIKA-01: Celadon City, Celadon Gym & Rou
 
       const dwayne = r8Trainers.find((t) => t.trainerId === 'biker_dwayne')!;
       expect(dwayne).toBeDefined();
-      expect(dwayne.trainerTeam?.length).toBe(2);
+      expect(dwayne.trainerTeam?.length).toBe(4);
+      expect(dwayne.trainerTeam?.map((m) => [m.speciesId, m.level])).toEqual([
+        ['koffing', 27],
+        ['koffing', 28],
+        ['koffing', 29],
+        ['koffing', 30],
+      ]);
 
       const harris = r8Trainers.find((t) => t.trainerId === 'biker_harris')!;
       expect(harris).toBeDefined();

@@ -94,7 +94,6 @@ const LEADERS_AND_E4 = new Set([
  * existing tests that contradict `data__trainers__parties.asm`.
  */
 const KNOWN_PENDING_MISMATCHES = new Set([
-  'route_8_dwayne',
 ]);
 
 /**
