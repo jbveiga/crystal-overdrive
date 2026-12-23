@@ -62,6 +62,8 @@ export interface VolatileState {
   trappingMoveName: string | null;
   /** Perish Song countdown (wPlayerPerishCount / wEnemyPerishCount); 0 when inactive, 4 on infliction. */
   perishCount: number;
+  /** True while Destiny Bond is active (SUBSTATUS_DESTINY_BOND); cleared at start of user's next turn. */
+  destinyBond: boolean;
 }
 
 export function createVolatileState(): VolatileState {
@@ -91,6 +93,7 @@ export function createVolatileState(): VolatileState {
     wrapTurns: 0,
     trappingMoveName: null,
     perishCount: 0,
+    destinyBond: false,
   };
 }
 

@@ -15,55 +15,14 @@ import { PokemonFactory } from '../PokemonFactory';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
 import { executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, type HitRecord } from './OhkoAndCounterMoves';
 import { executeMultiHitMove } from './MultiHitMoves';
-import {
-  checkVolatileTurnBlockers,
-  getVolatile,
-  tryInflictConfusion,
-  type VolatileState,
-} from './VolatileStatus';
+import { checkVolatileTurnBlockers, getVolatile, tryInflictConfusion, type VolatileState } from './VolatileStatus';
 import { applyPostDamageEffects } from './MovePostDamageEffects';
-import {
-  consumeLockOnGuaranteedHit,
-  executeFieldOrSupportMove,
-  FIELD_AND_SUPPORT_MOVE_IDS,
-  isMistActive,
-  isSafeguardActive,
-  SELF_OR_FIELD_SUPPORT_MOVE_IDS,
-  type SideScreensState,
-} from './FieldAndSupportMoves';
-import {
-  applyRolloutOnHit,
-  checkSemiInvulnerableMiss,
-  clearMultiTurnOnCantMove,
-  clearRolloutOnMiss,
-  getSemiInvulnerableDamageMultiplier,
-  handleChargeTurn,
-  handleDefenseCurlUsed,
-  handleRampageBeforeAttack,
-  handleRechargeAfterMove,
-  handleRechargeBeforeTurn,
-} from './MultiTurnMoves';
-import {
-  applyDamageWithSubstituteAndEndure,
-  checkDefenderProtected,
-  executeProtectEndureOrSubstitute,
-  hasActiveSubstitute,
-  PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS,
-  resetProtectCountIfOtherMove,
-} from './ProtectAndSubstituteMoves';
-import {
-  executeResidualOrHazardMove,
-  RESIDUAL_AND_HAZARD_MOVE_IDS,
-  SELF_OR_FIELD_HAZARD_MOVE_IDS,
-} from './ResidualAndHazardMoves';
-import {
-  executeWeatherMove,
-  getThunderWeatherAccuracy,
-  getWeatherDamageMultiplier,
-  isFreezeBlockedByWeather,
-  WEATHER_MOVE_IDS,
-  type WeatherState,
-} from './WeatherMoves';
+import { consumeLockOnGuaranteedHit, executeFieldOrSupportMove, FIELD_AND_SUPPORT_MOVE_IDS, isMistActive, isSafeguardActive, SELF_OR_FIELD_SUPPORT_MOVE_IDS, type SideScreensState } from './FieldAndSupportMoves';
+import { applyRolloutOnHit, checkSemiInvulnerableMiss, clearMultiTurnOnCantMove, clearRolloutOnMiss, getSemiInvulnerableDamageMultiplier, handleChargeTurn, handleDefenseCurlUsed, handleRampageBeforeAttack, handleRechargeAfterMove, handleRechargeBeforeTurn } from './MultiTurnMoves';
+import { applyDamageWithSubstituteAndEndure, checkDefenderProtected, executeProtectEndureOrSubstitute, hasActiveSubstitute, PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS, resetProtectCountIfOtherMove } from './ProtectAndSubstituteMoves';
+import { executeResidualOrHazardMove, RESIDUAL_AND_HAZARD_MOVE_IDS, SELF_OR_FIELD_HAZARD_MOVE_IDS } from './ResidualAndHazardMoves';
+import { executeWeatherMove, getThunderWeatherAccuracy, getWeatherDamageMultiplier, isFreezeBlockedByWeather, WEATHER_MOVE_IDS, type WeatherState } from './WeatherMoves';
+import { applyJumpKickCrash, applySelfdestructUserFaint, checkDreamEaterCanHit, clearDestinyBond, executeSpecialOutcomeMove, isSelfdestructMove, SPECIAL_OUTCOME_MOVE_IDS, SPECIAL_OUTCOME_SELF_STATUS_IDS } from './SpecialOutcomeMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -142,6 +101,9 @@ export function executeMove({
   const activeWeather = weatherState?.weather ?? weather;
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
   const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
+
+  // Clear attacker's previous-turn Destiny Bond once its new turn begins
+  clearDestinyBond(attackerVolatile);
 
   // 0. Recharge Check (SUBSTATUS_RECHARGE runs before sleep/flinch/confusion/paralysis in pokecrystal)
   if (handleRechargeBeforeTurn(attacker, attackerVolatile, events, furyCutterStreaks)) {
@@ -254,12 +216,18 @@ export function executeMove({
       move.isRest ||
       SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id) ||
       SELF_OR_FIELD_HAZARD_MOVE_IDS.has(move.id) ||
-      WEATHER_MOVE_IDS.has(move.id));
+      WEATHER_MOVE_IDS.has(move.id) ||
+      SPECIAL_OUTCOME_SELF_STATUS_IDS.has(move.id));
 
   // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
   if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
     furyCutterStreaks.set(attacker.uid, 0);
     clearRolloutOnMiss(attackerVolatile, move);
+    return;
+  }
+
+  // Dream Eater requires sleeping target without Substitute (effect_commands.asm:1630, 1698)
+  if (move.id === 'dreameater' && !checkDreamEaterCanHit(defender, defenderVolatile, events)) {
     return;
   }
 
@@ -287,6 +255,15 @@ export function executeMove({
       type: 'MESSAGE',
       text: `${attacker.nickname}'s attack missed!`,
     });
+    if (isSelfdestructMove(move.id)) {
+      applySelfdestructUserFaint(attacker, attackerVolatile, defenderVolatile, events);
+    }
+    applyJumpKickCrash(attacker, defender, move, events, {
+      reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
+      lightScreenActive: Boolean(defenderScreens && defenderScreens.lightScreenTurns > 0),
+      focusEnergyActive: Boolean(attackerVolatile?.focusEnergy),
+      defenderIdentified: Boolean(defenderVolatile?.identified),
+    });
     return;
   }
   const thunderWeatherAcc = getThunderWeatherAccuracy(move.id, move.accuracy, activeWeather);
@@ -310,6 +287,15 @@ export function executeMove({
       events.push({
         type: 'MESSAGE',
         text: `${attacker.nickname}'s attack missed!`,
+      });
+      if (isSelfdestructMove(move.id)) {
+        applySelfdestructUserFaint(attacker, attackerVolatile, defenderVolatile, events);
+      }
+      applyJumpKickCrash(attacker, defender, move, events, {
+        reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
+        lightScreenActive: Boolean(defenderScreens && defenderScreens.lightScreenTurns > 0),
+        focusEnergyActive: Boolean(attackerVolatile?.focusEnergy),
+        defenderIdentified: Boolean(defenderVolatile?.identified),
       });
       return;
     }
@@ -355,6 +341,21 @@ export function executeMove({
     WEATHER_MOVE_IDS.has(move.id) &&
     weatherState &&
     executeWeatherMove(move, weatherState, events)
+  ) {
+    return;
+  }
+
+  // 4e. Special Outcome Moves (Destiny Bond, Pain Split, Belly Drum)
+  if (
+    SPECIAL_OUTCOME_MOVE_IDS.has(move.id) &&
+    executeSpecialOutcomeMove({
+      attacker,
+      defender,
+      move,
+      events,
+      attackerVolatile,
+      defenderVolatile,
+    })
   ) {
     return;
   }
@@ -679,6 +680,10 @@ export function executeMove({
       events.push({ type: 'MESSAGE', text: "It's not very effective..." });
     } else if (result.effectiveness === 0) {
       events.push({ type: 'MESSAGE', text: `It doesn't affect ${defender.nickname}...` });
+    }
+
+    if (isSelfdestructMove(move.id)) {
+      applySelfdestructUserFaint(attacker, attackerVolatile, defenderVolatile, events);
     }
   }
 

@@ -54,10 +54,13 @@ export class DamageCalculator {
 
     const rng = options?.rng || Math.random;
 
-    // 2. Type effectiveness (Foresight removes Ghost's immunity to Normal/Fighting)
-    const effectiveness = EffectivenessHelper.calculateMultiplier(move.type, defender.types, {
-      defenderIdentified: options?.defenderIdentified,
-    });
+    // 2. Type effectiveness (Foresight removes Ghost's immunity to Normal/Fighting; Struggle is typeless 1x in Gen 2)
+    const isStruggle = move.id === 'struggle';
+    const effectiveness = isStruggle
+      ? 1
+      : EffectivenessHelper.calculateMultiplier(move.type, defender.types, {
+          defenderIdentified: options?.defenderIdentified,
+        });
     if (effectiveness === 0) {
       return {
         damage: 0,
@@ -85,6 +88,9 @@ export class DamageCalculator {
       const defStage = isCritical ? Math.min(0, rawDefStage) : rawDefStage;
       attackStat = attacker.stats.attack * this.getStatStageMultiplier(atkStage);
       defenseStat = defender.stats.defense * this.getStatStageMultiplier(defStage);
+      if (move.id === 'selfdestruct' || move.id === 'explosion') {
+        defenseStat = Math.max(1, Math.floor(defenseStat / 2));
+      }
       if (options?.reflectActive && !isCritical) {
         defenseStat *= 2;
       }
@@ -103,8 +109,8 @@ export class DamageCalculator {
     // Safeguard against divide by zero
     defenseStat = Math.max(1, defenseStat);
 
-    // 5. STAB (Same-Type Attack Bonus) & Burn Physical Penalty
-    const isStab = attacker.types.includes(move.type);
+    // 5. STAB (Same-Type Attack Bonus; Struggle never gets STAB per effect_commands.asm:1218) & Burn Physical Penalty
+    const isStab = !isStruggle && attacker.types.includes(move.type);
     const stabMult = isStab ? 1.5 : 1.0;
     const burnMult = move.category === 'Physical' && attacker.status === 'BRN' && !move.leavesOneHp ? 0.5 : 1.0;
 

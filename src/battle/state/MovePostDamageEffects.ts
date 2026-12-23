@@ -13,6 +13,7 @@ import { handleRechargeAfterMove } from './MultiTurnMoves';
 import { applyRapidSpinClear, tryApplyWrapTrap } from './ResidualAndHazardMoves';
 import { tryApplyFlinch, tryInflictConfusion, type VolatileState } from './VolatileStatus';
 import { isFreezeBlockedByWeather } from './WeatherMoves';
+import { isSelfdestructMove, tryTriggerDestinyBond } from './SpecialOutcomeMoves';
 
 export interface ApplyPostDamageEffectsParams {
   attacker: PokemonInstance;
@@ -65,7 +66,10 @@ export function applyPostDamageEffects({
     });
     events.push({
       type: 'MESSAGE',
-      text: `${attacker.nickname} sucked energy from ${defender.nickname}!`,
+      text:
+        move.id === 'dreameater'
+          ? `${defender.nickname}'s dream was eaten!`
+          : `${attacker.nickname} sucked energy from ${defender.nickname}!`,
     });
   }
 
@@ -188,5 +192,10 @@ export function applyPostDamageEffects({
         safeguardActive: isSafeguardActive(defenderScreens),
       });
     }
+  }
+
+  // 11. Destiny Bond check (skipped for Selfdestruct/Explosion which clear defender's Destiny Bond)
+  if (!isSelfdestructMove(move.id)) {
+    tryTriggerDestinyBond(attacker, defender, defenderVolatile, events);
   }
 }

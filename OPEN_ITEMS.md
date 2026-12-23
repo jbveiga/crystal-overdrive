@@ -1,5 +1,11 @@
 # Open items (noticed, not yet queued)
 
+## Special outcome moves follow-ups, 2026-12-23
+- [ ] Battle PP deduction is not yet wired into `BattleStateMachine.executeRound`; Struggle is auto-selected whenever all moves on a combatant already have `currentPp <= 0`, and `DamageCalculator.calculate` applies typeless 1x / no-STAB with 25% recoil.
+- [ ] `Belly Drum` checks `currentHp > floor(maxHp / 2)` *before* boosting Attack to `+6` (clean fix); original Crystal `engine/battle/move_effects/belly_drum.asm` contains a documented glitch that boosts Attack `+2` before checking HP.
+- [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly, so Selfdestruct/Explosion, Destiny Bond, Pain Split, Belly Drum, Dream Eater, Jump Kick crash, and Struggle execute per target, but `DoubleBattleRoundExecutor` does not yet apply `resolveMoveIdOrStruggle`, multi-target Selfdestruct/Explosion spread semantics (in singles both faint -> attacker wins; in doubles a fainted user should not stop partner resolution), or authentic Gen 2 Destiny Bond single-target clearing across multiple attackers.
+- [ ] Live browser visual verification of Selfdestruct/Explosion, Destiny Bond, Pain Split, Belly Drum, Dream Eater, Jump Kick / High Jump Kick crash, and Struggle has not been performed yet (verified via Vitest only).
+
 ## Field & support moves follow-ups, 2026-12-23
 - [ ] Reflect and Light Screen halve Physical/Special damage (`defenseStat *= 2`) on both singles and doubles/Stadium (matching Gen 2 Crystal; modern Gen 3+ doubles uses a 2/3 multiplier).
 - [ ] `Focus Energy` raises critical hit probability from the game's existing `1/16` (0.0625) to `1/8` (0.125); base stage 0 in `data/battle/critical_hit_chances.asm` is `1 out_of 15` (`17/256`), and Scope Lens / high-crit moves / Lucky Punch / Stick are not yet modeled in `DamageCalculator.calculate`.

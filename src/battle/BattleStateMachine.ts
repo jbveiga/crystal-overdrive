@@ -30,6 +30,7 @@ import {
 } from './state/FieldAndSupportMoves';
 import { applySpikesOnSwitch } from './state/ResidualAndHazardMoves';
 import { createWeatherState, type WeatherState } from './state/WeatherMoves';
+import { resolveMoveIdOrStruggle } from './state/SpecialOutcomeMoves';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -393,12 +394,17 @@ export class BattleStateMachine {
       }
     }
 
-    // Pick enemy move (enforce move lock when charging/rampaging/rolling out)
+    // Pick enemy move (enforce move lock when charging/rampaging/rolling out; Struggle if 0 PP)
     const enemyLockedMoveId = getLockedMoveId(this.volatiles, this.enemyPokemon.uid);
     const enemyMoves = this.enemyPokemon.moves;
-    const enemyMoveId =
+    const rawEnemyMoveId =
       enemyLockedMoveId ??
-      enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
+      (enemyMoves.length > 0
+        ? enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId
+        : 'struggle');
+    const enemyMoveId = enemyLockedMoveId
+      ? rawEnemyMoveId
+      : resolveMoveIdOrStruggle(this.enemyPokemon, rawEnemyMoveId);
     const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
 
     // 5. Resolve Turn Order (Priority > Effective Speed [Stat Stage + PAR 0.5x] > 50/50 Coin flip)
@@ -407,7 +413,9 @@ export class BattleStateMachine {
     if (playerLockedMoveId) {
       playerMove = PokemonFactory.getMoveData(playerLockedMoveId);
     } else if (playerAction.moveId) {
-      playerMove = PokemonFactory.getMoveData(playerAction.moveId);
+      playerMove = PokemonFactory.getMoveData(
+        resolveMoveIdOrStruggle(this.playerPokemon, playerAction.moveId)
+      );
     } else if (isMustRecharge(this.volatiles, this.playerPokemon.uid)) {
       playerMove = PokemonFactory.getMoveData(this.playerPokemon.moves[0]?.moveId || 'hyperbeam');
     }
@@ -444,6 +452,13 @@ export class BattleStateMachine {
       firstDefender.currentHp = 0;
       events.push({ type: 'FAINT', targetId: firstDefender.uid });
       events.push({ type: 'MESSAGE', text: `${firstDefender.nickname} fainted!` });
+      if (firstAttacker.currentHp <= 0) {
+        firstAttacker.currentHp = 0;
+        if (!events.some((e) => e.type === 'FAINT' && e.targetId === firstAttacker.uid)) {
+          events.push({ type: 'FAINT', targetId: firstAttacker.uid });
+          events.push({ type: 'MESSAGE', text: `${firstAttacker.nickname} fainted!` });
+        }
+      }
       this.isBattleOver = true;
       return {
         turnNumber: this.turnCount,
@@ -478,6 +493,13 @@ export class BattleStateMachine {
       secondDefender.currentHp = 0;
       events.push({ type: 'FAINT', targetId: secondDefender.uid });
       events.push({ type: 'MESSAGE', text: `${secondDefender.nickname} fainted!` });
+      if (secondAttacker.currentHp <= 0) {
+        secondAttacker.currentHp = 0;
+        if (!events.some((e) => e.type === 'FAINT' && e.targetId === secondAttacker.uid)) {
+          events.push({ type: 'FAINT', targetId: secondAttacker.uid });
+          events.push({ type: 'MESSAGE', text: `${secondAttacker.nickname} fainted!` });
+        }
+      }
       this.isBattleOver = true;
       return {
         turnNumber: this.turnCount,
