@@ -1,5 +1,13 @@
 # Open items (noticed, not yet queued)
 
+## Shared scripted-walk helper & cutscene walk-ups, 2026-12-23
+- [x] Added pure-TypeScript `src/world/ScriptedWalk.ts` (zero PixiJS/DOM imports, 387 lines) supporting tile-by-tile normal walk animation (`requestAnimationFrame` interpolation + deterministic `schedule` mode), game-speed scaling (`1x`/`2x`/`3x`), `!` emotion bubble (`showExclamation`), `faceEachOther`, walkability guard (`isWalkable`), abort guard (`shouldContinue`), lockstep `follower` escort, and `withCutsceneLock` guaranteed unlock.
+- [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!` + post-battle step-aside replacing raw `setTimeout` jump/wiggle), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
+- [x] Verified against `.pokecrystal-ref/maps/` (`AzaleaTown.asm`, `CherrygroveCity.asm`, `BurnedTower1F.asm`, `OlivineCity.asm`, `CianwoodCity.asm`, `TeamRocketBaseB1F.asm`) and added `tests/world/scriptedWalkAndCutscenes.test.ts` (16 tests, 34ms).
+- [ ] `SuicuneAndBeastsCutscenes.ts` beast-leap animations and Eusine rush still use their existing `schedule` delay timings because `tests/world/suicuneAndBeastsCutscenes.test.ts` asserts the exact delay arrays verbatim (`[60, 160, 280, ...]`, `[600, 400, 500]`, `[550, 400, 450]`).
+- [ ] In `AzaleaTown.asm` and `CherrygroveCity.asm`, the rival uses `big_step` / longer off-screen approach distances; our paths start on adjacent in-bounds walkable tiles along the same corridor so Silver never spawns out of bounds or on a solid tile.
+- [ ] Live browser visual verification of the smooth walk animations and `!` bubbles has not been performed yet (verified via Vitest + `MockDomEnv` + mocked `requestAnimationFrame`).
+
 ## Burned Tower 1F holes & all-map WALL-warp audit, 2026-12-23
 - [x] Fixed `burned_tower_1f.json` (and `scripts/generate-authentic-tiles.cjs`) to match `maps__BurnedTower1F.blk` + `data__tilesets__tower_collision.asm`: restored the 21 left-over G/S `WALL` tiles (`(6..7,4)`, `(12..13,4)`, `(6,5..11)`, `(13,5..9)`, `(7..11,11)`) to solid (`1`) and removed their extra `burned_tower_b1f` warps. Only `(10,9)` (hole) and `(7,15)` (ladder, paired with B1F `(7,15)`) warp to B1F.
 - [x] Added `'burned_tower_1f'` to `REBUILT_LAYOUT_MAPS` in `src/core/SaveStateReconciler.ts` so older saves standing on any of the 21 newly-solid tiles rescue to the nearest walkable 1F tile.

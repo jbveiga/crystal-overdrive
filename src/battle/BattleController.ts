@@ -1,8 +1,7 @@
 import type { Direction, PokemonInstance } from '../types/game';
 import type { GridEntity } from '../world/GridPhysics';
-import { GridPhysics } from '../world/GridPhysics';
 import { PokemonFactory } from './PokemonFactory';
-import { BattleAudio } from '../audio/BattleAudio';
+import { ScriptedWalk } from '../world/ScriptedWalk';
 import type { StoryCutsceneContext } from '../world/StoryCutscenes';
 
 export class BattleController {
@@ -28,16 +27,7 @@ export class BattleController {
   }
 
   public static getOppositeDirection(dir: Direction): Direction {
-    switch (dir) {
-      case 'UP':
-        return 'DOWN';
-      case 'DOWN':
-        return 'UP';
-      case 'LEFT':
-        return 'RIGHT';
-      case 'RIGHT':
-        return 'LEFT';
-    }
+    return ScriptedWalk.getOppositeDirection(dir);
   }
 
   /**
@@ -61,68 +51,47 @@ export class BattleController {
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
 
-    BattleAudio.playOverworldSound('EXCLAMATION');
-    await ctx.overworldRenderer.showExclamationBubble(trainer, Math.round(520 / ctx.gameClock.playerSpeed));
+    let dialogueOpened = false;
+    try {
+      await ScriptedWalk.showExclamation(trainer, ctx);
 
-    // Walk trainer up to 1 tile away from player
-    const delta = GridPhysics.getDirectionDelta(trainer.direction);
-    const stepsToWalk = Math.max(
-      0,
-      Math.abs(ctx.player.x - trainer.x) + Math.abs(ctx.player.y - trainer.y) - 1
-    );
+      // Walk trainer tile-by-tile up to 1 tile away from player
+      const stepsToWalk = Math.max(
+        0,
+        Math.abs(ctx.player.x - trainer.x) + Math.abs(ctx.player.y - trainer.y) - 1
+      );
+      const steps: Direction[] = Array(stepsToWalk).fill(trainer.direction);
 
-    for (let s = 0; s < stepsToWalk; s++) {
-      const startX = trainer.x;
-      const startY = trainer.y;
-      const nextX = startX + delta.dx;
-      const nextY = startY + delta.dy;
-      trainer.targetX = nextX;
-      trainer.targetY = nextY;
-      trainer.isMoving = true;
-      trainer.progress = 0;
-
-      const stepMs = (GridPhysics.BASE_TRAVERSAL_TIME * 1000) / ctx.gameClock.playerSpeed;
-      await new Promise<void>((resolve) => {
-        const t0 = performance.now();
-        const animateStep = (now: number) => {
-          const p = Math.min(1, (now - t0) / stepMs);
-          trainer.progress = p;
-          trainer.renderX = startX + (nextX - startX) * p;
-          trainer.renderY = startY + (nextY - startY) * p;
-          if (p < 1) {
-            requestAnimationFrame(animateStep);
-          } else {
-            trainer.x = nextX;
-            trainer.y = nextY;
-            trainer.renderX = nextX;
-            trainer.renderY = nextY;
-            trainer.isMoving = false;
-            trainer.progress = 0;
-            resolve();
-          }
-        };
-        requestAnimationFrame(animateStep);
+      await ScriptedWalk.walkPath(trainer, steps, {
+        speed: ctx.gameClock.playerSpeed,
+        isWalkable: ScriptedWalk.createWalkabilityCheck(ctx.mapManager),
+        schedule: ctx.schedule,
       });
+
+      ScriptedWalk.faceEachOther(trainer, ctx.player);
+      const dialoguePages =
+        trainer.challengePages && trainer.challengePages.length > 0
+          ? trainer.challengePages
+          : trainer.pages || ['Let us battle!'];
+
+      dialogueOpened = true;
+      ctx.overworldHUD.openDialogue(dialoguePages, trainer.speaker, () => {
+        ctx.setCutsceneLocked(false);
+        const team = BattleController.buildTrainerTeamInstances(trainer);
+        if (team.length === 0) return;
+        ctx.triggerBattle(team[0], {
+          isTrainer: true,
+          trainerName: trainer.trainerName || trainer.speaker || 'Trainer',
+          trainerTeam: team,
+          onVictory: () => {
+            ctx.handleTrainerDefeatRewards(trainer);
+          },
+        });
+      });
+    } finally {
+      if (!dialogueOpened) {
+        ctx.setCutsceneLocked(false);
+      }
     }
-
-    ctx.player.direction = BattleController.getOppositeDirection(trainer.direction);
-    const dialoguePages =
-      trainer.challengePages && trainer.challengePages.length > 0
-        ? trainer.challengePages
-        : trainer.pages || ['Let us battle!'];
-
-    ctx.overworldHUD.openDialogue(dialoguePages, trainer.speaker, () => {
-      ctx.setCutsceneLocked(false);
-      const team = BattleController.buildTrainerTeamInstances(trainer);
-      if (team.length === 0) return;
-      ctx.triggerBattle(team[0], {
-        isTrainer: true,
-        trainerName: trainer.trainerName || trainer.speaker || 'Trainer',
-        trainerTeam: team,
-        onVictory: () => {
-          ctx.handleTrainerDefeatRewards(trainer);
-        },
-      });
-    });
   }
 }

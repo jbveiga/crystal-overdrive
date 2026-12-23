@@ -9,7 +9,8 @@
 
 import type { Direction, PokemonInstance } from '../types/game';
 import { BattleAudio } from '../audio/BattleAudio';
-import { GridPhysics, type GridEntity } from './GridPhysics';
+import type { GridEntity } from './GridPhysics';
+import { ScriptedWalk } from './ScriptedWalk';
 import { GUIDE_GENT_TOUR_LEGS } from './npcData';
 import type { StoryCutsceneContext } from './StoryCutscenes';
 
@@ -24,158 +25,107 @@ export class GuideGentTourController {
     ctx.player.progress = 0;
 
     if (ctx.player.x === 31 && ctx.player.y === 6) {
-      ctx.player.x = 32;
-      ctx.player.y = 7;
-      ctx.player.direction = 'UP';
+      ScriptedWalk.snapToTile(ctx.player, 32, 7, 'UP');
     }
 
-    const walkLegSteps = async (steps: Direction[], isFinalDespawn: boolean = false) => {
-      const stepMs = (GridPhysics.BASE_TRAVERSAL_TIME * 1000) / ctx.gameClock.playerSpeed;
-      for (let s = 0; s < steps.length; s++) {
-        const stepDir = steps[s];
-        const prevGuideX = guide.x;
-        const prevGuideY = guide.y;
-        const prevGuideDir = guide.direction;
+    const isWalkable = ScriptedWalk.createWalkabilityCheck(ctx.mapManager);
+    const walkLegSteps = (steps: Direction[], isFinalDespawn: boolean = false) =>
+      ScriptedWalk.walkPath(guide, steps, {
+        speed: ctx.gameClock.playerSpeed,
+        follower: isFinalDespawn ? undefined : ctx.player,
+        isWalkable,
+        schedule: ctx.schedule,
+      });
 
-        const nextGuideX = guide.x + (stepDir === 'LEFT' ? -1 : stepDir === 'RIGHT' ? 1 : 0);
-        const nextGuideY = guide.y + (stepDir === 'UP' ? -1 : stepDir === 'DOWN' ? 1 : 0);
-
-        guide.direction = stepDir;
-        guide.targetX = nextGuideX;
-        guide.targetY = nextGuideY;
-        guide.isMoving = true;
-        guide.progress = 0;
-
-        let playerTargetX = ctx.player.x;
-        let playerTargetY = ctx.player.y;
-        let playerStepDir = ctx.player.direction;
-
-        if (!isFinalDespawn) {
-          playerTargetX = prevGuideX;
-          playerTargetY = prevGuideY;
-          playerStepDir = prevGuideDir;
-          ctx.player.direction = playerStepDir;
-          ctx.player.targetX = playerTargetX;
-          ctx.player.targetY = playerTargetY;
-          ctx.player.isMoving = true;
-          ctx.player.progress = 0;
-        }
-
-        const startGuideX = guide.x;
-        const startGuideY = guide.y;
-        const startPlayerX = ctx.player.x;
-        const startPlayerY = ctx.player.y;
-
-        await new Promise<void>((resolve) => {
-          const t0 = performance.now();
-          const animate = (now: number) => {
-            const p = Math.min(1, (now - t0) / stepMs);
-            guide.progress = p;
-            guide.renderX = startGuideX + (nextGuideX - startGuideX) * p;
-            guide.renderY = startGuideY + (nextGuideY - startGuideY) * p;
-
-            if (!isFinalDespawn) {
-              ctx.player.progress = p;
-              ctx.player.renderX = startPlayerX + (playerTargetX - startPlayerX) * p;
-              ctx.player.renderY = startPlayerY + (playerTargetY - startPlayerY) * p;
-            }
-
-            if (p < 1) {
-              requestAnimationFrame(animate);
-            } else {
-              guide.x = nextGuideX;
-              guide.y = nextGuideY;
-              guide.gridX = nextGuideX;
-              guide.gridY = nextGuideY;
-              guide.renderX = nextGuideX;
-              guide.renderY = nextGuideY;
-              guide.isMoving = false;
-              guide.progress = 0;
-
-              if (!isFinalDespawn) {
-                ctx.player.x = playerTargetX;
-                ctx.player.y = playerTargetY;
-                ctx.player.gridX = playerTargetX;
-                ctx.player.gridY = playerTargetY;
-                ctx.player.renderX = playerTargetX;
-                ctx.player.renderY = playerTargetY;
-                ctx.player.isMoving = false;
-                ctx.player.progress = 0;
-              }
-              resolve();
-            }
-          };
-          requestAnimationFrame(animate);
-        });
-      }
-    };
-
-    // Leg 1: (32, 6) -> Pokemon Center
-    await walkLegSteps(GUIDE_GENT_TOUR_LEGS[0].steps);
-    guide.direction = GUIDE_GENT_TOUR_LEGS[0].guideEnd.direction;
-    ctx.player.direction = GUIDE_GENT_TOUR_LEGS[0].playerEnd.direction;
-    ctx.overworldHUD.openDialogue(
-      GUIDE_GENT_TOUR_LEGS[0].dialoguePages || [],
-      '👴 GUIDE GENT',
-      async () => {
-        // Leg 2: -> Poke Mart
-        await walkLegSteps(GUIDE_GENT_TOUR_LEGS[1].steps);
-        guide.direction = GUIDE_GENT_TOUR_LEGS[1].guideEnd.direction;
-        ctx.player.direction = GUIDE_GENT_TOUR_LEGS[1].playerEnd.direction;
-        ctx.overworldHUD.openDialogue(
-          GUIDE_GENT_TOUR_LEGS[1].dialoguePages || [],
-          '👴 GUIDE GENT',
-          async () => {
-            // Leg 3: -> Route 30
-            await walkLegSteps(GUIDE_GENT_TOUR_LEGS[2].steps);
-            guide.direction = GUIDE_GENT_TOUR_LEGS[2].guideEnd.direction;
-            ctx.player.direction = GUIDE_GENT_TOUR_LEGS[2].playerEnd.direction;
+    try {
+      // Leg 1: (32, 6) -> Pokemon Center
+      await walkLegSteps(GUIDE_GENT_TOUR_LEGS[0].steps);
+      guide.direction = GUIDE_GENT_TOUR_LEGS[0].guideEnd.direction;
+      ctx.player.direction = GUIDE_GENT_TOUR_LEGS[0].playerEnd.direction;
+      ctx.overworldHUD.openDialogue(
+        GUIDE_GENT_TOUR_LEGS[0].dialoguePages || [],
+        '👴 GUIDE GENT',
+        async () => {
+          try {
+            // Leg 2: -> Poke Mart
+            await walkLegSteps(GUIDE_GENT_TOUR_LEGS[1].steps);
+            guide.direction = GUIDE_GENT_TOUR_LEGS[1].guideEnd.direction;
+            ctx.player.direction = GUIDE_GENT_TOUR_LEGS[1].playerEnd.direction;
             ctx.overworldHUD.openDialogue(
-              GUIDE_GENT_TOUR_LEGS[2].dialoguePages || [],
+              GUIDE_GENT_TOUR_LEGS[1].dialoguePages || [],
               '👴 GUIDE GENT',
               async () => {
-                // Leg 4: -> The Sea
-                await walkLegSteps(GUIDE_GENT_TOUR_LEGS[3].steps);
-                guide.direction = GUIDE_GENT_TOUR_LEGS[3].guideEnd.direction;
-                ctx.player.direction = GUIDE_GENT_TOUR_LEGS[3].playerEnd.direction;
-                ctx.overworldHUD.openDialogue(
-                  GUIDE_GENT_TOUR_LEGS[3].dialoguePages || [],
-                  '👴 GUIDE GENT',
-                  async () => {
-                    // Leg 5: -> House Porch
-                    await walkLegSteps(GUIDE_GENT_TOUR_LEGS[4].steps);
-                    guide.direction = GUIDE_GENT_TOUR_LEGS[4].guideEnd.direction;
-                    ctx.player.direction = GUIDE_GENT_TOUR_LEGS[4].playerEnd.direction;
-                    ctx.overworldHUD.openDialogue(
-                      GUIDE_GENT_TOUR_LEGS[4].dialoguePages || [],
-                      '👴 GUIDE GENT',
-                      async () => {
-                        BattleAudio.playOverworldSound('KEY_ITEM');
-                        ctx.storyFlags.add('has_map_card');
-                        ctx.storyFlags.add('GUIDE_GENT_TOUR_COMPLETED');
-                        ctx.saveCurrentGame();
-                        ctx.overworldHUD.showToast('🗺️ Received MAP CARD! Town Map unlocked in Pokégear!');
+                try {
+                  // Leg 3: -> Route 30
+                  await walkLegSteps(GUIDE_GENT_TOUR_LEGS[2].steps);
+                  guide.direction = GUIDE_GENT_TOUR_LEGS[2].guideEnd.direction;
+                  ctx.player.direction = GUIDE_GENT_TOUR_LEGS[2].playerEnd.direction;
+                  ctx.overworldHUD.openDialogue(
+                    GUIDE_GENT_TOUR_LEGS[2].dialoguePages || [],
+                    '👴 GUIDE GENT',
+                    async () => {
+                      try {
+                        // Leg 4: -> The Sea
+                        await walkLegSteps(GUIDE_GENT_TOUR_LEGS[3].steps);
+                        guide.direction = GUIDE_GENT_TOUR_LEGS[3].guideEnd.direction;
+                        ctx.player.direction = GUIDE_GENT_TOUR_LEGS[3].playerEnd.direction;
+                        ctx.overworldHUD.openDialogue(
+                          GUIDE_GENT_TOUR_LEGS[3].dialoguePages || [],
+                          '👴 GUIDE GENT',
+                          async () => {
+                            try {
+                              // Leg 5: -> House Porch
+                              await walkLegSteps(GUIDE_GENT_TOUR_LEGS[4].steps);
+                              guide.direction = GUIDE_GENT_TOUR_LEGS[4].guideEnd.direction;
+                              ctx.player.direction = GUIDE_GENT_TOUR_LEGS[4].playerEnd.direction;
+                              ctx.overworldHUD.openDialogue(
+                                GUIDE_GENT_TOUR_LEGS[4].dialoguePages || [],
+                                '👴 GUIDE GENT',
+                                async () => {
+                                  try {
+                                    BattleAudio.playOverworldSound('KEY_ITEM');
+                                    ctx.storyFlags.add('has_map_card');
+                                    ctx.storyFlags.add('GUIDE_GENT_TOUR_COMPLETED');
+                                    ctx.saveCurrentGame();
+                                    ctx.overworldHUD.showToast('🗺️ Received MAP CARD! Town Map unlocked in Pokégear!');
 
-                        // Leg 6: Guide Gent enters house & despawns
-                        await walkLegSteps(GUIDE_GENT_TOUR_LEGS[5].steps, true);
-                        BattleAudio.playOverworldSound('DOOR_ENTER');
+                                    // Leg 6: Guide Gent enters house & despawns
+                                    await walkLegSteps(GUIDE_GENT_TOUR_LEGS[5].steps, true);
+                                    BattleAudio.playOverworldSound('DOOR_ENTER');
 
-                        if (ctx.npcsByMap.cherrygrove_city) {
-                          ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
-                            (n) => n.id !== 'cg_guide_gent'
-                          );
-                        }
+                                    if (ctx.npcsByMap.cherrygrove_city) {
+                                      ctx.npcsByMap.cherrygrove_city = ctx.npcsByMap.cherrygrove_city.filter(
+                                        (n) => n.id !== 'cg_guide_gent'
+                                      );
+                                    }
+                                  } finally {
+                                    ctx.setCutsceneLocked(false);
+                                  }
+                                }
+                              );
+                            } catch {
+                              ctx.setCutsceneLocked(false);
+                            }
+                          }
+                        );
+                      } catch {
                         ctx.setCutsceneLocked(false);
                       }
-                    );
-                  }
-                );
+                    }
+                  );
+                } catch {
+                  ctx.setCutsceneLocked(false);
+                }
               }
             );
+          } catch {
+            ctx.setCutsceneLocked(false);
           }
-        );
-      }
-    );
+        }
+      );
+    } catch {
+      ctx.setCutsceneLocked(false);
+    }
   }
 
   public static healParty(playerParty: PokemonInstance[], playSound: boolean = true): void {
