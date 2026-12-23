@@ -275,6 +275,9 @@ const TILESETS = {
 
 const generatedTiles = new Set();
 
+// Tilesets whose tiles $0a-$12 are replaced by the map group's roof graphics.
+const ROOF_TILESETS = new Set(['johto', 'johto_modern', 'battle_tower_outside']);
+
 function buildQuadrantBuffer(ts, quad8x8, roofGroup, waterFrameIdx = 0) {
   const rgba = Buffer.alloc(64 * 64 * 4);
   const palettes = ts.isOutdoor ? OUTDOOR_PALETTES : INDOOR_PALETTES;
@@ -284,13 +287,13 @@ function buildQuadrantBuffer(ts, quad8x8, roofGroup, waterFrameIdx = 0) {
       const tid = quad8x8[qy * 2 + qx];
       const palName = (tid >= 0x80 ? ts.pal1[tid - 0x80] : ts.pal0[tid]) || 'GRAY';
       const pal =
-        (ts.tsName === 'johto' || ts.tsName === 'johto_modern') && palName === 'ROOF'
+        ROOF_TILESETS.has(ts.tsName) && palName === 'ROOF'
           ? ROOF_PALETTES[roofGroup] || ROOF_PALETTES.nb
           : palettes[palName] || palettes.GRAY;
       const pngTid = tid >= 0x80 ? (ts.png.height > 48 ? tid - 0x20 : tid - 0x80) : tid;
       const srcX = (pngTid % 16) * 8;
       const srcY = Math.floor(pngTid / 16) * 8;
-      const isRoofTile = (ts.tsName === 'johto' || ts.tsName === 'johto_modern') && tid >= 0x0a && tid <= 0x12;
+      const isRoofTile = ROOF_TILESETS.has(ts.tsName) && tid >= 0x0a && tid <= 0x12;
 
       for (let py = 0; py < 8; py++) {
         for (let px = 0; px < 8; px++) {
@@ -333,11 +336,13 @@ function renderQuadrant64(ts, quad8x8, roofGroup) {
         ? 'jt_m'
         : ts.tsName === 'park'
           ? 'park'
-          : ts.isOutdoor
-            ? 'jt'
-            : `in_${ts.tsName}`;
+          : ts.tsName === 'battle_tower_outside'
+            ? 'bto'
+            : ts.isOutdoor
+              ? 'jt'
+              : `in_${ts.tsName}`;
   const hasRoof =
-    (ts.tsName === 'johto' || ts.tsName === 'johto_modern') &&
+    ROOF_TILESETS.has(ts.tsName) &&
     (quad8x8.some((tid) => ts.pal0[tid] === 'ROOF') || quad8x8.some((tid) => tid >= 0x0a && tid <= 0x12));
   const hasWater = (ts.isOutdoor || ts.tsName === 'cave' || ts.tsName === 'forest' || ts.tsName === 'port') && quad8x8.includes(0x14);
   const suffix = hasRoof ? `_${roofGroup}` : '';
@@ -381,7 +386,8 @@ function buildMapFromBlk({
       tileset === 'johto' ||
       tileset === 'johto_modern' ||
       tileset === 'kanto' ||
-      tileset === 'park';
+      tileset === 'park' ||
+      tileset === 'battle_tower_outside';
     TILESETS[tileset] = loadTileset(tileset, isOutdoor);
   }
   const ts = TILESETS[tileset];
@@ -413,8 +419,10 @@ function buildMapFromBlk({
         const idx = my * width + mx;
         tileMap[idx] = renderQuadrant64(ts, quads[q], roofGroup);
         // Mark South-facing one-way ledge cliff tiles (bottom 8x8 tiles 0x4b/0x4c/0x4d) as collision 4
+        // Battle Tower Outside has no HOP collisions; $4b-$4d are plain paving there.
         const isSouthLedgeRim =
           ts.isOutdoor &&
+          ts.tsName !== 'battle_tower_outside' &&
           (quads[q][2] === 0x4b || quads[q][2] === 0x4c || quads[q][2] === 0x4d) &&
           (quads[q][3] === 0x4b || quads[q][3] === 0x4c || quads[q][3] === 0x4d);
         let coll = colls[q];
@@ -6505,6 +6513,16 @@ buildMapFromBlk({
   grassEncounters: [{"speciesId":"tangela","minLevel":30,"maxLevel":35,"weight":50},{"speciesId":"rattata","minLevel":25,"maxLevel":25,"weight":30},{"speciesId":"raticate","minLevel":20,"maxLevel":20,"weight":10},{"speciesId":"mrmime","minLevel":28,"maxLevel":30,"weight":10}],
 });
 // >>> phase15 specs end
+
+buildMapFromBlk({
+  id: 'battle_tower_outside',
+  name: 'Battle Tower Outside',
+  tileset: 'battle_tower_outside',
+  blkFile: 'maps__BattleTowerOutside.blk',
+  blocksW: 10,
+  blocksH: 14,
+  roofGroup: 'ci', // MapGroup_Cianwood (22): olivine roof graphics, group 22 roof colours
+});
 
 console.log(`Total authentic 64x64 quadrant PNGs generated: ${generatedTiles.size}`);
 console.log('TILE_LIST_JSON=' + JSON.stringify(Array.from(generatedTiles).sort()));

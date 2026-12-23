@@ -426,7 +426,12 @@
 - [x] Updated the two pre-`battle_tower_outside` tests that contradicted `scripts/pokecrystal_raw/maps__BattleTowerOutside.asm`:
   - `tests/world/battleTower.test.ts` now asserts `route_40_battle_tower_gate` ↔ `battle_tower_outside` ↔ `battle_tower_lobby` reciprocal warps on walkable tiles (and receptionist walkability).
   - `tests/world/route40Route41SeaRoutes.test.ts` now asserts `route_40_battle_tower_gate` has 2 north warps to `battle_tower_outside` and 2 south warps to `route_40`.
-- [ ] **Missing authentic tileset/BGM:** `scripts/pokecrystal_raw/` does not include `TILESET_BATTLE_TOWER_OUTSIDE` (`gfx__tilesets__battle_tower_outside.png`, `data__tilesets__battle_tower_outside_metatiles.bin`, `data__tilesets__battle_tower_outside_collision.asm`, `gfx__tilesets__battle_tower_outside_palette_map.asm`) or `bgm_battle_tower_theme`. The map layout follows `maps__BattleTowerOutside.blk` (10×14 blocks = 20×28 tiles) using existing `jt_*` Olivine/Johto tiles and `bgm_violet_city` (same as `battle_tower_lobby`).
+- [x] Art and collision are generated from `TILESET_BATTLE_TOWER_OUTSIDE` (`bto_*` tiles), so nobody stands on water any more. The original collision differs from the earlier hand-made grid in 120 cells.
+- [ ] **Missing BGM:** `bgm_battle_tower_theme` is not available; the map plays `bgm_violet_city`.
+- [ ] `national_park`: the whole 4×2 centre of the fountain (x 16–19, y 18–19) is walkable although drawn as water (four cells are all water, the other four show the spout). `data__tilesets__park_collision.asm` marks blocks `$33`/`$3f` `LONG_GRASS`, so they were left as the original has them.
+- [ ] `union_cave_b2f` (11,31) is walkable (value 2, tall grass in our codes) but drawn as water: the generator opens it for the Friday Lapras. Not changed here.
+- [ ] Roof graphics for this tileset follow `data__maps__roofs.asm` (map group Cianwood); the original routine that loads them is not in `scripts/pokecrystal_raw/`.
+- [ ] Night/morning palettes are not drawn for any outdoor map, this one included.
 - [ ] **Lass sprite / Sailor sprite:** `public/assets/sprites/characters/` has no `sailor.png`, so `battle_tower_outside_sailor` uses `'fisherman'` (matching every other Sailor NPC in `src/world/npcs/`).
 - [ ] Live browser visual verification of the Route 40 Gate → Battle Tower Outside → Battle Tower Lobby walk has not been performed yet (verified via Vitest only).
 
@@ -439,5 +444,5 @@
 
 ## Indoor tile art, 2026-12-23
 - [x] 19 indoor tiles had their shades swapped (light drawn as dark) and were regenerated from the original sheets: 2 `traditional_house` (Wise Trio's Room mat), 3 `ruins_of_alph`, 14 `tower` (Tin Tower, added before 2026-12-22, same cause). Both Tin Tower build scripts are fixed.
-- [ ] Outdoor tiles (`jt_*`, `jt_m_*`, `kt_*`, `park_*`) are not covered by `indoorTileArtMatchesTileset.test.ts`; none was added since 2026-12-22.
+- [ ] Outdoor tile pixels (`jt_*`, `jt_m_*`, `kt_*`, `park_*`, `bto_*`) are not covered by `indoorTileArtMatchesTileset.test.ts`; none was added since 2026-12-22.
 - [ ] The regenerated rooms have not been looked at in a live browser (tile PNGs inspected and compared by test only).
