@@ -1,5 +1,11 @@
 # Open items (noticed, not yet queued)
 
+## Multi-turn moves follow-ups, 2026-12-23
+- [ ] `DoubleBattleRoundExecutor` calls `executeMove` directly, so charging, semi-invulnerability, recharge, rampage, and Rollout/Defense Curl execute per move in doubles/Stadium, but `DoubleBattleRoundExecutor` does not yet override `moveId` or enemy AI choice with `getLockedMoveId`.
+- [ ] `BattleStateMachine.executeRound` strictly enforces move locking on `FIGHT` actions for both player and AI, and `BattleHUD` has not yet been updated to visually disable alternate moves / switch / bag / run while locked into a charging, rampage, rollout, or recharge turn.
+- [ ] Switching (`SWITCH`), `RUN`, `BAG`, and `USE_ITEM` actions are not blocked in `BattleStateMachine.executeRound` while locked in (switching clears volatile multi-turn state as intended on switch-out).
+- [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
+
 ## Project review, 2026-11-28
 - [ ] Enable TypeScript `strict` (33 errors when measured on 2026-11-28 and 2026-12-19; 6 errors in 5 files before this task, **3 errors remain in 2 files**, so `strict` is still off in `tsconfig.json`):
   - Fixed the 3 `p.status = undefined` TS2322 errors (`FastShipAndVermilionInteractions.ts:131`, `MahoganyRocketHideoutInteractions.ts:65`, `Route27AndTohjoFallsInteractions.ts:78`) by widening `PokemonInstance['status']` to `StatusCondition | undefined` in `src/types/pokemon.d.ts:76` (it was required `status: StatusCondition`, neither optional nor `| null`), and guarding `!useTarget.status || ` in `src/ui/battle/BattleBagAndPartySubModal.ts:347` (behavior unchanged; covered by `tests/ui/battleBagCureStatusGuard.test.ts`).

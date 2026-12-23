@@ -22,6 +22,18 @@ import {
   tryInflictConfusion,
   type VolatileState,
 } from './VolatileStatus';
+import {
+  applyRolloutOnHit,
+  checkSemiInvulnerableMiss,
+  clearMultiTurnOnCantMove,
+  clearRolloutOnMiss,
+  getSemiInvulnerableDamageMultiplier,
+  handleChargeTurn,
+  handleDefenseCurlUsed,
+  handleRampageBeforeAttack,
+  handleRechargeAfterMove,
+  handleRechargeBeforeTurn,
+} from './MultiTurnMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -100,6 +112,14 @@ export function executeMove({
   volatiles,
   wentFirst = false,
 }: ExecuteMoveParams): void {
+  const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
+  const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
+
+  // 0. Recharge Check (SUBSTATUS_RECHARGE runs before sleep/flinch/confusion/paralysis in pokecrystal)
+  if (handleRechargeBeforeTurn(attacker, attackerVolatile, events, furyCutterStreaks)) {
+    return;
+  }
+
   // 1. Sleep Check
   if (attacker.status === 'SLP') {
     if (attacker.sleepTurns === undefined) {
@@ -107,6 +127,7 @@ export function executeMove({
     }
     if (attacker.sleepTurns > 0) {
       attacker.sleepTurns--;
+      clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
       events.push({
         type: 'MESSAGE',
         text: `${attacker.nickname} is fast asleep.`,
@@ -114,6 +135,7 @@ export function executeMove({
       return;
     } else {
       attacker.status = 'NONE';
+      clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
       events.push({
         type: 'STATUS',
         targetId: attacker.uid,
@@ -127,18 +149,26 @@ export function executeMove({
   }
 
   // 1b. Volatile Status Check (Flinch -> Confusion, matching pokecrystal CheckPlayerTurn/CheckEnemyTurn)
-  const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
-  const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
   if (attackerVolatile && checkVolatileTurnBlockers(attacker, attackerVolatile, events)) {
+    furyCutterStreaks.set(attacker.uid, 0);
     return;
   }
 
   // 2. Full Paralysis Check (25% chance to skip turn)
   if (attacker.status === 'PAR' && Math.random() < 0.25) {
+    clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
     events.push({
       type: 'MESSAGE',
       text: `${attacker.nickname} is paralyzed! It can't move!`,
     });
+    return;
+  }
+
+  // 2b. Two-turn Charging Moves (Fly, Dig, Solar Beam, Skull Bash, Sky Attack, Razor Wind)
+  if (attackerVolatile && handleChargeTurn(attacker, attackerVolatile, move, weather, events)) {
+    if (move.id !== 'furycutter') {
+      furyCutterStreaks.set(attacker.uid, 0);
+    }
     return;
   }
 
@@ -160,14 +190,35 @@ export function executeMove({
     furyCutterStreaks.set(attacker.uid, 0);
   }
 
-  // One-hit KOs have their own level rule and accuracy roll
+  // 3b. Rampage Start/Continue (Outrage, Thrash, Petal Dance) before hit check (matches effects.asm)
+  if (attackerVolatile) {
+    handleRampageBeforeAttack(attacker, attackerVolatile, move, events);
+  }
+
+  // One-hit KOs have their own level rule and accuracy roll (still blocked by semi-invulnerability unless Fissure vs Underground)
   if (OHKO_MOVE_IDS.has(move.id)) {
+    if (checkSemiInvulnerableMiss(defenderVolatile, move)) {
+      events.push({ type: 'MISS', attackerId: attacker.uid });
+      events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s attack missed!` });
+      return;
+    }
     executeOhko(attacker, defender, move, events);
     return;
   }
 
-  // 4. Accuracy & Evasion Check (Self-targeting status moves and Swift never miss)
+  // 4. Accuracy & Evasion Check (Self-targeting status moves and Swift never miss, except semi-invulnerability)
   const isSelfStatus = move.category === 'Status' && (move.statChanges?.target === 'self' || move.healFraction !== undefined || move.isRest);
+  if (!isSelfStatus && checkSemiInvulnerableMiss(defenderVolatile, move)) {
+    furyCutterStreaks.set(attacker.uid, 0);
+    clearRolloutOnMiss(attackerVolatile, move);
+    handleRechargeAfterMove(attackerVolatile, move);
+    events.push({ type: 'MISS', attackerId: attacker.uid });
+    events.push({
+      type: 'MESSAGE',
+      text: `${attacker.nickname}'s attack missed!`,
+    });
+    return;
+  }
   if (!isSelfStatus && move.id !== 'swift') {
     const accStage = attacker.statStages?.acc ?? 0;
     const evaStage = defender.statStages?.eva ?? 0;
@@ -177,6 +228,8 @@ export function executeMove({
 
     if (Math.random() > hitChance) {
       furyCutterStreaks.set(attacker.uid, 0);
+      clearRolloutOnMiss(attackerVolatile, move);
+      handleRechargeAfterMove(attackerVolatile, move);
       events.push({ type: 'MISS', attackerId: attacker.uid });
       events.push({
         type: 'MESSAGE',
@@ -229,6 +282,8 @@ export function executeMove({
         text: `${targetPkmn.nickname}'s ${statLabel} ${changeText}`,
       });
     }
+    // Defense Curl marks the user as curled (doubles Rollout damage until switch-out)
+    handleDefenseCurlUsed(attackerVolatile, move);
     // Swagger: raise target Attack +2, then confuse (even if Attack was already +6; matching pokecrystal Swagger)
     if (move.inflictsConfusion && defenderVolatile) {
       tryInflictConfusion(targetPkmn, defenderVolatile, events, { isSecondary: true });
@@ -376,6 +431,23 @@ export function executeMove({
     result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events);
   } else {
     result = DamageCalculator.calculate(attacker, defender, effectiveMove);
+
+    // Double damage for Gust/Twister vs Flying and Earthquake/Magnitude vs Underground
+    const semiInvulnMult = getSemiInvulnerableDamageMultiplier(defenderVolatile, move);
+    if (semiInvulnMult !== 1 && result.damage > 0) {
+      result = {
+        ...result,
+        damage: Math.min(65535, result.damage * semiInvulnMult),
+      };
+    }
+
+    // Rollout consecutive hit doubling + Defense Curl bonus (rollout.asm)
+    if (move.id === 'rollout' && attackerVolatile) {
+      result = {
+        ...result,
+        damage: applyRolloutOnHit(attackerVolatile, move, result.damage),
+      };
+    }
 
     // Fixed Damage Overrides (Night Shade, Seismic Toss, Dragon Rage, Sonic Boom, Super Fang)
     if (move.fixedDamage !== undefined) {
@@ -526,6 +598,9 @@ export function executeMove({
       });
     }
   }
+
+  // Hyper Beam: must recharge next turn (Gen 2 sets SUBSTATUS_RECHARGE on hit or miss)
+  handleRechargeAfterMove(attackerVolatile, move);
 
   // 10b. Secondary Volatile Effects (Flinch & Confusion on damaging moves)
   if (defender.currentHp > 0 && result.effectiveness > 0 && defenderVolatile) {

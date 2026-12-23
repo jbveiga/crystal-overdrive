@@ -21,6 +21,7 @@ import {
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
 import type { HitRecord } from './state/OhkoAndCounterMoves';
 import { clearAllFlinch, resetVolatile, type VolatileState } from './state/VolatileStatus';
+import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -140,6 +141,14 @@ export class BattleStateMachine {
         this.enemyPartner.statStages = PokemonFactory.createDefaultStatStages();
       }
     }
+  }
+
+  public getLockedMoveId(uid: string): string | null {
+    return getLockedMoveId(this.volatiles, uid);
+  }
+
+  public isMustRecharge(uid: string): boolean {
+    return isMustRecharge(this.volatiles, uid);
   }
 
   public getEffectiveSpeed(pkmn: PokemonInstance): number {
@@ -366,15 +375,23 @@ export class BattleStateMachine {
       }
     }
 
-    // Pick enemy move
+    // Pick enemy move (enforce move lock when charging/rampaging/rolling out)
+    const enemyLockedMoveId = getLockedMoveId(this.volatiles, this.enemyPokemon.uid);
     const enemyMoves = this.enemyPokemon.moves;
-    const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
+    const enemyMoveId =
+      enemyLockedMoveId ??
+      enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
     const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
 
     // 5. Resolve Turn Order (Priority > Effective Speed [Stat Stage + PAR 0.5x] > 50/50 Coin flip)
     let playerMove: MoveData | null = null;
-    if (playerAction.moveId) {
+    const playerLockedMoveId = getLockedMoveId(this.volatiles, this.playerPokemon.uid);
+    if (playerLockedMoveId) {
+      playerMove = PokemonFactory.getMoveData(playerLockedMoveId);
+    } else if (playerAction.moveId) {
       playerMove = PokemonFactory.getMoveData(playerAction.moveId);
+    } else if (isMustRecharge(this.volatiles, this.playerPokemon.uid)) {
+      playerMove = PokemonFactory.getMoveData(this.playerPokemon.moves[0]?.moveId || 'hyperbeam');
     }
 
     const playerPriority = playerMove?.priority ?? 0;

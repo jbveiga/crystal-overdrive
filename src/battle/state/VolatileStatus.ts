@@ -2,6 +2,7 @@
  * @fileoverview Per-battle volatile status state (flinch and confusion), pure logic.
  * @module battle/state/VolatileStatus
  * @layer battle
+ * @sections L1-69: Header & State Types | L70-108: Confusion Calc & Clear | L109-202: Turn Blockers, Flinch & Confusion
  *
  * Follows pokecrystal: CheckPlayerTurn / CheckEnemyTurn, HitConfusion, HitSelfInConfusion,
  * BattleCommand_FlinchTarget, BattleCommand_Confuse, BattleCommand_ConfuseTarget
@@ -17,10 +18,35 @@ export interface VolatileState {
   flinched: boolean;
   /** 0 = not confused; 2..5 on infliction, decremented before acting (snaps out on reaching 0). */
   confusionTurns: number;
+  /** Move the Pokémon is currently charging (Fly, Dig, Solar Beam, Skull Bash, Sky Attack, Razor Wind). */
+  chargingMoveId: string | null;
+  /** Semi-invulnerable state while charging Fly or Dig. */
+  semiInvulnerable: 'FLYING' | 'UNDERGROUND' | null;
+  /** True when the Pokémon must skip its next turn to recharge (Hyper Beam). */
+  mustRecharge: boolean;
+  /** Active rampage move (Outrage, Thrash, Petal Dance) and remaining turns after initial hit. */
+  rampageMoveId: string | null;
+  rampageTurnsRemaining: number;
+  /** Active Rollout move ID and consecutive hit count (0..4 while rolling out; reset on miss or 5th hit). */
+  rolloutMoveId: string | null;
+  rolloutCount: number;
+  /** True after using Defense Curl; doubles Rollout damage (SUBSTATUS_CURLED). */
+  curled: boolean;
 }
 
 export function createVolatileState(): VolatileState {
-  return { flinched: false, confusionTurns: 0 };
+  return {
+    flinched: false,
+    confusionTurns: 0,
+    chargingMoveId: null,
+    semiInvulnerable: null,
+    mustRecharge: false,
+    rampageMoveId: null,
+    rampageTurnsRemaining: 0,
+    rolloutMoveId: null,
+    rolloutCount: 0,
+    curled: false,
+  };
 }
 
 export function getVolatile(map: Map<string, VolatileState>, uid: string): VolatileState {
@@ -72,6 +98,15 @@ export function calculateConfusionSelfHitDamage(
   return Math.max(1, Math.floor(baseDamage * burnMult * randomFactor));
 }
 
+export function clearMultiTurnVolatile(volatile: VolatileState): void {
+  volatile.chargingMoveId = null;
+  volatile.semiInvulnerable = null;
+  volatile.rampageMoveId = null;
+  volatile.rampageTurnsRemaining = 0;
+  volatile.rolloutMoveId = null;
+  volatile.rolloutCount = 0;
+}
+
 /**
  * Checks flinch and confusion before a Pokémon executes its move.
  * Returns true if the Pokémon cannot execute its move this turn (flinched or hit itself in confusion).
@@ -84,6 +119,7 @@ export function checkVolatileTurnBlockers(
 ): boolean {
   if (volatile.flinched) {
     volatile.flinched = false;
+    clearMultiTurnVolatile(volatile);
     events.push({ type: 'MESSAGE', text: `${attacker.nickname} flinched!` });
     return true;
   }
@@ -99,6 +135,7 @@ export function checkVolatileTurnBlockers(
 
     // 50% chance to hit itself (pokecrystal: BattleRandom; cp 50 percent + 1; jr nc, .not_confused)
     if (Math.random() < 0.5) {
+      clearMultiTurnVolatile(volatile);
       events.push({ type: 'MESSAGE', text: 'It hurt itself in its confusion!' });
       const dmg = calculateConfusionSelfHitDamage(attacker);
       attacker.currentHp = Math.max(0, attacker.currentHp - dmg);
