@@ -147,7 +147,7 @@ async function bootstrap() {
     setGameState: (state) => { gameState = state; },
     overworldHUD: { hide: () => overworldHUD.hide(), show: () => overworldHUD.show(), showToast: (m) => overworldHUD.showToast(m), hideRoamerAlert: () => overworldHUD.hideRoamerAlert() },
     itemfinderHUD: { suspend: () => itemfinderHUD.suspend(), resume: () => itemfinderHUD.resume() },
-    player, audioManager, seenSpecies, playerParty, playerBox,
+    player, audioManager, seenSpecies, caughtSpecies, playerParty, playerBox,
     setPlayerBox: (box) => { playerBox = box; },
     healPlayerParty,
     battleHUD, battleRenderer, inventory, gameClock, gameOptions, eventBus, mapManager, boxManager, storyFlags,

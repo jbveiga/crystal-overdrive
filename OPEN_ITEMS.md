@@ -345,3 +345,12 @@
 - [ ] Level-up learning in battle (`getLearnableMovesAtLevel`) still reads `Dex.forGen(2)`, which differs from Crystal for ariados, eevee, hoppip, magneton, porygon, porygon2, spinarak, suicune and yanma (listed in `tests/LevelUpMoves.test.ts`).
 - [ ] Pokémon already in a save keep the moves they have.
 - [ ] Not tried in the running game.
+
+## Poké Ball catch context, 2026-12-23
+- [ ] Love Ball never triggers in play: `PokemonInstance` has no gender field, so no opposite-gender pair exists.
+- [ ] Ball formulas were left as they are. The disassembly files that hold the original ball routines (`engine/items/item_effects.asm`) are not vendored, so Level, Lure, Heavy, Love, Fast, Moon and Friend Ball maths is not verified against them.
+- [ ] Heavy Ball weighs species with current `@pkmn/dex` data; the original Pokédex weight entries are not vendored.
+- [ ] Dusk, Repeat, Quick, Net, Nest, Timer and Dream Balls are not in Crystal. Dusk counts a `CAVE` map in `maps.asm` (this includes Ilex Forest); Repeat counts a species caught or owned.
+- [ ] `isCaveMap` (warp sounds, encounters) still matches `silver_cave_outside`, `silver_cave_poke_center`, `mount_moon_square`, `mount_moon_gift_shop` and `victory_road_gate`, and misses Mount Mortar. Only the Dusk Ball check (`isDuskBallCave`) corrects this.
+- [ ] Noticed, not fixed: a Ho-Oh instance has `speciesId` `hooh`, but `BattleSessionController` sets the Ho-Oh battle flags only for `ho-oh` / `ho_oh`. Whether another path sets them was not checked.
+- [ ] Not tried in the running game.

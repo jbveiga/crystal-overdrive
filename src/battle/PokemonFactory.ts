@@ -86,6 +86,11 @@ export class PokemonFactory {
     return Array.from(lineage);
   }
 
+  /** Species weight in kg from Showdown Dex data; undefined for an unknown species. */
+  public static getWeightKg(speciesId: string): number | undefined {
+    return Dex.species.get(speciesId).weightkg || undefined;
+  }
+
   public static formatSpeciesName(speciesId: string, fallbackName?: string): string {
     const id = speciesId.toLowerCase().trim();
     if (id === 'nidoran-m' || id === 'nidoranm') return 'NIDORAN♂';

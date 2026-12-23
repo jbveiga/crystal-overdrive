@@ -10,7 +10,7 @@
 import type { PokemonInstance, MoveData, PokeballId, PokemonType, MoveCategory, StatId } from '../types/game';
 import { DamageCalculator } from './DamageCalculator';
 import { PokemonFactory } from './PokemonFactory';
-import { CatchCalculator } from './CatchCalculator';
+import { CatchCalculator, type CatchContext } from './CatchCalculator';
 import {
   SPREAD_MOVE_IDS,
   getWeatherDamageMultiplier as calculateWeatherMultiplier,
@@ -50,6 +50,8 @@ export interface BattleAction {
   targetSlot?: 0 | 1;
   partnerTargetSlot?: 0 | 1;
   ballId?: PokeballId;
+  /** World state the ball bonuses depend on, supplied by the battle session on a throw. */
+  catchContext?: Pick<CatchContext, 'isNight' | 'isCave' | 'isSpeciesRegistered' | 'isFishing' | 'targetWeightKg'>;
   switchPokemon?: PokemonInstance;
   itemId?: string;
   targetPokemon?: PokemonInstance;
@@ -244,6 +246,7 @@ export class BattleStateMachine {
         turnNumber: this.turnCount,
         isRoamer: this.isRoamer,
         playerPokemon: this.playerPokemon,
+        ...playerAction.catchContext,
       });
 
       events.push({ type: 'SHAKE', shakes: catchResult.shakes, caught: catchResult.caught });

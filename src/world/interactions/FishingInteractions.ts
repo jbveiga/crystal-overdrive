@@ -150,7 +150,7 @@ export function handleFishingRodUse(
 
       ctx.openDialogue([FISHING_DIALOGUE.BITE], FISHING_DIALOGUE.SPEAKER, () => {
         const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
-        void ctx.triggerBattle(wildPkmn, { isRoamer: false });
+        void ctx.triggerBattle(wildPkmn, { isRoamer: false, isFishing: true });
       });
     } finally {
       unlock();

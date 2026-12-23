@@ -18,6 +18,7 @@ import { BattleStateMachine, type BattleTurnResult } from './BattleStateMachine'
 import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
 import { MapManager } from '../world/MapManager';
+import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { EvolutionManager } from '../world/EvolutionManager';
 
 export class BattleSessionController {
@@ -132,7 +133,8 @@ export class BattleSessionController {
     ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
     ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
 
-    const caughtSpeciesIds = new Set<string>();
+    // Everything registered as caught, including Pokémon since released
+    const caughtSpeciesIds = new Set<string>(ctx.caughtSpecies);
     for (const p of ctx.playerParty) {
       for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) {
         caughtSpeciesIds.add(id);
@@ -210,7 +212,17 @@ export class BattleSessionController {
               ctx.inventory.balls[ballId]!--;
             }
 
-            const result = battleSM.executeRound({ type: 'BAG', ballId });
+            const result = battleSM.executeRound({
+              type: 'BAG',
+              ballId,
+              catchContext: {
+                isNight: ctx.gameClock.getTimeOfDay() === 'NIGHT',
+                isCave: isDuskBallCave(ctx.mapManager.getCurrentMap()?.id ?? ''),
+                isSpeciesRegistered: caughtSpeciesIds.has(opponentPokemon.speciesId),
+                isFishing: Boolean(options.isFishing),
+                targetWeightKg: PokemonFactory.getWeightKg(opponentPokemon.speciesId),
+              },
+            });
             await playTurnEventsAndFinishCheck(result);
           },
           onItemUsed: async (itemId: string, targetPokemon: PokemonInstance) => {
@@ -352,7 +364,7 @@ export class BattleSessionController {
         const recordSingleEncounterLegendaryResolution = (wasCaught: boolean) => {
           if (wasCaught) {
             caughtSpeciesIds.add(oppSpecies);
-            (ctx as { caughtSpecies?: Set<string> }).caughtSpecies?.add(oppSpecies);
+            ctx.caughtSpecies?.add(oppSpecies);
           }
           if (isRoamerSpecies) {
             if (wasCaught) {

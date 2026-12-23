@@ -27,6 +27,8 @@ export interface TriggerBattleOptions {
   isTrainer?: boolean;
   isGymLeader?: boolean;
   isTutorial?: boolean;
+  /** The wild battle started from a fishing rod bite (BATTLETYPE_FISH). */
+  isFishing?: boolean;
   trainerName?: string;
   trainerTeam?: PokemonInstance[];
   doubleConfig?: DoubleBattleConfig;
@@ -59,6 +61,7 @@ export interface BattleSessionContext {
     restoreOverworldBgm: (volume?: number) => void;
   };
   seenSpecies: Set<string>;
+  caughtSpecies: Set<string>;
   playerParty: PokemonInstance[];
   playerBox: PokemonInstance[];
   setPlayerBox: (box: PokemonInstance[]) => void;
