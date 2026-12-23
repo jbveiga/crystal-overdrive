@@ -1,7 +1,7 @@
 /**
  * @fileoverview Out-of-battle healing item effects (HP, status, revival), pure logic.
  * @module core/healingItems
- * @exports HealingItemDef, HealingResult, getHealingItem, applyHealingItem, applySacredAsh
+ * @exports HealingItemDef, HealingResult, getHealingItem, getHealingItemInventoryKeys, applyHealingItem, applySacredAsh
  * @layer core
  *
  * Values follow Pokémon Crystal's data/items/heal_hp.asm, heal_status.asm and
@@ -76,8 +76,21 @@ const HEALING_ITEMS: Record<string, HealingItemDef> = {
   'pecha-berry': { cures: ['PSN', 'TOX'] },
 };
 
+const ITEM_KEY_ALIASES: Record<string, string[]> = {
+  'rage-candy-bar': ['ragecandybar'],
+  'gold-berry': ['goldberry'],
+};
+
 export function getHealingItem(itemId: string): HealingItemDef | undefined {
   return HEALING_ITEMS[itemId.toLowerCase().replace(/[\s_]+/g, '-')];
+}
+
+/** All inventory key spellings (hyphen, underscore, and Gen 2 aliases) for a healing item id. */
+export function getHealingItemInventoryKeys(itemId: string): string[] {
+  const hyphen = itemId.toLowerCase().replace(/[\s_]+/g, '-');
+  const underscore = hyphen.replace(/-/g, '_');
+  const keys = new Set([hyphen, underscore, ...(ITEM_KEY_ALIASES[hyphen] ?? [])]);
+  return [...keys];
 }
 
 const CURE_MESSAGES: Partial<Record<StatusCondition, string>> = {

@@ -20,6 +20,7 @@ import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
 import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
+import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
 import { EvolutionManager } from '../world/EvolutionManager';
 
@@ -228,22 +229,27 @@ export class BattleSessionController {
             await playTurnEventsAndFinishCheck(result);
           },
           onItemUsed: async (itemId: string, targetPokemon: PokemonInstance) => {
-            const underscoreId = itemId.replace(/-/g, '_');
+            const keys = getHealingItemInventoryKeys(itemId);
             const items = ctx.inventory.items;
-            if (items && (items[itemId] ?? 0) > 0) {
-              items[itemId] = (items[itemId] ?? 0) - 1;
-            } else if (items && (items[underscoreId] ?? 0) > 0) {
-              items[underscoreId] = (items[underscoreId] ?? 0) - 1;
-            } else if (
-              ctx.inventory.berries &&
-              (ctx.inventory.berries[itemId as keyof typeof ctx.inventory.berries] ?? 0) > 0
-            ) {
-              ctx.inventory.berries[itemId as keyof typeof ctx.inventory.berries]!--;
-            } else if (
-              ctx.inventory.berries &&
-              (ctx.inventory.berries[underscoreId as keyof typeof ctx.inventory.berries] ?? 0) > 0
-            ) {
-              ctx.inventory.berries[underscoreId as keyof typeof ctx.inventory.berries]!--;
+            const berries = ctx.inventory.berries;
+            let decremented = false;
+            if (items) {
+              for (const k of keys) {
+                if ((items[k] ?? 0) > 0) {
+                  items[k] = (items[k] ?? 0) - 1;
+                  decremented = true;
+                  break;
+                }
+              }
+            }
+            if (!decremented && berries) {
+              for (const k of keys) {
+                const bk = k as keyof typeof berries;
+                if ((berries[bk] ?? 0) > 0) {
+                  berries[bk]!--;
+                  break;
+                }
+              }
             }
 
             const result = battleSM.executeRound({ type: 'USE_ITEM', itemId, targetPokemon });

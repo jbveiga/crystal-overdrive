@@ -9,6 +9,7 @@
 
 import type { PokemonInstance, PokeballId } from '../../types/game';
 import { EffectivenessHelper } from '../../battle/EffectivenessHelper';
+import { getHealingItemInventoryKeys } from '../../core/healingItems';
 import {
   BATTLE_ITEM_CATALOG,
   type BattleBagTab,
@@ -57,13 +58,11 @@ export class BattleBagAndPartySubModal {
     berriesInventory: Record<string, number>,
     itemId: string
   ): number {
-    const underscoreId = itemId.replace(/-/g, '_');
-    return (
-      (itemsInventory[itemId] ?? 0) +
-      (underscoreId !== itemId ? (itemsInventory[underscoreId] ?? 0) : 0) +
-      (berriesInventory[itemId] ?? 0) +
-      (underscoreId !== itemId ? (berriesInventory[underscoreId] ?? 0) : 0)
-    );
+    let total = 0;
+    for (const key of getHealingItemInventoryKeys(itemId)) {
+      total += (itemsInventory[key] ?? 0) + (berriesInventory[key] ?? 0);
+    }
+    return total;
   }
 
   public static showPartyMenu(
@@ -332,7 +331,7 @@ export class BattleBagAndPartySubModal {
               this.showBagMenu(ctx);
               return;
             }
-            if (useTarget.currentHp >= useTarget.stats.hp && useTarget.status === 'NONE') {
+            if (useTarget.currentHp >= useTarget.stats.hp && (!useTarget.status || useTarget.status === 'NONE')) {
               await ctx.showMessage(`It won't have any effect on ${useTarget.nickname}!`);
               this.showBagMenu(ctx);
               return;
