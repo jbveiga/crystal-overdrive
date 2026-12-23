@@ -1,5 +1,18 @@
 # Open items (noticed, not yet queued)
 
+## Burned Tower 1F holes & all-map WALL-warp audit, 2026-12-23
+- [x] Fixed `burned_tower_1f.json` (and `scripts/generate-authentic-tiles.cjs`) to match `maps__BurnedTower1F.blk` + `data__tilesets__tower_collision.asm`: restored the 21 left-over G/S `WALL` tiles (`(6..7,4)`, `(12..13,4)`, `(6,5..11)`, `(13,5..9)`, `(7..11,11)`) to solid (`1`) and removed their extra `burned_tower_b1f` warps. Only `(10,9)` (hole) and `(7,15)` (ladder, paired with B1F `(7,15)`) warp to B1F.
+- [x] Added `'burned_tower_1f'` to `REBUILT_LAYOUT_MAPS` in `src/core/SaveStateReconciler.ts` so older saves standing on any of the 21 newly-solid tiles rescue to the nearest walkable 1F tile.
+- [x] Verified `burned_tower_b1f.json`: every playable tile already matches `cave_collision.asm` + `sideWalls`; the exterior `in_cave_16_16_16_16` void stays sealed (`1`). Updated `scripts/generate-authentic-tiles.cjs` B1F spec warp to `(7,15)` to match the ladder.
+- [x] Fixed `ruins_of_alph_kabuto_chamber.json` (and `scripts/generate-authentic-tiles.cjs`): removed extra warp `(5,9)` on original `WALL` tile and restored collision to `1`.
+- [ ] **Remaining walkable warps on original `WALL` tiles (left untouched; existing tests assert them or they are `changeblock` doors):**
+  - Elite Four / Champion doors (intentional `changeblock` doors in original `.asm`): `wills_room (4..5,2)`, `kogas_room (4..5,2)`, `brunos_room (4..5,2)`, `karens_room (4..5,2)`, `lances_room (4..5,1)`.
+  - `goldenrod_city (20,1)` -> `route_35_goldenrod_gate (5,7)` (original only has `(19,1)`; asserted by `tests/world/goldenrodExpansionAndGateFixes.test.ts:45-48`).
+  - `mahogany_town (3,13)` -> `mahogany_poke_center (3,7)` (duplicate of `(15,13)`; asserted by `tests/bugfixes/githubIssues67And68.test.ts:61`).
+  - `saffron_city (0,18..19)`, `(39,18..19)`, `(16..17,0)` (asserted by `tests/world/celadonAndGymErika.test.ts:104-138`; original gate warps are at `(0,24..25)`, `(39,22..23)`, and `(18,3)`).
+- [ ] **Generator note for `burned_tower_b1f`**: `scripts/generate-authentic-tiles.cjs` does not seal exterior `in_cave_16_16_16_16` void tiles to `1` on B1F, so do not overwrite `burned_tower_b1f.json` wholesale without adding void sealing.
+- [ ] Live browser visual verification of Burned Tower 1F walls and `(10,9)` hole drop has not been performed yet (verified via Vitest + `GridPhysics` / `MapManager` / `SaveStateReconciler`).
+
 ## Dataset-wide parity audit (wild tables, swarms, marts, evolutions), 2026-12-23
 - [x] Added `tests/world/originalDataDatasetsParity.test.ts` comparing all 8 datasets against vendored `scripts/pokecrystal_raw/` snapshots (copied `data__wild__swarm_water.asm`, `data__items__marts.asm`, `data__items__rooftop_sale.asm`, `data__items__bargain_shop.asm`, `data__items__buena_prizes.asm` from `.pokecrystal-ref/`).
 - [x] **Fixed data bug**: `ruins_of_alph_outside` had empty `grassEncounters: []` instead of the 21 canonical slots from `data__wild__johto_grass.asm` (Natu 18–24, Smeargle 20–22 morn/day, Wooper 22 & Quagsire 22 night). Removed the mistaken override in `scripts/sync-canonical-wild-encounters.cjs`, updated `public/assets/data/maps/ruins_of_alph_outside.json` and `public/assets/data/world_maps.json`, and verified runtime rolling across MORNING/DAY/NIGHT via `MapManager.rollWildEncounter`.

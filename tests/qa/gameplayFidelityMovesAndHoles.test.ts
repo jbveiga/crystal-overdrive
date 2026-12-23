@@ -228,27 +228,28 @@ describe('TICKET-GAMEPLAY-FIDELITY-01: Moves, Evolutions, Holes, Ecruteak Gym & 
       const bogusWarpB1f = btb1f.warps.find((w: any) => w.x === 10 && w.y === 9);
       expect(bogusWarpB1f).toBeUndefined();
 
-      // Verify all 22 square black hole tiles on 1F (x=6..13, y=4..11) are walkable (col=0) and warp to B1F
-      const holeTileNames = new Set([
-        'in_tower_11_11_40_20',
-        'in_tower_11_11_21_21',
-        'in_tower_41_31_41_31',
-        'in_tower_5e_5e_01_01',
-      ]);
-      let holeCount = 0;
-      for (let y = 4; y <= 11; y++) {
-        for (let x = 6; x <= 13; x++) {
-          const idx = y * bt1f.width + x;
-          if (holeTileNames.has(bt1f.tileMap[idx])) {
-            holeCount++;
-            expect(bt1f.collisionGrid[idx], `Black hole at (${x},${y}) must be walkable`).toBe(0);
-            const hw = bt1f.warps.find((w: any) => w.x === x && w.y === y);
-            expect(hw, `Black hole at (${x},${y}) must warp to B1F`).toBeDefined();
-            expect(hw.targetMapId).toBe('burned_tower_b1f');
-          }
-        }
+      // Verify only the canonical (10, 9) hole on 1F is walkable (col=0) and warps to B1F;
+      // the 21 extra left-over G/S tiles match maps/BurnedTower1F.blk (WALL=1) with no warp.
+      const canonicalHole = bt1f.warps.find((w: any) => w.x === 10 && w.y === 9);
+      expect(canonicalHole).toBeDefined();
+      expect(canonicalHole.targetMapId).toBe('burned_tower_b1f');
+      expect(bt1f.collisionGrid[9 * bt1f.width + 10]).toBe(0);
+
+      const b1fHoleWarps = bt1f.warps.filter((w: any) => w.targetMapId === 'burned_tower_b1f' && !(w.x === 7 && w.y === 15));
+      expect(b1fHoleWarps).toHaveLength(1);
+      expect(b1fHoleWarps[0]).toMatchObject({ x: 10, y: 9, targetMapId: 'burned_tower_b1f' });
+
+      const removedWallCoords: Array<[number, number]> = [
+        [6, 4], [7, 4], [12, 4], [13, 4],
+        [6, 5], [13, 5], [6, 6], [13, 6],
+        [6, 7], [13, 7], [6, 8], [13, 8],
+        [6, 9], [13, 9], [6, 10],
+        [6, 11], [7, 11], [8, 11], [9, 11], [10, 11], [11, 11],
+      ];
+      for (const [x, y] of removedWallCoords) {
+        expect(bt1f.collisionGrid[y * bt1f.width + x], `Wall at (${x},${y}) must be solid`).toBe(1);
+        expect(bt1f.warps.find((w: any) => w.x === x && w.y === y), `No warp at (${x},${y})`).toBeUndefined();
       }
-      expect(holeCount).toBe(22);
     });
 
     it('verifies one-way pitfall rule: bare floor landing pads have zero upward reverse warps', () => {

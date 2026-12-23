@@ -1681,7 +1681,6 @@ buildMapFromBlk({
   warps: [
     { x: 3, y: 9, targetMapId: 'ruins_of_alph_outside', targetX: 14, targetY: 7 },
     { x: 4, y: 9, targetMapId: 'ruins_of_alph_outside', targetX: 14, targetY: 7 },
-    { x: 5, y: 9, targetMapId: 'ruins_of_alph_outside', targetX: 14, targetY: 7 },
   ],
   bgEvents: [
     {
@@ -2978,6 +2977,7 @@ buildMapFromBlk({
   warps: [
     { x: 9, y: 15, targetMapId: 'ecruteak_city', targetX: 5, targetY: 5 },
     { x: 10, y: 15, targetMapId: 'ecruteak_city', targetX: 5, targetY: 5 },
+    { x: 7, y: 15, targetMapId: 'burned_tower_b1f', targetX: 7, targetY: 15 },
     { x: 10, y: 9, targetMapId: 'burned_tower_b1f', targetX: 10, targetY: 9 },
   ],
   bgEvents: [],
@@ -2996,7 +2996,7 @@ buildMapFromBlk({
   blocksW: 10,
   blocksH: 9,
   warps: [
-    { x: 10, y: 9, targetMapId: 'burned_tower_1f', targetX: 10, targetY: 9 },
+    { x: 7, y: 15, targetMapId: 'burned_tower_1f', targetX: 7, targetY: 15 },
   ],
   bgEvents: [
     {

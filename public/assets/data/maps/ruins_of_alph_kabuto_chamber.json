@@ -82,7 +82,7 @@
     1,
     0,
     0,
-    0,
+    1,
     1,
     1
   ],
@@ -165,7 +165,7 @@
     1,
     0,
     0,
-    0,
+    1,
     1,
     1
   ],
@@ -269,13 +269,6 @@
     },
     {
       "x": 4,
-      "y": 9,
-      "targetMapId": "ruins_of_alph_outside",
-      "targetX": 14,
-      "targetY": 7
-    },
-    {
-      "x": 5,
       "y": 9,
       "targetMapId": "ruins_of_alph_outside",
       "targetX": 14,

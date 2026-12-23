@@ -99,6 +99,7 @@ export const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set([
   'route_23',
   'dark_cave_violet_entrance',
   'dark_cave_blackthorn_entrance',
+  'burned_tower_1f',
 ]);
 const DIRECTIONS: readonly Direction[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
 type RescueMap = Pick<MapData, 'id' | 'width' | 'height' | 'collisionGrid' | 'warps' | 'connections' | 'sideWalls' | 'tileMap'>;
