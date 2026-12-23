@@ -16,6 +16,16 @@ export const BASELINE_TILES = [
   'door', 'fence_horizontal', 'jt_1e_1f_2e_2f', 'jt_2e_2f_3e_3f',
 ];
 
+/**
+ * Real Poké Mart sign metatiles that receive a soft night glow.
+ * Do NOT match substrings like `10_11`, `11_12`, or `18_19` — in Johto/Kanto/Park/Port
+ * tilesets those are roof, gate, or water tiles (verified against scripts/pokecrystal_raw).
+ */
+const NIGHT_GLOW_SIGN_TILES: ReadonlySet<string> = new Set([
+  'jt_18_19_17_17',
+  'jt_m_18_19_17_17',
+]);
+
 export class OverworldTileLayerRenderer {
   public static getConnectedMaps(
     currentMap: MapData,
@@ -156,10 +166,7 @@ export class OverworldTileLayerRenderer {
           animatedWhirlpools?.push({ container: wpContainer, speed: 4.8 });
         }
 
-        if (
-          isNight &&
-          (tileName.includes('10_11') || tileName.includes('11_12') || tileName.includes('18_19'))
-        ) {
+        if (isNight && NIGHT_GLOW_SIGN_TILES.has(tileName)) {
           const glow = new Graphics();
           glow.rect(px + 8, py + 12, tileSize - 16, tileSize - 24).fill({
             color: 0xfde047,
