@@ -279,7 +279,7 @@ export function renderOverwriteModal({
       color: #f8fafc;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     ">
-      <div style="font-size: 18px; font-weight: 900; color: #fb7185;">
+      <div id="title-overwrite-title" style="font-size: 18px; font-weight: 900; color: #fb7185;">
         ⚠️ OVERWRITE EXISTING SAVE?
       </div>
       <div style="font-size: 14px; line-height: 1.5; color: #cbd5e1;">
@@ -367,7 +367,7 @@ export function renderOptionsModal({
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     ">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="margin: 0; font-size: 18px; font-weight: 900; color: #38bdf8;">⚙️ SYSTEM OPTIONS</h3>
+        <h3 id="title-options-title" style="margin: 0; font-size: 18px; font-weight: 900; color: #38bdf8;">⚙️ SYSTEM OPTIONS</h3>
         <button id="options-close-btn" style="
           background: #1e293b;
           color: #cbd5e1;
@@ -629,7 +629,7 @@ export function renderSaveDataModal({
     <div style="background: #0f172a; border: 2px solid #38bdf8; border-radius: 14px; padding: 20px; width: min(520px, 94vw); max-height: 85vh; overflow-y: auto; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85); display: flex; flex-direction: column; gap: 12px; color: #f8fafc; font-family: 'Space Mono', monospace;">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #22324f; padding-bottom: 8px;">
         <div>
-          <div style="font-size: 15px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">💾 SAVE DATA MANAGEMENT</div>
+          <div id="title-save-title" style="font-size: 15px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">💾 SAVE DATA MANAGEMENT</div>
           <div style="font-size: 10px; color: #94a3b8;">Cross-Device Save Export & Import</div>
         </div>
         <button id="title-close-save-modal-btn" class="neo-kanto-tactile-btn" style="background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;">← BACK</button>

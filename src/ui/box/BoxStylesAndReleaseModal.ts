@@ -10,6 +10,7 @@
 import type { PokemonInstance } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
 export const TYPE_COLORS: Record<string, string> = {
   normal: '#8A9BA8',
@@ -184,6 +185,8 @@ export interface ReleaseConfirmModalOptions {
   onCancel?: () => void;
 }
 
+let activeReleaseFocusTrap: DialogFocusTrap | null = null;
+
 /**
  * Displays the Release Confirmation Modal for a stored Pokémon.
  */
@@ -194,6 +197,9 @@ export function showReleaseConfirmModal({
   onCancel,
 }: ReleaseConfirmModalOptions): void {
   if (!rootElement) return;
+
+  activeReleaseFocusTrap?.release({ restoreFocus: false });
+  activeReleaseFocusTrap = null;
 
   const prev = rootElement.querySelector('#release-confirm-modal');
   if (prev) {
@@ -213,6 +219,9 @@ export function showReleaseConfirmModal({
   const card = document.createElement('div');
   card.id = 'release-confirm-card';
   card.className = 'interactive';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'release-confirm-title');
   card.style.cssText = `
     background: #0D1322; border: 2px solid #EE4238; border-radius: 8px;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9); padding: 20px; width: min(440px, 90vw);
@@ -224,7 +233,7 @@ export function showReleaseConfirmModal({
   const genderText = pkmn.isEgg ? '' : pkmn.gender === 'M' ? ' • Male ♂' : pkmn.gender === 'F' ? ' • Female ♀' : '';
 
   card.innerHTML = `
-    <div style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #EE4238; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
+    <div id="release-confirm-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #EE4238; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
       ⚠️ RELEASE CONFIRMATION
     </div>
     <div style="font-size: 14px; color: #F6F8F3; font-weight: 700;">
@@ -253,7 +262,14 @@ export function showReleaseConfirmModal({
   modal.appendChild(card);
   rootElement.appendChild(modal);
 
+  const focusTrap = trapDialogFocus(card);
+  activeReleaseFocusTrap = focusTrap;
+
   const closeConfirm = () => {
+    focusTrap.release();
+    if (activeReleaseFocusTrap === focusTrap) {
+      activeReleaseFocusTrap = null;
+    }
     if ((modal as any).remove) (modal as any).remove();
     else if (modal.parentNode) modal.parentNode.removeChild(modal);
   };

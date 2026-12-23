@@ -280,6 +280,7 @@ export class StartMenuUI {
     if (this.trainerCardModal) this.trainerCardModal.style.display = 'none';
     if (this.contestLeaderboardModal) this.contestLeaderboardModal.style.display = 'none';
     this.trainerCardAndSaveRenderer?.resetContestLeaderboardReturnTarget();
+    this.trainerCardAndSaveRenderer?.releaseFocusTraps();
     if (this.saveConfirmModal) this.saveConfirmModal.style.display = 'none';
     if (this.settingsModal) this.settingsModal.style.display = 'none';
   }
@@ -354,9 +355,7 @@ export class StartMenuUI {
     if (this.saveConfirmModal.style.display === 'flex') {
       if (isEsc) {
         e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.saveConfirmModal.style.display = 'none';
-        this.menuPanel.style.display = 'flex';
+        this.trainerCardAndSaveRenderer.closeSaveConfirm();
         return true;
       }
       return true;
