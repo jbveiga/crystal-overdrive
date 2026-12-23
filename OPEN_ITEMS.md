@@ -61,8 +61,8 @@
 - [ ] Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser.
 
 ## Reduced motion styles, 2026-12-19
-- [ ] Non-reduced-motion CSS still contains 13 `transition: width` bar animations across `src/ui` (`PartyManagementUI.ts`, `battleHudStyles.ts`, `PokedexModalRenderer.ts`) and `index.html` (`#loader-progress-fill`) — out of scope for removing `transition: all`.
-- [ ] Reduced-motion rendering (and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.
+- [x] Non-reduced-motion CSS still contains 13 `transition: width` bar animations across `src/ui` (`PartyManagementUI.ts`, `battleHudStyles.ts`, `PokedexModalRenderer.ts`) and `index.html` (`#loader-progress-fill`) — turned off under `prefers-reduced-motion: reduce` (2026-12-23) via `transition-property: none !important; transition-delay: 0ms !important;` in `src/ui/styles/globalNeoKantoStyles.ts` and `transition-property: none;` on `#loader-progress-fill` in `index.html`, keeping battle HP drain and turn timing intact (covered by `tests/ui/reducedMotionWidthTransitions.test.ts`).
+- [ ] Reduced-motion rendering (including the 13 `transition: width` bars and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: reduce` enabled.
 
 ## Explicit CSS transitions, 2026-12-19
 - [ ] Live browser visual verification of the 14 converted transitions across the 8 screens has not been performed yet.
