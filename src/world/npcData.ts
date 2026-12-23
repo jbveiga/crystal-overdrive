@@ -26,6 +26,7 @@ import { createKantoCeladonNpcs } from './npcs/kantoCeladonNpcs';
 import { createKantoCeruleanNpcs } from './npcs/kantoCeruleanNpcs';
 import { createKantoFuchsiaNpcs } from './npcs/kantoFuchsiaNpcs';
 import { createKantoPewterNpcs } from './npcs/kantoPewterNpcs';
+import { createOriginalEarlyJohtoNpcs } from './npcs/originalEarlyJohtoNpcs';
 
 // Re-export shared entities, types, and functions for 100% backward compatibility
 export {
@@ -59,6 +60,10 @@ export function createNpcsByMap(): Record<string, GridEntity[]> {
     ...createKantoFuchsiaNpcs(),
     ...createKantoPewterNpcs(),
   };
+  // Appended per map: spreading would replace the maps' existing people.
+  for (const [mapId, list] of Object.entries(createOriginalEarlyJohtoNpcs())) {
+    base[mapId] = [...(base[mapId] ?? []), ...list];
+  }
 
   const DEFAULT_LORE = [
     'The weather has been fierce lately, but the POKéMON here are tough!',

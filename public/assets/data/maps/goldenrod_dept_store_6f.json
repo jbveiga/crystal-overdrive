@@ -446,6 +446,15 @@
       "pages": [
         "VENDING MACHINE: Clang! Refreshing drinks in stock!"
       ]
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Take a Break from Shopping!",
+        "6F TRANQUIL SQUARE"
+      ]
     }
   ],
   "grassEncounters": []

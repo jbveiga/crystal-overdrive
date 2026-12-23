@@ -306,6 +306,22 @@
         "A legendary rainbow POKéMON said to fly continuously on magnificent wings.",
         "It reveals itself only to pure-hearted trainers."
       ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
     }
   ],
   "grassEncounters": []

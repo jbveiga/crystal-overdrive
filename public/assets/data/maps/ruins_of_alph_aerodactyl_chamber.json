@@ -306,6 +306,22 @@
         "A ferocious prehistoric POKéMON that soared through the skies.",
         "It attacked with saw-like teeth."
       ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
     }
   ],
   "grassEncounters": []

@@ -228,6 +228,15 @@
       "pages": [
         "An elaborate academic research terminal decoding ancient UNOWN symbols."
       ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "There are many academic books.",
+        "Ancient Ruins… Mysteries of the Ancients…"
+      ]
     }
   ],
   "grassEncounters": []

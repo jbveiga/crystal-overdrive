@@ -52,10 +52,9 @@
   - `route_1`: added canonical sign at `(7,27)`.
   - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
   - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
-- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **878 missing** (down from 898) and **271 extra** (down from 273):
-  - `missing_obj:npc`: 450 | `extra_obj:npc`: 217
-  - `missing_bg:bg`: 425 | `extra_bg:bg`: 53
-  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball — deferred because custom warehouse layout has a warp at `(2,1)`).
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **221 maps** (down from 226), **737 missing** (down from 877) and **271 extra** (unchanged):
+  - `missing_obj:npc`: 375 | `missing_bg:bg`: 359
+  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball; `tests/OverworldItems.test.ts` pins 174 item balls, and `(2,1)` is a warp in our warehouse layout).
   - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
   - `bg:hidden_item`: **0 missing, 0 extra**. `obj:fruit_tree`: **0 missing, 0 extra**.
 - [ ] **2 game maps not in `scripts/pokecrystal_raw/` snapshot**: `battle_tower_lobby` and `lavender_radio_tower_1f` (correspond to `.pokecrystal-ref/maps/BattleTower1F.asm` and `LavRadioTower1F.asm`, which would require aliases in `originalMapCoverage.test.ts`).
@@ -743,3 +742,85 @@
 - [ ] Live browser visual verification of the Olivine Rival animation (sprite rendering, step pacing, camera centering, and emotion bubble timing) and Cianwood Eusine step-up has not been performed yet.
 - [ ] `CianwoodCity.asm` animates Eusine walking 4 steps UP (`CianwoodCityEusineApproachMovement`) and 4 steps DOWN (`CianwoodCityEusineDepartMovement`); currently he snaps to `(11, 17)` synchronously on `onSuicuneFinished` to preserve existing timer-budget expectations in `cianwoodCityAndPharmacy.test.ts` and `suicuneAndBeastsCutscenes.test.ts`.
 - [ ] Not every single secondary NPC dialogue in `src/world/interactions/` was individually re-audited against `.pokecrystal-ref/` for walk-up animations; only the scripted rival, Rocket, Lance, Eusine, Suicune, and professor scenes were checked for on-screen speaker presence.
+
+## Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23
+- [x] Added 74 people (11 of them trainers) and 66 signs from the original maps.
+- [ ] Still missing in these maps (255 entries in the baseline):
+  - Union Cave trainers (Russell, Bill, Leonard, Calvin, Emma): `tests/UnionCaveMapping.test.ts` pins 3/2/2 trainers per floor (7 in total), which contradicts the original maps. Needs a written test exception.
+  - The 3 warehouse items: `tests/OverworldItems.test.ts` pins 174 item balls. Needs a written test exception.
+  - People who need an event flag the game does not have (civilians, contest entrants, weekend sale, dolls, Day-Care Pokémon, tourists, Slowpokes, story actors).
+  - Scripted behaviour (gifts, trades, shops, Game Corner vendors and slot/card machines, name rater, radios, elevator buttons, wall patterns, posters).
+  - Objects without a sprite (boulders, Pokédex books, Rhydon, Persian, Butterfree, link receptionist, birds).
+  - Four Goldenrod takeover Rockets and the Azalea Poké Center gentleman: on our layouts they would cut off part of the map.
+  - Characters judged by sprite or text (not checked one by one) to be on the map already at another tile: left where they are, not moved and not duplicated.
+- [ ] Not looked at: `radio_tower_*` and `tin_tower_1f`.
+- [ ] Trainers added here use the level-up moves of `PokemonFactory` where the original party lists none, and give no phone number.
+- [ ] Stand-in sprites: TWIN uses `girl`; ROCKER and GAMEBOY_KID use `boy`; SCIENTIST and PHARMACIST use `super_nerd`; GYM_GUIDE uses `fat_man`; FISHING_GURU uses `fisherman`. Wander ranges of the original were not carried over (all wanderers use radius 1).
+- [ ] The level 23 Muk of the Switch Room gets only 3 moves from `PokemonFactory`'s learnset; check it against the original learnset.
+- [ ] `evo_speech_npc` (the lass in the Cherrygrove evolution house) says the youngster's text; the original lass says "#MON change? I would be shocked if one did that!".
+- [ ] Live browser check of the added people and signs has not been performed yet (sprites, wandering, trainer sight and walk-up).
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; many are the same character standing elsewhere; none removed):
+  - `azalea_mart`: person 6,6
+  - `azalea_poke_center`: sign 9,1, person 8,4
+  - `azalea_town`: person 17,10, person 21,10, person 21,8, person 9,6
+  - `goldenrod_bill_house`: person 2,4
+  - `burned_tower_1f`: person 10,10, person 13,11, person 16,4, person 5,12
+  - `burned_tower_b1f`: sign 10,3, item 15,12, person 10,3, person 8,3
+  - `charcoal_kiln`: person 6,3
+  - `cherrygrove_poke_center`: sign 9,1
+  - `dance_theater`: person 10,4, person 2,5, person 4,5, person 6,5, person 8,5, person 9,10
+  - `day_of_week_siblings_house`: sign 3,3
+  - `earls_pokemon_academy`: person 3,5, person 4,3, person 5,5
+  - `ecruteak_city`: sign 18,28, sign 27,21, sign 34,7, sign 8,27, person 10,20, person 22,14, person 32,26
+  - `ecruteak_gym`: person 2,12, person 2,16, person 4,3
+  - `ecruteak_poke_center`: person 6,4
+  - `elms_lab`: sign 6,3, sign 7,3, sign 8,3, person 4,4
+  - `goldenrod_city`: sign 4,25, person 12,9, person 18,14, person 28,22, person 30,18
+  - `goldenrod_dept_store_1f`: person 1,1
+  - `goldenrod_dept_store_2f`: person 1,1
+  - `goldenrod_dept_store_3f`: person 1,1
+  - `goldenrod_dept_store_4f`: person 1,1
+  - `goldenrod_dept_store_5f`: person 1,1, person 7,3
+  - `goldenrod_dept_store_6f`: person 1,1, person 6,2
+  - `goldenrod_dept_store_elevator`: sign 4,1, person 2,1
+  - `goldenrod_dept_store_roof`: person 12,1, person 7,4, person 8,2
+  - `goldenrod_flower_shop`: person 2,3
+  - `goldenrod_game_corner`: person 14,6, person 5,8, person 6,2, person 9,2
+  - `goldenrod_gym`: person 10,3, person 13,8, person 3,15, person 5,9
+  - `goldenrod_magnet_train_station`: person 5,14
+  - `goldenrod_name_rater`: person 2,3
+  - `goldenrod_poke_center`: person 1,6, person 6,4
+  - `goldenrod_underground`: person 2,11, person 2,12, person 2,8, person 24,25, person 4,14, person 4,3
+  - `goldenrod_underground_warehouse`: sign 17,0, sign 8,1, person 16,1, person 8,2
+  - `ilex_forest`: sign 8,23, person 14,30, person 15,23, person 16,28, person 7,23
+  - `mr_pokemons_house`: person 3,3, person 5,3
+  - `players_house_2f`: sign 4,2
+  - `route_29`: sign 12,2, person 26,2, person 28,6
+  - `route_30`: sign 11,5, sign 5,39, person 11,40, person 2,18, person 4,26
+  - `route_31`: sign 16,7, person 21,8, person 28,9
+  - `route_32`: person 9,75
+  - `route_32_poke_center`: sign 9,1, person 1,6, person 6,4
+  - `route_32_ruins_of_alph_gate`: person 1,4
+  - `route_33`: sign 11,3, sign 13,11, person 13,11
+  - `route_34_ilex_forest_gate`: person 3,3, person 4,3
+  - `route_35_goldenrod_gate`: person 2,3
+  - `route_35_national_park_gate`: person 6,4
+  - `route_36`: sign 35,7
+  - `route_36_national_park_gate`: person 4,2
+  - `route_36_ruins_of_alph_gate`: person 4,2
+  - `route_37`: person 14,10, person 7,6
+  - `ruins_of_alph_inner_chamber`: sign 10,2
+  - `ruins_of_alph_outside`: person 7,20
+  - `ruins_of_alph_research_center`: person 3,2
+  - `slowpoke_well_b1f`: sign 17,14, sign 7,10
+  - `slowpoke_well_b2f`: sign 15,6, sign 3,2, sign 9,10, person 16,5
+  - `sprout_tower_1f`: person 14,7
+  - `sprout_tower_2f`: person 12,12, person 9,4
+  - `sprout_tower_3f`: person 10,3, person 6,3, person 8,11
+  - `union_cave_b1f`: person 15,23, person 4,14
+  - `union_cave_b2f`: person 13,8, person 5,21, person 6,26
+  - `violet_city`: sign 37,14, person 12,31, person 14,20, person 14,33, person 15,33, person 26,25, person 28,18
+  - `violet_kyles_house`: sign 0,1, person 2,4, person 5,4
+  - `violet_mart`: sign 3,1, sign 4,1
+  - `violet_nickname_speech_house`: sign 0,1, person 2,4
+  - `violet_poke_center`: sign 7,1, sign 9,1

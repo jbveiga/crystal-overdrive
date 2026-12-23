@@ -419,6 +419,16 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Customize Your POKéMON",
+        "5F TM CORNER"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

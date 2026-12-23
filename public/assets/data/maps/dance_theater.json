@@ -532,6 +532,23 @@
       "targetY": 21
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 5,
+      "y": 6,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a fancy panel that's decorated with flowers."
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a fancy panel that's decorated with flowers."
+      ]
+    }
+  ],
   "grassEncounters": []
 }

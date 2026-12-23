@@ -419,6 +419,16 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Your Travel Companion",
+        "2F TRAINER'S    MARKET"
+      ]
+    }
+  ],
   "grassEncounters": []
 }
