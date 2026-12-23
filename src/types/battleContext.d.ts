@@ -26,6 +26,7 @@ export interface TriggerBattleOptions {
   isLegendary?: boolean;
   isTrainer?: boolean;
   isGymLeader?: boolean;
+  isTutorial?: boolean;
   trainerName?: string;
   trainerTeam?: PokemonInstance[];
   doubleConfig?: DoubleBattleConfig;

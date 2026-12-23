@@ -18,6 +18,7 @@ import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
 import { handleVictoryRoadGateStep } from './interactions/VictoryRoadGateInteractions';
 import { handleVictoryRoadStep } from './interactions/VictoryRoadInteractions';
 import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteractions';
+import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
 
@@ -309,6 +310,10 @@ export class OverworldTickerCoordinator {
             }
           }
 
+
+          if (handleRoute29TutorialStep(coord, currentMap, ctx)) {
+            return;
+          }
 
           if (OverworldItemfinderAndNpcStepper.handleRocketAndMahoganyStepEvents(coord, currentMap, ctx)) {
             return;

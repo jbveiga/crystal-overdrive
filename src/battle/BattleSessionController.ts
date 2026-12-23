@@ -53,6 +53,39 @@ export class BattleSessionController {
     ctx.itemfinderHUD.suspend();
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
+
+    if (options.isTutorial) {
+      ctx.audioManager.playBattleBgm('wild');
+      ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
+      ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
+      const demoPlayerPokemon = PokemonFactory.create('rattata', 5);
+      await ctx.battleRenderer.startBattle(demoPlayerPokemon, opponentPokemon);
+      await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
+      await ctx.battleHUD.showMessage('DUDE threw a POKé BALL!');
+      const ballGraphic = await ctx.battleRenderer.animateThrowBall('poke-ball');
+      if (ballGraphic) {
+        await ctx.battleRenderer.animateShake(ballGraphic, 3, true);
+      }
+      await ctx.battleHUD.showMessage(`Gotcha! ${opponentPokemon.nickname} was caught!`);
+      ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
+      ctx.battleRenderer.endBattle();
+      ctx.battleHUD.hide();
+      ctx.setGameState('OVERWORLD');
+      ctx.audioManager.restoreOverworldBgm(0.6);
+      ctx.overworldHUD.show();
+      ctx.itemfinderHUD.resume();
+      if (options.onBattleEnd) {
+        await options.onBattleEnd({
+          turnNumber: 1,
+          isBattleOver: true,
+          caught: true,
+          winner: 'PLAYER',
+          events: [],
+        });
+      }
+      return;
+    }
+
     const isLegendaryBeast =
       opponentPokemon.speciesId === 'suicune' ||
       opponentPokemon.speciesId === 'entei' ||

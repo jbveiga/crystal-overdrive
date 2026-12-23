@@ -28,12 +28,14 @@ import { getCeladonPrizeRoomInteractions } from './CeladonPrizeRoomInteractions'
 import { getCeruleanPowerPlantAndMistyInteractions } from './CeruleanPowerPlantAndMistyInteractions';
 import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { getRockSmashInteractions } from './RockSmashInteractions';
+import { getRoute29TutorialInteractions } from './Route29TutorialInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
 export * from './HeadbuttInteractions';
 export * from './FishingInteractions';
 export * from './RockSmashInteractions';
+export * from './Route29TutorialInteractions';
 export * from './GymLeaderInteractions';
 export * from './EarlyJohtoQuestInteractions';
 export * from './IlexForestInteractions';
@@ -97,5 +99,6 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getCeruleanPowerPlantAndMistyInteractions(),
     ...getCyclingRoadAndFuchsiaJanineInteractions(),
     ...getRockSmashInteractions(),
+    ...getRoute29TutorialInteractions(),
   ]);
 }
