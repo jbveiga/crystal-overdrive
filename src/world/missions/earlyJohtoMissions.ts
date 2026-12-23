@@ -483,7 +483,6 @@ export const EARLY_JOHTO_MISSIONS: ReadonlyArray<Mission> = [
     ],
     rewards: [
       { type: 'ITEM', value: 'clear-bell', label: '🔔 CLEAR BELL' },
-      { type: 'ITEM', value: 'rainbow-wing', label: '🌈 RAINBOW WING' },
     ],
   },
   {

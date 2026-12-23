@@ -246,7 +246,7 @@
 - [ ] Saves made before this keep both keys, so those players still count two. Saves may also hold a Lure or Ultra Ball under `items` (the Bag shows it; it cannot be thrown) or a Master Ball under `balls.master_ball` (not recognised in battle). Nothing was migrated or removed.
 - [ ] Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
 - [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does.
-- [ ] Extras to confirm: Giovanni's Master Ball (Celebi memory), and the RAINBOW WING handed out at the Radio Tower.
+- [ ] Extras to confirm: Giovanni's Master Ball (Celebi memory). (The RAINBOW WING hand-out at the Radio Tower was removed on 2026-12-23; see below.)
 - [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
 - [ ] The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
 
@@ -707,3 +707,7 @@
 - [x] `HELD_CLEANSE_TAG` (Cleanse Tag) is now wired into overworld encounter rolling (`OverworldTickerCoordinator.ts` + `MapManager.ts` / `MapEncounterAndSpatialLookup.ts`).
 - [ ] Non-`HELD_*` Crystal special held items not covered by `data/items/attributes.asm`'s held effect byte: `BERSERK_GENE` (switch-in +2 Atk and confuse, consumed) is not yet wired into switch-in (`LUCKY_EGG` 1.5× EXP gain is now wired in `PokemonExpAndBadgeScaling.ts`).
 - [ ] Live browser visual verification of held item battle messages (`LEFTOVERS`, `QUICK CLAW`, `FOCUS BAND`, `MYSTERYBERRY`, confusion berries) has not been performed yet.
+
+## Radio Tower Rainbow Wing removal, 2026-12-23
+- [x] Removed `rainbow-wing` hand-out (item, dialogue, toast) from `src/world/interactions/MidToLateJohtoQuestInteractions.ts` (`ARCHER_EVENT` / `archer_radio_3f`, which is registered before `GoldenrodTakeoverInteractions.ts` in `src/world/interactions/index.ts`) and removed `rainbow-wing` from Mission `M09` rewards in `src/world/missions/earlyJohtoMissions.ts`. Matches `scripts/pokecrystal_raw/maps__RadioTower5F.asm:123` (Director gives only `CLEAR_BELL`); the Rainbow Wing comes from the Tin Tower sages (`maps__TinTower1F.asm:196`, `TinTowerHoOhInteractions.ts`). Saves that already hold `rainbow-wing` keep it without duplication. Covered by `tests/world/radioTowerNoRainbowWing.test.ts` (7 tests).
+- [ ] `src/world/missions/midToLateJohtoMissions.ts:57` (Mission `M11`, "The Crystal Beast") still lists `{ type: 'ITEM', value: 'rainbow-wing', label: '🌈 HO-OH CLEARANCE' }` as display metadata on a mission completed at `suicune_caught_or_defeated`, though the Tin Tower sages actually bestow the Rainbow Wing only after all three legendary beasts (Suicune, Raikou, Entei) are mastered.
