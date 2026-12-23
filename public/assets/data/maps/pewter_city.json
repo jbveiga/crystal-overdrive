@@ -4393,6 +4393,67 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 11,
+      "y": 17,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "PEWTER CITY POKéMON GYM LEADER: BROCK",
+        "The Rock Solid POKéMON Trainer"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 25,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There's a notice here…",
+        "PEWTER MUSEUM OF SCIENCE is closed for renovations…"
+      ]
+    },
+    {
+      "x": 19,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "WELCOME TO PEWTER CITY!"
+      ]
+    },
+    {
+      "x": 24,
+      "y": 17,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    },
+    {
+      "x": 25,
+      "y": 23,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "PEWTER CITY A Stone Gray City"
+      ]
+    },
+    {
+      "x": 33,
+      "y": 19,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There's a notice here…",
+        "MT.MOON GIFT SHOP NOW OPEN!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

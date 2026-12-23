@@ -220,6 +220,23 @@
       "targetY": 4
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 0,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "A whole collection of POKéMON picture books!"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "A whole collection of POKéMON picture books!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

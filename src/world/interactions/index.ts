@@ -1,4 +1,5 @@
 import { NpcInteractionRouter } from './NpcInteractionRouter';
+import { getKantoRestInteractions } from './KantoRestInteractions';
 import { getGymLeaderInteractions } from './GymLeaderInteractions';
 import { getEarlyJohtoQuestInteractions } from './EarlyJohtoQuestInteractions';
 import { getMidToLateJohtoQuestInteractions } from './MidToLateJohtoQuestInteractions';
@@ -72,6 +73,7 @@ export * from './CyclingRoadAndFuchsiaJanineInteractions';
 export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
   return new NpcInteractionRouter([
     ...getGymLeaderInteractions(),
+    ...getKantoRestInteractions(),
     ...getEarlyJohtoQuestInteractions(),
     ...getMidToLateJohtoQuestInteractions(),
     ...getGoldenrodAndRoute34Interactions(),

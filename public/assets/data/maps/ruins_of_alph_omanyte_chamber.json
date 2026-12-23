@@ -306,6 +306,22 @@
         "A prehistoric POKéMON that swam by twisting its 10 tentacles.",
         "It lived in ancient seas long ago."
       ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
     }
   ],
   "grassEncounters": []

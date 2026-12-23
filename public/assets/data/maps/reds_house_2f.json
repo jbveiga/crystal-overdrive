@@ -213,6 +213,24 @@
       "targetY": 0
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 0,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It looks like it hasn't been used in a long time…"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "{PLAYER} played the N64.",
+        "Better get going-- no time to lose!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -16,7 +16,7 @@ import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
 import { handleVermilionGymTrashCan } from './VermilionGymInteractions';
 import { handleCeladonCafeTrashCan, handleCeladonGymGuideAndStatues } from './CeladonAndGymErikaInteractions';
-import { handleCeladonPrizeTmVendor } from './CeladonPrizeRoomInteractions';
+import { handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor } from './CeladonPrizeRoomInteractions';
 import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from './CeruleanPowerPlantAndMistyInteractions';
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
@@ -103,6 +103,9 @@ export class FieldObstacleDispatcher {
     if (bgEvent && bgEvent.pages && bgEvent.pages.length > 0) {
       if (bgEvent.action === 'CELADON_PRIZE_TM_VENDOR') {
         return handleCeladonPrizeTmVendor(bgEvent.speaker || '🎩 PRIZE CLERK', ctx);
+      }
+      if (bgEvent.action === 'CELADON_PRIZE_MON_VENDOR') {
+        return handleCeladonPrizeMonVendor({ speaker: bgEvent.speaker } as any, ctx as any);
       }
 
       // Starter Pokéball Selection in Elm's Lab (Ticket 6.1)
@@ -335,11 +338,12 @@ export class FieldObstacleDispatcher {
         }
       }
 
-      // Bill's PC Storage Terminal Interaction
+      // Bill's PC Storage Terminal Interaction ('TEXT' marks a PC that is only read, as in the original)
       if (
-        bgEvent.action === 'OPEN_PC' ||
-        bgEvent.speaker?.includes('PC') ||
-        bgEvent.pages.some((p) => p.includes('PC'))
+        bgEvent.action !== 'TEXT' &&
+        (bgEvent.action === 'OPEN_PC' ||
+          bgEvent.speaker?.includes('PC') ||
+          bgEvent.pages.some((p) => p.includes('PC')))
       ) {
         ctx.openDialogue(bgEvent.pages, bgEvent.speaker, () => {
           ctx.openPcStorage();
@@ -371,6 +375,8 @@ export class FieldObstacleDispatcher {
           ecruteak_gym: { city: 'ECRUTEAK CITY', leader: 'MORTY', flag: 'morty_defeated' },
           mahogany_gym: { city: 'MAHOGANY TOWN', leader: 'PRYCE', flag: 'pryce_defeated' },
           vermilion_gym: { city: 'VERMILION CITY', leader: 'LT. SURGE', flag: 'surge_defeated' },
+          pewter_gym: { city: 'PEWTER CITY', leader: 'BROCK', flag: 'brock_defeated' },
+          viridian_gym: { city: 'VIRIDIAN CITY', leader: 'BLUE', flag: 'blue_defeated' },
         };
         const gym = gymLeaders[currentMap.id] || (bgEvent.action === 'MAHOGANY_GYM_STATUE' ? gymLeaders.mahogany_gym : undefined);
         if (gym) {
@@ -625,9 +631,14 @@ export class FieldObstacleDispatcher {
       if (bgEvent.action === 'FUCHSIA_GYM_STATUE') { handleFuchsiaGymGuideAndStatues({ id: 'fuchsia_gym_statue', x: facingX, y: facingY, action: 'FUCHSIA_GYM_STATUE' } as any, ctx as any); return true; }
       if (bgEvent.action === 'ROCKET_BASE_OFFICE_DOOR') { handleOfficeDoor({ id: 'team_rocket_base_b3f_office_door', x: facingX, y: facingY } as any, currentMap, ctx as any); return true; }
       if (bgEvent.action === 'ROCKET_BASE_TRANSMITTER_DOOR') { handleTransmitterDoor({ id: 'team_rocket_base_b2f_transmitter_door', x: facingX, y: facingY } as any, currentMap, ctx as any); return true; }
+      // TeamRocketBaseB2FTransmitterScript: silent once the hideout is cleared.
+      if (bgEvent.action === 'ROCKET_BASE_TRANSMITTER' && (ctx.storyFlags.has('rocket_base_generator_cleared') || ctx.storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT'))) {
+        ctx.openDialogue(['The radio transmitter has finally', 'stopped its evil broadcast.'], bgEvent.speaker);
+        return true;
+      }
       if (bgEvent.action === 'DAY_OF_WEEK_SIBLINGS_NOTEBOOK') { return handleDayOfWeekSiblingsNotebook(bgEvent, ctx); }
 
-      ctx.openDialogue(bgEvent.pages, bgEvent.speaker, () => {
+      ctx.openDialogue(bgEvent.pages.map((p) => p.replace('{PLAYER}', ctx.playerName)), bgEvent.speaker, () => {
         if (
           currentMap.id === 'earls_pokemon_academy' &&
           bgEvent.speaker?.includes('BLACKBOARD') &&

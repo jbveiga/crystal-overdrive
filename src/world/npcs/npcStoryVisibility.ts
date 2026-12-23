@@ -203,6 +203,10 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'route_43_gate_rocket_1' || npcId === 'route_43_gate_rocket_2') return !storyFlags.has('rocket_base_generator_cleared') && !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT');
 
   // Radio Tower & Underground Takeover (Act 7)
+  // EVENT_RADIO_TOWER_ROCKET_TAKEOVER / EVENT_GOLDENROD_CITY_ROCKET_TAKEOVER objects of the original maps
+  // EVENT_TEAM_ROCKET_BASE_POPULATION objects of the original maps
+  if (npcId.startsWith('hideout_')) return !storyFlags.has('rocket_base_generator_cleared') && !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT');
+  if (npcId.startsWith('takeover_')) return storyFlags.has('pryce_defeated') && !storyFlags.has('radio_tower_liberated');
   if (npcId === 'petrel_radio_5f') return storyFlags.has('pryce_defeated') && !storyFlags.has('fake_director_defeated');
   if (npcId === 'executive_proton_radio_4f') return storyFlags.has('card_key_obtained') && !storyFlags.has('radio_tower_proton_defeated') && !storyFlags.has('radio_tower_liberated');
   // Blue (11.3): waits on Cinnabar Island, then returns to Viridian Gym after you meet him there

@@ -229,10 +229,7 @@ describe('Phase 9: Ecruteak City, Burned Tower & Gym Leader Morty Suite', () => 
       expect(endureBall.y).toBe(4);
 
       const ultraBall = btMap.itemBalls.find((b: any) => b.id === 'burned_tower_b1f_15_12_ultra_ball');
-      expect(ultraBall).toBeDefined();
-      expect(ultraBall.itemId).toBe('ultra_ball');
-      expect(ultraBall.x).toBe(15);
-      expect(ultraBall.y).toBe(12);
+      expect(ultraBall).toBeUndefined(); // not in maps/BurnedTowerB1F.asm
 
       const btb1fData = JSON.parse(
         fs.readFileSync(

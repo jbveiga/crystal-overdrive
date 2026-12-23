@@ -419,6 +419,16 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Express Yourself With Gifts!",
+        "4F: WISEMAN GIFTS"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

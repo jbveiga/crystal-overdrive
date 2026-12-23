@@ -2197,7 +2197,17 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 19,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 15",
+        "FUCHSIA CITY - LAVENDER TOWN"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "nidorino",

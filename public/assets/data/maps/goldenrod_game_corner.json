@@ -868,6 +868,16 @@
       "targetY": 21
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 12,
+      "y": 1,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Someone left their drink.",
+        "It smells sweet."
+      ]
+    }
+  ],
   "grassEncounters": []
 }

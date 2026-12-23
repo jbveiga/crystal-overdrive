@@ -220,6 +220,23 @@
       "targetY": 48
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 0,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "It's full of difficult books."
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "It's full of difficult books."
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -1710,6 +1710,15 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 17,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "MT.MOON SQUARE DON'T LITTER"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

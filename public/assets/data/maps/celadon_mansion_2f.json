@@ -282,6 +282,41 @@
       "targetY": 0
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 0,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "{PLAYER} turned on the PC.",
+        "…",
+        "Someone was in the middle of composing an e-mail.",
+        "…I hope you'll come visit KANTO.",
+        "I think you'll be surprised at how",
+        "much things have changed here.",
+        "You'll also see many POKéMON that",
+        "aren't native to JOHTO.",
+        "To the PRODUCER",
+        "…"
+      ],
+      "action": "TEXT"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "It's full of difficult books."
+      ]
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "GAME FREAK MEETING ROOM"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

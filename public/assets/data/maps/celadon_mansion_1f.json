@@ -289,6 +289,31 @@
       "targetY": 0
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 0,
+      "y": 3,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "A whole collection of POKéMON picture books!"
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "A whole collection of POKéMON picture books!"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "CELADON MANSION MANAGER'S SUITE"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -18,28 +18,22 @@ import {
 import {
   SPREAD_MOVE_IDS,
   getWeatherDamageMultiplier as calculateWeatherMultiplier,
-  applyEndOfTurnResiduals as executeEndOfTurnResiduals,
   executeMove as executeCombatMove,
   applyBattleItemEffect as executeBattleItemEffect,
 } from './state/BattleMoveAndItemExecutor';
-import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
+import { executeDoubleRoundForBattleState, type MoveExtra } from './state/DoubleBattleRoundExecutor';
 import { recordBideDamage, type HitRecord } from './state/OhkoAndCounterMoves';
 import { clearAllFlinch, restoreVolatileBackups, type VolatileState } from './state/VolatileStatus';
 import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMoves';
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
-import {
-  createBattleSidesState,
-  tickFutureSightSide,
-  tickSideScreens,
-  type BattleSidesState,
-} from './state/FieldAndSupportMoves';
+import { createBattleSidesState, type BattleSidesState } from './state/FieldAndSupportMoves';
+import { applyBattleEndOfTurn } from './state/EndOfTurnRound';
 import { createWeatherState, type WeatherState } from './state/WeatherMoves';
 import { resolveMoveIdOrStruggle } from './state/SpecialOutcomeMoves';
 import {
   executeBatonPassSwap,
   executePlayerSwitchRound,
   getEncoreForcedMoveId,
-  tickEncoreEndOfTurn,
 } from './state/DisruptionAndSwitchMoves';
 import { executeForcedSwitchSwap, type BattleSpecialType } from './state/ForceSwitchAndTeleportMoves';
 import { hasAmuletCoin, hasSmokeBall, rollQuickClaw } from './state/HeldItemEffects';
@@ -217,6 +211,18 @@ export class BattleStateMachine {
     }
     const events: BattleEvent[] = [];
 
+    // In a Double Battle, FIGHT, POKéMON and item turns all resolve with both foes acting
+    if (
+      this.isDoubleBattle &&
+      (playerAction.type === 'FIGHT' ||
+        (playerAction.type === 'SWITCH' && playerAction.switchPokemon) ||
+        (playerAction.type === 'USE_ITEM' && playerAction.itemId))
+    ) {
+      const own = this.volatiles.get(this.playerPokemon.uid);
+      if (own && playerAction.type === 'USE_ITEM') own.bideTurns = 0;
+      return this.executeDoubleRoundInternal(playerAction, events);
+    }
+
     // 1. Handle Run action (engine/battle/core.asm TryToRunAwayFromBattle)
     if (playerAction.type === 'RUN') {
       return executeRunRound({
@@ -298,11 +304,6 @@ export class BattleStateMachine {
         applyBattleItemEffect: (itemId, target, evts) =>
           this.applyBattleItemEffect(itemId, target, evts),
       });
-    }
-
-    // Delegate to 2v2 simultaneous combat resolution if Double Battle is active with FIGHT action
-    if (this.isDoubleBattle && playerAction.type === 'FIGHT') {
-      return this.executeDoubleRoundInternal(playerAction, events);
     }
 
     // 4. Determine Enemy Action
@@ -581,14 +582,12 @@ export class BattleStateMachine {
     playerAction: BattleAction,
     events: BattleEvent[]
   ): BattleTurnResult {
-    const res = executeDoubleRoundForBattleState(
-      this,
-      playerAction,
-      events,
-      (attacker, defender, move, evts, mult, wentFirst) =>
-        this.executeMove(attacker, defender, move, evts, mult, wentFirst),
-      (evts) => this.applyEndOfTurnResiduals(evts)
-    );
+    const res = executeDoubleRoundForBattleState(this, playerAction, events, {
+      executeMove: (attacker, defender, move, evts, mult, wentFirst, extra) =>
+        this.executeMove(attacker, defender, move, evts, mult, wentFirst, extra),
+      applyResiduals: (evts) => this.applyEndOfTurnResiduals(evts),
+      applyItem: (itemId, target, evts) => this.applyBattleItemEffect(itemId, target, evts),
+    });
     if (res.isBattleOver) {
       this.restoreAllBackups();
     }
@@ -644,33 +643,7 @@ export class BattleStateMachine {
   }
 
   private applyEndOfTurnResiduals(events: BattleEvent[]): void {
-    const combatants = [
-      this.playerPokemon,
-      this.playerPartner,
-      this.enemyPokemon,
-      this.enemyPartner,
-    ].filter((p): p is PokemonInstance => Boolean(p));
-
-    executeEndOfTurnResiduals({
-      combatants,
-      weather: this.weatherState.weather,
-      weatherState: this.weatherState,
-      isDoubleBattle: this.isDoubleBattle,
-      events,
-      volatiles: this.volatiles,
-      getOpponent: (pkmn) => {
-        const isPlayerSide = pkmn === this.playerPokemon || pkmn === this.playerPartner;
-        if (isPlayerSide) {
-          return this.enemyPokemon.currentHp > 0 ? this.enemyPokemon : this.enemyPartner;
-        }
-        return this.playerPokemon.currentHp > 0 ? this.playerPokemon : this.playerPartner;
-      },
-    });
-    tickEncoreEndOfTurn(combatants, this.volatiles, events);
-    tickFutureSightSide(this.sides.player, this.enemyPokemon, this.volatiles, events);
-    tickFutureSightSide(this.sides.enemy, this.playerPokemon, this.volatiles, events);
-    tickSideScreens(this.sides, events);
-    clearEndOfTurnProtectAndEndure(this.volatiles);
+    applyBattleEndOfTurn(this, events);
   }
 
   public setTrainerAI(opts: TrainerAIOptions): void {
@@ -688,7 +661,7 @@ export class BattleStateMachine {
     events: BattleEvent[],
     spreadMultiplier: number = 1.0,
     wentFirst: boolean = false,
-    extra?: { defenderIsSwitching?: boolean; preferredBatonPassTarget?: PokemonInstance }
+    extra?: MoveExtra
   ): void {
     const firstNewEvent = events.length;
     const isAttackerPlayerSide =
@@ -702,12 +675,20 @@ export class BattleStateMachine {
       this.enemyPartner,
     ].filter((p): p is PokemonInstance => Boolean(p));
 
+    // Doubles: Roar, Whirlwind and Baton Pass cannot bring in a Pokémon already in the other slot
+    const onField = new Set(allCombatants.map((p) => p.uid));
+    const bench = (party: PokemonInstance[] | undefined, self: PokemonInstance) =>
+      this.isDoubleBattle ? party?.filter((p) => p === self || !onField.has(p.uid)) : party;
+    const attackerParty = isAttackerPlayerSide ? (this.playerParty ?? [attacker]) : this.enemyParty;
+
     executeCombatMove({
       attacker, defender, move, events, spreadMultiplier,
       furyCutterStreaks: this.furyCutterStreaks,
       weather: this.weatherState.weather,
       weatherState: this.weatherState,
-      attackerParty: isAttackerPlayerSide ? (this.playerParty ?? [attacker]) : this.enemyParty,
+      attackerParty,
+      batonPassParty: bench(attackerParty, attacker),
+      skipPreTurnChecks: extra?.skipPreTurnChecks,
       hitTaken: this.hitsTaken.get(attacker.uid),
       volatiles: this.volatiles,
       wentFirst,
@@ -719,7 +700,7 @@ export class BattleStateMachine {
       onBatonPass: (incoming) => executeBatonPassSwap({ state: this, attacker, defender, incoming, isAttackerPlayerSide, events }),
       isTrainerBattle: Boolean(this.enemyParty),
       battleType: this.battleType,
-      defenderParty: isDefenderPlayerSide ? (this.playerParty ?? [defender]) : this.enemyParty,
+      defenderParty: bench(isDefenderPlayerSide ? (this.playerParty ?? [defender]) : this.enemyParty, defender),
       onWildFlee: (runnerId) => { events.push({ type: 'FLEE', runnerId, success: true }); this.isBattleOver = true; },
       onForcedSwitch: (incoming) => executeForcedSwitchSwap({ state: this, defender, incoming, isDefenderPlayerSide, events }),
       onPayDay: (coins) => { this.payDayMoney += coins; },

@@ -3323,7 +3323,17 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 15,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 9",
+        "CERULEAN CITY - ROCK TUNNEL"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "rattata",

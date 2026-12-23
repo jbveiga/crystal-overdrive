@@ -4447,7 +4447,78 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 13,
+      "y": 15,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "No littering.",
+        "Please take your waste with you."
+      ]
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "The WARDEN is traveling abroad.",
+        "Therefore, the SAFARI ZONE is closed."
+      ]
+    },
+    {
+      "x": 20,
+      "y": 27,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 21,
+      "y": 15,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "FUCHSIA CITY",
+        "Behold! It's Passion Pink!"
+      ]
+    },
+    {
+      "x": 25,
+      "y": 15,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There's a notice here…",
+        "SAFARI ZONE OFFICE is closed until further notice."
+      ]
+    },
+    {
+      "x": 27,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SAFARI ZONE WARDEN'S HOME"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "FUCHSIA CITY POKéMON GYM LEADER: JANINE",
+        "The Poisonous Ninja Master"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

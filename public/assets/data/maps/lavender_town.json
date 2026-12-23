@@ -1172,6 +1172,59 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 11,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "LAVENDER TOWN",
+        "The Noble Purple Town"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SOUL HOUSE",
+        "May the Souls of POKéMON Rest Easy"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "KANTO RADIO STATION",
+        "Your Favorite Programs On-Air Around the Clock!"
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "LAVENDER VOLUNTEER POKéMON HOUSE"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

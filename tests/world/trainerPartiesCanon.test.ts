@@ -97,7 +97,7 @@ const KNOWN_PENDING_MISMATCHES = new Set([
 ]);
 
 /**
- * The 30 trainers aligned to `scripts/pokecrystal_raw/data__trainers__parties.asm`
+ * The 29 trainers (the constant keeps its old name) aligned to `scripts/pokecrystal_raw/data__trainers__parties.asm`
  * in this task.
  */
 const FIXED_30_TRAINERS: Array<{ mapId: string; id: string; label: string }> = [
@@ -114,7 +114,6 @@ const FIXED_30_TRAINERS: Array<{ mapId: string; id: string; label: string }> = [
   { mapId: 'route_37', id: 'twins_ann_anne', label: 'TWINS (2)' },
   { mapId: 'route_37', id: 'psychic_greg', label: 'PSYCHIC_T (5)' },
   { mapId: 'ecruteak_gym', id: 'morty', label: 'MORTY (1)' },
-  { mapId: 'burned_tower_1f', id: 'firebreather_ned', label: 'FIREBREATHER (3)' },
   { mapId: 'route_38', id: 'lass_dana', label: 'LASS (10)' },
   { mapId: 'route_38', id: 'beauty_valerie', label: 'BEAUTY (16)' },
   { mapId: 'route_39', id: 'pokefan_derek', label: 'POKEFANM (2)' },
@@ -276,7 +275,7 @@ describe('Trainer parties vs pokecrystal asm', () => {
     expect(asmParties.length).toBe(541);
   });
 
-  it('matches all 30 fixed trainers 100% on species, level, moves, and valid @pkmn/dex IDs', () => {
+  it('matches all 29 fixed trainers 100% on species, level, moves, and valid @pkmn/dex IDs', () => {
     const byLabel = new Map(asmParties.map((p) => [p.label, p]));
     const failures: string[] = [];
 

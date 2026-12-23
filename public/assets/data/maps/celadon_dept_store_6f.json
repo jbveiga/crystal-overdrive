@@ -412,6 +412,15 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "6F: ROOFTOP SQUARE VENDING MACHINES"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

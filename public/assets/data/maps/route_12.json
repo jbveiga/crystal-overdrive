@@ -3274,7 +3274,25 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 11,
+      "y": 27,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 12",
+        "NORTH TO LAVENDER TOWN"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "FISHING SPOT"
+      ]
+    }
+  ],
   "grassEncounters": [],
   "waterEncounters": [
     {

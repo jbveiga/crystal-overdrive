@@ -299,6 +299,22 @@
         "A POKéMON that hid on the sea floor.",
         "Eyes on its back scanned the area."
       ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "speaker": "🗿 RUINS",
+      "pages": [
+        "It's a replica of an ancient POKé-MON."
+      ]
     }
   ],
   "grassEncounters": []

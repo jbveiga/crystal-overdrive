@@ -405,6 +405,47 @@
       "targetY": 1
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 15,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "These binoculars let me see far",
+        "away. Maybe I can see my own house.",
+        "Is it the one with the green roof?"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Hey! Some trainers are battling on the road!",
+        "A POKéMON fired a flurry of leaves!",
+        "That makes me feel like battling right now!"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "A FISHER caught a lot of MAGIKARP…",
+        "They're SPLASHing at the same time!",
+        "Look at the water going everywhere!"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "A vending machine for POKéMON dolls?",
+        "Insert money, then turn the crank…",
+        "But it's almost empty…"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

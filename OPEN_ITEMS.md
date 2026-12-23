@@ -2,11 +2,19 @@
 
 ## Shared scripted-walk helper & cutscene walk-ups, 2026-12-23
 - [x] Added pure-TypeScript `src/world/ScriptedWalk.ts` (zero PixiJS/DOM imports, 387 lines) supporting tile-by-tile normal walk animation (`requestAnimationFrame` interpolation + deterministic `schedule` mode), game-speed scaling (`1x`/`2x`/`3x`), `!` emotion bubble (`showExclamation`), `faceEachOther`, walkability guard (`isWalkable`), abort guard (`shouldContinue`), lockstep `follower` escort, and `withCutsceneLock` guaranteed unlock.
-- [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!` + post-battle step-aside replacing raw `setTimeout` jump/wiggle), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
+- [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!`; the post-battle step-aside was later replaced by the original fall, see below), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
 - [x] Verified against `.pokecrystal-ref/maps/` (`AzaleaTown.asm`, `CherrygroveCity.asm`, `BurnedTower1F.asm`, `OlivineCity.asm`, `CianwoodCity.asm`, `TeamRocketBaseB1F.asm`) and added `tests/world/scriptedWalkAndCutscenes.test.ts` (16 tests, 34ms).
 - [ ] `SuicuneAndBeastsCutscenes.ts` beast-leap animations and Eusine rush still use their existing `schedule` delay timings because `tests/world/suicuneAndBeastsCutscenes.test.ts` asserts the exact delay arrays verbatim (`[60, 160, 280, ...]`, `[600, 400, 500]`, `[550, 400, 450]`).
 - [ ] In `AzaleaTown.asm` and `CherrygroveCity.asm`, the rival uses `big_step` / longer off-screen approach distances; our paths start on adjacent in-bounds walkable tiles along the same corridor so Silver never spawns out of bounds or on a solid tile.
 - [ ] Live browser visual verification of the smooth walk animations and `!` bubbles has not been performed yet (verified via Vitest + `MockDomEnv` + mocked `requestAnimationFrame`).
+
+## Burned Tower matched to the original, 2026-12-23
+- [x] Removed `firebreather_ned` / `firebreather_richard` (no map places them: `FIREBREATHER (3) NED` is an unused party left from G/S; our "Richard" carried the level 17 Charmeleon of `FIREBREATHER (2) DICK`, also unused in Crystal) and the B1F `(15,12)` Ultra Ball. Saves holding their ids still load.
+- [x] After the rival battle the floor gives way: the player lands on B1F `(10,9)` from any trigger tile, and Silver does not move.
+- [ ] Silver stands at `(10,10)` and ambushes within 2 tiles; `maps/BurnedTower1F.asm` has him at `(8,9)` with one trigger at `(11,9)` and a one-step walk-up for both. Existing tests pin the radius.
+- [ ] Morty is at `(13,11)` (original `(14,14)`), and Eusine has no entry cutscene (`BurnedTower1FMeetEusineScript`).
+- [ ] The hole is drawn open before the battle (original `changeblock 10, 8` opens it afterwards); the fall has no earthquake shake or falling animation (wiring the shake would push `src/main.ts` past the 42,000-byte limit of `AgentModularArchitectureSlice4`).
+- [ ] The live browser check of the fall has not been performed yet.
 
 ## Burned Tower 1F holes & all-map WALL-warp audit, 2026-12-23
 - [x] Fixed `burned_tower_1f.json` (and `scripts/generate-authentic-tiles.cjs`) to match `maps__BurnedTower1F.blk` + `data__tilesets__tower_collision.asm`: restored the 21 left-over G/S `WALL` tiles (`(6..7,4)`, `(12..13,4)`, `(6,5..11)`, `(13,5..9)`, `(7..11,11)`) to solid (`1`) and removed their extra `burned_tower_b1f` warps. Only `(10,9)` (hole) and `(7,15)` (ladder, paired with B1F `(7,15)`) warp to B1F.
@@ -52,11 +60,10 @@
   - `route_1`: added canonical sign at `(7,27)`.
   - `route_2`: added 2 canonical signs (`(7,51)`, `(11,9)` Diglett's Cave).
   - `route_10_north`: added 2 canonical signs (`(5,11)` Power Plant, `(12,1)` Poké Center).
-- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **226 maps** (down from 234), **878 missing** (down from 898) and **271 extra** (down from 273):
-  - `missing_obj:npc`: 450 | `extra_obj:npc`: 217
-  - `missing_bg:bg`: 425 | `extra_bg:bg`: 53
-  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball — deferred because custom warehouse layout has a warp at `(2,1)`).
-  - `extra_obj:itemball`: 1 (`burned_tower_b1f:15,12` `ultra_ball` — **extra to confirm**, left in place).
+- [ ] **Remaining differences** (`tests/world/originalMapEventsBaseline.json`, grouped by `mapId`): **209 maps** (down from 221), **657 missing** (down from 737) and **268 extra** (down from 271):
+  - `missing_obj:npc`: 358 | `missing_bg:bg`: 296
+  - `missing_obj:itemball`: 3 (`goldenrod_underground_warehouse`: `(18,15)` Max Ether, `(13,9)` TM Sleep Talk, `(2,1)` Ultra Ball; `tests/OverworldItems.test.ts` pins 173 item balls, and `(2,1)` is a warp in our warehouse layout).
+  - `extra_obj:itemball`: 0.
   - `bg:hidden_item`: **0 missing, 0 extra**. `obj:fruit_tree`: **0 missing, 0 extra**.
 - [ ] **2 game maps not in `scripts/pokecrystal_raw/` snapshot**: `battle_tower_lobby` and `lavender_radio_tower_1f` (correspond to `.pokecrystal-ref/maps/BattleTower1F.asm` and `LavRadioTower1F.asm`, which would require aliases in `originalMapCoverage.test.ts`).
 - [ ] Live browser visual verification of the 14 added signs and 5 fixed hidden items has not been performed yet (verified via Vitest + `FieldObstacleDispatcher` / `OverworldItemManager`).
@@ -89,7 +96,7 @@
 
 ## Trainer AI layers follow-ups, 2026-12-23
 - [ ] NPC definitions and interaction handlers do not yet set an explicit `trainerClass` property; `resolveTrainerClass` infers the canonical class from `trainerName`, `trainerId`, `isGymLeader`, and `inBattleTower`. Explicit `trainerClass` can be added incrementally on trainers whose names do not contain their class label.
-- [ ] `DoubleBattleRoundExecutor` does not yet invoke `chooseEnemyMoveId` or `tryEnemySwitchOrItem` (Doubles/Stadium battles still pick enemy moves directly).
+- [x] Double battles use the trainer AI for both foes: move choice, items and switching to an unfielded Pokémon (2026-12-23, `tests/battle/doubleBattleTurnRules.test.ts`; AI switching has no click test, as no double battle in the game has a third foe). The AI scores moves against one target (the ally facing that slot), not both.
 - [ ] Rare `AI_Smart` effect handlers from `engine/battle/ai/scoring.asm` not yet modeled: `AI_Smart_Bide`, `AI_Smart_TrapTarget`, `AI_Smart_SpDefenseUp2`, `AI_Smart_Rage`, `AI_Smart_Mimic`, `AI_Smart_Counter`, `AI_Smart_MirrorCoat`, `AI_Smart_Conversion2`, `AI_Smart_LockOn`, `AI_Smart_DefrostOpponent`, `AI_Smart_Spite`, `AI_Smart_MeanLook`, `AI_Smart_Nightmare`, `AI_Smart_FlameWheel`, `AI_Smart_Curse`, `AI_Smart_Sandstorm`, `AI_Smart_Rollout`, `AI_Smart_FuryCutter`, `AI_Smart_Safeguard`, `AI_Smart_Magnitude`, `AI_Smart_RapidSpin`, `AI_Smart_HiddenPower`, `AI_Smart_PsychUp`, `AI_Smart_Twister`, `AI_Smart_Earthquake`, `AI_Smart_Gust`, `AI_Smart_Stomp`.
 - [ ] Live browser visual verification of trainer item use messages, enemy switch animations, and Battle Tower AI override has not been performed yet (verified via Vitest seeded tests only).
 
@@ -101,14 +108,14 @@
 - [ ] Live browser visual verification of Amulet Coin, Cleanse Tag, Smoke Ball, Lucky Egg, and Everstone has not been performed yet (verified via Vitest only).
 
 ## Force switch & Teleport moves follow-ups, 2026-12-23
-- [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly without wiring `isTrainerBattle`, `defenderParty`, `onWildFlee`, or `onForcedSwitch`, so Roar, Whirlwind, and Teleport currently only resolve full forced-switch/wild-flee semantics in singles. In Stadium/Doubles, these moves should either be blocked or swap the targeted opponent slot with an unfielded party member without ending the battle via wild flee.
+- [x] Doubles/Stadium: Roar, Whirlwind and Teleport follow the trainer-battle rules; the Pokémon dragged in is never one already on the field, and the one dragged in does not act that round (2026-12-23, `tests/battle/doubleBattleTurnRules.test.ts`).
 - [ ] Known Crystal bug note: `engine/battle/move_effects/teleport.asm:66` allows wild Pokémon to always flee on Teleport regardless of level difference (`jr nc, .run_away` falls through to `.run_away`). Our implementation applies the intended failure branch (`r < floor(defender.level / 4)` -> `But it failed!`).
 - [ ] `roar`, `whirlwind`, and `teleport` keep their modern `@pkmn/dex` priority (`-6`) per the project's modern move data baseline (original Crystal `data/moves/effects_priorities.asm` gives `EFFECT_FORCE_SWITCH` priority `0`).
 - [x] Live battle encounters (Tin Tower Suicune, Lake of Rage Red Gyarados, Ilex Celebi, Team Rocket Base B1F exploding traps) now pass `battleType` (`'SUICUNE'`, `'FORCESHINY'`, `'CELEBI'`, `'TRAP'`) into `BattleSessionController` and `battleSM.battleType` (2026-12-23, `tests/battle/specialBattleTypesAndRunEscape.test.ts`; copied `engine/events/celebi.asm` into `scripts/pokecrystal_raw/engine__events__celebi.asm`). Live browser visual verification has not been performed yet.
 - [ ] Live browser visual verification of Roar, Whirlwind, and Teleport (including enemy trainer drag-out animations in `BattleSessionController`) has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
 ## Copy, random-call, type-shift & sleep moves follow-ups, 2026-12-23
-- [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly, so Metronome, Mirror Move, Mimic, Sketch, Transform, Conversion, Conversion 2, Sleep Talk, and Snore execute per target. However, `lastMoveUsed` is tracked per combatant rather than as a single field-wide last opposing move, and `Transform` does not yet update `BattleHUD` sprites dynamically mid-battle.
+- [ ] Doubles/Stadium: Metronome, Mirror Move, Mimic, Sketch, Transform, Conversion, Conversion 2, Sleep Talk, and Snore execute per target. However, `lastMoveUsed` is tracked per combatant rather than as a single field-wide last opposing move, and `Transform` does not yet update `BattleHUD` sprites dynamically mid-battle.
 - [ ] Link battle restriction on `Sketch` (`wLinkMode` in `engine/battle/move_effects/sketch.asm`) is not applicable yet because link battles are not implemented.
 - [ ] Known Crystal bug note: `sketch.asm` checks only whether the *opponent* has `SUBSTATUS_TRANSFORMED`, allowing a Transformed user to Sketch otherwise unobtainable moves; our implementation matches the original asm check (`defenderVolatile?.transformed`).
 - [ ] `Snore` keeps its modern `@pkmn/dex` base power (50) while restoring Crystal's 30% flinch chance from `data__moves__moves.asm` (original Crystal base power was 40).
@@ -117,7 +124,8 @@
 ## Special outcome moves follow-ups, 2026-12-23
 - [ ] Battle PP deduction is not yet wired into `BattleStateMachine.executeRound`; Struggle is auto-selected whenever all moves on a combatant already have `currentPp <= 0`, and `DamageCalculator.calculate` applies typeless 1x / no-STAB with 25% recoil.
 - [ ] `Belly Drum` checks `currentHp > floor(maxHp / 2)` *before* boosting Attack to `+6` (clean fix); original Crystal `engine/battle/move_effects/belly_drum.asm` contains a documented glitch that boosts Attack `+2` before checking HP.
-- [ ] Doubles/Stadium: `DoubleBattleRoundExecutor` calls `executeMove` directly, so Selfdestruct/Explosion, Destiny Bond, Pain Split, Belly Drum, Dream Eater, Jump Kick crash, and Struggle execute per target, but `DoubleBattleRoundExecutor` does not yet apply `resolveMoveIdOrStruggle`, multi-target Selfdestruct/Explosion spread semantics (in singles both faint -> attacker wins; in doubles a fainted user should not stop partner resolution), or authentic Gen 2 Destiny Bond single-target clearing across multiple attackers.
+- [x] Doubles/Stadium: Struggle at 0 PP on all four slots, one faint message for Selfdestruct/Explosion, Destiny Bond and crash damage, and the partner still moves after the user faints (2026-12-23, `tests/battle/doubleBattleTurnRules.test.ts`). Selfdestruct/Explosion still hit one target (not made a spread move).
+- [ ] When both sides faint at once, doubles follow `HandleEnemyMonFaint` (the player wins only with a Pokémon left); singles still gives the win to the attacker, and can then ask for a replacement against a fainted foe. Seen in the code, not reproduced.
 - [ ] Live browser visual verification of Selfdestruct/Explosion, Destiny Bond, Pain Split, Belly Drum, Dream Eater, Jump Kick / High Jump Kick crash, and Struggle has not been performed yet (verified via Vitest only).
 
 ## Field & support moves follow-ups, 2026-12-23
@@ -130,7 +138,9 @@
 ## Multi-turn moves follow-ups, 2026-12-23
 - [x] No battle menu while locked in (charge, recharge, rampage, Rollout); Bide and Encore keep the menu and FIGHT skips the move list, as in the original; double battles use the locked move for all four Pokémon (2026-12-23, `tests/battle/lockedInMenu.test.ts`). `BattleStateMachine.executeRound` still accepts SWITCH/BAG/RUN while locked. In singles no menu offers them; in doubles with only one of the two player Pokémon locked the action menu opens, so BAG, POKéMON and RUN are reachable even when the locked one is in the first slot.
 - [ ] A trainer's next Pokémon gets a new `BattleStateMachine`, which wipes the player's volatiles: after a knock-out with Hyper Beam there is no recharge, and a rampage or Rollout ends. `HandleEnemyMonFaint` in `engine/battle/core.asm` clears none of these.
-- [ ] Item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there. The trainer AI can also switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles pick a recharging foe's priority from Hyper Beam but ordinary foe moves at random, without the trainer AI.
+- [ ] In singles, item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there, and the trainer AI can switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles handle both (2026-12-23).
+- [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
+- [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
 - [ ] Choosing the last PP of the last move with any PP can turn that same use into Struggle (the menu spends PP before `resolveMoveIdOrStruggle` looks); this includes an Encored move. Seen in the code, not reproduced.
 - [ ] A Rollout hit with 0 PP still attacks; the original's `doturn` ends the move.
 - [ ] A frozen (`FRZ`) Pokémon is not stopped from moving (`BattleMoveAndItemExecutor.ts` has no freeze check, unlike `CheckPlayerTurn`); seen in the code, not reproduced. When added, it must clear the multi-turn state, or a frozen locked-in Pokémon would have no menu until it thaws.
@@ -471,7 +481,7 @@
 ## Disruption, Steal, Pursuit & Baton Pass moves (2026-12-23)
 - [x] Implemented `Disable`, `Encore`, `Spite`, `Attract`, `Thief`, `Pursuit`, and `Baton Pass` in `src/battle/state/DisruptionAndSwitchMoves.ts`, wired through `VolatileStatus.ts`, `MovePostDamageEffects.ts`, `BattleMoveAndItemExecutor.ts`, and `BattleStateMachine.ts`, verified against `scripts/pokecrystal_raw/engine__battle__move_effects__{disable,encore,spite,attract,thief,pursuit,baton_pass}.asm` via `tests/battle/disruptionAndSwitchMoves.test.ts` (22 tests).
 - [ ] **Battle HUD / Switch Menu UI for Baton Pass & Disable:** `BattleHUD` does not yet gray out a disabled move button or open the party switch picker after Baton Pass (`BattleStateMachine` accepts `batonPassTarget` and otherwise auto-picks the next alive party member).
-- [ ] **Doubles / Stadium:** `DoubleBattleRoundExecutor.ts` does not yet route `onBatonPass` or `defenderIsSwitching` (Pursuit); `Disable`, `Encore`, `Spite`, `Attract`, and `Thief` work on single targets in doubles via `executeMove`.
+- [x] **Doubles / Stadium:** Baton Pass never picks the other active Pokémon and Pursuit strikes a withdrawn ally before the switch (2026-12-23, `tests/battle/doubleBattleTurnRules.test.ts`). Pursuit gets no bonus when the enemy AI switches in doubles; in singles that bonus lands on the incoming Pokémon, while `PursuitSwitch` hits the outgoing one.
 - [ ] **AI Switch-Out Pursuit:** There is currently no AI switch-out action in `BattleStateMachine`, so Pursuit interception triggers only when the player uses `SWITCH` against an enemy choosing Pursuit.
 - [ ] `mount_moon_square_rock_1` at `(7, 7)` is currently always visible; in original `maps__MountMoonSquare.asm`, `MountMoonSquareDisappearRockCallback` hides it until the Monday-night Clefairy dance cutscene (not yet implemented).
 - [ ] Dedicated rock sprite (`boulder.png` is reused) and rock-shatter overworld animation (`rock_smash 10`) are not wired; live browser visual verification has not been performed yet.
@@ -743,3 +753,214 @@
 - [ ] Live browser visual verification of the Olivine Rival animation (sprite rendering, step pacing, camera centering, and emotion bubble timing) and Cianwood Eusine step-up has not been performed yet.
 - [ ] `CianwoodCity.asm` animates Eusine walking 4 steps UP (`CianwoodCityEusineApproachMovement`) and 4 steps DOWN (`CianwoodCityEusineDepartMovement`); currently he snaps to `(11, 17)` synchronously on `onSuicuneFinished` to preserve existing timer-budget expectations in `cianwoodCityAndPharmacy.test.ts` and `suicuneAndBeastsCutscenes.test.ts`.
 - [ ] Not every single secondary NPC dialogue in `src/world/interactions/` was individually re-audited against `.pokecrystal-ref/` for walk-up animations; only the scripted rival, Rocket, Lance, Eusine, Suicune, and professor scenes were checked for on-screen speaker presence.
+
+## Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23
+- [x] Added 74 people (11 of them trainers) and 66 signs from the original maps.
+- [ ] Still missing in these maps (255 entries in the baseline):
+  - Union Cave trainers (Russell, Bill, Leonard, Calvin, Emma): `tests/UnionCaveMapping.test.ts` pins 3/2/2 trainers per floor (7 in total), which contradicts the original maps. Needs a written test exception.
+  - The 3 warehouse items: `tests/OverworldItems.test.ts` pins 174 item balls. Needs a written test exception.
+  - People who need an event flag the game does not have (civilians, contest entrants, weekend sale, dolls, Day-Care Pokémon, tourists, Slowpokes, story actors).
+  - Scripted behaviour (gifts, trades, shops, Game Corner vendors and slot/card machines, name rater, radios, elevator buttons, wall patterns, posters).
+  - Objects without a sprite (boulders, Pokédex books, Rhydon, Persian, Butterfree, link receptionist, birds).
+  - Four Goldenrod takeover Rockets and the Azalea Poké Center gentleman: on our layouts they would cut off part of the map.
+  - Characters judged by sprite or text (not checked one by one) to be on the map already at another tile: left where they are, not moved and not duplicated.
+- [ ] Not looked at: `radio_tower_*` and `tin_tower_1f`.
+- [ ] Trainers added here use the level-up moves of `PokemonFactory` where the original party lists none, and give no phone number.
+- [ ] Stand-in sprites: TWIN uses `girl`; ROCKER and GAMEBOY_KID use `boy`; SCIENTIST and PHARMACIST use `super_nerd`; GYM_GUIDE uses `fat_man`; FISHING_GURU uses `fisherman`. Wander ranges of the original were not carried over (all wanderers use radius 1).
+- [ ] The level 23 Muk of the Switch Room gets only 3 moves from `PokemonFactory`'s learnset; check it against the original learnset.
+- [ ] `evo_speech_npc` (the lass in the Cherrygrove evolution house) says the youngster's text; the original lass says "#MON change? I would be shocked if one did that!".
+- [ ] Live browser check of the added people and signs has not been performed yet (sprites, wandering, trainer sight and walk-up).
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; many are the same character standing elsewhere; none removed):
+  - `azalea_mart`: person 6,6
+  - `azalea_poke_center`: sign 9,1, person 8,4
+  - `azalea_town`: person 17,10, person 21,10, person 21,8, person 9,6
+  - `goldenrod_bill_house`: person 2,4
+  - `burned_tower_1f`: person 10,10, person 13,11
+  - `burned_tower_b1f`: sign 10,3, person 10,3, person 8,3
+  - `charcoal_kiln`: person 6,3
+  - `cherrygrove_poke_center`: sign 9,1
+  - `dance_theater`: person 10,4, person 2,5, person 4,5, person 6,5, person 8,5, person 9,10
+  - `day_of_week_siblings_house`: sign 3,3
+  - `earls_pokemon_academy`: person 3,5, person 4,3, person 5,5
+  - `ecruteak_city`: sign 18,28, sign 27,21, sign 34,7, sign 8,27, person 10,20, person 22,14, person 32,26
+  - `ecruteak_gym`: person 2,12, person 2,16, person 4,3
+  - `ecruteak_poke_center`: person 6,4
+  - `elms_lab`: sign 6,3, sign 7,3, sign 8,3, person 4,4
+  - `goldenrod_city`: sign 4,25, person 12,9, person 18,14, person 28,22, person 30,18
+  - `goldenrod_dept_store_1f`: person 1,1
+  - `goldenrod_dept_store_2f`: person 1,1
+  - `goldenrod_dept_store_3f`: person 1,1
+  - `goldenrod_dept_store_4f`: person 1,1
+  - `goldenrod_dept_store_5f`: person 1,1, person 7,3
+  - `goldenrod_dept_store_6f`: person 1,1, person 6,2
+  - `goldenrod_dept_store_elevator`: sign 4,1, person 2,1
+  - `goldenrod_dept_store_roof`: person 12,1, person 7,4, person 8,2
+  - `goldenrod_flower_shop`: person 2,3
+  - `goldenrod_game_corner`: person 14,6, person 5,8, person 6,2, person 9,2
+  - `goldenrod_gym`: person 10,3, person 13,8, person 3,15, person 5,9
+  - `goldenrod_magnet_train_station`: person 5,14
+  - `goldenrod_name_rater`: person 2,3
+  - `goldenrod_poke_center`: person 1,6, person 6,4
+  - `goldenrod_underground`: person 2,11, person 2,12, person 2,8, person 24,25, person 4,14, person 4,3
+  - `goldenrod_underground_warehouse`: sign 17,0, sign 8,1, person 16,1, person 8,2
+  - `ilex_forest`: sign 8,23, person 14,30, person 15,23, person 16,28, person 7,23
+  - `mr_pokemons_house`: person 3,3, person 5,3
+  - `players_house_2f`: sign 4,2
+  - `route_29`: sign 12,2, person 26,2, person 28,6
+  - `route_30`: sign 11,5, sign 5,39, person 11,40, person 2,18, person 4,26
+  - `route_31`: sign 16,7, person 21,8, person 28,9
+  - `route_32`: person 9,75
+  - `route_32_poke_center`: sign 9,1, person 1,6, person 6,4
+  - `route_32_ruins_of_alph_gate`: person 1,4
+  - `route_33`: sign 11,3, sign 13,11, person 13,11
+  - `route_34_ilex_forest_gate`: person 3,3, person 4,3
+  - `route_35_goldenrod_gate`: person 2,3
+  - `route_35_national_park_gate`: person 6,4
+  - `route_36`: sign 35,7
+  - `route_36_national_park_gate`: person 4,2
+  - `route_36_ruins_of_alph_gate`: person 4,2
+  - `route_37`: person 14,10, person 7,6
+  - `ruins_of_alph_inner_chamber`: sign 10,2
+  - `ruins_of_alph_outside`: person 7,20
+  - `ruins_of_alph_research_center`: person 3,2
+  - `slowpoke_well_b1f`: sign 17,14, sign 7,10
+  - `slowpoke_well_b2f`: sign 15,6, sign 3,2, sign 9,10, person 16,5
+  - `sprout_tower_1f`: person 14,7
+  - `sprout_tower_2f`: person 12,12, person 9,4
+  - `sprout_tower_3f`: person 10,3, person 6,3, person 8,11
+  - `union_cave_b1f`: person 15,23, person 4,14
+  - `union_cave_b2f`: person 13,8, person 5,21, person 6,26
+  - `violet_city`: sign 37,14, person 12,31, person 14,20, person 14,33, person 15,33, person 26,25, person 28,18
+  - `violet_kyles_house`: sign 0,1, person 2,4, person 5,4
+  - `violet_mart`: sign 3,1, sign 4,1
+  - `violet_nickname_speech_house`: sign 0,1, person 2,4
+  - `violet_poke_center`: sign 7,1, sign 9,1
+
+## Late Johto map events (Olivine City to Blackthorn City and Victory Road), 2026-12-23
+- [x] Added 17 people (6 of them trainers) and 63 signs from the original maps.
+- [ ] Still missing in these maps (51 entries in the baseline):
+  - `olivine_city` signs (7,11) Gym and (30,28) Lighthouse: `tests/world/olivineComplete.test.ts` pins exactly 8 signs. The game already shows both at (13,11) and (31,27). Needs a written test exception.
+  - Same character already on the map at another tile (left there, not duplicated): Mahogany Gym (6), Ice Path boulders (4), Olivine Gym guide, Olivine Cafe Strength sailor, punishment-house father and daughter, Route 39 Pokefan Derek, Moomoo farmer wife, Poke Seer, Lake of Rage cooltrainer, Chuck, Murkrow, Victory Road rival.
+  - Strength boulders in Cianwood Gym (4), Blackthorn Gym 2F (5) and Whirl Island B1F (1): would change the game's own puzzles and paths.
+  - Olivine Cafe fishing guru (7,3): standing still he cuts off the corner at (7,1) and (7,2).
+  - Story actors and event-flag objects: Olivine rival, port gangway sailor, Mart Dragonite, Dragon's Den rival, Rocket base B1F security grunt, B2F Dragonite and three Electrode objects, B3F Lance, rival and executive, Route 40 gate rocker.
+  - Scripted behaviour: Olivine Poke Center happiness checker, Lugia.
+  - No sprite or item in the game: Dratini in the Dragon Speech House, the Dragon Fang ball in Dragon's Den (`dragon_fang` does not exist as an item).
+- [ ] Not in this pass: `radio_tower_*`, `tin_tower_1f`, the Goldenrod warehouse items, and post-Victory Road maps.
+- [ ] The Rocket base security cameras can be read from any side (the original only when facing up).
+- [ ] Grunts M16 to M19 use level-up moves from `data/pokemon/evos_attacks.asm`. Stand-in sprites: TWIN uses `girl`, SAILOR and FISHING GURU use `fisherman`, GYM GUIDE uses `fat_man`.
+- [ ] Live browser check of the added people and signs has not been performed yet (sprites, wandering, trainer sight and walk-up).
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; none removed):
+  - `olivine_cafe`: person 1,2, person 3,4
+  - `olivine_city`: sign 13,11, sign 31,27, sign 5,21
+  - `olivine_gym`: person 7,14
+  - `olivine_port`: person 6,14
+  - `olivine_punishment_speech_house`: person 2,4, person 5,3
+  - `route_39`: person 10,21
+  - `route_39_farmhouse`: person 2,3
+  - `route_40_battle_tower_gate`: person 5,2
+  - `route_41`: sign 14,17
+  - `whirl_island_b1f`: person 23,27
+  - `whirl_island_lugia_chamber`: sign 9,5, person 9,9
+  - `cianwood_gym`: person 4,2, person 7,14
+  - `poke_seers_house`: person 2,4
+  - `mahogany_gym`: person 0,16, person 3,4, person 4,7, person 5,10, person 5,4, person 9,16
+  - `mahogany_mart`: person 3,3
+  - `mahogany_town`: person 11,8
+  - `lake_of_rage`: person 25,28
+  - `team_rocket_base_b1f`: sign 24,14, sign 24,15, person 17,6, person 19,11, person 2,2
+  - `team_rocket_base_b2f`: person 15,10
+  - `team_rocket_base_b3f`: sign 10,8, sign 11,8, person 10,2, person 10,3
+  - `ice_path_b2f_mahogany_side`: person 11,4, person 12,12, person 4,12, person 4,6
+  - `blackthorn_gym_1f`: person 3,7, person 4,14, person 7,6
+  - `blackthorn_gym_2f`: person 3,15, person 3,7
+  - `dragon_shrine`: person 5,3
+  - `route_45`: person 10,15, person 17,17, person 5,27
+  - `victory_road`: person 13,7, person 16,33, person 4,28
+
+## Kanto-west map events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon), 2026-12-23
+- [x] Added 15 people (1 of them a trainer) and 112 signs, statues and counter tiles from the original maps.
+- [ ] Still missing in these maps (78 entries in the baseline). Reasons:
+  - Slot machines, card flips, the soda can, vending machines and department store elevator buttons (scripted machines, not built).
+  - Pokémon and doll objects with no sprite (Celadon Mansion, Copycat's house, trade, nickname, Nidoran and police houses, Pewter Poké Center, Celadon Poliwrath).
+  - Story scenes and people who need an event flag the game does not have (Mt. Moon rival, Clefairy dance, Route 24 Rocket, Misty's date, Magnet Train station passengers, Trainer House opponent).
+  - The same character already stands on another tile (Oak, Mr. Psychic, Schoolboy Danny, Picnicker Hope, Cleanse Tag granny, Saffron Gym guide and statue, Celadon gramps): left where they are.
+  - `celadon_city`: person 14,16, person 27,11
+  - `celadon_dept_store_1f`: sign 3,0
+  - `celadon_dept_store_2f`: sign 3,0
+  - `celadon_dept_store_3f`: sign 3,0
+  - `celadon_dept_store_4f`: sign 3,0
+  - `celadon_dept_store_5f`: sign 3,0
+  - `celadon_dept_store_6f`: sign 10,1, sign 11,1, sign 3,0, sign 8,1, sign 9,1
+  - `celadon_game_corner`: sign 1,10, sign 1,11, sign 1,6, sign 1,7, sign 1,8, sign 1,9, sign 12,10, sign 12,11, sign 12,6, sign 12,7, sign 12,8, sign 12,9, sign 13,10, sign 13,11, sign 13,6, sign 13,7, sign 13,8, sign 13,9, sign 18,10, sign 18,11, sign 18,6, sign 18,7, sign 18,9, sign 6,10, sign 6,11, sign 6,6, sign 6,7, sign 6,8, sign 6,9, sign 7,10, sign 7,11, sign 7,6, sign 7,7, sign 7,8, sign 7,9
+  - `celadon_mansion_1f`: person 2,6, person 3,4, person 4,4
+  - `cerulean_police_station`: person 3,5
+  - `cerulean_trade_house`: person 5,2, person 5,6
+  - `copycats_house_1f`: person 6,6
+  - `copycats_house_2f`: person 2,1, person 6,1, person 6,4, person 7,1
+  - `mount_moon`: person 7,3
+  - `mount_moon_square`: person 6,6, person 7,6
+  - `mr_psychics_house`: person 5,3
+  - `oaks_lab`: person 4,2
+  - `pewter_nidoran_house`: person 4,5
+  - `pewter_poke_center`: person 1,3
+  - `route_1`: person 4,12
+  - `route_24`: person 8,7
+  - `route_25`: person 46,10, person 46,9
+  - `route_4`: person 9,8
+  - `route_5_cleanse_tag_house`: person 2,5
+  - `saffron_gym`: sign 8,15, person 9,14
+  - `saffron_magnet_train_station`: person 6,10, person 6,11
+  - `trainer_house_b1f`: person 6,11
+  - `viridian_nickname_house`: person 5,2, person 6,3
+- [ ] Daisy says only her greeting; the 3 p.m. grooming (`DaisysGrooming`) is not built.
+- [ ] Oak's lab bookshelf 1,7 cannot be read: the assistant at 1,8 stands still here, and paces left and right in the original.
+- [ ] Blackthorn Gym statues show a literal `<PLAYER>`. `tests/world/bgEventSignPages.test.ts` expects that text, so fixing it needs a written test exception. New signs use `{PLAYER}`.
+- [ ] `public/assets/data/world_maps.json` was not rebuilt (the game loads `maps/<id>.json`).
+- [ ] Sharon gives no phone number. The Cerulean Mart opens the game's shared catalog, not `MART_CERULEAN`.
+- [ ] Pewter and Viridian statues use the game's shared statue text: it always names the leader and lists SILVER; the original shows only the gym name before the win, then leader and player.
+- [ ] The Celadon prize room now has two Pokémon sellers: the counter tile 4,1 (original) and the gentleman at 0,2 (only talks in the original).
+- [x] Field interactions now get the menu function, so the Celadon TM counter tile (2,1) also sells in the real game; before, it only listed prices.
+- [ ] Stand-in sprites: Daisy uses `lass`, the Gameboy Kids `boy`, the Fishing Guru `fisherman`.
+- [ ] Live browser check of the added people and signs has not been performed.
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; many are the same character standing elsewhere; none removed):
+  - `celadon_cafe`: sign 8,1
+  - `celadon_city`: person 10,31, person 13,16
+  - `celadon_gym`: person 3,16
+  - `cerulean_gym`: sign 3,8, sign 4,8
+  - `copycats_house_2f`: person 1,4, person 6,3
+  - `mr_psychics_house`: person 2,3
+  - `oaks_lab`: person 5,4
+  - `route_1`: person 4,11
+  - `route_24`: person 11,8
+  - `route_25`: person 26,4, person 28,4
+  - `route_4`: person 9,7
+  - `route_5_cleanse_tag_house`: person 2,3
+  - `route_6`: person 15,15, person 4,8
+  - `saffron_gym`: person 10,16, person 7,16, person 9,16
+  - `saffron_magnet_train_station`: person 11,11
+
+## Rest of Kanto and Silver Cave map events, 2026-12-23
+- [x] Added 12 people (4 of them trainers) and 48 signs from the original maps. Silver Cave already had no difference in the baseline.
+- [ ] **9 swimmer trainers are not added** (Route 19: Jerome, Harold, Tucker, Dawn; Route 20: Cameron, Lori, Nicole; Route 21: Seth, Nikki). The original puts them on water, and `tests/world/mapEntityInvariants.test.ts` allows water people only on Routes 40/41, Cerulean Gym and Whirl Islands. Adding them needs a written exception to add `route_19`, `route_20`, `route_21` to its `allowsWater` list.
+- [ ] Lavender Radio Tower 1F signs 11,0 and 5,0 are not added: in our collision grid the only tile in front of each is a wall, so they could not be read. The parity test does not scan this map (`LavRadioTower1F.asm` is not in `scripts/pokecrystal_raw`). Its receptionist, gentleman and music director already stand on other tiles.
+- [ ] Still missing in the baseline:
+  - No sprite: Fan Club Clefairy doll (`pokemon_fan_club` 2,4) and Bayleef (7,3), Celebrity's Fearow (`route_28_steel_wing_house` 6,5).
+  - Story scenes: Indigo Plateau rival (16,9), Victory Road rival (18,13), Vermilion Port gangway sailor (7,17).
+  - Same character already on another tile: Biker Charles (`route_17` 6,80); Bruno, Karen, Koga, Will and Lance in their rooms.
+- [ ] Stand-in sprites: Janine impersonator uses `lass` (and does not spin or change look), Power Plant gym guides use `fat_man`.
+- [ ] **Forest's trade is not added** (`power_plant` 5,5; DUGTRIO for MAGNETON "MAGGIE", METAL_COAT, OT FOREST 50082; `data/events/npc_trades.asm`, dialog set 1). `tests/ui/imgAltText.test.ts` pins `expect(trades).toHaveLength(4)`, but the original has 7 trades. Adding Forest needs a written exception to change that line to 5.
+- [ ] `npm test` output prints `FAIL walkTo warp->blackthorn_gym_1f ... no path` and `FAIL surfWarpTo dragons_den_1f ... no path`: log lines from a test run that otherwise passes. Blackthorn was not touched here; not investigated.
+- [ ] Older trainers in these maps keep invented lines and, in places, sprites; not compared in this pass.
+- [ ] Live browser check of the added people and signs has not been performed.
+- [ ] **Extras to confirm** (in the game but not at that tile in the original; none removed):
+  - `power_plant`: person 0,3, person 18,13, person 8,9
+  - `pokemon_fan_club`: person 7,4
+  - `route_17`: person 6,79
+  - `vermilion_city`: person 10,20
+  - `vermilion_port`: person 12,10, person 8,11
+  - `vermilion_gym`: person 2,16, person 2,8, person 5,12
+  - `vermilion_digletts_house`, `vermilion_fishing_house`: person 2,3
+  - `indigo_plateau_poke_center`: person 14,4
+  - `brunos_room`, `karens_room`, `kogas_room`, `wills_room`: person 5,5; `lances_room`: person 5,6; `hall_of_fame`: person 4,2
+  - `lavender_radio_tower_1f`: person 2,3, person 9,2, person 15,3

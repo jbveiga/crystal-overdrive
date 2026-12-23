@@ -99,16 +99,11 @@ describe('TICKET-BUGFIX-BT10-EG10-MOBILE-TURN-01: 10 Burned Tower Bugs, 10 Ecrut
       expect(getRequiredWarpDirection(warp10, bt1f)).toBe('DOWN');
     });
 
-    it('BT-02: spawns Firebreather Ned (15, 4) and Firebreather Richard (4, 12) on walkable tiles in burned_tower_1f', () => {
-      const bt1f = JSON.parse(fs.readFileSync(path.join(mapsDir, 'burned_tower_1f.json'), 'utf8'));
+    it('BT-02: has no Firebreathers in burned_tower_1f (maps/BurnedTower1F.asm has no trainers)', () => {
       const npcs = createNpcsByMap().burned_tower_1f;
 
-      const ned = npcs.find((n) => n.id === 'firebreather_ned');
-      const richard = npcs.find((n) => n.id === 'firebreather_richard');
-      expect(ned).toBeDefined();
-      expect(richard).toBeDefined();
-      expect(bt1f.collisionGrid[ned!.y * bt1f.width + ned!.x]).toBe(0);
-      expect(bt1f.collisionGrid[richard!.y * bt1f.width + richard!.x]).toBe(0);
+      expect(npcs.find((n) => n.id === 'firebreather_ned')).toBeUndefined();
+      expect(npcs.find((n) => n.id === 'firebreather_richard')).toBeUndefined();
     });
 
     it('BT-03: classifies burned_tower_b1f as a cave map so chasm warps play CAVE_WARP sound', () => {

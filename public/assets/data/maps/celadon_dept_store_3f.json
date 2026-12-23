@@ -419,6 +419,16 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "3F: TM SHOP",
+        "Make Your POKéMON Stronger!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

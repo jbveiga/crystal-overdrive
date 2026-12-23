@@ -426,6 +426,21 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "1F SERVICE COUNTER",
+        "2F TRAINER'S    MARKET",
+        "3F BATTLE    COLLECTION",
+        "4F MEDICINE BOX",
+        "5F TM CORNER",
+        "6F TRANQUIL SQUARE",
+        "ROOFTOP LOOKOUT"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

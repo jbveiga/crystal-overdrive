@@ -4507,6 +4507,23 @@
         "TIN TOWER",
         "A legendary POKéMON is said to roost at the summit."
       ]
+    },
+    {
+      "x": 24,
+      "y": 27,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 30,
+      "y": 21,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
     }
   ],
   "grassEncounters": [],

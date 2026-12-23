@@ -3275,6 +3275,15 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 19,
+      "y": 6,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "NO ENTRY BEYOND THIS POINT"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

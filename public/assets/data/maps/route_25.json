@@ -3292,7 +3292,16 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 45,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SEA COTTAGE BILL'S HOUSE"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "caterpie",

@@ -11,6 +11,7 @@ import { OverworldItemfinderAndNpcStepper } from '../../src/world/OverworldItemf
 import { createNpcsByMap, GUIDE_GENT_TOUR_LEGS } from '../../src/world/npcData';
 import { BattleAudio } from '../../src/audio/BattleAudio';
 import { OverworldHUD } from '../../src/ui/OverworldHUD';
+import { MapManager } from '../../src/world/MapManager';
 import { TrackedStoryFlagSet } from '../../src/world/ActiveNpcCache';
 import { installMockDomGlobals, resetDefaultContainers, type MockDocument } from '../helpers/MockDomEnv';
 
@@ -392,7 +393,44 @@ function createSceneCtx(
     expect(locks[locks.length - 1]).toBe(false);
   });
 
-  it('Burned Tower 1F rival battle: faces player, walks LEFT to (8,10) after victory, unlocks input', () => {
+  // Every walkable tile the ambush radius covers, from the real 1F collision grid.
+  const bt1fMap = loadMap('burned_tower_1f');
+  const bt1fZone: Array<[number, number]> = [];
+  for (let y = 0; y < bt1fMap.height; y++) {
+    for (let x = 0; x < bt1fMap.width; x++) {
+      const d = Math.abs(x - 10) + Math.abs(y - 10);
+      if (d > 0 && d <= 2 && makeWalkableFromMap(bt1fMap)(x, y)) bt1fZone.push([x, y]);
+    }
+  }
+
+  it.each(bt1fZone)('Burned Tower fall from (%i,%i): clicks through to B1F (10,9), rival does not move', (px, py) => {
+    const { ctx, sched, locks, battleCalls } = createSceneCtx(hud, 'burned_tower_1f', px, py, 2);
+    const warps: any[] = [];
+    const mm = new MapManager();
+    mm.registerMap(bt1fMap);
+    mm.setCurrentMap('burned_tower_1f');
+    ctx.mapManager = mm;
+    ctx.executeWarpTransition = (w) => { warps.push(w); };
+    const silver = ctx.npcsByMap.burned_tower_1f.find((n) => n.id === 'silver_burned')!;
+
+    StoryCutscenes.triggerBurnedTowerRivalBattle(ctx);
+    clickDialogueUntilClosed(hud, doc);
+    // Same order and shape as BattleSessionController on a won battle.
+    battleCalls[0].onBattleEnd({ winner: 'PLAYER' });
+    battleCalls[0].onVictory();
+    expect(locks[locks.length - 1]).toBe(true);
+    clickDialogueUntilClosed(hud, doc);
+    sched.flushAll();
+
+    expect(warps).toHaveLength(1);
+    expect(warps[0]).toMatchObject({ targetMapId: 'burned_tower_b1f', targetX: 10, targetY: 9 });
+    expect([ctx.player.x, ctx.player.y]).toEqual([10, 9]);
+    expect([silver.x, silver.y]).toEqual([10, 10]);
+    expect(ctx.storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')).toBe(true);
+    expect(locks[locks.length - 1]).toBe(false);
+  });
+
+  it('Burned Tower 1F rival battle: faces player, stays in place after victory, unlocks input', () => {
     const { ctx, sched, locks, showBubble, battleCalls } = createSceneCtx(hud, 'burned_tower_1f', 10, 10, 2);
     const silver = ctx.npcsByMap.burned_tower_1f.find((n) => n.id === 'silver_burned')!;
     silver.x = 9;
@@ -404,8 +442,8 @@ function createSceneCtx(
     battleCalls[0].onVictory();
     clickDialogueUntilClosed(hud, doc);
     sched.flushAll();
-    expect([silver.x, silver.y]).toEqual([8, 10]);
-    expect(silver.direction).toBe('DOWN');
+    expect([silver.x, silver.y]).toEqual([9, 10]);
+    expect(silver.direction).toBe('RIGHT');
     expect(locks[locks.length - 1]).toBe(false);
   });
 

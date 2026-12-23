@@ -83,7 +83,8 @@ export function pickRandomForcedSwitchTarget(
   party: PokemonInstance[] | undefined,
   rng: () => number = Math.random
 ): PokemonInstance | null {
-  if (!party || party.length <= 1) return null;
+  if (!party) return null;
+  // A Stadium partner is a copy, so `party` may hold one benched Pokémon and not `defender` itself
   const candidates = party.filter((p) => p !== defender && !p.isEgg && p.currentHp > 0);
   if (candidates.length === 0) return null;
   return candidates[Math.floor(rng() * candidates.length)];

@@ -419,6 +419,16 @@
       "targetY": 3
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 14,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Top Grade Items for Trainers!",
+        "2F: TRAINER'S     MARKET"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -388,6 +388,23 @@
       "targetY": 4
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 4,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "What goes around comes around!"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Enemies on every side!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

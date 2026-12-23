@@ -220,6 +220,16 @@
       "targetY": 6
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🖼️ PHOTO",
+      "pages": [
+        "It's a photo of people fishing…",
+        "They're having a great time…"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

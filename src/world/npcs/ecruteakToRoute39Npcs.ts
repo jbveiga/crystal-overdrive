@@ -324,40 +324,6 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         { movementType: 'SPINRANDOM' }
       ),
-      makeNpc('firebreather_ned', 16, 4, 'LEFT', 'firebreather', '🔥 FIREBREATHER NED',
-        ['My soul burns hotter than the flames that scorched this tower!'],
-        {
-          movementType: 'SPINRANDOM',
-          action: 'TRAINER_BATTLE',
-          trainerId: 'firebreather_ned',
-          trainerName: 'Firebreather Ned',
-          visionRange: 2,
-          challengePages: ['FIREBREATHER NED: My soul is on fire! Let me show you my scorching flames!'],
-          defeatPages: ['FIREBREATHER NED: Whew… Your team cooled my flames right down!'],
-          trainerPokemon: { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'poisongas'] },
-          trainerTeam: [
-            { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'poisongas'] },
-            { speciesId: 'growlithe', level: 16, moves: ['ember', 'roar', 'bite'] },
-            { speciesId: 'koffing', level: 15, moves: ['tackle', 'smog', 'sludge'] },
-          ],
-        }
-      ),
-      makeNpc('firebreather_richard', 5, 12, 'LEFT', 'firebreather', '🔥 FIREBREATHER RICHARD',
-        ['I practice fire-breathing amid these ancient charred beams!'],
-        {
-          movementType: 'SPINRANDOM',
-          action: 'TRAINER_BATTLE',
-          trainerId: 'firebreather_richard',
-          trainerName: 'Firebreather Richard',
-          visionRange: 2,
-          challengePages: ['FIREBREATHER RICHARD: Hey! Watch me breathe fire in the ruins!'],
-          defeatPages: ['FIREBREATHER RICHARD: Cough, cough… Too much smoke!'],
-          trainerPokemon: { speciesId: 'charmeleon', level: 17, moves: ['ember', 'scratch', 'rage', 'smokescreen'] },
-          trainerTeam: [
-            { speciesId: 'charmeleon', level: 17, moves: ['ember', 'scratch', 'rage', 'smokescreen'] },
-          ],
-        }
-      ),
       makeNpc('silver_burned', 10, 10, 'DOWN', 'silver', '❓ RIVAL SILVER', 
         [
           'SILVER: …Hmph! What are you doing here?',

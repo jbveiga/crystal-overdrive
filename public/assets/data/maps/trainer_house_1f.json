@@ -455,6 +455,37 @@
       "targetY": 4
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 5,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Practice battles are held in the",
+        "TRAINING HALL downstairs.",
+        "Skilled trainers are invited to participate."
+      ]
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "There are no rules or regulations for",
+        "practice matches. Just like in field",
+        "battles, anything goes!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "…What's this? A strategy memo?",
+        "This writing looks like ONIX tracks…",
+        "It's completely illegible…"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

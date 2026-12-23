@@ -282,6 +282,40 @@
       "targetY": 1
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 1,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's crammed with reference materials. There's even a POKé DOLL."
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's the game program. Messing",
+        "with it could put a bug in the game!"
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "It's a detailed drawing of a pretty girl."
+      ]
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "GAME FREAK DEVELOPMENT ROOM"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

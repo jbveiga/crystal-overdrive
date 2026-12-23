@@ -4,7 +4,7 @@
  * @role Application Root Coordinator
  * @exports bootstrap
  * @layer core
- * @sections L1-7: Micro-Header & Types | L8-372: Core Implementation | L373-744: Public Interface & Exports
+ * @sections Bootstrap
  */
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
@@ -514,12 +514,13 @@ async function bootstrap() {
   };
   overworldRenderer.attachHealMachine(overworldHUD, mapManager, npcsByMap);
   const getFieldObstacleContext = (): FieldObstacleContext => ({
-    playerName, playerTrainerId, playerParty, inventory, storyFlags, player, mapManager, overworldItemManager,
+    playerName, playerTrainerId, playerParty, inventory, storyFlags, seenSpecies, caughtSpecies, player, mapManager, overworldItemManager,
     missionManager, visitedMaps, roamingManager,
     detectChosenStarterSpecies: () => detectChosenStarterSpecies() || null,
     openStarterChoiceModal: (id, name, type, ok, cancel) => overworldHUD.openStarterChoiceModal(id, name, type, ok, cancel),
     openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb),
-    openChoiceDialogue: (p, s, cb, o) => overworldHUD.openChoiceDialogue(p, s, cb, o),
+    openChoiceDialogue: (...a) => overworldHUD.openChoiceDialogue(...a),
+    openMenuDialogue: (...a) => overworldHUD.openMenuDialogue(...a),
     showToast: (m) => overworldHUD.showToast(m),
     openPcStorage,
     openTownMap: (m, v, r) => townMapUI.open(m, v, r),

@@ -448,6 +448,23 @@
       "targetY": 18
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 2,
+      "y": 11,
+      "speaker": "🗿 STATUE",
+      "pages": [
+        "POKéMON GYM"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "speaker": "🗿 STATUE",
+      "pages": [
+        "POKéMON GYM"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

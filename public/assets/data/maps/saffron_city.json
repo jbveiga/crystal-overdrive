@@ -4470,6 +4470,74 @@
       "targetY": 7
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 10,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Heal Your POKéMON! POKéMON CENTER"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SAFFRON CITY MAGNET TRAIN STATION"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 21,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SILPH CO. OFFICE BUILDING"
+      ]
+    },
+    {
+      "x": 21,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SAFFRON CITY",
+        "Shining, Golden Land of Commerce"
+      ]
+    },
+    {
+      "x": 25,
+      "y": 29,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "MR.PSYCHIC'S HOUSE"
+      ]
+    },
+    {
+      "x": 25,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Everyone Welcome! FIGHTING DOJO"
+      ]
+    },
+    {
+      "x": 26,
+      "y": 11,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "For All Your POKéMON Needs",
+        "POKéMON MART"
+      ]
+    },
+    {
+      "x": 33,
+      "y": 5,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "SAFFRON CITY POKéMON GYM LEADER: SABRINA",
+        "The Master of Psychic POKéMON!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

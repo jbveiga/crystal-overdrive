@@ -418,6 +418,8 @@ export class StoryCutscenes {
 
   /**
    * Rival Silver Ambush Encounter (Burned Tower 1F)
+   * pokecrystal maps/BurnedTower1F.asm BurnedTowerRivalBattleScript: after the battle the floor
+   * gives way under the player, the rival stays on 1F, and the player lands in B1F.
    */
   public static triggerBurnedTowerRivalBattle(ctx: StoryCutsceneContext): void {
     ctx.setCutsceneLocked(true);
@@ -426,23 +428,35 @@ export class StoryCutscenes {
     const dx = 10 - ctx.player.x;
     const dy = 10 - ctx.player.y;
     ctx.player.direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy < 0 ? 'UP' : 'DOWN');
-    const silverPre = (ctx.npcsByMap['burned_tower_1f'] || []).find((n) => n.id === 'silver_burned');
-    if (silverPre) {
-      ScriptedWalk.faceEachOther(silverPre, ctx.player);
+    const silver = (ctx.npcsByMap['burned_tower_1f'] || []).find((n) => n.id === 'silver_burned');
+    if (silver) {
+      ScriptedWalk.faceEachOther(silver, ctx.player);
       // Matches BurnedTower1F.asm: showemote EMOTE_SHOCK, BURNEDTOWER1F_RIVAL, 15
-      void ScriptedWalk.showExclamation(silverPre, ctx, 450);
+      void ScriptedWalk.showExclamation(silver, ctx, 450);
     }
     const rName = (ctx.rivalName || 'SILVER').toUpperCase();
     const rSpeaker = `❓ RIVAL ${rName}`;
 
     const rivalTeam = buildRivalTeam('burned_tower', resolvePlayerStarter(ctx.storyFlags, ctx.playerParty));
 
+    const fallThroughFloor = () => {
+      // The flag is set here, not at victory, so the rival stays visible until the player has fallen.
+      ctx.storyFlags.add('EVENT_BEAT_BURNED_TOWER_SILVER');
+      ctx.setCutsceneLocked(false);
+      ctx.audioManager.restoreOverworldBgm();
+      void ctx.saveCurrentGame();
+      const hole = ctx.mapManager?.checkWarp?.({ x: 10, y: 9 });
+      if (hole && ctx.executeWarpTransition) void ctx.executeWarpTransition(hole);
+    };
+
     ctx.audioManager.playBattleBgm('trainer');
     ctx.overworldHUD.openDialogue(
       [
-        `${rName}: …Hmph! You followed me all the way to ECRUTEAK?`,
-        "Don't tell me you're chasing myths about legendary beasts too! Weaklings need legends. I only need supreme power!",
-        "Get out of my way! I'll show you what real strength looks like!",
+        `${rName}: …… …… …… …Oh, it's you.`,
+        'I came looking for some legendary POKéMON that they say roosts here.',
+        "But there's nothing here!",
+        'Nothing after all the trouble of coming to this dump? No way!',
+        "It's all your fault!",
       ],
       rSpeaker,
       () => {
@@ -451,44 +465,36 @@ export class StoryCutscenes {
           trainerName: ctx.rivalName || 'Rival Silver',
           trainerTeam: rivalTeam,
           onBattleEnd: (res: any) => {
-            if (res !== 'VICTORY') {
+            // The live battle session passes a BattleTurnResult here, before onVictory.
+            if (res?.winner !== 'PLAYER' && res !== 'VICTORY') {
               ctx.setCutsceneLocked(false);
               ctx.audioManager.restoreOverworldBgm();
             }
           },
           onVictory: () => {
-            ctx.storyFlags.add('EVENT_BEAT_BURNED_TOWER_SILVER');
+            ctx.setCutsceneLocked(true);
             ctx.defeatedTrainers.add('silver_burned');
             ctx.audioManager.playSfx('sfx_badge_get');
             BattleAudio.playOverworldSound('KEY_ITEM');
             ctx.overworldHUD.openDialogue(
               [
-                `${rName}: …Tch! Why can't I beat you?!`,
-                'I am training as hard as anyone, but my POKéMON are still lacking something…',
-                "…Whatever! I don't need useless legends anyway! Get lost!",
+                `${rName}: …Aw, whatever.`,
+                'You would never be able to catch a legendary POKéMON anyway.',
               ],
               rSpeaker,
               () => {
-                ctx.setCutsceneLocked(false);
-                ctx.audioManager.restoreOverworldBgm();
-                const mapNpcs = ctx.npcsByMap['burned_tower_1f'] || [];
-                const silverNpc = mapNpcs.find((n) => n.id === 'silver_burned');
-                if (silverNpc) {
-                  const stepAsideSteps = ScriptedWalk.buildManhattanSteps(silverNpc.x, silverNpc.y, 8, 10);
-                  const stepSchedule: CutsceneScheduler = ctx.schedule ?? ((cb, ms) => setTimeout(cb, ms));
-                  void ScriptedWalk.walkPath(silverNpc, stepAsideSteps, {
-                    speed: ctx.gameClock?.playerSpeed || 1,
-                    isWalkable: ScriptedWalk.createWalkabilityCheck(ctx.mapManager),
-                    schedule: stepSchedule,
-                    endDirection: 'DOWN',
-                  });
-                }
-                ctx.saveCurrentGame();
-                ctx.overworldHUD.showToast('Rival Silver stepped aside from the Burned Tower hole!');
-                const warp = ctx.mapManager?.checkWarp?.({ x: ctx.player.x, y: ctx.player.y });
-                if (warp && warp.targetMapId === 'burned_tower_b1f' && ctx.executeWarpTransition) {
-                  void ctx.executeWarpTransition(warp);
-                }
+                // The floor gives way: the player drops onto the hole tile; the rival does not move.
+                ScriptedWalk.snapToTile(ctx.player, 10, 9, 'DOWN');
+                void ScriptedWalk.showExclamation(ctx.player, ctx, 450);
+                ctx.overworldHUD.openDialogue(
+                  [
+                    `${rName}: Humph!`,
+                    'What are you doing falling into a hole? Some genius you are!',
+                    'Serves you right!',
+                  ],
+                  rSpeaker,
+                  fallThroughFloor
+                );
               }
             );
           },

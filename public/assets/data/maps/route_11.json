@@ -2182,7 +2182,16 @@
     }
   },
   "warps": [],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 3,
+      "y": 7,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "ROUTE 11"
+      ]
+    }
+  ],
   "grassEncounters": [
     {
       "speciesId": "hoppip",

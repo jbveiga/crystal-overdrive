@@ -1,15 +1,15 @@
 {
   "summary": {
-    "totalItemBalls": 174,
+    "totalItemBalls": 173,
     "totalHiddenItems": 84,
     "totalFruitTrees": 30,
-    "total": 288,
+    "total": 287,
     "totalMapsWithItems": 107,
     "johto": {
-      "itemBalls": 141,
+      "itemBalls": 140,
       "hiddenItems": 52,
       "fruitTrees": 22,
-      "total": 215
+      "total": 214
     },
     "kanto": {
       "itemBalls": 33,
@@ -36,15 +36,6 @@
       "y": 4,
       "itemId": "tm_endure",
       "eventFlag": "EVENT_BURNED_TOWER_B1F_TM_ENDURE"
-    },
-    {
-      "id": "burned_tower_b1f_15_12_ultra_ball",
-      "mapId": "burned_tower_b1f",
-      "region": "johto",
-      "x": 15,
-      "y": 12,
-      "itemId": "ultra_ball",
-      "eventFlag": "EVENT_BURNED_TOWER_B1F_ULTRA_BALL"
     },
     {
       "id": "dragons_den_b1f_30_4_calcium",
@@ -2692,15 +2683,6 @@
           "y": 4,
           "itemId": "tm_endure",
           "eventFlag": "EVENT_BURNED_TOWER_B1F_TM_ENDURE"
-        },
-        {
-          "id": "burned_tower_b1f_15_12_ultra_ball",
-          "mapId": "burned_tower_b1f",
-          "region": "johto",
-          "x": 15,
-          "y": 12,
-          "itemId": "ultra_ball",
-          "eventFlag": "EVENT_BURNED_TOWER_B1F_ULTRA_BALL"
         }
       ],
       "hiddenItems": [],

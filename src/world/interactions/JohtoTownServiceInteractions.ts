@@ -203,6 +203,16 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
       },
     },
 
+    // CianwoodGymGuideScript (Poké Center): congratulates once Chuck is beaten, else the advice pages.
+    {
+      npcIds: ['cianwood_poke_center_gym_guide_5_3'],
+      handler: (targetNpc, _map, ctx) => {
+        const won = ctx.storyFlags.has('chuck_defeated') || ctx.inventory.badges.includes('storm');
+        ctx.openDialogue(won ? [`${ctx.playerName}! You won!`, 'I could tell by looking at you!'] : [...targetNpc.pages!], targetNpc.speaker);
+        return true;
+      },
+    },
+
     // 5. Olivine Good Rod Guru (`scripts/pokecrystal_raw/maps__OlivineGoodRodHouse.asm`)
     {
       npcIds: ['good_rod_guru'],
