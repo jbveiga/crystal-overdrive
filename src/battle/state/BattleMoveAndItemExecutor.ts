@@ -14,6 +14,13 @@ import { EffectivenessHelper } from '../EffectivenessHelper';
 import { PokemonFactory } from '../PokemonFactory';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
 import { executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, type HitRecord } from './OhkoAndCounterMoves';
+import {
+  checkVolatileTurnBlockers,
+  getVolatile,
+  tryApplyFlinch,
+  tryInflictConfusion,
+  type VolatileState,
+} from './VolatileStatus';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -70,10 +77,14 @@ export interface ExecuteMoveParams {
   attackerParty?: PokemonInstance[];
   /** The hit the attacker took earlier this turn, for Counter and Mirror Coat. */
   hitTaken?: HitRecord;
+  /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
+  volatiles?: Map<string, VolatileState>;
+  /** True if the attacker is acting before the defender this turn (required to flinch). */
+  wentFirst?: boolean;
 }
 
 /**
- * Executes a combat move (sleep/paralysis check, attack declaration, accuracy, stat changes, status, damage, secondary effects).
+ * Executes a combat move (sleep/flinch/confusion/paralysis check, attack declaration, accuracy, stat changes, status, damage, secondary effects).
  */
 export function executeMove({
   attacker,
@@ -85,6 +96,8 @@ export function executeMove({
   weather = 'NONE',
   attackerParty,
   hitTaken,
+  volatiles,
+  wentFirst = false,
 }: ExecuteMoveParams): void {
   // 1. Sleep Check
   if (attacker.status === 'SLP') {
@@ -110,6 +123,13 @@ export function executeMove({
         text: `${attacker.nickname} woke up!`,
       });
     }
+  }
+
+  // 1b. Volatile Status Check (Flinch -> Confusion, matching pokecrystal CheckPlayerTurn/CheckEnemyTurn)
+  const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
+  const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
+  if (attackerVolatile && checkVolatileTurnBlockers(attacker, attackerVolatile, events)) {
+    return;
   }
 
   // 2. Full Paralysis Check (25% chance to skip turn)
@@ -208,6 +228,10 @@ export function executeMove({
         text: `${targetPkmn.nickname}'s ${statLabel} ${changeText}`,
       });
     }
+    // Swagger: raise target Attack +2, then confuse (even if Attack was already +6; matching pokecrystal Swagger)
+    if (move.inflictsConfusion && defenderVolatile) {
+      tryInflictConfusion(targetPkmn, defenderVolatile, events, { isSecondary: true });
+    }
     return;
   }
 
@@ -299,6 +323,12 @@ export function executeMove({
       type: 'MESSAGE',
       text: `${defender.nickname} ${statusTextMap[move.inflictsStatus] || 'was afflicted!'}`,
     });
+    return;
+  }
+
+  // 7a. Pure Confusion Moves (Supersonic, Confuse Ray, Sweet Kiss)
+  if (move.category === 'Status' && move.inflictsConfusion && defenderVolatile) {
+    tryInflictConfusion(defender, defenderVolatile, events, { isSecondary: false });
     return;
   }
 
@@ -484,6 +514,16 @@ export function executeMove({
         type: 'MESSAGE',
         text: secMsg,
       });
+    }
+  }
+
+  // 10b. Secondary Volatile Effects (Flinch & Confusion on damaging moves)
+  if (defender.currentHp > 0 && result.effectiveness > 0 && defenderVolatile) {
+    if (move.flinchChance) {
+      tryApplyFlinch(defender, move, defenderVolatile, wentFirst);
+    }
+    if (move.confusionChance && Math.random() < move.confusionChance) {
+      tryInflictConfusion(defender, defenderVolatile, events, { isSecondary: true });
     }
   }
 }

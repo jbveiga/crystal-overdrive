@@ -39,6 +39,9 @@ export interface MoveData {
   leavesOneHp?: boolean;
   inflictsStatus?: StatusCondition;
   secondaryStatus?: { status: StatusCondition; chance: number };
+  flinchChance?: number;
+  confusionChance?: number;
+  inflictsConfusion?: boolean;
   statChanges?: { target: 'self' | 'foe'; stat: StatId; stages: number };
   healFraction?: number;
   drainFraction?: number;

@@ -126,6 +126,9 @@ export class PokemonFactory {
     let trapsTarget = false;
     let inflictsStatus: StatusCondition | undefined = undefined;
     let secondaryStatus: MoveData['secondaryStatus'] = undefined;
+    let flinchChance: number | undefined = undefined;
+    let confusionChance: number | undefined = undefined;
+    let inflictsConfusion = false;
     let statChanges: MoveData['statChanges'] = undefined;
 
     if (dexMove.id === 'falseswipe') {
@@ -150,6 +153,40 @@ export class PokemonFactory {
       secondaryStatus = { status: 'PAR', chance: 0.3 };
     } else if (dexMove.id === 'poisonsting') {
       secondaryStatus = { status: 'PSN', chance: 0.3 };
+    }
+
+    // Gen 2 flinch chances (data/moves/moves.asm: EFFECT_FLINCH_HIT, EFFECT_STOMP, EFFECT_TWISTER)
+    if (
+      dexMove.id === 'stomp' ||
+      dexMove.id === 'rollingkick' ||
+      dexMove.id === 'headbutt' ||
+      dexMove.id === 'bite' ||
+      dexMove.id === 'lowkick' ||
+      dexMove.id === 'rockslide'
+    ) {
+      flinchChance = 0.3;
+    } else if (dexMove.id === 'twister') {
+      flinchChance = 0.2;
+    } else if (dexMove.id === 'boneclub' || dexMove.id === 'hyperfang') {
+      flinchChance = 0.1;
+    }
+
+    // Gen 2 confusion moves (data/moves/moves.asm: EFFECT_CONFUSE, EFFECT_CONFUSE_HIT, EFFECT_SWAGGER)
+    if (
+      dexMove.id === 'supersonic' ||
+      dexMove.id === 'confuseray' ||
+      dexMove.id === 'sweetkiss'
+    ) {
+      inflictsConfusion = true;
+    } else if (dexMove.id === 'psybeam' || dexMove.id === 'confusion') {
+      confusionChance = 0.1;
+    } else if (dexMove.id === 'dizzypunch') {
+      confusionChance = 0.2;
+    } else if (dexMove.id === 'dynamicpunch') {
+      confusionChance = 1.0;
+    } else if (dexMove.id === 'swagger') {
+      statChanges = { target: 'foe', stat: 'atk', stages: 2 };
+      inflictsConfusion = true;
     }
 
     if (dexMove.id === 'leer' || dexMove.id === 'tailwhip') {
@@ -266,6 +303,9 @@ export class PokemonFactory {
       trapsTarget,
       inflictsStatus,
       secondaryStatus,
+      flinchChance,
+      confusionChance,
+      inflictsConfusion: inflictsConfusion || undefined,
       statChanges,
       healFraction,
       isWeatherHeal,

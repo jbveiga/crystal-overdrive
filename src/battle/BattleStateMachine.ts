@@ -20,6 +20,7 @@ import {
 } from './state/BattleMoveAndItemExecutor';
 import { executeDoubleRoundForBattleState } from './state/DoubleBattleRoundExecutor';
 import type { HitRecord } from './state/OhkoAndCounterMoves';
+import { clearAllFlinch, resetVolatile, type VolatileState } from './state/VolatileStatus';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -105,6 +106,8 @@ export class BattleStateMachine {
   public escapeAttempts: number = 0;
   public isBattleOver: boolean = false;
   public furyCutterStreaks: Map<string, number> = new Map();
+  /** Per-battle volatile status state (flinch, confusion) keyed by combatant uid. */
+  public volatiles: Map<string, VolatileState> = new Map();
   /** Last direct hit each Pokémon took this turn, keyed by the uid of the one hit. */
   private hitsTaken: Map<string, HitRecord> = new Map();
 
@@ -186,6 +189,7 @@ export class BattleStateMachine {
 
     this.turnCount++;
     this.hitsTaken.clear();
+    clearAllFlinch(this.volatiles);
     const events: BattleEvent[] = [];
 
     // 1. Handle Run action
@@ -215,9 +219,11 @@ export class BattleStateMachine {
       const oldName = this.playerPokemon.nickname;
       this.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
       this.playerPokemon.isTrapped = false;
+      resetVolatile(this.volatiles, this.playerPokemon.uid);
 
       this.playerPokemon = playerAction.switchPokemon;
       this.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
+      resetVolatile(this.volatiles, this.playerPokemon.uid);
 
       events.push({ type: 'MESSAGE', text: `${oldName}, switch out! Come back!` });
       events.push({ type: 'SWITCH', newPokemon: this.playerPokemon });
@@ -395,7 +401,7 @@ export class BattleStateMachine {
 
     // Execute First Attack
     if (firstMove) {
-      this.executeMove(firstAttacker, firstDefender, firstMove, events);
+      this.executeMove(firstAttacker, firstDefender, firstMove, events, 1.0, true);
     }
 
     // Check if first defender fainted
@@ -412,9 +418,25 @@ export class BattleStateMachine {
       };
     }
 
+    // Check if first attacker fainted (e.g. confusion self-hit or recoil)
+    if (firstAttacker.currentHp <= 0) {
+      firstAttacker.currentHp = 0;
+      if (!events.some((e) => e.type === 'FAINT' && e.targetId === firstAttacker.uid)) {
+        events.push({ type: 'FAINT', targetId: firstAttacker.uid });
+        events.push({ type: 'MESSAGE', text: `${firstAttacker.nickname} fainted!` });
+      }
+      this.isBattleOver = true;
+      return {
+        turnNumber: this.turnCount,
+        events,
+        isBattleOver: true,
+        winner: playerFirst ? 'ENEMY' : 'PLAYER',
+      };
+    }
+
     // Execute Second Attack
     if (secondMove) {
-      this.executeMove(secondAttacker, secondDefender, secondMove, events);
+      this.executeMove(secondAttacker, secondDefender, secondMove, events, 1.0, false);
     }
 
     if (secondDefender.currentHp <= 0) {
@@ -427,6 +449,21 @@ export class BattleStateMachine {
         events,
         isBattleOver: true,
         winner: playerFirst ? 'ENEMY' : 'PLAYER',
+      };
+    }
+
+    if (secondAttacker.currentHp <= 0) {
+      secondAttacker.currentHp = 0;
+      if (!events.some((e) => e.type === 'FAINT' && e.targetId === secondAttacker.uid)) {
+        events.push({ type: 'FAINT', targetId: secondAttacker.uid });
+        events.push({ type: 'MESSAGE', text: `${secondAttacker.nickname} fainted!` });
+      }
+      this.isBattleOver = true;
+      return {
+        turnNumber: this.turnCount,
+        events,
+        isBattleOver: true,
+        winner: playerFirst ? 'PLAYER' : 'ENEMY',
       };
     }
 
@@ -470,8 +507,8 @@ export class BattleStateMachine {
       this,
       playerAction,
       events,
-      (attacker, defender, move, evts, mult) =>
-        this.executeMove(attacker, defender, move, evts, mult),
+      (attacker, defender, move, evts, mult, wentFirst) =>
+        this.executeMove(attacker, defender, move, evts, mult, wentFirst),
       (evts) => this.applyEndOfTurnResiduals(evts)
     );
   }
@@ -535,7 +572,8 @@ export class BattleStateMachine {
     defender: PokemonInstance,
     move: MoveData,
     events: BattleEvent[],
-    spreadMultiplier: number = 1.0
+    spreadMultiplier: number = 1.0,
+    wentFirst: boolean = false
   ): void {
     const firstNewEvent = events.length;
     executeCombatMove({
@@ -551,6 +589,8 @@ export class BattleStateMachine {
           ? (this.playerParty ?? [attacker])
           : this.enemyParty,
       hitTaken: this.hitsTaken.get(attacker.uid),
+      volatiles: this.volatiles,
+      wentFirst,
     });
     for (let i = firstNewEvent; i < events.length; i++) {
       const ev = events[i];
