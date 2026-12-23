@@ -333,7 +333,10 @@ export interface GridEntity {
 }
 
 export type CollisionCheck = (x: number, y: number) => boolean;
-export type TileTypeLookup = (x: number, y: number) => number;
+/** A terrain lookup may also report the one-sided walls of a cell (`MapData.sideWalls` mask). */
+export type TileTypeLookup = ((x: number, y: number) => number) & {
+  sideWalls?: (x: number, y: number) => number;
+};
 export type TileEnteredCallback = (entity: GridEntity, coord: TileCoord, tileType: number) => void;
 export type LedgeJumpCallback = (entity: GridEntity) => void;
 export type CollisionBumpCallback = (entity: GridEntity) => void;
@@ -353,6 +356,17 @@ export class GridPhysics {
    */
   public static getDirectionDelta(dir: Direction): { dx: number; dy: number } {
     return this.DIRECTION_DELTAS[dir];
+  }
+
+  /**
+   * True when a one-sided wall lies between (x, y) and the next cell in (dx, dy): on the leaving
+   * edge of this cell or the entering edge of the next. Zero allocations.
+   */
+  public static isStepWalled(x: number, y: number, dx: number, dy: number, getTileType: TileTypeLookup): boolean {
+    if (!getTileType.sideWalls) return false;
+    const leaving = dy < 0 ? 1 : dy > 0 ? 2 : dx < 0 ? 4 : 8;
+    const entering = dy < 0 ? 2 : dy > 0 ? 1 : dx < 0 ? 8 : 4;
+    return (getTileType.sideWalls(x, y) & leaving) !== 0 || (getTileType.sideWalls(x + dx, y + dy) & entering) !== 0;
   }
 
   /**
@@ -394,6 +408,8 @@ export class GridPhysics {
       for (let dist = 1; dist <= npc.visionRange; dist++) {
         const tx = npc.x + delta.dx * dist;
         const ty = npc.y + delta.dy * dist;
+        // A one-sided wall blocks sight too: the trainer could not walk up across it.
+        if (this.isStepWalled(tx - delta.dx, ty - delta.dy, delta.dx, delta.dy, getTileType)) break;
 
         // Vision is blocked by solid walls/trees (1), ledges/fences (4..9), or water (3) when trainer is on land
         const tileType = getTileType(tx, ty);
@@ -509,7 +525,11 @@ export class GridPhysics {
         const nextX = entity.x + delta.dx;
         const nextY = entity.y + delta.dy;
 
-        if (isWalkable(nextX, nextY) && !this.isTileOccupiedByEntities(nextX, nextY, entity, obstacles)) {
+        if (
+          isWalkable(nextX, nextY) &&
+          !this.isStepWalled(entity.x, entity.y, delta.dx, delta.dy, getTileType) &&
+          !this.isTileOccupiedByEntities(nextX, nextY, entity, obstacles)
+        ) {
           entity.isMoving = true;
           entity.isJumping = false;
           entity.targetX = nextX;
@@ -574,7 +594,11 @@ export class GridPhysics {
           const nextX = entity.x + delta.dx;
           const nextY = entity.y + delta.dy;
 
-          if (isWalkable(nextX, nextY) && !this.isTileOccupiedByEntities(nextX, nextY, entity, obstacles)) {
+          if (
+            isWalkable(nextX, nextY) &&
+            !this.isStepWalled(entity.x, entity.y, delta.dx, delta.dy, getTileType) &&
+            !this.isTileOccupiedByEntities(nextX, nextY, entity, obstacles)
+          ) {
             entity.targetX = nextX;
             entity.targetY = nextY;
             entity.isJumping = false;

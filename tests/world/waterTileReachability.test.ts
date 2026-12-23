@@ -23,16 +23,7 @@ const tilesDir = path.join(repoRoot, 'public/assets/tiles');
 const MISSING_CANONICAL_BLK_ALLOWLIST: Record<
   string,
   { expectedMissingBlk: string; reason: string }
-> = {
-  dark_cave_violet_entrance: {
-    expectedMissingBlk: 'maps__DarkCaveVioletEntrance.blk',
-    reason: 'Placeholder 20x18 map with 0 water tiles; canonical .blk not in scripts/pokecrystal_raw/',
-  },
-  dark_cave_blackthorn_entrance: {
-    expectedMissingBlk: 'maps__DarkCaveBlackthornEntrance.blk',
-    reason: 'Placeholder 20x18 map with 0 water tiles; canonical .blk not in scripts/pokecrystal_raw/',
-  },
-};
+> = {};
 
 const mapFiles = fs
   .readdirSync(mapsDir)

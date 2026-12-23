@@ -1,15 +1,15 @@
 {
   "summary": {
-    "totalItemBalls": 164,
-    "totalHiddenItems": 80,
+    "totalItemBalls": 170,
+    "totalHiddenItems": 81,
     "totalFruitTrees": 30,
-    "total": 274,
-    "totalMapsWithItems": 104,
+    "total": 281,
+    "totalMapsWithItems": 106,
     "johto": {
-      "itemBalls": 131,
-      "hiddenItems": 48,
+      "itemBalls": 137,
+      "hiddenItems": 49,
       "fruitTrees": 22,
-      "total": 201
+      "total": 208
     },
     "kanto": {
       "itemBalls": 33,
@@ -1494,6 +1494,60 @@
       "y": 4,
       "itemId": "charcoal",
       "eventFlag": "EVENT_PICKED_UP_CHARCOAL_FROM_HO_OH_ITEM_ROOM"
+    },
+    {
+      "id": "dark_cave_blackthorn_entrance_21_24_revive",
+      "mapId": "dark_cave_blackthorn_entrance",
+      "region": "johto",
+      "x": 21,
+      "y": 24,
+      "itemId": "revive",
+      "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_REVIVE"
+    },
+    {
+      "id": "dark_cave_blackthorn_entrance_7_22_tm_snore",
+      "mapId": "dark_cave_blackthorn_entrance",
+      "region": "johto",
+      "x": 7,
+      "y": 22,
+      "itemId": "tm_snore",
+      "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_TM_SNORE"
+    },
+    {
+      "id": "dark_cave_violet_entrance_6_8_potion",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 6,
+      "y": 8,
+      "itemId": "potion",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_POTION"
+    },
+    {
+      "id": "dark_cave_violet_entrance_36_22_full_heal",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 36,
+      "y": 22,
+      "itemId": "full_heal",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_FULL_HEAL"
+    },
+    {
+      "id": "dark_cave_violet_entrance_35_9_hyper_potion",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 35,
+      "y": 9,
+      "itemId": "hyper_potion",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HYPER_POTION"
+    },
+    {
+      "id": "dark_cave_violet_entrance_30_28_dire_hit",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 30,
+      "y": 28,
+      "itemId": "dire_hit",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
     }
   ],
   "hiddenItems": [
@@ -2216,6 +2270,15 @@
       "y": 23,
       "itemId": "full_restore",
       "eventFlag": "EVENT_WHIRL_ISLAND_B1F_HIDDEN_FULL_RESTORE"
+    },
+    {
+      "id": "dark_cave_violet_entrance_hidden_26_3_elixer",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 26,
+      "y": 3,
+      "itemId": "elixer",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
     }
   ],
   "fruitTrees": [
@@ -5829,6 +5892,86 @@
         }
       ],
       "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "dark_cave_blackthorn_entrance": {
+      "mapId": "dark_cave_blackthorn_entrance",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "dark_cave_blackthorn_entrance_21_24_revive",
+          "mapId": "dark_cave_blackthorn_entrance",
+          "region": "johto",
+          "x": 21,
+          "y": 24,
+          "itemId": "revive",
+          "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_REVIVE"
+        },
+        {
+          "id": "dark_cave_blackthorn_entrance_7_22_tm_snore",
+          "mapId": "dark_cave_blackthorn_entrance",
+          "region": "johto",
+          "x": 7,
+          "y": 22,
+          "itemId": "tm_snore",
+          "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_TM_SNORE"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "dark_cave_violet_entrance": {
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "dark_cave_violet_entrance_6_8_potion",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 6,
+          "y": 8,
+          "itemId": "potion",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_POTION"
+        },
+        {
+          "id": "dark_cave_violet_entrance_36_22_full_heal",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 36,
+          "y": 22,
+          "itemId": "full_heal",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_FULL_HEAL"
+        },
+        {
+          "id": "dark_cave_violet_entrance_35_9_hyper_potion",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 35,
+          "y": 9,
+          "itemId": "hyper_potion",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HYPER_POTION"
+        },
+        {
+          "id": "dark_cave_violet_entrance_30_28_dire_hit",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 30,
+          "y": 28,
+          "itemId": "dire_hit",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
+        }
+      ],
+      "hiddenItems": [
+        {
+          "id": "dark_cave_violet_entrance_hidden_26_3_elixer",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 26,
+          "y": 3,
+          "itemId": "elixer",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
+        }
+      ],
       "fruitTrees": []
     }
   }

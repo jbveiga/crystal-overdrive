@@ -22,6 +22,8 @@ import type {
   PokemonStorageState,
   MapData,
 } from '../types/game';
+import { GridPhysics, type GridEntity, type TileTypeLookup } from '../world/GridPhysics';
+import { isCuttableTree } from '../world/cutTrees';
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState } from '../world/DayCareManager';
 import { deduplicateAndSortTms } from './tmIds';
@@ -86,9 +88,73 @@ export function normalizeLegacySpeciesIds(save: SaveData): void {
 }
 
 /** Maps rebuilt from their original layout: older saves may stand inside the new terrain. */
-const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set(['silver_cave_outside', 'route_23']);
-/** dx, dy and the one-way ledge collision value that can be hopped in that direction. */
-const STEPS = [[0, -1, 5], [0, 1, 4], [-1, 0, 6], [1, 0, 7]] as const;
+export const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set([
+  'silver_cave_outside',
+  'route_23',
+  'dark_cave_violet_entrance',
+  'dark_cave_blackthorn_entrance',
+]);
+const DIRECTIONS: readonly Direction[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+type RescueMap = Pick<MapData, 'id' | 'width' | 'height' | 'collisionGrid' | 'warps' | 'connections' | 'sideWalls' | 'tileMap'>;
+
+/**
+ * For every passable cell, the cells one key press leads to under the walking rules of
+ * `GridPhysics` (side walls, ledge hops). Water is passable (Surf); Cut trees only with `cut`.
+ */
+function walkingSteps(map: RescueMap, cut: boolean): number[][] {
+  const { width, height, collisionGrid: grid } = map;
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height;
+  const passable = (x: number, y: number) => {
+    if (!inside(x, y)) return false;
+    const v = grid[y * width + x];
+    return v === 0 || v === 2 || v === 3 || (cut && isCuttableTree(map, x, y));
+  };
+  const tiles: TileTypeLookup = Object.assign((x: number, y: number) => (inside(x, y) ? grid[y * width + x] : 1), {
+    sideWalls: (x: number, y: number) => (inside(x, y) ? map.sideWalls?.[y * width + x] ?? 0 : 0),
+  });
+  return grid.map((_, cell) => {
+    const x = cell % width;
+    const y = Math.floor(cell / width);
+    const next: number[] = [];
+    if (!passable(x, y)) return next;
+    for (const direction of DIRECTIONS) {
+      const { dx, dy } = GridPhysics.getDirectionDelta(direction);
+      if (passable(x + dx, y + dy) && !GridPhysics.isStepWalled(x, y, dx, dy, tiles)) {
+        next.push((y + dy) * width + x + dx);
+        continue;
+      }
+      const hop = GridPhysics.resolveLedgeHopDistance({ x, y } as GridEntity, direction, dx, dy, passable, tiles);
+      if (hop) next.push((y + dy * hop) * width + x + dx * hop);
+    }
+    return next;
+  });
+}
+
+/** Warp cells, and the open cells on a connected edge (the way to and from the neighbour map). */
+function exitCells(map: RescueMap): number[] {
+  const { width, height, collisionGrid: grid } = map;
+  const exits = map.warps.map((w) => w.y * width + w.x);
+  for (const [side, link] of Object.entries(map.connections ?? {})) {
+    const vertical = side === 'EAST' || side === 'WEST';
+    const outward = side === 'NORTH' ? 1 : side === 'SOUTH' ? 2 : side === 'WEST' ? 4 : 8;
+    // Rows or columns before the offset have no neighbour beside them.
+    for (let i = Math.max(0, link?.offset ?? 0); i < (vertical ? height : width); i++) {
+      const cell = vertical
+        ? i * width + (side === 'EAST' ? width - 1 : 0)
+        : (side === 'SOUTH' ? height - 1 : 0) * width + i;
+      const v = grid[cell];
+      if ((v === 0 || v === 2 || v === 3) && !((map.sideWalls?.[cell] ?? 0) & outward)) exits.push(cell);
+    }
+  }
+  return exits;
+}
+
+/** Every cell reached from `starts`. A Set iterates entries added during the loop, so it is the BFS queue. */
+function flood(starts: number[], edges: number[][]): Set<number> {
+  const seen = new Set(starts);
+  for (const cell of seen) for (const next of edges[cell]) seen.add(next);
+  return seen;
+}
 
 export class SaveStateReconciler {
   public static hydrateGameState(
@@ -547,50 +613,34 @@ export class SaveStateReconciler {
   }
 
   /**
-   * Moves a player saved inside the terrain of a rebuilt map to the nearest land
-   * cell that connects to one of its warps or connected edges. Mutates `player`; no-op elsewhere.
+   * Moves a player saved on a cell of a rebuilt map from which no warp or connected edge can be
+   * walked to (cutting trees and surfing included) to the nearest land cell that is reached from
+   * an exit without Cut and leads back to one. Mutates `player`; no-op elsewhere.
    */
   public static rescueFromRebuiltTerrain(
-    map: Pick<MapData, 'id' | 'width' | 'height' | 'collisionGrid' | 'warps' | 'connections'>,
+    map: RescueMap,
     player: { x: number; y: number; targetX: number; targetY: number; renderX: number; renderY: number }
   ): void {
     if (!REBUILT_LAYOUT_MAPS.has(map.id)) return;
     const { width, height, collisionGrid: grid } = map;
-    const seen = new Set<number>(map.warps.map((w) => w.y * width + w.x));
-    // Land on a connected edge is a way in too (the player walks in from the neighbour).
-    for (const [side, link] of Object.entries(map.connections ?? {})) {
-      const vertical = side === 'EAST' || side === 'WEST';
-      // Rows or columns before the offset have no neighbour beside them.
-      for (let i = Math.max(0, link?.offset ?? 0); i < (vertical ? height : width); i++) {
-        const cell = vertical
-          ? i * width + (side === 'EAST' ? width - 1 : 0)
-          : (side === 'SOUTH' ? height - 1 : 0) * width + i;
-        if (grid[cell] === 0 || grid[cell] === 2) seen.add(cell);
-      }
-    }
-    // A Set iterates entries added during the loop, so it doubles as the BFS queue.
-    for (const cell of seen) {
-      for (const [dx, dy, ledge] of STEPS) {
-        let x = (cell % width) + dx;
-        let y = Math.floor(cell / width) + dy;
-        if (x >= 0 && x < width && grid[y * width + x] === ledge) {
-          x += dx;
-          y += dy;
-        }
-        if (x < 0 || y < 0 || x >= width || y >= height) continue;
-        const v = grid[y * width + x];
-        if (v === 0 || v === 2 || v === 3) seen.add(y * width + x);
-      }
-    }
+    const exits = exitCells(map);
+    const steps = walkingSteps(map, true);
+    const backwards: number[][] = steps.map(() => []);
+    steps.forEach((next, cell) => next.forEach((n) => backwards[n].push(cell)));
+    const leadsOut = flood(exits, backwards);
+    const isLand = (cell: number) => grid[cell] === 0 || grid[cell] === 2;
+    const inside = player.x >= 0 && player.x < width && player.y >= 0 && player.y < height;
+    const here = player.y * width + player.x;
+    if (inside && isLand(here) && leadsOut.has(here)) return;
     let best: { x: number; y: number; distance: number } | null = null;
-    for (const cell of seen) {
-      if (grid[cell] !== 0 && grid[cell] !== 2) continue;
+    for (const cell of flood(exits, walkingSteps(map, false))) {
+      if (!isLand(cell) || !leadsOut.has(cell)) continue;
       const x = cell % width;
       const y = Math.floor(cell / width);
       const distance = Math.abs(x - player.x) + Math.abs(y - player.y);
       if (!best || distance < best.distance) best = { x, y, distance };
     }
-    if (!best || best.distance === 0) return;
+    if (!best) return;
     const { x, y } = best;
     Object.assign(player, { x, y, targetX: x, targetY: y, renderX: x, renderY: y });
   }

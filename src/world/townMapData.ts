@@ -412,7 +412,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
   dark_cave: {
     id: 'dark_cave', name: 'Dark Cave', subtitle: 'Pitch-Black Cavern Linking Route 31, 46 & Blackthorn',
     gridX: 11, gridY: 7, type: 'dungeon',
-    wildSpecies: ['geodude', 'zubat', 'graveler', 'ursaring', 'teddiursa', 'golbat', 'wobbuffet', 'dunsparce'],
+    wildSpecies: ['geodude', 'zubat', 'graveler', 'ursaring', 'teddiursa', 'golbat', 'wobbuffet', 'dunsparce', 'magikarp'],
   },
   whirl_islands: {
     id: 'whirl_islands', name: 'Whirl Islands', subtitle: 'Subterranean Maze Home of Silver Wing & Lugia',

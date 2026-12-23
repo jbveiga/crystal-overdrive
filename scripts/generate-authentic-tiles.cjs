@@ -144,6 +144,13 @@ const INDOOR_PALETTES = {
   ROOF: makePal([30, 28, 26], [17, 19, 31], [14, 16, 31], [7, 7, 7]),
 };
 
+// One-sided walls are floor with a blocked edge: the mask goes into the map's `sideWalls`.
+function wallMask(token) {
+  if (!token.endsWith('_WALL')) return 0;
+  return (token.includes('UP_') ? 1 : 0) | (token.includes('DOWN_') ? 2 : 0) |
+    (token.includes('LEFT_') ? 4 : 0) | (token.includes('RIGHT_') ? 8 : 0);
+}
+
 function mapCollToken(token) {
   if (token === 'HOP_DOWN') return 4;
   if (token === 'HOP_UP') return 5;
@@ -238,13 +245,17 @@ function loadTileset(tsName, isOutdoor = false) {
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l.startsWith('tilecoll'));
-  const blockCollisions = collLines.map((line) => {
-    const body = line.split(';')[0].replace('tilecoll', '').trim();
-    return normalizeLedgeBlockColls(body.split(',').map((s) => mapCollToken(s.trim())));
-  });
+  const blockTokens = collLines.map((line) =>
+    line.split(';')[0].replace('tilecoll', '').split(',').map((s) => s.trim())
+  );
+  const blockWalls = blockTokens.map((tokens) => tokens.map(wallMask));
+  // Ledge normalising sees a side wall as solid, as before; the cell turns to floor afterwards.
+  const blockCollisions = blockTokens.map((tokens, b) =>
+    normalizeLedgeBlockColls(tokens.map(mapCollToken)).map((c, q) => (blockWalls[b][q] ? 0 : c))
+  );
 
   const meta = fs.readFileSync(path.join(SOURCE_DIR, `data__tilesets__${tsName}_metatiles.bin`));
-  return { tsName, isOutdoor, png, pal0, pal1, blockCollisions, meta };
+  return { tsName, isOutdoor, png, pal0, pal1, blockCollisions, blockWalls, meta };
 }
 
 const TILESETS = {
@@ -396,6 +407,7 @@ function buildMapFromBlk({
   const height = blocksH * 2;
   const tileMap = new Array(width * height);
   const collisionGrid = new Array(width * height);
+  const sideWalls = {};
 
   for (let by = 0; by < blocksH; by++) {
     for (let bx = 0; bx < blocksW; bx++) {
@@ -418,18 +430,10 @@ function buildMapFromBlk({
         const my = by * 2 + dy;
         const idx = my * width + mx;
         tileMap[idx] = renderQuadrant64(ts, quads[q], roofGroup);
-        // Mark South-facing one-way ledge cliff tiles (bottom 8x8 tiles 0x4b/0x4c/0x4d) as collision 4
-        // Battle Tower Outside has no HOP collisions; $4b-$4d are plain paving there.
-        const isSouthLedgeRim =
-          ts.isOutdoor &&
-          ts.tsName !== 'battle_tower_outside' &&
-          (quads[q][2] === 0x4b || quads[q][2] === 0x4c || quads[q][2] === 0x4d) &&
-          (quads[q][3] === 0x4b || quads[q][3] === 0x4c || quads[q][3] === 0x4d);
-        let coll = colls[q];
-        if (coll === 0 && isSouthLedgeRim) {
-          coll = 4;
-        }
-        collisionGrid[idx] = coll;
+        // Ledges come only from the tileset's collision file, never from 8x8 tile ids:
+        // the same id is a cliff rim in one tileset and bridge planks in another.
+        collisionGrid[idx] = colls[q];
+        if (ts.blockWalls[b]?.[q]) sideWalls[idx] = ts.blockWalls[b][q];
       }
     }
   }
@@ -529,6 +533,7 @@ function buildMapFromBlk({
     groundLayer: [...collisionGrid],
     objectLayer: [],
     collisionGrid,
+    ...(Object.keys(sideWalls).length ? { sideWalls } : {}),
     tileMap,
     connections: finalConnections,
     warps: finalWarps,
@@ -1735,6 +1740,33 @@ buildMapFromBlk({
       speaker: '🖥️ ARCHAEOLOGY TERMINAL',
       pages: ['An elaborate academic research terminal decoding ancient UNOWN symbols.'],
     },
+  ],
+});
+
+buildMapFromBlk({
+  id: 'dark_cave_violet_entrance',
+  name: 'Dark Cave',
+  tileset: 'cave', // TILESET_DARK_CAVE: the cave blocks, shown with the dark palette
+  blkFile: 'maps__DarkCaveVioletEntrance.blk',
+  blocksW: 20,
+  blocksH: 18,
+  warps: [
+    { x: 3, y: 15, targetMapId: 'route_31', targetX: 34, targetY: 6 },
+    { x: 17, y: 1, targetMapId: 'dark_cave_blackthorn_entrance', targetX: 3, targetY: 25 },
+    { x: 35, y: 33, targetMapId: 'route_46', targetX: 14, targetY: 6 },
+  ],
+});
+
+buildMapFromBlk({
+  id: 'dark_cave_blackthorn_entrance',
+  name: 'Dark Cave',
+  tileset: 'cave',
+  blkFile: 'maps__DarkCaveBlackthornEntrance.blk',
+  blocksW: 15,
+  blocksH: 18,
+  warps: [
+    { x: 23, y: 3, targetMapId: 'route_45', targetX: 2, targetY: 6 },
+    { x: 3, y: 25, targetMapId: 'dark_cave_violet_entrance', targetX: 17, targetY: 1 },
   ],
 });
 
