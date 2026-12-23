@@ -29,6 +29,7 @@ import {
   type BattleSidesState,
 } from './state/FieldAndSupportMoves';
 import { applySpikesOnSwitch } from './state/ResidualAndHazardMoves';
+import { createWeatherState, type WeatherState } from './state/WeatherMoves';
 
 export { SPREAD_MOVE_IDS } from './state/BattleMoveAndItemExecutor';
 
@@ -118,6 +119,8 @@ export class BattleStateMachine {
   public volatiles: Map<string, VolatileState> = new Map();
   /** Per-side active screens (Reflect, Light Screen, Safeguard) matching wPlayerScreens / wEnemyScreens. */
   public sides: BattleSidesState = createBattleSidesState();
+  /** Active battle weather and remaining turns matching wBattleWeather / wWeatherCount. */
+  public weatherState: WeatherState = createWeatherState();
   /** Last direct hit each Pokémon took this turn, keyed by the uid of the one hit. */
   private hitsTaken: Map<string, HitRecord> = new Map();
 
@@ -143,6 +146,7 @@ export class BattleStateMachine {
       this.playerPartner = doubleConfig.playerPartner;
       this.enemyPartner = doubleConfig.enemyPartner;
       this.stadiumRules = doubleConfig.stadiumRules;
+      this.weatherState = createWeatherState(doubleConfig.stadiumRules?.weather ?? 'NONE');
       if (this.playerPartner) {
         this.playerPartner.statStages = PokemonFactory.createDefaultStatStages();
       }
@@ -588,7 +592,8 @@ export class BattleStateMachine {
 
     executeEndOfTurnResiduals({
       combatants,
-      weather: this.stadiumRules?.weather,
+      weather: this.weatherState.weather,
+      weatherState: this.weatherState,
       isDoubleBattle: this.isDoubleBattle,
       events,
       volatiles: this.volatiles,
@@ -604,8 +609,8 @@ export class BattleStateMachine {
     clearEndOfTurnProtectAndEndure(this.volatiles);
   }
 
-  public getWeatherDamageMultiplier(moveType: PokemonType): number {
-    return calculateWeatherMultiplier(moveType, this.stadiumRules?.weather);
+  public getWeatherDamageMultiplier(moveType: PokemonType, moveId?: string): number {
+    return calculateWeatherMultiplier(moveType, this.weatherState.weather, moveId);
   }
 
   private executeMove(
@@ -635,7 +640,8 @@ export class BattleStateMachine {
       events,
       spreadMultiplier,
       furyCutterStreaks: this.furyCutterStreaks,
-      weather: this.stadiumRules?.weather,
+      weather: this.weatherState.weather,
+      weatherState: this.weatherState,
       attackerParty: isAttackerPlayerSide
         ? (this.playerParty ?? [attacker])
         : this.enemyParty,

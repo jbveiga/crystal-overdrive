@@ -56,6 +56,14 @@ import {
   RESIDUAL_AND_HAZARD_MOVE_IDS,
   SELF_OR_FIELD_HAZARD_MOVE_IDS,
 } from './ResidualAndHazardMoves';
+import {
+  executeWeatherMove,
+  getThunderWeatherAccuracy,
+  getWeatherDamageMultiplier,
+  isFreezeBlockedByWeather,
+  WEATHER_MOVE_IDS,
+  type WeatherState,
+} from './WeatherMoves';
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf',
@@ -77,22 +85,7 @@ export const STAT_LABELS: Record<StatId, string> = {
   eva: 'Evasion',
 };
 
-/**
- * Calculates the weather damage multiplier (Sun boosts Fire / reduces Water; Rain boosts Water / reduces Fire).
- */
-export function getWeatherDamageMultiplier(
-  moveType: PokemonType,
-  weather: StadiumWeather = 'NONE'
-): number {
-  if (weather === 'SUN') {
-    if (moveType === 'Fire') return 1.5;
-    if (moveType === 'Water') return 0.5;
-  } else if (weather === 'RAIN') {
-    if (moveType === 'Water') return 1.5;
-    if (moveType === 'Fire') return 0.5;
-  }
-  return 1.0;
-}
+export { getWeatherDamageMultiplier };
 
 export {
   type EndOfTurnResidualsParams,
@@ -108,6 +101,8 @@ export interface ExecuteMoveParams {
   spreadMultiplier?: number;
   furyCutterStreaks: Map<string, number>;
   weather?: StadiumWeather;
+  /** Mutable active battle weather state (for Rain Dance, Sunny Day, Sandstorm). */
+  weatherState?: WeatherState;
   /** The attacker's whole team, for Beat Up. Absent for a wild Pokémon. */
   attackerParty?: PokemonInstance[];
   /** The hit the attacker took earlier this turn, for Counter and Mirror Coat. */
@@ -135,6 +130,7 @@ export function executeMove({
   spreadMultiplier = 1.0,
   furyCutterStreaks,
   weather = 'NONE',
+  weatherState,
   attackerParty,
   hitTaken,
   volatiles,
@@ -143,6 +139,7 @@ export function executeMove({
   defenderScreens,
   allCombatants,
 }: ExecuteMoveParams): void {
+  const activeWeather = weatherState?.weather ?? weather;
   const attackerVolatile = volatiles ? getVolatile(volatiles, attacker.uid) : undefined;
   const defenderVolatile = volatiles ? getVolatile(volatiles, defender.uid) : undefined;
 
@@ -197,7 +194,7 @@ export function executeMove({
   }
 
   // 2b. Two-turn Charging Moves (Fly, Dig, Solar Beam, Skull Bash, Sky Attack, Razor Wind)
-  if (attackerVolatile && handleChargeTurn(attacker, attackerVolatile, move, weather, events)) {
+  if (attackerVolatile && handleChargeTurn(attacker, attackerVolatile, move, activeWeather, events)) {
     if (move.id !== 'furycutter') {
       furyCutterStreaks.set(attacker.uid, 0);
     }
@@ -256,7 +253,8 @@ export function executeMove({
       move.healFraction !== undefined ||
       move.isRest ||
       SELF_OR_FIELD_SUPPORT_MOVE_IDS.has(move.id) ||
-      SELF_OR_FIELD_HAZARD_MOVE_IDS.has(move.id));
+      SELF_OR_FIELD_HAZARD_MOVE_IDS.has(move.id) ||
+      WEATHER_MOVE_IDS.has(move.id));
 
   // Protect/Detect check (.Protect in engine/battle/effect_commands.asm: runs before Lock-On, OHKO & accuracy)
   if (!isSelfStatus && checkDefenderProtected(defender, defenderVolatile, events)) {
@@ -291,7 +289,8 @@ export function executeMove({
     });
     return;
   }
-  if (!isSelfStatus && !lockedOnHit && move.id !== 'swift') {
+  const thunderWeatherAcc = getThunderWeatherAccuracy(move.id, move.accuracy, activeWeather);
+  if (!isSelfStatus && !lockedOnHit && move.id !== 'swift' && thunderWeatherAcc !== 'ALWAYS_HIT') {
     const accStage = attacker.statStages?.acc ?? 0;
     const evaStage = defender.statStages?.eva ?? 0;
     // Foresight: when target is identified and target's evasion >= attacker's accuracy, ignore acc/eva check
@@ -300,8 +299,8 @@ export function executeMove({
     const accMult = DamageCalculator.getAccEvaStageMultiplier(accStage);
     const evaMult = DamageCalculator.getAccEvaStageMultiplier(evaStage);
     const hitChance = foresightBypassesEva
-      ? move.accuracy / 100
-      : (move.accuracy / 100) * (accMult / evaMult);
+      ? thunderWeatherAcc / 100
+      : (thunderWeatherAcc / 100) * (accMult / evaMult);
 
     if (Math.random() > hitChance) {
       furyCutterStreaks.set(attacker.uid, 0);
@@ -347,6 +346,15 @@ export function executeMove({
       allCombatants,
       volatiles,
     })
+  ) {
+    return;
+  }
+
+  // 4d. Weather Moves (Rain Dance, Sunny Day, Sandstorm)
+  if (
+    WEATHER_MOVE_IDS.has(move.id) &&
+    weatherState &&
+    executeWeatherMove(move, weatherState, events)
   ) {
     return;
   }
@@ -451,8 +459,8 @@ export function executeMove({
 
     let healMult = move.healFraction ?? 0.5;
     if (move.isWeatherHeal) {
-      if (weather === 'SUN') healMult = 2 / 3;
-      else if (weather === 'RAIN' || weather === 'SANDSTORM') healMult = 1 / 4;
+      if (activeWeather === 'SUN') healMult = 2 / 3;
+      else if (activeWeather === 'RAIN' || activeWeather === 'SANDSTORM') healMult = 1 / 4;
       else healMult = 1 / 2;
     }
 
@@ -496,6 +504,13 @@ export function executeMove({
       return;
     }
     if (defender.status !== 'NONE') {
+      events.push({
+        type: 'MESSAGE',
+        text: 'But it failed!',
+      });
+      return;
+    }
+    if (move.inflictsStatus === 'FRZ' && isFreezeBlockedByWeather(activeWeather)) {
       events.push({
         type: 'MESSAGE',
         text: 'But it failed!',
@@ -574,7 +589,7 @@ export function executeMove({
     furyCutterStreaks.set(attacker.uid, Math.min(4, streak + 1));
   }
 
-  const weatherMult = getWeatherDamageMultiplier(effectiveMove.type, weather);
+  const weatherMult = getWeatherDamageMultiplier(effectiveMove.type, activeWeather, effectiveMove.id);
   const totalPowerMult = weatherMult * spreadMultiplier;
   if (totalPowerMult !== 1.0 && effectiveMove.power > 0) {
     effectiveMove = {
@@ -681,6 +696,7 @@ export function executeMove({
     defenderVolatile,
     attackerScreens,
     defenderScreens,
+    weather: activeWeather,
   });
 }
 

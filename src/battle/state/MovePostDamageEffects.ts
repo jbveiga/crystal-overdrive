@@ -6,12 +6,13 @@
  */
 
 import type { MoveData, PokemonInstance, StatId } from '../../types/game';
-import type { BattleEvent } from '../BattleStateMachine';
+import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { PokemonFactory } from '../PokemonFactory';
 import { isMistActive, isSafeguardActive, type SideScreensState } from './FieldAndSupportMoves';
 import { handleRechargeAfterMove } from './MultiTurnMoves';
 import { applyRapidSpinClear, tryApplyWrapTrap } from './ResidualAndHazardMoves';
 import { tryApplyFlinch, tryInflictConfusion, type VolatileState } from './VolatileStatus';
+import { isFreezeBlockedByWeather } from './WeatherMoves';
 
 export interface ApplyPostDamageEffectsParams {
   attacker: PokemonInstance;
@@ -27,6 +28,7 @@ export interface ApplyPostDamageEffectsParams {
   defenderVolatile?: VolatileState;
   attackerScreens?: SideScreensState;
   defenderScreens?: SideScreensState;
+  weather?: StadiumWeather;
 }
 
 /**
@@ -47,6 +49,7 @@ export function applyPostDamageEffects({
   defenderVolatile,
   attackerScreens,
   defenderScreens,
+  weather = 'NONE',
 }: ApplyPostDamageEffectsParams): void {
   // Drain Effect (Absorb, Mega Drain, Giga Drain, Leech Life, Dream Eater) — cannot drain from a Substitute
   if (!hitSubstitute && move.drainFraction && damage > 0 && attacker.currentHp < attacker.stats.hp) {
@@ -141,8 +144,11 @@ export function applyPostDamageEffects({
     const isImmuneFireBurn = sec.status === 'BRN' && defender.types.includes('Fire');
     const isImmuneElecPar = sec.status === 'PAR' && defender.types.includes('Electric');
     const isImmunePoison = sec.status === 'PSN' && defender.types.includes('Poison');
+    const isImmuneFreeze =
+      sec.status === 'FRZ' &&
+      (defender.types.includes('Ice') || isFreezeBlockedByWeather(weather));
 
-    if (!isImmuneFireBurn && !isImmuneElecPar && !isImmunePoison && Math.random() < sec.chance) {
+    if (!isImmuneFireBurn && !isImmuneElecPar && !isImmunePoison && !isImmuneFreeze && Math.random() < sec.chance) {
       defender.status = sec.status;
       events.push({
         type: 'STATUS',

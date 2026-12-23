@@ -18,6 +18,7 @@ import {
   applyWrapResidual,
 } from './ResidualAndHazardMoves';
 import { getVolatile, type VolatileState } from './VolatileStatus';
+import { tickWeatherEndOfTurn, type WeatherState } from './WeatherMoves';
 
 const HELD_HEALING_BERRIES = new Set([
   'berry',
@@ -88,6 +89,7 @@ export function tryConsumeHeldBerry(
 export interface EndOfTurnResidualsParams {
   combatants: PokemonInstance[];
   weather?: StadiumWeather;
+  weatherState?: WeatherState;
   isDoubleBattle: boolean;
   events: BattleEvent[];
   volatiles?: Map<string, VolatileState>;
@@ -105,6 +107,7 @@ export interface EndOfTurnResidualsParams {
 export function applyEndOfTurnResiduals({
   combatants,
   weather = 'NONE',
+  weatherState,
   isDoubleBattle,
   events,
   volatiles,
@@ -151,19 +154,25 @@ export function applyEndOfTurnResiduals({
     }
   }
 
-  // 2. Weather (Sandstorm)
-  if (weather === 'SANDSTORM') {
+  // 2. Weather (HandleWeather in engine/battle/core.asm)
+  const applySandstormDamage = weatherState
+    ? tickWeatherEndOfTurn(weatherState, events)
+    : weather === 'SANDSTORM';
+  if (applySandstormDamage) {
     for (const pkmn of combatants) {
       if (pkmn.currentHp <= 0) continue;
+      // Underground (Dig) combatants are immune to Sandstorm damage (core.asm:1717)
+      if (volatiles?.get(pkmn.uid)?.semiInvulnerable === 'UNDERGROUND') continue;
       const isSandImmune = pkmn.types.some(
         (t) => t === 'Rock' || t === 'Ground' || t === 'Steel'
       );
       if (!isSandImmune) {
-        const sandDmg = Math.max(1, Math.floor(pkmn.stats.hp / 16));
+        // Crystal uses GetEighthMaxHP (core.asm:1749)
+        const sandDmg = Math.max(1, Math.floor(pkmn.stats.hp / 8));
         pkmn.currentHp = Math.max(0, pkmn.currentHp - sandDmg);
         events.push({
           type: 'MESSAGE',
-          text: `🌪️ ${pkmn.nickname} is buffeted by the raging sandstorm!`,
+          text: `The sandstorm hits ${pkmn.nickname}!`,
         });
         events.push({
           type: 'RESIDUAL_DAMAGE',
