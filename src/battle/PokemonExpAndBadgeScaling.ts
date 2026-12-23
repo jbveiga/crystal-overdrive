@@ -18,6 +18,8 @@ export interface PartyExpAward {
   isActiveBattler: boolean;
   leveledUp: boolean;
   newLevel: number;
+  /** Level before this award: every level after it, up to newLevel, teaches its moves. */
+  oldLevel?: number;
   levelCap: number;
 }
 
@@ -158,8 +160,10 @@ export class PokemonExpAndBadgeScaling {
       const isCapped = mode === 'CAPPED' && member.level >= levelCap;
       const expAwarded = isCapped ? 1 : rawShare;
 
+      const oldLevel = member.level;
       const levelResult = this.gainExp(member, expAwarded);
       awards.push({
+        oldLevel,
         pokemon: member,
         expAwarded,
         isCapped,

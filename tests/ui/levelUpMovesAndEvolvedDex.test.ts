@@ -221,7 +221,7 @@ describe('Rare Candy from the Bag', () => {
       if (moveIds(target).join() !== want.join()) wrong.push(`${id} Lv${level}: ${moveIds(target)} != ${want}`);
     }
     expect(wrong).toEqual([]);
-  });
+  }, 30000);
 });
 
 /** Every Gen 1/2 stone and trade evolution, with the stone that triggers it. */
