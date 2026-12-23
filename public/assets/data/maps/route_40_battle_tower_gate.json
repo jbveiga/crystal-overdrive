@@ -270,16 +270,16 @@
     {
       "x": 4,
       "y": 0,
-      "targetMapId": "battle_tower_lobby",
-      "targetX": 4,
-      "targetY": 6
+      "targetMapId": "battle_tower_outside",
+      "targetX": 8,
+      "targetY": 20
     },
     {
       "x": 5,
       "y": 0,
-      "targetMapId": "battle_tower_lobby",
-      "targetX": 5,
-      "targetY": 6
+      "targetMapId": "battle_tower_outside",
+      "targetX": 9,
+      "targetY": 20
     }
   ],
   "bgEvents": [],

@@ -256,16 +256,16 @@
     {
       "x": 4,
       "y": 7,
-      "targetMapId": "route_40_battle_tower_gate",
-      "targetX": 4,
-      "targetY": 1
+      "targetMapId": "battle_tower_outside",
+      "targetX": 8,
+      "targetY": 10
     },
     {
       "x": 5,
       "y": 7,
-      "targetMapId": "route_40_battle_tower_gate",
-      "targetX": 5,
-      "targetY": 1
+      "targetMapId": "battle_tower_outside",
+      "targetX": 9,
+      "targetY": 10
     }
   ],
   "bgEvents": [],
