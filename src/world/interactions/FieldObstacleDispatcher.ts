@@ -15,6 +15,7 @@ import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
 import { handleVermilionGymTrashCan } from './VermilionGymInteractions';
 import { handleCeladonCafeTrashCan, handleCeladonGymGuideAndStatues } from './CeladonAndGymErikaInteractions';
+import { handleCeladonPrizeTmVendor } from './CeladonPrizeRoomInteractions';
 import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from './CeruleanPowerPlantAndMistyInteractions';
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
@@ -90,6 +91,10 @@ export class FieldObstacleDispatcher {
       ? (ctx.mapManager.checkBgEvent(facingX, facingY) ?? currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY))
       : currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY);
     if (bgEvent && bgEvent.pages && bgEvent.pages.length > 0) {
+      if (bgEvent.action === 'CELADON_PRIZE_TM_VENDOR') {
+        return handleCeladonPrizeTmVendor(bgEvent.speaker || '🎩 PRIZE CLERK', ctx);
+      }
+
       // Starter Pokéball Selection in Elm's Lab (Ticket 6.1)
       if (
         bgEvent.action === 'STARTER_CYNDAQUIL' ||

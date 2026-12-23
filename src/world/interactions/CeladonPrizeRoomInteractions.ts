@@ -1,20 +1,30 @@
 /**
- * @fileoverview Celadon Game Corner Prize Room Pokémon vendor interactions.
+ * @fileoverview Celadon Game Corner Prize Room Pokémon and TM vendor interactions.
  * @module world/interactions/CeladonPrizeRoomInteractions
- * @role Repeatable coin-for-Pokémon prize exchange matching scripts/pokecrystal_raw/maps__CeladonGameCornerPrizeRoom.asm
- * @exports CeladonPrizeMonSpec, CELADON_PRIZE_MONS, handleCeladonPrizeMonVendor, getCeladonPrizeRoomInteractions
+ * @role Repeatable coin-for-Pokémon and coin-for-TM prize exchanges matching scripts/pokecrystal_raw/maps__CeladonGameCornerPrizeRoom.asm
+ * @exports CeladonPrizeMonSpec, CELADON_PRIZE_MONS, CeladonPrizeTmSpec, CELADON_PRIZE_TMS, handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor, getCeladonPrizeRoomInteractions
  * @layer world
+ * @sections L1-14: Micro-Header & Imports | L16-66: Types & Prize Catalogs | L68-186: Shared Prize Vendor Menu Loop | L188-237: Pokémon & TM Vendor Handlers | L239-255: Interaction Registration
  */
 
 import type { GridEntity } from '../GridPhysics';
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/worldContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { deduplicateAndSortTms } from '../../core/tmIds';
 
 export interface CeladonPrizeMonSpec {
   speciesId: 'pikachu' | 'porygon' | 'larvitar';
   label: string;
   level: number;
+  cost: number;
+}
+
+export interface CeladonPrizeTmSpec {
+  tmId: 'TM32' | 'TM29' | 'TM15';
+  label: 'TM32' | 'TM29' | 'TM15';
+  moveName: string;
+  moveId: string;
   cost: number;
 }
 
@@ -29,14 +39,42 @@ export const CELADON_PRIZE_MONS: readonly CeladonPrizeMonSpec[] = [
 ];
 
 /**
- * Handles the repeatable Celadon Game Corner Prize Room Pokémon vendor menu.
- * Matches `CeladonGameCornerPrizeRoomPokemonVendor` in `maps__CeladonGameCornerPrizeRoom.asm`.
+ * Canonical Celadon Game Corner Prize Room TM vendor catalog
+ * (`scripts/pokecrystal_raw/maps__CeladonGameCornerPrizeRoom.asm`).
  */
-export function handleCeladonPrizeMonVendor(
-  targetNpc: GridEntity,
-  ctx: NpcInteractionContext
+export const CELADON_PRIZE_TMS: readonly CeladonPrizeTmSpec[] = [
+  { tmId: 'TM32', label: 'TM32', moveName: 'Double Team', moveId: 'doubleteam', cost: 1500 },
+  { tmId: 'TM29', label: 'TM29', moveName: 'Psychic', moveId: 'psychic', cost: 3500 },
+  { tmId: 'TM15', label: 'TM15', moveName: 'Hyper Beam', moveId: 'hyperbeam', cost: 7500 },
+];
+
+export type CeladonPrizeVendorContext = Pick<
+  NpcInteractionContext,
+  | 'inventory'
+  | 'storyFlags'
+  | 'openDialogue'
+  | 'openChoiceDialogue'
+  | 'openMenuDialogue'
+  | 'showToast'
+  | 'saveCurrentGame'
+>;
+
+interface PrizeMenuEntry {
+  value: string;
+  label: string;
+  cost: number;
+}
+
+function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
+  speaker: string,
+  ctx: CeladonPrizeVendorContext,
+  catalog: readonly T[],
+  options: {
+    hasRoom: (prize: T) => boolean;
+    checkRoomBeforeConfirm: boolean;
+    grantPrize: (prize: T) => string;
+  }
 ): boolean {
-  const speaker = targetNpc.speaker || '🎩 PRIZE CLERK';
   const hasCoinCase =
     ctx.storyFlags.has('has_coin_case') ||
     ctx.storyFlags.has('EVENT_GOT_COIN_CASE') ||
@@ -46,9 +84,9 @@ export function handleCeladonPrizeMonVendor(
     if (!ctx.inventory.items) ctx.inventory.items = {};
     const currentCoins = ctx.inventory.items['coins'] || 0;
     const menuOptions = [
-      ...CELADON_PRIZE_MONS.map((p) => ({
+      ...catalog.map((p) => ({
         label: `${p.label.padEnd(10, ' ')} ${p.cost}`,
-        value: p.speciesId,
+        value: p.value,
       })),
       { label: 'CANCEL', value: 'CANCEL' },
     ];
@@ -57,7 +95,7 @@ export function handleCeladonPrizeMonVendor(
       ctx.openDialogue(
         [
           `Which prize would you like?\nCoins: ${currentCoins}`,
-          CELADON_PRIZE_MONS.map((p) => `${p.label}: ${p.cost} coins`).join(' • '),
+          catalog.map((p) => `${p.label}: ${p.cost} coins`).join(' • '),
         ],
         speaker
       );
@@ -74,7 +112,7 @@ export function handleCeladonPrizeMonVendor(
           return;
         }
 
-        const prize = CELADON_PRIZE_MONS.find((p) => p.speciesId === selected);
+        const prize = catalog.find((p) => p.value === selected);
         if (!prize) {
           ctx.openDialogue(['Oh. Please come back with coins!'], speaker);
           return;
@@ -87,7 +125,7 @@ export function handleCeladonPrizeMonVendor(
           return;
         }
 
-        if (ctx.playerParty.length >= 6) {
+        if (options.checkRoomBeforeConfirm && !options.hasRoom(prize)) {
           ctx.openDialogue(['You have no room for it.'], speaker);
           return;
         }
@@ -99,21 +137,18 @@ export function handleCeladonPrizeMonVendor(
             ctx.openDialogue(["You don't have enough coins."], speaker);
             return;
           }
-          if (ctx.playerParty.length >= 6) {
+          if (!options.hasRoom(prize)) {
             ctx.openDialogue(['You have no room for it.'], speaker);
             return;
           }
 
           ctx.inventory.items['coins'] = latestCoins - prize.cost;
-          const mon = PokemonFactory.create(prize.speciesId, prize.level);
-          ctx.playerParty.push(mon);
-          ctx.seenSpecies?.add(prize.speciesId);
-          ctx.caughtSpecies?.add(prize.speciesId);
+          const toastMessage = options.grantPrize(prize);
           BattleAudio.playOverworldSound('KEY_ITEM');
 
           ctx.openDialogue(['Here you go!'], speaker, () => {
             ctx.saveCurrentGame?.();
-            ctx.showToast?.(`🎁 Exchanged ${prize.cost} coins for ${prize.label} (Lv. ${prize.level})!`);
+            ctx.showToast?.(toastMessage);
             openPrizeMenuLoop();
           });
         };
@@ -152,6 +187,55 @@ export function handleCeladonPrizeMonVendor(
 }
 
 /**
+ * Handles the repeatable Celadon Game Corner Prize Room Pokémon vendor menu.
+ * Matches `CeladonGameCornerPrizeRoomPokemonVendor` in `maps__CeladonGameCornerPrizeRoom.asm`.
+ */
+export function handleCeladonPrizeMonVendor(
+  targetNpc: GridEntity,
+  ctx: NpcInteractionContext
+): boolean {
+  const speaker = targetNpc.speaker || '🎩 PRIZE CLERK';
+  const catalog = CELADON_PRIZE_MONS.map((p) => ({ ...p, value: p.speciesId }));
+
+  return runCeladonPrizeVendor(speaker, ctx, catalog, {
+    hasRoom: () => ctx.playerParty.length < 6,
+    checkRoomBeforeConfirm: true,
+    grantPrize: (prize) => {
+      const mon = PokemonFactory.create(prize.speciesId, prize.level);
+      ctx.playerParty.push(mon);
+      ctx.seenSpecies?.add(prize.speciesId);
+      ctx.caughtSpecies?.add(prize.speciesId);
+      return `🎁 Exchanged ${prize.cost} coins for ${prize.label} (Lv. ${prize.level})!`;
+    },
+  });
+}
+
+/**
+ * Handles the repeatable Celadon Game Corner Prize Room TM vendor menu.
+ * Matches `CeladonGameCornerPrizeRoomTMVendor` in `maps__CeladonGameCornerPrizeRoom.asm`.
+ */
+export function handleCeladonPrizeTmVendor(
+  speaker: string,
+  ctx: CeladonPrizeVendorContext
+): boolean {
+  const catalog = CELADON_PRIZE_TMS.map((tm) => ({ ...tm, value: tm.tmId }));
+
+  return runCeladonPrizeVendor(speaker || '🎩 PRIZE CLERK', ctx, catalog, {
+    hasRoom: (prize) => {
+      const tms = ctx.inventory.tms || [];
+      return !tms.includes(prize.tmId);
+    },
+    checkRoomBeforeConfirm: false,
+    grantPrize: (prize) => {
+      if (!ctx.inventory.tms) ctx.inventory.tms = [];
+      ctx.inventory.tms.push(prize.tmId);
+      ctx.inventory.tms = deduplicateAndSortTms(ctx.inventory.tms);
+      return `📀 Exchanged ${prize.cost} coins for ${prize.tmId} (${prize.moveName})!`;
+    },
+  });
+}
+
+/**
  * Returns interaction routes for the Celadon Game Corner Prize Room.
  */
 export function getCeladonPrizeRoomInteractions(): NpcInteractionRegistration[] {
@@ -160,6 +244,12 @@ export function getCeladonPrizeRoomInteractions(): NpcInteractionRegistration[] 
       actions: ['CELADON_PRIZE_MON_VENDOR'],
       npcIds: ['celadon_prize_room_gentleman'],
       handler: (targetNpc, _map, ctx) => handleCeladonPrizeMonVendor(targetNpc, ctx),
+    },
+    {
+      actions: ['CELADON_PRIZE_TM_VENDOR'],
+      npcIds: ['celadon_prize_tm_counter'],
+      handler: (targetNpc, _map, ctx) =>
+        handleCeladonPrizeTmVendor(targetNpc.speaker || '🎩 PRIZE CLERK', ctx),
     },
   ];
 }

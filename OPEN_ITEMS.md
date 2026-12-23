@@ -284,3 +284,11 @@
 - [x] Added `tests/ui/kyleTradeAndBugContestModalLock.test.ts` (4 tests) verifying dialog role/name, `isAnyModalOpen()`, movement blocking across Arrow/WASD keys while open, Escape decline/close, movement restoration after Escape, button cleanup, and reopen listener replacement.
 - [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#kyle-trade-confirm-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid modifying an existing test).
 - [ ] Live browser visual/keyboard verification of Kyle's trade dialog and the Bug Contest specimen swap modal has not been performed yet (verified via Vitest mock-DOM tests only).
+
+## Celadon Game Corner Prize Room TM counter, 2026-12-23
+- [x] Added `CELADON_PRIZE_TMS` (`TM32` 1500, `TM29` 3500, `TM15` 7500), `handleCeladonPrizeTmVendor`, and shared `runCeladonPrizeVendor` helper in `src/world/interactions/CeladonPrizeRoomInteractions.ts`, matching `CeladonGameCornerPrizeRoomTMVendor` in `scripts/pokecrystal_raw/maps__CeladonGameCornerPrizeRoom.asm`.
+- [x] Added canonical `bg_event (2, 1)` (`CELADON_PRIZE_TM_VENDOR`) to `public/assets/data/maps/celadon_game_corner_prize_room.json` (and rebuilt `public/assets/data/world_maps.json` via `node scripts/build-world-maps.cjs`), dispatched in `src/world/interactions/FieldObstacleDispatcher.ts`.
+- [x] Added `tests/world/celadonPrizeRoomTmVendor.test.ts` (13 tests) covering ASM price/coordinate parity, Coin Case refusal, all 3 TMs through real counter interaction + DOM clicks + `BagTMTabRenderer` Bag rendering, short-by-1-coin rejection, already-owned no-room rejection, CANCEL/Escape/NO cancel paths, and keyboard cursor navigation.
+- [ ] `tests/world/giveitemMapScriptParity.test.ts:131-132` still lists `celadon_game_corner_prize_room:CeladonPrizeRoom_tmcounterloop:TM_DOUBLE_TEAM` and `TM_HYPER_BEAM` in `ALLOW_LIST` (left untouched to avoid modifying an existing test).
+- [ ] In the original game, TMs are consumable and `giveitem` succeeds unless the TM pocket is full; Crystal Overdrive uses infinite-use TMs, so attempting to buy an already-owned TM shows `"You have no room for it."` without deducting coins.
+- [ ] Live browser visual verification of interacting with the TM counter at `(2, 1)` and opening the Bag TM tab has not been performed yet (verified via Vitest mock-DOM tests only).
