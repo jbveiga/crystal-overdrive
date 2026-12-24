@@ -77,7 +77,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Game Corner original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
 - [ ] Goldenrod's card tables are served from code (`scriptedCardFlipTable`), like its slot machines.
 - [ ] The soda can's `GAME_CORNER_SODA_CAN` action is in `maps/celadon_game_corner.json` (the file the game loads) but not yet in `world_maps.json`: add it there by hand (rebuilding the bundle trips the `dance_theater` mismatch above).
-- [ ] Card Flip presentation is simple: text cards and board, no card pictures, round lights, coin-by-coin count or card flip sounds. The player picks a card directly by tapping it (the original only takes the swapping highlight). Not checked in a real browser.
+- [ ] Card Flip presentation uses original `gfx/card_flip/` card portraits, board icons, and indicator lights (`public/assets/sprites/card_flip/`, extracted via `scripts/extract-card-flip-graphics.cjs`, 2026-12-24). Still open: coin-by-coin count, card flip sounds, and direct tap selection (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
 - [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.
