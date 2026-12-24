@@ -580,27 +580,6 @@
       "targetMapId": "blackthorn_gym_2f",
       "targetX": 7,
       "targetY": 9
-    },
-    {
-      "x": 2,
-      "y": 6,
-      "targetMapId": "blackthorn_gym_2f",
-      "targetX": 2,
-      "targetY": 5
-    },
-    {
-      "x": 7,
-      "y": 7,
-      "targetMapId": "blackthorn_gym_2f",
-      "targetX": 8,
-      "targetY": 7
-    },
-    {
-      "x": 7,
-      "y": 6,
-      "targetMapId": "blackthorn_gym_2f",
-      "targetX": 8,
-      "targetY": 3
     }
   ],
   "bgEvents": [

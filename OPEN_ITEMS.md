@@ -49,7 +49,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] Added the original Strength boulders at Union Cave B1F `(7,10)`, Burned Tower B1F `(17,8)` and Slowpoke Well B1F `(3,2)` (`tests/world/originalStrengthBoulders.test.ts`). The Burned Tower one now closes TM Endure until pushed. Live browser check not run.
 - [ ] Cianwood Gym boulders `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)`: they work (Chuck is reachable by pushing), but need a written test exception. `tests/world/cianwoodGymChuck.test.ts:55` pins 6 NPCs (would be 10), its line 72 sprite list has no `boulder`, and `tests/world/playthroughMortyToClair.test.ts:582` (story replay) fails because the replay does not push boulders.
 - [ ] Whirl Island B1F boulder `(23,26)`: on our layout it separates warp `(9,31)` from `(23,31)` and `(31,29)`, and Strength pushes do not restore the way from `(9,31)` (also with the added lore sage ignored). The layout must be fixed first.
-- [ ] Blackthorn Gym 2F: the original has 6 boulders at `(8,2)`, `(2,3)`, `(6,16)`, `(3,3)`, `(6,1)`, `(8,14)`; we have 3, two of them at other tiles. `tests/world/blackthornGymAndDragonDen.test.ts:381` pins 3; needs a test exception and a rework of the drop puzzle.
+- [x] Blackthorn Gym 2F has all 6 original boulders (see "Cianwood & Blackthorn Gym Boulders").
 - [x] Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F) added in `src/world/npcs/violetToUnionCaveNpcs.ts` with canonical teams, sight ranges, and dialogue from `.pokecrystal-ref/maps/UnionCave*.asm` (2026-12-24). Updated `tests/UnionCaveMapping.test.ts` expected counts (3→5, 2→4, 2→3, 7→12). Live browser check not run.
 - [x] Warehouse item balls TM Sleep Talk `(13,9)`, Max Ether `(18,15)`, Ultra Ball `(2,1)` added to `public/assets/data/overworld_items.json` (2026-12-24); moved `goldenrod_underground_warehouse` warps from `(1,1)`/`(2,1)` to `(2,12)`/`(3,12)` (and reciprocal targets in `goldenrod_underground_switch_room_entrances.json`) to match `.pokecrystal-ref/maps/GoldenrodUndergroundWarehouse.asm` and resolve the `(2,1)` warp clash. Updated `tests/OverworldItems.test.ts` expected counts (173→176, 287→290, 107→108, 140→143, 214→217). Live browser check not run.
 
@@ -842,7 +842,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] (2026-12-24, confirmed open: `BlackthornGymAndDragonDenInteractions.ts:295`.) `handleDragonsDenGuard` checks only `clair_defeated`; a save with `has_rising_badge` alone would get the refusal line from the Gramps who has stepped aside. Current badge paths always set `clair_defeated`.
 - [ ] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit.
 - [ ] Movement is assigned by hashing the NPC id (`npcShared.ts` `resolveNpcMovement`), so other NPCs that stand still in the original can wander. Audit against `SPRITEMOVEDATA_*`, especially next to doorways and corridors.
-- [ ] Goldenrod Radio Tower takeover (1F–5F, Underground, Switch Room, Warehouse) was not replayed end-to-end in `playthroughMortyToClair.test.ts` yet (add after the Blackthorn door guards above are gated).
+- [x] Goldenrod Radio Tower takeover replayed end to end (2026-12-24, `tests/world/playthroughBlackthornToHallOfFame.test.ts`); `playthroughMortyToClair.test.ts` itself still stops at Blackthorn.
 - [ ] `lake_of_rage_lance` on the shoreline was not reached in the test because the player is still on water after defeating Red Gyarados (non-blocking: Lance also waits in `mahogany_mart` once `red_gyarados_subdued` is set).
 - [ ] In `playthroughHarness.ts`, `triggerBattle` now also passes `winner: 'PLAYER'` to `options.onBattleEnd` to match the real `BattleSessionController` payload.
 - [ ] `tests/world/playthroughMortyToClair.test.ts` mocks `Math.random` to keep random NPC wandering deterministic, forces battles to a win, and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 8 has not been run yet.
@@ -1208,3 +1208,16 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 ## `main.ts` headroom, 2026-12-24
 - [ ] The HUD options `onMuteToggle`, `onSpeedCycle` (by button), `onPartyOpen`, `onBagOpen`, `onMartOpen` and `onSaveGame` are passed in, but `OverworldHUDTemplate.ts` has no speed, mute, Party, Bag, Mart or Save button (speed still works with Shift). Moved unchanged.
 - [ ] Live browser check of the moved boot wiring has not been performed.
+
+## Playthrough check: Blackthorn to the Hall of Fame, 2026-12-24
+- [x] **Fixed: Clair could not be reached.** Blackthorn Gym 1F never got the original bridges when boulders fell (`BlackthornGym1FBouldersCallback`). Added `src/world/blackthornGymBridges.ts` and the tile `in_elite_four_room_44_45_46_47.png`.
+- [x] **Fixed: the only path over the bridges was a trapdoor.** The 1F warps at (2,6), (7,7), (7,6) are where you land from a 2F hole; in the original they are plain floor and never fire. Removed from `blackthorn_gym_1f.json` and the generator.
+- [x] **Fixed: warps preloaded tiles before story tile changes**, which would leave the new bridge tile unloaded.
+- [ ] Missing gate: the Underground switches open nothing; the walk to the warehouse never needs one. The original opens and shuts doors with them (`changeblock`s in `maps__GoldenrodUndergroundSwitchRoomEntrances.asm`).
+- [ ] Missing gate: Tohjo Falls is crossed with SURF alone; the original needs WATERFALL (HM07 and the RISINGBADGE). HM07 can be obtained but the route never asks for it.
+- [ ] Blackthorn Gym boulders drop as soon as A is pressed instead of being pushed; boulders 4-6 (which never fall in the original) also vanish with the "fell to 1F" text. Boulder 5 has to be cleared this way to reach boulder 1.
+- [ ] Gym 1F still shows solid boulder objects at (7,6), (3,7), (4,14) after drops; the original only changes the floor tiles. They do not block the route.
+- [ ] Blackthorn Gym stairs at (1,7), on both floors, only fire when stepped onto moving left (treated as a left doorway), and the 2F holes at (8,3) and (8,7) only when stepped onto moving right; the original fires from any side. Each can be approached that way, so none is a dead end.
+- [ ] Route 36 Suicune stands on the only east-west path at (35,9); the original has it at (21,6). Walking up to it starts the sighting and it leaves, so it does not block.
+- [ ] The test harness files item balls differently from the game (`hm_waterfall` becomes `HM_WATERFALL`); the new replay uses the game's own function, the older replays do not.
+- [ ] The new replay seeds the end state of the Morty-to-Clair replay (same beaten trainers; no visit markers, trap flags, items or balls) instead of running it, forces battle wins, and has not been played in a live browser.

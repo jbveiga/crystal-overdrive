@@ -25,7 +25,7 @@ import type {
 } from '../types/game';
 import { GridPhysics, type GridEntity, type TileTypeLookup } from '../world/GridPhysics';
 import { isCuttableTree } from '../world/cutTrees';
-import { openRadioTowerShutter } from '../world/radioTowerShutter';
+import { reopenSavedPassage } from '../world/savedPassages';
 import { StorageManager } from '../world/StorageManager';
 import type { DayCareState, DayCareManager } from '../world/DayCareManager';
 import type { RoamingManager } from '../world/RoamingManager';
@@ -728,8 +728,7 @@ export class SaveStateReconciler {
     const unknownInitialMap = !initialMap;
     if (initialMap) {
       Object.assign(player, { x: initialPlayerX, y: initialPlayerY });
-      // A save inside the 3F shutter column (x 15) can only have been made with the shutter open.
-      if (initialMapId === 'radio_tower_3f' && initialPlayerX === 15) openRadioTowerShutter(initialMap as unknown as MapData);
+      reopenSavedPassage(initialMapId, initialMap as unknown as MapData, initialPlayerX, initialPlayerY);
       SaveStateReconciler.rescueFromRebuiltTerrain(initialMap as unknown as MapData, player);
       ({ x: initialPlayerX, y: initialPlayerY } = player);
     }

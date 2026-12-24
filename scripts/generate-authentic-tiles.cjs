@@ -4170,7 +4170,7 @@ buildMapFromBlk({
   blocksW: 5,
   blocksH: 9,
   connections: {},
-  warps: [{"x":4,"y":17,"targetMapId":"blackthorn_city","targetX":18,"targetY":11},{"x":5,"y":17,"targetMapId":"blackthorn_city","targetX":18,"targetY":11},{"x":1,"y":7,"targetMapId":"blackthorn_gym_2f","targetX":1,"targetY":7},{"x":7,"y":9,"targetMapId":"blackthorn_gym_2f","targetX":7,"targetY":9},{"x":2,"y":6,"targetMapId":"blackthorn_gym_2f","targetX":2,"targetY":5},{"x":7,"y":7,"targetMapId":"blackthorn_gym_2f","targetX":8,"targetY":7},{"x":7,"y":6,"targetMapId":"blackthorn_gym_2f","targetX":8,"targetY":3}],
+  warps: [{"x":4,"y":17,"targetMapId":"blackthorn_city","targetX":18,"targetY":11},{"x":5,"y":17,"targetMapId":"blackthorn_city","targetX":18,"targetY":11},{"x":1,"y":7,"targetMapId":"blackthorn_gym_2f","targetX":1,"targetY":7},{"x":7,"y":9,"targetMapId":"blackthorn_gym_2f","targetX":7,"targetY":9}],
   bgEvents: [],
   grassEncounters: [],
 });
