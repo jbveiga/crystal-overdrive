@@ -235,6 +235,8 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
         ctx.caughtSpecies?.add('eevee');
         ctx.storyFlags.add('HAS_BILLS_EEVEE');
         ctx.storyFlags.add('EVENT_GOT_EEVEE');
+        ctx.storyFlags.add('received_bills_eevee');
+        ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
         BattleAudio.playOverworldSound('FANFARE');
         ctx.openDialogue(
           [

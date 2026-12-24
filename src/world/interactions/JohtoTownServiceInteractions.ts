@@ -293,6 +293,8 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           }
           ctx.storyFlags.add('moomoo_healed');
           ctx.storyFlags.add('EVENT_HEALED_MOOMOO');
+          ctx.storyFlags.add('miltank_cured');
+          ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
           BattleAudio.playCry('miltank');
           BattleAudio.playMenuSound('HEAL');
           ctx.openDialogue(

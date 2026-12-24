@@ -67,6 +67,8 @@ export function getAzaleaAndRuinsQuestInteractions(): NpcInteractionRegistration
           if (!ctx.storyFlags.has('ENGINE_UNOWN_DEX') || !ctx.storyFlags.has('unown_dex_upgraded')) {
             ctx.storyFlags.add('ENGINE_UNOWN_DEX');
             ctx.storyFlags.add('unown_dex_upgraded');
+            ctx.storyFlags.add('ruins_unown_unlocked');
+            ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
             BattleAudio.playOverworldSound('KEY_ITEM');
             ctx.openDialogue(
               [

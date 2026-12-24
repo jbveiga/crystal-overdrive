@@ -204,6 +204,8 @@ export function getRoute36AndNationalParkInteractions(): NpcInteractionRegistrat
               ctx.storyFlags.add('EVENT_BUG_CATCHING_CONTEST_COMPLETED');
               if (result.rank === 1) {
                 ctx.storyFlags.add('EVENT_BUG_CATCHING_CONTEST_1ST_PRIZE');
+                ctx.storyFlags.add('won_bug_contest');
+                ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
               }
               ctx.saveCurrentGame();
               ctx.showToast(

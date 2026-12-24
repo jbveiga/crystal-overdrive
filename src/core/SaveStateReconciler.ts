@@ -33,6 +33,7 @@ import type { BoxManager } from '../world/StorageManager';
 import type { OverworldItemManager } from '../world/OverworldItemManager';
 import type { KurtCraftingManager } from '../world/KurtCraftingManager';
 import type { BugContestManager } from '../world/BugContestManager';
+import { backfillMissionFlags } from './missionFlagBackfill';
 import { MissionManager } from '../world/MissionManager';
 import { deduplicateAndSortTms } from './tmIds';
 import { toSpeciesId } from './speciesId';
@@ -335,13 +336,7 @@ export class SaveStateReconciler {
     state.overworldItemManager.setFruitTreePicks(
       existingSave.fruitTreePicks || existingSave.harvestedFruitTrees || {}
     );
-    // Backfill canonical mission flag for older saves that restored Kanto power under legacy flags
-    if (
-      state.storyFlags.has('EVENT_RESTORED_POWER_TO_KANTO') ||
-      state.storyFlags.has('power_plant_restored')
-    ) {
-      state.storyFlags.add('power_restored_to_kanto');
-    }
+    backfillMissionFlags(state.storyFlags, existingSave.bugContestRecords);
 
     state.missionManager.deserialize(existingSave.missions);
     state.missionManager.reconcileStarterState(state.playerParty, state.storyFlags);

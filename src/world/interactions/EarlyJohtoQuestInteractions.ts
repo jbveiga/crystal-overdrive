@@ -179,6 +179,32 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
       },
     },
 
+    // 2b. Cherrygrove: MysticWaterGuy (maps__CherrygroveCity.asm)
+    {
+      npcIds: ['cg_fisher'],
+      handler: (targetNpc, _map, ctx) => {
+        const after = ['Back to fishing for me, then.'];
+        if (ctx.storyFlags.has('EVENT_GOT_MYSTIC_WATER_IN_CHERRYGROVE')) {
+          ctx.openDialogue(after, targetNpc.speaker);
+          return true;
+        }
+        ctx.openDialogue(
+          ["A POKéMON I caught had an item. I think it's MYSTIC WATER.", "I don't need it, so do you want it?"],
+          targetNpc.speaker,
+          () => {
+            ctx.addOverworldItemToInventory('mystic_water');
+            ctx.storyFlags.add('EVENT_GOT_MYSTIC_WATER_IN_CHERRYGROVE');
+            ctx.storyFlags.add('EVENT_GOT_MYSTIC_WATER');
+            ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
+            BattleAudio.playOverworldSound('KEY_ITEM');
+            ctx.saveCurrentGame();
+            ctx.openDialogue([`${ctx.playerName} received MYSTIC WATER!`, ...after], targetNpc.speaker);
+          }
+        );
+        return true;
+      },
+    },
+
     // 3. Cherrygrove Guide Gent Walking Tour & Map Card
     {
       actions: ['GUIDE_GENT_EVENT'],

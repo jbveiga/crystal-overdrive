@@ -123,6 +123,8 @@ export class MissionManager {
       if (mapId === 'ecruteak_city') storyFlags.add('entered_ecruteak');
       if (mapId === 'cianwood_city') storyFlags.add('entered_cianwood');
       if (mapId === 'mahogany_town') storyFlags.add('entered_mahogany');
+      if (mapId === 'olivine_lighthouse_6f') storyFlags.add('reached_lighthouse_summit');
+      if (mapId === 'silver_cave_room_3') storyFlags.add('reached_silver_cave_summit');
       if (mapId === 'kurts_house' || mapId === 'slowpoke_well_b1f' || mapId === 'azalea_poke_center' || mapId === 'azalea_mart' || mapId === 'azalea_gym') {
         storyFlags.add('entered_azalea_town');
       }
