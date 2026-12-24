@@ -12,6 +12,7 @@
 import type { MapData } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { ModernHMHandler } from '../ModernHMHandler';
+import { isTohjoWaterfallTile } from '../tohjoFalls';
 import { isCuttableTree } from '../cutTrees';
 import { OverworldItemManager } from '../OverworldItemManager';
 import { BattleAudio } from '../../audio/BattleAudio';
@@ -302,6 +303,26 @@ export function handleOverworldItemsAndHMObstacles(
     }
 
     // 4. Check Water Tile Surfing Interaction (Classic Mode or Manual Prompt)
+    if (
+      currentMap.id === 'tohjo_falls' &&
+      isTohjoWaterfallTile(facingX, facingY) &&
+      currentMap.collisionGrid[tileIdx] === 1
+    ) {
+      const wfCheck = ModernHMHandler.canUseWaterfall(
+        ctx.playerParty,
+        ctx.inventory,
+        ctx.storyFlags
+      );
+      ctx.openDialogue(
+        [
+          wfCheck.missingReason ||
+            'A wall of rushing water cascades downward! You need HM07 WATERFALL and the RISING BADGE from Blackthorn Gym.',
+        ],
+        '💧 WATERFALL'
+      );
+      return true;
+    }
+
     if (currentMap.collisionGrid[tileIdx] === 3) {
       const surfCheck = ModernHMHandler.checkSurf(
         ctx.inventory,

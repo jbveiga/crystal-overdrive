@@ -16,6 +16,11 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { openRadioTowerShutter } from '../radioTowerShutter';
 import {
+  applyUndergroundSwitchDoors,
+  toggleUndergroundSwitch,
+  type UndergroundSwitchId,
+} from '../undergroundSwitchDoors';
+import {
   B1F_CARD_KEY_FLAG,
   setGoldenrodDeptStoreB1FLayout,
 } from '../goldenrodDeptStoreB1F';
@@ -53,28 +58,30 @@ export const handleBasementDoor: NpcInteractionHandler = (targetNpc, _map, ctx) 
 /**
  * 2. Underground Shutter Switches
  */
-export const handleShutterSwitches: NpcInteractionHandler = (targetNpc, _map, ctx) => {
-  const switchId = targetNpc.id || `switch_${targetNpc.x}_${targetNpc.y}`;
+export const handleShutterSwitches: NpcInteractionHandler = (targetNpc, map, ctx) => {
+  const switchIdStr = targetNpc.id || `switch_${targetNpc.x}_${targetNpc.y}`;
+  let switchId: UndergroundSwitchId = 1;
   let flagName = 'SWITCH_1_ON';
   let label = 'SWITCH 1';
 
-  if (targetNpc.x === 10 || switchId.includes('2')) {
+  if (targetNpc.x === 10 || switchIdStr.includes('2')) {
+    switchId = 2;
     flagName = 'SWITCH_2_ON';
     label = 'SWITCH 2';
-  } else if (targetNpc.x === 2 || switchId.includes('3')) {
+  } else if (targetNpc.x === 2 || switchIdStr.includes('3')) {
+    switchId = 3;
     flagName = 'SWITCH_3_ON';
     label = 'SWITCH 3';
-  } else if (targetNpc.x === 20 || switchId.includes('emergency')) {
+  } else if (targetNpc.x === 20 || switchIdStr.includes('emergency')) {
+    switchId = 'EMERGENCY';
     flagName = 'SWITCH_EMERGENCY_ON';
     label = 'EMERGENCY SWITCH';
   }
 
   const toggleSwitch = () => {
-    const wasOn = ctx.storyFlags.has(flagName);
-    if (wasOn) {
-      ctx.storyFlags.delete(flagName);
-    } else {
-      ctx.storyFlags.add(flagName);
+    const { wasOn } = toggleUndergroundSwitch(ctx.storyFlags, switchId);
+    if (map) {
+      applyUndergroundSwitchDoors(map, ctx.storyFlags);
     }
 
     BattleAudio.playMenuSound('CONFIRM');
