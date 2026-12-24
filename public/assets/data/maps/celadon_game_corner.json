@@ -896,6 +896,288 @@
       "pages": [
         "There's a lighter here."
       ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "speaker": "🥤 SODA CAN",
+      "pages": [
+        "A can of soda…",
+        "Someone must be coming back…",
+        "Huh? It's empty!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "speaker": "🃏 CARD FLIP",
+      "pages": [
+        "A card flip machine!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 7,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 9,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 6,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 7,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 18,
+      "y": 6,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 18,
+      "y": 7,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 18,
+      "y": 9,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
+    },
+    {
+      "x": 18,
+      "y": 11,
+      "speaker": "🎰 SLOT MACHINE",
+      "pages": [
+        "A slot machine!"
+      ]
     }
   ],
   "grassEncounters": []

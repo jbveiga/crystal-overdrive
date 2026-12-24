@@ -287,7 +287,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     oaks_lab: [
-      makeNpc('oaks_lab_oak', 5, 4, 'DOWN', 'oak', '🔬 PROF. OAK',
+      makeNpc('oaks_lab_oak', 4, 2, 'DOWN', 'oak', '🔬 PROF. OAK',
         ['OAK: Welcome to my lab! The POKéMON world is full of mysteries.'],
         { action: 'OAK_MT_SILVER_CLEARANCE' }
       ),
