@@ -22,6 +22,7 @@ import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineIn
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
 import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
 import { handleCardKeyShutter, hasRadioCardKey } from './GoldenrodTakeoverInteractions';
+import { prepareDeptStoreElevatorWarp } from '../goldenrodDeptStoreB1F';
 import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
 export class FieldObstacleDispatcher {
@@ -67,28 +68,9 @@ export class FieldObstacleDispatcher {
     ) {
       ctx.openDeptElevatorModal(currentMap.id, (targetMapId) => {
         if (targetMapId !== currentMap.id) {
-          void ctx.executeWarpTransition?.({
-            x: ctx.player.x,
-            y: ctx.player.y,
-            targetMapId,
-            targetX:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 13
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 9
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 17
-                    : 2,
-            targetY:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 2
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 5
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 2
-                    : 1,
-            direction: 'DOWN',
-          });
+          void ctx.executeWarpTransition?.(
+            prepareDeptStoreElevatorWarp(ctx.storyFlags, ctx.player.x, ctx.player.y, targetMapId)
+          );
         }
       });
       return true;
@@ -562,26 +544,9 @@ export class FieldObstacleDispatcher {
             ctx.openDialogue(['You are already on this floor!'], bgEvent.speaker);
             return;
           }
-          ctx.executeWarpTransition?.({
-            x: ctx.player.x,
-            y: ctx.player.y,
-            targetMapId,
-            targetX:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 13
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 9
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 17
-                    : 2,
-            targetY:
-              targetMapId === 'goldenrod_dept_store_roof' || targetMapId === 'goldenrod_underground_warehouse'
-                ? 2
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 5
-                  : 1,
-            direction: 'DOWN',
-          });
+          ctx.executeWarpTransition?.(
+            prepareDeptStoreElevatorWarp(ctx.storyFlags, ctx.player.x, ctx.player.y, targetMapId)
+          );
         });
         return true;
       }

@@ -6,7 +6,7 @@ Checked by reading code, data and tests; no browser. This was a targeted pass, *
 
 ### 1. Blocks a player (something cannot be reached or finished)
 The triage found no story softlock, but task 186 found one (fixed 2026-12-24): the 3F card key only worked at `(0,7)`, a wall no step reaches, so the shutter never opened and Ariana and Archer never appeared. The original slot at `(14,2)`, the shutter and the stairs at `(12,0)`/`(17,0)` are now in. These still stop a player from reaching or completing something:
-- Goldenrod Dept. Store B1F: 3 of 4 item balls cannot be walked to (box layouts 2 and 3 not built; from the entry, not re-checked).
+- [x] Goldenrod Dept. Store B1F changing box layouts 1/2/3 and Card Key passage implemented (2026-12-24, `src/world/goldenrodDeptStoreB1F.ts`, `tests/world/goldenrodDeptB1FLayouts.test.ts` 11/11); all 4 item balls (`ether`, `amulet_coin`, `burn_heal`, `ultra_ball`) and the Underground Warehouse warp `(17,2)` are reachable. Live browser check not run.
 
 ### 2. Original mechanic or content still missing
 - Battle: frozen Pokémon can still move; player volatiles reset when the trainer sends out a new Pokémon (Hyper Beam recharge, rampage, Rollout); no Spikes damage after a faint replacement; no held-item confusion guard or Berserk Gene.
@@ -14,7 +14,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
 - Items and party: phone callers never give their gift items; no way to give or take a held item; the party menu's EVOLVE adds no Pokédex entry; Smoke Ball goes to the Balls pocket.
 - Breeding: Day Care ignores gender.
 - Goldenrod Game Corner: each prize Pokémon is given once, in order, with a money fallback, instead of a repeatable coin menu.
-- Systems: swarms, per-town marts, per-map encounter rates, slot machines and card flip, radio broadcasts, move deleter/tutor, Lucky Number, Pokérus, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance, Goldenrod B1F box layouts.
+- Systems: swarms, per-town marts, per-map encounter rates, slot machines and card flip, radio broadcasts, move deleter/tutor, Lucky Number, Pokérus, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
 - People and objects: 9 sea trainers (Routes 19, 20, 21), Union Cave trainers, 3 warehouse item balls, Strength boulders, the rest of `tests/world/originalMapEventsBaseline.json` (`missing`).
 
 ### 3. Cosmetic (looks or wording)
@@ -635,10 +635,10 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
   - `tests/world/goldenrodTakeoverPhaseB.test.ts:99-112`: updated `goldenrod_underground_warehouse` warp `(18, 1)` to assert `goldenrod_dept_store_b1f` `(17, 2)` per `maps__GoldenrodDeptStoreB1F.asm:114`.
   - `tests/world/mapEntityInvariants.test.ts:28-41`: replaced removed `goldenrod_underground_warehouse -> goldenrod_dept_store_1f` with `goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator` in `ONE_WAY_WARPS`.
 - [x] `goldenrod_dept_store_b1f` 4 item balls added by hand (2026-12-23): ETHER `(10, 15)`, AMULET_COIN `(14, 2)`, BURN_HEAL `(6, 3)`, ULTRA_BALL `(15, 15)`. `scripts/extract-overworld-items.cjs` was not run.
-- [ ] **Only 1 of the 4 B1F balls can be walked to today.** AMULET_COIN is reachable from the warehouse door `(17, 2)`. ETHER and BURN_HEAL need box layout 2, ULTRA_BALL needs layout 3 (computed from the original `.blk` and collision data); only layout 1 is built. Fix with the layout cycling below.
+- [x] **All 4 B1F item balls and the warehouse passage are now reachable across dynamic layouts (2026-12-24).** Implemented `MAPCALLBACK_TILES` box-layout cycling (`EVENT_GOLDENROD_DEPT_STORE_B1F_LAYOUT_1/2/3`), `EVENT_RECEIVED_CARD_KEY` `changeblock 16, 4, $0d`, `EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_BLOCKED_OFF` clearing on B1F entry, elevator cycling `1 -> 2 -> 3 -> 1`, and Director rescue reset to Layout 1 (`src/world/goldenrodDeptStoreB1F.ts`). Verified in `tests/world/goldenrodDeptB1FLayouts.test.ts` (11 tests).
 - [ ] (2026-12-24: the held effect exists in battle now; the player just cannot give it to a Pokémon, see "Noticed during triage".) AMULET_COIN has no held effect (original `HELD_AMULET_COIN` doubles battle prize money); it can be picked up, seen in the Bag and sold for $50.
 - [ ] **Missing systems noted in original `.asm` scripts:**
-  - `goldenrod_dept_store_b1f`: dynamic `MAPCALLBACK_TILES` box-layout cycling (`EVENT_GOLDENROD_DEPT_STORE_B1F_LAYOUT_1/2/3`) and the `EVENT_RECEIVED_CARD_KEY` `changeblock 16, 4, $0d` passage shortcut are not yet implemented; only canonical default Layout 1 (`changeblock 10, 8, $0d`) is baked statically.
+  - [x] `goldenrod_dept_store_b1f`: dynamic `MAPCALLBACK_TILES` box-layout cycling (`EVENT_GOLDENROD_DEPT_STORE_B1F_LAYOUT_1/2/3`) and the `EVENT_RECEIVED_CARD_KEY` `changeblock 16, 4, $0d` passage shortcut implemented (2026-12-24).
   - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).
   - House `bg_event`s (`Radio2Script`, `DifficultBookshelfScript`, `MagazineBookshelfScript`) are not implemented as interactive radio/bookshelf overlays yet.
 - [ ] Live browser visual verification of all 5 new maps, walking through their doors, and talking to the Happiness Rater has not been performed yet.

@@ -15,6 +15,10 @@ import type {
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { openRadioTowerShutter } from '../radioTowerShutter';
+import {
+  B1F_CARD_KEY_FLAG,
+  setGoldenrodDeptStoreB1FLayout,
+} from '../goldenrodDeptStoreB1F';
 
 /**
  * 1. Underground Basement Door
@@ -116,6 +120,8 @@ export const handleRealDirectorRescue: NpcInteractionHandler = (targetNpc, _map,
   ctx.storyFlags.add('warehouse_unlocked');
   ctx.storyFlags.add('card_key_obtained');
   ctx.storyFlags.add('has_card_key');
+  ctx.storyFlags.add(B1F_CARD_KEY_FLAG);
+  setGoldenrodDeptStoreB1FLayout(ctx.storyFlags, 1);
   if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
   if (!ctx.inventory.keyItems.includes('CARD KEY')) ctx.inventory.keyItems.push('CARD KEY');
   ctx.missionManager?.checkStoryFlags(ctx.storyFlags);
