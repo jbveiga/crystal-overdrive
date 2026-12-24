@@ -779,7 +779,7 @@
   "lake_of_rage": [
     {
       "x": 25,
-      "y": 28,
+      "y": 29,
       "dir": "LEFT",
       "sprite": "girl",
       "id": "lake_of_rage_cooltrainer_f_1",

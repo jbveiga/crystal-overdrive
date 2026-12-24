@@ -460,6 +460,59 @@
       "targetY": 1
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 9,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "POKéMON magazines… POKéMON PAL,",
+        "POKéMON HANDBOOK, POKéMON GRAPH…"
+      ]
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "POKéMON magazines… POKéMON PAL,",
+        "POKéMON HANDBOOK, POKéMON GRAPH…"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "POKéMON magazines… POKéMON PAL,",
+        "POKéMON HANDBOOK, POKéMON GRAPH…"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "2F SALES"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "PROF.OAK'S POKéMON TALK",
+        "The Hottest Show on the Air!"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "Anywhere, Anytime POKéMON Radio"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

@@ -3283,6 +3283,14 @@
       "pages": [
         "NO ENTRY BEYOND THIS POINT"
       ]
+    },
+    {
+      "x": 18,
+      "y": 6,
+      "speaker": "🚪 BASEMENT DOOR",
+      "pages": [
+        "The door's locked…"
+      ]
     }
   ],
   "grassEncounters": []

@@ -506,8 +506,8 @@ describe('10-Point Completeness Audit for Previously Mapped Areas (TICKET-AUDIT-
       const guide = b2fNpcs.find((n) => n.id === 'well_guide');
       expect(guide).toBeDefined();
       expect(guide?.action).toBe('KINGS_ROCK_EVENT');
-      expect(guide?.x).toBe(16);
-      expect(guide?.y).toBe(5);
+      expect(guide?.x).toBe(5);
+      expect(guide?.y).toBe(4);
 
       // 100% Walkability check for all B1F and B2F NPCs
       for (const n of b1fNpcs) {

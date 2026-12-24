@@ -1,16 +1,6 @@
 {
-  "azalea_mart": {
-    "missing": [
-      "obj:npc@7,2"
-    ],
-    "extra": [
-      "obj:npc@6,6"
-    ]
-  },
   "azalea_poke_center": {
-    "missing": [
-      "obj:npc@9,6"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@9,1",
       "obj:npc@8,4"
@@ -21,26 +11,14 @@
       "obj:npc@11,10",
       "obj:npc@15,15",
       "obj:npc@18,9",
-      "obj:npc@21,9",
       "obj:npc@29,9",
       "obj:npc@6,5",
-      "obj:npc@7,9",
       "obj:npc@8,17"
     ],
     "extra": [
       "obj:npc@17,10",
       "obj:npc@21,10",
-      "obj:npc@21,8",
       "obj:npc@9,6"
-    ]
-  },
-  "goldenrod_bill_house": {
-    "missing": [
-      "bg:bg@7,1",
-      "obj:npc@5,3"
-    ],
-    "extra": [
-      "obj:npc@2,4"
     ]
   },
   "blackthorn_dragon_speech_house": {
@@ -68,14 +46,6 @@
     "extra": [
       "obj:npc@3,15",
       "obj:npc@3,7"
-    ]
-  },
-  "brunos_room": {
-    "missing": [
-      "obj:npc@5,7"
-    ],
-    "extra": [
-      "obj:npc@5,5"
     ]
   },
   "burned_tower_1f": {
@@ -231,15 +201,6 @@
     ],
     "extra": []
   },
-  "charcoal_kiln": {
-    "missing": [
-      "bg:bg@7,1",
-      "obj:npc@5,6"
-    ],
-    "extra": [
-      "obj:npc@6,3"
-    ]
-  },
   "cherrygrove_city": {
     "missing": [
       "obj:npc@39,6"
@@ -285,22 +246,9 @@
   },
   "dance_theater": {
     "missing": [
-      "obj:npc@0,2",
-      "obj:npc@11,2",
-      "obj:npc@2,1",
-      "obj:npc@6,2",
-      "obj:npc@6,8",
-      "obj:npc@7,10",
-      "obj:npc@9,1"
+      "obj:npc@6,8"
     ],
-    "extra": [
-      "obj:npc@10,4",
-      "obj:npc@2,5",
-      "obj:npc@4,5",
-      "obj:npc@6,5",
-      "obj:npc@8,5",
-      "obj:npc@9,10"
-    ]
+    "extra": []
   },
   "day_of_week_siblings_house": {
     "missing": [
@@ -325,33 +273,17 @@
   },
   "earls_pokemon_academy": {
     "missing": [
-      "obj:npc@2,4",
-      "obj:npc@2,5",
-      "obj:npc@4,2"
+      "obj:npc@2,4"
     ],
     "extra": [
-      "obj:npc@3,5",
-      "obj:npc@4,3",
       "obj:npc@5,5"
     ]
   },
   "ecruteak_city": {
     "missing": [
-      "bg:bg@15,21",
-      "bg:bg@21,21",
-      "bg:bg@38,10",
-      "bg:bg@8,28",
-      "obj:npc@18,15",
-      "obj:npc@20,21",
-      "obj:npc@3,7",
-      "obj:npc@3,9",
-      "obj:npc@9,22"
+      "obj:npc@3,7"
     ],
     "extra": [
-      "bg:bg@18,28",
-      "bg:bg@27,21",
-      "bg:bg@34,7",
-      "bg:bg@8,27",
       "obj:npc@10,20",
       "obj:npc@22,14",
       "obj:npc@32,26"
@@ -359,42 +291,18 @@
   },
   "ecruteak_gym": {
     "missing": [
-      "obj:npc@3,13",
-      "obj:npc@4,14",
-      "obj:npc@5,1",
-      "obj:npc@7,15"
+      "obj:npc@4,14"
     ],
-    "extra": [
-      "obj:npc@2,12",
-      "obj:npc@2,16",
-      "obj:npc@4,3"
-    ]
+    "extra": []
   },
   "ecruteak_itemfinder_house": {
     "missing": [
-      "bg:bg@2,1",
       "obj:npc@3,3"
     ],
     "extra": []
   },
-  "ecruteak_lugia_speech_house": {
-    "missing": [
-      "bg:bg@2,1"
-    ],
-    "extra": []
-  },
-  "ecruteak_poke_center": {
-    "missing": [
-      "obj:npc@0,7",
-      "obj:npc@7,6"
-    ],
-    "extra": [
-      "obj:npc@6,4"
-    ]
-  },
   "elms_lab": {
     "missing": [
-      "obj:npc@5,3",
       "obj:npc@6,3",
       "obj:npc@7,3",
       "obj:npc@8,3"
@@ -402,8 +310,7 @@
     "extra": [
       "bg:bg@6,3",
       "bg:bg@7,3",
-      "bg:bg@8,3",
-      "obj:npc@4,4"
+      "bg:bg@8,3"
     ]
   },
   "fast_ship_1f": {
@@ -414,23 +321,8 @@
       "obj:npc@24,2"
     ]
   },
-  "fast_ship_b1f": {
-    "missing": [
-      "bg:bg@27,9"
-    ],
-    "extra": []
-  },
-  "fast_ship_cabins_nnw_nne_ne": {
-    "missing": [
-      "bg:bg@6,13",
-      "bg:bg@7,19",
-      "bg:bg@7,31"
-    ],
-    "extra": []
-  },
   "fast_ship_cabins_se_sse_captains_cabin": {
     "missing": [
-      "bg:bg@4,25",
       "obj:npc@2,4",
       "obj:npc@3,25",
       "obj:npc@3,4"
@@ -440,15 +332,10 @@
       "obj:npc@3,5"
     ]
   },
-  "fast_ship_cabins_sw_ssw_nw": {
-    "missing": [
-      "bg:bg@7,1",
-      "bg:bg@7,2",
-      "bg:bg@7,7"
-    ],
+  "goldenrod_bill_house": {
+    "missing": [],
     "extra": [
-      "bg:bg@2,1",
-      "bg:bg@3,1"
+      "obj:npc@2,4"
     ]
   },
   "goldenrod_city": {
@@ -476,66 +363,47 @@
     ]
   },
   "goldenrod_dept_store_1f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@1,1"
     ]
   },
   "goldenrod_dept_store_2f": {
-    "missing": [
-      "bg:bg@3,0",
-      "obj:npc@13,6"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@1,1"
     ]
   },
   "goldenrod_dept_store_3f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@1,1"
     ]
   },
   "goldenrod_dept_store_4f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@1,1"
     ]
   },
   "goldenrod_dept_store_5f": {
     "missing": [
-      "bg:bg@3,0",
-      "obj:npc@6,3",
       "obj:npc@9,1"
     ],
     "extra": [
-      "obj:npc@1,1",
-      "obj:npc@7,3"
+      "obj:npc@1,1"
     ]
   },
   "goldenrod_dept_store_6f": {
-    "missing": [
-      "bg:bg@11,1",
-      "bg:bg@3,0",
-      "obj:npc@10,2"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@1,1",
       "obj:npc@6,2"
     ]
   },
   "goldenrod_dept_store_elevator": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
+    "missing": [],
     "extra": [
-      "bg:bg@4,1",
       "obj:npc@2,1"
     ]
   },
@@ -556,12 +424,9 @@
   },
   "goldenrod_flower_shop": {
     "missing": [
-      "obj:npc@2,4",
       "obj:npc@5,6"
     ],
-    "extra": [
-      "obj:npc@2,3"
-    ]
+    "extra": []
   },
   "goldenrod_game_corner": {
     "missing": [
@@ -595,78 +460,24 @@
       "bg:bg@7,7",
       "bg:bg@7,8",
       "bg:bg@7,9",
-      "obj:npc@11,10",
-      "obj:npc@14,8",
-      "obj:npc@16,2",
-      "obj:npc@17,10",
-      "obj:npc@18,2",
-      "obj:npc@2,9",
-      "obj:npc@8,7"
+      "obj:npc@17,10"
     ],
     "extra": [
       "obj:npc@14,6",
-      "obj:npc@5,8",
-      "obj:npc@6,2",
-      "obj:npc@9,2"
+      "obj:npc@5,8"
     ]
-  },
-  "goldenrod_gym": {
-    "missing": [
-      "obj:npc@0,2",
-      "obj:npc@19,5",
-      "obj:npc@5,15",
-      "obj:npc@8,3"
-    ],
-    "extra": [
-      "obj:npc@10,3",
-      "obj:npc@13,8",
-      "obj:npc@3,15",
-      "obj:npc@5,9"
-    ]
-  },
-  "goldenrod_happiness_rater": {
-    "missing": [
-      "bg:bg@7,1"
-    ],
-    "extra": []
-  },
-  "goldenrod_magnet_train_station": {
-    "missing": [
-      "obj:npc@11,14"
-    ],
-    "extra": [
-      "obj:npc@5,14"
-    ]
-  },
-  "goldenrod_name_rater": {
-    "missing": [
-      "bg:bg@7,1",
-      "obj:npc@2,4"
-    ],
-    "extra": [
-      "obj:npc@2,3"
-    ]
-  },
-  "goldenrod_pp_speech_house": {
-    "missing": [
-      "bg:bg@7,1"
-    ],
-    "extra": []
   },
   "goldenrod_poke_center": {
     "missing": [
-      "obj:npc@1,4",
       "obj:npc@16,8",
       "obj:npc@7,5"
     ],
     "extra": [
-      "obj:npc@1,6",
-      "obj:npc@6,4"
+      "obj:npc@1,6"
     ]
   },
   "goldenrod_underground": {
     "missing": [
-      "bg:bg@18,6",
       "obj:npc@7,11",
       "obj:npc@7,14",
       "obj:npc@7,15",
@@ -707,20 +518,6 @@
       "obj:npc@4,2"
     ]
   },
-  "ice_path_b2f_mahogany_side": {
-    "missing": [
-      "obj:npc@11,3",
-      "obj:npc@12,13",
-      "obj:npc@3,12",
-      "obj:npc@4,7"
-    ],
-    "extra": [
-      "obj:npc@11,4",
-      "obj:npc@12,12",
-      "obj:npc@4,12",
-      "obj:npc@4,6"
-    ]
-  },
   "ilex_forest": {
     "missing": [
       "obj:npc@14,31",
@@ -745,46 +542,13 @@
       "obj:npc@14,4"
     ]
   },
-  "karens_room": {
-    "missing": [
-      "obj:npc@5,7"
-    ],
-    "extra": [
-      "obj:npc@5,5"
-    ]
-  },
-  "kogas_room": {
-    "missing": [
-      "obj:npc@5,7"
-    ],
-    "extra": [
-      "obj:npc@5,5"
-    ]
-  },
   "kurts_house": {
     "missing": [
-      "bg:bg@6,1",
       "obj:npc@11,4",
       "obj:npc@14,3",
       "obj:npc@6,3"
     ],
     "extra": []
-  },
-  "lake_of_rage": {
-    "missing": [
-      "obj:npc@25,29"
-    ],
-    "extra": [
-      "obj:npc@25,28"
-    ]
-  },
-  "lances_room": {
-    "missing": [
-      "obj:npc@5,3"
-    ],
-    "extra": [
-      "obj:npc@5,6"
-    ]
   },
   "mahogany_gym": {
     "missing": [
@@ -833,11 +597,9 @@
   },
   "mr_pokemons_house": {
     "missing": [
-      "obj:npc@3,5",
       "obj:npc@6,5"
     ],
     "extra": [
-      "obj:npc@3,3",
       "obj:npc@5,3"
     ]
   },
@@ -864,40 +626,18 @@
     ]
   },
   "olivine_cafe": {
-    "missing": [
-      "obj:npc@4,3",
-      "obj:npc@7,3"
-    ],
+    "missing": [],
     "extra": [
-      "obj:npc@1,2",
-      "obj:npc@3,4"
+      "obj:npc@1,2"
     ]
   },
   "olivine_city": {
     "missing": [
-      "bg:bg@30,28",
-      "bg:bg@7,11",
       "obj:npc@10,11"
     ],
     "extra": [
-      "bg:bg@13,11",
-      "bg:bg@31,27",
       "bg:bg@5,21"
     ]
-  },
-  "olivine_gym": {
-    "missing": [
-      "obj:npc@7,13"
-    ],
-    "extra": [
-      "obj:npc@7,14"
-    ]
-  },
-  "olivine_poke_center": {
-    "missing": [
-      "obj:npc@8,4"
-    ],
-    "extra": []
   },
   "olivine_port": {
     "missing": [
@@ -905,16 +645,6 @@
     ],
     "extra": [
       "obj:npc@6,14"
-    ]
-  },
-  "olivine_punishment_speech_house": {
-    "missing": [
-      "obj:npc@1,2",
-      "obj:npc@5,5"
-    ],
-    "extra": [
-      "obj:npc@2,4",
-      "obj:npc@5,3"
     ]
   },
   "pewter_nidoran_house": {
@@ -954,14 +684,6 @@
     ],
     "extra": []
   },
-  "poke_seers_house": {
-    "missing": [
-      "obj:npc@2,3"
-    ],
-    "extra": [
-      "obj:npc@2,4"
-    ]
-  },
   "pokemon_fan_club": {
     "missing": [
       "obj:npc@2,4",
@@ -983,8 +705,6 @@
   },
   "radio_tower_1f": {
     "missing": [
-      "bg:bg@13,0",
-      "bg:bg@3,0",
       "obj:npc@12,6",
       "obj:npc@14,1",
       "obj:npc@15,4",
@@ -997,19 +717,12 @@
   },
   "radio_tower_2f": {
     "missing": [
-      "bg:bg@10,1",
-      "bg:bg@11,1",
-      "bg:bg@13,0",
-      "bg:bg@3,0",
-      "bg:bg@5,0",
-      "bg:bg@9,1",
       "obj:npc@0,1",
       "obj:npc@1,1",
       "obj:npc@1,4",
       "obj:npc@10,5",
       "obj:npc@12,1",
       "obj:npc@14,5",
-      "obj:npc@17,2",
       "obj:npc@4,1",
       "obj:npc@8,4"
     ],
@@ -1019,10 +732,7 @@
   },
   "radio_tower_3f": {
     "missing": [
-      "bg:bg@3,0",
-      "bg:bg@9,0",
       "obj:npc@16,6",
-      "obj:npc@3,4",
       "obj:npc@5,1",
       "obj:npc@6,2",
       "obj:npc@7,4",
@@ -1037,8 +747,6 @@
   },
   "radio_tower_4f": {
     "missing": [
-      "bg:bg@15,0",
-      "bg:bg@7,0",
       "obj:npc@12,4",
       "obj:npc@12,7",
       "obj:npc@14,6",
@@ -1052,17 +760,10 @@
   },
   "radio_tower_5f": {
     "missing": [
-      "bg:bg@11,0",
-      "bg:bg@15,0",
-      "bg:bg@16,1",
-      "bg:bg@17,1",
-      "bg:bg@3,0",
       "obj:npc@13,5",
-      "obj:npc@17,2",
-      "obj:npc@3,6"
+      "obj:npc@17,2"
     ],
     "extra": [
-      "obj:npc@16,5",
       "obj:npc@5,4"
     ]
   },
@@ -1131,10 +832,7 @@
     "extra": []
   },
   "route_29": {
-    "missing": [
-      "obj:npc@13,4",
-      "obj:npc@27,16"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@12,2",
       "obj:npc@26,2",
@@ -1143,39 +841,21 @@
   },
   "route_30": {
     "missing": [
-      "obj:npc@1,7",
       "obj:npc@2,28",
-      "obj:npc@5,23",
       "obj:npc@5,24",
-      "obj:npc@5,25",
-      "obj:npc@7,30"
+      "obj:npc@5,25"
     ],
     "extra": [
       "bg:bg@11,5",
       "bg:bg@5,39",
-      "obj:npc@11,40",
-      "obj:npc@2,18",
-      "obj:npc@4,26"
+      "obj:npc@11,40"
     ]
   },
   "route_31": {
-    "missing": [
-      "obj:npc@21,13",
-      "obj:npc@9,5"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@16,7",
-      "obj:npc@21,8",
       "obj:npc@28,9"
-    ]
-  },
-  "route_32": {
-    "missing": [
-      "obj:npc@19,8",
-      "obj:npc@7,70"
-    ],
-    "extra": [
-      "obj:npc@9,75"
     ]
   },
   "route_32_poke_center": {
@@ -1186,23 +866,10 @@
       "obj:npc@6,4"
     ]
   },
-  "route_32_ruins_of_alph_gate": {
-    "missing": [
-      "obj:npc@1,6"
-    ],
-    "extra": [
-      "obj:npc@1,4"
-    ]
-  },
   "route_33": {
-    "missing": [
-      "bg:bg@11,11",
-      "obj:npc@6,13"
-    ],
+    "missing": [],
     "extra": [
-      "bg:bg@11,3",
-      "bg:bg@13,11",
-      "obj:npc@13,11"
+      "bg:bg@13,11"
     ]
   },
   "route_34": {
@@ -1216,31 +883,15 @@
   "route_34_ilex_forest_gate": {
     "missing": [
       "obj:npc@3,4",
-      "obj:npc@5,7",
-      "obj:npc@9,3",
-      "obj:npc@9,4"
+      "obj:npc@5,7"
     ],
-    "extra": [
-      "obj:npc@3,3",
-      "obj:npc@4,3"
-    ]
-  },
-  "route_35_goldenrod_gate": {
-    "missing": [
-      "obj:npc@0,4"
-    ],
-    "extra": [
-      "obj:npc@2,3"
-    ]
+    "extra": []
   },
   "route_35_national_park_gate": {
     "missing": [
-      "obj:npc@2,1",
-      "obj:npc@6,5"
+      "obj:npc@2,1"
     ],
-    "extra": [
-      "obj:npc@6,4"
-    ]
+    "extra": []
   },
   "route_36": {
     "missing": [
@@ -1270,40 +921,11 @@
       "obj:npc@4,2"
     ]
   },
-  "route_36_ruins_of_alph_gate": {
-    "missing": [
-      "obj:npc@0,4"
-    ],
-    "extra": [
-      "obj:npc@4,2"
-    ]
-  },
   "route_37": {
     "missing": [
-      "obj:npc@16,8",
-      "obj:npc@6,6",
-      "obj:npc@7,12"
+      "obj:npc@6,6"
     ],
-    "extra": [
-      "obj:npc@14,10",
-      "obj:npc@7,6"
-    ]
-  },
-  "route_39": {
-    "missing": [
-      "obj:npc@10,22"
-    ],
-    "extra": [
-      "obj:npc@10,21"
-    ]
-  },
-  "route_39_farmhouse": {
-    "missing": [
-      "obj:npc@5,4"
-    ],
-    "extra": [
-      "obj:npc@2,3"
-    ]
+    "extra": []
   },
   "route_4": {
     "missing": [
@@ -1350,43 +972,11 @@
       "obj:npc@4,8"
     ]
   },
-  "ruins_of_alph_aerodactyl_chamber": {
-    "missing": [
-      "bg:bg@3,0",
-      "bg:bg@4,0"
-    ],
-    "extra": []
-  },
-  "ruins_of_alph_ho_oh_chamber": {
-    "missing": [
-      "bg:bg@3,0",
-      "bg:bg@4,0"
-    ],
-    "extra": []
-  },
   "ruins_of_alph_inner_chamber": {
     "missing": [
-      "bg:bg@11,3",
       "obj:npc@11,19",
       "obj:npc@14,13",
       "obj:npc@3,7"
-    ],
-    "extra": [
-      "bg:bg@10,2"
-    ]
-  },
-  "ruins_of_alph_kabuto_chamber": {
-    "missing": [
-      "bg:bg@3,0",
-      "bg:bg@4,0",
-      "obj:npc@3,1"
-    ],
-    "extra": []
-  },
-  "ruins_of_alph_omanyte_chamber": {
-    "missing": [
-      "bg:bg@3,0",
-      "bg:bg@4,0"
     ],
     "extra": []
   },
@@ -1394,22 +984,16 @@
     "missing": [
       "obj:npc@12,8",
       "obj:npc@13,17",
-      "obj:npc@14,11",
-      "obj:npc@4,20"
+      "obj:npc@14,11"
     ],
-    "extra": [
-      "obj:npc@7,20"
-    ]
+    "extra": []
   },
   "ruins_of_alph_research_center": {
     "missing": [
       "bg:bg@7,1",
-      "obj:npc@2,5",
-      "obj:npc@4,5"
+      "obj:npc@2,5"
     ],
-    "extra": [
-      "obj:npc@3,2"
-    ]
+    "extra": []
   },
   "saffron_gym": {
     "missing": [
@@ -1441,46 +1025,18 @@
     ]
   },
   "slowpoke_well_b2f": {
-    "missing": [
-      "obj:npc@5,4"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@15,6",
       "bg:bg@3,2",
-      "bg:bg@9,10",
-      "obj:npc@16,5"
-    ]
-  },
-  "sprout_tower_1f": {
-    "missing": [
-      "obj:npc@3,5"
-    ],
-    "extra": [
-      "obj:npc@14,7"
-    ]
-  },
-  "sprout_tower_2f": {
-    "missing": [
-      "obj:npc@12,3",
-      "obj:npc@9,14"
-    ],
-    "extra": [
-      "obj:npc@12,12",
-      "obj:npc@9,4"
+      "bg:bg@9,10"
     ]
   },
   "sprout_tower_3f": {
     "missing": [
-      "obj:npc@10,2",
-      "obj:npc@10,4",
-      "obj:npc@8,13",
-      "obj:npc@8,8"
+      "obj:npc@10,4"
     ],
-    "extra": [
-      "obj:npc@10,3",
-      "obj:npc@6,3",
-      "obj:npc@8,11"
-    ]
+    "extra": []
   },
   "team_rocket_base_b1f": {
     "missing": [
@@ -1508,15 +1064,11 @@
   "team_rocket_base_b3f": {
     "missing": [
       "obj:npc@25,14",
-      "obj:npc@4,5",
-      "obj:npc@7,2",
-      "obj:npc@8,3"
+      "obj:npc@4,5"
     ],
     "extra": [
       "bg:bg@10,8",
-      "bg:bg@11,8",
-      "obj:npc@10,2",
-      "obj:npc@10,3"
+      "bg:bg@11,8"
     ]
   },
   "tin_tower_1f": {
@@ -1556,24 +1108,15 @@
     "missing": [
       "obj:npc@16,7",
       "obj:npc@17,30",
-      "obj:npc@5,32",
-      "obj:npc@7,10",
-      "obj:npc@9,4"
+      "obj:npc@7,10"
     ],
-    "extra": [
-      "obj:npc@15,23",
-      "obj:npc@4,14"
-    ]
+    "extra": []
   },
   "union_cave_b2f": {
     "missing": [
-      "obj:npc@15,19",
-      "obj:npc@3,30",
-      "obj:npc@5,13"
+      "obj:npc@3,30"
     ],
     "extra": [
-      "obj:npc@13,8",
-      "obj:npc@5,21",
       "obj:npc@6,26"
     ]
   },
@@ -1624,8 +1167,7 @@
   },
   "violet_city": {
     "missing": [
-      "obj:npc@13,16",
-      "obj:npc@28,28"
+      "obj:npc@13,16"
     ],
     "extra": [
       "bg:bg@37,14",
@@ -1638,13 +1180,9 @@
     ]
   },
   "violet_kyles_house": {
-    "missing": [
-      "obj:npc@2,3",
-      "obj:npc@6,5"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@0,1",
-      "obj:npc@2,4",
       "obj:npc@5,4"
     ]
   },
@@ -1657,12 +1195,10 @@
   },
   "violet_nickname_speech_house": {
     "missing": [
-      "obj:npc@2,3",
       "obj:npc@5,2"
     ],
     "extra": [
-      "bg:bg@0,1",
-      "obj:npc@2,4"
+      "bg:bg@0,1"
     ]
   },
   "violet_poke_center": {
@@ -1696,14 +1232,6 @@
     "extra": [
       "bg:bg@9,5",
       "obj:npc@9,9"
-    ]
-  },
-  "wills_room": {
-    "missing": [
-      "obj:npc@5,7"
-    ],
-    "extra": [
-      "obj:npc@5,5"
     ]
   }
 }

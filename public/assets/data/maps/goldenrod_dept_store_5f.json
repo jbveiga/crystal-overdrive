@@ -428,6 +428,14 @@
         "Customize Your POKéMON",
         "5F TM CORNER"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []

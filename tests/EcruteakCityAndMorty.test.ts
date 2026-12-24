@@ -195,7 +195,7 @@ describe('Phase 9: Ecruteak City, Burned Tower & Gym Leader Morty Suite', () => 
 
       const surfGentleman = theaterNpcs.find((n) => n.id === 'surf_gentleman');
       expect(surfGentleman).toBeDefined();
-      expect(surfGentleman?.x).toBe(9);
+      expect(surfGentleman?.x).toBe(7);
       expect(surfGentleman?.y).toBe(10);
     });
 
@@ -206,7 +206,7 @@ describe('Phase 9: Ecruteak City, Burned Tower & Gym Leader Morty Suite', () => 
           'utf8'
         )
       );
-      const index = 10 * theaterData.width + 9;
+      const index = 10 * theaterData.width + 7;
       expect(theaterData.collisionGrid[index]).toBe(0);
     });
   });

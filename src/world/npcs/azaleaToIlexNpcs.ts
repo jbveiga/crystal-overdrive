@@ -44,7 +44,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           'KURT: Those TEAM ROCKET thugs are cutting off SLOWPOKE TAILS at the well! I am going to put a stop to them!',
         ]
       ),
-      makeNpc('azalea_gramps', 21, 8, 'DOWN', 'gentleman', '🎩 AZALEA GENTLEMAN', 
+      makeNpc('azalea_gramps', 21, 9, 'DOWN', 'gentleman', '🎩 AZALEA GENTLEMAN', 
         ["KURT creates handmade custom POKé BALLS from APRICORNS gathered from trees. No factory can match his touch!"]
       ),
     ],
@@ -66,7 +66,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         ['Welcome to AZALEA MART! Stock up on POTIONS and POKé BALLS before venturing into ILEX FOREST!'],
         { talkAcrossCounter: true, action: 'OPEN_MART' }
       ),
-      makeNpc('azalea_mart_bug_catcher', 6, 6, 'UP', 'bug_catcher', '🐞 BUG CATCHER', 
+      makeNpc('azalea_mart_bug_catcher', 7, 2, 'UP', 'bug_catcher', '🐞 BUG CATCHER', 
         ["CHARCOAL boosts FIRE-type moves! It's great against BUGSY's bug POKéMON in the GYM!"]
       ),
     ],
@@ -191,7 +191,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         ["Thank you so much for chasing down FARFETCH'D in ILEX FOREST! Please take this CHARCOAL that we made in the kiln!"],
         { action: 'CHARCOAL_KILN_APPRENTICE_EVENT' }
       ),
-      makeNpc('kiln_farfetchd', 6, 3, 'LEFT', 'farfetchd', '🦆 FARFETCH’D', 
+      makeNpc('kiln_farfetchd', 5, 6, 'LEFT', 'farfetchd', '🦆 FARFETCH’D', 
         ["FARFETCH'D: Kwaa! It looks happy to be back home at the kiln!"]
       ),
     ],
@@ -279,7 +279,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     slowpoke_well_b2f: [
-      makeNpc('well_guide', 16, 5, 'DOWN', 'fat_man', '🔦 CAVERN EXPLORER', 
+      makeNpc('well_guide', 5, 4, 'DOWN', 'fat_man', '🔦 CAVERN EXPLORER', 
         [
           "CAVERN EXPLORER: I'm waiting to see SLOWPOKE's moment of evolution. Through observation, I made a new discovery.",
           "A SLOWPOKE with a KING'S ROCK often gets bitten by a SHELLDER. Here, I'll share a KING'S ROCK with you!",
@@ -339,14 +339,14 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     route_34_ilex_forest_gate: [
-      makeNpc('gate_teacher', 3, 3, 'RIGHT', 'teacher', '👩‍🏫 TEACHER', 
+      makeNpc('gate_teacher', 9, 3, 'LEFT', 'teacher', '👩‍🏫 TEACHER', 
         [
           "Oh, honey. You're making a POKéDEX? Here, take TM12 SWEET SCENT! It lures wild POKéMON right to you!",
           'Use it in tall grass to attract wild POKéMON anytime!',
         ],
         { action: 'SWEET_SCENT_TEACHER_EVENT' }
       ),
-      makeNpc('gate_butterfree', 4, 3, 'LEFT', 'butterfree', '🦋 BUTTERFREE', 
+      makeNpc('gate_butterfree', 9, 4, 'LEFT', 'butterfree', '🦋 BUTTERFREE', 
         ['BUTTERFREE: Freeh! It spreads a sweet, soothing floral scent around the gatehouse.']
       ),
     ],

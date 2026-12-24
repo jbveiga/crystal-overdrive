@@ -1126,10 +1126,10 @@
   "bgEvents": [
     {
       "x": 11,
-      "y": 3,
+      "y": 11,
       "speaker": "🪧 ROUTE 33 SIGN",
       "pages": [
-        "ROUTE 33: Wind & Rain Crossing"
+        "ROUTE 33"
       ]
     },
     {

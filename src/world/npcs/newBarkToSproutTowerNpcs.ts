@@ -122,7 +122,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         ],
         { wanders: false, movementType: 'STILL', wanderRadius: 0 }
       ),
-      makeNpc('youngster_mikey', 4, 26, 'RIGHT', 'boy', '👦 YOUNGSTER MIKEY', 
+      makeNpc('youngster_mikey', 5, 23, 'DOWN', 'boy', '👦 YOUNGSTER MIKEY', 
         [
           'Becoming a good trainer is really tough.',
           "I'm going to battle other people to get better.",
@@ -155,7 +155,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('bug_catcher_don', 2, 18, 'RIGHT', 'bug_catcher', '🐞 BUG CATCHER DON', 
+      makeNpc('bug_catcher_don', 1, 7, 'DOWN', 'bug_catcher', '🐞 BUG CATCHER DON', 
         [
           'I ran out of POKé BALLS while I was catching bugs.',
           'You should buy extra at CHERRYGROVE MART!',
@@ -196,7 +196,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     route_31: [
-      makeNpc('bug_catcher_wade', 21, 8, 'LEFT', 'bug_catcher', '🐞 BUG CATCHER WADE', 
+      makeNpc('bug_catcher_wade', 21, 13, 'LEFT', 'bug_catcher', '🐞 BUG CATCHER WADE', 
         [
           'You can catch POKéMON even if you already have six with you.',
           "They're automatically transferred to your BOX!",
@@ -258,7 +258,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ]),
     ],
     mr_pokemons_house: [
-      makeNpc('mr_pokemon_npc', 3, 3, 'DOWN', 'fat_man', '🎩 MR. POKéMON', 
+      makeNpc('mr_pokemon_npc', 3, 5, 'RIGHT', 'fat_man', '🎩 MR. POKéMON', 
         [
           'Hello, hello! You must be GOLD, sent by PROF. ELM!',
           'This is the rare egg I asked PROF. ELM to examine—the MYSTERY EGG!',
@@ -297,7 +297,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         'There was a loud noise outside…',
         'To add to your POKéDEX, you have to catch POKéMON. Throw POKé BALLS at wild POKéMON to get them!',
       ]),
-      makeNpc('lab_police_officer', 4, 4, 'DOWN', 'officer', '👮 POLICE OFFICER', 
+      makeNpc('lab_police_officer', 5, 3, 'UP', 'officer', '👮 POLICE OFFICER', 
         [
           'OFFICER: I heard a POKéMON was stolen here…',
           'Apparently, it was a young male with long, red hair…',
@@ -388,7 +388,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ]),
     ],
     sprout_tower_1f: [
-      makeNpc('sage_chow', 14, 7, 'DOWN', 'sage', '🙏 SAGE CHOW', 
+      makeNpc('sage_chow', 3, 5, 'UP', 'sage', '🙏 SAGE CHOW', 
         [
           'We stand guard in this tower.',
           'Here, we express our gratitude to honor all POKéMON.',
@@ -415,7 +415,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     sprout_tower_2f: [
-      makeNpc('sage_nico', 12, 12, 'RIGHT', 'sage', '🙏 SAGE NICO', 
+      makeNpc('sage_nico', 12, 3, 'RIGHT', 'sage', '🙏 SAGE NICO', 
         [
           'However hard we battle, the TOWER will stand strong.',
         ],
@@ -439,7 +439,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('sage_edmond', 9, 4, 'LEFT', 'sage', '🙏 SAGE EDMOND', 
+      makeNpc('sage_edmond', 9, 14, 'LEFT', 'sage', '🙏 SAGE EDMOND', 
         [
           '…Sway like leaves in the wind…',
         ],
@@ -465,7 +465,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     sprout_tower_3f: [
-      makeNpc('sage_jin', 8, 11, 'RIGHT', 'sage', '🙏 SAGE JIN', 
+      makeNpc('sage_jin', 8, 13, 'RIGHT', 'sage', '🙏 SAGE JIN', 
         [
           'I train to find enlightenment in POKéMON!',
         ],
@@ -517,7 +517,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('sage_troy', 6, 3, 'DOWN', 'sage', '🙏 SAGE TROY', 
+      makeNpc('sage_troy', 8, 8, 'DOWN', 'sage', '🙏 SAGE TROY', 
         [
           'It is not far to the ELDER.',
         ],
@@ -540,7 +540,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('elder_li', 10, 3, 'DOWN', 'elder_li', '🏮 ELDER LI', 
+      makeNpc('elder_li', 10, 2, 'DOWN', 'elder_li', '🏮 ELDER LI', 
         [
           'ELDER LI: You care deeply for your POKéMON. With HM05 FLASH, even the darkest caves will shine bright.',
           'Go forth and challenge FALKNER at the VIOLET CITY GYM!',

@@ -70,12 +70,12 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("mahogany_mart_granny_2",1,3,"RIGHT","teacher","GRANNY",[D6]),
   ],
   "mahogany_gym": [
-    n("mahogany_gym_pryce_0",5,4,"DOWN","boy","🏆 LEADER PRYCE",[D3], {"action":"PRYCE_EVENT","trainerId":"pryce","trainerName":"Leader Pryce","team":[{"speciesId":"seel","level":27,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"dewgong","level":29,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"piloswine","level":31,"moves":["icywind","furyattack","mist","blizzard"]}]}),
-    t("mahogany_gym_beauty_1",4,7,"DOWN","girl","⚔️ ROXANNE",["Roxanne: That was a great battle!"],"mahogany_gym_roxanne","Skier Roxanne",1,["ROXANNE: Let's battle!"],[m("jynx",28)]),
-    t("mahogany_gym_rocker_2",0,16,"UP","boy","⚔️ RONALD",["Ronald: That was a great battle!"],"mahogany_gym_ronald","Boarder Ronald",1,["RONALD: Let's battle!"],[m("seel",24),m("dewgong",25),m("seel",24)]),
-    t("mahogany_gym_beauty_3",9,16,"UP","girl","⚔️ CLARISSA",["Clarissa: That was a great battle!"],"mahogany_gym_clarissa","Skier Clarissa",1,["CLARISSA: Let's battle!"],[m("dewgong",28)]),
-    t("mahogany_gym_rocker_4",5,10,"DOWN","boy","⚔️ BRAD",["Brad: That was a great battle!"],"mahogany_gym_brad","Boarder Brad",1,["BRAD: Let's battle!"],[m("swinub",26),m("swinub",26)]),
-    t("mahogany_gym_rocker_5",3,4,"DOWN","boy","⚔️ DOUGLAS",["Douglas: That was a great battle!"],"mahogany_gym_douglas","Boarder Douglas",1,["DOUGLAS: Let's battle!"],[m("shellder",24),m("cloyster",25),m("shellder",24)]),
+    n("mahogany_gym_pryce_0",5, 4,"DOWN","boy","🏆 LEADER PRYCE",[D3], {"action":"PRYCE_EVENT","trainerId":"pryce","trainerName":"Leader Pryce","team":[{"speciesId":"seel","level":27,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"dewgong","level":29,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"piloswine","level":31,"moves":["icywind","furyattack","mist","blizzard"]}]}),
+    t("mahogany_gym_beauty_1",4, 7,"DOWN","girl","⚔️ ROXANNE",["Roxanne: That was a great battle!"],"mahogany_gym_roxanne","Skier Roxanne",1,["ROXANNE: Let's battle!"],[m("jynx",28)]),
+    t("mahogany_gym_rocker_2",0, 16,"UP","boy","⚔️ RONALD",["Ronald: That was a great battle!"],"mahogany_gym_ronald","Boarder Ronald",1,["RONALD: Let's battle!"],[m("seel",24),m("dewgong",25),m("seel",24)]),
+    t("mahogany_gym_beauty_3",9, 16,"UP","girl","⚔️ CLARISSA",["Clarissa: That was a great battle!"],"mahogany_gym_clarissa","Skier Clarissa",1,["CLARISSA: Let's battle!"],[m("dewgong",28)]),
+    t("mahogany_gym_rocker_4",5, 10,"DOWN","boy","⚔️ BRAD",["Brad: That was a great battle!"],"mahogany_gym_brad","Boarder Brad",1,["BRAD: Let's battle!"],[m("swinub",26),m("swinub",26)]),
+    t("mahogany_gym_rocker_5",3, 4,"DOWN","boy","⚔️ DOUGLAS",["Douglas: That was a great battle!"],"mahogany_gym_douglas","Boarder Douglas",1,["DOUGLAS: Let's battle!"],[m("shellder",24),m("cloyster",25),m("shellder",24)]),
     n("mahogany_gym_gym_guide_6",7,15,"DOWN","boy",D7,[D4]),
   ],
   "mahogany_poke_center": [
@@ -105,7 +105,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("route_43_gate_rocket_2",7,4,"UP","boy","ROCKET",[D1]),
   ],
   "lake_of_rage": [
-    n("lake_of_rage_cooltrainer_f_1",25,28,"LEFT","girl",D11,[D6]),
+    n("lake_of_rage_cooltrainer_f_1",25, 29,"LEFT","girl",D11,[D6]),
   ],
   "lake_of_rage_hidden_power_house": [
     n("lake_of_rage_hidden_power_house_fisher_0",2,3,"DOWN","fisherman","FISHER",[D5]),

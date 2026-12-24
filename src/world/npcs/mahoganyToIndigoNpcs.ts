@@ -216,10 +216,10 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       makeNpc('team_rocket_base_b3f_grunt_m', 5, 14, 'UP', 'rocket_grunt_m', '⚡ ROCKET GRUNT', [
         "ROCKET GRUNT: The password? I'd never leak that to a meddling kid like you!",
       ], { action: 'ROCKET_BASE_PASSWORD_GRUNT_M' }),
-      makeNpc('team_rocket_base_b3f_petrel', 10, 3, 'DOWN', 'super_nerd', '⚡ EXECUTIVE PETREL', [
+      makeNpc('team_rocket_base_b3f_petrel', 8, 3, 'UP', 'super_nerd', '⚡ EXECUTIVE PETREL', [
         "PETREL: What? Who let a child into the Executive Suite?",
       ], { action: 'ROCKET_BASE_PETREL_EVENT' }),
-      makeNpc('team_rocket_base_b3f_murkrow', 10, 2, 'DOWN', 'murkrow', '🐦 MURKROW', [
+      makeNpc('team_rocket_base_b3f_murkrow', 7, 2, 'DOWN', 'murkrow', '🐦 MURKROW', [
         "MURKROW: Squawk! Hail GIOVANNI!",
       ], { action: 'ROCKET_BASE_MURKROW_EVENT' }),
       makeNpc('team_rocket_base_b3f_scientist_3', 23, 11, 'UP', 'super_nerd', '🔬 SCIENTIST ROSS', [
@@ -294,7 +294,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     wills_room: [
-      makeNpc('e4_will', 5, 5, 'DOWN', 'psychic', '🎭 ELITE FOUR WILL', ["WILL: Welcome to the POKéMON LEAGUE! I am WILL, master of psychic power!"], {
+      makeNpc('e4_will', 5, 7, 'DOWN', 'psychic', '🎭 ELITE FOUR WILL', ["WILL: Welcome to the POKéMON LEAGUE! I am WILL, master of psychic power!"], {
         action: 'E4_EVENT', trainerId: 'will', trainerName: 'Elite Four Will',
         challengePages: ["WILL: I have trained all over the world to hone my psychic powers. Even if you defeated all 8 GYM LEADERS, you cannot break through my mind!"],
         trainerPokemon: { speciesId: 'xatu', level: 40, moves: ['quickattack', 'futuresight', 'confuseray', 'psychic'] },
@@ -303,7 +303,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     kogas_room: [
-      makeNpc('e4_koga', 5, 5, 'DOWN', 'super_nerd', '🥷 ELITE FOUR KOGA', ["KOGA: Fwahahaha! A mere child reached me?! I am KOGA of the ELITE FOUR!"], {
+      makeNpc('e4_koga', 5, 7, 'DOWN', 'super_nerd', '🥷 ELITE FOUR KOGA', ["KOGA: Fwahahaha! A mere child reached me?! I am KOGA of the ELITE FOUR!"], {
         action: 'E4_EVENT', trainerId: 'koga', trainerName: 'Elite Four Koga',
         challengePages: ["KOGA: I have mastered ancient ninja techniques and toxic poisons! Feel the creeping dread of darkness!"],
         trainerPokemon: { speciesId: 'ariados', level: 40, moves: ['doubleteam', 'spiderweb', 'batonpass', 'gigadrain'] },
@@ -312,7 +312,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     brunos_room: [
-      makeNpc('e4_bruno', 5, 5, 'DOWN', 'blackbelt', '🥋 ELITE FOUR BRUNO', ["BRUNO: I am BRUNO of the ELITE FOUR! Through rigorous training, humans and POKéMON become one!"], {
+      makeNpc('e4_bruno', 5, 7, 'DOWN', 'blackbelt', '🥋 ELITE FOUR BRUNO', ["BRUNO: I am BRUNO of the ELITE FOUR! Through rigorous training, humans and POKéMON become one!"], {
         action: 'E4_EVENT', trainerId: 'bruno', trainerName: 'Elite Four Bruno',
         challengePages: ["BRUNO: We have lived and trained together in the deepest mountains! Feel our iron fists!"],
         trainerPokemon: { speciesId: 'hitmontop', level: 42, moves: ['pursuit', 'quickattack', 'dig', 'detect'] },
@@ -321,7 +321,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     karens_room: [
-      makeNpc('e4_karen', 5, 5, 'DOWN', 'cooltrainer_f', '🌙 ELITE FOUR KAREN', ["KAREN: I am KAREN of the ELITE FOUR. Strong POKéMON. Weak POKéMON. That is only the selfish perception of people."], {
+      makeNpc('e4_karen', 5, 7, 'DOWN', 'cooltrainer_f', '🌙 ELITE FOUR KAREN', ["KAREN: I am KAREN of the ELITE FOUR. Strong POKéMON. Weak POKéMON. That is only the selfish perception of people."], {
         action: 'E4_EVENT', trainerId: 'karen', trainerName: 'Elite Four Karen',
         challengePages: ["KAREN: Truly skilled trainers should try to win with their favorites. Let me show you what real bond means!"],
         trainerPokemon: { speciesId: 'umbreon', level: 42, moves: ['sandattack', 'confuseray', 'feintattack', 'meanlook'] },
@@ -330,7 +330,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     lances_room: [
-      makeNpc('champion_lance', 5, 6, 'DOWN', 'lance', '👑 CHAMPION LANCE', ["LANCE: I have been waiting for you, trainer. I knew that you, with your valor and bond, would reach me."], {
+      makeNpc('champion_lance', 5, 3, 'DOWN', 'lance', '👑 CHAMPION LANCE', ["LANCE: I have been waiting for you, trainer. I knew that you, with your valor and bond, would reach me."], {
         action: 'E4_EVENT', trainerId: 'lance', trainerName: 'Champion Lance',
         challengePages: ["LANCE: As the POKéMON LEAGUE CHAMPION, I accept your challenge! Dragon-types are invincible! Let's begin!"],
         trainerPokemon: { speciesId: 'gyarados', level: 44, moves: ['flail', 'raindance', 'surf', 'hyperbeam'] },
@@ -350,10 +350,10 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     ice_path_b2f_mahogany_side: [
-      makeNpc('ice_path_b2f_boulder_1', 11, 4, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
-      makeNpc('ice_path_b2f_boulder_2', 4, 6, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
-      makeNpc('ice_path_b2f_boulder_3', 4, 12, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
-      makeNpc('ice_path_b2f_boulder_4', 12, 12, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
+      makeNpc('ice_path_b2f_boulder_1', 11, 3, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
+      makeNpc('ice_path_b2f_boulder_2', 4, 7, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
+      makeNpc('ice_path_b2f_boulder_3', 3, 12, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
+      makeNpc('ice_path_b2f_boulder_4', 12, 13, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
     ],
 
     blackthorn_gym_2f: [

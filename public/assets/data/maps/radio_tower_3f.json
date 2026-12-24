@@ -476,6 +476,22 @@
       "pages": [
         "It's the CARD KEY slot."
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "3F PERSONNEL"
+      ]
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "POKéMON MUSIC with Host DJ BEN"
+      ]
     }
   ],
   "grassEncounters": []

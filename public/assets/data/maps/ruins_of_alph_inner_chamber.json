@@ -1731,11 +1731,11 @@
   ],
   "bgEvents": [
     {
-      "x": 10,
-      "y": 2,
+      "x": 11,
+      "y": 3,
       "speaker": "🏛️ ANCIENT RUINS PILLAR",
       "pages": [
-        "There is a strange presence here... Ancient symbols are carved into the pillars."
+        "It's a replica of an ancient POKéMON."
       ]
     },
     {

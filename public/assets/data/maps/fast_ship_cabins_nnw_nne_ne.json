@@ -803,6 +803,31 @@
       "targetY": 8
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 6,
+      "y": 13,
+      "speaker": "🗑️ TRASH CAN",
+      "pages": [
+        "There's nothing in here…"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 19,
+      "speaker": "🗑️ TRASH CAN",
+      "pages": [
+        "There's nothing in here…"
+      ]
+    },
+    {
+      "x": 7,
+      "y": 31,
+      "speaker": "🗑️ TRASH CAN",
+      "pages": [
+        "There's nothing in here…"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

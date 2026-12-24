@@ -307,9 +307,8 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
     fast_ship_1f: [
       makeNpc(
         'fast_ship_1f_sailor_0',
-        24,
-        2,
-        'RIGHT',
+        24, 2,
+        'DOWN',
         'fisherman',
         '⚓ SAILOR',
         [

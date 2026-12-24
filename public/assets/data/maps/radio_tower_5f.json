@@ -453,6 +453,49 @@
       "targetY": 1
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 16,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "POKéMON magazines… POKéMON PAL,",
+        "POKéMON HANDBOOK, POKéMON GRAPH…"
+      ]
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "speaker": "📚 BOOKSHELF",
+      "pages": [
+        "POKéMON magazines… POKéMON PAL,",
+        "POKéMON HANDBOOK, POKéMON GRAPH…"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "5F DIRECTOR'S    OFFICE"
+      ]
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "5F STUDIO 1"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "5F STUDIO 1"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

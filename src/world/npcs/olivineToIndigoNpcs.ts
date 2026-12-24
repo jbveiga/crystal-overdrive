@@ -67,7 +67,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('olivine_gym_guide', 7, 14, 'DOWN', 'boy', '🏆 GYM GUIDE', 
+      makeNpc('olivine_gym_guide', 7, 13, 'DOWN', 'boy', '🏆 GYM GUIDE', 
         [
           'Yo! CHAMP in the making!',
           'Jasmine specializes in the newly discovered STEEL type!',
@@ -81,7 +81,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
       makeNpc('cafe_chef', 1, 2, 'DOWN', 'fat_man', '👨‍🍳 CHEF', [
         'Welcome to the Olivine Café! Our sailors love hearty stew after long voyages.',
       ]),
-      makeNpc('cafe_sailor', 3, 4, 'DOWN', 'fisherman', '⚓ SAILOR', [
+      makeNpc('cafe_sailor', 4, 3, 'LEFT', 'fisherman', '⚓ SAILOR', [
         'Gulp! Nothing beats a hot meal after surviving the waves!',
       ]),
     ],
@@ -93,11 +93,11 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     olivine_punishment_speech_house: [
-      makeNpc('punishment_dad', 2, 4, 'DOWN', 'fat_man', '👨 FATHER', [
+      makeNpc('punishment_dad', 1, 2, 'DOWN', 'fat_man', '👨 FATHER', [
         'Along the way to CIANWOOD, there are four deserted islands.',
         'Bad kids are taken to the Whirl Islands for punishment!',
       ]),
-      makeNpc('punishment_daughter', 5, 3, 'LEFT', 'girl', '👧 DAUGHTER', [
+      makeNpc('punishment_daughter', 5, 5, 'LEFT', 'girl', '👧 DAUGHTER', [
         'Whenever I do something bad, Dad scolds me!',
         'He tells me sea monsters will carry me away to the Whirl Islands!',
       ]),
@@ -326,7 +326,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     poke_seers_house: [
-      makeNpc('poke_seer', 2, 4, 'DOWN', 'gramps', '🔮 POKé SEER', [
+      makeNpc('poke_seer', 2, 3, 'DOWN', 'gramps', '🔮 POKé SEER', [
         'POKé SEER: …I see all. I know all… Your partner POKéMON was raised with immense affection!',
       ]),
     ],

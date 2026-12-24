@@ -440,6 +440,14 @@
         "6F TRANQUIL SQUARE",
         "ROOFTOP LOOKOUT"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []
