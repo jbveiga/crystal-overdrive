@@ -22,7 +22,10 @@ export interface CardFlipCallbacks {
   random?: RandomByte;
 }
 
-const SHORT_NAMES = ['PIKA', 'JIGG', 'POLI', 'ODD'];
+const CARD_SPRITES = ['pika', 'jigg', 'poli', 'odd'] as const;
+const SPRITE_BASE = '/assets/sprites/card_flip';
+const LIGHT_ON = `${SPRITE_BASE}/light_on.png`;
+const LIGHT_OFF = `${SPRITE_BASE}/light_off.png`;
 /** The original swaps the highlighted card every four frames. */
 const FLICKER_MS = 67;
 const ARROWS: Readonly<Record<string, BetDirection>> = {
@@ -71,6 +74,7 @@ export class CardFlipUI {
   private flickerTimer: ReturnType<typeof setInterval> | null = null;
   private buttons = new Map<Element, () => void>();
   private cardButtons: HTMLElement[] = [];
+  private cardLights: HTMLImageElement[] = [];
   private phase: Phase = 'ASK';
   /** Highlighted choice of a YES/NO or NEXT row. */
   private selected = 0;
@@ -131,6 +135,7 @@ export class CardFlipUI {
     this.dialog = null;
     this.buttons.clear();
     this.cardButtons = [];
+    this.cardLights = [];
     onClose();
   }
 
@@ -293,20 +298,43 @@ export class CardFlipUI {
       const on = which === this.which && this.phase !== 'ASK' && this.phase !== 'AGAIN';
       card.style.borderColor = on ? '#FFD028' : '#2A3A5E';
       card.setAttribute('aria-current', String(on));
+      const light = this.cardLights[which];
+      if (light) light.src = on ? LIGHT_ON : LIGHT_OFF;
     });
+  }
+
+  private spriteImg(src: string, size: number, id = ''): HTMLImageElement {
+    const img = document.createElement('img');
+    if (id) img.id = id;
+    img.src = src;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;display:block;pointer-events:none;flex-shrink:0;`;
+    return img;
   }
 
   private renderCards(dialog: HTMLElement): void {
     const row = el('div', 'card-flip-cards', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;');
+    this.cardLights = [];
     this.cardButtons = ([0, 1] as const).map((which) => {
       const up = which === this.which && this.faceUp >= 0;
       // Once one card is chosen the other is taken off the table.
       const gone = which !== this.which && (this.phase === 'BET' || this.faceUp >= 0);
       const name = which === 0 ? 'Top card' : 'Bottom card';
-      const text = up ? `${cardLevel(this.faceUp)} ${CARD_MONS[cardMon(this.faceUp)]}` : gone ? '' : '?';
+      const monIdx = up ? cardMon(this.faceUp) : -1;
+      const text = up ? `${cardLevel(this.faceUp)} ${CARD_MONS[monIdx]}` : gone ? '' : '?';
       const card = this.button(`card-flip-card-${which}`,
-        `min-height:56px;border:3px solid #2A3A5E;font-size:15px;background:${gone ? 'transparent' : up ? '#F6F8F3' : '#1D4A32'};color:${up ? '#070B14' : '#F6F8F3'};`,
-        text, () => this.chooseCard(which));
+        `min-height:64px;border:3px solid #2A3A5E;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;background:${gone ? 'transparent' : up ? '#F6F8F3' : '#1D4A32'};color:${up ? '#070B14' : '#F6F8F3'};`,
+        '', () => this.chooseCard(which));
+      const light = this.spriteImg(LIGHT_OFF, 16, `card-flip-light-${which}`);
+      this.cardLights.push(light);
+      card.appendChild(light);
+      if (up) {
+        card.appendChild(this.spriteImg(`${SPRITE_BASE}/${CARD_SPRITES[monIdx]}_card.png`, 40, `card-flip-portrait-${which}`));
+        card.appendChild(el('span', '', 'font-size:18px;line-height:1;', `${cardLevel(this.faceUp)}`));
+      } else if (!gone) {
+        card.appendChild(el('span', '', 'font-size:20px;line-height:1;', '?'));
+      }
       card.setAttribute('aria-label', up ? `${name}: ${text}` : gone ? `${name}: taken away` : `${name}, face down`);
       if (this.phase !== 'CHOOSE') card.setAttribute('disabled', 'true');
       row.appendChild(card);
@@ -325,15 +353,25 @@ export class CardFlipUI {
         if ((y < 2 && x < 2) || cell.x !== x || cell.y !== y) continue;
         const card = y >= 2 && x >= 2 ? (y - 2) * 4 + (x - 2) : -1;
         const drawn = card >= 0 && Boolean(this.session?.discarded.has(card));
-        const text = y === 0 ? `${SHORT_NAMES[x - 2]}·${SHORT_NAMES[x - 1]}`
-          : y === 1 ? SHORT_NAMES[x - 2]
-          : x === 0 ? `${y - 1}·${y}`
-          : x === 1 ? `${y - 1}`
-          : drawn ? '✕' : `${y - 1}${SHORT_NAMES[x - 2][0]}`;
         const on = this.phase === 'BET' && cursor?.x === x && cursor.y === y;
         const node = this.button(`card-bet-${x}-${y}`,
-          `grid-column:${x + 1}/span ${y === 0 ? 2 : 1};grid-row:${y + 1}/span ${x === 0 ? 2 : 1};min-height:44px;padding:0;font-size:11px;border:2px solid ${on ? '#FFD028' : '#2A3A5E'};background:${on ? '#FFD028' : card >= 0 ? '#141E33' : '#1D2B4A'};color:${on ? '#070B14' : drawn ? '#8A9DBF' : '#F6F8F3'};`,
-          text, () => this.placeBet({ x, y }));
+          `grid-column:${x + 1}/span ${y === 0 ? 2 : 1};grid-row:${y + 1}/span ${x === 0 ? 2 : 1};min-height:44px;padding:0;font-size:11px;display:flex;align-items:center;justify-content:center;gap:2px;border:2px solid ${on ? '#FFD028' : '#2A3A5E'};background:${on ? '#FFD028' : card >= 0 ? '#141E33' : '#1D2B4A'};color:${on ? '#070B14' : drawn ? '#8A9DBF' : '#F6F8F3'};`,
+          '', () => this.placeBet({ x, y }));
+        if (y === 0) {
+          node.appendChild(this.spriteImg(`${SPRITE_BASE}/${CARD_SPRITES[x - 2]}_icon.png`, 20));
+          node.appendChild(this.spriteImg(`${SPRITE_BASE}/${CARD_SPRITES[x - 1]}_icon.png`, 20));
+        } else if (y === 1) {
+          node.appendChild(this.spriteImg(`${SPRITE_BASE}/${CARD_SPRITES[x - 2]}_icon.png`, 24));
+        } else if (x === 0) {
+          node.textContent = `${y - 1}·${y}`;
+        } else if (x === 1) {
+          node.textContent = `${y - 1}`;
+        } else if (drawn) {
+          node.textContent = '✕';
+        } else {
+          node.appendChild(el('span', '', 'font-size:11px;line-height:1;', `${y - 1}`));
+          node.appendChild(this.spriteImg(`${SPRITE_BASE}/${CARD_SPRITES[x - 2]}_icon.png`, 16));
+        }
         node.setAttribute('aria-label', `${betName({ x, y })}${drawn ? ', already drawn' : ''}`);
         node.setAttribute('aria-current', String(on));
         if (this.phase !== 'BET') node.setAttribute('disabled', 'true');

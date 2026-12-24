@@ -81,7 +81,11 @@ export type NpcSpriteType =
   | 'swimmer_m'
   | 'swimmer_f'
   | 'lance'
-  | 'murkrow';
+  | 'murkrow'
+  | 'fairy'
+  | 'bird'
+  | 'monster'
+  | 'gym_guide';
 
 export interface TrainerPokemonSpec {
   speciesId: string;

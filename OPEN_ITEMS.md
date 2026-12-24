@@ -65,7 +65,8 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] The other in-game trades still take the first matching Pokémon; only Forest's lets the player choose.
 - [x] The Trainer House daily battle is built (2026-12-24, see "Lucky Number and Trainer House").
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
-- [ ] Stand-in sprites: Clefairy doll and Bayleef (`miltank`), Fearow (`farfetchd`), Forest (`fat_man`), Trainer House opponent (`boy`).
+- [x] **Original pokecrystal overworld sprites extracted & wired (2026-12-24, `scripts/extract-original-sprites.cjs`, `tests/world/npcSpriteFiles.test.ts` 3/3):** Extracted `cooltrainer_m.png` (blue), `clair.png` (red), `pryce.png` (brown), `fairy.png` (red), `bird.png` (red), `monster.png` (green), and `gym_guide.png` (blue) from `.pokecrystal-ref/gfx/sprites/` using `.pokecrystal-ref/gfx/overworld/npc_sprites.pal` (day palette) into `public/assets/sprites/characters/`. Replaced stand-ins for `cooltrainer_m`, `clair`, `pryce`, dancing Clefairy (`MountMoonCutscenes.ts`), `pokemon_fan_club_clefairy_doll`, `copycats_doll`, `copycats_monster_doll`, `copycats_doduo`, `route_28_steel_wing_house_fearow`, `mr_fujis_house_pidgey`, and `power_plant_forest`. Still using stand-ins (no dedicated PNG in `gfx/sprites/`): `pokemon_fan_club_bayleef` (`miltank`; original `SPRITE_ODDISH`), `mr_fujis_house_psyduck` (`slowpoke`; original `SPRITE_RHYDON`), `mr_fujis_house_nidorino` (`raikou`; original `SPRITE_GROWLITHE`), `ho_oh`/`lugia` (`lapras`), and Trainer House opponent (`boy`). Live browser check not run.
+- [ ] Stand-in sprites remaining (see above): Bayleef, Psyduck, Nidorino, Ho-Oh, Lugia, Trainer House opponent.
 - [x] (Superseded, checked against the parity baseline: it is the current extras list.) Extras kept, to confirm: `fan_club_clefairy_guy` `(7,4)`; `hall_of_fame` `(4,2)`; `indigo_plateau_poke_center` `(14,4)`; `power_plant` `(0,3)`, `(8,9)`, `(18,13)`; `route_6` `(4,8)`, `(15,15)`; `vermilion_city` `(10,20)`; `vermilion_digletts_house` `(2,3)`; `vermilion_fishing_house` `(2,3)`; `vermilion_gym` `(2,8)`, `(2,16)`, `(5,12)`; `vermilion_port` `(8,11)`, `(12,10)`; `victory_road` `(4,28)`, `(16,33)`.
 - [ ] Live browser check not performed.
 
@@ -77,7 +78,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Game Corner original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
 - [ ] Goldenrod's card tables are served from code (`scriptedCardFlipTable`), like its slot machines.
 - [ ] The soda can's `GAME_CORNER_SODA_CAN` action is in `maps/celadon_game_corner.json` (the file the game loads) but not yet in `world_maps.json`: add it there by hand (rebuilding the bundle trips the `dance_theater` mismatch above).
-- [ ] Card Flip presentation is simple: text cards and board, no card pictures, round lights, coin-by-coin count or card flip sounds. The player picks a card directly by tapping it (the original only takes the swapping highlight). Not checked in a real browser.
+- [ ] Card Flip presentation uses original `gfx/card_flip/` card portraits, board icons, and indicator lights (`public/assets/sprites/card_flip/`, extracted via `scripts/extract-card-flip-graphics.cjs`, 2026-12-24). Still open: coin-by-coin count, card flip sounds, and direct tap selection (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
 - [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.
@@ -1187,3 +1188,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale.
 - [ ] Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept.
 - [ ] Live browser check of both features has not been performed.
+
+## `main.ts` headroom, 2026-12-24
+- [ ] The HUD options `onMuteToggle`, `onSpeedCycle` (by button), `onPartyOpen`, `onBagOpen`, `onMartOpen` and `onSaveGame` are passed in, but `OverworldHUDTemplate.ts` has no speed, mute, Party, Bag, Mart or Save button (speed still works with Shift). Moved unchanged.
+- [ ] Live browser check of the moved boot wiring has not been performed.

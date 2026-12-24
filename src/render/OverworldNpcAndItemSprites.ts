@@ -75,7 +75,7 @@ export const NPC_SHEET_PATHS: Record<NpcSpriteType, string> = {
   black_belt: './assets/sprites/characters/black_belt.png',
   boulder: './assets/sprites/characters/boulder.png',
   cooltrainer_f: './assets/sprites/characters/cooltrainer_f.png',
-  cooltrainer_m: './assets/sprites/characters/camper.png',
+  cooltrainer_m: './assets/sprites/characters/cooltrainer_m.png',
   suicune: './assets/sprites/characters/suicune.png',
   raikou: './assets/sprites/characters/raikou.png',
   entei: './assets/sprites/characters/entei.png',
@@ -84,8 +84,8 @@ export const NPC_SHEET_PATHS: Record<NpcSpriteType, string> = {
   gramps: './assets/sprites/characters/gramps.png',
   granny: './assets/sprites/characters/granny.png',
   kimono_girl: './assets/sprites/characters/kimono_girl.png',
-  clair: './assets/sprites/characters/cooltrainer_f.png',
-  pryce: './assets/sprites/characters/elder.png',
+  clair: './assets/sprites/characters/clair.png',
+  pryce: './assets/sprites/characters/pryce.png',
   ho_oh: './assets/sprites/characters/lapras.png',
   miltank: './assets/sprites/characters/miltank.png',
   ampharos: './assets/sprites/characters/ampharos.png',
@@ -98,6 +98,10 @@ export const NPC_SHEET_PATHS: Record<NpcSpriteType, string> = {
   swimmer_f: './assets/sprites/characters/swimmer_f.png',
   lance: './assets/sprites/characters/lance.png',
   murkrow: './assets/sprites/characters/murkrow.png',
+  fairy: './assets/sprites/characters/fairy.png',
+  bird: './assets/sprites/characters/bird.png',
+  monster: './assets/sprites/characters/monster.png',
+  gym_guide: './assets/sprites/characters/gym_guide.png',
 };
 
 export class OverworldNpcAndItemSprites {

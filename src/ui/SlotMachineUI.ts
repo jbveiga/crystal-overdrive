@@ -19,13 +19,13 @@ export interface SlotMachineCallbacks {
   random?: RandomByte;
 }
 
-const SYMBOLS: ReadonlyArray<{ glyph: string; name: string }> = [
-  { glyph: '7', name: 'SEVEN' },
-  { glyph: '◓', name: 'POKé BALL' },
-  { glyph: '🍒', name: 'CHERRY' },
-  { glyph: '⚡', name: 'PIKACHU' },
-  { glyph: '💧', name: 'SQUIRTLE' },
-  { glyph: '⭐', name: 'STARYU' },
+const SYMBOLS: ReadonlyArray<{ src: string; name: string }> = [
+  { src: '/assets/sprites/slots/seven.png', name: 'SEVEN' },
+  { src: '/assets/sprites/slots/pokeball.png', name: 'POKé BALL' },
+  { src: '/assets/sprites/slots/cherry.png', name: 'CHERRY' },
+  { src: '/assets/sprites/slots/pikachu.png', name: 'PIKACHU' },
+  { src: '/assets/sprites/slots/squirtle.png', name: 'SQUIRTLE' },
+  { src: '/assets/sprites/slots/staryu.png', name: 'STARYU' },
 ];
 const LINE_NAMES = ['PLACE A BET', 'PAYING: MIDDLE ROW', 'PAYING: ALL ROWS', 'PAYING: ALL ROWS + DIAGONALS'];
 /** Four frames per symbol, and the 32-frame wait before the first reel can be stopped. */
@@ -283,10 +283,17 @@ export class SlotMachineUI {
       const column = el('div', `slot-reel-${reel}`, 'background:#F6F8F3;color:#070B14;border:2px solid #070B14;border-radius:4px;');
       // Top row first on screen.
       for (const symbol of reelWindow(reel, this.shown[reel]).reverse()) {
-        const { glyph, name } = hidden ? { glyph: '?', name: 'SPINNING' } : SYMBOLS[symbol];
-        const cell = el('div', '', 'height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;border-bottom:1px solid #2A3A5E;', glyph);
+        const name = hidden ? 'SPINNING' : SYMBOLS[symbol].name;
+        const cell = el('div', '', 'height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;border-bottom:1px solid #2A3A5E;', hidden ? '?' : '');
         cell.setAttribute('role', 'img');
         cell.setAttribute('aria-label', name);
+        if (!hidden) {
+          const img = el('img', '', 'width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;pointer-events:none;');
+          img.setAttribute('src', SYMBOLS[symbol].src);
+          img.setAttribute('alt', '');
+          img.setAttribute('draggable', 'false');
+          cell.appendChild(img);
+        }
         column.appendChild(cell);
       }
       reels.appendChild(column);

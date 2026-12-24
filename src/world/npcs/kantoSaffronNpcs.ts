@@ -283,19 +283,19 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'COPYCAT_EVENT' }
       ),
-      makeNpc('copycats_doduo', 6, 4,'LEFT', 'farfetchd', '🐦 DODUO', [
+      makeNpc('copycats_doduo', 6, 4,'LEFT', 'bird', '🐦 DODUO', [
         'DODUO: Giga giga!',
       ]),
-      makeNpc('copycats_doll', 1, 4, 'DOWN', 'girl', '🧸 CLEFAIRY DOLL', [
+      makeNpc('copycats_doll', 1, 4, 'DOWN', 'fairy', '🧸 CLEFAIRY DOLL', [
         "It's a rare and cuddly CLEFAIRY DOLL!",
       ]),
-      // CopycatsHouse2FDoll. The original draws SPRITE_MONSTER; `slowpoke` is the stand-in.
+      // CopycatsHouse2FDoll (SPRITE_MONSTER).
       makeNpc(
         'copycats_monster_doll',
         2,
         1,
         'DOWN',
-        'slowpoke',
+        'monster',
         '🧸 DOLL',
         ['This is a rare POKéMON! Huh?', "It's only a doll…"],
         { movementType: 'STILL' }
