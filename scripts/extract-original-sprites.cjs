@@ -4,6 +4,10 @@
  * from .pokecrystal-ref/gfx/sprites/ into Crystal Overdrive's 144x32 RGBA
  * 9-frame sprite sheet format using the day palette from
  * .pokecrystal-ref/gfx/overworld/npc_sprites.pal.
+ *
+ * Pokémon on the map (SPRITE_HO_OH, SPRITE_LUGIA) have no sheet in gfx/sprites/:
+ * the original draws them with their 16x32 two-frame menu icon (sprite_mons.asm,
+ * then menu_icons.asm). Those icons are read from scripts/pokecrystal_raw/.
  */
 
 const fs = require('fs');
@@ -71,18 +75,28 @@ const SPRITES = [
   { src: 'gym_guide.png', out: 'gym_guide.png', pal: 'blue' },
 ];
 
-function convertSprite(spec, palettes) {
-  const srcPath = path.join(SRC_DIR, spec.src);
+// Icon frame 0 fills the standing frames, icon frame 1 the walking frames.
+const ICON_FRAME_MAP = [0, 0, 0, 1, 1, 1, 1, 1, 1].map((src) => ({ src, flip: false }));
+
+// Palettes are the PAL_NPC_* of each object_event in TinTowerRoof.asm and WhirlIslandLugiaChamber.asm.
+const ICONS = [
+  { src: 'gfx__icons__ho_oh.png', out: 'ho_oh.png', pal: 'red' },
+  { src: 'gfx__icons__lugia.png', out: 'lugia.png', pal: 'blue' },
+];
+
+function convertSprite(spec, palettes, srcDir = SRC_DIR, frameMap = FRAME_MAP) {
+  const srcPath = path.join(srcDir, spec.src);
+  const srcHeight = (Math.max(...frameMap.map((f) => f.src)) + 1) * 16;
   const pal = palettes[spec.pal];
   if (!pal) throw new Error(`Unknown palette: ${spec.pal}`);
   const srcPng = PNG.sync.read(fs.readFileSync(srcPath));
-  if (srcPng.width !== 16 || srcPng.height < 96) {
+  if (srcPng.width !== 16 || srcPng.height < srcHeight) {
     throw new Error(`Unexpected dimensions for ${spec.src}: ${srcPng.width}x${srcPng.height}`);
   }
 
   const outPng = new PNG({ width: 144, height: 32 });
-  for (let destIdx = 0; destIdx < FRAME_MAP.length; destIdx++) {
-    const { src, flip } = FRAME_MAP[destIdx];
+  for (let destIdx = 0; destIdx < frameMap.length; destIdx++) {
+    const { src, flip } = frameMap[destIdx];
     const destStartX = destIdx * 16;
     const srcStartY = src * 16;
 
@@ -123,8 +137,16 @@ function convertSprite(spec, palettes) {
 }
 
 function main() {
-  const palettes = parseDayPalettes(fs.readFileSync(PAL_FILE, 'utf8'));
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  const rawDir = path.join(ROOT, 'scripts/pokecrystal_raw');
+  const iconPalettes = parseDayPalettes(
+    fs.readFileSync(path.join(rawDir, 'gfx__overworld__npc_sprites.pal'), 'utf8')
+  );
+  for (const spec of ICONS) {
+    convertSprite(spec, iconPalettes, rawDir, ICON_FRAME_MAP);
+  }
+
+  const palettes = parseDayPalettes(fs.readFileSync(PAL_FILE, 'utf8'));
   for (const spec of SPRITES) {
     convertSprite(spec, palettes);
   }
