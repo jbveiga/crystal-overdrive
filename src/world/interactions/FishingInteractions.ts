@@ -23,6 +23,7 @@ import {
   type FishingRod,
   type FishingTimeOfDay,
 } from '../fishingData';
+import { isSwarmActive } from '../swarms';
 
 export const FISHING_DIALOGUE = {
   SPEAKER: '🎣 FISHING',
@@ -44,6 +45,8 @@ export interface FishingUseContext {
   currentMap: MapData | null;
   isSurfEnabled?: () => boolean;
   getTimeOfDay: () => FishingTimeOfDay;
+  /** Read for the Qwilfish swarm. */
+  storyFlags?: ReadonlySet<string>;
   openDialogue: (pages: string[], speaker?: string, onComplete?: () => void) => void;
   triggerBattle: (pokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>;
   getSpeedMultiplier?: () => number;
@@ -141,7 +144,8 @@ export function handleFishingRodUse(
       const rng = options?.rng ?? Math.random;
       const biteRoll = Math.floor(rng() * 256);
       const tableRoll = Math.floor(rng() * 256);
-      const encounter = rollFishing(map.id, rod, tableRoll, ctx.getTimeOfDay(), biteRoll);
+      const swarm = Boolean(ctx.storyFlags && isSwarmActive(ctx.storyFlags, 'QWILFISH'));
+      const encounter = rollFishing(map.id, rod, tableRoll, ctx.getTimeOfDay(), biteRoll, swarm);
 
       if (!encounter) {
         ctx.openDialogue([FISHING_DIALOGUE.NO_BITE], FISHING_DIALOGUE.SPEAKER);
