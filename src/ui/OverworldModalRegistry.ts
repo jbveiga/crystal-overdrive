@@ -13,6 +13,7 @@ import { RuinsPuzzleModalUI } from './RuinsPuzzleModalUI';
 import { DayCareModalUI } from './DayCareModalUI';
 import { DeptStoreElevatorUI } from './DeptStoreElevatorUI';
 import { RadioTowerQuizUI } from './RadioTowerQuizUI';
+import { SlotMachineUI } from './SlotMachineUI';
 import { BugContestSpecimenSwapModal } from './BugContestSpecimenSwapModal';
 import { StartMenuUI } from './StartMenuUI';
 import { mountGitHubReportButton } from './BugReportModal';
@@ -80,6 +81,7 @@ export class OverworldModalRegistry {
   private kyleTradeKeyListener: ((e: KeyboardEvent) => void) | null = null;
   private kyleTradeFocusTrap: DialogFocusTrap | null = null;
   public startMenuUI!: StartMenuUI;
+  public readonly slotMachineUI: SlotMachineUI;
 
   public readonly boxManagementUI = {
     isOpen: () => this._boxManagementUI?.isOpen() ?? false,
@@ -119,7 +121,36 @@ export class OverworldModalRegistry {
   };
 
   constructor(private params: OverworldModalRegistryParams) {
+    this.slotMachineUI = new SlotMachineUI(params.containerId || 'modal-container');
     this.initStartMenu();
+  }
+
+  /** The screens a field interaction opens directly. */
+  public fieldModals() {
+    return {
+      openRuinsPuzzleModal: (cb: Parameters<RuinsPuzzleModalUI['open']>[0]) => this.ruinsPuzzleModalUI.open(cb),
+      openSlotMachine: (lucky: boolean) => this.openSlotMachine(lucky),
+    };
+  }
+
+  /** The MENU button on a slot machine or at Kurt's: true when it was theirs. */
+  public closeStationModal(): boolean {
+    if (this.slotMachineUI.isOpen()) this.slotMachineUI.requestClose();
+    else if (this.isKurtCraftingOpen()) this.closeKurtCrafting();
+    else return false;
+    return true;
+  }
+
+  public openSlotMachine(lucky: boolean): void {
+    const { inventory, saveCurrentGame } = this.params;
+    this.slotMachineUI.open({
+      lucky,
+      getCoins: () => inventory.items?.['coins'] || 0,
+      setCoins: (coins) => {
+        inventory.items['coins'] = coins;
+      },
+      onClose: () => void saveCurrentGame(),
+    });
   }
 
   public getBoxManagementUI(): BoxManagementUI {
@@ -237,6 +268,7 @@ export class OverworldModalRegistry {
       Boolean(this._dayCareModalUI?.isOpen()) ||
       Boolean(this._deptStoreElevatorUI?.isOpen()) ||
       Boolean(this._radioTowerQuizUI?.isOpen()) ||
+      this.slotMachineUI.isOpen() ||
       Boolean(this._kurtCraftingModalUI?.isOpen()) ||
       Boolean(typeof document !== 'undefined' && document.getElementById('bug-contest-swap-modal-overlay')) ||
       Boolean(typeof document !== 'undefined' && document.getElementById('kyle-trade-confirm-modal'))

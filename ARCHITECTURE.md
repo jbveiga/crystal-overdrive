@@ -229,6 +229,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Bug Contest HUD Widget** | Overworld timer countdown, 20-park-ball counter, contest status widget | `src/ui/BugContestHUDWidget.ts` | < 200 lines |
 | **Bug Report Diagnostic Modal** | Tactile GitHub issue reporting modal with system telemetry and copy button; hidden via pure CSS `#modal-container:has(...) ~ #github-report-issue-btn` in `index.html` while any `#modal-container` modal is open | `src/ui/BugReportModal.ts` | < 250 lines |
 | **Day-Care Breeding Modal UI** | Route 34 Day-Care inspection card, egg status, level preview, retrieval modal | `src/ui/DayCareModalUI.ts` | < 550 lines |
+| **Slot Machine** | Original reels, bets, bias, reel stopping (Golem, Chansey) and payouts, and the keyboard/touch screen with a reduced-motion mode | `src/world/slotMachine.ts`, `src/ui/SlotMachineUI.ts` | < 350 lines each |
 | **Dept Store Elevator Modal UI** | Goldenrod/Celadon 6-floor elevator selector, indicator lights, bell chime | `src/ui/DeptStoreElevatorUI.ts` | < 550 lines |
 | **Display Theme Manager** | CRT scanline filter state, GBC palette profiles, canvas filter coordinator | `src/ui/DisplayThemeManager.ts` | < 200 lines |
 | **Itemfinder Sonar HUD** | Overworld faceted sonar dial, directional radar waves, proximity detector | `src/ui/ItemfinderHUD.ts` | < 200 lines |
@@ -917,7 +918,9 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `GoldenrodExpansionInteractions.ts` / `CeladonPrizeRoomInteractions.ts` / `maps__GoldenrodGameCorner.asm` | `tests/world/goldenrodPrizeMonCounter.test.ts` | 18 | ✅ Covered | The real Goldenrod prize clerk through the router, HUD and menu clicks: each prize bought twice through the loop, short of coins, full party, NO, CANCEL, no Coin Case and the added money payment. |
 | `DaisyAndForestInteractions.ts` / `MagikarpGuruInteractions.ts` / `magikarpLength.ts` | `tests/world/daisyForestMagikarp.test.ts` | 24 | ✅ Covered | KeyZ on the real maps, then HUD clicks: every trade, grooming and guru branch, all 24 hours, friendship tiers, record, ELIXIR and house sign. |
 | `swarms.ts` / `SwarmCallerInteractions.ts` / `PokegearCalls.ts` / `data__wild__swarm_grass.asm` | `tests/world/swarms.test.ts` | 12 | ✅ Covered | Table parity with `swarm_grass.asm`; for each swarm: battle, register, ring on a real map transition, next-day expiry; grass steps through the overworld ticker at all times of day; all three rods from the Bag. Baseline below adds these to the previous full run. |
-| **Current Baseline** | **361 Suites** | **5598 Tests** | **0 failing** | **Full run 2026-12-24** |
+| `world/slotMachine.ts` / `engine__games__slot_machine.asm` | `tests/world/slotMachine.test.ts` | 8 | ✅ Covered | Reel strips, payouts and bias tables parsed from the original; every symbol on every line of every bet; every reel position under every bias; which machines are slots and lucky. |
+| `ui/SlotMachineUI.ts` / `OverworldModalRegistry.ts` / `FieldObstacleDispatcher.ts` | `tests/ui/slotMachineScreen.test.ts` | 8 | ✅ Covered | `KeyZ` at every slot machine of both Game Corners, rounds by real keys and clicks, coin texts, saving on leaving, reduced motion. |
+| **Current Baseline** | **363 Suites** | **5615 Tests** | **0 failing** | **Full run 2026-12-24** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

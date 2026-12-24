@@ -8,10 +8,11 @@
  */
 
 import type { GridEntity } from '../GridPhysics';
-import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/worldContext';
+import type { FieldObstacleContext, NpcInteractionContext, NpcInteractionRegistration } from '../../types/worldContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { deduplicateAndSortTms } from '../../core/tmIds';
+import { isSlotMachineTile, rollLuckySlot } from '../slotMachine';
 
 export interface CeladonPrizeMonSpec {
   speciesId: 'pikachu' | 'porygon' | 'larvitar';
@@ -68,15 +69,21 @@ export const hasCoinCaseItem = (ctx: Pick<NpcInteractionContext, 'inventory' | '
 
 /**
  * A Game Corner slot machine or card table: coins first, then the Coin Case, as in
- * CheckCoinsAndCoinCase (engine/events/specials.asm). The games themselves are not built yet.
+ * CheckCoinsAndCoinCase (engine/events/specials.asm). A slot machine then opens its screen;
+ * the card tables are not built yet.
  */
 export function handleGameCornerMachine(
-  ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags' | 'openDialogue'>,
-  machine: { pages: string[]; speaker?: string }
+  ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags' | 'openDialogue'> & Pick<FieldObstacleContext, 'openSlotMachine'>,
+  machine: { x: number; y: number; pages: string[]; speaker?: string },
+  mapId: string
 ): boolean {
   const coins = ctx.inventory?.items?.['coins'] || 0;
   const refusal = coins <= 0 ? 'You have no coins.' : !hasCoinCaseItem(ctx) ? "You don't have a COIN CASE." : null;
-  ctx.openDialogue(refusal ? [refusal] : machine.pages, machine.speaker);
+  if (refusal) ctx.openDialogue([refusal], machine.speaker);
+  else if (!isSlotMachineTile(mapId, machine.x)) ctx.openDialogue(machine.pages, machine.speaker);
+  else {
+    ctx.openDialogue(machine.pages, machine.speaker, () => ctx.openSlotMachine?.(rollLuckySlot(mapId, machine.x, machine.y)));
+  }
   return true;
 }
 

@@ -332,7 +332,7 @@ async function bootstrap() {
       if (townMapUI.isOpen()) return townMapUI.close();
       if (deptStoreElevatorUI.isOpen()) return deptStoreElevatorUI.close();
       if (radioTowerQuizUI.isOpen()) return radioTowerQuizUI.close();
-      if (modalRegistry.isKurtCraftingOpen()) return modalRegistry.closeKurtCrafting();
+      if (modalRegistry.closeStationModal()) return;
       if (missionLogUI.isOpen()) return missionLogUI.hide();
       if (partyUI.isOpen()) return partyUI.hide();
       if (bagUI.isOpen()) return bagUI.hide();
@@ -524,7 +524,7 @@ async function bootstrap() {
     showToast: (m) => overworldHUD.showToast(m),
     openPcStorage,
     openTownMap: (m, v, r) => townMapUI.open(m, v, r),
-    openRuinsPuzzleModal: (cb) => ruinsPuzzleModalUI.open(cb),
+    ...modalRegistry.fieldModals(),
     handleRuinsPuzzleSolve,
     openMart: (id, s) => bagUI.openMart(id || mapManager.getCurrentMap()?.id, s),
     healPlayerParty,
