@@ -246,7 +246,7 @@ async function bootstrap() {
   const addOverworldItemToInventory = (id: string) => TST.addOverworldItemToInventory(getTrainerSightContext(), id), getApricornCount = (id: string) => TST.getApricornCount(getTrainerSightContext(), id);
   const deductApricorn = (id: string, q: number) => TST.deductApricorn(getTrainerSightContext(), id, q), launchStadiumChallenge = (c: string, cup: string) => TST.launchStadiumChallenge(c, cup, getTrainerSightContext());
   const runTrainerSightSequence = (t: GridEntity) => TST.runTrainerSightSequence(t, getCutsceneContext()), completeSlowpokeWellProtonVictory = () => TST.completeSlowpokeWellProtonVictory(getTrainerSightContext()), runGuideGentWalkingTour = (g: GridEntity) => TST.runGuideGentWalkingTour(g, getCutsceneContext());
-  const bagUI = new BagAndMartUI('modal-container', inventory, playerParty, () => { saveCurrentGame(); }, () => { OverworldTickerCoordinator.triggerItemfinderScan(getTickerContext()); }, (steps, itemName) => {
+  const bagUI = new BagAndMartUI('modal-container', inventory, playerParty, saveCurrentGame, () => { OverworldTickerCoordinator.triggerItemfinderScan(getTickerContext()); }, (steps, itemName) => {
     mapManager.setRepelSteps(steps);
     if (overworldHUD) overworldHUD.showToast(`🛡️ ${itemName} active! Wild encounters warded off for ${steps} steps.`);
   });
@@ -258,7 +258,7 @@ async function bootstrap() {
     setCutsceneLocked: (locked) => { isCutsceneLocked = locked; },
     openDialogue: (pages, speaker, onComplete) => overworldHUD.openDialogue(pages, speaker, onComplete), triggerBattle,
   }));
-  const partyUI = new PartyManagementUI('modal-container', playerParty, () => { saveCurrentGame(); });
+  const partyUI = new PartyManagementUI('modal-container', playerParty, saveCurrentGame, inventory);
   partyUI.onUseFlash = (u) => useFlashFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
   const missionLogUI = new MissionLogUI('modal-container', missionManager);
   itemfinderHUD = new ItemfinderHUD('overworld-hud-container');

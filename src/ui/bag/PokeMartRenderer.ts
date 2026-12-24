@@ -32,14 +32,23 @@ export interface MartRendererContext {
 }
 
 export class PokeMartRenderer {
-  public static renderBallsTab(container: HTMLElement, inventory: BagInventory): void {
+  public static renderBallsTab(
+    container: HTMLElement,
+    inventory: BagInventory,
+    options?: {
+      renderPartyTargetSelector?: (container: HTMLElement) => void;
+      giveButton?: (ballId: string) => HTMLButtonElement | null;
+    }
+  ): void {
     container.innerHTML = '';
+
+    options?.renderPartyTargetSelector?.(container);
 
     const ballEntries = Object.entries(inventory.balls).filter(([, count]) => (count ?? 0) > 0) as Array<
       [PokeballId, number]
     >;
     if (ballEntries.length === 0) {
-      container.innerHTML = `<div style="text-align: center; color: #94a3b8; padding: 24px; font-family: 'Space Mono', monospace; font-size: 12px; background: #141E33; border: 1px dashed #22324F; border-radius: 10px; box-shadow: 0 3px 0 0 #070B14;">No Pokéballs in bag. Visit a Poké Mart to stock up!</div>`;
+      container.innerHTML += `<div style="text-align: center; color: #94a3b8; padding: 24px; font-family: 'Space Mono', monospace; font-size: 12px; background: #141E33; border: 1px dashed #22324F; border-radius: 10px; box-shadow: 0 3px 0 0 #070B14;">No Pokéballs in bag. Visit a Poké Mart to stock up!</div>`;
       return;
     }
 
@@ -64,6 +73,8 @@ export class PokeMartRenderer {
         <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #38BDF8;">x${count}</div>
       `;
 
+      const gBtn = options?.giveButton?.(ballId);
+      if (gBtn) card.appendChild(gBtn);
       container.appendChild(card);
     }
   }

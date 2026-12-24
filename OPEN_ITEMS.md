@@ -39,7 +39,8 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
   - Never set anywhere: `reached_lighthouse_summit` (`M07` step 1), `dark_cave_cleared` (`S06`), `kurt_crafted_ball` (`S07`), `won_bug_contest` (`S11`), `EVENT_GOT_MYSTIC_WATER` (`S14`).
 
 ## Noticed during triage, 2026-12-24
-- [ ] No player action gives or takes a held item: `heldItem` is only set by scripted gifts and trainers (searched `src/ui` and `src/world`). Items such as Amulet Coin or Leftovers from the Bag can never be held.
+- [x] Held item GIVE/TAKE implemented (2026-12-24, `src/core/heldItems.ts`, `src/ui/party/PartyItemPicker.ts`, `src/ui/bag/BagHeldItemActions.ts`, `tests/ui/heldItemsGiveTake.test.ts`): players can now give, swap (with YES/NO confirmation), and take held items (including Leftovers, Amulet Coin, Exp. Share, berries, Poké Balls, and Mail) from both the Party menu and the Bag, matching `.pokecrystal-ref/engine/pokemon/mon_menu.asm` and `engine/items/pack.asm`. Eggs cannot hold items, Mail must be removed before swapping, key items and reusable TMs/HMs are excluded, and `Escape` backs out of the Party item picker before closing the modal.
+- [ ] Live browser visual verification of the new Party menu and Bag GIVE/TAKE buttons and swap confirmation prompts (touch layout at mobile viewport width and keyboard focus order) has not been performed yet.
 - [ ] Extras to confirm with the user (ticked lists below were superseded, not approved): the `extra` arrays of `tests/world/originalMapEventsBaseline.json` (152), the people in `lavender_radio_tower_1f` (not scanned) and Giovanni's Master Ball.
 
 ## Rest-of-Kanto events, 2026-12-24
