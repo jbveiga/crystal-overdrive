@@ -166,6 +166,7 @@ const DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS = new Set([
   'dark_cave_violet_entrance',
   'ice_path_b1f',
   'mount_mortar_b1f',
+  'blackthorn_gym_2f',
 ]);
 
 function isStepWalled(m: MapData, x: number, y: number, dx: number, dy: number): boolean {

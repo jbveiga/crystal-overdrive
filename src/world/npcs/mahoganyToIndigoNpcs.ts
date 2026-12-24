@@ -358,8 +358,11 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     blackthorn_gym_2f: [
       makeNpc('blackthorn_gym_2f_boulder_1', 8, 2, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
-      makeNpc('blackthorn_gym_2f_boulder_2', 3, 7, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
-      makeNpc('blackthorn_gym_2f_boulder_3', 3, 15, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
+      makeNpc('blackthorn_gym_2f_boulder_2', 2, 3, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
+      makeNpc('blackthorn_gym_2f_boulder_3', 6, 16, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
+      makeNpc('blackthorn_gym_2f_boulder_4', 3, 3, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
+      makeNpc('blackthorn_gym_2f_boulder_5', 6, 1, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
+      makeNpc('blackthorn_gym_2f_boulder_6', 8, 14, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.'], { action: 'BLACKTHORN_BOULDER' }),
     ],
 
     blackthorn_gym_1f: [

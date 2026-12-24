@@ -406,6 +406,39 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
+      makeNpc('hiker_russell', 11, 8, 'DOWN', 'fat_man', '🥾 HIKER RUSSELL',
+        ["All right, then! I've decided. I'm not leaving until my POKéMON get tougher!"],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'hiker_russell',
+          trainerName: 'Hiker Russell',
+          visionRange: 1,
+          challengePages: ["You're headed to AZALEA, are you?", 'Let my POKéMON see if you are good enough to battle.'],
+          defeatPages: ['Oh, oh, oh!'],
+          trainerPokemon: { speciesId: 'geodude', level: 4, moves: ['tackle', 'defensecurl'] },
+          trainerTeam: [
+            { speciesId: 'geodude', level: 4, moves: ['tackle', 'defensecurl'] },
+            { speciesId: 'geodude', level: 6, moves: ['tackle', 'defensecurl', 'mudsport'] },
+            { speciesId: 'geodude', level: 8, moves: ['tackle', 'defensecurl', 'rockthrow'] },
+          ],
+        }
+      ),
+      makeNpc('firebreather_bill', 14, 19, 'UP', 'fat_man', '🔥 FIREBREATHER BILL',
+        ['On weekends, you can hear strange roars from deep in the cave.'],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'firebreather_bill',
+          trainerName: 'Firebreather Bill',
+          visionRange: 4,
+          challengePages: ["ZUBAT's SUPERSONIC keeps confusing my POKéMON.", "I'm seriously upset about that!"],
+          defeatPages: ['I flamed out!'],
+          trainerPokemon: { speciesId: 'koffing', level: 6, moves: ['poison_gas', 'tackle'] },
+          trainerTeam: [
+            { speciesId: 'koffing', level: 6, moves: ['poison_gas', 'tackle'] },
+            { speciesId: 'koffing', level: 6, moves: ['poison_gas', 'tackle'] },
+          ],
+        }
+      ),
     ],
     union_cave_b1f: [
       makeNpc('union_cave_b1f_boulder', 7, 10, 'DOWN', 'boulder', '🪨 BOULDER', ['A large boulder blocks the path.', 'A Pokémon with STRENGTH could shove it aside!'], { action: 'STRENGTH_BOULDER' }),
@@ -437,6 +470,37 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           trainerTeam: [
             { speciesId: 'marowak', level: 24, moves: ['boneclub', 'headbutt', 'leer', 'focusenergy'] },
             { speciesId: 'marowak', level: 24, moves: ['boneclub', 'headbutt', 'leer', 'focusenergy'] },
+          ],
+        }
+      ),
+      makeNpc('hiker_leonard', 16, 7, 'DOWN', 'fat_man', '🥾 HIKER LEONARD',
+        ["I live down here. You can, too, if you'd like. There's plenty of room, you see."],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'hiker_leonard',
+          trainerName: 'Hiker Leonard',
+          visionRange: 3,
+          challengePages: ['What do you know! A visitor!'],
+          defeatPages: ["Wahahah! You're a feisty one!"],
+          trainerPokemon: { speciesId: 'geodude', level: 23, moves: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'] },
+          trainerTeam: [
+            { speciesId: 'geodude', level: 23, moves: ['defensecurl', 'rockthrow', 'magnitude', 'selfdestruct'] },
+            { speciesId: 'machop', level: 25, moves: ['lowkick', 'leer', 'focusenergy', 'karatechop'] },
+          ],
+        }
+      ),
+      makeNpc('pokemaniac_calvin', 17, 30, 'LEFT', 'boy', '🎒 POKÉMANIAC CALVIN',
+        ['I should compile and announce my study findings. I might even become famous like PROF.ELM.'],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'pokemaniac_calvin',
+          trainerName: 'Pokemaniac Calvin',
+          visionRange: 3,
+          challengePages: ['I came all the way here to conduct my POKéMON research.', 'Let me demonstrate my findings in a real battle!'],
+          defeatPages: ['You demonstrated on me!'],
+          trainerPokemon: { speciesId: 'kangaskhan', level: 26, moves: ['cometpunch', 'leer', 'bite', 'tailwhip'] },
+          trainerTeam: [
+            { speciesId: 'kangaskhan', level: 26, moves: ['cometpunch', 'leer', 'bite', 'tailwhip'] },
           ],
         }
       ),
@@ -485,6 +549,21 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         ['Gyaoo!'],
         {
           action: 'LAPRAS_EVENT',
+        }
+      ),
+      makeNpc('ace_trainer_emma', 3, 30, 'UP', 'girl', '⭐ ACE TRAINER EMMA',
+        ["Just once a week, a POKéMON comes to the water's edge. I wanted to see that POKéMON…"],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'ace_trainer_emma',
+          trainerName: 'Ace Trainer Emma',
+          visionRange: 3,
+          challengePages: ["If the POKéMON I liked were there, I'd go anywhere.", "That's what a real trainer does."],
+          defeatPages: ["I'd rather pet my babies than this!"],
+          trainerPokemon: { speciesId: 'poliwhirl', level: 28, moves: ['bubble', 'hypnosis', 'watergun', 'doubleslap'] },
+          trainerTeam: [
+            { speciesId: 'poliwhirl', level: 28, moves: ['bubble', 'hypnosis', 'watergun', 'doubleslap'] },
+          ],
         }
       ),
     ],

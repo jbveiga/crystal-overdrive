@@ -182,7 +182,11 @@ describe('Fourth Johto pass over original map events', () => {
       const map = readMap(mapId);
       if (!map.warps?.length) continue;
       const people = getNpcsForMap(mapId, flagsFor(id));
-      const solid = new Set(people.filter((n) => !n.movementType || n.movementType === 'STILL').map((n) => `${n.x},${n.y}`));
+      const solid = new Set(
+        people
+          .filter((n) => (!n.movementType || n.movementType === 'STILL') && n.spriteType !== 'boulder')
+          .map((n) => `${n.x},${n.y}`)
+      );
       const seen = new Set<string>();
       const stack: Array<[number, number]> = map.warps.map((w) => [w.x, w.y]);
       while (stack.length) {

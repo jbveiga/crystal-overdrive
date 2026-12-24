@@ -12,6 +12,8 @@ import { PokemonFactory } from '../battle/PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EvolutionManager } from '../world/EvolutionManager';
 import { EvolutionSceneUI } from './EvolutionSceneUI';
+import { MoveReplacementModalUI } from './MoveReplacementModalUI';
+import { learnEvolutionMoves } from '../battle/state/PostBattleEvolutionHelper';
 import { createPartyFlashButton } from './partyFlashButton';
 import { TYPE_COLORS, STATUS_COLORS, ensureNeoKantoPartyStyles, renderPartyMemberSummaryHtml } from './styles/partyStylesAndSummary';
 import { renderPartyItemPicker, createPartyHeldItemButtons } from './party/PartyItemPicker';
@@ -400,7 +402,22 @@ export class PartyManagementUI {
             const res = await evoScene.play(pkmn, evoCandidate.targetSpeciesId);
             if (res.evolved) {
               this.onEvolved?.(pkmn.speciesId); // before the save in onPartyChanged
+              let lastMessage: string | null = null;
+              await learnEvolutionMoves(
+                pkmn,
+                (mon, moveData) =>
+                  new MoveReplacementModalUI(this.container.id || 'modal-container').open(mon, moveData),
+                (msg) => {
+                  lastMessage = msg;
+                }
+              );
               this.onPartyChanged?.();
+              this.open();
+              if (lastMessage) {
+                this.statusMessage = { text: lastMessage, isError: false };
+                this.render();
+              }
+              return;
             }
             this.open();
           });

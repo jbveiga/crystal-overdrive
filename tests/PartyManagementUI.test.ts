@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PartyManagementUI } from '../src/ui/PartyManagementUI';
+import { EvolutionSceneUI } from '../src/ui/EvolutionSceneUI';
+import { PokemonFactory } from '../src/battle/PokemonFactory';
 import type { PokemonInstance } from '../src/types/game';
 
 // Lightweight in-memory DOM mock for node environment
@@ -199,6 +201,8 @@ class MockDocument {
 const mockDoc = new MockDocument();
 (globalThis as any).document = mockDoc;
 (globalThis as any).window = globalThis;
+(globalThis as any).window.addEventListener = () => {};
+(globalThis as any).window.removeEventListener = () => {};
 
 function createMockPokemon(
   nickname: string,
@@ -355,5 +359,104 @@ describe('PartyManagementUI (Neo-Kanto Protocol & Interactive Verification)', ()
     closeBtn.click();
 
     expect(ui.isOpen()).toBe(false);
+  });
+
+  it('teaches evolved species level-up moves automatically when evolving from party menu with fewer than 4 moves', async () => {
+    const party = [createMockPokemon('CYNDAQUIL', 'cyndaquil', 14, 40, 40)];
+    const onPartyChanged = vi.fn();
+    const onEvolved = vi.fn();
+    const playSpy = vi.spyOn(EvolutionSceneUI.prototype, 'play').mockImplementation(async (mon, targetId) => {
+      mon.speciesId = targetId;
+      return { evolved: true, targetSpecies: targetId, newSpeciesId: targetId };
+    });
+    const movesSpy = vi.spyOn(PokemonFactory, 'getLearnableMovesAtLevel').mockResolvedValue(['flame-wheel']);
+    const moveDataSpy = vi.spyOn(PokemonFactory, 'getMoveData').mockReturnValue({
+      id: 'flame-wheel',
+      name: 'Flame Wheel',
+      type: 'Fire',
+      category: 'Physical',
+      power: 60,
+      accuracy: 100,
+      pp: 25,
+    } as any);
+
+    const ui = new PartyManagementUI('modal-container', party, onPartyChanged);
+    ui.onEvolved = onEvolved;
+    ui.open();
+
+    const card = mockDoc.querySelector('.party-slot-card') as MockElement;
+    card.click();
+
+    const evolveBtn = mockDoc.querySelector('.party-action-evolve-btn') as MockElement;
+    expect(evolveBtn).not.toBeNull();
+    evolveBtn.click();
+
+    await vi.waitFor(() => {
+      expect(onPartyChanged).toHaveBeenCalledTimes(1);
+    });
+
+    expect(onEvolved).toHaveBeenCalledWith('quilava');
+    expect(party[0].moves.some((m) => m.moveId === 'flame-wheel')).toBe(true);
+    const banner = mockDoc.querySelector('#party-prompt-banner') as MockElement;
+    expect(banner.innerText).toContain('Flame Wheel');
+
+    playSpy.mockRestore();
+    movesSpy.mockRestore();
+    moveDataSpy.mockRestore();
+  });
+
+  it('opens the real forget-a-move modal when evolving from party menu with 4 moves', async () => {
+    const pkmn = createMockPokemon('CYNDAQUIL', 'cyndaquil', 14, 40, 40);
+    pkmn.moves = [
+      { moveId: 'tackle', currentPp: 35, maxPp: 35 },
+      { moveId: 'growl', currentPp: 40, maxPp: 40 },
+      { moveId: 'ember', currentPp: 25, maxPp: 25 },
+      { moveId: 'leer', currentPp: 30, maxPp: 30 },
+    ];
+    const party = [pkmn];
+    const onPartyChanged = vi.fn();
+    const playSpy = vi.spyOn(EvolutionSceneUI.prototype, 'play').mockImplementation(async (mon, targetId) => {
+      mon.speciesId = targetId;
+      return { evolved: true, targetSpecies: targetId, newSpeciesId: targetId };
+    });
+    const movesSpy = vi.spyOn(PokemonFactory, 'getLearnableMovesAtLevel').mockResolvedValue(['flame-wheel']);
+    const moveDataSpy = vi.spyOn(PokemonFactory, 'getMoveData').mockImplementation((id: string) => ({
+      id,
+      name: id === 'flame-wheel' ? 'Flame Wheel' : id.toUpperCase(),
+      type: 'Fire',
+      category: 'Physical',
+      power: 60,
+      accuracy: 100,
+      pp: 25,
+    }) as any);
+
+    const ui = new PartyManagementUI('modal-container', party, onPartyChanged);
+    ui.open();
+
+    const card = mockDoc.querySelector('.party-slot-card') as MockElement;
+    card.click();
+    const evolveBtn = mockDoc.querySelector('.party-action-evolve-btn') as MockElement;
+    evolveBtn.click();
+
+    await vi.waitFor(() => {
+      expect(mockDoc.querySelector('.forget-slot-btn')).not.toBeNull();
+    });
+
+    const slotBtns = mockDoc.querySelectorAll('.forget-slot-btn');
+    expect(slotBtns.length).toBe(4);
+    // Replace slot 1 (growl) with Flame Wheel via real click
+    slotBtns[1].click();
+
+    await vi.waitFor(() => {
+      expect(onPartyChanged).toHaveBeenCalledTimes(1);
+    });
+
+    expect(pkmn.moves.map((m) => m.moveId)).toEqual(['tackle', 'flame-wheel', 'ember', 'leer']);
+    const banner = mockDoc.querySelector('#party-prompt-banner') as MockElement;
+    expect(banner.innerText).toContain('forgot GROWL and learned Flame Wheel');
+
+    playSpy.mockRestore();
+    movesSpy.mockRestore();
+    moveDataSpy.mockRestore();
   });
 });

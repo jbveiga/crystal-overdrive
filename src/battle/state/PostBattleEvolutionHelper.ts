@@ -5,6 +5,7 @@
  */
 
 import type { BattleSessionContext } from '../../types/gameContext';
+import type { MoveData, PokemonInstance } from '../../types/game';
 import { EvolutionManager } from '../../world/EvolutionManager';
 import { PokemonFactory } from '../PokemonFactory';
 
@@ -77,42 +78,56 @@ export async function runPostBattleEvolutions(ctx: BattleSessionContext): Promis
     // The original marks an evolved species seen and caught (engine/pokemon/evolve.asm)
     ctx.seenSpecies.add(member.speciesId);
     ctx.caughtSpecies.add(member.speciesId);
-    const evoMoves = await PokemonFactory.getLearnableMovesAtLevel(
-      member.speciesId,
-      member.level
-    );
-    for (const moveId of evoMoves) {
-      if (member.moves.some((m) => m.moveId === moveId)) continue;
-      const moveData = PokemonFactory.getMoveData(moveId);
-      if (member.moves.length < 4) {
-        member.moves.push({
+    await learnEvolutionMoves(member, ctx.openMoveReplacementModal, (msg) => {
+      ctx.overworldHUD.showToast(msg);
+    });
+  }
+}
+
+/**
+ * Offers an evolved Pokémon the moves its new species learns at its current level
+ * (engine/pokemon/evolve.asm LearnLevelMoves), prompting to replace a move when 4 are known.
+ */
+export async function learnEvolutionMoves(
+  member: PokemonInstance,
+  openMoveReplacementModal: (pokemon: PokemonInstance, moveData: MoveData) => Promise<number | null>,
+  onMessage?: (message: string) => void
+): Promise<void> {
+  const evoMoves = await PokemonFactory.getLearnableMovesAtLevel(
+    member.speciesId,
+    member.level
+  );
+  for (const moveId of evoMoves) {
+    if (member.moves.some((m) => m.moveId === moveId)) continue;
+    const moveData = PokemonFactory.getMoveData(moveId);
+    if (member.moves.length < 4) {
+      member.moves.push({
+        moveId: moveData.id,
+        currentPp: moveData.pp,
+        maxPp: moveData.pp,
+      });
+      onMessage?.(`✨ ${member.nickname} learned ${moveData.name}!`);
+    } else {
+      const chosenSlot = await openMoveReplacementModal(member, moveData);
+      if (chosenSlot !== null && chosenSlot >= 0 && chosenSlot < 4) {
+        const replacedMove = member.moves[chosenSlot];
+        let replacedName = replacedMove.moveId.toUpperCase();
+        try {
+          const replacedData = PokemonFactory.getMoveData(replacedMove.moveId);
+          replacedName = replacedData.name;
+        } catch {}
+        member.moves[chosenSlot] = {
           moveId: moveData.id,
           currentPp: moveData.pp,
           maxPp: moveData.pp,
-        });
-        ctx.overworldHUD.showToast(`✨ ${member.nickname} learned ${moveData.name}!`);
+        };
+        onMessage?.(
+          `✨ ${member.nickname} forgot ${replacedName} and learned ${moveData.name}!`
+        );
       } else {
-        const chosenSlot = await ctx.openMoveReplacementModal(member, moveData);
-        if (chosenSlot !== null && chosenSlot >= 0 && chosenSlot < 4) {
-          const replacedMove = member.moves[chosenSlot];
-          let replacedName = replacedMove.moveId.toUpperCase();
-          try {
-            const replacedData = PokemonFactory.getMoveData(replacedMove.moveId);
-            replacedName = replacedData.name;
-          } catch {}
-          member.moves[chosenSlot] = {
-            moveId: moveData.id,
-            currentPp: moveData.pp,
-            maxPp: moveData.pp,
-          };
-          ctx.overworldHUD.showToast(
-            `✨ ${member.nickname} forgot ${replacedName} and learned ${moveData.name}!`
-          );
-        } else {
-          ctx.overworldHUD.showToast(
-            `${member.nickname} did not learn ${moveData.name}.`
-          );
-        }
+        onMessage?.(
+          `${member.nickname} did not learn ${moveData.name}.`
+        );
       }
     }
   }
