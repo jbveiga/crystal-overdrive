@@ -358,6 +358,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       ),
     ],
     burned_tower_b1f: [
+      makeNpc('burned_tower_b1f_boulder', 17, 8, 'DOWN', 'boulder', '🪨 BOULDER', ['A large boulder blocks the path.', 'A Pokémon with STRENGTH could shove it aside!'], { action: 'STRENGTH_BOULDER' }),
       makeNpc('burned_raikou', 7, 3, 'DOWN', 'raikou', '⚡ RAIKOU',
         ['RAIKOU stands petrified like a statue atop the stone pedestal…'],
         { action: 'BEASTS_AWAKENING' }

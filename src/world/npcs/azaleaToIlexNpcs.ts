@@ -196,6 +196,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     slowpoke_well_b1f: [
+      makeNpc('slowpoke_well_b1f_boulder', 3, 2, 'DOWN', 'boulder', '🪨 BOULDER', ['A large boulder blocks the path.', 'A Pokémon with STRENGTH could shove it aside!'], { action: 'STRENGTH_BOULDER' }),
       makeNpc('rocket_grunt_1', 15, 7, 'DOWN', 'rocket_grunt_m', '⚡ ROCKET GRUNT', 
         ["Sure, we've been hacking the tails off SLOWPOKE and selling them. Everything we do is for profit. That's right! We're TEAM ROCKET, and we'll do anything for money!"],
         {

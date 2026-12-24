@@ -211,11 +211,14 @@ export function createEastJohtoQuestInteractions(): NpcInteractionRegistration[]
       handler: handleMortarSuperNerds,
     },
     {
-      // Ordinary Strength boulders (jumpstd StrengthBoulderScript in MountMortar1FInside.asm & MountMortarB1F.asm)
+      // Ordinary Strength boulders (jumpstd StrengthBoulderScript in MountMortar1FInside, MountMortarB1F,
+      // UnionCaveB1F, BurnedTowerB1F and SlowpokeWellB1F .asm)
       npcIds: [
         'mount_mortar_1f_inside_boulder',
         'mount_mortar_b1f_boulder',
-      ],
+        'union_cave_b1f_boulder',
+        'burned_tower_b1f_boulder',
+        'slowpoke_well_b1f_boulder',      ],
       handler: handleVictoryRoadBoulder,
     },
   ];

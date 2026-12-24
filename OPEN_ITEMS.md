@@ -22,7 +22,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
 - [x] Breeding: the Day Care follows the original gender rule (2026-12-24).
 - Goldenrod Game Corner: each prize Pokémon is given once, in order, with a money fallback, instead of a repeatable coin menu.
 - Systems: swarms, per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
-- People and objects: Union Cave trainers, 3 warehouse item balls, Strength boulders, the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
+- People and objects: Union Cave trainers, 3 warehouse item balls, some Strength boulders (see "Strength boulders, trainers and warehouse items, 2026-12-24"), the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 
 ### 3. Cosmetic (looks or wording)
 Stand-in sprites; placeholder or non-original lines (gym leaders, door guards, Santos's item); literal `<PLAYER>` on the Blackthorn Gym statues; missing animations, weather and screen effects; no day/night colours on Battle Tower Outside or on people; Battle HUD badges for screens; elevator title in Celadon; `bgm_battle_tower_lobby` not synthesized.
@@ -32,6 +32,14 @@ Every unticked "live browser / not tried in the running game / screen reader / n
 
 ### Not player-facing
 TypeScript `strict`, type errors in `tests/`, test-only contradictions and leftovers (`tests/world/zz_tmp_pair.test.ts`), generator scripts, unvendored source files, and "extras to confirm". `tests/` type errors have grown to 178. The current extras list is the `extra` arrays of `tests/world/originalMapEventsBaseline.json`, plus Lavender Radio Tower 1F (not scanned) and Giovanni's Master Ball.
+
+## Strength boulders, trainers and warehouse items, 2026-12-24
+- [x] Added the original Strength boulders at Union Cave B1F `(7,10)`, Burned Tower B1F `(17,8)` and Slowpoke Well B1F `(3,2)` (`tests/world/originalStrengthBoulders.test.ts`). The Burned Tower one now closes TM Endure until pushed. Live browser check not run.
+- [ ] Cianwood Gym boulders `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)`: they work (Chuck is reachable by pushing), but need a written test exception. `tests/world/cianwoodGymChuck.test.ts:55` pins 6 NPCs (would be 10), its line 72 sprite list has no `boulder`, and `tests/world/playthroughMortyToClair.test.ts:582` (story replay) fails because the replay does not push boulders.
+- [ ] Whirl Island B1F boulder `(23,26)`: on our layout it separates warp `(9,31)` from `(23,31)` and `(31,29)`, and Strength pushes do not restore the way from `(9,31)` (also with the added lore sage ignored). The layout must be fixed first.
+- [ ] Blackthorn Gym 2F: the original has 6 boulders at `(8,2)`, `(2,3)`, `(6,16)`, `(3,3)`, `(6,1)`, `(8,14)`; we have 3, two of them at other tiles. `tests/world/blackthornGymAndDragonDen.test.ts:381` pins 3; needs a test exception and a rework of the drop puzzle.
+- [ ] Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F): needs a written exception for `tests/UnionCaveMapping.test.ts:222,234,246,257` (3 → 5, 2 → 4, 2 → 3, 7 → 12).
+- [ ] Warehouse item balls TM Sleep Talk `(13,9)`, Max Ether `(18,15)`, Ultra Ball `(2,1)`: needs a written exception for `tests/OverworldItems.test.ts:92,99,104` (173 → 176, 173 → 176, 140 → 143). `(2,1)` is also a warp in our warehouse layout.
 
 ## Mission log flags audit, 2026-12-24
 - [x] Fixed `power_restored_to_kanto` (`M14` completion / step 3, `S20` unlock, `S21` unlock): `CeruleanPowerPlantAndMistyInteractions.ts` now sets `power_restored_to_kanto` alongside `EVENT_RESTORED_POWER_TO_KANTO` / `power_plant_restored` and calls `ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags)`; `SaveStateReconciler.hydrateGameState` backfills `power_restored_to_kanto` for older saves carrying either legacy flag. Verified with `tests/world/powerRestoredMissionFlag.test.ts` (5 tests, real `KeyZ` input on `power_plant.json`, real `MissionLogUI` tab clicks, and save-backfill matrix). Live browser check not run.
