@@ -275,21 +275,39 @@ export function applyJumpKickCrash(
   }
 }
 
-/**
- * Returns true if the Pokémon has no usable move with PP > 0 (must use Struggle).
- * Matches CheckPlayerHasUsableMoves (core.asm:5741) and AI fallback (core.asm:5933).
- */
-export function hasNoUsableMoves(pkmn: PokemonInstance): boolean {
-  if (!pkmn.moves || pkmn.moves.length === 0) return true;
-  return pkmn.moves.every((m) => (m.currentPp ?? 0) <= 0);
+function isUsableMove(slot: PokemonInstance['moves'][number], volatile?: VolatileState): boolean {
+  const disabled = (volatile?.disableTurns ?? 0) > 0 && volatile?.disabledMoveId === slot.moveId;
+  return (slot.currentPp ?? 0) > 0 && !disabled;
 }
 
 /**
- * Returns the given moveId if the Pokémon has usable PP, otherwise 'struggle'.
+ * True if no move both has PP and is not disabled (must use Struggle).
+ * Matches CheckPlayerHasUsableMoves (core.asm:5741) and ParseEnemyAction (core.asm:5933).
  */
-export function resolveMoveIdOrStruggle(pkmn: PokemonInstance, moveId: string): string {
-  if (hasNoUsableMoves(pkmn)) {
-    return 'struggle';
-  }
-  return moveId;
+export function hasNoUsableMoves(pkmn: PokemonInstance, volatile?: VolatileState): boolean {
+  if (!pkmn.moves || pkmn.moves.length === 0) return true;
+  return pkmn.moves.every((m) => !isUsableMove(m, volatile));
+}
+
+/**
+ * Returns 'struggle' when no move has PP, or when the chosen move is empty and the only PP left is
+ * on the disabled move. Otherwise the given moveId.
+ */
+export function resolveMoveIdOrStruggle(
+  pkmn: PokemonInstance,
+  moveId: string,
+  volatile?: VolatileState
+): string {
+  const chosenIsEmpty = pkmn.moves.some((m) => m.moveId === moveId && m.currentPp <= 0);
+  return hasNoUsableMoves(pkmn) || (chosenIsEmpty && hasNoUsableMoves(pkmn, volatile)) ? 'struggle' : moveId;
+}
+
+/** A foe's random pick for item, ball, run and switch turns: only a move with PP, else Struggle. */
+export function pickRandomEnemyMoveId(
+  pkmn: PokemonInstance,
+  volatile: VolatileState | undefined,
+  rng: () => number
+): string {
+  const usable = pkmn.moves.filter((m) => isUsableMove(m, volatile));
+  return usable.length > 0 ? usable[Math.floor(rng() * usable.length)].moveId : 'struggle';
 }

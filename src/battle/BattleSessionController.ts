@@ -27,7 +27,7 @@ import {
   recordLegendaryEncounterResolution,
   runPostBattleEvolutions,
 } from './state/PostBattleEvolutionHelper';
-import { getForcedFightMove, isBattleMenuSkipped, spendRolloutPp } from './state/MultiTurnMoves';
+import { getBattleForcedMove, isBattleMenuSkipped } from './state/MultiTurnMoves';
 
 export class BattleSessionController {
   /**
@@ -124,6 +124,7 @@ export class BattleSessionController {
       activePlayerPokemon = ctx.playerParty.find((p) => !p.isEgg) || ctx.playerParty[0];
     }
     const teams = { playerParty: ctx.playerParty, enemyParty: options.isTrainer ? (options.trainerTeam ?? [opponentPokemon]) : undefined };
+    if (options.isRoamer) for (const m of opponentPokemon.moves) m.currentPp = m.maxPp; // `roam_struct` keeps no PP
     let battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, options.isRoamer, options.doubleConfig), teams);
     battleSM.battleType = options.battleType;
     if (options.isTrainer) {
@@ -193,7 +194,7 @@ export class BattleSessionController {
         opponentPokemon,
         {
           onMoveSelected: async (moveId: string) => {
-            const result = battleSM.executeRound({ type: 'FIGHT', moveId });
+            const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true });
             await playTurnEventsAndFinishCheck(result);
           },
           onDoubleMovesSelected: async (
@@ -203,7 +204,7 @@ export class BattleSessionController {
             slot2Target?: 0 | 1
           ) => {
             const result = battleSM.executeDoubleRound(
-              { type: 'FIGHT', moveId: slot1MoveId, targetSlot: slot1Target ?? 0 },
+              { type: 'FIGHT', moveId: slot1MoveId, targetSlot: slot1Target ?? 0, ppSpent: true },
               slot2MoveId
                 ? { type: 'FIGHT', moveId: slot2MoveId, targetSlot: slot2Target ?? 1 }
                 : undefined
@@ -266,7 +267,7 @@ export class BattleSessionController {
             await playTurnEventsAndFinishCheck(result);
           },
           getForcedMove: (uid: string) =>
-            getForcedFightMove(battleSM.volatiles.get(uid), battleSM.getLockedMoveId(uid)),
+            getBattleForcedMove(battleSM, uid),
           onRunSelected: async () => {
             if (options.isTrainer) {
               await ctx.battleHUD.showMessage("No! There's no running from a Trainer battle!");
@@ -686,7 +687,6 @@ export class BattleSessionController {
       const active = [battleSM.playerPokemon, battleSM.isDoubleBattle ? battleSM.playerPartner : undefined]
         .filter((p): p is PokemonInstance => Boolean(p && p.currentHp > 0));
       if (active.length > 0 && active.every((p) => isBattleMenuSkipped(battleSM.volatiles.get(p.uid)))) {
-        for (const p of active) spendRolloutPp(p, battleSM.volatiles.get(p.uid));
         await playTurnEventsAndFinishCheck(battleSM.executeRound({ type: 'FIGHT' }));
       } else {
         ctx.battleHUD.showActionMenu();

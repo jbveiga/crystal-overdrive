@@ -20,7 +20,7 @@ import { PokemonFactory } from '../PokemonFactory';
 import { getVolatile, resetVolatile, restoreVolatileBackups, type VolatileState } from './VolatileStatus';
 import { applySpikesOnSwitch } from './ResidualAndHazardMoves';
 import { hasAmuletCoin } from './HeldItemEffects';
-import { resolveMoveIdOrStruggle } from './SpecialOutcomeMoves';
+import { pickRandomEnemyMoveId } from './SpecialOutcomeMoves';
 
 /** Status moves handled before standard status/damage resolution. */
 export const DISRUPTION_MOVE_IDS: ReadonlySet<string> = new Set([
@@ -459,16 +459,10 @@ export function executePlayerSwitchRound({
     };
   }
   // Pick enemy's move before switching so Pursuit can intercept the outgoing Pokémon (core.asm:4157)
-  const enemyMoves = state.enemyPokemon.moves;
   const enemyLocked = state.getLockedMoveId(state.enemyPokemon.uid);
-  const rawEnemyMoveId =
+  const enemyMoveId =
     enemyLocked ??
-    (enemyMoves.length > 0
-      ? enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId
-      : 'struggle');
-  const enemyMoveId = enemyLocked
-    ? rawEnemyMoveId
-    : resolveMoveIdOrStruggle(state.enemyPokemon, rawEnemyMoveId);
+    pickRandomEnemyMoveId(state.enemyPokemon, state.volatiles.get(state.enemyPokemon.uid), Math.random);
   const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
 
   if (enemyMove.id === 'pursuit') {

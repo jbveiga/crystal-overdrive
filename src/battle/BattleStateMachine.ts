@@ -143,6 +143,7 @@ export class BattleStateMachine {
     }
   }
 
+  private lockedAtRoundStart: string[] = []; // the menu spends the player's PP, except for these
   public getLockedMoveId(uid: string): string | null {
     const multi = getLockedMoveId(this.volatiles, uid);
     if (multi) return multi;
@@ -205,6 +206,7 @@ export class BattleStateMachine {
     }
 
     this.turnCount++;
+    this.lockedAtRoundStart = [this.playerPokemon, this.playerPartner].map((p) => (p && this.getLockedMoveId(p.uid) ? p.uid : ''));
     this.hitsTaken.clear();
     clearAllFlinch(this.volatiles);
     clearEndOfTurnProtectAndEndure(this.volatiles);
@@ -239,6 +241,7 @@ export class BattleStateMachine {
         playerPokemon: this.playerPokemon,
         enemyPokemon: this.enemyPokemon,
         playerVolatiles: this.volatiles.get(this.playerPokemon.uid),
+        enemyVolatiles: this.volatiles.get(this.enemyPokemon.uid),
         rng: this.rng,
         events,
         calculateEscapeSuccess: (rng) => this.calculateEscapeSuccess(rng),
@@ -282,6 +285,7 @@ export class BattleStateMachine {
         isRoamer: this.isRoamer,
         playerPokemon: this.playerPokemon,
         enemyPokemon: this.enemyPokemon,
+        enemyVolatiles: this.volatiles.get(this.enemyPokemon.uid),
         playerAction,
         events,
         executeMove: (attacker, defender, move, evts) =>
@@ -302,6 +306,7 @@ export class BattleStateMachine {
         stadiumRules: this.stadiumRules,
         playerPokemon: this.playerPokemon,
         enemyPokemon: this.enemyPokemon,
+        enemyVolatiles: this.volatiles.get(this.enemyPokemon.uid),
         playerAction,
         events,
         executeMove: (attacker, defender, move, evts) =>
@@ -355,7 +360,7 @@ export class BattleStateMachine {
         : enemyLockedMoveId ?? chooseEnemyMoveId(createEnemyAiView(this));
     const enemyMoveId = enemyLockedMoveId
       ? rawEnemyMoveId
-      : resolveMoveIdOrStruggle(this.enemyPokemon, rawEnemyMoveId);
+      : resolveMoveIdOrStruggle(this.enemyPokemon, rawEnemyMoveId, this.volatiles.get(this.enemyPokemon.uid));
     const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
 
     // 5. Resolve Turn Order (Priority > Effective Speed [Stat Stage + PAR 0.5x] > 50/50 Coin flip)
@@ -364,9 +369,8 @@ export class BattleStateMachine {
     if (playerLockedMoveId) {
       playerMove = PokemonFactory.getMoveData(playerLockedMoveId);
     } else if (playerAction.moveId) {
-      playerMove = PokemonFactory.getMoveData(
-        resolveMoveIdOrStruggle(this.playerPokemon, playerAction.moveId)
-      );
+      // A menu pick already spent its PP, so a last PP must not turn into Struggle
+      playerMove = PokemonFactory.getMoveData(playerAction.ppSpent ? playerAction.moveId : resolveMoveIdOrStruggle(this.playerPokemon, playerAction.moveId));
     } else if (isMustRecharge(this.volatiles, this.playerPokemon.uid)) {
       playerMove = PokemonFactory.getMoveData('hyperbeam');
     }
@@ -698,6 +702,7 @@ export class BattleStateMachine {
 
     executeCombatMove({
       attacker, defender, move, events, spreadMultiplier,
+      spendPp: !isAttackerPlayerSide || this.lockedAtRoundStart.includes(attacker.uid),
       furyCutterStreaks: this.furyCutterStreaks,
       weather: this.weatherState.weather,
       weatherState: this.weatherState,

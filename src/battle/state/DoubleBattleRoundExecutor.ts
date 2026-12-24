@@ -127,7 +127,13 @@ export function executeDoubleRoundForBattleState(
   ): QueuedCombatTurn => ({
     attacker,
     isPlayerSide,
-    move: PokemonFactory.getMoveData(lockedMove(attacker) ?? resolveMoveIdOrStruggle(attacker, moveId)),
+    move: PokemonFactory.getMoveData(
+      lockedMove(attacker) ??
+        // The menu has already spent the player's PP (see BattleStateMachine.executeRound)
+        (isPlayerSide && playerAction.ppSpent
+          ? moveId
+          : resolveMoveIdOrStruggle(attacker, moveId, isPlayerSide ? undefined : bsm.volatiles.get(attacker.uid)))
+    ),
     preferredTargetSlot,
     quickClaw: rollQuickClaw(attacker),
     tieBreak: Math.random(),
