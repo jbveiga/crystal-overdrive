@@ -1,7 +1,7 @@
 /**
  * @fileoverview Friendship gained and lost by levelling up, walking and fainting, pure logic.
  * @module core/friendship
- * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, applyStepFriendship, applyFaintFriendship
+ * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, gainVitaminFriendship, applyStepFriendship, applyFaintFriendship
  * @layer core
  *
  * Follows Pokémon Crystal's data/events/happiness_changes.asm.
@@ -38,6 +38,11 @@ export function gainLearnMoveFriendship(pokemon: PokemonInstance): void {
 /** HAPPINESS_GROOMING (Daisy): +3, +3, +1. */
 export function gainGroomingFriendship(pokemon: PokemonInstance): void {
   change(pokemon, [3, 3, 1]);
+}
+
+/** HAPPINESS_USEDITEM (a vitamin): +5, +3, +2. */
+export function gainVitaminFriendship(pokemon: PokemonInstance): void {
+  change(pokemon, [5, 3, 2]);
 }
 
 /** Once per EXP award that raised the level. */
