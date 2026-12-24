@@ -21,6 +21,10 @@ import { clearAllBrokenRocks, isRockBroken, markRockBroken } from '../../src/wor
 import { GameClock } from '../../src/core/GameClock';
 import { OverworldHUD } from '../../src/ui/OverworldHUD';
 import { OverworldTouchAndKeyController } from '../../src/ui/hud/OverworldTouchAndKeyController';
+import { SaveStateReconciler } from '../../src/core/SaveStateReconciler';
+import { SaveManager } from '../../src/core/SaveManager';
+import { StorageManager } from '../../src/world/StorageManager';
+import { createInteractHandler } from '../../src/ui/overworldHudBoot';
 import { installMockDomGlobals, resetDefaultContainers, type MockDocument } from '../helpers/MockDomEnv';
 
 const root = path.resolve(__dirname, '../..');
@@ -63,12 +67,14 @@ function world(mapId: string, x: number, y: number) {
     rootElement: { querySelector: () => null } as unknown as HTMLElement,
     isDialogueOpen: () => hud.isDialogueOpen(),
     isVisible: () => true,
+    onInteract: () => interact(),
   });
+  let interact = (): void => {};
   keys.initDOM();
   globalThis.window = previousWindow;
 
   const mapManager = new MapManager();
-  for (const id of ['route_3', 'route_4', 'mount_moon', 'mount_moon_square']) mapManager.registerMap(loadMap(id));
+  for (const id of ['route_3', 'route_4', 'mount_moon', 'mount_moon_square', 'mount_moon_gift_shop']) mapManager.registerMap(loadMap(id));
   mapManager.setCurrentMap(mapId);
   const npcsByMap = createNpcsByMap();
   const storyFlags = new TrackedStoryFlagSet();
@@ -146,7 +152,24 @@ function world(mapId: string, x: number, y: number) {
     await wait();
   };
   const person = (map: string, id: string) => people(map).find((n) => n.id === id);
-  return { ctx, hud, mapManager, player, storyFlags, party, items, battle, save, lock, gameClock, step, wait, read, enter, people, person };
+  const given: string[] = [];
+  const talk = {
+    playerName: 'GOLD', playerParty: party, storyFlags, defeatedTrainers: new Set<string>(), player, setCutsceneLocked,
+    getOppositeDirection: () => 'DOWN', triggerBattle: battle, showToast: noop,
+    openDialogue: (p: string[], s?: string, c?: () => void) => hud.openDialogue(p, s, c),
+    openChoiceDialogue: (p: string[], s: string, c: (v: any) => void) => hud.openChoiceDialogue(p, s, c),
+  } as any;
+  interact = createInteractHandler({
+    getGameState: () => 'OVERWORLD', isCutsceneLocked: () => lock.on, player, mapManager, overworldHUD: hud,
+    populateWorldNpcs: (map) => people(map.id), getNpcInteractionContext: () => talk,
+    getFieldObstacleContext: () => ({
+      ...talk, mapManager, overworldItemManager: items, isItemfinderActive: () => false, saveCurrentGame: save,
+      addOverworldItemToInventory: (id: string) => given.push(id),
+    }) as any,
+  });
+  /** The A button, as the keyboard sends it. */
+  const pressA = () => key('keydown', 'KeyZ');
+  return { pressA, given, ctx, hud, mapManager, player, storyFlags, party, items, battle, save, lock, gameClock, step, wait, read, enter, people, person };
 }
 
 /** The RIVAL2 parties of data/trainers/parties.asm, in trainer constant order. */
@@ -294,5 +317,154 @@ describe('Mt. Moon Square Clefairy dance (maps/MountMoonSquare.asm)', () => {
     expect(again()).toBe(true);
     await w.wait();
     expect(w.lock.on).toBe(false);
+  });
+});
+
+describe('Mt. Moon Square rock and Moon Stone appear only with the dance (maps/MountMoonSquare.asm)', () => {
+  const doors = ['mount_moon', 'mount_moon_gift_shop'].flatMap((from) =>
+    loadMap(from).warps.filter((w) => w.targetMapId === 'mount_moon_square').map((warp) => ({ from, x: warp.x, y: warp.y, warp })),
+  );
+
+  it('has all four ways into the square', () => {
+    expect(doors.map((d) => d.from)).toEqual(['mount_moon', 'mount_moon', 'mount_moon_gift_shop', 'mount_moon_gift_shop']);
+  });
+
+  it.each(doors)('in from $from ($x,$y): no rock, dance, smash, pick up, hidden again next visit', async ({ from, warp }) => {
+    const w = world(from, warp.x, warp.y);
+    w.gameClock.setSimulatedDayOfWeek(0);
+    w.gameClock.setSimulatedHour(20);
+    w.party.push(PokemonFactory.create('geodude', 18, ['rocksmash']));
+    const rock = () => w.person('mount_moon_square', 'mount_moon_square_rock_1');
+    const radar = () => w.items.getHiddenItemsForMap('mount_moon_square', w.storyFlags).map((h) => h.itemId);
+    const at = () => ({ x: w.player.x, y: w.player.y });
+    const stand = (y: number) =>
+      Object.assign(w.player, { x: 7, y, gridX: 7, gridY: y, renderX: 7, renderY: y, targetX: 7, targetY: y });
+    /** Arrow keys up column 7 to the tile under the rock. */
+    const walkUpFrom = (y: number) => {
+      stand(y);
+      for (let i = y; i > 8; i--) w.step('ArrowUp');
+      expect(at()).toEqual({ x: 7, y: 8 });
+    };
+
+    // No dance (Sunday): nothing to smash or find on (7,7).
+    await w.enter(warp);
+    expect(rock()).toBeUndefined();
+    expect(radar()).toEqual([]);
+    walkUpFrom(12);
+    w.pressA();
+    expect(w.hud.isDialogueOpen()).toBe(false);
+    expect(w.given).toEqual([]);
+
+    w.gameClock.setSimulatedDayOfWeek(1);
+    stand(12);
+    w.step('ArrowUp');
+    expect(w.lock.on).toBe(true);
+    await w.wait();
+    expect(rock()).toMatchObject({ x: 7, y: 7 });
+    expect(radar()).toEqual(['moon_stone']);
+
+    // Continuing a save runs no map callbacks: the calls main.ts makes at boot keep both.
+    Warps.resetMapNpcsToOrigin(w.ctx, 'mount_moon_square');
+    Warps.applyMapStoryMutations(w.ctx, w.mapManager.getCurrentMap());
+    expect(rock()).toBeDefined();
+    expect(radar()).toEqual(['moon_stone']);
+
+    walkUpFrom(10);
+    w.step('ArrowUp'); // the rock is solid
+    expect(at()).toEqual({ x: 7, y: 8 });
+    w.pressA();
+    for (let i = 0; i < 4 && (doc.getElementById('dialogue-choice-box') as any).style.display !== 'flex'; i++) {
+      doc.getElementById('dialogue-box')!.click();
+    }
+    doc.getElementById('dialogue-choice-yes')!.click();
+    expect(w.read().join(' ')).toContain('used ROCK SMASH!');
+    expect(rock()).toBeUndefined();
+    expect(w.lock.on).toBe(false);
+    expect(w.given).toEqual([]);
+
+    w.pressA();
+    expect(w.read().join(' ')).toContain('GOLD found');
+    expect(w.given).toEqual(['moon_stone']);
+
+    // The next visit hides both again.
+    w.mapManager.setCurrentMap(from);
+    await w.enter(warp);
+    expect(rock()).toBeUndefined();
+    walkUpFrom(10);
+    w.pressA();
+    expect(w.given).toEqual(['moon_stone']);
+  });
+
+  /** The game's own save snapshot, through JSON, loaded into a fresh world with the boot calls of main.ts. */
+  function saveAndContinue(w: ReturnType<typeof world>) {
+    const boxManager = { getState: () => StorageManager.createDefaultStorage([]), setState: () => {} };
+    const managers = {
+      missionManager: { serialize: () => ({}), deserialize: () => {}, reconcileStarterState: () => {} },
+      roamingManager: { getAllRoamers: () => [], awakenBeasts: () => {}, sleepBeasts: () => {} },
+      gameClock: { playerSpeed: 1 as const, battleSpeed: 1 as const },
+      gameOptions: SaveManager.getDefaultOptions(),
+      inventory: { balls: {}, tms: [], money: 0, badges: [] },
+    };
+    const save = SaveStateReconciler.createSaveSnapshot({
+      ...managers, playTimeSeconds: 0, playerName: 'GOLD', playerGender: 'BOY', rivalName: 'SILVER',
+      player: w.player, mapId: 'mount_moon_square', playerParty: w.party, boxManager, defeatedTrainers: new Set(),
+      storyFlags: w.storyFlags, seenSpecies: new Set(), overworldItemManager: w.items,
+      dayCareManager: undefined, kurtCraftingManager: undefined, bugContestManager: undefined,
+    });
+    clearAllBrokenRocks(); // a page reload
+    resetDefaultContainers(doc);
+    const next = world('mount_moon_square', 7, 8);
+    SaveStateReconciler.hydrateGameState(JSON.parse(JSON.stringify(save)), {
+      ...managers, playTimeSeconds: { val: 0 }, playerName: { val: '' }, playerGender: { val: 'BOY' }, rivalName: { val: '' },
+      playerParty: next.party, boxManager, defeatedTrainers: new Set(), storyFlags: next.storyFlags,
+      seenSpecies: new Set(), overworldItemManager: next.items,
+    });
+    Warps.resetMapNpcsToOrigin(next.ctx, 'mount_moon_square');
+    Warps.applyMapStoryMutations(next.ctx, next.mapManager.getCurrentMap());
+    next.player.direction = 'UP';
+    return next;
+  }
+
+  /** The A key on the rock, YES, then the A key on the uncovered tile. */
+  function smashAndPress(w: ReturnType<typeof world>) {
+    w.pressA();
+    for (let i = 0; i < 4 && (doc.getElementById('dialogue-choice-box') as any).style.display !== 'flex'; i++) {
+      doc.getElementById('dialogue-box')!.click();
+    }
+    doc.getElementById('dialogue-choice-yes')!.click();
+    w.read();
+    w.pressA();
+    w.read();
+  }
+
+  it('keeps the rock and stone over save and continue, and keeps a taken stone taken', async () => {
+    const first = world('mount_moon', 7, 8);
+    first.gameClock.setSimulatedDayOfWeek(1);
+    first.gameClock.setSimulatedHour(20);
+    first.party.push(PokemonFactory.create('geodude', 18, ['rocksmash']));
+    await first.enter(doors[0].warp);
+    Object.assign(first.player, { x: 7, y: 12, gridX: 7, gridY: 12, renderX: 7, renderY: 12, targetX: 7, targetY: 12 });
+    first.step('ArrowUp');
+    await first.wait();
+
+    const danced = saveAndContinue(first);
+    expect(danced.person('mount_moon_square', 'mount_moon_square_rock_1')).toBeDefined();
+    smashAndPress(danced);
+    expect(danced.given).toEqual(['moon_stone']);
+
+    const taken = saveAndContinue(danced);
+    smashAndPress(taken);
+    expect(taken.given).toEqual([]);
+  });
+
+  it('gives nothing on continuing an older save that had already taken the stone', () => {
+    const old = world('mount_moon_square', 7, 8);
+    old.party.push(PokemonFactory.create('geodude', 18, ['rocksmash']));
+    old.items.collectItem(STONE);
+    old.storyFlags.add(STONE);
+    const loaded = saveAndContinue(old);
+    expect(loaded.person('mount_moon_square', 'mount_moon_square_rock_1')).toBeDefined();
+    smashAndPress(loaded);
+    expect(loaded.given).toEqual([]);
   });
 });

@@ -28,6 +28,7 @@ import {
   B1F_BLOCKED_OFF_FLAG,
   applyGoldenrodDeptStoreB1FLayout,
 } from './goldenrodDeptStoreB1F';
+import { hideMountMoonSquareRockAndStone } from './MountMoonCutscenes';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
@@ -436,6 +437,7 @@ export class OverworldWarpAndMapTransitionController {
         const landmark = resolveCurrentLandmark(targetMap.id);
         if (landmark) visitedMaps.add(landmark.id);
         missionManager.registerMapEntry(targetMap.id, storyFlags);
+        if (targetMap.id === 'mount_moon_square') hideMountMoonSquareRockAndStone(ctx);
         this.resetMapNpcsToOrigin(ctx, targetMap.id);
         if (targetMap.id.endsWith('_poke_center')) {
           setLastVisitedPokecenter({

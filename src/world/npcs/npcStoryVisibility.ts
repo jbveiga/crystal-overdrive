@@ -21,6 +21,9 @@ export function isNpcActiveForStoryFlags(
     return false;
   }
 
+  // Appears only with that visit's Clefairy dance (MountMoonCutscenes).
+  if (npcId === 'mount_moon_square_rock_1') return !storyFlags.has('EVENT_MT_MOON_SQUARE_ROCK');
+
   // Goldenrod Move Tutor: one person, outside or inside the Game Corner (syncMoveTutorPresence).
   if (npcId === 'goldenrod_city_move_tutor') return storyFlags.has('EVENT_GOLDENROD_MOVE_TUTOR_OUTSIDE');
   if (npcId === 'goldenrod_game_corner_move_tutor') return !storyFlags.has('EVENT_GOLDENROD_MOVE_TUTOR_OUTSIDE');
