@@ -36,6 +36,8 @@ export class PartyManagementUI {
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
   /** FLASH from the party menu; returns why it cannot be used, or null once it has started. */
   public onUseFlash?: (user: PokemonInstance) => string | null;
+  /** Records an evolved species in the Pokédex (`evolve.asm` `SetSeenAndCaughtMon`). */
+  public onEvolved?: (speciesId: string) => void;
 
   constructor(
     containerId: string = 'modal-container',
@@ -397,6 +399,7 @@ export class PartyManagementUI {
             const evoScene = new EvolutionSceneUI(this.container.id || 'modal-container');
             const res = await evoScene.play(pkmn, evoCandidate.targetSpeciesId);
             if (res.evolved) {
+              this.onEvolved?.(pkmn.speciesId); // before the save in onPartyChanged
               this.onPartyChanged?.();
             }
             this.open();

@@ -8,6 +8,7 @@
  */
 
 import { openDB, type IDBPDatabase } from 'idb';
+import { moveSmokeBallToItems } from './heldItems';
 import type {
   PokemonInstance,
   RoamerState,
@@ -239,6 +240,7 @@ export class SaveStateReconciler {
     state.inventory.berries = rawInv?.berries && typeof rawInv.berries === 'object' && !Array.isArray(rawInv.berries) ? rawInv.berries : {};
     state.inventory.keyItems = Array.isArray(rawInv?.keyItems) ? rawInv.keyItems : [];
     state.inventory.tms = Array.isArray(rawInv?.tms) ? rawInv.tms : [];
+    moveSmokeBallToItems(state.inventory);
     state.inventory.money = typeof existingSave.player.money === 'number' && Number.isFinite(existingSave.player.money)
       ? Math.max(0, Math.floor(existingSave.player.money))
       : 3000;

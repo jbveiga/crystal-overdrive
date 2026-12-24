@@ -286,7 +286,7 @@ export class OverworldItemManager {
   public static resolveItemPocket(itemId: string): ItemPocket {
     const norm = itemId.toLowerCase().replace(/_/g, '-');
     if (norm.startsWith('tm') || norm.startsWith('hm')) return 'TMS';
-    if (norm.endsWith('-ball')) return 'BALLS';
+    if (norm.endsWith('-ball') && norm !== 'smoke-ball') return 'BALLS'; // Smoke Ball is a held item (attributes.asm: ITEM)
     if (norm.includes('berry') || norm.includes('apricorn')) return 'BERRIES';
     if (
       norm === 'machine-part' ||

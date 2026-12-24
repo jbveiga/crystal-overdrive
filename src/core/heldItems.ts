@@ -162,6 +162,19 @@ export function resolveHeldItemPocket(
   return 'items';
 }
 
+/** Older saves filed the Smoke Ball with the Poké Balls; move it to the Items pocket. */
+export function moveSmokeBallToItems(inventory: HeldItemInventory): void {
+  const balls = inventory.balls as Record<string, number | undefined> | undefined;
+  if (!balls) return;
+  for (const id of Object.keys(balls)) {
+    if (normalizeHeldItemKey(id) !== 'smoke-ball') continue;
+    const items = (inventory.items ??= {}) as Record<string, number | undefined>;
+    const total = (items['smoke-ball'] ?? 0) + (balls[id] ?? 0);
+    if (total > 0) items['smoke-ball'] = total;
+    delete balls[id];
+  }
+}
+
 export function getHoldableBagItems(
   inventory: HeldItemInventory,
   formatName: (id: string) => string = (id) => id
