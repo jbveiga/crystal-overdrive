@@ -941,7 +941,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `stairLedges.ts` / `MapManager.ts` / `dance_theater.json` | `tests/world/danceTheaterStage.test.ts` | 16 | ✅ Covered | The stair cells are the only original hop tiles with floor behind them, on every map; arrow keys with the real NPCs: both stairs up and down, every free stage column hops down one way, door to each Kimono Girl and the admirer. |
 | `world_maps.json` / `maps/*.json` | `tests/world/mapDataParity.test.ts` | 2 | ✅ Covered | Same map ids, every field of every map equal. |
 | `world/vitamins.ts` / `BagPartyTargetRenderer.ts` / `core/pokerus.ts` / `core/friendship.ts` | `tests/ui/bagVitamins.test.ts` | 29 | ✅ Covered | `VitaminEffect` from the Bag through real clicks, for all five vitamins: stat experience, stats recalculated, 25600 limit and refusal, Egg, friendship tiers, original texts, old saves' raised base stats. |
-| **Current Baseline** | **373 Suites** | **5783 Tests** | **0 failing** | **Full run 2026-12-24** |
+| `render/OverworldNpcAndItemSprites.ts` (Ho-Oh, Lugia) / `scripts/extract-original-sprites.cjs` | `tests/world/legendaryOverworldSprites.test.ts` | 5 | ✅ Covered | Every NPC of type `ho_oh`/`lugia`: sheet equals the original icon pixel for pixel in the palette named by its `object_event`; `spawnMapNpcs` draws it on the NPC's cell on both real maps. Baseline below adds these to the previous full run. |
+| **Current Baseline** | **374 Suites** | **5788 Tests** | **0 failing** | **Full run 2026-12-24** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:
