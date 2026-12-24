@@ -109,7 +109,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
     ],
 
     route_24: [
-      makeNpc('route_24_rocket_grunt', 8, 7, 'DOWN', 'rocket_grunt_m', '🚀 ROCKET GRUNT', [
+      makeNpc('route_24_rocket_grunt', 11, 8, 'DOWN', 'rocket_grunt_m', '🚀 ROCKET GRUNT', [
         'Hey, kid! Me am a TEAM ROCKET member kind of guy!',
         'If win you do versus me, a man I be and mine secret to you I tell.',
       ], {
@@ -122,12 +122,12 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
     ],
 
     route_25: [
-      makeNpc('route_25_misty', 46, 9, 'LEFT', 'beauty', '🏆 MISTY', [
+      makeNpc('route_25_misty', 25, 4, 'DOWN', 'beauty', '🏆 MISTY', [
         'Aaaah! Why did you have to ruin my date?!',
         'Wait! Those are JOHTO GYM BADGES?!',
         "I'm MISTY, the GYM LEADER of CERULEAN! Come to my GYM and prove your skill!",
       ], { action: 'ROUTE_25_MISTY_DATE' }),
-      makeNpc('route_25_misty_date', 46, 10, 'LEFT', 'cooltrainer_m', 'BOYFRIEND', [
+      makeNpc('route_25_misty_date', 26, 4, 'LEFT', 'cooltrainer_m', 'BOYFRIEND', [
         'Oh no! Someone saw us! I gotta run!',
       ]),
       makeNpc('route_25_schoolboy_dudley', 12, 8, 'DOWN', 'youngster', '⚔️ DUDLEY', [
@@ -176,7 +176,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
           { speciesId: 'bellossom', level: 31, moves: ['absorb', 'sweetscent', 'petaldance', 'solarbeam'] },
         ],
       }),
-      makeNpc('route_25_camper_lloyd', 25, 4, 'DOWN', 'camper', '⚔️ LLOYD', [
+      makeNpc('route_25_camper_lloyd', 28, 4, 'DOWN', 'camper', '⚔️ LLOYD', [
         'Lloyd: That was a great battle!',
       ], {
         action: 'ROUTE_25_TRAINER',
@@ -237,7 +237,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
     ],
 
     route_5_cleanse_tag_house: [
-      makeNpc('route_5_cleanse_tag_grandma', 2, 5, 'DOWN', 'teacher', '👵 GRANDMA', [
+      makeNpc('route_5_cleanse_tag_grandma', 2, 3, 'DOWN', 'teacher', '👵 GRANDMA', [
         'A mysterious charm that repels wild POKéMON.',
       ], { action: 'ROUTE_5_CLEANSE_TAG_GRANDMA' }),
       makeNpc('route_5_cleanse_tag_teacher', 5, 3, 'LEFT', 'teacher', 'TEACHER', [

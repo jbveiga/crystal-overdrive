@@ -439,14 +439,6 @@
         "5F: DRUG STORE",
         "6F: ROOFTOP     SQUARE"
       ]
-    },
-    {
-      "x": 3,
-      "y": 0,
-      "speaker": "🛗 ELEVATOR",
-      "pages": [
-        "The elevator button."
-      ]
     }
   ],
   "grassEncounters": []

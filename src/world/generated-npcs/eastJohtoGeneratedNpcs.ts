@@ -273,7 +273,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("oaks_lab_scientist_2",1,4,"DOWN","boy","SCIENTIST",[D1]),
   ],
   "route_1": [
-    t("route_1_youngster_0",4,12,"RIGHT","boy","⚔️ DANNY",["Danny: That was a great battle!"],"route_1_danny","Schoolboy Danny",4,["DANNY: Let's battle!"],[m("jynx",31),m("electabuzz",31),m("magmar",31)]),
+    t("route_1_youngster_0",4,11,"RIGHT","boy","⚔️ DANNY",["Danny: That was a great battle!"],"route_1_danny","Schoolboy Danny",4,["DANNY: Let's battle!"],[m("jynx",31),m("electabuzz",31),m("magmar",31)]),
     t("route_1_cooltrainer_f_1",9,25,"DOWN","girl","⚔️ QUINN",["Quinn: That was a great battle!"],"route_1_quinn","Cooltrainerf Quinn",2,["QUINN: Let's battle!"],[m("ivysaur",38),m("starmie",38)]),
   ],
   "viridian_city": [
