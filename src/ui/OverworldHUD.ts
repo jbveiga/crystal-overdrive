@@ -11,6 +11,7 @@ import type { Direction, SpeedMultiplier, RoamerState, TouchControlStyle } from 
 import { eventBus } from '../core/EventBus';
 import { OverworldTouchAndKeyController } from './hud/OverworldTouchAndKeyController';
 import { OverworldCutsceneAndPokegearModals } from './hud/OverworldCutsceneAndPokegearModals';
+import type { HealMachinePlayer } from './hud/OverworldCutsceneAndPokegearModals';
 import { OverworldDialogueChoiceController } from './hud/OverworldDialogueChoiceController';
 import { getOverworldHudTemplateHtml, getOverworldHudResponsiveStyles } from './OverworldHUDTemplate';
 import { updateRouteNameBanner } from './OverworldSignpostBanner';
@@ -303,6 +304,10 @@ export class OverworldHUD {
 
   public playFieldRestAnimation(onComplete?: () => void): void {
     this.cutsceneModals.playFieldRestAnimation(onComplete);
+  }
+
+  public setHealMachinePlayer(player: HealMachinePlayer): void {
+    this.cutsceneModals.setHealMachinePlayer(player);
   }
 
   public playHealingAnimation(partyCount: number, onComplete?: () => void): void {
