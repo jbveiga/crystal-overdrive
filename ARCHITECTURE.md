@@ -231,6 +231,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Bug Report Diagnostic Modal** | Tactile GitHub issue reporting modal with system telemetry and copy button; hidden via pure CSS `#modal-container:has(...) ~ #github-report-issue-btn` in `index.html` while any `#modal-container` modal is open | `src/ui/BugReportModal.ts` | < 250 lines |
 | **Day-Care Breeding Modal UI** | Route 34 Day-Care inspection card, egg status, level preview, retrieval modal | `src/ui/DayCareModalUI.ts` | < 550 lines |
 | **Slot Machine** | Original reels, bets, bias, reel stopping (Golem, Chansey) and payouts, and the keyboard/touch screen with a reduced-motion mode | `src/world/slotMachine.ts`, `src/ui/SlotMachineUI.ts` | < 350 lines each |
+| **Card Flip** | Original deck shuffle, betting board, cursor moves and payouts, the keyboard/touch screen, and Goldenrod's tables served from code. Celadon's soda can is a table too (`GAME_CORNER_SODA_CAN`) | `src/world/cardFlip.ts`, `src/ui/CardFlipUI.ts` | < 400 lines each |
 | **Dept Store Elevator Modal UI** | Goldenrod/Celadon 6-floor elevator selector, indicator lights, bell chime | `src/ui/DeptStoreElevatorUI.ts` | < 550 lines |
 | **Display Theme Manager** | CRT scanline filter state, GBC palette profiles, canvas filter coordinator | `src/ui/DisplayThemeManager.ts` | < 200 lines |
 | **Itemfinder Sonar HUD** | Overworld faceted sonar dial, directional radar waves, proximity detector | `src/ui/ItemfinderHUD.ts` | < 200 lines |
@@ -921,7 +922,9 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `swarms.ts` / `SwarmCallerInteractions.ts` / `PokegearCalls.ts` / `data__wild__swarm_grass.asm` | `tests/world/swarms.test.ts` | 12 | ✅ Covered | Table parity with `swarm_grass.asm`; for each swarm: battle, register, ring on a real map transition, next-day expiry; grass steps through the overworld ticker at all times of day; all three rods from the Bag. Baseline below adds these to the previous full run. |
 | `world/slotMachine.ts` / `engine__games__slot_machine.asm` | `tests/world/slotMachine.test.ts` | 8 | ✅ Covered | Reel strips, payouts and bias tables parsed from the original; every symbol on every line of every bet; every reel position under every bias; which machines are slots and lucky. |
 | `ui/SlotMachineUI.ts` / `OverworldModalRegistry.ts` / `FieldObstacleDispatcher.ts` | `tests/ui/slotMachineScreen.test.ts` | 8 | ✅ Covered | `KeyZ` at every slot machine of both Game Corners, rounds by real keys and clicks, coin texts, saving on leaving, reduced motion. |
-| **Current Baseline** | **363 Suites** | **5615 Tests** | **0 failing** | **Full run 2026-12-24** |
+| `world/cardFlip.ts` / `engine__games__card_flip.asm` | `tests/world/cardFlip.test.ts` | 7 | ✅ Covered | Win table parsed from the original, all 24 cards on all 48 cells; card order, shuffle, rounds, cursor moves; Goldenrod's table tiles. |
+| `ui/CardFlipUI.ts` / `OverworldModalRegistry.ts` / `FieldObstacleDispatcher.ts` | `tests/ui/cardFlipScreen.test.ts` | 10 | ✅ Covered | `KeyZ` at all 24 tables of both Game Corners, rounds by real keys and clicks, every bet, original texts, refusals, reduced motion. |
+| **Current Baseline** | **365 Suites** | **5632 Tests** | **0 failing** | **Full run 2026-12-24** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

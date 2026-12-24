@@ -14,6 +14,7 @@ import { DayCareModalUI } from './DayCareModalUI';
 import { DeptStoreElevatorUI } from './DeptStoreElevatorUI';
 import { RadioTowerQuizUI } from './RadioTowerQuizUI';
 import { SlotMachineUI } from './SlotMachineUI';
+import { CardFlipUI } from './CardFlipUI';
 import { BugContestSpecimenSwapModal } from './BugContestSpecimenSwapModal';
 import { StartMenuUI } from './StartMenuUI';
 import { mountGitHubReportButton } from './BugReportModal';
@@ -82,6 +83,7 @@ export class OverworldModalRegistry {
   private kyleTradeFocusTrap: DialogFocusTrap | null = null;
   public startMenuUI!: StartMenuUI;
   public readonly slotMachineUI: SlotMachineUI;
+  public readonly cardFlipUI: CardFlipUI;
 
   public readonly boxManagementUI = {
     isOpen: () => this._boxManagementUI?.isOpen() ?? false,
@@ -122,6 +124,7 @@ export class OverworldModalRegistry {
 
   constructor(private params: OverworldModalRegistryParams) {
     this.slotMachineUI = new SlotMachineUI(params.containerId || 'modal-container');
+    this.cardFlipUI = new CardFlipUI(params.containerId || 'modal-container');
     this.initStartMenu();
   }
 
@@ -130,27 +133,37 @@ export class OverworldModalRegistry {
     return {
       openRuinsPuzzleModal: (cb: Parameters<RuinsPuzzleModalUI['open']>[0]) => this.ruinsPuzzleModalUI.open(cb),
       openSlotMachine: (lucky: boolean) => this.openSlotMachine(lucky),
+      openCardFlip: () => this.openCardFlip(),
     };
   }
 
-  /** The MENU button on a slot machine or at Kurt's: true when it was theirs. */
+  /** The MENU button on a Game Corner game or at Kurt's: true when it was theirs. */
   public closeStationModal(): boolean {
     if (this.slotMachineUI.isOpen()) this.slotMachineUI.requestClose();
+    else if (this.cardFlipUI.isOpen()) this.cardFlipUI.requestClose();
     else if (this.isKurtCraftingOpen()) this.closeKurtCrafting();
     else return false;
     return true;
   }
 
   public openSlotMachine(lucky: boolean): void {
+    this.slotMachineUI.open({ lucky, ...this.coinTable() });
+  }
+
+  public openCardFlip(): void {
+    this.cardFlipUI.open(this.coinTable());
+  }
+
+  /** What a Game Corner game needs: the coins, and a save on leaving. */
+  private coinTable() {
     const { inventory, saveCurrentGame } = this.params;
-    this.slotMachineUI.open({
-      lucky,
-      getCoins: () => inventory.items?.['coins'] || 0,
-      setCoins: (coins) => {
+    return {
+      getCoins: (): number => inventory.items?.['coins'] || 0,
+      setCoins: (coins: number): void => {
         inventory.items['coins'] = coins;
       },
       onClose: () => void saveCurrentGame(),
-    });
+    };
   }
 
   public getBoxManagementUI(): BoxManagementUI {
@@ -269,6 +282,7 @@ export class OverworldModalRegistry {
       Boolean(this._deptStoreElevatorUI?.isOpen()) ||
       Boolean(this._radioTowerQuizUI?.isOpen()) ||
       this.slotMachineUI.isOpen() ||
+      this.cardFlipUI.isOpen() ||
       Boolean(this._kurtCraftingModalUI?.isOpen()) ||
       Boolean(typeof document !== 'undefined' && document.getElementById('bug-contest-swap-modal-overlay')) ||
       Boolean(typeof document !== 'undefined' && document.getElementById('kyle-trade-confirm-modal'))

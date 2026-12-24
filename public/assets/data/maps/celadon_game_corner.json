@@ -906,7 +906,7 @@
     {"x": 6, "y": 6, "speaker": "🃏 CARD FLIP", "action": "GAME_CORNER_MACHINE", "pages": ["A card flip table!"]},
     {"x": 6, "y": 7, "speaker": "🃏 CARD FLIP", "action": "GAME_CORNER_MACHINE", "pages": ["A card flip table!"]},
     {"x": 6, "y": 8, "speaker": "🃏 CARD FLIP", "action": "GAME_CORNER_MACHINE", "pages": ["A card flip table!"]},
-    {"x": 6, "y": 9, "speaker": "🥤 SODA CAN", "pages": ["A can of soda…\nSomeone must be coming back…", "Huh? It's empty!"]},
+    {"x": 6, "y": 9, "speaker": "🥤 SODA CAN", "action": "GAME_CORNER_SODA_CAN", "pages": ["A can of soda…\nSomeone must be coming back…", "Huh? It's empty!"]},
     {"x": 6, "y": 10, "speaker": "🃏 CARD FLIP", "action": "GAME_CORNER_MACHINE", "pages": ["A card flip table!"]},
     {"x": 6, "y": 11, "speaker": "🃏 CARD FLIP", "action": "GAME_CORNER_MACHINE", "pages": ["A card flip table!"]},
     {"x": 7, "y": 6, "speaker": "🎰 SLOT MACHINE", "action": "GAME_CORNER_MACHINE", "pages": ["A slot machine!"]},

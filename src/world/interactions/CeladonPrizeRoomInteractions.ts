@@ -69,21 +69,26 @@ export const hasCoinCaseItem = (ctx: Pick<NpcInteractionContext, 'inventory' | '
 
 /**
  * A Game Corner slot machine or card table: coins first, then the Coin Case, as in
- * CheckCoinsAndCoinCase (engine/events/specials.asm). A slot machine then opens its screen;
- * the card tables are not built yet.
+ * CheckCoinsAndCoinCase (engine/events/specials.asm), and then its screen opens. Celadon's
+ * soda can is a card table too, whose text is read before the check.
  */
 export function handleGameCornerMachine(
-  ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags' | 'openDialogue'> & Pick<FieldObstacleContext, 'openSlotMachine'>,
-  machine: { x: number; y: number; pages: string[]; speaker?: string },
+  ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags' | 'openDialogue'> &
+    Pick<FieldObstacleContext, 'openSlotMachine' | 'openCardFlip'>,
+  machine: { x: number; y: number; pages: string[]; speaker?: string; action?: string },
   mapId: string
 ): boolean {
   const coins = ctx.inventory?.items?.['coins'] || 0;
   const refusal = coins <= 0 ? 'You have no coins.' : !hasCoinCaseItem(ctx) ? "You don't have a COIN CASE." : null;
-  if (refusal) ctx.openDialogue([refusal], machine.speaker);
-  else if (!isSlotMachineTile(mapId, machine.x)) ctx.openDialogue(machine.pages, machine.speaker);
-  else {
-    ctx.openDialogue(machine.pages, machine.speaker, () => ctx.openSlotMachine?.(rollLuckySlot(mapId, machine.x, machine.y)));
-  }
+  const refuse = (): void => ctx.openDialogue([refusal!], machine.speaker);
+  const play = (): void => {
+    if (isSlotMachineTile(mapId, machine.x)) ctx.openSlotMachine?.(rollLuckySlot(mapId, machine.x, machine.y));
+    else ctx.openCardFlip?.();
+  };
+  if (machine.action === 'GAME_CORNER_SODA_CAN') {
+    ctx.openDialogue(machine.pages, machine.speaker, () => (refusal ? refuse() : ctx.openCardFlip?.()));
+  } else if (refusal) refuse();
+  else ctx.openDialogue(machine.pages, machine.speaker, play);
   return true;
 }
 

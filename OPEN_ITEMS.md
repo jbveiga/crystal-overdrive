@@ -73,7 +73,11 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] **`world_maps.json` is out of step with `maps/dance_theater.json`.** At `(1,3)` and `(10,3)` the map file (which `MapManager` loads) has `0`, the bundle has `4`. `ledgesMatchOriginalCollision.test.ts` reads the bundle, so it passes while the game differs; running `scripts/build-world-maps.cjs` copies the `0` and makes it fail. The bundle entry was left as it was. Nothing checks that the two files agree.
 - [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.
 - [x] Slot machines built (2026-12-24, `src/world/slotMachine.ts`, `src/ui/SlotMachineUI.ts`) at the 23 Celadon and 18 Goldenrod machines, from `engine/games/slot_machine.asm`.
-- [ ] Card Flip is not built: with coins and a Coin Case the Celadon table only names itself, and Goldenrod has no card tables at all. Original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
+- [x] Card Flip built (2026-12-24, `src/world/cardFlip.ts`, `src/ui/CardFlipUI.ts`) at the 12 Celadon and 12 Goldenrod tiles, from `engine/games/card_flip.asm`.
+- [ ] Game Corner original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
+- [ ] Goldenrod's card tables are served from code (`scriptedCardFlipTable`), like its slot machines.
+- [ ] The soda can's `GAME_CORNER_SODA_CAN` action is in `maps/celadon_game_corner.json` (the file the game loads) but not yet in `world_maps.json`: add it there by hand (rebuilding the bundle trips the `dance_theater` mismatch above).
+- [ ] Card Flip presentation is simple: text cards and board, no card pictures, round lights, coin-by-coin count or card flip sounds. The player picks a card directly by tapping it (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
 - [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.

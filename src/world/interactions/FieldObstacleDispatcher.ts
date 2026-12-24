@@ -17,6 +17,7 @@ import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
 import { handleVermilionGymTrashCan } from './VermilionGymInteractions';
 import { handleCeladonCafeTrashCan, handleCeladonGymGuideAndStatues } from './CeladonAndGymErikaInteractions';
 import { scriptedSlotMachine } from '../slotMachine';
+import { scriptedCardFlipTable } from '../cardFlip';
 import { handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor, handleGameCornerMachine } from './CeladonPrizeRoomInteractions';
 import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from './CeruleanPowerPlantAndMistyInteractions';
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
@@ -81,7 +82,7 @@ export class FieldObstacleDispatcher {
     // 2. Check Street Signs & Interactive Background Objects (bgEvents)
     const bgEvent = (typeof ctx.mapManager?.checkBgEvent === 'function'
       ? (ctx.mapManager.checkBgEvent(facingX, facingY) ?? currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY))
-      : currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY)) ?? scriptedSlotMachine(currentMap.id, facingX, facingY);
+      : currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY)) ?? scriptedSlotMachine(currentMap.id, facingX, facingY) ?? scriptedCardFlipTable(currentMap.id, facingX, facingY);
     if (bgEvent && bgEvent.pages && bgEvent.pages.length > 0) {
       if (bgEvent.action === 'CELADON_PRIZE_TM_VENDOR') {
         return handleCeladonPrizeTmVendor(bgEvent.speaker || '🎩 PRIZE CLERK', ctx);
@@ -536,7 +537,7 @@ export class FieldObstacleDispatcher {
         return true;
       }
 
-      if (bgEvent.action === 'GAME_CORNER_MACHINE') return handleGameCornerMachine(ctx, bgEvent, currentMap.id);
+      if (bgEvent.action === 'GAME_CORNER_MACHINE' || bgEvent.action === 'GAME_CORNER_SODA_CAN') return handleGameCornerMachine(ctx, bgEvent, currentMap.id);
 
       // Dept Store Elevator Panel bgEvent (Issue #29 & #33)
       if (bgEvent.action === 'DEPT_ELEVATOR_PANEL' || bgEvent.action === 'DEPT_ELEVATOR') {
