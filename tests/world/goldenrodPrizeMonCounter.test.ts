@@ -135,6 +135,17 @@ describe('Goldenrod Game Corner Pokémon prize counter', () => {
     expect(t.ctx.inventory).toMatchObject({ money: p.cost * 10, items: { coins: p.cost } });
   });
 
+  it.each(PRIZES)('$name goes to the PC when the party is full', (p) => {
+    const t = setup({ coins: p.cost, party: 6 });
+    const box: unknown[] = [];
+    (t.ctx as { playerBox?: unknown[] }).playerBox = box;
+    t.pick(p.index);
+    t.click('dialogue-choice-yes');
+    expect(t.ctx.playerParty).toHaveLength(6);
+    expect(box).toHaveLength(1);
+    expect(t.ctx.inventory.items.coins).toBe(0);
+  });
+
   it.each(PRIZES)('$name: NO keeps the coins', (p) => {
     const t = setup({ coins: p.cost });
     t.pick(p.index);
