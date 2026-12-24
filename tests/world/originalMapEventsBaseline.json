@@ -282,11 +282,7 @@
     ]
   },
   "goldenrod_underground_warehouse": {
-    "missing": [
-      "obj:itemball@13,9",
-      "obj:itemball@18,15",
-      "obj:itemball@2,1"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@17,0",
       "bg:bg@8,1",
@@ -564,24 +560,8 @@
       "obj:npc@9,3"
     ]
   },
-  "union_cave_1f": {
-    "missing": [
-      "obj:npc@11,8",
-      "obj:npc@14,19"
-    ],
-    "extra": []
-  },
-  "union_cave_b1f": {
-    "missing": [
-      "obj:npc@16,7",
-      "obj:npc@17,30"
-    ],
-    "extra": []
-  },
   "union_cave_b2f": {
-    "missing": [
-      "obj:npc@3,30"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@6,26"
     ]

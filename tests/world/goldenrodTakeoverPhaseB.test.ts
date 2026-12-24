@@ -77,8 +77,8 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
       // Warps to goldenrod_underground_warehouse
       const toWh = sr.warps.filter((w) => w.targetMapId === 'goldenrod_underground_warehouse');
       expect(toWh.length).toBe(2);
-      expect(toWh).toContainEqual({ x: 22, y: 10, targetMapId: 'goldenrod_underground_warehouse', targetX: 1, targetY: 1 });
-      expect(toWh).toContainEqual({ x: 23, y: 10, targetMapId: 'goldenrod_underground_warehouse', targetX: 2, targetY: 1 });
+      expect(toWh).toContainEqual({ x: 22, y: 10, targetMapId: 'goldenrod_underground_warehouse', targetX: 2, targetY: 12 });
+      expect(toWh).toContainEqual({ x: 23, y: 10, targetMapId: 'goldenrod_underground_warehouse', targetX: 3, targetY: 12 });
 
       // BgEvents for the 4 wall switches
       expect(sr.bgEvents).toHaveLength(4);
@@ -98,8 +98,8 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
 
       // Warps back to Switch Room and exit to Dept Store B1F (pokecrystal maps__GoldenrodDeptStoreB1F.asm:114)
       expect(wh.warps).toContainEqual({
-        x: 1,
-        y: 1,
+        x: 2,
+        y: 12,
         targetMapId: 'goldenrod_underground_switch_room_entrances',
         targetX: 22,
         targetY: 10,

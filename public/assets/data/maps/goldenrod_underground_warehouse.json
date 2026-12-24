@@ -1093,15 +1093,15 @@
   "connections": {},
   "warps": [
     {
-      "x": 1,
-      "y": 1,
+      "x": 2,
+      "y": 12,
       "targetMapId": "goldenrod_underground_switch_room_entrances",
       "targetX": 22,
       "targetY": 10
     },
     {
-      "x": 2,
-      "y": 1,
+      "x": 3,
+      "y": 12,
       "targetMapId": "goldenrod_underground_switch_room_entrances",
       "targetX": 23,
       "targetY": 10

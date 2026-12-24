@@ -217,10 +217,10 @@ describe('Union Cave Full Mapping & Level Audit (TICKET-WORLD-UNION-CAVE-MAPPING
     const npcsB1f = npcsByMap.union_cave_b1f || [];
     const npcsB2f = npcsByMap.union_cave_b2f || [];
 
-    // 1F Trainers (3 trainers)
+    // 1F Trainers (5 trainers)
     const trainers1f = npcs1f.filter((n) => n.action === 'TRAINER_BATTLE');
-    expect(trainers1f.length).toBe(3);
-    const expectedTrainers1f = ['hiker_daniel', 'pokemaniac_larry', 'firebreather_ray'];
+    expect(trainers1f.length).toBe(5);
+    const expectedTrainers1f = ['hiker_daniel', 'pokemaniac_larry', 'firebreather_ray', 'hiker_russell', 'firebreather_bill'];
     for (const tid of expectedTrainers1f) {
       const t = trainers1f.find((n) => n.trainerId === tid);
       expect(t, `Trainer ${tid} must exist on 1F`).toBeDefined();
@@ -229,10 +229,10 @@ describe('Union Cave Full Mapping & Level Audit (TICKET-WORLD-UNION-CAVE-MAPPING
       expect(isWalkable(uc1f, t!.x, t!.y), `Trainer ${tid} must be on a walkable tile`).toBe(true);
     }
 
-    // B1F Trainers (2 trainers)
+    // B1F Trainers (4 trainers)
     const trainersB1f = npcsB1f.filter((n) => n.action === 'TRAINER_BATTLE');
-    expect(trainersB1f.length).toBe(2);
-    const expectedTrainersB1f = ['hiker_phillip', 'pokemaniac_andrew'];
+    expect(trainersB1f.length).toBe(4);
+    const expectedTrainersB1f = ['hiker_phillip', 'pokemaniac_andrew', 'hiker_leonard', 'pokemaniac_calvin'];
     for (const tid of expectedTrainersB1f) {
       const t = trainersB1f.find((n) => n.trainerId === tid);
       expect(t, `Trainer ${tid} must exist on B1F`).toBeDefined();
@@ -241,10 +241,10 @@ describe('Union Cave Full Mapping & Level Audit (TICKET-WORLD-UNION-CAVE-MAPPING
       expect(isWalkable(ucb1f, t!.x, t!.y), `Trainer ${tid} must be on a walkable tile`).toBe(true);
     }
 
-    // B2F Trainers (2 trainers: Nick & Gwen) + Fan + Lapras
+    // B2F Trainers (3 trainers: Nick, Gwen & Emma) + Fan + Lapras
     const trainersB2f = npcsB2f.filter((n) => n.action === 'TRAINER_BATTLE');
-    expect(trainersB2f.length).toBe(2);
-    const expectedTrainersB2f = ['ace_trainer_nick', 'ace_trainer_gwen'];
+    expect(trainersB2f.length).toBe(3);
+    const expectedTrainersB2f = ['ace_trainer_nick', 'ace_trainer_gwen', 'ace_trainer_emma'];
     for (const tid of expectedTrainersB2f) {
       const t = trainersB2f.find((n) => n.trainerId === tid);
       expect(t, `Trainer ${tid} must exist on B2F`).toBeDefined();
@@ -253,8 +253,8 @@ describe('Union Cave Full Mapping & Level Audit (TICKET-WORLD-UNION-CAVE-MAPPING
       expect(isWalkable(ucb2f, t!.x, t!.y), `Trainer ${tid} must be on a walkable tile`).toBe(true);
     }
 
-    // Total trainers across Union Cave = 7
-    expect(trainers1f.length + trainersB1f.length + trainersB2f.length).toBe(7);
+    // Total trainers across Union Cave = 12
+    expect(trainers1f.length + trainersB1f.length + trainersB2f.length).toBe(12);
 
     // Special NPCs in B2F: Lapras fan (civilian) and Friday Lapras
     const fan = npcsB2f.find((n) => n.id === 'lapras_fan');

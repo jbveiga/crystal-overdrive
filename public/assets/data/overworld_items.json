@@ -1,15 +1,15 @@
 {
   "summary": {
-    "totalItemBalls": 173,
+    "totalItemBalls": 176,
     "totalHiddenItems": 84,
     "totalFruitTrees": 30,
-    "total": 287,
-    "totalMapsWithItems": 107,
+    "total": 290,
+    "totalMapsWithItems": 108,
     "johto": {
-      "itemBalls": 140,
+      "itemBalls": 143,
       "hiddenItems": 52,
       "fruitTrees": 22,
-      "total": 214
+      "total": 217
     },
     "kanto": {
       "itemBalls": 33,
@@ -1575,6 +1575,33 @@
       "y": 28,
       "itemId": "dire_hit",
       "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
+    },
+    {
+      "id": "goldenrod_underground_warehouse_18_15_max_ether",
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "x": 18,
+      "y": 15,
+      "itemId": "max_ether",
+      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_MAX_ETHER"
+    },
+    {
+      "id": "goldenrod_underground_warehouse_13_9_tm_sleep_talk",
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "x": 13,
+      "y": 9,
+      "itemId": "tm_sleep_talk",
+      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_TM_SLEEP_TALK"
+    },
+    {
+      "id": "goldenrod_underground_warehouse_2_1_ultra_ball",
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "x": 2,
+      "y": 1,
+      "itemId": "ultra_ball",
+      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_ULTRA_BALL"
     }
   ],
   "hiddenItems": [
@@ -6090,6 +6117,41 @@
           "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
         }
       ],
+      "fruitTrees": []
+    },
+    "goldenrod_underground_warehouse": {
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "goldenrod_underground_warehouse_18_15_max_ether",
+          "mapId": "goldenrod_underground_warehouse",
+          "region": "johto",
+          "x": 18,
+          "y": 15,
+          "itemId": "max_ether",
+          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_MAX_ETHER"
+        },
+        {
+          "id": "goldenrod_underground_warehouse_13_9_tm_sleep_talk",
+          "mapId": "goldenrod_underground_warehouse",
+          "region": "johto",
+          "x": 13,
+          "y": 9,
+          "itemId": "tm_sleep_talk",
+          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_TM_SLEEP_TALK"
+        },
+        {
+          "id": "goldenrod_underground_warehouse_2_1_ultra_ball",
+          "mapId": "goldenrod_underground_warehouse",
+          "region": "johto",
+          "x": 2,
+          "y": 1,
+          "itemId": "ultra_ball",
+          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_ULTRA_BALL"
+        }
+      ],
+      "hiddenItems": [],
       "fruitTrees": []
     }
   }

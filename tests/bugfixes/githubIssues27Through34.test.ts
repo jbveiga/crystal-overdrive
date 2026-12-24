@@ -40,13 +40,13 @@ describe('TICKET-BUGFIX-GITHUB-ISSUES-27-THROUGH-34-01: GitHub Issues #27 - #34 
       // 2 & 3. Warps to goldenrod_underground_warehouse from (22, 10) & (23, 10)
       const w2 = mapData.warps.find((w) => w.x === 22 && w.y === 10);
       expect(w2?.targetMapId).toBe('goldenrod_underground_warehouse');
-      expect(w2?.targetX).toBe(1);
-      expect(w2?.targetY).toBe(1);
+      expect(w2?.targetX).toBe(2);
+      expect(w2?.targetY).toBe(12);
 
       const w3 = mapData.warps.find((w) => w.x === 23 && w.y === 10);
       expect(w3?.targetMapId).toBe('goldenrod_underground_warehouse');
-      expect(w3?.targetX).toBe(2);
-      expect(w3?.targetY).toBe(1);
+      expect(w3?.targetX).toBe(3);
+      expect(w3?.targetY).toBe(12);
 
       // 4. Warp to goldenrod_underground (3, 34) from (5, 25)
       const w4 = mapData.warps.find((w) => w.x === 5 && w.y === 25);
