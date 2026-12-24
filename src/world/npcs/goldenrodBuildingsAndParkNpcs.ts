@@ -266,7 +266,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     radio_tower_4f: [
-      makeNpc('dj_mary', 7, 4, 'DOWN', 'girl', '🎙️ DJ MARY', 
+      makeNpc('dj_mary', 7, 4, 'DOWN', 'girl', '🎙️ DJ MARY',
         [
           'PROF. OAK and I host the POKéMON TALK radio show every day! We announce where rare POKéMON are swarming in Johto!',
         ],
@@ -322,7 +322,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     goldenrod_underground_warehouse: [
-      makeNpc('real_director_warehouse', 8, 2, 'DOWN', 'elder', '📻 REAL DIRECTOR', 
+      makeNpc('real_director_warehouse', 12, 8, 'DOWN', 'elder', '📻 REAL DIRECTOR', 
         [
           "DIRECTOR: You came all the way down here to rescue me?! Thank you!",
           "TEAM ROCKET locked me away and hijacked the observation deck transmitter on 5F to summon GIOVANNI!",
@@ -560,7 +560,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     route_36_national_park_gate: [
-      makeNpc('gate_guard', 4, 2, 'DOWN', 'officer', '👮 GATE OFFICER', 
+      makeNpc('gate_guard', 3, 2, 'DOWN', 'officer', '👮 GATE OFFICER', 
         [
           'ROUTE 36 is straight ahead to the east.',
           'There’s an odd tree blocking the road intersection that wiggles whenever it rains!',

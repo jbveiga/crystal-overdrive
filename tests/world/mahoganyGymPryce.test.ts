@@ -225,30 +225,30 @@ describe('TICKET-BATTLE-MAHOGANY-GYM-PRYCE-01: Mahogany Gym, Ice Floor & Leader 
       expect(roxanne).toBeDefined();
       expect(roxanne!.trainerId).toBe('mahogany_gym_roxanne');
       expect(roxanne!.x).toBe(4);
-      expect(roxanne!.y).toBe(7);
+      expect(roxanne!.y).toBe(6);
 
       const ronald = gymNpcs.find((n) => n.id === 'mahogany_gym_rocker_2');
       expect(ronald).toBeDefined();
       expect(ronald!.trainerId).toBe('mahogany_gym_ronald');
       expect(ronald!.x).toBe(0);
-      expect(ronald!.y).toBe(16);
+      expect(ronald!.y).toBe(17);
 
       const clarissa = gymNpcs.find((n) => n.id === 'mahogany_gym_beauty_3');
       expect(clarissa).toBeDefined();
       expect(clarissa!.trainerId).toBe('mahogany_gym_clarissa');
       expect(clarissa!.x).toBe(9);
-      expect(clarissa!.y).toBe(16);
+      expect(clarissa!.y).toBe(17);
 
       const brad = gymNpcs.find((n) => n.id === 'mahogany_gym_rocker_4');
       expect(brad).toBeDefined();
       expect(brad!.trainerId).toBe('mahogany_gym_brad');
       expect(brad!.x).toBe(5);
-      expect(brad!.y).toBe(10);
+      expect(brad!.y).toBe(9);
 
       const douglas = gymNpcs.find((n) => n.id === 'mahogany_gym_rocker_5');
       expect(douglas).toBeDefined();
       expect(douglas!.trainerId).toBe('mahogany_gym_douglas');
-      expect(douglas!.x).toBe(3);
+      expect(douglas!.x).toBe(2);
       expect(douglas!.y).toBe(4);
     });
 
@@ -298,7 +298,7 @@ describe('TICKET-BATTLE-MAHOGANY-GYM-PRYCE-01: Mahogany Gym, Ice Floor & Leader 
       const pryceNpc = EAST_JOHTO_GENERATED_NPCS.mahogany_gym.find((n) => n.id === 'mahogany_gym_pryce_0');
       expect(pryceNpc).toBeDefined();
       expect(pryceNpc!.x).toBe(5);
-      expect(pryceNpc!.y).toBe(4);
+      expect(pryceNpc!.y).toBe(3);
       expect(pryceNpc!.dir).toBe('DOWN');
       expect(pryceNpc!.action).toBe('PRYCE_EVENT');
     });

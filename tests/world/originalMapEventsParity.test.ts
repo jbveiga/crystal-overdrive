@@ -8,6 +8,11 @@ import { MapManager } from '../../src/world/MapManager';
 import { OverworldItemManager } from '../../src/world/OverworldItemManager';
 import type { MapData, OverworldItemsDataset } from '../../src/types/game';
 import baselineJson from './originalMapEventsBaseline.json';
+import { SKIPPED_EVENTS } from './originalMapEventsSkips';
+
+const skipped = new Set(SKIPPED_EVENTS.flatMap((s) => s.keys.map((k) => `${s.mapId}|${k}`)));
+/** Filled while diffing: skip entries that exist in the original and are absent from our data. */
+const usedSkips = new Set<string>();
 
 const RAW_DIR = path.resolve(__dirname, '../../scripts/pokecrystal_raw');
 const MAPS_DIR = path.resolve(__dirname, '../../public/assets/data/maps');
@@ -122,7 +127,14 @@ function collectEventDiffsByMap(): {
     for (const n of npcsByMap[mapId] ?? []) ourKeys.add(`obj:npc@${n.x},${n.y}`);
     for (const bg of mapData.bgEvents ?? []) ourKeys.add(`bg:bg@${bg.x},${bg.y}`);
 
-    const missing = [...origKeys].filter((k) => !ourKeys.has(k)).sort();
+    const missing = [...origKeys]
+      .filter((k) => !ourKeys.has(k))
+      .filter((k) => {
+        if (!skipped.has(`${mapId}|${k}`)) return true;
+        usedSkips.add(`${mapId}|${k}`);
+        return false;
+      })
+      .sort();
     const extra = [...ourKeys].filter((k) => !origKeys.has(k)).sort();
     if (missing.length > 0 || extra.length > 0) {
       diffsByMap[mapId] = { missing, extra };
@@ -144,6 +156,11 @@ describe('Original pokecrystal object_events and bg_events parity (362 maps)', (
 
   it('matches the explicit baseline of position+type differences across all 362 maps', () => {
     expect(diffsByMap).toEqual(baselineJson);
+  });
+
+  it('skips only original entries that we really do not have, each with a reason', () => {
+    expect([...skipped].filter((k) => !usedSkips.has(k))).toEqual([]);
+    for (const s of SKIPPED_EVENTS) expect(s.reason).toMatch(/^(Hardware|Time|Event): /);
   });
 
   it('has 0 hidden item differences on the 4 fixed maps and 0 extra/missing fruit trees globally', () => {

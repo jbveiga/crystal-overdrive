@@ -129,7 +129,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       makeNpc('violet_r32_attendant_side', 12, 31, 'RIGHT', 'officer', '🧑‍✈️ ATTENDANT',
         ['ATTENDANT: Welcome back! Come see me when you have the ZEPHYR BADGE and the MYSTERY EGG.']
       ),
-      makeNpc('earl', 28, 18, 'DOWN', 'earl', '🎓 EARL DERVISH', 
+      makeNpc('earl', 13, 16, 'DOWN', 'earl', '🎓 EARL DERVISH', 
         [
           'Twirl! Twirl! Did you beat FALKNER at the GYM? Magnificent!',
           'I am EARL! I teach young trainers all about POKéMON at the POKéMON ACADEMY right behind me!',

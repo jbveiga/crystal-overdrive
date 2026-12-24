@@ -28,6 +28,22 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
+      // The twins' second object (maps__Route37.asm:250): same battle, same defeat flag.
+      makeNpc('twins_ann_anne_left', 6, 12, 'DOWN', 'girl', '👭 TWINS ANN & ANNE',
+        ['We train together every single afternoon!'],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'twins_ann_anne',
+          trainerName: 'Twins Ann & Anne',
+          visionRange: 2,
+          challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
+          trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
+          trainerTeam: [
+            { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
+            { speciesId: 'jigglypuff', level: 16, moves: ['sing', 'defensecurl', 'pound', 'disable'] },
+          ],
+        }
+      ),
       makeNpc('sunny_of_sunday', 16, 8, 'LEFT', 'girl', '⚡ SUNNY OF SUNDAY', 
         [
           "SUNNY: Hi! I'm SUNNY of Sunday! Nice to meet you!",
@@ -35,7 +51,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         { action: 'DAY_SIBLING_EVENT' }
       ),
-      makeNpc('psychic_greg', 6, 12, 'UP', 'youngster', '🔮 PSYCHIC GREG', 
+      makeNpc('psychic_greg', 6, 6, 'UP', 'youngster', '🔮 PSYCHIC GREG', 
         ['POKéMON can’t do a thing if they are asleep!'],
         {
           action: 'TRAINER_BATTLE',
@@ -342,11 +358,11 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       ),
     ],
     burned_tower_b1f: [
-      makeNpc('burned_raikou', 8, 3, 'DOWN', 'raikou', '⚡ RAIKOU',
+      makeNpc('burned_raikou', 7, 3, 'DOWN', 'raikou', '⚡ RAIKOU',
         ['RAIKOU stands petrified like a statue atop the stone pedestal…'],
         { action: 'BEASTS_AWAKENING' }
       ),
-      makeNpc('beasts', 10, 3, 'DOWN', 'suicune', '💎 SUICUNE', 
+      makeNpc('beasts', 10, 4, 'DOWN', 'suicune', '💎 SUICUNE', 
         [
           'Three majestic beasts stand petrified in stone: RAIKOU, ENTEI, and SUICUNE!',
           'As you approach, their eyes glow with ancient celestial energy!',

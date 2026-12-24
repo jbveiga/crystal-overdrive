@@ -125,6 +125,30 @@ export function isNpcActiveForStoryFlags(
     return !cleared && !alreadyPast;
   }
 
+  // EVENT_GOLDENROD_CITY_CIVILIANS: the original townspeople hide during the Rocket takeover
+  if (npcId.startsWith('origciv_')) return !(storyFlags.has('pryce_defeated') && !storyFlags.has('radio_tower_liberated'));
+  if (npcId === 'goldenrod_rocket_scout') return !storyFlags.has('radio_tower_liberated');
+  // EVENT_RUINS_OF_ALPH_INNER_CHAMBER_TOURISTS is set by the four puzzle chambers
+  if (npcId.startsWith('ruins_tourist_')) {
+    return !(
+      storyFlags.has('EVENT_SOLVED_KABUTO_PUZZLE') ||
+      storyFlags.has('EVENT_SOLVED_OMANYTE_PUZZLE') ||
+      storyFlags.has('EVENT_SOLVED_AERODACTYL_PUZZLE') ||
+      storyFlags.has('EVENT_SOLVED_HO_OH_PUZZLE')
+    );
+  }
+
+  // Flags the original scripts clear once and leave cleared
+  if (npcId.startsWith('after_tower_')) return storyFlags.has('radio_tower_liberated'); // RadioTower5F
+  if (npcId.startsWith('after_well_')) return isWellCleared; // SlowpokeWellB1F
+  if (npcId === 'after_beasts_gramps') return storyFlags.has('beasts_awakened') || storyFlags.has('EVENT_RELEASED_THE_BEASTS');
+  if (npcId === 'after_egg_neighbor') return storyFlags.has('HAS_MYSTERY_EGG') || storyFlags.has('mystery_egg_received'); // MrPokemonsHouse
+  if (npcId === 'after_squirtbottle_floria') return storyFlags.has('EVENT_GOT_SQUIRTBOTTLE') || storyFlags.has('has_squirtbottle');
+  if (npcId.startsWith('after_unown_dex_')) return storyFlags.has('ENGINE_UNOWN_DEX') || storyFlags.has('unown_dex_upgraded');
+  if (npcId === 'after_puzzle_fisher') {
+    return ['KABUTO', 'OMANYTE', 'AERODACTYL', 'HO_OH'].some((p) => storyFlags.has(`EVENT_SOLVED_${p}_PUZZLE`));
+  }
+
   // Mt. Silver Summit: Red vanishes after his defeat
   if (npcId === 'silver_cave_room_3_red_0') return !storyFlags.has('red_defeated');
 

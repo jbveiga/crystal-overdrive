@@ -153,7 +153,7 @@ describe('Phase 9: Ecruteak City, Burned Tower & Gym Leader Morty Suite', () => 
       expect(greg?.trainerName).toBe('Psychic Greg');
       expect(greg?.spriteType).toBe('youngster');
       expect(greg?.x).toBe(6);
-      expect(greg?.y).toBe(12);
+      expect(greg?.y).toBe(6);
       expect(greg?.action).toBe('TRAINER_BATTLE');
       expect(greg?.trainerTeam).toHaveLength(1);
       expect(greg?.trainerTeam?.[0].speciesId).toBe('drowzee');

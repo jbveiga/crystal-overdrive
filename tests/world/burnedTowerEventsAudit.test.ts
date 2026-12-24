@@ -76,14 +76,14 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
       const raikou = b1fNpcs.find((n) => n.id === 'burned_raikou');
       expect(raikou).toBeDefined();
       expect(raikou?.spriteType).toBe('raikou');
-      expect(raikou?.x).toBe(8);
+      expect(raikou?.x).toBe(7);
       expect(raikou?.y).toBe(3);
 
       const suicune = b1fNpcs.find((n) => n.id === 'beasts');
       expect(suicune).toBeDefined();
       expect(suicune?.spriteType).toBe('suicune');
       expect(suicune?.x).toBe(10);
-      expect(suicune?.y).toBe(3);
+      expect(suicune?.y).toBe(4);
 
       const entei = b1fNpcs.find((n) => n.id === 'burned_entei');
       expect(entei).toBeDefined();
