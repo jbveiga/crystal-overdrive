@@ -13,6 +13,7 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import type { FishingRod } from '../../world/fishingData';
+import { useVitamin, VITAMIN_STATS } from '../../world/vitamins';
 import { applyHealingItem, applySacredAsh, getHealingItem } from '../../core/healingItems';
 import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteractions';
 import {
@@ -287,52 +288,16 @@ export class BagPartyTargetRenderer {
       return this.useHealingItem({ ...ctx, itemId: med.id, bucket: inventory.items, party: [] });
     }
 
-    if (target.isEgg) {
+    if (VITAMIN_STATS[med.id]) {
+      const result = useVitamin(target, med.id);
+      BattleAudio.playMenuSound(result.ok ? 'HEAL' : 'CANCEL');
+      showFeedback(result.message, !result.ok);
+      if (!result.ok) return false;
+      inventory.items[med.id] = currentCount - 1;
+    } else if (target.isEgg) {
       BattleAudio.playMenuSound('CANCEL');
       showFeedback("It won't have any effect on an EGG!", true);
       return false;
-    }
-
-    if (med.id === 'hp-up') {
-      target.stats.hp += 4;
-      target.currentHp += 4;
-      if (target.baseStats) target.baseStats.hp += 2;
-      target.friendship = Math.min(255, (target.friendship ?? 70) + 10);
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`💖 ${target.nickname}'s base HP and friendship rose!`);
-    } else if (med.id === 'protein') {
-      target.stats.attack += 3;
-      if (target.baseStats) target.baseStats.attack += 2;
-      target.friendship = Math.min(255, (target.friendship ?? 70) + 10);
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`💪 ${target.nickname}'s Attack and friendship rose!`);
-    } else if (med.id === 'iron') {
-      target.stats.defense += 3;
-      if (target.baseStats) target.baseStats.defense += 2;
-      target.friendship = Math.min(255, (target.friendship ?? 70) + 10);
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`🛡️ ${target.nickname}'s Defense and friendship rose!`);
-    } else if (med.id === 'carbos') {
-      target.stats.speed += 3;
-      if (target.baseStats) target.baseStats.speed += 2;
-      target.friendship = Math.min(255, (target.friendship ?? 70) + 10);
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`⚡ ${target.nickname}'s Speed and friendship rose!`);
-    } else if (med.id === 'calcium') {
-      target.stats.spAttack += 3;
-      target.stats.spDefense += 3;
-      if (target.baseStats) {
-        target.baseStats.spAttack += 2;
-        target.baseStats.spDefense += 2;
-      }
-      target.friendship = Math.min(255, (target.friendship ?? 70) + 10);
-      inventory.items[med.id] = currentCount - 1;
-      BattleAudio.playMenuSound('HEAL');
-      showFeedback(`🔮 ${target.nickname}'s Special stats and friendship rose!`);
     } else if (
       med.id === 'x-attack' ||
       med.id === 'x-defend' ||

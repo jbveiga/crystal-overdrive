@@ -746,7 +746,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] Walking interval set to 512 steps (2026-12-23): `engine/overworld/events.asm` calls `StepHappiness` every 256 steps and `StepHappiness` (`engine/events/happiness_egg.asm`) acts every second call (+1 per 512 steps). `FRIENDSHIP_STEP_INTERVAL` and `tests/ui/friendshipGains.test.ts` updated.
 - [x] Rare Candy now gives the level-up friendship gain (`RareCandyEffect` calls `LevelUpHappinessMod`, 2026-12-23). `BagFieldItems.useRareCandy` calls `gainLevelFriendship(target)`; `tests/ui/bagRareCandyAndPp.test.ts` updated per written exception (219 -> 217 for the non-evolving check, plus a new test for Golbat at 219 evolving after a candy).
 - [ ] Not done: the larger level-up gain where the Pokémon was caught (no caught location is stored), Gym Leader battle and learned-move gains, overworld poison fainting (there is no overworld poison).
-- [ ] Vitamins (+10) and the Goldenrod haircuts (+15/+10) do not use the original's tiered values.
+- [ ] The Goldenrod haircuts (+15/+10) do not use the original's tiered values (vitamins do, 2026-12-24).
 - [ ] After a won battle every conscious party member is checked for evolution, not only those that levelled up. With walking now raising friendship, a Pokémon can reach 220 on foot and evolve after a battle it gained no level in.
 - [ ] One gain per EXP award, even when it covers two or more levels; not checked against the original.
 - [ ] Stadium faints cost no friendship: the doubles partner is a copy that shares the real Pokémon's uid.
@@ -1174,7 +1174,12 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 
 ## Pokérus, 2026-12-24 (task 198)
 - [ ] Shuckle turning a held Berry into Berry Juice (same routine, `ConvertBerriesToBerryJuice`) is not done.
-- [ ] Vitamins still raise base stats instead of adding stat experience (our own effect, left as it was).
+- [x] Vitamins add stat experience as `VitaminEffect` does (2026-12-24).
+- [ ] A Pokémon that took the old vitamins keeps the raised base stats, but loses the flat +3/+4 the old effect also added to its stats at the next recalculation (vitamin or level-up), so a stat can go down at low levels.
+- [ ] Evolution replaces `baseStats` with the new species', dropping what the old vitamins had raised (unchanged).
+- [ ] Level-up (`levelStats`) ignores a Pokémon's own `ivs` (e.g. MAGGIE); vitamins and evolution use them, so MAGGIE's stats can differ between the two (unchanged).
+- [ ] The X items used from the Bag still give a flat +5 friendship out of battle (kept).
+- [ ] Live browser check of vitamins has not been performed.
 - [ ] Trainer battles give EXP and stat experience for the last opponent only (EXP already worked this way).
 - [ ] Stat experience is not recalculated when a Pokémon leaves the PC box; it counts from the next level-up or evolution.
 - [ ] Elm's Pokérus call says "GOLD" whatever the player's name, like the other calls in `PokegearCalls.ts`.

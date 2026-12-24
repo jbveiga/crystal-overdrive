@@ -1,7 +1,7 @@
 /**
  * @fileoverview Pokérus and Gen 2 stat experience (engine/events/pokerus/*.asm, GiveExperiencePoints).
  * @module core/pokerus
- * @exports hasPokerus, isPokerusImmune, tickPokerus, givePokerusAfterBattle, gainStatExp, pokerus day state
+ * @exports hasPokerus, isPokerusImmune, tickPokerus, givePokerusAfterBattle, gainStatExp, statExpToEv, pokerus day state
  * @layer core
  */
 
@@ -104,11 +104,14 @@ export function givePokerusAfterBattle(
 
 const STAT_EXP_KEYS = ['hp', 'attack', 'defense', 'speed', 'spAttack'] as const;
 
+/** floor(ev / 4) equals the original's floor(ceil(sqrt(statExp)) / 4). */
+export const statExpToEv = (statExp: number): number => Math.min(252, Math.ceil(Math.sqrt(statExp)));
+
 /**
  * Gen 2 stat experience: the defeated Pokémon's base stats are added (one Special for both
  * special stats), twice with any Pokérus byte, cured included. `divisor` mirrors the Exp. Share
- * half. It reaches the modern formulas through `evs`: floor(ev / 4) equals the original's
- * floor(ceil(sqrt(statExp)) / 4). Like the original, stats change at the next recalculation.
+ * half. It reaches the modern formulas through `evs` (statExpToEv). Like the original, stats
+ * change at the next recalculation.
  */
 export function gainStatExp(pokemon: PokemonInstance, defeated: BaseStats, divisor: number = 1): void {
   const times = pokemon.pokerus ? 2 : 1;
@@ -117,7 +120,7 @@ export function gainStatExp(pokemon: PokemonInstance, defeated: BaseStats, divis
   for (const key of STAT_EXP_KEYS) {
     const total = Math.min(65535, (statExp[key] ?? 0) + Math.floor(defeated[key] / divisor) * times);
     statExp[key] = total;
-    evs[key] = Math.min(252, Math.ceil(Math.sqrt(total)));
+    evs[key] = statExpToEv(total);
   }
   evs.spDefense = evs.spAttack;
   pokemon.statExp = statExp;

@@ -280,8 +280,8 @@ describe('TICKET-WORLD-GOLDENROD-EXPANSION-AND-GATE-FIXES-01: Full Verification 
         reRender: () => {},
       });
 
-      expect(mon.stats.hp).toBe(initHp + 4);
-      expect(mon.friendship).toBe(initFriendship + 10);
+      expect(mon.stats.hp).toBe(initHp + 1);
+      expect(mon.friendship).toBe(initFriendship + 5);
       expect(inv.items['hp-up']).toBe(0);
 
       BagPartyTargetRenderer.useMedicineOnTarget({
@@ -292,8 +292,8 @@ describe('TICKET-WORLD-GOLDENROD-EXPANSION-AND-GATE-FIXES-01: Full Verification 
         reRender: () => {},
       });
 
-      expect(mon.stats.attack).toBe(initAtk + 3);
-      expect(mon.friendship).toBe(initFriendship + 20);
+      expect(mon.stats.attack).toBe(initAtk + 2);
+      expect(mon.friendship).toBe(initFriendship + 10);
     });
 
     it('boosts battle readiness and friendship using battle enhancers', () => {
