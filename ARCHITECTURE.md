@@ -50,6 +50,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Johto & Kanto Map BGM Table** | Universal mapping of Johto/Kanto locations & battle types to BGM tracks | `src/audio/mapBgmTable.ts` | < 400 lines |
 | **PixiJS Overworld Render Facade** | 64x64 Metatiles, view frustum culling, daylight tint shaders | `src/render/OverworldRenderer.ts` | < 750 lines |
 | **Overworld NPC & Item Sprites** | NPC sprite texture cache, character frames, overworld item balls & fruit trees | `src/render/OverworldNpcAndItemSprites.ts` | < 700 lines |
+| **Pokémon Center Healing Machine** | Original ball-by-ball machine animation drawn on the map (`heal_machine_anim.asm`); the HUD only holds input | `src/render/HealMachineEffect.ts` | < 130 lines |
 | **Overworld Particle & VFX Pool** | Zero-GC graphic particle pool, grass rustle, cut slash, doorway fade veil | `src/render/OverworldParticleAndVfxPool.ts` | < 400 lines |
 | **Graphic Particle Pool** | Reusable GPU sprite particle buffers for ambient dust and weather | `src/render/GraphicParticlePool.ts` | < 200 lines |
 | **Metatile Constants & Enums** | Metatile IDs, collision masks, tile flags, and texture atlas keys | `src/render/tileConstants.ts` | < 150 lines |
