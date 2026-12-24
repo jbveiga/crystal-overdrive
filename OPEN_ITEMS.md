@@ -17,7 +17,8 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
   - Berserk Gene (`berserk-gene`) now activates at start of turn (`HeldItemEffects.ts:tryTriggerBerserkGene`, `BattleStateMachine.executeRound`, matching `core.asm:175, 348-420` with the 2..5 turn confusion fix from `docs/bugs_and_glitches.md:386`).
   - Live browser visual verification has not been performed yet.
 - Catching: Love Ball boosts the opposite gender; the original boosts the same gender (an existing test pins ours).
-- Items and party: phone callers never give their gift items; no way to give or take a held item; the party menu's EVOLVE adds no Pokédex entry; Smoke Ball goes to the Balls pocket.
+- Items and party: no way to give or take a held item; the party menu's EVOLVE adds no Pokédex entry; Smoke Ball goes to the Balls pocket.
+- [x] **Original phone caller gift items implemented (2026-12-24, `src/world/phoneCallerGifts.ts`, `src/world/interactions/PhoneCallerInteractions.ts`, `src/world/PokegearCalls.ts`, `tests/world/phoneCallerGifts.test.ts` 14/14):** All 10 original pokecrystal gift callers (Beverly, Jose, Wade, Gina, Alan, Dana, Derek, Tully, Tiffany, Wilton) register after defeat (with Marill/Pikachu checks for Beverly/Derek), ring via `pickPokegearCall` with original item odds/weights (including Wade's 4 berries, Wilton's 3 balls, and 1/2→1/11 repeat odds for Gina/Alan/Dana/Tully/Tiffany), and hand over their gift items on talk with pack-full protection. Live browser check not performed.
 - Breeding: Day Care ignores gender.
 - Goldenrod Game Corner: each prize Pokémon is given once, in order, with a money fallback, instead of a repeatable coin menu.
 - Systems: swarms, per-town marts, per-map encounter rates, slot machines and card flip, radio broadcasts, move deleter/tutor, Lucky Number, Pokérus, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance.

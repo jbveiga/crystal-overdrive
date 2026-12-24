@@ -165,7 +165,6 @@ export function getRoute27AndTohjoFallsInteractions(): NpcInteractionRegistratio
         'cooltrainer_f_reena',
         'cooltrainer_f_megan',
         'psychic_gilbert',
-        'bird_keeper_jose',
         'cooltrainer_m_jake',
         'cooltrainer_m_gaven',
         'cooltrainer_f_joyce',

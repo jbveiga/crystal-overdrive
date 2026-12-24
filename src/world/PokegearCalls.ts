@@ -7,11 +7,21 @@
  * @sections L1-12: Header | L13-70: Call table | L71-90: Picker
  */
 
+import {
+  PHONE_CALLER_GIFTS,
+  getCallerItemClearFlags,
+  rollCallerGiftItem,
+} from './phoneCallerGifts';
+
 export interface PokegearCall {
   /** Flag recorded when the call has rung (prevents repeats). */
   flag: string;
   speaker: string;
   pages: string[];
+  /** Additional flags to add when the call rings (e.g. Wade/Wilton specific item variant). */
+  extraFlags?: string[];
+  /** Flags to clear when the call rings (e.g. previous Wade/Wilton item variant flags). */
+  clearFlags?: string[];
 }
 
 export const BOX_FULL_FLAG = 'BILL_CALLED_BOX_FULL';
@@ -19,10 +29,17 @@ const BOX_CAPACITY = 20;
 const ELM = '📻 PROF. ELM (POKéGEAR)';
 const RING = '📻 *BEEP! BEEP! Your POKéGEAR is ringing!*';
 
+/** Chance on a map transition that one registered gift caller rings (if eligible). */
+export const CALLER_GIFT_CALL_CHANCE = 0.25;
+
 export interface CallState {
   storyFlags: ReadonlySet<string>;
   /** Number of Pokémon in the active PC box, when known. */
   activeBoxCount?: number;
+  /** Optional RNG for deterministic testing of caller gift rings. */
+  rng?: () => number;
+  /** Optional override for the per-transition caller ring chance (defaults to CALLER_GIFT_CALL_CHANCE). */
+  callerChance?: number;
 }
 
 /**
@@ -73,5 +90,44 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
       ],
     };
   }
-  return null;
+
+  // Original phone caller gift rings (verified against .pokecrystal-ref/engine/phone/scripts/*.asm)
+  const eligibleCallers = PHONE_CALLER_GIFTS.filter(
+    (c) => f.has(c.phoneFlag) && !f.has(c.hasItemFlag)
+  );
+  if (eligibleCallers.length === 0) {
+    return null;
+  }
+
+  const rng = state.rng ?? Math.random;
+  const ringChance = state.callerChance ?? CALLER_GIFT_CALL_CHANCE;
+  if (rng() >= ringChance) {
+    return null;
+  }
+
+  const callerIdx = Math.min(
+    eligibleCallers.length - 1,
+    Math.floor(Math.max(0, rng()) * eligibleCallers.length)
+  );
+  const caller = eligibleCallers[callerIdx];
+  const giftChance =
+    caller.gaveOnceFlag && f.has(caller.gaveOnceFlag)
+      ? (caller.repeatGiftChance ?? caller.firstGiftChance)
+      : caller.firstGiftChance;
+
+  if (rng() >= giftChance) {
+    return null;
+  }
+
+  const rolled = rollCallerGiftItem(caller, rng);
+  const clearFlags = getCallerItemClearFlags(caller);
+  const extraFlags = rolled.eventFlag ? [rolled.eventFlag] : undefined;
+
+  return {
+    flag: caller.hasItemFlag,
+    speaker: caller.phoneSpeaker,
+    pages: caller.foundItemPages,
+    ...(clearFlags.length > 0 ? { clearFlags } : {}),
+    ...(extraFlags ? { extraFlags } : {}),
+  };
 }

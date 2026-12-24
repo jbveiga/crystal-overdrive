@@ -510,6 +510,12 @@ export class OverworldWarpAndMapTransitionController {
           const call = pickPokegearCall({ storyFlags, activeBoxCount });
           if (call) {
             storyFlags.add(call.flag);
+            if (call.clearFlags) {
+              for (const f of call.clearFlags) storyFlags.delete(f);
+            }
+            if (call.extraFlags) {
+              for (const f of call.extraFlags) storyFlags.add(f);
+            }
             BattleAudio.playOverworldSound('PHONE_RING');
             overworldHUD.openDialogue(call.pages, call.speaker, () => {
               saveCurrentGame();
