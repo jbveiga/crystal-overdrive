@@ -261,7 +261,7 @@ describe('Mt. Moon Square Clefairy dance (maps/MountMoonSquare.asm)', () => {
 
     w.step('ArrowUp');
     expect({ x: w.player.x, y: w.player.y }).toEqual(DANCE_SPOT);
-    expect(fairies().map((f) => f.spriteType)).toEqual(['miltank', 'miltank']);
+    expect(fairies().map((f) => f.spriteType)).toEqual(['fairy', 'fairy']);
     const trail = new Set<string>();
     for (let i = 0; i < 600 && w.lock.on; i++) {
       await vi.advanceTimersByTimeAsync(20);

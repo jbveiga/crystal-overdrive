@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createNpcsByMap } from '../src/world/npcData';
 import type { NpcSpriteType } from '../src/world/GridPhysics';
+import { NPC_SHEET_PATHS } from '../src/render/OverworldNpcAndItemSprites';
 
 interface MapJson {
   id: string;
@@ -151,6 +152,10 @@ const VALID_SPRITE_TYPES: Set<string> = new Set<NpcSpriteType>([
   'ampharos',
   'gyarados',
   'electrode',
+  'fairy',
+  'bird',
+  'monster',
+  'gym_guide',
 ]);
 
 describe('NPC Path and Sprite Audit', () => {
@@ -398,6 +403,29 @@ describe('NPC Path and Sprite Audit', () => {
       expect(nurse, `Expected HEAL_AND_SAVE nurse in ${mapId}`).toBeDefined();
       expect(nurse?.spriteType, `Expected nurse in ${mapId} to have spriteType 'nurse'`).toBe('nurse');
     }
+  });
+
+  it('resolves every sprite name used by an NPC to a file on disk', () => {
+    const missing: string[] = [];
+    let checked = 0;
+    for (const [mapId, npcs] of Object.entries(npcsByMap)) {
+      for (const npc of npcs) {
+        const sprite = npc.spriteType;
+        if (!sprite) continue;
+        const relPath = NPC_SHEET_PATHS[sprite];
+        if (!relPath) {
+          missing.push(`${mapId}/${npc.id}: sprite "${sprite}" has no entry in NPC_SHEET_PATHS`);
+          continue;
+        }
+        const diskPath = path.join(process.cwd(), 'public', relPath.replace(/^\.\//, ''));
+        if (!fs.existsSync(diskPath)) {
+          missing.push(`${mapId}/${npc.id}: "${sprite}" -> ${diskPath} does not exist`);
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
+    expect(missing).toEqual([]);
   });
 });
 

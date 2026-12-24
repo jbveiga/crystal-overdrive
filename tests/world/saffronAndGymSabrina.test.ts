@@ -423,11 +423,11 @@ describe('TICKET-WORLD-SAFFRON-AND-GYM-SABRINA-01: Saffron City, Saffron Gym & R
       expect(isNpcActiveForStoryFlags('copycats_doll', new Set(['got_magnet_train_pass']))).toBe(true);
       expect(isNpcActiveForStoryFlags('copycats_doll', new Set(['copycat_doll_returned']))).toBe(true);
 
-      // Verify Doduo uses farfetchd bird sprite rather than human trainer
+      // Verify Doduo uses bird overworld sprite rather than human trainer
       const npcs = createKantoSaffronNpcs();
       const doduo = npcs.copycats_house_2f.find((n) => n.id === 'copycats_doduo');
       expect(doduo).toBeDefined();
-      expect(doduo?.spriteType).toBe('farfetchd');
+      expect(doduo?.spriteType).toBe('bird');
     });
   });
 

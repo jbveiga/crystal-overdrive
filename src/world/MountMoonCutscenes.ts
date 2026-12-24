@@ -160,9 +160,8 @@ function pause(ctx: ClefairyDanceContext, ms: number): Promise<void> {
 
 async function runClefairyDance(ctx: ClefairyDanceContext): Promise<void> {
   const ids = ['mount_moon_square_fairy_1_cutscene', 'mount_moon_square_fairy_2_cutscene'];
-  // No Clefairy overworld sprite exists: the game's usual Clefairy stand-in.
-  const first = makeNpc(ids[0], 6, 6, 'DOWN', 'miltank', 'CLEFAIRY', []);
-  const second = makeNpc(ids[1], 7, 6, 'DOWN', 'miltank', 'CLEFAIRY', []);
+  const first = makeNpc(ids[0], 6, 6, 'DOWN', 'fairy', 'CLEFAIRY', []);
+  const second = makeNpc(ids[1], 7, 6, 'DOWN', 'fairy', 'CLEFAIRY', []);
   const cry = (): void => BattleAudio.playCry('clefairy');
   const opts = { speed: ctx.gameClock.playerSpeed, schedule: ctx.schedule };
   try {

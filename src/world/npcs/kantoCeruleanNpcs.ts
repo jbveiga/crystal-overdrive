@@ -289,7 +289,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       // The original draws these three with the RHYDON, GROWLITHE and MOLTRES stand-in sprites.
       makeNpc('mr_fujis_house_psyduck', 7, 4, 'DOWN', 'slowpoke', 'PSYDUCK', ['PSYDUCK: Gu-guwa?'], { movementType: 'STILL' }),
       makeNpc('mr_fujis_house_nidorino', 5, 5, 'DOWN', 'raikou', 'NIDORINO', ['NIDORINO: Gyun!'], { movementType: 'STILL' }),
-      makeNpc('mr_fujis_house_pidgey', 1, 3, 'DOWN', 'murkrow', 'PIDGEY', ['PIDGEY: Pijji!'], { movementType: 'STILL' }),
+      makeNpc('mr_fujis_house_pidgey', 1, 3, 'DOWN', 'bird', 'PIDGEY', ['PIDGEY: Pijji!'], { movementType: 'STILL' }),
     ],
   };
 }

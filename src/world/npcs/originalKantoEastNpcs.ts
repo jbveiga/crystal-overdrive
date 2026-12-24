@@ -13,15 +13,15 @@ export function createOriginalKantoEastNpcs(): Record<string, GridEntity[]> {
   return {
     pokemon_fan_club: [
       // Gone once the Lost Item is handed over (EVENT_VERMILION_FAN_CLUB_DOLL).
-      makeNpc('pokemon_fan_club_clefairy_doll', 2, 4, 'DOWN', 'miltank', 'CLEFAIRY DOLL', ["It's a CLEFAIRY! Huh?", "Oh, right. It's a CLEFAIRY POKé DOLL."], { movementType: 'STILL' }),
+      makeNpc('pokemon_fan_club_clefairy_doll', 2, 4, 'DOWN', 'fairy', 'CLEFAIRY DOLL', ["It's a CLEFAIRY! Huh?", "Oh, right. It's a CLEFAIRY POKé DOLL."], { movementType: 'STILL' }),
       makeNpc('pokemon_fan_club_bayleef', 7, 3, 'DOWN', 'miltank', 'BAYLEEF', ['BAYLEEF: Li liif!'], { movementType: 'STILL' }),
     ],
     // Opening lines of NPC_TRADE_FOREST (DaisyAndForestInteractions).
     power_plant: [
-      makeNpc('power_plant_forest', 5, 5, 'UP', 'fat_man', 'FOREST', ['I collect POKéMON. Do you have DUGTRIO?', 'Want to trade it for my MAGNETON?'], { movementType: 'STILL' }),
+      makeNpc('power_plant_forest', 5, 5, 'UP', 'gym_guide', 'FOREST', ['I collect POKéMON. Do you have DUGTRIO?', 'Want to trade it for my MAGNETON?'], { movementType: 'STILL' }),
     ],
     route_28_steel_wing_house: [
-      makeNpc('route_28_steel_wing_house_fearow', 6, 5, 'DOWN', 'farfetchd', 'FEAROW', ['FEAROW: Feero!'], { movementType: 'STILL' }),
+      makeNpc('route_28_steel_wing_house_fearow', 6, 5, 'DOWN', 'bird', 'FEAROW', ['FEAROW: Feero!'], { movementType: 'STILL' }),
     ],
     // The Trainer House opponent waiting downstairs.
     trainer_house_b1f: [
