@@ -100,6 +100,7 @@ function pressZAt(mapId: string, x: number, y: number, flags: Set<string>) {
       shown.push(...pages);
       done?.();
     },
+    openChoiceDialogue: (pages: string[]) => shown.push(...pages),
     inventory: { badges: [], items: {}, tms: [], keyItems: [] },
     npcsByMap: { [mapId]: people },
     audioManager: { playSfx: () => {} },
