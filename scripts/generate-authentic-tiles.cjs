@@ -539,6 +539,8 @@ function buildMapFromBlk({
     connections: finalConnections,
     warps: finalWarps,
     bgEvents: finalBgEvents,
+    // Written by scripts/sync-encounter-rates.cjs; keep it across regeneration.
+    ...(existingMapData?.encounterRates ? { encounterRates: existingMapData.encounterRates } : {}),
     grassEncounters: finalGrassEncounters,
     ...(existingMapData?.waterEncounters ? { waterEncounters: existingMapData.waterEncounters } : {}),
   };

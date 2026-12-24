@@ -500,7 +500,28 @@ export class MapManager {
     };
   }
 
-  public getMaxEncounterCap(isCaveOrRuins: boolean = false): number {
+  /**
+   * The current map's full encounter chance per step. Maps carrying the original data/wild rates use
+   * them (by time of day on land, one rate on water); the rate mode scales them as it scales the
+   * fallback caps used by maps without rates. The Bug Contest uses its own 20 percent
+   * (TryWildEncounter_BugContest, engine/overworld/events.asm).
+   */
+  public getMaxEncounterCap(
+    isCaveOrRuins: boolean = false,
+    isWater: boolean = false,
+    timeOfDay: 'MORNING' | 'DAY' | 'NIGHT' = 'DAY',
+    isBugContest: boolean = false
+  ): number {
+    const rates = this.currentMap?.encounterRates;
+    const percent = isBugContest ? 20 : isWater ? rates?.water : rates?.grass?.[timeOfDay];
+    const modeCap = this.getModeCap(isCaveOrRuins);
+    if (percent === undefined) return modeCap;
+    const normalCap = isCaveOrRuins ? MapManager.CAVE_CAP_NORMAL : MapManager.GRASS_CAP_NORMAL;
+    // `N percent` assembles to floor(N * 255 / 100), compared against a random byte.
+    return (Math.floor((percent * 255) / 100) / 256) * (modeCap / normalCap);
+  }
+
+  private getModeCap(isCaveOrRuins: boolean): number {
     if (isCaveOrRuins) {
       if (this.encounterRateMode === 'RELAXED') return MapManager.CAVE_CAP_RELAXED;
       if (this.encounterRateMode === 'CLASSIC') return MapManager.CAVE_CAP_CLASSIC;
@@ -517,13 +538,20 @@ export class MapManager {
    * - Step 4 (1st step after grace): 2.0% (scaled proportionally to max cap)
    * - Step 5 (2nd step after grace): 3.5%
    * - Step 6 (3rd step after grace): 5.0%
-   * - Step 7+ (4th+ step after grace): Capped at 6.25% in Grass (4.0% in Caves)
+   * - Step 7+ (4th+ step after grace): Capped at the map's original rate
+   *   (maps without one: 6.25% in Grass, 4.0% in Caves); steps 4-6 are 32%, 56% and 80% of the cap
    */
-  public getEncounterProbabilityForStep(stepAfterGrace: number, isCaveOrRuins: boolean = false): number {
+  public getEncounterProbabilityForStep(
+    stepAfterGrace: number,
+    isCaveOrRuins: boolean = false,
+    isWater: boolean = false,
+    timeOfDay?: 'MORNING' | 'DAY' | 'NIGHT',
+    isBugContest: boolean = false
+  ): number {
     if (this.repelStepsRemaining > 0 || this.graceStepsRemaining > 0 || stepAfterGrace <= 0) {
       return 0;
     }
-    const maxCap = this.getMaxEncounterCap(isCaveOrRuins);
+    const maxCap = this.getMaxEncounterCap(isCaveOrRuins, isWater, timeOfDay, isBugContest);
     const scale = maxCap / MapManager.GRASS_CAP_NORMAL;
     if (stepAfterGrace === 1) return Number((0.02 * scale).toFixed(5));
     if (stepAfterGrace === 2) return Number((0.035 * scale).toFixed(5));
@@ -534,7 +562,7 @@ export class MapManager {
   /**
    * Evaluates wild encounter on entering a tile.
    * In tall grass (type 2) or cave/ruins floor (type 0), rolls for wild encounter using the
-   * 4-step grace buffer and ramping probability capped at 6.25% (Grass) / 4.0% (Caves).
+   * 4-step grace buffer and ramping probability capped at the map's original rate.
    * If a roaming beast is on this route, gives it a 25% priority encounter rate.
    */
   rollWildEncounter(
@@ -557,7 +585,13 @@ export class MapManager {
       pacingEnabled: this.pacingEnabled,
       graceStepsDefault: MapManager.GRACE_STEPS_DEFAULT,
       getEncounterProbabilityForStep: (step, isCave) =>
-        this.getEncounterProbabilityForStep(step, isCave),
+        this.getEncounterProbabilityForStep(
+          step,
+          isCave,
+          tileType === 3,
+          timeOfDay,
+          isBugContestActive && tileType !== 3 && this.currentMap?.id === 'national_park'
+        ),
       setGraceAndStepState: (grace, steps) => {
         this.graceStepsRemaining = grace;
         this.stepsSinceGraceEnd = steps;

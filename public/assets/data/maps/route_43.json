@@ -3346,6 +3346,14 @@
       ]
     }
   ],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 10,
+      "DAY": 10,
+      "NIGHT": 10
+    },
+    "water": 2
+  },
   "grassEncounters": [
     {
       "speciesId": "sentret",

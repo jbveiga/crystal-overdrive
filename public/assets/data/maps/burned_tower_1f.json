@@ -1123,6 +1123,13 @@
     }
   ],
   "bgEvents": [],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 4,
+      "DAY": 4,
+      "NIGHT": 4
+    }
+  },
   "grassEncounters": [
     {
       "speciesId": "rattata",

@@ -1681,6 +1681,14 @@
     }
   ],
   "bgEvents": [],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 6,
+      "DAY": 6,
+      "NIGHT": 6
+    },
+    "water": 4
+  },
   "grassEncounters": [
     {
       "speciesId": "zubat",

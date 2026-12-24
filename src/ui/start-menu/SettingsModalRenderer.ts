@@ -83,9 +83,9 @@ export function getExpShareButtonBorder(mode: ExpShareMode): string {
 }
 
 export function getEncounterRateLabel(mode: EncounterRateMode): string {
-  if (mode === 'RELAXED') return '🌿 RELAXED (4.0% Cap)';
-  if (mode === 'CLASSIC') return '⚡ CLASSIC (10.0% Cap)';
-  return '⚖️ NORMAL (6.25% Cap)';
+  if (mode === 'RELAXED') return '🌿 RELAXED (Fewer)';
+  if (mode === 'CLASSIC') return '⚡ CLASSIC (More)';
+  return '⚖️ NORMAL (Original)';
 }
 
 export function getEncounterRateBg(mode: EncounterRateMode): string {
@@ -380,7 +380,7 @@ export function buildSettingsModalHtml(
           ">${getExpShareButtonLabel(expShareMode, currentLevelCap)}</button>
         </div>
 
-        <!-- Wild Encounter Rate Cap Cycle (RELAXED 4.0% | NORMAL 6.25% | CLASSIC 10.0%) -->
+        <!-- Wild Encounter Rate Cap Cycle (RELAXED fewer | NORMAL original per-map rates | CLASSIC more) -->
         <div data-settings-category="GAMEPLAY" style="${catRow('GAMEPLAY')}">
           <div>
             <div style="${titleLabelStyle}">WILD ENCOUNTER RATE</div>
