@@ -2,7 +2,10 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DayCareManager } from '../../src/world/DayCareManager';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 
-const mon = (s: string, l = 10) => PokemonFactory.create(s, l);
+const mon = (s: string, l = 10, gender?: 'M' | 'F') => {
+  const p = PokemonFactory.create(s, l);
+  return gender ? { ...p, gender } : p;
+};
 afterEach(() => vi.restoreAllMocks());
 
 describe('Day-Care lifecycle', () => {
@@ -67,7 +70,7 @@ describe('Day-Care lifecycle', () => {
     expect(dc.getCompatibility()).toBeNull();
     dc.deposit(mon('pikachu'));
     expect(dc.getCompatibility()).toBeNull();
-    const tier = (a: string, b: string) => DayCareManager.evaluateCompatibility(mon(a), mon(b)).tier;
+    const tier = (a: string, b: string) => DayCareManager.evaluateCompatibility(mon(a, 10, a === 'ditto' ? undefined : 'F'), mon(b, 10, b === 'ditto' ? undefined : 'M')).tier;
     expect(tier('mewtwo', 'pikachu')).toBe(0);
     expect(tier('pikachu', 'pichu')).toBe(0);
     expect(tier('ditto', 'ditto')).toBe(0);
@@ -76,7 +79,7 @@ describe('Day-Care lifecycle', () => {
     expect(tier('pikachu', 'clefairy')).toBeGreaterThan(0);
     expect(tier('ditto', 'magikarp')).toBeGreaterThan(0);
     expect(tier('magikarp', 'ditto')).toBeGreaterThan(0);
-    const info = DayCareManager.evaluateCompatibility(mon('pikachu'), mon('pikachu'));
+    const info = DayCareManager.evaluateCompatibility(mon('pikachu', 10, 'F'), mon('pikachu', 10, 'M'));
     expect(info.message).toContain('very well');
     expect(info.color).toMatch(/^#[0-9A-F]{6}$/i);
   });
@@ -92,8 +95,8 @@ describe('Day-Care lifecycle', () => {
   it('an egg is rolled only every 256 steps, only for a compatible pair, and only one at a time', () => {
     const rnd = vi.spyOn(Math, 'random').mockReturnValue(0);
     const dc = new DayCareManager();
-    dc.deposit(mon('raichu', 100));
-    dc.deposit(mon('raichu', 100));
+    dc.deposit(mon('raichu', 100, 'F'));
+    dc.deposit(mon('raichu', 100, 'M'));
     for (let i = 0; i < 255; i++) dc.onStepTaken();
     expect(dc.isEggReady()).toBe(false);
     dc.onStepTaken();
@@ -108,8 +111,8 @@ describe('Day-Care lifecycle', () => {
     // unlucky roll: no egg (same-species pair has a 70% chance)
     rnd.mockReturnValue(0.71);
     const unlucky = new DayCareManager();
-    unlucky.deposit(mon('raichu', 100));
-    unlucky.deposit(mon('raichu', 100));
+    unlucky.deposit(mon('raichu', 100, 'F'));
+    unlucky.deposit(mon('raichu', 100, 'M'));
     for (let i = 0; i < 256; i++) unlucky.onStepTaken();
     expect(unlucky.isEggReady()).toBe(false);
 

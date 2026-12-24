@@ -8,7 +8,8 @@
  */
 
 import { Dex } from '@pkmn/dex';
-import type { PokemonInstance } from '../types/game';
+import type { PokemonGender, PokemonInstance } from '../types/game';
+import { ensureGender } from '../core/gender';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { LEVEL_UP_MOVES } from '../battle/levelUpMoves.generated';
 import { BREEDING_MOVES } from '../battle/eggMoves.generated';
@@ -76,6 +77,7 @@ export class DayCareManager {
    */
   public deposit(pokemon: PokemonInstance): number {
     if (pokemon.isEgg) return -1;
+    ensureGender(pokemon);
     const slot: DayCareSlot = {
       pokemon,
       depositLevel: pokemon.level,
@@ -195,14 +197,16 @@ export class DayCareManager {
       };
     }
 
-    // Gender check: opposite genders or one Ditto required
-    // If genders aren't tracked, derive standard opposite compatibility
     const shareGroup =
       isDitto1 ||
       isDitto2 ||
       g1.some((group) => g2.includes(group));
 
-    if (!shareGroup) {
+    // CheckBreedmonCompatibility: opposite genders, or else exactly one Ditto
+    const oppositeGenders =
+      (p1.gender === 'F' && p2.gender === 'M') || (p1.gender === 'M' && p2.gender === 'F');
+
+    if (!shareGroup || (!oppositeGenders && !isDitto1 && !isDitto2)) {
       return {
         tier: 0,
         message: 'The two prefer to play with other Pokémon.',
@@ -275,10 +279,7 @@ export class DayCareManager {
 
         if (Math.random() < chance) {
           this.hasEgg = true;
-          this.eggSpeciesId = DayCareManager.resolveEggSpecies(
-            this.slot1.pokemon.speciesId,
-            this.slot2.pokemon.speciesId
-          );
+          this.eggSpeciesId = DayCareManager.rollEggSpecies(this.slot1.pokemon, this.slot2.pokemon);
         }
       }
     }
@@ -286,25 +287,48 @@ export class DayCareManager {
   }
 
   /**
-   * Whether the second parent is the mother. Gender is not tracked, so slot 1 is the mother
-   * and slot 2 the father, unless a single-gender species shows it is the other way round.
+   * Whether the second parent is the mother: slot 1 is when it is female, else slot 2
+   * (DayCare_InitBreeding; callers handle Ditto). Without a gender the species'
+   * fixed gender, if any, is used.
    */
-  private static isSecondTheMother(parent1Id: string, parent2Id: string): boolean {
-    const gender1 = Dex.species.get(parent1Id).gender;
-    const gender2 = Dex.species.get(parent2Id).gender;
-    return (gender1 === 'M' && gender2 !== 'M') || (gender2 === 'F' && gender1 !== 'F');
+  private static isSecondTheMother(
+    parent1Id: string,
+    parent2Id: string,
+    gender1?: PokemonGender,
+    gender2?: PokemonGender
+  ): boolean {
+    const g1 = gender1 ?? Dex.species.get(parent1Id).gender;
+    const g2 = gender2 ?? Dex.species.get(parent2Id).gender;
+    return (g1 === 'M' && g2 !== 'M') || (g2 === 'F' && g1 !== 'F');
+  }
+
+  /** The species of a new Egg. A Nidoran♀ Egg is Nidoran♂ half the time. */
+  private static rollEggSpecies(parent1: PokemonInstance, parent2: PokemonInstance): string {
+    const baby = DayCareManager.resolveEggSpecies(
+      parent1.speciesId,
+      parent2.speciesId,
+      parent1.gender,
+      parent2.gender
+    );
+    return baby === 'nidoranf' && Math.random() >= 0.5 ? 'nidoranm' : baby;
   }
 
   /**
    * Determines the hatched baby species (base evolutionary stage of mother or non-Ditto).
    */
-  public static resolveEggSpecies(parent1Id: string, parent2Id: string): string {
+  public static resolveEggSpecies(
+    parent1Id: string,
+    parent2Id: string,
+    gender1?: PokemonGender,
+    gender2?: PokemonGender
+  ): string {
     const s1 = Dex.species.get(parent1Id);
     const s2 = Dex.species.get(parent2Id);
 
     const useSecond =
       s1.eggGroups?.includes('Ditto') ||
-      (!s2.eggGroups?.includes('Ditto') && DayCareManager.isSecondTheMother(parent1Id, parent2Id));
+      (!s2.eggGroups?.includes('Ditto') &&
+        DayCareManager.isSecondTheMother(parent1Id, parent2Id, gender1, gender2));
     const targetParent = useSecond ? s2 : s1;
 
     let curr = targetParent;
@@ -321,8 +345,9 @@ export class DayCareManager {
    * know, or a TM/HM/tutor move the baby can learn. A move added to a full set pushes out
    * the oldest.
    *
-   * The father passes moves on. With Ditto, the other parent passes them unless its species
-   * is female only.
+   * The father passes moves on. With Ditto, the other parent passes them unless it is
+   * female; Ditto is then both the passer and the parent checked for shared moves
+   * (GetHeritableMoves, GetBreedmonMovePointer).
    */
   private static resolveEggMoveIds(babyId: string, parent1?: PokemonInstance, parent2?: PokemonInstance): string[] {
     const known = PokemonFactory.create(babyId, PokemonFactory.EGG_LEVEL).moves.map((m) => m.moveId);
@@ -332,9 +357,8 @@ export class DayCareManager {
     let [mother, father] = [parent1, parent2];
     if (mother.speciesId === 'ditto' || father.speciesId === 'ditto') {
       const [ditto, partner] = mother.speciesId === 'ditto' ? [mother, father] : [father, mother];
-      const femaleOnly = Dex.species.get(partner.speciesId).gender === 'F';
-      [mother, father] = femaleOnly ? [partner, ditto] : [ditto, partner];
-    } else if (DayCareManager.isSecondTheMother(mother.speciesId, father.speciesId)) {
+      [mother, father] = [ditto, partner.gender === 'F' ? ditto : partner];
+    } else if (DayCareManager.isSecondTheMother(mother.speciesId, father.speciesId, mother.gender, father.gender)) {
       [mother, father] = [father, mother];
     }
 
@@ -387,5 +411,6 @@ export class DayCareManager {
     this.hasEgg = Boolean(state.hasEgg);
     this.eggSpeciesId = state.eggSpeciesId;
     this.stepCounter = state.stepCounter || 0;
+    for (const slot of [this.slot1, this.slot2]) if (slot) ensureGender(slot.pokemon);
   }
 }

@@ -494,8 +494,10 @@ describe('TICKET-WORLD-ROUTE34-DAYCARE-01: Route 34 & Day-Care Center 10-Point P
     it('evaluates breeding compatibility tiers accurately', () => {
       const p1 = makePkmn('pikachu');
       p1.uid = 'trainer_a';
+      p1.gender = 'F';
       const p2 = makePkmn('pikachu');
       p2.uid = 'trainer_b';
+      p2.gender = 'M';
 
       // Tier 3: Same species, different OT
       const compat3 = DayCareManager.evaluateCompatibility(p1, p2);
