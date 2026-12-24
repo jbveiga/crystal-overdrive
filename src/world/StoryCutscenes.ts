@@ -22,6 +22,7 @@ import type { MissionManager } from './MissionManager';
 import { GUIDE_GENT_TOUR_LEGS, makeNpc, createNpcsByMap } from './npcData';
 import { OverworldTrainerSightAndTourController } from './OverworldTrainerSightAndTourController';
 import { SuicuneAndBeastsCutscenes } from './SuicuneAndBeastsCutscenes';
+import { triggerMountMoonRival } from './MountMoonCutscenes';
 import { eventBus } from '../core/EventBus';
 
 /** Optional timer scheduler injected by tests to replace default `setTimeout`. */
@@ -631,6 +632,11 @@ export class StoryCutscenes {
     } catch {
       finishCutscene(false);
     }
+  }
+
+  /** Mt. Moon rival battle, started by the warp into `mount_moon`. */
+  public static triggerMountMoonRival(ctx: StoryCutsceneContext): void {
+    void triggerMountMoonRival(ctx);
   }
 
   /**

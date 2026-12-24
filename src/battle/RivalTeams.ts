@@ -10,7 +10,7 @@
 import { PokemonFactory } from './PokemonFactory';
 import type { PokemonInstance } from '../types/pokemon';
 
-export type RivalStage = 'burned_tower' | 'goldenrod_underground' | 'victory_road';
+export type RivalStage = 'burned_tower' | 'goldenrod_underground' | 'victory_road' | 'mt_moon';
 export type PlayerStarter = 'chikorita' | 'cyndaquil' | 'totodile';
 export interface RivalSpec { speciesId: string; level: number; moves: string[] }
 
@@ -30,6 +30,11 @@ const STARTER_SLOT: Record<RivalStage, Record<PlayerStarter, RivalSpec>> = {
     chikorita: { speciesId: 'typhlosion', level: 38, moves: ['smokescreen', 'ember', 'quickattack', 'flamewheel'] },
     cyndaquil: { speciesId: 'feraligatr', level: 38, moves: ['rage', 'watergun', 'scaryface', 'slash'] },
     totodile: { speciesId: 'meganium', level: 38, moves: ['reflect', 'razorleaf', 'poisonpowder', 'bodyslam'] },
+  },
+  mt_moon: {
+    chikorita: { speciesId: 'typhlosion', level: 45, moves: ['smokescreen', 'quickattack', 'flamewheel', 'swift'] },
+    cyndaquil: { speciesId: 'feraligatr', level: 45, moves: ['rage', 'watergun', 'scaryface', 'slash'] },
+    totodile: { speciesId: 'meganium', level: 45, moves: ['razorleaf', 'poisonpowder', 'bodyslam', 'lightscreen'] },
   },
 };
 
@@ -51,6 +56,13 @@ const SHARED: Record<RivalStage, RivalSpec[]> = {
     { speciesId: 'magneton', level: 35, moves: ['thundershock', 'sonicboom', 'thunderwave', 'swift'] },
     { speciesId: 'haunter', level: 35, moves: ['meanlook', 'curse', 'shadowball', 'confuseray'] },
     { speciesId: 'kadabra', level: 35, moves: ['disable', 'psybeam', 'recover', 'futuresight'] },
+  ],
+  mt_moon: [
+    { speciesId: 'sneasel', level: 41, moves: ['quickattack', 'screech', 'faintattack', 'furycutter'] },
+    { speciesId: 'golbat', level: 42, moves: ['leechlife', 'bite', 'confuseray', 'wingattack'] },
+    { speciesId: 'magneton', level: 41, moves: ['thundershock', 'sonicboom', 'thunderwave', 'swift'] },
+    { speciesId: 'gengar', level: 43, moves: ['meanlook', 'curse', 'shadowball', 'confuseray'] },
+    { speciesId: 'alakazam', level: 43, moves: ['disable', 'recover', 'futuresight', 'psychic'] },
   ],
 };
 

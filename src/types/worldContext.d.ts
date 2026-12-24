@@ -64,7 +64,7 @@ export interface OverworldTransitionContext {
   roamingManager: RoamingManager; eventBus: Pick<EventBus, 'emit'>;
   getLastVisitedPokecenter: () => { mapId: string; x: number; y: number };
   setLastVisitedPokecenter: (loc: { mapId: string; x: number; y: number }) => void;
-  triggerAzaleaRivalAmbush: () => void; triggerCanvasEarthquake?: () => void; adjacentMapPrefetcher?: AdjacentMapPrefetcher;
+  triggerAzaleaRivalAmbush: () => void; triggerMountMoonRival?: () => void; triggerCanvasEarthquake?: () => void; adjacentMapPrefetcher?: AdjacentMapPrefetcher;
   overworldItemManager: OverworldItemManager; detectChosenStarterSpecies: () => 'cyndaquil' | 'totodile' | 'chikorita' | undefined;
 }
 
