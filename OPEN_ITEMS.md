@@ -75,7 +75,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Older saves cannot be backfilled for `dark_cave_cleared` (FLASH resets on leaving the cave) or `kurt_crafted_ball` (a collected order leaves no record): use FLASH in Dark Cave / collect another order. A first place in the contest is only recovered from the flag or the saved top-10 records.
 - [ ] Mission texts that do not match the game: `S14` says Surf to an island fisherman (the Mystic Water man stands on land); `S06` mentions Dunsparce but only needs FLASH; `S15` says encounter Lapras and also completes if it is defeated.
 - [ ] Mission rewards are only labels: completing a mission grants nothing by itself.
-- [ ] Moomoo is healed by one BERRY; `maps__Route39Barn.asm` needs seven (the `S12` mission text already says 7).
+- [x] Moomoo now requires seven BERRIES as in `maps__Route39Barn.asm` (milestones at 3, 5, and 7; saves that already healed her stay healed; `tests/world/route38AndRoute39Completion.test.ts` updated and passing).
 
 ## Noticed during triage, 2026-12-24
 - [x] Held item GIVE/TAKE implemented (2026-12-24, `src/core/heldItems.ts`, `src/ui/party/PartyItemPicker.ts`, `src/ui/bag/BagHeldItemActions.ts`, `tests/ui/heldItemsGiveTake.test.ts`): players can now give, swap (with YES/NO confirmation), and take held items (including Leftovers, Amulet Coin, Exp. Share, berries, Poké Balls, and Mail) from both the Party menu and the Bag, matching `.pokecrystal-ref/engine/pokemon/mon_menu.asm` and `engine/items/pack.asm`. Eggs cannot hold items, Mail must be removed before swapping, key items and reusable TMs/HMs are excluded, and `Escape` backs out of the Party item picker before closing the modal.

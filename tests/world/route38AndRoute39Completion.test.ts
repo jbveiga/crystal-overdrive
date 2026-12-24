@@ -169,12 +169,26 @@ describe('TICKET-WORLD-ROUTE38-ROUTE39-COMPLETE-01: Route 38 & Route 39 Canonica
       expect(storyFlags.has('moomoo_healed')).toBe(false);
       expect(openedPages[0]).toContain('needs sweet BERRIES');
 
-      // 2. With 2 berries
-      inventory.berries.berry = 2;
+      // 2. Feed 7 berries (Route39Barn.asm requires 7 berries; milestones at 3, 5, 7)
+      inventory.berries.berry = 7;
+      for (let i = 1; i <= 6; i++) {
+        miltankHandler({ id: 'moomoo_miltank', speaker: '🐮 MILTANK' } as any, {} as any, ctx);
+        expect(inventory.berries.berry).toBe(7 - i);
+        expect(storyFlags.has('moomoo_healed')).toBe(false);
+        expect(openedPages.some((p) => p.includes('gave a BERRY to MILTANK'))).toBe(true);
+        if (i === 3) {
+          expect(openedPages.some((p) => p.includes('little healthier'))).toBe(true);
+        }
+        if (i === 5) {
+          expect(openedPages.some((p) => p.includes('quite healthy'))).toBe(true);
+        }
+      }
+      // 7th berry heals Moomoo
       miltankHandler({ id: 'moomoo_miltank', speaker: '🐮 MILTANK' } as any, {} as any, ctx);
-      expect(inventory.berries.berry).toBe(1);
+      expect(inventory.berries.berry).toBeUndefined();
       expect(storyFlags.has('moomoo_healed')).toBe(true);
       expect(storyFlags.has('EVENT_HEALED_MOOMOO')).toBe(true);
+      expect(openedPages.some((p) => p.includes('totally healthy'))).toBe(true);
       expect(saveSpy).toHaveBeenCalled();
       expect(toastMsg).toContain('Moomoo Miltank was restored');
       expect(crySpy).toHaveBeenCalledWith('miltank');
