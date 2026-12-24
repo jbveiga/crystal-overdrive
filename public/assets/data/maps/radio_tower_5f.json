@@ -451,6 +451,13 @@
       "targetMapId": "radio_tower_4f",
       "targetX": 0,
       "targetY": 1
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "targetMapId": "radio_tower_4f",
+      "targetX": 12,
+      "targetY": 1
     }
   ],
   "bgEvents": [

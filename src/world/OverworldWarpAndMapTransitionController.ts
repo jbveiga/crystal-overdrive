@@ -22,6 +22,7 @@ import { evaluateWarpProgressionGuards } from './OverworldWarpProgressionGuards'
 import { TwoPointWarpLinkRegistry } from './map/TwoPointWarpLinkRegistry';
 import { resolveCurrentLandmark } from './map/townMapResolvers';
 import { recordDigWarp } from './escapeRope';
+import { openRadioTowerShutter } from './radioTowerShutter';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
@@ -58,6 +59,7 @@ export class OverworldWarpAndMapTransitionController {
 
   public static applyMapStoryMutations(ctx: OverworldTransitionContext, map: MapData | null): void {
     if (!map) return;
+    if (map.id === 'radio_tower_3f' && ctx.storyFlags.has('EVENT_USED_CARD_KEY')) openRadioTowerShutter(map);
     if (map.id === 'route_31') ctx.storyFlags.add('route_31_entered');
     if (map.id === 'route_32') ctx.storyFlags.add('route_32_entered');
     if (map.id === 'ilex_forest' && ctx.storyFlags.has('ilex_tree_cut')) {

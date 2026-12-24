@@ -458,6 +458,20 @@
       "targetMapId": "radio_tower_5f",
       "targetX": 0,
       "targetY": 1
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "targetMapId": "radio_tower_5f",
+      "targetX": 12,
+      "targetY": 1
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "targetMapId": "radio_tower_3f",
+      "targetX": 17,
+      "targetY": 1
     }
   ],
   "bgEvents": [

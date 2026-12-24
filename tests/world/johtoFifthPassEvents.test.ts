@@ -147,11 +147,11 @@ describe('Fifth Johto pass over original map events', () => {
       }
       if (!DIRS.some(([, dx, dy]) => seen.has(`${x + dx},${y + dy}`))) unreachable.push(id);
     }
-    // Ben and Meowth wait for the Radio Tower stairs. The Electrodes and beasts are walled off in our
+    // The Electrodes and beasts are walled off in our
     // layout. Route 30 is entered by its map edges, not by these warps (see OPEN_ITEMS.md).
     expect(unreachable.sort()).toEqual([
-      'after_tower_ben', 'b2f_voltorb_copy_1', 'b2f_voltorb_copy_2', 'b2f_voltorb_copy_3',
-      'r30_battle_monster_1', 'r30_battle_monster_2', 'radio_4f_meowth', 'tin_tower_1f_entei', 'tin_tower_1f_raikou',
+      'b2f_voltorb_copy_1', 'b2f_voltorb_copy_2', 'b2f_voltorb_copy_3',
+      'r30_battle_monster_1', 'r30_battle_monster_2', 'tin_tower_1f_entei', 'tin_tower_1f_raikou',
     ]);
   });
 

@@ -14,6 +14,7 @@ import type {
 } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { openRadioTowerShutter } from '../radioTowerShutter';
 
 /**
  * 1. Underground Basement Door
@@ -140,11 +141,16 @@ export const handleRealDirectorRescue: NpcInteractionHandler = (targetNpc, _map,
 /**
  * 4. Radio Tower 3F Card Key Shutter
  */
+export const hasRadioCardKey = (ctx: {
+  storyFlags: Set<string>;
+  inventory: { keyItems?: string[] };
+}): boolean =>
+  ctx.storyFlags.has('card_key_obtained') ||
+  ctx.storyFlags.has('has_card_key') ||
+  Boolean(ctx.inventory.keyItems?.some((k) => k.toLowerCase().includes('card')));
+
 export const handleCardKeyShutter: NpcInteractionHandler = (targetNpc, map, ctx) => {
-  const hasCardKey =
-    ctx.storyFlags.has('card_key_obtained') ||
-    ctx.storyFlags.has('has_card_key') ||
-    Boolean(ctx.inventory.keyItems?.some((k) => k.toLowerCase().includes('card')));
+  const hasCardKey = hasRadioCardKey(ctx);
 
   if (ctx.storyFlags.has('EVENT_USED_CARD_KEY')) {
     ctx.openDialogue(['The 3F security shutter is fully open.'], targetNpc.speaker || '💳 CARD KEY SHUTTER');
@@ -162,6 +168,8 @@ export const handleCardKeyShutter: NpcInteractionHandler = (targetNpc, map, ctx)
   ctx.storyFlags.add('EVENT_USED_CARD_KEY');
   if (map && map.collisionGrid && map.id === 'radio_tower_3f') {
     map.collisionGrid[7 * map.width + 0] = 0;
+    openRadioTowerShutter(map);
+    ctx.renderMap?.(map);
   }
   BattleAudio.playOverworldSound('KEY_ITEM');
   ctx.openDialogue(

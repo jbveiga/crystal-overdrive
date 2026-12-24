@@ -21,6 +21,7 @@ import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from '
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
 import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
+import { handleCardKeyShutter, hasRadioCardKey } from './GoldenrodTakeoverInteractions';
 import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
 export class FieldObstacleDispatcher {
@@ -383,7 +384,6 @@ export class FieldObstacleDispatcher {
         }
       }
 
-
       // Ruins of Alph Chambers Altar & Inscription Interaction (Kabuto, Omanyte, Aerodactyl, Ho-Oh)
       const ruinsChamberMap = {
         'ruins_of_alph_kabuto_chamber': {
@@ -621,6 +621,7 @@ export class FieldObstacleDispatcher {
         return true;
       }
 
+      if (bgEvent.action === 'RADIO_TOWER_CARD_KEY_SHUTTER' && hasRadioCardKey(ctx)) { handleCardKeyShutter({ speaker: bgEvent.speaker } as any, currentMap, ctx as any); return true; } // without the key: original slot text
       if (bgEvent.action === 'FAST_SHIP_CABIN_REST') { handleFastShipCabinRest(bgEvent as any, currentMap, ctx as any); return true; }
       if (bgEvent.action?.startsWith('VERMILION_GYM_TRASH_CAN_')) { handleVermilionGymTrashCan(parseInt(bgEvent.action.replace('VERMILION_GYM_TRASH_CAN_', ''), 10), ctx as any); return true; }
       if (bgEvent.action === 'CELADON_CAFE_TRASH') { handleCeladonCafeTrashCan(ctx as any); return true; }

@@ -456,7 +456,14 @@
       "x": 7,
       "y": 0,
       "targetMapId": "radio_tower_4f",
-      "targetX": 7,
+      "targetX": 9,
+      "targetY": 1
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "targetMapId": "radio_tower_4f",
+      "targetX": 17,
       "targetY": 1
     }
   ],
@@ -475,7 +482,8 @@
       "speaker": "💳 CARD KEY SHUTTER",
       "pages": [
         "It's the CARD KEY slot."
-      ]
+      ],
+      "action": "RADIO_TOWER_CARD_KEY_SHUTTER"
     },
     {
       "x": 3,
