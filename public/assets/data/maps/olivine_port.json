@@ -2185,7 +2185,8 @@
       "y": 23,
       "targetMapId": "fast_ship_1f",
       "targetX": 25,
-      "targetY": 1
+      "targetY": 1,
+      "direction": "DOWN"
     }
   ],
   "bgEvents": [],
