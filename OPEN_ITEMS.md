@@ -1156,3 +1156,9 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Live browser check of Pokérus has not been performed.
 - [ ] The PokéCom Center nurse wording (`PokeComNursePokerusText`, after `EVENT_WELCOMED_TO_POKECOM_CENTER`) is not built: the game has no PokéCom Center welcome.
 - [x] Intermittent failure in `tests/world/playthroughNewGameToMorty.test.ts` (fixed 2026-12-24): seeded `Math.random` with a deterministic PRNG (`createSeededRandom(0x20261224)`) and stubbed `Date.now` in `beforeEach` / restored in `afterEach` inside `tests/world/playthroughNewGameToMorty.test.ts` so wandering NPCs in `OverworldTickerCoordinator` no longer cause nondeterministic path interference; verified 20/20 consecutive runs passing. (Note: `walkTo` in `tests/world/playthroughNavigator.ts` itself was left unchanged.)
+
+## Cianwood & Blackthorn Gym Boulders (2026-12-24)
+- [x] Added all 4 original Cianwood Gym boulders at `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)` in `src/world/npcs/olivineToIndigoNpcs.ts` matching `.pokecrystal-ref/maps/CianwoodGym.asm`, and registered them with `handleVictoryRoadBoulder` in `src/world/interactions/VictoryRoadInteractions.ts`.
+- [x] Updated Blackthorn Gym 2F to all 6 original boulders at `(8,2)`, `(2,3)`, `(6,16)`, `(3,3)`, `(6,1)`, `(8,14)` in `src/world/npcs/mahoganyToIndigoNpcs.ts` matching `.pokecrystal-ref/maps/BlackthornGym2F.asm`.
+- [ ] `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing / Blackthorn 2F stone-table movement puzzle and save-load unstuck check inside either gym remain to be completed and verified.
+- [ ] `ARCHITECTURE.md` test counts and live browser check of both gyms have not been performed.

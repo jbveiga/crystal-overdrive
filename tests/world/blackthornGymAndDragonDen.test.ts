@@ -374,15 +374,18 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
       expect(isNpcActiveForStoryFlags(b1fId, storyFlags)).toBe(true);
     });
 
-    it('createMahoganyToIndigoNpcs defines 3 boulders on Gym 2F and 3 fallen boulders on Gym 1F', () => {
+    it('createMahoganyToIndigoNpcs defines 6 boulders on Gym 2F and 3 fallen boulders on Gym 1F', () => {
       const allNpcs = createMahoganyToIndigoNpcs();
       const g2Npcs = allNpcs['blackthorn_gym_2f'];
       expect(g2Npcs).toBeDefined();
-      expect(g2Npcs.length).toBe(3);
+      expect(g2Npcs.length).toBe(6);
       expect(g2Npcs.map((n) => n.id)).toEqual([
         'blackthorn_gym_2f_boulder_1',
         'blackthorn_gym_2f_boulder_2',
         'blackthorn_gym_2f_boulder_3',
+        'blackthorn_gym_2f_boulder_4',
+        'blackthorn_gym_2f_boulder_5',
+        'blackthorn_gym_2f_boulder_6',
       ]);
 
       const g1Npcs = allNpcs['blackthorn_gym_1f'];

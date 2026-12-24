@@ -51,8 +51,8 @@ describe('TICKET-BATTLE-CIANWOOD-GYM-CHUCK-01: Cianwood Gym & Leader Chuck', () 
   });
 
   describe('2. Gym Trainer Roster, Vision & Walkability Invariants', () => {
-    it('verifies all 6 NPCs exist and stand on walkable tiles (collision 0)', () => {
-      expect(gymNpcs.length).toBe(6);
+    it('verifies all 10 NPCs (6 people + 4 boulders) exist and stand on walkable tiles (collision 0)', () => {
+      expect(gymNpcs.length).toBe(10);
 
       for (const npc of gymNpcs) {
         const idx = npc.y * gymMap.width + npc.x;
@@ -65,6 +65,7 @@ describe('TICKET-BATTLE-CIANWOOD-GYM-CHUCK-01: Cianwood Gym & Leader Chuck', () 
         fat_man: 'npc_fat_man.png',
         boy: 'npc_boy.png',
         teacher: 'teacher.png',
+        boulder: 'boulder.png',
       };
 
       for (const npc of gymNpcs) {

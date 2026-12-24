@@ -349,6 +349,27 @@ describe('Playthrough: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Risi
       }
       const cGym = await surfWarpTo(h, 'cianwood_gym');
       if (cGym) {
+        // Solve the classic Cianwood Gym Strength boulder puzzle:
+        // 1. Push boulder_2 (3,7) up to (3,6)
+        // 2. Push boulder_4 (5,7) up to (5,6)
+        // 3. Push boulder_3 (4,7) left to (3,7) from (5,7) (opening the x=4 corridor to Chuck)
+        if (h.inventory.tms?.includes('HM04') && h.playerParty[0] && !h.playerParty[0].moves.some((m) => m.moveId === 'strength')) {
+          h.playerParty[0].moves.push({ moveId: 'strength', name: 'Strength', type: 'Normal', category: 'Physical', power: 80, accuracy: 100, pp: 15, maxPp: 15 } as any);
+        }
+        const cianwoodMap = h.mapManager.getCurrentMap()!;
+        const cianwoodNpcs = h.getActiveMapNpcs('cianwood_gym');
+        const pushBoulder = (id: string, dir: 'UP' | 'DOWN' | 'LEFT' | 'RIGHT') => {
+          const b = cianwoodNpcs.find((n) => n.id === id);
+          if (!b) return;
+          h.player.direction = dir;
+          h.router.dispatch(b, cianwoodMap, h.makeNpcCtx());
+        };
+        await h.walkTo((x, y) => x === 3 && y === 8, 'boulder2_south');
+        pushBoulder('cianwood_gym_boulder_2', 'UP');
+        await h.walkTo((x, y) => x === 5 && y === 8, 'boulder4_south');
+        pushBoulder('cianwood_gym_boulder_4', 'UP');
+        await h.walkTo((x, y) => x === 5 && y === 7, 'boulder3_east');
+        pushBoulder('cianwood_gym_boulder_3', 'LEFT');
         const chuck = await h.talkToNpc('leader_chuck');
         note(`5b. Chuck battle: ${chuck} badges=${JSON.stringify(h.inventory.badges)}`);
         await h.warpTo('cianwood_city');

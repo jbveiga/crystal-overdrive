@@ -412,6 +412,10 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
           { speciesId: 'primeape', level: 25, moves: ['karatechop', 'furyswipes', 'rage', 'seismictoss'] },
         ],
       }),
+      makeNpc('cianwood_gym_boulder_1', 5, 1, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.']),
+      makeNpc('cianwood_gym_boulder_2', 3, 7, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.']),
+      makeNpc('cianwood_gym_boulder_3', 4, 7, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.']),
+      makeNpc('cianwood_gym_boulder_4', 5, 7, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder! It can be moved with STRENGTH.']),
     ],
 
     cianwood_pharmacy: [

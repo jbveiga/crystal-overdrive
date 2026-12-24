@@ -270,7 +270,14 @@ export function getVictoryRoadInteractions(): NpcInteractionRegistration[] {
       handler: handleVictoryRoadRival,
     },
     {
-      npcIds: ['victory_road_boulder_1', 'victory_road_boulder_2'],
+      npcIds: [
+        'victory_road_boulder_1',
+        'victory_road_boulder_2',
+        'cianwood_gym_boulder_1',
+        'cianwood_gym_boulder_2',
+        'cianwood_gym_boulder_3',
+        'cianwood_gym_boulder_4',
+      ],
       handler: handleVictoryRoadBoulder,
     },
   ];
