@@ -60,7 +60,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] **Nine sea trainers added** (2026-12-24, `src/world/npcs/originalKantoSeaNpcs.ts`, `tests/world/kantoSeaTrainers.test.ts` 12/12): Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth. Fixed `NpcMovementType` import from `../GridPhysics` (was `../../types/game`). `route_19`, `route_20`, `route_21` added to water-NPC allowlists in `tests/MapData.test.ts` and `tests/world/mapEntityInvariants.test.ts`. Live browser check not performed.
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
 - [ ] Story scenes not built as standing people: rival at Mt. Moon `(7,3)`, Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`); the Monday-night Clefairy dance at Mt. Moon Square `(6,6)`, `(7,6)`.
-- [ ] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is not built: Forest only says the opening line.
+- [x] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton "MAGGIE" holding `metal-coat`, OT `FOREST`) is implemented in `CeruleanPowerPlantAndMistyInteractions.ts` (`handleForestTrade`).
 - [ ] The Trainer House opponent `(6,11)` only stands there; the daily battle is not built.
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites: Clefairy doll and Bayleef (`miltank`), Fearow (`farfetchd`), Forest (`fat_man`), Trainer House opponent (`boy`).
@@ -1044,7 +1044,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
   - `saffron_magnet_train_station`: person 6,10, person 6,11
   - `trainer_house_b1f`: person 6,11
   - `viridian_nickname_house`: person 5,2, person 6,3
-- [ ] Daisy says only her greeting; the 3 p.m. grooming (`DaisysGrooming`) is not built.
+- [x] Daisy's 3 p.m. grooming (`DaisysGrooming`) is implemented in `CeruleanPowerPlantAndMistyInteractions.ts` (`handleDaisyGrooming`).
 - [ ] Oak's lab bookshelf 1,7 cannot be read: the assistant at 1,8 stands still here, and paces left and right in the original.
 - [ ] (2026-12-24, confirmed open: `blackthorn_gym_1f.json:611`, nothing in `src` replaces it.) Blackthorn Gym statues show a literal `<PLAYER>`. `tests/world/bgEventSignPages.test.ts` expects that text, so fixing it needs a written test exception. New signs use `{PLAYER}`.
 - [ ] `public/assets/data/world_maps.json` was not rebuilt (the game loads `maps/<id>.json`).

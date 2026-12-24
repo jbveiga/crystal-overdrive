@@ -499,6 +499,13 @@ export {
   handleRoute5CleanseTagGrandma,
 };
 
+import {
+  handleForestTrade,
+  handleDaisyGrooming,
+} from './CeruleanDaisyAndForestInteractions';
+
+export { handleForestTrade, handleDaisyGrooming };
+
 /**
  * Returns interaction configurations for Route 5, Cerulean City, Power Plant,
  * Route 24, Route 25, Lavender Radio Tower 1F, and Sleeping Snorlax.
@@ -509,6 +516,16 @@ export function getCeruleanPowerPlantAndMistyInteractions(): NpcInteractionRegis
       npcIds: ['power_plant_manager'],
       actions: ['POWER_PLANT_MANAGER'],
       handler: (targetNpc, _map, ctx) => handlePowerPlantManager(targetNpc, ctx),
+    },
+    {
+      npcIds: ['power_plant_forest'],
+      actions: ['FOREST_TRADE'],
+      handler: (targetNpc, _map, ctx) => handleForestTrade(targetNpc, ctx),
+    },
+    {
+      npcIds: ['blues_house_daisy_2_3'],
+      actions: ['DAISY_GROOMING'],
+      handler: (targetNpc, _map, ctx) => handleDaisyGrooming(targetNpc, ctx),
     },
     {
       npcIds: ['cerulean_gym_rocket_grunt'],

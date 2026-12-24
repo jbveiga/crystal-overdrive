@@ -276,25 +276,107 @@ export const handleHiddenPowerGuru: NpcInteractionHandler = (_targetNpc, _map, c
 };
 
 /**
+ * Computes a deterministic Magikarp length (feet & inches) from the specimen's stats/level.
+ * Canonical reference: engine/events/magikarp.asm (CalcMagikarpLength).
+ */
+export function calcMagikarpLength(mon: any): { feet: number; inches: number; totalInches: number } {
+  const ivs = mon?.ivs || {};
+  const seed =
+    ((ivs.hp ?? 8) * 13 +
+      (ivs.atk ?? 8) * 7 +
+      (ivs.def ?? 8) * 11 +
+      (ivs.spe ?? 8) * 5 +
+      (mon?.level ?? 15) * 3) %
+    48;
+  // Range: ~2'00" (24 in) to ~5'11" (71 in)
+  const totalInches = 24 + seed;
+  return {
+    feet: Math.floor(totalInches / 12),
+    inches: totalInches % 12,
+    totalInches,
+  };
+}
+
+function getBestMagikarpRecord(storyFlags: Set<string>): number {
+  let best = 0;
+  for (const flag of storyFlags) {
+    if (flag.startsWith('magikarp_best_length:')) {
+      const val = parseInt(flag.slice('magikarp_best_length:'.length), 10);
+      if (Number.isFinite(val) && val > best) {
+        best = val;
+      }
+    }
+  }
+  return best;
+}
+
+/**
  * 8. Lake of Rage: Magikarp Guru House Record Evaluation
+ * Canonical source: maps/LakeOfRageMagikarpHouse.asm:9-224 & engine/events/magikarp.asm.
  */
 export const handleMagikarpLengthGuru: NpcInteractionHandler = (_targetNpc, _map, ctx) => {
-  const hasMagikarp = ctx.playerParty?.some((p) => p.speciesId?.toLowerCase() === 'magikarp');
+  const magikarp = ctx.playerParty?.find((p) => p.speciesId?.toLowerCase() === 'magikarp');
 
-  if (hasMagikarp) {
+  if (!magikarp) {
+    const hideoutCleared =
+      ctx.storyFlags.has('cleared_rocket_hideout') ||
+      ctx.storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT');
+    if (hideoutCleared) {
+      ctx.openDialogue(
+        [
+          'LAKE OF RAGE is back to normal. The MAGIKARP have returned.',
+          "I may yet realize my dream of seeing the world's largest MAGIKARP.",
+          'Do you have a ROD? Please help me if you do.',
+        ],
+        '🎣 FISHING GURU'
+      );
+    } else {
+      ctx.openDialogue(
+        [
+          'LAKE OF RAGE is actually a crater made by rampaging GYARADOS.',
+          'The crater filled up with rainwater and the LAKE was formed.',
+          'If you catch a MAGIKARP with your ROD, bring it to me so I can measure it!',
+        ],
+        '🎣 FISHING GURU'
+      );
+    }
+    return true;
+  }
+
+  const { feet, inches, totalInches } = calcMagikarpLength(magikarp);
+  const lengthLabel = `${feet}'${String(inches).padStart(2, '0')}"`;
+  const best = getBestMagikarpRecord(ctx.storyFlags);
+
+  if (totalInches > best) {
+    for (const flag of Array.from(ctx.storyFlags)) {
+      if (flag.startsWith('magikarp_best_length:')) {
+        ctx.storyFlags.delete(flag);
+      }
+    }
+    ctx.storyFlags.add(`magikarp_best_length:${totalInches}`);
+    if (!ctx.inventory.items) ctx.inventory.items = {};
+    ctx.inventory.items.elixir = (ctx.inventory.items.elixir ?? 0) + 1;
+    BattleAudio.playOverworldSound('FANFARE');
     ctx.openDialogue(
       [
-        'FISHING GURU: Magnificent! You brought a MAGIKARP!',
-        'Let me measure its length... Hmm! This is an impressive, healthy specimen!',
-        'Keep fishing! There are legends of truly titanic Magikarp swimming in Lake of Rage!',
+        "Ah, you have a MAGIKARP! Let's see how big that baby is.",
+        `Hmm! This MAGIKARP is ${lengthLabel} long!`,
+        'Wow! This one is outstanding! I tip my hat to you! Take this as a memento!',
+        `${ctx.playerName} received ELIXIR!`,
+        'The record is the important thing. Think of that as a bonus!',
       ],
-      '🎣 FISHING GURU'
+      '🎣 FISHING GURU',
+      () => {
+        ctx.saveCurrentGame();
+        ctx.showToast(`🎣 New Magikarp record: ${lengthLabel}! Received ELIXIR!`);
+      }
     );
   } else {
     ctx.openDialogue(
       [
-        'FISHING GURU: Lake of Rage is famous for its monstrously huge MAGIKARP.',
-        'If you catch a MAGIKARP with your ROD, bring it to me so I can rate its length!',
+        "Ah, you have a MAGIKARP! Let's see how big that baby is.",
+        `Hmm! This MAGIKARP is ${lengthLabel} long!`,
+        "Wow! This one is outstanding! ...I wish I could say that, but I've seen a bigger one before.",
       ],
       '🎣 FISHING GURU'
     );
