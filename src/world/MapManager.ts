@@ -20,6 +20,7 @@ import {
   resolveWarpTransition,
 } from './map/MapClassificationAndWarpRules';
 import { MapEncounterAndSpatialLookup } from './map/MapEncounterAndSpatialLookup';
+import { openStairLedges } from './map/stairLedges';
 import { getGrassSwarm } from './swarms';
 
 export interface WildEncounterResult {
@@ -110,6 +111,7 @@ export class MapManager {
   }
 
   registerMap(map: MapData): void {
+    openStairLedges(map);
     this.maps.set(map.id, map);
     this.mapAccessTimestamps.set(map.id, Date.now());
     if (this.npcLifecycleCallbacks?.onMapLoaded) {
