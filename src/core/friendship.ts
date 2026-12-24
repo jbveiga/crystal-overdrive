@@ -30,6 +30,11 @@ function change(pokemon: PokemonInstance, by: Change): void {
   pokemon.friendship = Math.max(0, Math.min(255, friendship + by[tier]));
 }
 
+/** HAPPINESS_LEARNMOVE: +1, +1, +0. */
+export function gainLearnMoveFriendship(pokemon: PokemonInstance): void {
+  change(pokemon, [1, 1, 0]);
+}
+
 /** Once per EXP award that raised the level. */
 export function gainLevelFriendship(pokemon: PokemonInstance): void {
   change(pokemon, GAINED_LEVEL);

@@ -7,7 +7,7 @@ Legend:
 - **partial**: Handler, UI, or related logic exists, but differs from or omits parts of the original special (details noted).
 - **missing**: Not implemented in Crystal Overdrive.
 
-Summary: **169 specials** (`33 present`, `33 partial`, `103 missing` — includes Link/Mobile/Printer/unused/hardware specials) and **55 event script families** (`28 present`, `15 partial`, `12 missing`).
+Summary: **169 specials** (`35 present`, `33 partial`, `101 missing` — includes Link/Mobile/Printer/unused/hardware specials) and **55 event script families** (`30 present`, `15 partial`, `10 missing`).
 
 Note: Unbound-style additions (Gen 4+ physical/special split, modern move data, Exp. Share modes/level caps, 1x/2x/3x speed, reusable TMs, extra Poké Balls, Link Stone, Mission Log, Unbound battle HUD, 14-box PC storage, effectiveness pills) are deliberately preserved and not listed as defects.
 
@@ -50,7 +50,7 @@ Every special name below appears exactly once in this file, checked by `tests/do
 | `DayCareMan` | Map events | present | `src/world/interactions/GoldenrodAndRoute34Interactions.ts`, `src/world/DayCareManager.ts` | Gives Odd Egg and integrates with Day-Care breeding state. |
 | `DayCareLady` | Map events | present | `src/world/interactions/GoldenrodAndRoute34Interactions.ts`, `src/ui/DayCareModalUI.ts` | Opens Day-Care management modal for deposit/withdraw/fee/egg status. |
 | `DayCareManOutside` | Map events | partial | `src/world/interactions/GoldenrodAndRoute34Interactions.ts`, `src/world/DayCareManager.ts` | Egg collection is handled through `DayCareModalUI.ts` / `DayCareManager.collectEgg()`. |
-| `MoveDeletion` | Map events | missing | — | Blackthorn Move Deleter not implemented. |
+| `MoveDeletion` | Map events | present | `src/world/interactions/MoveDeleterAndTutorInteractions.ts` | Blackthorn Move Deleter. |
 | `BankOfMom` | Map events | missing | — | Mom's savings bank / phone auto-deposit / item purchases not implemented. |
 | `MagnetTrain` | Map events | partial | `src/world/interactions/SaffronAndRoute6Interactions.ts` | `handleMagnetTrainConductor` transfers player between Saffron and Goldenrod with Pass; no animated train cutscene. |
 | `NameRival` | Map events | present | `src/world/interactions/EarlyJohtoQuestInteractions.ts`, `src/ui/NamingModalUI.ts` | `POLICE_RIVAL_NAMING` opens naming modal and stores `EVENT_RIVAL_NAMED`. |
@@ -148,7 +148,7 @@ Every special name below appears exactly once in this file, checked by `tests/do
 | `Function101220` | Crystal only | missing | — | Mobile Adapter routine. |
 | `Function101225` | Crystal only | missing | — | Mobile Adapter routine. |
 | `Function101231` | Crystal only | missing | — | Mobile Adapter routine. |
-| `MoveTutor` | Crystal only | missing | — | Goldenrod Game Corner post-E4 Move Tutor (Flamethrower/Thunderbolt/Ice Beam) not implemented. |
+| `MoveTutor` | Crystal only | present | `src/world/interactions/MoveDeleterAndTutorInteractions.ts` | Goldenrod post-E4 Move Tutor (Flamethrower/Thunderbolt/Ice Beam). |
 | `OmanyteChamber` | Crystal only | partial | `src/world/interactions/FieldObstacleDispatcher.ts` | Omanyte chamber puzzle and vault exist; vault condition not verified 1:1 against asm. |
 | `Function11c1ab` | Crystal only | missing | — | Mobile Adapter routine. |
 | `BattleTowerAction` | Crystal only | missing | — | Mobile Battle Tower save/action state machine not implemented. |
@@ -221,8 +221,8 @@ Every special name below appears exactly once in this file, checked by `tests/do
 | `misc_scripts.asm` | partial | `src/world/interactions/` | Individual interactions implemented ad-hoc rather than shared script helpers. |
 | `mom.asm` / `mom_phone.asm` | missing | — | Mom's savings bank, withdrawals, and phone gift purchases not implemented. |
 | `money.asm` | present | `src/ui/bag/PokeMartRenderer.ts`, `src/ui/bag/PokeMartSellRenderer.ts` | Money tracking, Mart buy/sell transactions. |
-| `move_deleter.asm` | missing | — | Blackthorn Move Deleter not implemented. |
-| `move_tutor.asm` | missing | — | Goldenrod Game Corner post-E4 Move Tutor not implemented. |
+| `move_deleter.asm` | present | `src/world/interactions/MoveDeleterAndTutorInteractions.ts` | Blackthorn Move Deleter. |
+| `move_tutor.asm` | present | `src/world/interactions/MoveDeleterAndTutorInteractions.ts` | Goldenrod post-E4 Move Tutor. |
 | `name_rater.asm` | present | `src/world/interactions/GoldenrodAndRoute34Interactions.ts`, `src/ui/NamingModalUI.ts` | Official Name Rater with OT check. |
 | `npc_trade.asm` | partial | `src/world/interactions/GoldenrodExpansionInteractions.ts`, `src/world/interactions/VioletAndAzaleaServiceInteractions.ts`, `src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts` | Individual NPC trades (Kyle, Mike, Tim) exist; not driven by `data/events/npc_trades.asm`. |
 | `odd_egg.asm` | present | `src/world/interactions/GoldenrodAndRoute34Interactions.ts`, `src/battle/PokemonFactory.ts` | `PokemonFactory.createOddEgg()`. |

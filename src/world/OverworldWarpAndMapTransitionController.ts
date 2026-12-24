@@ -23,6 +23,7 @@ import { TwoPointWarpLinkRegistry } from './map/TwoPointWarpLinkRegistry';
 import { resolveCurrentLandmark } from './map/townMapResolvers';
 import { recordDigWarp } from './escapeRope';
 import { openRadioTowerShutter } from './radioTowerShutter';
+import { syncMoveTutorPresence } from './interactions/MoveDeleterAndTutorInteractions';
 import {
   B1F_BLOCKED_OFF_FLAG,
   applyGoldenrodDeptStoreB1FLayout,
@@ -68,6 +69,7 @@ export class OverworldWarpAndMapTransitionController {
       ctx.storyFlags.delete(B1F_BLOCKED_OFF_FLAG);
       applyGoldenrodDeptStoreB1FLayout(map, ctx.storyFlags);
     }
+    if (map.id === 'goldenrod_city' || map.id === 'goldenrod_game_corner') syncMoveTutorPresence(ctx);
     if (map.id === 'route_31') ctx.storyFlags.add('route_31_entered');
     if (map.id === 'route_32') ctx.storyFlags.add('route_32_entered');
     if (map.id === 'ilex_forest' && ctx.storyFlags.has('ilex_tree_cut')) {

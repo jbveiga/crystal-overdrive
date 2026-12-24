@@ -31,6 +31,7 @@ import { getCeruleanPowerPlantAndMistyInteractions } from './CeruleanPowerPlantA
 import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { getRockSmashInteractions } from './RockSmashInteractions';
 import { getRoute29TutorialInteractions } from './Route29TutorialInteractions';
+import { getMoveDeleterAndTutorInteractions } from './MoveDeleterAndTutorInteractions';
 import { getKantoTownPokemonInteractions } from './KantoTownPokemonInteractions';
 import { getPhoneCallerInteractions } from './PhoneCallerInteractions';
 
@@ -40,6 +41,7 @@ export * from './HeadbuttInteractions';
 export * from './FishingInteractions';
 export * from './RockSmashInteractions';
 export * from './Route29TutorialInteractions';
+export * from './MoveDeleterAndTutorInteractions';
 export * from './PhoneCallerInteractions';
 export * from './GymLeaderInteractions';
 export * from './EarlyJohtoQuestInteractions';
@@ -107,6 +109,7 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getCyclingRoadAndFuchsiaJanineInteractions(),
     ...getRockSmashInteractions(),
     ...getRoute29TutorialInteractions(),
+    ...getMoveDeleterAndTutorInteractions(),
     ...getKantoTownPokemonInteractions(),
     ...getPhoneCallerInteractions(),
   ]);

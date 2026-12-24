@@ -10,6 +10,7 @@
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { hasCoinCaseItem } from './CeladonPrizeRoomInteractions';
 
 import {
   type SpecialtyShopItem,
@@ -382,10 +383,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
       actions: ['GAME_CORNER_COIN_CLERK'],
       npcIds: ['game_corner_coin_clerk'],
       handler: (targetNpc, _map, ctx) => {
-        const hasCoinCase =
-          ctx.storyFlags.has('has_coin_case') ||
-          ctx.storyFlags.has('EVENT_GOT_COIN_CASE') ||
-          Boolean(ctx.inventory.keyItems?.includes('coin_case'));
+        const hasCoinCase = hasCoinCaseItem(ctx);
 
         if (!hasCoinCase) {
           ctx.openDialogue(

@@ -21,6 +21,10 @@ export function isNpcActiveForStoryFlags(
     return false;
   }
 
+  // Goldenrod Move Tutor: one person, outside or inside the Game Corner (syncMoveTutorPresence).
+  if (npcId === 'goldenrod_city_move_tutor') return storyFlags.has('EVENT_GOLDENROD_MOVE_TUTOR_OUTSIDE');
+  if (npcId === 'goldenrod_game_corner_move_tutor') return !storyFlags.has('EVENT_GOLDENROD_MOVE_TUTOR_OUTSIDE');
+
   if (npcId === 'union_cave_lapras') {
     const friday =
       isFriday !== undefined ? isFriday : storyFlags.has('FORCE_FRIDAY') || new Date().getDay() === 5;
