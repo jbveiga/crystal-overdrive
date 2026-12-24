@@ -40,7 +40,7 @@ export interface FieldObstacleContext {
   triggerBattle: (pokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>;
   isItemfinderActive: () => boolean;
   openDeptElevatorModal?: (currentMapId: string, onSelectFloor: (targetMapId: string) => void) => void;
-  executeWarpTransition?: (warp: any) => void | Promise<void>;
+  executeWarpTransition?: (warp: any) => void | Promise<void>; openSlotMachine?: (lucky: boolean) => void;
 }
 
 export interface OverworldTransitionContext {
