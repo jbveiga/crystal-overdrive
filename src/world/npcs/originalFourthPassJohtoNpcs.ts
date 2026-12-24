@@ -124,7 +124,7 @@ export function createOriginalFourthPassJohtoNpcs(): Record<string, GridEntity[]
       person('origciv_radio_lass', 16, 4, 'LEFT', 'lass', 'LASS',
         ['BEN is a fabulous DJ.', 'His sweet voice makes me melt!']),
       { ...person('origciv_radio_lucky_number_man', 8, 6, 'UP', 'gentleman', 'GENTLEMAN', [
-        'Please come back next week for the next LUCKY NUMBER.',
+        'Hi, are you here for the LUCKY NUMBER SHOW?',
       ]), talkAcrossCounter: true },
     ],
     route_34_ilex_forest_gate: [

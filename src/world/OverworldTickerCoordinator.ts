@@ -21,6 +21,7 @@ import { handleVictoryRoadStep } from './interactions/VictoryRoadInteractions';
 import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteractions';
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
+import { handleTrainerHouseStep } from './interactions/TrainerHouseInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
 import { advanceGoldenrodDeptStoreB1FLayout } from './goldenrodDeptStoreB1F';
@@ -336,6 +337,10 @@ export class OverworldTickerCoordinator {
           }
 
           if (handleRoute29TutorialStep(coord, currentMap, ctx)) {
+            return;
+          }
+
+          if (handleTrainerHouseStep(coord, currentMap, ctx)) {
             return;
           }
 

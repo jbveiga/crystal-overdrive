@@ -25,7 +25,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
   - [ ] **Extras to confirm (removed for the original behaviour)**: the once-only, in-order prizes with their "already won all our prizes" line, and sending the prize to the PC when the party was full.
   - [ ] Differences left: no nickname prompt (`GivePoke` asks), no new Pokédex entry screen (`GameCornerPrizeMonCheckDex`), a stand-in sound for `SFX_TRANSACTION`, and the Pokémon is handed over as "Here you go!" opens, not after it.
   - [ ] The TM counter is still not the original menu (next missing TM, ¥5,500 and one-time 500-coin paths).
-- Systems: per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
+- Systems: per-town marts, slot machines and card flip, radio broadcasts, Mt. Moon rival, Clefairy dance.
 - People and objects: Union Cave trainers, 3 warehouse item balls, some Strength boulders (see "Strength boulders, trainers and warehouse items, 2026-12-24"), the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 
 ### 3. Cosmetic (looks or wording)
@@ -63,7 +63,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is built (`DaisyAndForestInteractions.ts`, 2026-12-24).
 - [ ] Magikarp measuring: wild Magikarp length filtering in `LoadEnemyMon` is not built. Our Pokémon have no DVs unless set, so the length comes from the Pokémon's `uid`.
 - [ ] The other in-game trades still take the first matching Pokémon; only Forest's lets the player choose.
-- [ ] The Trainer House opponent `(6,11)` only stands there; the daily battle is not built.
+- [x] The Trainer House daily battle is built (2026-12-24, see "Lucky Number and Trainer House").
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites: Clefairy doll and Bayleef (`miltank`), Fearow (`farfetchd`), Forest (`fat_man`), Trainer House opponent (`boy`).
 - [x] (Superseded, checked against the parity baseline: it is the current extras list.) Extras kept, to confirm: `fan_club_clefairy_guy` `(7,4)`; `hall_of_fame` `(4,2)`; `indigo_plateau_poke_center` `(14,4)`; `power_plant` `(0,3)`, `(8,9)`, `(18,13)`; `route_6` `(4,8)`, `(15,15)`; `vermilion_city` `(10,20)`; `vermilion_digletts_house` `(2,3)`; `vermilion_fishing_house` `(2,3)`; `vermilion_gym` `(2,8)`, `(2,16)`, `(5,12)`; `vermilion_port` `(8,11)`, `(12,10)`; `victory_road` `(4,28)`, `(16,33)`.
@@ -207,7 +207,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 ## Original feature audit (169 specials / 55 event families), 2026-12-23
 - [x] Full audit written to `docs/original-feature-audit.md` from vendored `scripts/pokecrystal_raw/data__events__special_pointers.asm` (169 specials: `33 present`, `33 partial`, `103 missing`) and `.pokecrystal-ref/engine/events/` (55 event script families: `28 present`, `15 partial`, `12 missing`), checked by `tests/docs/originalFeatureAudit.test.ts`.
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
-  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `CheckForLuckyNumberWinners` / `lucky_number.asm`, `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `TrainerHouse`, `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
+  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
 - [ ] **Partial specials/families needing parity follow-ups**:
   - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
 
@@ -507,7 +507,6 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
     - `goldenrod_poke_center` `GoldenrodPokecenter1FPokefanF` (`EON_MAIL` / `REVIVE` trade)
     - `lake_of_rage_magikarp_house` `MagikarpLengthRaterScript` (`ELIXER`): built 2026-12-24; its allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale
     - `mahogany_town` `RageCandyBarMerchantScript` (`RAGECANDYBAR`, paid merchant)
-    - `radio_tower_1f` `RadioTower1FLuckyNumberManScript` (`PP_UP`, Lucky Number lottery reward)
     - `vermilion_city` `VermilionGymBadgeGuy` (`HP_UP`, 16-badge reward)
     - `route_25` `TrainerCooltrainermKevin` (`NUGGET`)
     - `route_34` `TrainerCooltrainerfKate` (`SOFT_SAND`)
@@ -1026,7 +1025,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] (Superseded: the baseline and the "pass 3/4" sections hold what is still missing.) Still missing in these maps (78 entries in the baseline). Reasons:
   - Card flips, the soda can, vending machines and department store elevator buttons (scripted machines, not built).
   - Pokémon and doll objects with no sprite (Celadon Mansion, Copycat's house, trade, nickname, Nidoran and police houses, Pewter Poké Center, Celadon Poliwrath).
-  - Story scenes and people who need an event flag the game does not have (Mt. Moon rival, Clefairy dance, Route 24 Rocket, Misty's date, Magnet Train station passengers, Trainer House opponent).
+  - Story scenes and people who need an event flag the game does not have (Mt. Moon rival, Clefairy dance, Route 24 Rocket, Misty's date, Magnet Train station passengers).
   - The same character already stands on another tile (Oak, Mr. Psychic, Schoolboy Danny, Picnicker Hope, Cleanse Tag granny, Saffron Gym guide and statue, Celadon gramps): left where they are.
   - `celadon_city`: person 14,16, person 27,11
   - `celadon_dept_store_1f`: sign 3,0
@@ -1133,7 +1132,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified, they could seal corridors); Game Corner card tables; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
 - [ ] **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Ecruteak Gym gramps, Radio Tower 2F Black Belt and Buena, Rocket Base B2F Voltorbs and B3F Lance, Tin Tower 1F Raikou and Entei.
 - [ ] Kanto entries still in the baseline (out of this task): Copycat's dolls, Mt. Moon, Mt. Moon Square, Vermilion Port sailor, and the swimmers on Routes 19, 20 and 21.
-- [ ] Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman and Lucky Number man say one line each (no quiz or number check here).
+- [ ] Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman says one line (no quiz here).
 - [ ] Underground merchants keep facing RIGHT and Donald UP (original LEFT / RIGHT): `goldenrodSignsAndUnderground.test.ts` pins the facing.
 - [ ] `tests/world/zz_tmp_pair.test.ts` is a leftover temporary test committed in task 176; it writes to `/tmp` and can be deleted.
 
@@ -1174,3 +1173,12 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] Updated Blackthorn Gym 2F to all 6 original boulders at `(8,2)`, `(2,3)`, `(6,16)`, `(3,3)`, `(6,1)`, `(8,14)` in `src/world/npcs/mahoganyToIndigoNpcs.ts` matching `.pokecrystal-ref/maps/BlackthornGym2F.asm`.
 - [ ] `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing / Blackthorn 2F stone-table movement puzzle and save-load unstuck check inside either gym remain to be completed and verified.
 - [ ] `ARCHITECTURE.md` test counts and live browser check of both gyms have not been performed.
+
+## Lucky Number and Trainer House, 2026-12-24
+- [ ] The Lucky Number man does not walk to the PC and back (`RadioTower1FLuckyNumberManGoToPCMovement`); the place jingles are one stand-in sound.
+- [ ] The Lucky Channel radio broadcast (`LuckyNumberShow1`, `engine/pokegear/radio.asm`) is not built.
+- [ ] Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/bugfixes/githubIssues27Through34.test.ts`); the original is `37460` (`data/events/npc_trades.asm`).
+- [ ] Trainer House: CAL2 (Mystery Gift) cannot happen. CAL's team uses this game's level-up moves and default stats, not the original trainer DVs.
+- [ ] The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale.
+- [ ] Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept.
+- [ ] Live browser check of both features has not been performed.
