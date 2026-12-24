@@ -59,6 +59,25 @@ export type CeladonPrizeVendorContext = Pick<
   | 'saveCurrentGame'
 >;
 
+const hasCoinCaseItem = (ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags'>): boolean =>
+  ctx.storyFlags.has('has_coin_case') ||
+  ctx.storyFlags.has('EVENT_GOT_COIN_CASE') ||
+  Boolean(ctx.inventory?.keyItems?.includes('coin_case'));
+
+/**
+ * A Game Corner slot machine or card table: coins first, then the Coin Case, as in
+ * CheckCoinsAndCoinCase (engine/events/specials.asm). The games themselves are not built yet.
+ */
+export function handleGameCornerMachine(
+  ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags' | 'openDialogue'>,
+  machine: { pages: string[]; speaker?: string }
+): boolean {
+  const coins = ctx.inventory?.items?.['coins'] || 0;
+  const refusal = coins <= 0 ? 'You have no coins.' : !hasCoinCaseItem(ctx) ? "You don't have a COIN CASE." : null;
+  ctx.openDialogue(refusal ? [refusal] : machine.pages, machine.speaker);
+  return true;
+}
+
 interface PrizeMenuEntry {
   value: string;
   label: string;
@@ -75,10 +94,7 @@ function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
     grantPrize: (prize: T) => string;
   }
 ): boolean {
-  const hasCoinCase =
-    ctx.storyFlags.has('has_coin_case') ||
-    ctx.storyFlags.has('EVENT_GOT_COIN_CASE') ||
-    Boolean(ctx.inventory?.keyItems?.includes('coin_case'));
+  const hasCoinCase = hasCoinCaseItem(ctx);
 
   const openPrizeMenuLoop = (): void => {
     if (!ctx.inventory.items) ctx.inventory.items = {};

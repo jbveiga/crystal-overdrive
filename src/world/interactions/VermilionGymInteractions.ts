@@ -402,6 +402,10 @@ export function handlePokemonFanClubInteractions(
         () => {
           ctx.storyFlags.add('got_lost_item_clefairy_doll');
           ctx.storyFlags.add('has_lost_item');
+          const club = ctx.npcsByMap?.pokemon_fan_club;
+          if (club) ctx.npcsByMap.pokemon_fan_club = club.filter((n) => n.id !== 'pokemon_fan_club_clefairy_doll');
+          const clubMap = ctx.mapManager?.getCurrentMap();
+          if (clubMap) ctx.renderMap?.(clubMap);
           if (ctx.addOverworldItemToInventory) {
             ctx.addOverworldItemToInventory('lost-item');
           } else if (ctx.inventory?.keyItems && !ctx.inventory.keyItems.includes('lost-item')) {

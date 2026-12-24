@@ -129,8 +129,8 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
       makeNpc(
         'saffron_gym_guide',
         9,
-        16,
-        'UP',
+        14,
+        'DOWN',
         'fat_man',
         '🏆 GYM GUIDE',
         [
@@ -283,7 +283,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'COPYCAT_EVENT' }
       ),
-      makeNpc('copycats_doduo', 6, 3, 'LEFT', 'farfetchd', '🐦 DODUO', [
+      makeNpc('copycats_doduo', 6, 4,'LEFT', 'farfetchd', '🐦 DODUO', [
         'DODUO: Giga giga!',
       ]),
       makeNpc('copycats_doll', 1, 4, 'DOWN', 'girl', '🧸 CLEFAIRY DOLL', [
@@ -312,9 +312,9 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
     mr_psychics_house: [
       makeNpc(
         'mr_psychic',
-        2,
+        5,
         3,
-        'RIGHT',
+        'LEFT',
         'psychic',
         '🔮 MR. PSYCHIC',
         [

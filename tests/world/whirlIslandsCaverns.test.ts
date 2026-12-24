@@ -351,7 +351,7 @@ describe('TICKET-WORLD-WHIRL-ISLANDS-CAVERNS-01: Caverns, Whirlpools & Silver Wi
       const sageNpc = npcs.whirl_island_b1f.find((n) => n.id === 'whirl_islands_lore_sage');
       expect(sageNpc).toBeDefined();
       expect(sageNpc!.action).toBe('WHIRL_ISLAND_LORE_EVENT');
-      expect(sageNpc!.x).toBe(23);
+      expect(sageNpc!.x).toBe(21);
       expect(sageNpc!.y).toBe(27);
     });
 

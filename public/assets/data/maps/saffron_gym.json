@@ -1318,6 +1318,16 @@
       "targetY": 5
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 8,
+      "y": 15,
+      "speaker": "🏆 GYM STATUE",
+      "pages": [
+        "SAFFRON CITY POKéMON GYM",
+        "LEADER: SABRINA"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

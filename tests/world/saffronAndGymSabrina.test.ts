@@ -583,7 +583,7 @@ describe('TICKET-WORLD-SAFFRON-AND-GYM-SABRINA-01: Saffron City, Saffron Gym & R
       const guides = gymNpcs.filter((n) => n.action === 'SAFFRON_GYM_GUIDE');
       expect(guides.length).toBe(1);
       expect(guides[0].x).toBe(9);
-      expect(guides[0].y).toBe(16);
+      expect(guides[0].y).toBe(14);
 
       // Saffron Magnet Train Station: no phantom girl blocking turnstile at (5, 10)
       const stationNpcs = getNpcsForMap('saffron_magnet_train_station', new Set());

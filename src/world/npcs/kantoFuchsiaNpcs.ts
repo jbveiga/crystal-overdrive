@@ -224,7 +224,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
       makeNpc(
         'route_17_biker_charles',
         6,
-        79,
+        80,
         'RIGHT',
         'boy',
         '🏍️ BIKER CHARLES',

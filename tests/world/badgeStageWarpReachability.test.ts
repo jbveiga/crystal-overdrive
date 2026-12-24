@@ -158,13 +158,10 @@ const EXPECTED_STORY_GATED_MAPS: Record<string, string> = {
 };
 
 // Documented exceptions that remain blocked even at 10_postgame:
-// - whirl_island_b1f: extra NPC `whirl_islands_lore_sage` (not in maps__WhirlIslandB1F.asm)
-//   pinned at (23,27) by tests/world/whirlIslandsCaverns.test.ts:353-355.
 // - olivine_port: `port_sailor_guard` at (7,15) temporarily disappears on boarding in
 //   maps__OlivinePort.asm (OlivinePortSailorAtGangwayScript).
 // - dark_cave_violet_entrance / ice_path_b1f / mount_mortar_b1f: breakable rocks / Strength boulders.
 const DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS = new Set([
-  'whirl_island_b1f',
   'olivine_port',
   'dark_cave_violet_entrance',
   'ice_path_b1f',

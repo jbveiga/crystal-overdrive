@@ -78,94 +78,10 @@
     ]
   },
   "celadon_city": {
-    "missing": [
-      "obj:npc@14,16",
-      "obj:npc@27,11"
-    ],
+    "missing": [],
     "extra": [
-      "obj:npc@10,31",
-      "obj:npc@13,16"
+      "obj:npc@10,31"
     ]
-  },
-  "celadon_dept_store_1f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
-    "extra": []
-  },
-  "celadon_dept_store_2f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
-    "extra": []
-  },
-  "celadon_dept_store_3f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
-    "extra": []
-  },
-  "celadon_dept_store_4f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
-    "extra": []
-  },
-  "celadon_dept_store_5f": {
-    "missing": [
-      "bg:bg@3,0"
-    ],
-    "extra": []
-  },
-  "celadon_dept_store_6f": {
-    "missing": [
-      "bg:bg@10,1",
-      "bg:bg@11,1",
-      "bg:bg@3,0",
-      "bg:bg@8,1",
-      "bg:bg@9,1"
-    ],
-    "extra": []
-  },
-  "celadon_game_corner": {
-    "missing": [
-      "bg:bg@1,10",
-      "bg:bg@1,11",
-      "bg:bg@1,6",
-      "bg:bg@1,7",
-      "bg:bg@1,8",
-      "bg:bg@1,9",
-      "bg:bg@12,10",
-      "bg:bg@12,11",
-      "bg:bg@12,6",
-      "bg:bg@12,7",
-      "bg:bg@12,8",
-      "bg:bg@12,9",
-      "bg:bg@13,10",
-      "bg:bg@13,11",
-      "bg:bg@13,6",
-      "bg:bg@13,7",
-      "bg:bg@13,8",
-      "bg:bg@13,9",
-      "bg:bg@18,10",
-      "bg:bg@18,11",
-      "bg:bg@18,6",
-      "bg:bg@18,7",
-      "bg:bg@18,9",
-      "bg:bg@6,10",
-      "bg:bg@6,11",
-      "bg:bg@6,6",
-      "bg:bg@6,7",
-      "bg:bg@6,8",
-      "bg:bg@6,9",
-      "bg:bg@7,10",
-      "bg:bg@7,11",
-      "bg:bg@7,6",
-      "bg:bg@7,7",
-      "bg:bg@7,8",
-      "bg:bg@7,9"
-    ],
-    "extra": []
   },
   "celadon_gym": {
     "missing": [],
@@ -173,33 +89,12 @@
       "obj:npc@3,16"
     ]
   },
-  "celadon_mansion_1f": {
-    "missing": [
-      "obj:npc@2,6",
-      "obj:npc@3,4",
-      "obj:npc@4,4"
-    ],
-    "extra": []
-  },
   "cerulean_gym": {
     "missing": [],
     "extra": [
       "bg:bg@3,8",
       "bg:bg@4,8"
     ]
-  },
-  "cerulean_police_station": {
-    "missing": [
-      "obj:npc@3,5"
-    ],
-    "extra": []
-  },
-  "cerulean_trade_house": {
-    "missing": [
-      "obj:npc@5,2",
-      "obj:npc@5,6"
-    ],
-    "extra": []
   },
   "cherrygrove_city": {
     "missing": [
@@ -226,22 +121,14 @@
       "obj:npc@7,14"
     ]
   },
-  "copycats_house_1f": {
-    "missing": [
-      "obj:npc@6,6"
-    ],
-    "extra": []
-  },
   "copycats_house_2f": {
     "missing": [
       "obj:npc@2,1",
       "obj:npc@6,1",
-      "obj:npc@6,4",
       "obj:npc@7,1"
     ],
     "extra": [
-      "obj:npc@1,4",
-      "obj:npc@6,3"
+      "obj:npc@1,4"
     ]
   },
   "dance_theater": {
@@ -603,27 +490,11 @@
       "obj:npc@5,3"
     ]
   },
-  "mr_psychics_house": {
-    "missing": [
-      "obj:npc@5,3"
-    ],
-    "extra": [
-      "obj:npc@2,3"
-    ]
-  },
   "national_park": {
     "missing": [
       "obj:npc@26,40"
     ],
     "extra": []
-  },
-  "oaks_lab": {
-    "missing": [
-      "obj:npc@4,2"
-    ],
-    "extra": [
-      "obj:npc@5,4"
-    ]
   },
   "olivine_cafe": {
     "missing": [],
@@ -646,18 +517,6 @@
     "extra": [
       "obj:npc@6,14"
     ]
-  },
-  "pewter_nidoran_house": {
-    "missing": [
-      "obj:npc@4,5"
-    ],
-    "extra": []
-  },
-  "pewter_poke_center": {
-    "missing": [
-      "obj:npc@1,3"
-    ],
-    "extra": []
   },
   "players_house_1f": {
     "missing": [
@@ -685,18 +544,13 @@
     "extra": []
   },
   "pokemon_fan_club": {
-    "missing": [
-      "obj:npc@2,4",
-      "obj:npc@7,3"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@7,4"
     ]
   },
   "power_plant": {
-    "missing": [
-      "obj:npc@5,5"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@0,3",
       "obj:npc@18,13",
@@ -767,22 +621,6 @@
       "obj:npc@5,4"
     ]
   },
-  "route_1": {
-    "missing": [
-      "obj:npc@4,12"
-    ],
-    "extra": [
-      "obj:npc@4,11"
-    ]
-  },
-  "route_17": {
-    "missing": [
-      "obj:npc@6,80"
-    ],
-    "extra": [
-      "obj:npc@6,79"
-    ]
-  },
   "route_19": {
     "missing": [
       "obj:npc@11,17",
@@ -804,30 +642,6 @@
     "missing": [
       "obj:npc@11,16",
       "obj:npc@2,30"
-    ],
-    "extra": []
-  },
-  "route_24": {
-    "missing": [
-      "obj:npc@8,7"
-    ],
-    "extra": [
-      "obj:npc@11,8"
-    ]
-  },
-  "route_25": {
-    "missing": [
-      "obj:npc@46,10",
-      "obj:npc@46,9"
-    ],
-    "extra": [
-      "obj:npc@26,4",
-      "obj:npc@28,4"
-    ]
-  },
-  "route_28_steel_wing_house": {
-    "missing": [
-      "obj:npc@6,5"
     ],
     "extra": []
   },
@@ -927,14 +741,6 @@
     ],
     "extra": []
   },
-  "route_4": {
-    "missing": [
-      "obj:npc@9,8"
-    ],
-    "extra": [
-      "obj:npc@9,7"
-    ]
-  },
   "route_40_battle_tower_gate": {
     "missing": [
       "obj:npc@3,3"
@@ -955,14 +761,6 @@
       "obj:npc@10,15",
       "obj:npc@17,17",
       "obj:npc@5,27"
-    ]
-  },
-  "route_5_cleanse_tag_house": {
-    "missing": [
-      "obj:npc@2,5"
-    ],
-    "extra": [
-      "obj:npc@2,3"
     ]
   },
   "route_6": {
@@ -996,21 +794,14 @@
     "extra": []
   },
   "saffron_gym": {
-    "missing": [
-      "bg:bg@8,15",
-      "obj:npc@9,14"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@10,16",
-      "obj:npc@7,16",
-      "obj:npc@9,16"
+      "obj:npc@7,16"
     ]
   },
   "saffron_magnet_train_station": {
-    "missing": [
-      "obj:npc@6,10",
-      "obj:npc@6,11"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@11,11"
     ]
@@ -1090,12 +881,6 @@
       "obj:npc@8,9",
       "obj:npc@9,3"
     ]
-  },
-  "trainer_house_b1f": {
-    "missing": [
-      "obj:npc@6,11"
-    ],
-    "extra": []
   },
   "union_cave_1f": {
     "missing": [
@@ -1210,19 +995,12 @@
       "bg:bg@9,1"
     ]
   },
-  "viridian_nickname_house": {
-    "missing": [
-      "obj:npc@5,2",
-      "obj:npc@6,3"
-    ],
-    "extra": []
-  },
   "whirl_island_b1f": {
     "missing": [
       "obj:npc@23,26"
     ],
     "extra": [
-      "obj:npc@23,27"
+      "obj:npc@21,27"
     ]
   },
   "whirl_island_lugia_chamber": {

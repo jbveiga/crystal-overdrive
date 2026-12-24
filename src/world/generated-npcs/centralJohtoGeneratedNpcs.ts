@@ -106,7 +106,7 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
   ],
   "route_4": [
     t("route_4_youngster_0",17,9,"DOWN","boy","⚔️ HANK",["Hank: That was a great battle!"],"route_4_hank","Bird Keeper Hank",3,["HANK: Let's battle!"],[m("pidgey",12),m("pidgeot",34)]),
-    t("route_4_lass_1",9,7,"LEFT","girl","⚔️ HOPE",["Hope: That was a great battle!"],"route_4_hope","Picnicker Hope",4,["HOPE: Let's battle!"],[m("flaaffy",34)]),
+    t("route_4_lass_1",9,8,"LEFT","girl","⚔️ HOPE",["Hope: That was a great battle!"],"route_4_hope","Picnicker Hope",4,["HOPE: Let's battle!"],[m("flaaffy",34)]),
   ],
   "route_6": [
     n("route_6_pokefan_m_0",17,4,"DOWN","fat_man","POKEFAN M",undefined),

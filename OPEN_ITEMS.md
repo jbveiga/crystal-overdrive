@@ -1,10 +1,32 @@
 # Open items (noticed, not yet queued)
 
+## Rest-of-Kanto events, 2026-12-24
+- [ ] **Nine sea trainers still missing** (Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth): they stand on water, and `tests/MapData.test.ts:670` allows water only for `route_40`, `route_41`, `whirl_island*`, `cerulean_gym` and `lake_of_rage`. Needs a written test exception.
+- [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
+- [ ] Story scenes not built as standing people: rival at Mt. Moon `(7,3)`, Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`); the Monday-night Clefairy dance at Mt. Moon Square `(6,6)`, `(7,6)`.
+- [ ] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is not built: Forest only says the opening line.
+- [ ] The Trainer House opponent `(6,11)` only stands there; the daily battle is not built.
+- [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
+- [ ] Stand-in sprites: Clefairy doll and Bayleef (`miltank`), Fearow (`farfetchd`), Forest (`fat_man`), Trainer House opponent (`boy`).
+- [ ] Extras kept, to confirm: `fan_club_clefairy_guy` `(7,4)`; `hall_of_fame` `(4,2)`; `indigo_plateau_poke_center` `(14,4)`; `power_plant` `(0,3)`, `(8,9)`, `(18,13)`; `route_6` `(4,8)`, `(15,15)`; `vermilion_city` `(10,20)`; `vermilion_digletts_house` `(2,3)`; `vermilion_fishing_house` `(2,3)`; `vermilion_gym` `(2,8)`, `(2,16)`, `(5,12)`; `vermilion_port` `(8,11)`, `(12,10)`; `victory_road` `(4,28)`, `(16,33)`.
+- [ ] Live browser check not performed.
+
+## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
+- [ ] **`world_maps.json` is out of step with `maps/dance_theater.json`.** At `(1,3)` and `(10,3)` the map file (which `MapManager` loads) has `0`, the bundle has `4`. `ledgesMatchOriginalCollision.test.ts` reads the bundle, so it passes while the game differs; running `scripts/build-world-maps.cjs` copies the `0` and makes it fail. The bundle entry was left as it was. Nothing checks that the two files agree.
+- [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.
+- [ ] Slot machines and Card Flip are not built: with coins and a Coin Case the machine only names itself. Original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
+- [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.
+- [ ] Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`). `copycats_doduo` still says DODUO; the original is DODRIO with a second line.
+- [ ] Not in this pass: Kanto routes and the other areas still in the parity baseline.
+- [ ] Extras kept, to confirm: `celadon_cafe` sign `(8,1)`; `celadon_city` Cut tree `(10,31)`; `celadon_gym` guide `(3,16)`; `cerulean_gym` signs `(3,8)`, `(4,8)`; `copycats_house_2f` doll `(1,4)`; `saffron_gym` statue NPCs `(7,16)`, `(10,16)`; Saffron station commuter `(11,11)`.
+
 ## Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24
 - [x] Added `tests/world/badgeStageWarpReachability.test.ts` (3 tests, 1.3s): BFS from every entry warp to every warp on all 366 maps across 11 badge stages (`0_start` → `10_postgame`, including `7_glacier_takeover`) with active NPCs from `getNpcsForMap` treated as solid, honoring `sideWalls` and 2/3-tile one-way ledges.
 - [x] **Fixed permanent corridor softlock on `fast_ship_b1f`**: `fast_ship_b1f_sailor_0` `(30,6)` and `fast_ship_b1f_sailor_1` `(31,6)` previously both spawned simultaneously, sealing the 2-tile corridor between `(5,11)` and `(31,13)` at all stages. Added mutual-exclusion visibility rules in `src/world/npcs/npcStoryVisibility.ts` matching `scripts/pokecrystal_raw/maps__FastShipB1F.asm:464-465` (`EVENT_FAST_SHIP_B1F_SAILOR_LEFT` / `EVENT_FAST_SHIP_B1F_SAILOR_RIGHT`; default leaves `(30,6)` open).
 - [x] Verified all 11 documented story-gated maps open at their expected badge stages (`azalea_town`, `blackthorn_city`, `ecruteak_tin_tower_entrance`, `mahogany_town`, `radio_tower_1f`, `route_36`, `route_5`, `route_6`, `vermilion_city`, `victory_road_gate`, `wise_trios_room`).
-- [ ] **`whirl_island_b1f` permanent blocker (extra NPC, left untouched)**: `whirl_islands_lore_sage` at `(23,27)` does not exist in `scripts/pokecrystal_raw/maps__WhirlIslandB1F.asm` and permanently blocks the 1-tile corridor to `(23,31)->whirl_island_sw` and `(31,29)->whirl_island_se` from all 6 other entries. Not moved or removed because `tests/world/whirlIslandsCaverns.test.ts:353-355` pins it at `(23,27)` (moving it 2 tiles left to the walkable dead-end alcove `(21,27)` would fix the softlock while keeping the NPC).
+- [x] **`whirl_island_b1f` blocker fixed**: the extra NPC `whirl_islands_lore_sage` moved from `(23,27)` to the dead-end alcove `(21,27)`, so the corridor to `(23,31)->whirl_island_sw` and `(31,29)->whirl_island_se` is open (`tests/world/whirlSageCorridor.test.ts`). Live browser check not run.
+- [ ] `whirl_island_b1f` is missing the original Strength boulder at `(23,26)` (`maps__WhirlIslandB1F.asm:68`); it sits in the same corridor, so adding it needs a reachability check with Strength.
+- [ ] `tests/world/zz_tmp_pair.test.ts` looks like a temporary script committed by mistake (snapshot after task 176); it is counted in the suite total.
 - [ ] **`olivine_port` boarding sailor**: `port_sailor_guard` at `(7,15)` sits on the gangway corridor in front of `(7,23)->fast_ship_1f`; in `maps__OlivinePort.asm`, `OlivinePortSailorAtGangwayScript` temporarily disappears him while boarding.
 - [ ] Live browser check of the `fast_ship_b1f` corridor has not been performed yet (verified via Vitest only).
 

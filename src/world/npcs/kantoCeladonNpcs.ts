@@ -111,7 +111,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       ),
       makeNpc( 'celadon_city_fisher', 26, 11, 'RIGHT', 'fisherman', '🎣 FISHER', [ "This small pond is full of lively aquatic Pokémon!", "Celadon is a huge city, but there are peaceful spots if you look carefully.", ] ),
       makeNpc( 'celadon_city_teacher_1', 20, 24, 'LEFT', 'teacher', '👩 TEACHER', [ "The CELADON DEPT. STORE has everything a trainer could ever desire!", "I spent my entire month's salary on healing items and evolution stones!", ] ),
-      makeNpc( 'celadon_city_gramps_1', 13, 16, 'DOWN', 'fat_man', '👴 GRAMPS', [ "The CELADON MANSION stands tall right behind me.", "Talented folks work in there, including the famous GAME FREAK developers!", ] ),
+      makeNpc( 'celadon_city_gramps_1', 14, 16, 'DOWN', 'fat_man', '👴 GRAMPS', [ "The CELADON MANSION stands tall right behind me.", "Talented folks work in there, including the famous GAME FREAK developers!", ] ),
       makeNpc( 'celadon_city_gramps_2', 8, 31, 'UP', 'fat_man', '👴 GRAMPS', [ "Hehehe! This GYM is delightful! It is only for girls!", "ERIKA is our city's pride and joy. Her grass Pokémon are simply majestic!", ] ),
       makeNpc( 'celadon_city_youngster_1', 18, 13, 'LEFT', 'youngster', '👦 YOUNGSTER', [ "Have you tried the Eatathon contest at the Celadon Cafe?", "The food smells delicious, but the contestants eat like Snorlax!", ] ),
       makeNpc( 'celadon_city_youngster_2', 24, 33, 'UP', 'youngster', '👦 YOUNGSTER', [ "If you want to enter the CELADON GYM, you'll need HM01 CUT to slice through the shrub!", ] ),

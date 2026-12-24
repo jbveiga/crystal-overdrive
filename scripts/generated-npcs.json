@@ -3364,7 +3364,7 @@
     {
       "id": "route_1_youngster_0",
       "x": 4,
-      "y": 11,
+      "y": 12,
       "dir": "RIGHT",
       "sprite": "boy",
       "speaker": "\u2694\ufe0f DANNY",
@@ -4280,7 +4280,7 @@
     {
       "id": "route_4_lass_1",
       "x": 9,
-      "y": 7,
+      "y": 8,
       "dir": "LEFT",
       "sprite": "girl",
       "speaker": "\u2694\ufe0f HOPE",
