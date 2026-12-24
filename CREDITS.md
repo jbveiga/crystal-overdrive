@@ -18,6 +18,7 @@ This project is made possible thanks to the tireless preservation work, reverse-
   - Authentic Gen 2 creature front and back battle sprites (`gfx/pokemon/marill/front.png`, `back.png`, and classic region roster sprites).
   - In-battle move attack animation VFX sprites (`gfx/battle_anims/*.png`: `hit`, `cut`, `fire`, `water`, `bubble`, `lightning`, `ice`, `plant`, `rocks`, `smoke`, `shine`, `poison`, `wind`, `speed`) written to both `public/assets/sprites/battle_fx/` and `public/assets/sprites/fx/` by `scripts/fetch-pokeballs-and-vfx.cjs`.
   - Authentic overworld object event sprites (`gfx/sprites/fruit_tree.png`, `sudowoodo.png`, `raikou.png`, `entei.png`, `suicune.png`) in `public/assets/sprites/` and walk sheets (`morty.png`, `kimono_girl.png`, `raikou.png`, `entei.png`, `suicune.png`, `fruit_tree.png`) in `public/assets/sprites/characters/` via `scripts/fetch-fruit-tree-sprite.cjs`, `scripts/fetch-sudowoodo-sprite.cjs`, and `scripts/fetch-ecruteak-assets.cjs`.
+  - Authentic Game Corner slot machine reel symbols (`gfx/slots/slots_2.png` with palettes from `gfx/slots/slots.pal`) extracted to `public/assets/sprites/slots/` (`seven.png`, `pokeball.png`, `cherry.png`, `pikachu.png`, `squirtle.png`, `staryu.png`) via `scripts/extract-slot-symbols.cjs`.
   - Supplemental tile references in `public/assets/tiles/` via [nikouu/Pokemon-gen-2-style-tilemap](https://github.com/nikouu/Pokemon-gen-2-style-tilemap) (`Original/`, fetched by `scripts/fetch-assets.ts`; license not stated in this repository, to be confirmed).
 
 ---
