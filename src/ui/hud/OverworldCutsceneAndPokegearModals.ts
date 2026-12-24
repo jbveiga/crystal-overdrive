@@ -8,6 +8,8 @@
  */
 
 import type { RoamerState } from '../../types/game';
+import type { RadioContext } from '../../world/radio/radioStations';
+import { PokegearRadioPanel } from './PokegearRadioPanel';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
@@ -31,8 +33,18 @@ export class OverworldCutsceneAndPokegearModals {
   private fieldRestFocusTrap: DialogFocusTrap | null = null;
   private tradeFocusTrap: DialogFocusTrap | null = null;
 
+  private radio: PokegearRadioPanel | null = null;
+
   constructor(ctx: CutsceneAndPokegearContext) {
     this.ctx = ctx;
+  }
+
+  public setRadioContext(context: () => RadioContext): void {
+    this.getRadio().setContext(context);
+  }
+
+  private getRadio(): PokegearRadioPanel {
+    return (this.radio ??= new PokegearRadioPanel(this.ctx.rootElement));
   }
 
   public isAnyModalOpen(): boolean {
@@ -539,10 +551,12 @@ export class OverworldCutsceneAndPokegearModals {
       pokegearModal.style.display = 'block';
       this.pokegearFocusTrap?.release({ restoreFocus: false });
       this.pokegearFocusTrap = trapDialogFocus(pokegearModal);
+      this.getRadio().open();
     }
   }
 
   public closePokegear(): void {
+    this.radio?.close();
     const pokegearModal = this.ctx.rootElement.querySelector('#pokegear-modal') as HTMLDivElement | null;
     if (pokegearModal) {
       pokegearModal.style.display = 'none';

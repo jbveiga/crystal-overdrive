@@ -416,7 +416,8 @@ export class OverworldTouchAndKeyController {
         }
       }
 
-      if (this.opts.isModalOpen?.()) return;
+      // The Pokégear handles its own keys; nothing behind it reacts
+      if (this.opts.isPokegearOpen?.() || this.opts.isModalOpen?.()) return;
 
       if (e.code === 'KeyR') {
         if (!e.repeat && this.opts.isVisible() && !this.opts.isDialogueOpen() && this.opts.onRadarToggle) {

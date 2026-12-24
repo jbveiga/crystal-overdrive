@@ -97,12 +97,28 @@ export function getOverworldHudTemplateHtml(): string {
       color: white;
       width: 400px;
       max-width: 92vw;
+      max-height: 80dvh;
+      overflow-y: auto;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
       pointer-events: auto;
     ">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <h3 id="pokegear-modal-title" style="margin: 0; font-size: 17px; font-weight: 800; color: #2dd4bf;">📻 POKÉGEAR ROAMER RADAR</h3>
         <button id="close-pokegear-btn" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+      <div id="pokegear-radio" style="display: none; margin-bottom: 16px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(45, 212, 191, 0.4); border-radius: 8px; padding: 10px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <button id="pokegear-radio-down" type="button" aria-label="Tune down" style="min-width: 44px; min-height: 44px; background: #334155; color: white; border: 1px solid #94a3b8; border-radius: 8px; cursor: pointer;">▼</button>
+          <div style="text-align: center; min-width: 0;">
+            <div id="pokegear-radio-frequency" style="font-weight: 800; font-size: 15px; color: #facc15;"></div>
+            <div id="pokegear-radio-name" style="font-weight: 700; font-size: 13px; min-height: 18px;"></div>
+          </div>
+          <button id="pokegear-radio-up" type="button" aria-label="Tune up" style="min-width: 44px; min-height: 44px; background: #334155; color: white; border: 1px solid #94a3b8; border-radius: 8px; cursor: pointer;">▲</button>
+        </div>
+        <div aria-live="polite" style="margin-top: 8px; font-family: monospace; font-size: 14px; line-height: 1.6; min-height: 45px; text-align: center;">
+          <div id="pokegear-radio-line-1"></div>
+          <div id="pokegear-radio-line-2"></div>
+        </div>
       </div>
       <div id="roamer-status-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
     </div>

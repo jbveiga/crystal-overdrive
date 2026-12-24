@@ -37,6 +37,9 @@ export interface TownMapUIOptions {
   containerId?: string;
   onClose?: () => void;
   onFly?: (landmark: TownMapLandmark) => void;
+  /** Whether the Pokégear has its Radio Card, and the way to the radio. */
+  hasRadio?: () => boolean;
+  onOpenRadio?: () => void;
 }
 
 /**
@@ -157,12 +160,23 @@ export class TownMapUI {
     }
   }
 
+  private openRadio(): void {
+    this.close();
+    this.options.onOpenRadio?.();
+  }
+
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.active) return false;
 
     if (e.key === 'Escape' || e.code === 'Escape') {
       e.preventDefault();
       this.close();
+      return true;
+    }
+
+    if (e.code === 'KeyT' && this.options.hasRadio?.()) {
+      e.preventDefault();
+      this.openRadio();
       return true;
     }
 
@@ -360,6 +374,7 @@ export class TownMapUI {
           </div>
         </div>
 
+        ${this.options.hasRadio?.() ? '<button id="town-map-radio-btn" type="button" style="background: #1A2640; color: #FFD028; border: 1px solid rgba(255, 208, 40, 0.5); border-radius: 4px; padding: 6px 10px; min-height: 44px; margin-left: auto; margin-right: 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;">📻 RADIO [T]</button>' : ''}
         <button id="town-map-close-btn" style="
           background: #1A2640;
           color: #F6F8F3;
@@ -533,6 +548,7 @@ export class TownMapUI {
 
     // Attach Event Handlers
     card.querySelector('#town-map-close-btn')?.addEventListener('click', () => this.close());
+    card.querySelector('#town-map-radio-btn')?.addEventListener('click', () => this.openRadio());
 
     // Category Filter Buttons
     const filterBtns = card.querySelectorAll('.town-map-filter-btn');

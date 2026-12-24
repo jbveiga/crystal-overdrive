@@ -296,6 +296,10 @@ async function bootstrap() {
     isModalOpen: isAnyOverworldModalOpen,
   });
   overworldHUD = hud.overworldHUD;
+  overworldHUD.setRadioContext(() => ({
+    mapId: mapManager.getCurrentMap()?.id ?? initialMapId, hour: gameClock.getSimulatedHour() ?? new Date().getHours(), weekday: gameClock.getDayOfWeek(),
+    date: new Date(), flags: storyFlags, badgeCount: inventory.badges.length, caughtSpecies, save: () => void saveCurrentGame(),
+  }));
   const { flushBootLoadToast } = hud;
   window.updateLoaderProgress?.(40, 'Mounting overworld engine...');
   const canvasContainer = (document.getElementById('canvas-container') || document.getElementById('game-container') || document.body) as HTMLElement;

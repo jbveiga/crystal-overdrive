@@ -13,6 +13,7 @@ import { RuinsPuzzleModalUI } from './RuinsPuzzleModalUI';
 import { DayCareModalUI } from './DayCareModalUI';
 import { DeptStoreElevatorUI } from './DeptStoreElevatorUI';
 import { RadioTowerQuizUI } from './RadioTowerQuizUI';
+import { hasRadioCard } from '../world/radio/radioStations';
 import { SlotMachineUI } from './SlotMachineUI';
 import { CardFlipUI } from './CardFlipUI';
 import { BugContestSpecimenSwapModal } from './BugContestSpecimenSwapModal';
@@ -178,6 +179,8 @@ export class OverworldModalRegistry {
       this._townMapUI = new TownMapUI({
         containerId: this.params.containerId || 'modal-container',
         onFly: (landmark) => this.handleTownMapFly(landmark),
+        hasRadio: () => hasRadioCard(this.params.storyFlags),
+        onOpenRadio: () => this.params.getOverworldHUD().openPokegear(),
       });
     }
     return this._townMapUI;
@@ -534,6 +537,7 @@ export class OverworldModalRegistry {
           getBagUI().hide();
           getMissionLogUI().hide();
           if (!storyFlags.has('has_map_card')) {
+            if (hasRadioCard(storyFlags)) return getOverworldHUD().openPokegear();
             getOverworldHUD().showToast(
               "⚠️ Your POKéGEAR doesn't have a MAP CARD installed yet! Talk to the GUIDE GENT in CHERRYGROVE CITY."
             );
