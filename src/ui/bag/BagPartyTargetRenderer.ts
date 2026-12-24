@@ -152,11 +152,17 @@ export class BagPartyTargetRenderer {
           ? `<span class="party-stone-compat-badge" style="background: ${canAnyOwnedStoneEvolve ? '#059669' : '#334155'}; color: ${canAnyOwnedStoneEvolve ? '#FFFFFF' : '#94A3B8'}; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${canAnyOwnedStoneEvolve ? 'ABLE' : 'UNABLE'}</span>`
           : '';
 
+      const heldBadge =
+        !pkmn.isEgg && pkmn.heldItem
+          ? `<span class="party-held-badge" style="background: #1E293B; color: #FFD028; border: 1px solid #FFD028; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${formatBagItemName(pkmn.heldItem).toUpperCase()}</span>`
+          : '';
+
       pill.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;">
           <span>${pkmn.nickname}</span>
           ${statusBadge}
           ${stoneBadge}
+          ${heldBadge}
           <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #FFD028;">Lv.${pkmn.level}</span>
         </div>
         <div style="width: 100%; height: 5px; background: #080E1D; border-radius: 3px; overflow: hidden; border: 1px solid #22324F;">
@@ -508,7 +514,8 @@ export class BagPartyTargetRenderer {
     container: HTMLElement,
     otherItems: Array<[string, number]>,
     heal?: HealButtonOptions,
-    decorate?: (card: HTMLElement, itemId: string) => void
+    decorate?: (card: HTMLElement, itemId: string) => void,
+    giveButton?: (itemId: string) => HTMLButtonElement | null
   ): void {
     for (const [itemId, count] of otherItems) {
       const itemCard = document.createElement('div');
@@ -528,6 +535,8 @@ export class BagPartyTargetRenderer {
       if (nameSpan) nameSpan.textContent = `📦 ${formattedName}`;
       this.appendHealButton(itemCard, itemId, heal);
       decorate?.(itemCard, itemId);
+      const gBtn = giveButton?.(itemId);
+      if (gBtn) itemCard.appendChild(gBtn);
       container.appendChild(itemCard);
     }
   }
@@ -536,7 +545,8 @@ export class BagPartyTargetRenderer {
     container: HTMLElement,
     berryEntries: Array<[string, number | undefined]>,
     heal?: HealButtonOptions,
-    decorate?: (card: HTMLElement, itemId: string) => void
+    decorate?: (card: HTMLElement, itemId: string) => void,
+    giveButton?: (itemId: string) => HTMLButtonElement | null
   ): void {
     for (const [berryId, count] of berryEntries) {
       const berryCard = document.createElement('div');
@@ -556,6 +566,8 @@ export class BagPartyTargetRenderer {
       if (berryNameSpan) berryNameSpan.textContent = `🍒 ${formattedName}`;
       this.appendHealButton(berryCard, berryId, heal);
       decorate?.(berryCard, berryId);
+      const gBtn = giveButton?.(berryId);
+      if (gBtn) berryCard.appendChild(gBtn);
       container.appendChild(berryCard);
     }
   }

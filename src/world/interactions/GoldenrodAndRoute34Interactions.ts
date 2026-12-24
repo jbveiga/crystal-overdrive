@@ -9,6 +9,7 @@
 
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { advanceGoldenrodDeptStoreB1FLayout } from '../goldenrodDeptStoreB1F';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { getRoute36AndNationalParkInteractions } from './Route36AndNationalParkInteractions';
 
@@ -444,6 +445,12 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
               targetNpc.speaker
             );
             return;
+          }
+          if (
+            targetMapId.startsWith('goldenrod_dept_store_') ||
+            targetMapId === 'goldenrod_underground_warehouse'
+          ) {
+            advanceGoldenrodDeptStoreB1FLayout(ctx.storyFlags);
           }
           ctx.executeWarpTransition?.({
             x: ctx.player.x,

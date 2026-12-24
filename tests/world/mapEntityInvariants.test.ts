@@ -16,7 +16,7 @@ const npcs = Object.entries(createNpcsByMap());
 const WATER = 3;
 /** Swimmers and surfing encounters that legitimately stand on water. */
 const allowsWater = (mapId: string, npcId: string) =>
-  ['route_40', 'route_41', 'cerulean_gym'].includes(mapId) ||
+  ['route_40', 'route_41', 'route_19', 'route_20', 'route_21', 'cerulean_gym'].includes(mapId) ||
   mapId.includes('whirl_island') ||
   npcId === 'lake_of_rage_red_gyarados';
 

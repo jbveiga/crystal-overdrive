@@ -381,3 +381,58 @@ export function hasLuckyEgg(pkmn: PokemonInstance): boolean {
 export function hasEverstone(pkmn: PokemonInstance): boolean {
   return normalizeHeldItemId(pkmn.heldItem) === 'everstone';
 }
+
+/**
+ * Triggers and consumes Berserk Gene at the start of a battle turn:
+ * boosts Attack by +2 stages (capped at +6) and confuses the holder (2..5 turns).
+ * Matches HandleBerserkGene in engine/battle/core.asm:348-420, fixing the
+ * documented 256-turn confusion count bug (docs/bugs_and_glitches.md).
+ */
+export function tryTriggerBerserkGene(
+  pkmn: PokemonInstance,
+  volatile: VolatileState,
+  events: BattleEvent[],
+  rng: () => number = Math.random
+): boolean {
+  if (pkmn.currentHp <= 0) return false;
+  if (normalizeHeldItemId(pkmn.heldItem) !== 'berserk-gene') return false;
+
+  pkmn.heldItem = undefined;
+  const stages = pkmn.statStages ?? { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 };
+  pkmn.statStages = stages;
+  const prevAtk = stages.atk;
+  const nextAtk = Math.min(6, prevAtk + 2);
+  const delta = nextAtk - prevAtk;
+  stages.atk = nextAtk;
+
+  events.push({
+    type: 'MESSAGE',
+    text: `${pkmn.nickname}'s BERSERK GENE activated!`,
+  });
+  if (delta > 0) {
+    events.push({
+      type: 'STAT_CHANGE',
+      targetId: pkmn.uid,
+      stat: 'atk',
+      stages: delta,
+    });
+    events.push({
+      type: 'MESSAGE',
+      text: `${pkmn.nickname}'s ATTACK ${delta >= 2 ? 'rose sharply' : 'rose'}!`,
+    });
+  } else {
+    events.push({
+      type: 'MESSAGE',
+      text: `${pkmn.nickname}'s ATTACK won't go any higher!`,
+    });
+  }
+
+  if (volatile.confusionTurns <= 0) {
+    volatile.confusionTurns = 2 + Math.floor(rng() * 4);
+    events.push({
+      type: 'MESSAGE',
+      text: `${pkmn.nickname} became confused!`,
+    });
+  }
+  return true;
+}

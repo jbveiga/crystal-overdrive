@@ -9,6 +9,7 @@ import type { PokemonInstance } from '../../types/game';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { getGenderSymbolHtml } from '../battle/BattleItemCatalogAndStyles';
+import { formatBagItemName } from '../bag/BagItemCatalogs';
 
 export const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   Normal: { bg: '#8A9BA8', text: '#0D1322' },
@@ -159,7 +160,8 @@ export function renderPartyMemberSummaryHtml(
       </div>
       <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">
         <strong style="color: #DDE2F7;">HP:</strong> ${pkmn.currentHp} / ${pkmn.stats.hp} &nbsp;|&nbsp;
-        <strong style="color: #DDE2F7;">STATUS:</strong> ${pkmn.status === 'NONE' ? 'HEALTHY' : pkmn.status}
+        <strong style="color: #DDE2F7;">STATUS:</strong> ${pkmn.status === 'NONE' ? 'HEALTHY' : pkmn.status} &nbsp;|&nbsp;
+        <strong style="color: #DDE2F7;">ITEM:</strong> <span class="summary-held-item" style="color: ${pkmn.heldItem ? '#FFD028' : '#64748B'};">${pkmn.heldItem ? formatBagItemName(pkmn.heldItem).toUpperCase() : 'NONE'}</span>
       </div>
       <div>
         <div style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 10px; color: #38BDF8; font-weight: 700; margin-bottom: 3px;">

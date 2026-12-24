@@ -14,6 +14,8 @@ import { EvolutionManager } from '../world/EvolutionManager';
 import { EvolutionSceneUI } from './EvolutionSceneUI';
 import { createPartyFlashButton } from './partyFlashButton';
 import { TYPE_COLORS, STATUS_COLORS, ensureNeoKantoPartyStyles, renderPartyMemberSummaryHtml } from './styles/partyStylesAndSummary';
+import { renderPartyItemPicker, createPartyHeldItemButtons } from './party/PartyItemPicker';
+import { formatBagItemName, type BagInventory } from './bag/BagItemCatalogs';
 
 export { TYPE_COLORS, STATUS_COLORS };
 
@@ -23,9 +25,12 @@ export class PartyManagementUI {
   private contentEl!: HTMLDivElement;
   private bannerEl!: HTMLDivElement;
   private party: PokemonInstance[];
+  private inventory?: BagInventory;
   private selectedIndex: number | null = null;
   private switchSourceIndex: number | null = null;
   private summaryIndex: number | null = null;
+  private giveItemIndex: number | null = null;
+  private statusMessage: { text: string; isError?: boolean } | null = null;
   private speedMultiplier: SpeedMultiplier = 1;
   private onPartyChanged?: () => void;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
@@ -35,13 +40,15 @@ export class PartyManagementUI {
   constructor(
     containerId: string = 'modal-container',
     party: PokemonInstance[],
-    onPartyChanged?: () => void
+    onPartyChanged?: () => void,
+    inventory?: BagInventory
   ) {
     const el = document.getElementById(containerId);
     if (!el) throw new Error(`UI Container #${containerId} not found`);
     this.container = el;
     this.party = party;
     this.onPartyChanged = onPartyChanged;
+    this.inventory = inventory;
     this.ensureNeoKantoStyles();
     this.createUI();
   }
@@ -50,6 +57,9 @@ export class PartyManagementUI {
   }
   public setParty(party: PokemonInstance[]): void {
     this.party = party;
+  }
+  public setInventory(inventory: BagInventory): void {
+    this.inventory = inventory;
   }
   public setSpeedMultiplier(speed: SpeedMultiplier): void {
     this.speedMultiplier = speed;
@@ -66,6 +76,8 @@ export class PartyManagementUI {
     this.selectedIndex = null;
     this.switchSourceIndex = null;
     this.summaryIndex = null;
+    this.giveItemIndex = null;
+    this.statusMessage = null;
     this.modal.style.display = 'flex';
     this.render();
     this.attachKeyHandler();
@@ -76,6 +88,8 @@ export class PartyManagementUI {
     this.selectedIndex = null;
     this.switchSourceIndex = null;
     this.summaryIndex = null;
+    this.giveItemIndex = null;
+    this.statusMessage = null;
   }
   private attachKeyHandler(): void {
     this.detachKeyHandler();
@@ -84,6 +98,16 @@ export class PartyManagementUI {
       if (!this.isOpen() || (e.key !== 'Escape' && e.code !== 'Escape')) return;
       e.preventDefault();
       BattleAudio.playMenuSound('CANCEL');
+      if (this.giveItemIndex !== null) {
+        this.giveItemIndex = null;
+        this.render();
+        return;
+      }
+      if (this.summaryIndex !== null) {
+        this.summaryIndex = null;
+        this.render();
+        return;
+      }
       this.hide();
     };
     window.addEventListener('keydown', this.boundKeyHandler);
@@ -123,26 +147,9 @@ export class PartyManagementUI {
         </div>
       </div>
       <!-- Prompt / Status Banner -->
-      <div id="party-prompt-banner" style="
-        background: #141E33;
-        border: 1px solid #22324F;
-        border-radius: 8px;
-        padding: 9px 14px;
-        font-family: 'Space Mono', monospace;
-        font-size: 11px;
-        font-weight: 700;
-        color: #DDE2F7;
-        box-shadow: 0 2px 0 0 #070B14;
-      ">Choose a POKéMON to view Summary or Switch battle order.</div>
+      <div id="party-prompt-banner" style="background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 9px 14px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #DDE2F7; box-shadow: 0 2px 0 0 #070B14;">Choose a POKéMON to view Summary or Switch battle order.</div>
       <!-- Content Area -->
-      <div id="party-content-area" class="party-scrollbar" style="
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        max-height: 64vh;
-        overflow-y: auto;
-        padding-right: 4px;
-      "></div>
+      <div id="party-content-area" class="party-scrollbar" style="display: flex; flex-direction: column; gap: 10px; max-height: 64vh; overflow-y: auto; padding-right: 4px;"></div>
     `;
     this.container.appendChild(modal);
     this.modal = modal;
@@ -166,7 +173,33 @@ export class PartyManagementUI {
       return;
     }
 
-    if (this.switchSourceIndex !== null && this.party[this.switchSourceIndex]) {
+    if (this.giveItemIndex !== null && this.party[this.giveItemIndex] && this.inventory) {
+      const targetPkmn = this.party[this.giveItemIndex];
+      renderPartyItemPicker({
+        pkmn: targetPkmn,
+        inventory: this.inventory,
+        contentEl: this.contentEl,
+        bannerEl: this.bannerEl,
+        onResult: (message, changed) => {
+          this.giveItemIndex = null;
+          this.selectedIndex = null;
+          this.statusMessage = { text: message, isError: !changed };
+          if (changed) this.onPartyChanged?.();
+          this.render();
+        },
+        onCancel: () => {
+          this.giveItemIndex = null;
+          this.render();
+        },
+      });
+      return;
+    }
+
+    if (this.statusMessage) {
+      this.bannerEl.style.borderColor = this.statusMessage.isError ? '#EE4238' : '#10B981';
+      this.bannerEl.style.color = this.statusMessage.isError ? '#FCA5A5' : '#A7F3D0';
+      this.bannerEl.innerText = this.statusMessage.text;
+    } else if (this.switchSourceIndex !== null && this.party[this.switchSourceIndex]) {
       this.bannerEl.style.borderColor = '#FFD028';
       this.bannerEl.style.color = '#FFD028';
       this.bannerEl.innerText = `🔄 Move ${this.party[this.switchSourceIndex].nickname} to where? (Click another slot to swap)`;
@@ -187,18 +220,8 @@ export class PartyManagementUI {
       this.bannerEl.style.color = '#FFD028';
       this.bannerEl.innerText = 'No POKéMON in your party yet! Visit PROF. ELM in his LAB to choose a starter!';
       const emptyBox = document.createElement('div');
-      emptyBox.style.cssText = `
-        padding: 32px 16px;
-        text-align: center;
-        color: #94A3B8;
-        font-family: 'Space Mono', monospace;
-        font-size: 12px;
-        font-weight: 700;
-        background: #141E33;
-        border: 1px dashed #22324F;
-        border-radius: 10px;
-        box-shadow: 0 4px 0 0 #070B14;
-      `;
+      emptyBox.style.cssText =
+        "padding: 32px 16px; text-align: center; color: #94A3B8; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; background: #141E33; border: 1px dashed #22324F; border-radius: 10px; box-shadow: 0 4px 0 0 #070B14;";
       emptyBox.innerText = '🔴 Your party is currently empty. Inspect the Poké Balls on Prof. Elm\'s table!';
       this.contentEl.appendChild(emptyBox);
       return;
@@ -206,11 +229,7 @@ export class PartyManagementUI {
 
     const grid = document.createElement('div');
     grid.id = 'party-slot-grid';
-    grid.style.cssText = `
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 10px;
-    `;
+    grid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px;';
 
     this.party.forEach((pkmn, idx) => {
       const isLead = idx === 0;
@@ -257,24 +276,17 @@ export class PartyManagementUI {
         : '';
 
       const isEgg = Boolean(pkmn.isEgg);
+      const heldItemHtml =
+        !isEgg && pkmn.heldItem
+          ? `<span class="party-held-item-badge" style="background: #1E293B; color: #FFD028; border: 1px solid #FFD028; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">HOLDING: ${formatBagItemName(pkmn.heldItem).toUpperCase()}</span>`
+          : '';
       const avatarHtml = isEgg
         ? `<span style="font-size: 28px;" role="img" aria-label="EGG">🥚</span>`
         : `<img src="./assets/sprites/pokemon/${pkmn.speciesId}_front.png" alt="${PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='./assets/sprites/pokemon/unown_front.png';" style="width: 50px; height: 50px; image-rendering: pixelated; object-fit: contain;" />`;
 
       card.innerHTML = `
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="
-            width: 58px;
-            height: 58px;
-            background: #080E1D;
-            border: 1px solid #22324F;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
-          ">
+          <div style="width: 58px; height: 58px; background: #080E1D; border: 1px solid #22324F; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: inset 0 0 10px rgba(0,0,0,0.6);">
             ${avatarHtml}
           </div>
           <div style="flex: 1; min-width: 0;">
@@ -284,6 +296,7 @@ export class PartyManagementUI {
                 ${leadHtml}
                 ${statusHtml}
                 ${evoBadgeHtml}
+                ${heldItemHtml}
               </div>
               <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">${isEgg ? 'EGG' : `Lv.${pkmn.level}`}</span>
             </div>
@@ -304,29 +317,12 @@ export class PartyManagementUI {
       // Sub-action popover buttons when this card is selected
       if (isSelected && this.switchSourceIndex === null) {
         const actionRow = document.createElement('div');
-        actionRow.style.cssText = `
-          display: flex;
-          gap: 6px;
-          margin-top: 4px;
-          padding-top: 8px;
-          border-top: 1px solid #22324F;
-        `;
+        actionRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 1px solid #22324F;';
 
         const summaryBtn = document.createElement('button');
         summaryBtn.className = 'party-action-summary-btn party-tactile-btn';
-        summaryBtn.style.cssText = `
-          flex: 1;
-          background: #141E33;
-          color: #38BDF8;
-          border: 1.5px solid #2A75D3;
-          border-radius: 6px;
-          padding: 6px 8px;
-          font-family: 'Space Mono', monospace;
-          font-size: 10px;
-          font-weight: 800;
-          cursor: pointer;
-          box-shadow: 0 2px 0 0 #070B14;
-        `;
+        summaryBtn.style.cssText =
+          "flex: 1; background: #141E33; color: #38BDF8; border: 1.5px solid #2A75D3; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;";
         summaryBtn.innerText = '📊 SUMMARY';
         summaryBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -338,19 +334,8 @@ export class PartyManagementUI {
 
         const switchBtn = document.createElement('button');
         switchBtn.className = 'party-action-switch-btn party-tactile-btn';
-        switchBtn.style.cssText = `
-          flex: 1;
-          background: #FFD028;
-          color: #0D1322;
-          border: 1.5px solid #FFD028;
-          border-radius: 6px;
-          padding: 6px 8px;
-          font-family: 'Space Mono', monospace;
-          font-size: 10px;
-          font-weight: 900;
-          cursor: pointer;
-          box-shadow: 0 2px 0 0 #705900;
-        `;
+        switchBtn.style.cssText =
+          "flex: 1; background: #FFD028; color: #0D1322; border: 1.5px solid #FFD028; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #705900;";
         switchBtn.innerText = '🔄 SWITCH';
         switchBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -367,18 +352,8 @@ export class PartyManagementUI {
 
         const cancelBtn = document.createElement('button');
         cancelBtn.className = 'party-action-cancel-btn party-tactile-btn';
-        cancelBtn.style.cssText = `
-          background: #1E293B;
-          color: #F6F8F3;
-          border: 1.5px solid #475569;
-          border-radius: 6px;
-          padding: 6px 8px;
-          font-family: 'Space Mono', monospace;
-          font-size: 10px;
-          font-weight: 800;
-          cursor: pointer;
-          box-shadow: 0 2px 0 0 #070B14;
-        `;
+        cancelBtn.style.cssText =
+          "background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;";
         cancelBtn.innerText = 'CANCEL';
         cancelBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -388,26 +363,32 @@ export class PartyManagementUI {
         });
 
         actionRow.appendChild(summaryBtn);
+        if (!isEgg && this.inventory) {
+          const [giveBtn, takeBtn] = createPartyHeldItemButtons({
+            pkmn,
+            inventory: this.inventory,
+            onOpenGive: () => {
+              this.statusMessage = null;
+              this.giveItemIndex = idx;
+              this.render();
+            },
+            onTakeResult: (message, changed) => {
+              this.statusMessage = { text: message, isError: !changed };
+              if (changed) this.onPartyChanged?.();
+              this.render();
+            },
+          });
+          actionRow.appendChild(giveBtn);
+          actionRow.appendChild(takeBtn);
+        }
         if (!isEgg && pkmn.moves.some((m) => m.moveId === 'flash')) {
-          actionRow.style.flexWrap = 'wrap';
           actionRow.appendChild(createPartyFlashButton(switchBtn.style.cssText, () => this.onUseFlash?.(pkmn), this.bannerEl, () => this.hide()));
         }
         if (evoCandidate) {
           const evolveBtn = document.createElement('button');
           evolveBtn.className = 'party-action-evolve-btn party-tactile-btn';
-          evolveBtn.style.cssText = `
-            flex: 1;
-            background: #A855F7;
-            color: #F6F8F3;
-            border: 1.5px solid #C084FC;
-            border-radius: 6px;
-            padding: 6px 8px;
-            font-family: 'Space Mono', monospace;
-            font-size: 10px;
-            font-weight: 900;
-            cursor: pointer;
-            box-shadow: 0 2px 0 0 #581C87;
-          `;
+          evolveBtn.style.cssText =
+            "flex: 1; background: #A855F7; color: #F6F8F3; border: 1.5px solid #C084FC; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #581C87;";
           evolveBtn.innerText = '✨ EVOLVE';
           evolveBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
@@ -448,6 +429,7 @@ export class PartyManagementUI {
         }
 
         BattleAudio.playMenuSound('CURSOR');
+        this.statusMessage = null;
         this.selectedIndex = this.selectedIndex === idx ? null : idx;
         this.render();
       });

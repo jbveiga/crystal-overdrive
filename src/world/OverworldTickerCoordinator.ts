@@ -23,6 +23,7 @@ import { handleRoute29TutorialStep } from './interactions/Route29TutorialInterac
 import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
+import { advanceGoldenrodDeptStoreB1FLayout } from './goldenrodDeptStoreB1F';
 import { applyStepFriendship } from '../core/friendship';
 import { getCaveLighting } from './caveLighting';
 
@@ -181,6 +182,12 @@ export class OverworldTickerCoordinator {
           ) {
             ctx.openDeptElevatorModal?.(currentMap.id, (targetMapId) => {
               if (targetMapId !== currentMap.id) {
+                if (
+                  targetMapId.startsWith('goldenrod_dept_store_') ||
+                  targetMapId === 'goldenrod_underground_warehouse'
+                ) {
+                  advanceGoldenrodDeptStoreB1FLayout(ctx.storyFlags);
+                }
                 void executeWarpTransition({
                   x: player.x,
                   y: player.y,

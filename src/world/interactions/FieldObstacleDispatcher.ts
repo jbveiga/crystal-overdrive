@@ -21,6 +21,8 @@ import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from '
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
 import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
+import { handleCardKeyShutter, hasRadioCardKey } from './GoldenrodTakeoverInteractions';
+import { prepareDeptStoreElevatorWarp } from '../goldenrodDeptStoreB1F';
 import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
 export class FieldObstacleDispatcher {
@@ -66,28 +68,9 @@ export class FieldObstacleDispatcher {
     ) {
       ctx.openDeptElevatorModal(currentMap.id, (targetMapId) => {
         if (targetMapId !== currentMap.id) {
-          void ctx.executeWarpTransition?.({
-            x: ctx.player.x,
-            y: ctx.player.y,
-            targetMapId,
-            targetX:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 13
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 9
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 17
-                    : 2,
-            targetY:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 2
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 5
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 2
-                    : 1,
-            direction: 'DOWN',
-          });
+          void ctx.executeWarpTransition?.(
+            prepareDeptStoreElevatorWarp(ctx.storyFlags, ctx.player.x, ctx.player.y, targetMapId)
+          );
         }
       });
       return true;
@@ -383,7 +366,6 @@ export class FieldObstacleDispatcher {
         }
       }
 
-
       // Ruins of Alph Chambers Altar & Inscription Interaction (Kabuto, Omanyte, Aerodactyl, Ho-Oh)
       const ruinsChamberMap = {
         'ruins_of_alph_kabuto_chamber': {
@@ -562,26 +544,9 @@ export class FieldObstacleDispatcher {
             ctx.openDialogue(['You are already on this floor!'], bgEvent.speaker);
             return;
           }
-          ctx.executeWarpTransition?.({
-            x: ctx.player.x,
-            y: ctx.player.y,
-            targetMapId,
-            targetX:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 13
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 9
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 17
-                    : 2,
-            targetY:
-              targetMapId === 'goldenrod_dept_store_roof' || targetMapId === 'goldenrod_underground_warehouse'
-                ? 2
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 5
-                  : 1,
-            direction: 'DOWN',
-          });
+          ctx.executeWarpTransition?.(
+            prepareDeptStoreElevatorWarp(ctx.storyFlags, ctx.player.x, ctx.player.y, targetMapId)
+          );
         });
         return true;
       }
@@ -621,6 +586,7 @@ export class FieldObstacleDispatcher {
         return true;
       }
 
+      if (bgEvent.action === 'RADIO_TOWER_CARD_KEY_SHUTTER' && hasRadioCardKey(ctx)) { handleCardKeyShutter({ speaker: bgEvent.speaker } as any, currentMap, ctx as any); return true; } // without the key: original slot text
       if (bgEvent.action === 'FAST_SHIP_CABIN_REST') { handleFastShipCabinRest(bgEvent as any, currentMap, ctx as any); return true; }
       if (bgEvent.action?.startsWith('VERMILION_GYM_TRASH_CAN_')) { handleVermilionGymTrashCan(parseInt(bgEvent.action.replace('VERMILION_GYM_TRASH_CAN_', ''), 10), ctx as any); return true; }
       if (bgEvent.action === 'CELADON_CAFE_TRASH') { handleCeladonCafeTrashCan(ctx as any); return true; }

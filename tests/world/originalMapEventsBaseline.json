@@ -19,12 +19,6 @@
       "obj:npc@2,4"
     ]
   },
-  "blackthorn_dragon_speech_house": {
-    "missing": [
-      "obj:npc@5,5"
-    ],
-    "extra": []
-  },
   "blackthorn_gym_1f": {
     "missing": [],
     "extra": [
@@ -114,12 +108,6 @@
       "obj:npc@1,4"
     ]
   },
-  "dance_theater": {
-    "missing": [
-      "obj:npc@6,8"
-    ],
-    "extra": []
-  },
   "day_of_week_siblings_house": {
     "missing": [
       "obj:npc@3,3"
@@ -190,9 +178,7 @@
   },
   "fast_ship_cabins_se_sse_captains_cabin": {
     "missing": [
-      "obj:npc@2,4",
-      "obj:npc@3,25",
-      "obj:npc@3,4"
+      "obj:npc@3,25"
     ],
     "extra": [
       "obj:npc@2,5",
@@ -429,11 +415,7 @@
     ]
   },
   "radio_tower_2f": {
-    "missing": [
-      "obj:npc@0,1",
-      "obj:npc@12,1",
-      "obj:npc@14,5"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@15,2"
     ]
@@ -449,7 +431,6 @@
   },
   "radio_tower_4f": {
     "missing": [
-      "obj:npc@12,7",
       "obj:npc@14,6"
     ],
     "extra": [
@@ -457,36 +438,10 @@
     ]
   },
   "radio_tower_5f": {
-    "missing": [
-      "obj:npc@13,5"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@5,4"
     ]
-  },
-  "route_19": {
-    "missing": [
-      "obj:npc@11,17",
-      "obj:npc@13,28",
-      "obj:npc@8,23",
-      "obj:npc@9,23"
-    ],
-    "extra": []
-  },
-  "route_20": {
-    "missing": [
-      "obj:npc@12,13",
-      "obj:npc@45,13",
-      "obj:npc@52,8"
-    ],
-    "extra": []
-  },
-  "route_21": {
-    "missing": [
-      "obj:npc@11,16",
-      "obj:npc@2,30"
-    ],
-    "extra": []
   },
   "route_29": {
     "missing": [],
@@ -498,9 +453,7 @@
   },
   "route_30": {
     "missing": [
-      "obj:npc@2,28",
-      "obj:npc@5,24",
-      "obj:npc@5,25"
+      "obj:npc@2,28"
     ],
     "extra": [
       "bg:bg@11,5",
@@ -603,19 +556,13 @@
     ]
   },
   "team_rocket_base_b2f": {
-    "missing": [
-      "obj:npc@22,5",
-      "obj:npc@22,7",
-      "obj:npc@22,9"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@15,10"
     ]
   },
   "team_rocket_base_b3f": {
-    "missing": [
-      "obj:npc@25,14"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@10,8",
       "bg:bg@11,8"
@@ -624,12 +571,10 @@
   "tin_tower_1f": {
     "missing": [
       "obj:npc@11,11",
-      "obj:npc@12,9",
       "obj:npc@14,2",
       "obj:npc@14,6",
       "obj:npc@4,2",
       "obj:npc@5,9",
-      "obj:npc@7,9",
       "obj:npc@8,3",
       "obj:npc@9,1"
     ],
@@ -733,9 +678,7 @@
     ]
   },
   "violet_nickname_speech_house": {
-    "missing": [
-      "obj:npc@5,2"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@0,1"
     ]

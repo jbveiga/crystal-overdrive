@@ -57,6 +57,8 @@ export const SKIPPED_EVENTS: SkippedEvent[] = [
   { mapId: 'team_rocket_base_b3f', keys: npc('4,5'), reason: 'Event: Rival cutscene object (hidden at new game)' },
   { mapId: 'violet_poke_center', keys: npc('4,3'), reason: "Event: Elm's aide with the egg (hidden at new game)" },
 
+  { mapId: 'radio_tower_2f', keys: npc('0,1'), reason: 'Event: stair-blocking Black Belt (hidden at new game and never shown again)' },
+
   // Kanto
   { mapId: 'copycats_house_2f', keys: npc('6,1'), reason: 'Event: Clefairy doll, only after it is returned to Copycat (hidden at new game)' },
   { mapId: 'mount_moon', keys: npc('7,3'), reason: 'Event: Rival battle on first entry, then gone (the battle is not built)' },

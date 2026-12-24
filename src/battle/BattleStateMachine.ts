@@ -23,7 +23,7 @@ import {
 } from './state/BattleMoveAndItemExecutor';
 import { executeDoubleRoundForBattleState, type MoveExtra } from './state/DoubleBattleRoundExecutor';
 import { recordBideDamage, type HitRecord } from './state/OhkoAndCounterMoves';
-import { clearAllFlinch, restoreVolatileBackups, type VolatileState } from './state/VolatileStatus';
+import { clearAllFlinch, getVolatile, restoreVolatileBackups, type VolatileState } from './state/VolatileStatus';
 import { clearEndOfTurnProtectAndEndure } from './state/ProtectAndSubstituteMoves';
 import { getLockedMoveId, isMustRecharge } from './state/MultiTurnMoves';
 import { createBattleSidesState, type BattleSidesState } from './state/FieldAndSupportMoves';
@@ -34,9 +34,11 @@ import {
   executeBatonPassSwap,
   executePlayerSwitchRound,
   getEncoreForcedMoveId,
+  replaceFaintedEnemyOnBattle,
+  replaceFaintedPlayerOnBattle,
 } from './state/DisruptionAndSwitchMoves';
 import { executeForcedSwitchSwap, type BattleSpecialType } from './state/ForceSwitchAndTeleportMoves';
-import { hasAmuletCoin, hasSmokeBall, rollQuickClaw } from './state/HeldItemEffects';
+import { hasAmuletCoin, hasSmokeBall, rollQuickClaw, tryTriggerBerserkGene } from './state/HeldItemEffects';
 import {
   applyTrainerAIOptions,
   chooseEnemyMoveId,
@@ -210,6 +212,11 @@ export class BattleStateMachine {
       this.amuletCoinActive = true;
     }
     const events: BattleEvent[] = [];
+
+    // core.asm:175 HandleBerserkGene: trigger at start of turn for active combatants (player then enemy).
+    for (const pkmn of [this.playerPokemon, this.playerPartner, this.enemyPokemon, this.enemyPartner]) {
+      if (pkmn && pkmn.currentHp > 0) tryTriggerBerserkGene(pkmn, getVolatile(this.volatiles, pkmn.uid), events, this.rng);
+    }
 
     // In a Double Battle, FIGHT, POKéMON and item turns all resolve with both foes acting
     if (
@@ -604,6 +611,14 @@ export class BattleStateMachine {
     for (const c of combatants) {
       restoreVolatileBackups(c, this.volatiles.get(c.uid));
     }
+  }
+
+  public replaceFaintedEnemy(incoming: PokemonInstance, events: BattleEvent[] = []): boolean {
+    return replaceFaintedEnemyOnBattle(this, incoming, events);
+  }
+
+  public replaceFaintedPlayer(incoming: PokemonInstance, events: BattleEvent[] = []): boolean {
+    return replaceFaintedPlayerOnBattle(this, incoming, events);
   }
 
   private checkFaints(events: BattleEvent[]): BattleTurnResult | null {

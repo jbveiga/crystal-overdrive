@@ -32,6 +32,7 @@ import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuch
 import { getRockSmashInteractions } from './RockSmashInteractions';
 import { getRoute29TutorialInteractions } from './Route29TutorialInteractions';
 import { getKantoTownPokemonInteractions } from './KantoTownPokemonInteractions';
+import { getPhoneCallerInteractions } from './PhoneCallerInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
@@ -39,6 +40,7 @@ export * from './HeadbuttInteractions';
 export * from './FishingInteractions';
 export * from './RockSmashInteractions';
 export * from './Route29TutorialInteractions';
+export * from './PhoneCallerInteractions';
 export * from './GymLeaderInteractions';
 export * from './EarlyJohtoQuestInteractions';
 export * from './IlexForestInteractions';
@@ -106,5 +108,6 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getRockSmashInteractions(),
     ...getRoute29TutorialInteractions(),
     ...getKantoTownPokemonInteractions(),
+    ...getPhoneCallerInteractions(),
   ]);
 }

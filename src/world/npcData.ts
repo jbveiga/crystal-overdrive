@@ -33,8 +33,10 @@ import { createOriginalKantoRestNpcs } from './npcs/originalKantoRestNpcs';
 import { createOriginalSecondPassJohtoNpcs } from './npcs/originalSecondPassJohtoNpcs';
 import { createOriginalThirdPassJohtoNpcs } from './npcs/originalThirdPassJohtoNpcs';
 import { createOriginalFourthPassJohtoNpcs } from './npcs/originalFourthPassJohtoNpcs';
-import { createOriginalKantoTownNpcs } from './npcs/originalKantoTownNpcs';
+import { createOriginalFifthPassJohtoNpcs } from './npcs/originalFifthPassJohtoNpcs';
+import { createOriginalKantoTownNpcs }from './npcs/originalKantoTownNpcs';
 import { createOriginalKantoEastNpcs } from './npcs/originalKantoEastNpcs';
+import { createOriginalKantoSeaNpcs } from './npcs/originalKantoSeaNpcs';
 
 // Re-export shared entities, types, and functions for 100% backward compatibility
 export {
@@ -69,7 +71,7 @@ export function createNpcsByMap(): Record<string, GridEntity[]> {
     ...createKantoPewterNpcs(),
   };
   // Appended per map: spreading would replace the maps' existing people.
-  const original = [createOriginalEarlyJohtoNpcs(), createOriginalLateJohtoNpcs(), createOriginalKantoWestNpcs(), createOriginalKantoRestNpcs(), createOriginalSecondPassJohtoNpcs(), createOriginalThirdPassJohtoNpcs(), createOriginalFourthPassJohtoNpcs(), createOriginalKantoTownNpcs(), createOriginalKantoEastNpcs()];
+  const original = [createOriginalEarlyJohtoNpcs(), createOriginalLateJohtoNpcs(), createOriginalKantoWestNpcs(), createOriginalKantoRestNpcs(), createOriginalSecondPassJohtoNpcs(), createOriginalThirdPassJohtoNpcs(), createOriginalFourthPassJohtoNpcs(), createOriginalFifthPassJohtoNpcs(),createOriginalKantoTownNpcs(), createOriginalKantoEastNpcs(), createOriginalKantoSeaNpcs()];
   for (const [mapId, list] of original.flatMap((byMap) => Object.entries(byMap))) {
     base[mapId] = [...(base[mapId] ?? []), ...list];
   }

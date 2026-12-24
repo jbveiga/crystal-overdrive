@@ -34,6 +34,7 @@ import { BagPartyTargetRenderer } from './bag/BagPartyTargetRenderer';
 import { PokeMartRenderer } from './bag/PokeMartRenderer';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
 import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
+import { appendBagGiveButton, createBagGiveButton, resolveStoneGiveKey, type BagGiveContext } from './bag/BagHeldItemActions';
 
 // Re-export catalogs and types for 100% backward compatibility
 export type {
@@ -256,22 +257,10 @@ export class BagAndMartUI {
     const tabBalls = modal.querySelector('#tab-balls') as HTMLButtonElement;
     const tabMart = modal.querySelector('#tab-mart') as HTMLButtonElement;
 
-    tabItems.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CURSOR');
-      this.switchTab('ITEMS');
-    });
-    tabTms.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CURSOR');
-      this.switchTab('TMS');
-    });
-    tabBalls.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CURSOR');
-      this.switchTab('BALLS');
-    });
-    tabMart.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CURSOR');
-      this.switchTab('MART');
-    });
+    tabItems.addEventListener('click', () => { BattleAudio.playMenuSound('CURSOR'); this.switchTab('ITEMS'); });
+    tabTms.addEventListener('click', () => { BattleAudio.playMenuSound('CURSOR'); this.switchTab('TMS'); });
+    tabBalls.addEventListener('click', () => { BattleAudio.playMenuSound('CURSOR'); this.switchTab('BALLS'); });
+    tabMart.addEventListener('click', () => { BattleAudio.playMenuSound('CURSOR'); this.switchTab('MART'); });
   }
 
   private switchTab(tab: BagTabId): void {
@@ -445,6 +434,14 @@ export class BagAndMartUI {
     });
   }
 
+  private makeGiveContext(reRender: () => void): BagGiveContext {
+    return {
+      inventory: this.inventory, party: this.party, target: this.party[this.selectedPartyIndex] || this.party[0],
+      feedbackBanner: this.feedbackBanner, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr),
+      onInventoryChanged: this.onInventoryChanged, reRender,
+    };
+  }
+
   private renderItemsTab(): void {
     const container = this.bagModal.querySelector('#bag-content') as HTMLDivElement;
     container.innerHTML = '';
@@ -461,10 +458,7 @@ export class BagAndMartUI {
     const otherItems = Object.entries(this.inventory.items || {})
       .filter((entry): entry is [string, number] => (entry[1] ?? 0) > 0 && !CATALOG_RENDERED_ITEM_IDS.has(entry[0]))
       .sort(([a], [b]) => formatBagItemName(a).localeCompare(formatBagItemName(b)));
-    const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(
-      this.inventory,
-      Boolean(this.onUseItemfinder)
-    );
+    const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(this.inventory, Boolean(this.onUseItemfinder));
     const hasBerries = Object.values(this.inventory.berries || {}).some((c) => (c ?? 0) > 0);
     if (
       ownedItems.length === 0 &&
@@ -480,6 +474,7 @@ export class BagAndMartUI {
     }
 
     const targetPkmn = this.party[this.selectedPartyIndex] || this.party[0];
+    const itemsGiveCtx = this.makeGiveContext(() => this.renderItemsTab());
 
     for (const repel of ownedRepels) {
       const count = this.inventory.items[repel.id] ?? 0;
@@ -509,9 +504,8 @@ export class BagAndMartUI {
         ">SPRAY (${repel.steps} STEPS)</button>
       `;
       const useRepelBtn = card.querySelector('.use-repel-btn') as HTMLButtonElement;
-      useRepelBtn.addEventListener('click', () => {
-        this.useRepelItem(repel);
-      });
+      useRepelBtn.addEventListener('click', () => { this.useRepelItem(repel); });
+      appendBagGiveButton(card, repel.id, 'items', itemsGiveCtx);
       container.appendChild(card);
     }
 
@@ -558,10 +552,8 @@ export class BagAndMartUI {
       `;
 
       const useBtn = card.querySelector('.use-stone-btn') as HTMLButtonElement;
-      useBtn.addEventListener('click', async () => {
-        await this.useEvolutionStoneOnTarget(stone, targetPkmn);
-      });
-
+      useBtn.addEventListener('click', async () => { await this.useEvolutionStoneOnTarget(stone, targetPkmn); });
+      appendBagGiveButton(card, resolveStoneGiveKey(this.inventory, stone), 'items', itemsGiveCtx);
       container.appendChild(card);
     }
 
@@ -596,10 +588,8 @@ export class BagAndMartUI {
       `;
 
       const useBtn = card.querySelector('.use-med-btn') as HTMLButtonElement;
-      useBtn.addEventListener('click', () => {
-        this.useMedicineOnTarget(med, targetPkmn);
-      });
-
+      useBtn.addEventListener('click', () => { this.useMedicineOnTarget(med, targetPkmn); });
+      appendBagGiveButton(card, med.id, 'items', itemsGiveCtx);
       container.appendChild(card);
     }
 
@@ -634,16 +624,12 @@ export class BagAndMartUI {
     }
 
     BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems, { onUseFishingRod: this.onUseFishingRod, onHideBag: () => this.hide() });
-    const healButton = (bucket: Partial<Record<string, number>>) =>
-      BagPartyTargetRenderer.healButtons({
-        bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged,
-        showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab(),
-      });
+    const healButton = (bucket: Partial<Record<string, number>>) => BagPartyTargetRenderer.healButtons({ bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab() });
     const fieldItems = (bucket: Partial<Record<string, number>>) => BagFieldItems.decorator({ ...this.fieldHooks, bucket, target: targetPkmn,
       onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), hideBag: () => this.hide(), reRender: () => { if (this.isOpen()) this.renderItemsTab(); } });
-    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), fieldItems(this.inventory.items));
+    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), fieldItems(this.inventory.items), (id) => createBagGiveButton(id, 'items', itemsGiveCtx));
     const berries = (this.inventory.berries ||= {});
-    BagPartyTargetRenderer.renderBerryCards(container, Object.entries(berries).filter(([, c]) => (c ?? 0) > 0), healButton(berries), fieldItems(berries));
+    BagPartyTargetRenderer.renderBerryCards(container, Object.entries(berries).filter(([, c]) => (c ?? 0) > 0), healButton(berries), fieldItems(berries), (id) => createBagGiveButton(id, 'berries', itemsGiveCtx));
   }
 
   public setActiveTeachingTM(tm: TMDefinition | null): void {
@@ -670,7 +656,8 @@ export class BagAndMartUI {
 
   private renderBallsTab(): void {
     const container = this.bagModal.querySelector('#bag-content') as HTMLDivElement;
-    PokeMartRenderer.renderBallsTab(container, this.inventory);
+    const ballsGiveCtx = this.makeGiveContext(() => this.renderBallsTab());
+    PokeMartRenderer.renderBallsTab(container, this.inventory, { renderPartyTargetSelector: (c) => this.renderPartyTargetSelector(c, () => this.renderBallsTab()), giveButton: (id) => createBagGiveButton(id, 'balls', ballsGiveCtx) });
   }
 
   private renderMartTab(): void {

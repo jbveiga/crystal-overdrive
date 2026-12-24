@@ -22,6 +22,11 @@ import { evaluateWarpProgressionGuards } from './OverworldWarpProgressionGuards'
 import { TwoPointWarpLinkRegistry } from './map/TwoPointWarpLinkRegistry';
 import { resolveCurrentLandmark } from './map/townMapResolvers';
 import { recordDigWarp } from './escapeRope';
+import { openRadioTowerShutter } from './radioTowerShutter';
+import {
+  B1F_BLOCKED_OFF_FLAG,
+  applyGoldenrodDeptStoreB1FLayout,
+} from './goldenrodDeptStoreB1F';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
@@ -58,6 +63,11 @@ export class OverworldWarpAndMapTransitionController {
 
   public static applyMapStoryMutations(ctx: OverworldTransitionContext, map: MapData | null): void {
     if (!map) return;
+    if (map.id === 'radio_tower_3f' && ctx.storyFlags.has('EVENT_USED_CARD_KEY')) openRadioTowerShutter(map);
+    if (map.id === 'goldenrod_dept_store_b1f') {
+      ctx.storyFlags.delete(B1F_BLOCKED_OFF_FLAG);
+      applyGoldenrodDeptStoreB1FLayout(map, ctx.storyFlags);
+    }
     if (map.id === 'route_31') ctx.storyFlags.add('route_31_entered');
     if (map.id === 'route_32') ctx.storyFlags.add('route_32_entered');
     if (map.id === 'ilex_forest' && ctx.storyFlags.has('ilex_tree_cut')) {
@@ -500,6 +510,12 @@ export class OverworldWarpAndMapTransitionController {
           const call = pickPokegearCall({ storyFlags, activeBoxCount });
           if (call) {
             storyFlags.add(call.flag);
+            if (call.clearFlags) {
+              for (const f of call.clearFlags) storyFlags.delete(f);
+            }
+            if (call.extraFlags) {
+              for (const f of call.extraFlags) storyFlags.add(f);
+            }
             BattleAudio.playOverworldSound('PHONE_RING');
             overworldHUD.openDialogue(call.pages, call.speaker, () => {
               saveCurrentGame();
