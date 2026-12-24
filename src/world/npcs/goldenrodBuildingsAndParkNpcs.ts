@@ -67,7 +67,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       makeNpc('dept_5f_receptionist', 7, 5, 'UP', 'girl', '👩 RECEPTIONIST', 
         ['I evaluate how close you are with your POKéMON! Visit me to see if your friendship shines!']
       ),
-      makeNpc('dept_5f_mike', 7, 3, 'DOWN', 'boy', '🔄 CAMPER MIKE', 
+      makeNpc('dept_5f_mike', 6, 3, 'DOWN', 'boy', '🔄 CAMPER MIKE', 
         ['I love Fighting-type POKéMON! If you have a DROWZEE, I will trade you my MACHOP!'],
         { action: 'DEPT_STORE_TRADE_MIKE' }
       ),
@@ -156,9 +156,9 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ], { action: 'DEPT_ELEVATOR' }),
     ],
     route_35_goldenrod_gate: [
-      makeNpc('officer_randy', 2, 3, 'RIGHT', 'officer', '👮 OFFICER RANDY', 
+      makeNpc('officer_randy', 0, 4, 'RIGHT', 'officer', '👮 OFFICER RANDY', 
         ['OFFICER RANDY: I have a favor to ask an energetic trainer!'],
-        { action: 'OFFICER_RANDY_KENYA' }
+        { action: 'OFFICER_RANDY_KENYA', talkAcrossCounter: true }
       ),
       makeNpc('gate_pokefan_f', 6, 4, 'LEFT', 'girl', '👩 POKéFAN', 
         [
@@ -307,7 +307,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           ],
         }
       ),
-      makeNpc('liberated_director_radio_5f', 16, 5, 'DOWN', 'elder', '📻 DIRECTOR', 
+      makeNpc('liberated_director_radio_5f', 3, 6, 'DOWN', 'elder', '📻 DIRECTOR', 
         [
           "DIRECTOR: Thank you from the bottom of my heart for liberating our RADIO TOWER!",
           "Music and peace have returned to Johto!",
@@ -480,7 +480,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         ],
         { action: 'BUG_CONTEST_OFFICER_EVENT', talkAcrossCounter: true }
       ),
-      makeNpc('gate_civilian', 6, 4, 'DOWN', 'youngster', '👦 VISITOR', 
+      makeNpc('gate_civilian', 6, 5, 'DOWN', 'youngster', '👦 VISITOR', 
         ['The Bug-Catching Contest is tough! High level and rare species score higher!']
       ),
     ],
@@ -632,8 +632,9 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     route_36_ruins_of_alph_gate: [
-      makeNpc('alph_gate_guard', 4, 2, 'DOWN', 'officer', '👮 OFFICER', 
-        ['The northern chamber entrance to RUINS OF ALPH is down these stairs.']
+      makeNpc('alph_gate_guard', 0, 4, 'RIGHT', 'officer', '👮 OFFICER', 
+        ['The northern chamber entrance to RUINS OF ALPH is down these stairs.'],
+        { talkAcrossCounter: true }
       ),
     ],
   };

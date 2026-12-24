@@ -421,6 +421,15 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'champion_lance') return true;
 
   // Fast Ship S.S. Aqua & Copycat lifecycle
+  // Fast Ship B1F corridor guard pair (maps__FastShipB1F.asm:464-465):
+  // Only one of the two sailors is ever visible; default leaves (30,6) open
+  // so the corridor between (5,11) and (31,13) is never permanently sealed.
+  if (npcId === 'fast_ship_b1f_sailor_0') {
+    return storyFlags.has('EVENT_FAST_SHIP_B1F_SAILOR_RIGHT') && !storyFlags.has('EVENT_FAST_SHIP_B1F_SAILOR_LEFT');
+  }
+  if (npcId === 'fast_ship_b1f_sailor_1') {
+    return !storyFlags.has('EVENT_FAST_SHIP_B1F_SAILOR_RIGHT');
+  }
   const fastShipArrived =
     storyFlags.has('granddaughter_found') ||
     storyFlags.has('granddaughter_returned') ||

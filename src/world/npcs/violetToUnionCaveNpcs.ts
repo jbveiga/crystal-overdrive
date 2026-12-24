@@ -150,13 +150,13 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     earls_pokemon_academy: [
-      makeNpc('earl_teacher', 4, 3, 'UP', 'earl', '🎓 PROFESSOR EARL', 
+      makeNpc('earl_teacher', 4, 2, 'DOWN', 'earl', '🎓 PROFESSOR EARL', 
         [
           'Twirl! Welcome to EARL\'S POKéMON ACADEMY!',
           'In battle, a move matching your POKéMON\'s own type deals 1.5x damage! That\'s Same-Type Attack Bonus!',
         ]
       ),
-      makeNpc('academy_boy', 3, 5, 'UP', 'boy', '👦 STUDENT', 
+      makeNpc('academy_boy', 2, 5, 'UP', 'boy', '👦 STUDENT', 
         [
           "I'm taking notes from the blackboard! PARALYSIS cuts a POKéMON's Speed in half and may prevent it from moving!",
         ]
@@ -168,7 +168,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     violet_kyles_house: [
-      makeNpc('kyle', 2, 4, 'RIGHT', 'boy', '👦 KYLE', 
+      makeNpc('kyle', 6, 5, 'RIGHT', 'boy', '👦 KYLE', 
         [
           'A POKéMON you get in a trade grows quickly, even if it can be willful if you lack GYM BADGES!',
           'I love BELLSPROUT and POLIWAG!',
@@ -187,14 +187,14 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     violet_nickname_speech_house: [
-      makeNpc('nickname_teacher', 2, 4, 'RIGHT', 'teacher', '👩 NICKNAME FAN', 
+      makeNpc('nickname_teacher', 2, 3, 'RIGHT', 'teacher', '👩 NICKNAME FAN', 
         [
           'She gives her POKéMON nicknames like STRAWBERRY! Giving a POKéMON a thoughtful nickname makes your bond even stronger!',
         ]
       ),
     ],
     route_32: [
-      makeNpc('r32_slowpoke_tail_merchant', 9, 75, 'RIGHT', 'clerk', '🧳 MERCHANT',
+      makeNpc('r32_slowpoke_tail_merchant', 7, 70, 'DOWN', 'clerk', '🧳 MERCHANT',
         [
           'MERCHANT: Psst! Hey, kid! Wanna buy a SLOWPOKETAIL? It is a delicacy!',
           'Just ¥1,000,000! Come on, it is a bargain!',
@@ -327,7 +327,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       makeNpc('alph_gate_officer', 5, 2, 'DOWN', 'fat_man', '👮 OFFICER', 
         ['RUINS OF ALPH are to the west. Strange radio signals and patterns have been reported inside!']
       ),
-      makeNpc('alph_gate_youngster', 1, 4, 'RIGHT', 'boy', '👦 TOURIST', 
+      makeNpc('alph_gate_youngster', 1, 6, 'UP', 'boy', '👦 TOURIST', 
         ['Have you heard the weird sounds on the POKéGEAR radio near the ruins? It gives me goosebumps!']
       ),
     ],
@@ -335,13 +335,13 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       makeNpc('alph_scientist', 11, 15, 'DOWN', 'sage', '🔬 ARCHEOLOGIST', 
         ['The stone chambers contain sliding tile puzzles that awakened ancient hieroglyphic beings known as UNOWN!']
       ),
-      makeNpc('alph_youngster', 7, 20, 'UP', 'boy', '👦 BOY', 
+      makeNpc('alph_youngster', 4, 20, 'DOWN', 'boy', '👦 BOY', 
         ['I heard there are secret chambers behind hidden walls that open only if you use FLASH or ESCAPE ROPE!'],
         { wanders: true }
       ),
     ],
     ruins_of_alph_research_center: [
-      makeNpc('research_scientist1', 3, 2, 'DOWN', 'sage', '🔬 HEAD RESEARCHER', 
+      makeNpc('research_scientist1', 4, 5, 'UP', 'sage', '🔬 HEAD RESEARCHER', 
         ['The ruins are quiet today... We are researching ancient glyphs, but our equipment detects no active signals from the chambers.'],
         { action: 'UNOWN_DEX_EVENT' }
       ),
@@ -408,7 +408,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     union_cave_b1f: [
-      makeNpc('hiker_phillip', 4, 14, 'RIGHT', 'fat_man', '🥾 HIKER PHILLIP', 
+      makeNpc('hiker_phillip', 9, 4, 'RIGHT', 'fat_man', '🥾 HIKER PHILLIP', 
         ['I need to train harder in the subterranean depths!'],
         {
           action: 'TRAINER_BATTLE',
@@ -424,7 +424,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('pokemaniac_andrew', 15, 23, 'LEFT', 'boy', '🎒 POKÉMANIAC ANDREW', 
+      makeNpc('pokemaniac_andrew', 5, 32, 'LEFT', 'boy', '🎒 POKÉMANIAC ANDREW', 
         ['My MARILL is totally out of energy!'],
         {
           action: 'TRAINER_BATTLE',
@@ -441,7 +441,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     union_cave_b2f: [
-      makeNpc('ace_trainer_nick', 13, 8, 'DOWN', 'boy', '⭐ ACE TRAINER NICK', 
+      makeNpc('ace_trainer_nick', 15, 19, 'DOWN', 'boy', '⭐ ACE TRAINER NICK', 
         ["Incredible skill! You're ready for anything the LEAGUE can throw at you!"],
         {
           action: 'TRAINER_BATTLE',
@@ -457,7 +457,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('ace_trainer_gwen', 5, 21, 'RIGHT', 'girl', '⭐ ACE TRAINER GWEN', 
+      makeNpc('ace_trainer_gwen', 5, 13, 'RIGHT', 'girl', '⭐ ACE TRAINER GWEN', 
         ['You and your POKéMON are in perfect sync! Remarkable battle!'],
         {
           action: 'TRAINER_BATTLE',
@@ -488,7 +488,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     route_33: [
-      makeNpc('hiker_anthony', 13, 11, 'LEFT', 'fat_man', '🥾 HIKER ANTHONY', 
+      makeNpc('hiker_anthony', 6, 13, 'LEFT', 'fat_man', '🥾 HIKER ANTHONY', 
         ["A rainstorm or a tough loss won't stop me from hiking through Johto!"],
         {
           action: 'TRAINER_BATTLE',

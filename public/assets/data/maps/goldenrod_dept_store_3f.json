@@ -428,6 +428,14 @@
         "For Victory Seekers",
         "3F BATTLE    COLLECTION"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []

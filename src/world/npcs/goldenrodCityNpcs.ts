@@ -189,7 +189,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     goldenrod_gym: [
-      makeNpc('whitney', 10, 3, 'DOWN', 'whitney', '🎀 LEADER WHITNEY', 
+      makeNpc('whitney', 8, 3, 'DOWN', 'whitney', '🎀 LEADER WHITNEY', 
         [
           "WHITNEY: You're really amazing! The PLAINBADGE proves your strength!",
           'NORMAL-type POKéMON have so much versatility. Keep believing in your team!',
@@ -240,7 +240,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('beauty_victoria', 13, 8, 'LEFT', 'beauty', '💄 BEAUTY VICTORIA', 
+      makeNpc('beauty_victoria', 0, 2, 'DOWN', 'beauty', '💄 BEAUTY VICTORIA', 
         ['SENTRET is so fluffy and quick!'],
         {
           action: 'TRAINER_BATTLE',
@@ -256,7 +256,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('beauty_samantha', 5, 9, 'RIGHT', 'beauty', '💄 BEAUTY SAMANTHA', 
+      makeNpc('beauty_samantha', 19, 5, 'DOWN', 'beauty', '💄 BEAUTY SAMANTHA', 
         ['MEOWTH loves shiny coins and quick scratches!'],
         {
           action: 'TRAINER_BATTLE',
@@ -271,7 +271,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('goldenrod_gym_guide', 3, 15, 'UP', 'fat_man', '🥊 GYM GUIDE', 
+      makeNpc('goldenrod_gym_guide', 5, 15, 'DOWN', 'fat_man', '🥊 GYM GUIDE', 
         [
           'Yo! CHAMP in the making!',
           'WHITNEY uses NORMAL-type POKéMON! FIGHTING-type moves are super effective against them!',
@@ -292,7 +292,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         ['This POKéMON CENTER connects trainers across the globe through high-speed mobile communications!'],
         { action: 'GOLDENROD_PC_CLERK_EVENT' }
       ),
-      makeNpc('goldenrod_pc_lass', 6, 4, 'LEFT', 'lass', '👧 LASS', 
+      makeNpc('goldenrod_pc_lass', 1, 4, 'LEFT', 'lass', '👧 LASS', 
         ['A boy on the 5th floor of the DEPT. STORE traded me a MACHOP named MUSCLE!']
       ),
     ],
@@ -306,7 +306,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     goldenrod_flower_shop: [
-      makeNpc('florist', 2, 3, 'DOWN', 'teacher', '🌸 FLORIST', 
+      makeNpc('florist', 2, 4, 'RIGHT', 'teacher', '🌸 FLORIST', 
         [
           'Have you seen that weird, wiggling tree on ROUTE 36? Whenever anyone splashes water on it, it gets furious!',
           'Take this SQUIRTBOTTLE! Use it on that tree and see what happens!',
@@ -324,17 +324,17 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         ['Welcome to the GOLDENROD GAME CORNER! Buy coins to play slots and claim prizes!'],
         { action: 'GAME_CORNER_COIN_CLERK' }
       ),
-      makeNpc('game_corner_tm_clerk', 6, 2, 'DOWN', 'clerk', '🎁 TM PRIZE CLERK',
+      makeNpc('game_corner_tm_clerk', 16, 2, 'DOWN', 'clerk', '🎁 TM PRIZE CLERK',
         ['Exchange your coins for powerful TMs like THUNDER, BLIZZARD, and FIRE BLAST!'],
-        { action: 'GAME_CORNER_TM_PRIZE' }
+        { action: 'GAME_CORNER_TM_PRIZE', talkAcrossCounter: true }
       ),
-      makeNpc('game_corner_mon_clerk', 9, 2, 'DOWN', 'clerk', '🎁 POKéMON PRIZE CLERK',
+      makeNpc('game_corner_mon_clerk', 18, 2, 'DOWN', 'clerk', '🎁 POKéMON PRIZE CLERK',
         ['Exchange your coins for rare POKéMON prizes like ABRA, CUBONE, and WOBBUFFET!'],
-        { action: 'GAME_CORNER_MON_PRIZE' }
+        { action: 'GAME_CORNER_MON_PRIZE', talkAcrossCounter: true }
       ),
     ],
     goldenrod_name_rater: [
-      makeNpc('name_rater', 2, 3, 'DOWN', 'gentleman', '👴 NAME RATER', 
+      makeNpc('name_rater', 2, 4, 'DOWN', 'gentleman', '👴 NAME RATER', 
         [
           'Hello, hello! I am the official NAME RATER! I evaluate the nicknames of POKéMON!',
           'A fine nickname deepens the friendship between you and your companion!',
@@ -440,7 +440,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'MAGNET_TRAIN_CONDUCTOR' }
       ),
-      makeNpc('train_passenger', 5, 14, 'RIGHT', 'boy', '👦 PASSENGER', 
+      makeNpc('train_passenger', 11, 14, 'RIGHT', 'boy', '👦 PASSENGER', 
         ['I can’t wait to ride the bullet train all the way to KANTO!']
       ),
     ],

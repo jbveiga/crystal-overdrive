@@ -13,7 +13,7 @@ import { makeNpc } from './npcShared';
 export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
   return {
     route_37: [
-      makeNpc('twins_ann_anne', 7, 6, 'DOWN', 'girl', '👭 TWINS ANN & ANNE', 
+      makeNpc('twins_ann_anne', 7, 12, 'DOWN', 'girl', '👭 TWINS ANN & ANNE', 
         ['We train together every single afternoon!'],
         {
           action: 'TRAINER_BATTLE',
@@ -28,7 +28,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('sunny_of_sunday', 14, 10, 'LEFT', 'girl', '⚡ SUNNY OF SUNDAY', 
+      makeNpc('sunny_of_sunday', 16, 8, 'LEFT', 'girl', '⚡ SUNNY OF SUNDAY', 
         [
           "SUNNY: Hi! I'm SUNNY of Sunday! Nice to meet you!",
           'Here is a MAGNET to power up ELECTRIC-type moves!',
@@ -79,7 +79,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         { talkAcrossCounter: true, action: 'HEAL_AND_SAVE' }
       ),
-      makeNpc('bill_cameo', 6, 4, 'DOWN', 'boy', '💻 BILL', 
+      makeNpc('bill_cameo', 0, 7, 'RIGHT', 'boy', '💻 BILL', 
         [
           'BILL: Hey Gold! I just finished setting up the TIME CAPSULE upstairs!',
           'Come visit my family in GOLDENROD CITY sometime—I might have an EEVEE looking for a good home!',
@@ -96,7 +96,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       ),
     ],
     ecruteak_gym: [
-      makeNpc('morty', 4, 3, 'DOWN', 'morty', '👻 LEADER MORTY', 
+      makeNpc('morty', 5, 1, 'DOWN', 'morty', '👻 LEADER MORTY', 
         [
           'MORTY: The FOGBADGE is proof of your extraordinary spiritual bond with your partners.',
           'Continue on your journey with courage and quiet contemplation.',
@@ -153,7 +153,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('medium_grace', 2, 12, 'RIGHT', 'girl', '🔮 MEDIUM GRACE',
+      makeNpc('medium_grace', 3, 13, 'RIGHT', 'girl', '🔮 MEDIUM GRACE',
         ['The spirits illuminate only those who tread with steady resolve.'],
         {
           action: 'TRAINER_BATTLE',
@@ -184,7 +184,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('ecruteak_gym_guide', 2, 16, 'DOWN', 'fat_man', '🥊 GYM GUIDE', 
+      makeNpc('ecruteak_gym_guide', 7, 15, 'DOWN', 'fat_man', '🥊 GYM GUIDE', 
         [
           'Yo! CHAMP in the making!',
           'MORTY uses GHOST-type POKéMON! NORMAL and FIGHTING moves cannot damage them at all!',
@@ -193,7 +193,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       ),
     ],
     dance_theater: [
-      makeNpc('kimono_naoko', 2, 5, 'DOWN', 'kimono_girl', '👘 KIMONO NAOKO', 
+      makeNpc('kimono_naoko', 0, 2, 'DOWN', 'kimono_girl', '👘 KIMONO NAOKO', 
         ['My FLAREON’s flame burns bright!'],
         {
           action: 'TRAINER_BATTLE',
@@ -207,7 +207,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('kimono_sayo', 4, 5, 'DOWN', 'kimono_girl', '👘 KIMONO SAYO', 
+      makeNpc('kimono_sayo', 2, 1, 'DOWN', 'kimono_girl', '👘 KIMONO SAYO', 
         ['My ESPEON sees the dance of the sun!'],
         {
           action: 'TRAINER_BATTLE',
@@ -221,7 +221,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('kimono_zuki', 6, 5, 'DOWN', 'kimono_girl', '👘 KIMONO ZUKI', 
+      makeNpc('kimono_zuki', 6, 2, 'DOWN', 'kimono_girl', '👘 KIMONO ZUKI', 
         ['My UMBREON dances beneath the moon!'],
         {
           action: 'TRAINER_BATTLE',
@@ -235,7 +235,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('kimono_kuni', 8, 5, 'DOWN', 'kimono_girl', '👘 KIMONO KUNI', 
+      makeNpc('kimono_kuni', 9, 1, 'DOWN', 'kimono_girl', '👘 KIMONO KUNI', 
         ['My VAPOREON melts into pure water!'],
         {
           action: 'TRAINER_BATTLE',
@@ -249,7 +249,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('kimono_miki', 10, 4, 'DOWN', 'kimono_girl', '👘 KIMONO MIKI', 
+      makeNpc('kimono_miki', 11, 2, 'DOWN', 'kimono_girl', '👘 KIMONO MIKI', 
         ['My JOLTEON strikes like a crack of lightning!'],
         {
           action: 'TRAINER_BATTLE',
@@ -263,7 +263,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('surf_gentleman', 9, 10, 'UP', 'gentleman', '🎩 ADMIRER', 
+      makeNpc('surf_gentleman', 7, 10, 'UP', 'gentleman', '🎩 ADMIRER', 
         [
           'Bravo! Magnificent! You defeated all five KIMONO GIRLS with peerless grace!',
           'Take this HM03 SURF! With the FOGBADGE, your POKéMON can carry you across oceans and lakes!',
@@ -637,7 +637,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('pokefan_derek', 10, 21, 'UP', 'fat_man', '🧢 POKéFAN DEREK', ['Pikachu’s cheeks spark with joy!'], {
+      makeNpc('pokefan_derek', 10, 22, 'UP', 'fat_man', '🧢 POKéFAN DEREK', ['Pikachu’s cheeks spark with joy!'], {
         action: 'TRAINER_BATTLE',
         trainerId: 'pokefan_derek',
         trainerName: 'Pokéfan Derek',
@@ -707,7 +707,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       makeNpc('dairy_farmer', 3, 2, 'DOWN', 'fat_man', '👨‍🌾 DAIRY FARMER', [
         'Welcome to MOOMOO FARM! Our Moomoo Milk is famous all across Johto and Kanto.',
       ]),
-      makeNpc('farmer_wife', 2, 3, 'RIGHT', 'teacher', '👩‍🌾 FARMER’S WIFE', [
+      makeNpc('farmer_wife', 5, 4, 'LEFT', 'teacher', '👩‍🌾 FARMER’S WIFE', [
         'Drinking nutritious milk every morning keeps our family full of energy!',
       ]),
     ],

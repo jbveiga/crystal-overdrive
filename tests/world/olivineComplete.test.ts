@@ -86,8 +86,8 @@ describe('TICKET-WORLD-OLIVINE-COMPLETE-01: Olivine Overworld, Trade, Lore & Por
 
       const expectedSigns = [
         { x: 17, y: 11, speaker: '⚓ OLIVINE CITY', snippet: 'The Port Closest to Foreign Lands' },
-        { x: 13, y: 11, speaker: '🏆 OLIVINE GYM', snippet: 'LEADER: JASMINE' },
-        { x: 31, y: 27, speaker: '🗼 OLIVINE LIGHTHOUSE', snippet: 'Glitter Lighthouse' },
+        { x: 7, y: 11, speaker: '🏆 OLIVINE GYM', snippet: 'LEADER: JASMINE' },
+        { x: 30, y: 28, speaker: '🗼 OLIVINE LIGHTHOUSE', snippet: 'Glitter Lighthouse' },
         { x: 20, y: 24, speaker: '⚓ OLIVINE PORT', snippet: 'S.S. AQUA' },
         { x: 5, y: 21, speaker: '☕ OLIVINE CAFÉ', snippet: 'sailor stew' },
         { x: 3, y: 23, speaker: '🗼 BATTLE TOWER', snippet: 'BATTLE TOWER AHEAD' },
@@ -115,15 +115,15 @@ describe('TICKET-WORLD-OLIVINE-COMPLETE-01: Olivine Overworld, Trade, Lore & Por
 
       const dad = houseNpcs.find((n) => n.id === 'punishment_dad');
       expect(dad).toBeDefined();
-      expect(dad?.x).toBe(2);
-      expect(dad?.y).toBe(4);
-      expect(houseMap.collisionGrid[4 * 8 + 2]).toBe(0);
+      expect(dad?.x).toBe(1);
+      expect(dad?.y).toBe(2);
+      expect(houseMap.collisionGrid[2 * 8 + 1]).toBe(0);
 
       const daughter = houseNpcs.find((n) => n.id === 'punishment_daughter');
       expect(daughter).toBeDefined();
       expect(daughter?.x).toBe(5);
-      expect(daughter?.y).toBe(3);
-      expect(houseMap.collisionGrid[3 * 8 + 5]).toBe(0);
+      expect(daughter?.y).toBe(5);
+      expect(houseMap.collisionGrid[5 * 8 + 5]).toBe(0);
     });
 
     it('verifies port passage and port NPCs', () => {

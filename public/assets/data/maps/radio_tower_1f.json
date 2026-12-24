@@ -467,6 +467,27 @@
       "targetY": 1
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "1F RECEPTION 2F SALES",
+        "3F PERSONNEL 4F PRODUCTION",
+        "5F DIRECTOR'S    OFFICE"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "LUCKY CHANNEL!",
+        "Win with POKéMON ID numbers!",
+        "Trade your POKéMON to collect different ID numbers!"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

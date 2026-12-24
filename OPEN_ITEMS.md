@@ -1,5 +1,13 @@
 # Open items (noticed, not yet queued)
 
+## Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24
+- [x] Added `tests/world/badgeStageWarpReachability.test.ts` (3 tests, 1.3s): BFS from every entry warp to every warp on all 366 maps across 11 badge stages (`0_start` → `10_postgame`, including `7_glacier_takeover`) with active NPCs from `getNpcsForMap` treated as solid, honoring `sideWalls` and 2/3-tile one-way ledges.
+- [x] **Fixed permanent corridor softlock on `fast_ship_b1f`**: `fast_ship_b1f_sailor_0` `(30,6)` and `fast_ship_b1f_sailor_1` `(31,6)` previously both spawned simultaneously, sealing the 2-tile corridor between `(5,11)` and `(31,13)` at all stages. Added mutual-exclusion visibility rules in `src/world/npcs/npcStoryVisibility.ts` matching `scripts/pokecrystal_raw/maps__FastShipB1F.asm:464-465` (`EVENT_FAST_SHIP_B1F_SAILOR_LEFT` / `EVENT_FAST_SHIP_B1F_SAILOR_RIGHT`; default leaves `(30,6)` open).
+- [x] Verified all 11 documented story-gated maps open at their expected badge stages (`azalea_town`, `blackthorn_city`, `ecruteak_tin_tower_entrance`, `mahogany_town`, `radio_tower_1f`, `route_36`, `route_5`, `route_6`, `vermilion_city`, `victory_road_gate`, `wise_trios_room`).
+- [ ] **`whirl_island_b1f` permanent blocker (extra NPC, left untouched)**: `whirl_islands_lore_sage` at `(23,27)` does not exist in `scripts/pokecrystal_raw/maps__WhirlIslandB1F.asm` and permanently blocks the 1-tile corridor to `(23,31)->whirl_island_sw` and `(31,29)->whirl_island_se` from all 6 other entries. Not moved or removed because `tests/world/whirlIslandsCaverns.test.ts:353-355` pins it at `(23,27)` (moving it 2 tiles left to the walkable dead-end alcove `(21,27)` would fix the softlock while keeping the NPC).
+- [ ] **`olivine_port` boarding sailor**: `port_sailor_guard` at `(7,15)` sits on the gangway corridor in front of `(7,23)->fast_ship_1f`; in `maps__OlivinePort.asm`, `OlivinePortSailorAtGangwayScript` temporarily disappears him while boarding.
+- [ ] Live browser check of the `fast_ship_b1f` corridor has not been performed yet (verified via Vitest only).
+
 ## Shared scripted-walk helper & cutscene walk-ups, 2026-12-23
 - [x] Added pure-TypeScript `src/world/ScriptedWalk.ts` (zero PixiJS/DOM imports, 387 lines) supporting tile-by-tile normal walk animation (`requestAnimationFrame` interpolation + deterministic `schedule` mode), game-speed scaling (`1x`/`2x`/`3x`), `!` emotion bubble (`showExclamation`), `faceEachOther`, walkability guard (`isWalkable`), abort guard (`shouldContinue`), lockstep `follower` escort, and `withCutsceneLock` guaranteed unlock.
 - [x] Migrated trainer spotting (`BattleController.runTrainerSightSequence`), Slowpoke Well B1F grunt intercept, Azalea Town rival ambush (walk-up + `!` + walk-away exit), Cherrygrove City rival ambush (walk-up + `!` + player shove + walk-away exit), Burned Tower 1F rival battle (`!`; the post-battle step-aside was later replaced by the original fall, see below), Olivine City rival confrontation (top & bottom triggers), Guide Gent 6-leg escort tour (`GuideGentTourController`), and Team Rocket Base B1F security camera grunt (`OverworldItemfinderAndNpcStepper`) onto `ScriptedWalk`.
@@ -46,6 +54,33 @@
   - **Per-town marts & specialty shops** (`data__items__marts.asm` 34 marts, `rooftop_sale.asm` 2 marts, `bargain_shop.asm`, `buena_prizes.asm`): `PokeMartRenderer.ts` uses a single global badge-gated catalog plus Goldenrod Dept. Store 3F/4F/5F/6F/roof and Celadon 6F vending machine (`celadon_dept_store_3f/4f/5f` titles fall through to the generic catalog). 22 canonical mart items are not sold in the global catalog: `BURN_HEAL`, `CHARCOAL`, `ENERGYPOWDER`, `ENERGY_ROOT`, `ESCAPE_ROPE`, `FLOWER_MAIL`, `FULL_HEAL`, `FULL_RESTORE`, `HEAL_POWDER`, `HYPER_POTION`, `ICE_HEAL`, `LITEBLUEMAIL`, `LOVELY_MAIL`, `MAX_POTION`, `POKE_DOLL`, `PORTRAITMAIL`, `RAGECANDYBAR`, `REVIVAL_HERB`, `SLOWPOKETAIL`, `SURF_MAIL`, `TINYMUSHROOM`, `X_ACCURACY`.
   - **Per-map wild encounter rates**: `db X percent, Y percent, Z percent` rates from `johto_grass.asm` / `kanto_grass.asm` are not stored on `MapData`; `MapEncounterAndSpatialLookup.rollWildEncounter` uses a global pacing curve instead.
 - [ ] Live browser check of `ruins_of_alph_outside` tall-grass encounters has not been performed yet (verified via Vitest + `MapManager.rollWildEncounter`).
+
+## Johto map events pass 3, 2026-12-23
+- [x] Shrank `tests/world/originalMapEventsBaseline.json` from **147 maps (370 missing, 207 extra)** to **136 maps (312 missing, 181 extra)** (−11 maps cleared, −58 missing, −26 extra) without weakening any existing test.
+- [x] Moved **23 misplaced Johto NPCs** to their canonical `scripts/pokecrystal_raw/maps__*.asm` tiles (with original `STANDING_*` facings where specified): `dance_theater` (5 Kimono Girls + `surf_gentleman`), `lake_of_rage` (`lake_of_rage_cooltrainer_f_1`, also synced in `scripts/generated-npcs.json`), `olivine_punishment_speech_house` (`punishment_dad`, `punishment_daughter`), `goldenrod_dept_store_5f` (`dept_5f_mike`), `route_35_national_park_gate` (`gate_civilian`), `ice_path_b2f_mahogany_side` (4 boulders), `team_rocket_base_b3f` (`petrel`, `murkrow`), `mr_pokemons_house` (`mr_pokemon_npc`), `elms_lab` (`lab_police_officer`), `charcoal_kiln` (`kiln_farfetchd`), `slowpoke_well_b2f` (`well_guide`), and `route_34_ilex_forest_gate` (`gate_teacher`, `gate_butterfree`).
+- [x] Made `dance_theater.json` stair tiles `(1, 3)` and `(10, 3)` walkable (`0`) so the Kimono Girls on the stage are reachable (original `DanceTheater.blk` row 1 uses `2c` `HOP_DOWN` across the stage edge).
+- [ ] `fast_ship_1f_sailor_0` is kept at `(24, 2)` (original `FastShip1F.asm:310` has `(25, 2)`) because our engine does not yet run `FastShip1FEnterShipScript` to move the sailor aside on boarding; placing him at `(25, 2)` would softlock the player at warp `(25, 1)` (asserted by `tests/world/ssAquaAndVermilion.test.ts`).
+- [x] Added **15 unconditional Johto NPCs** in `src/world/npcs/originalThirdPassJohtoNpcs.ts` (`azalea_poke_center`, `goldenrod_bill_house`, `ecruteak_city` ×2, `goldenrod_dept_store_2f`, `goldenrod_dept_store_6f`, `olivine_cafe`, `olivine_poke_center`, `radio_tower_2f`, `radio_tower_3f`, `route_29`, `route_30`, `route_32`, `ruins_of_alph_kabuto_chamber`, `violet_kyles_house`).
+- [x] Moved **3** and added **17** Johto `bgEvents` (rebuilt `public/assets/data/world_maps.json`): moved `olivine_city` Gym `(7,11)` & Lighthouse `(30,28)` signs and `goldenrod_dept_store_elevator` panel `(3,0)`; added elevator buttons `(3,0)` on Goldenrod Dept. Store 1F–6F, vending machine `(11,1)` on 6F, 8 Lucky Channel radios (`goldenrod_bill_house`, `charcoal_kiln`, `ecruteak_itemfinder_house`, `ecruteak_lugia_speech_house`, `goldenrod_happiness_rater`, `goldenrod_name_rater`, `goldenrod_pp_speech_house`, `kurts_house`), `fast_ship_cabins_se_sse_captains_cabin` trash can `(4,25)`, and `goldenrod_underground` basement door `(18,6)`.
+- [x] Verified with `tests/world/johtoThirdPassEvents.test.ts` (3 tests, real `KeyZ` presses through `OverworldTouchAndKeyController`, NPC router, and `FieldObstacleDispatcher`).
+- [ ] **Hardware / Link / Mobile Adapter / Mystery Gift (cannot be added as in original):**
+  - `goldenrod_poke_center (16,8)`: `SPRITE_LINK_RECEPTIONIST` (Link Cable / Mobile Adapter).
+  - `goldenrod_dept_store_5f (9,1)`: `Carrie` (unlocks Game Boy Color IR Mystery Gift).
+  - `ruins_of_alph_research_center (7,1)`: `RuinsOfAlphResearchCenterPrinter` (Game Boy Printer).
+  - `trainer_house_b1f (6,11)`: `SPRITE_CHRIS` (Mystery Gift trainer opponent).
+- [ ] **Left untouched because existing tests contradict the original coordinates/counts:**
+  - `tests/MapData.test.ts:251`: pins `players_house_2f.bgEvents.length === 4` (original adds poster at `(6,0)` as a 5th).
+  - `tests/world/cianwoodGymChuck.test.ts:150`: pins `leader_chuck.y === 2` (original `(4,1)`).
+  - `tests/world/mahoganyGymPryce.test.ts:228,301`: pins `roxanne` at `(4,7)` and `pryce` at `(5,4)` (original `(4,6)` and `(5,3)`; other 4 trainers also off by 1 tile).
+  - `tests/world/goldenrodSignsAndUnderground.test.ts:137-165`: pins `older_haircut_brother`, `younger_haircut_brother`, `bargain_merchant` at `(2,11)`, `(2,12)`, `(2,8)`.
+  - `tests/world/burnedTowerEventsAudit.test.ts:125,344`: pins `burned_raikou` at `(8,3)` (original `(7,3)`).
+- [ ] **Remaining Johto items left open:**
+  - `goldenrod_game_corner`: 30 slot machine `bg_event`s (SlotMachine mechanic not implemented).
+  - 5 Pokémon NPCs whose `NpcSpriteType` is not yet in `GridPhysics.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini, `dance_theater (6,8)` Rhydon, `radio_tower_2f (12,1)` Jigglypuff, `radio_tower_4f (12,7)` Meowth, `violet_nickname_speech_house (5,2)` Pidgey (`STRAWBERRY`).
+  - `fast_ship_cabins_se_sse_captains_cabin (4,25)` trash can has no adjacent walkable tile in the current cabin collision grid.
+  - `mr_pokemons_house (6,5)` Prof. Oak and `whirl_island_lugia_chamber (9,5)` Lugia target non-walkable tiles (`col=1` and water `col=3`).
+  - Story-flagged / conditional Johto NPCs (Radio Tower takeover, Slowpoke well/town flags, Tin Tower Wise Trio, Bug-Catching Contestants, Ruins of Alph tourists, Goldenrod civilians/sale toggle, Strength boulders) remain in the baseline.
+  - Live browser visual verification has not been performed yet (verified via Vitest only).
 
 ## Map `object_events` and `bg_events` parity audit (362 maps), 2026-12-23
 - [x] Added `tests/world/originalMapEventsParity.test.ts` and explicit per-map baseline `tests/world/originalMapEventsBaseline.json` comparing every `object_event` (item ball, fruit tree, NPC) and `bg_event` (hidden item, sign/readable bg) by position and type across all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots (copied 16 previously missing real map `.asm` files from `.pokecrystal-ref/maps/`). Lossless parse: 1,425/1,425 `object_event` lines and 771/771 `bg_event` lines.
@@ -964,3 +999,16 @@
   - `indigo_plateau_poke_center`: person 14,4
   - `brunos_room`, `karens_room`, `kogas_room`, `wills_room`: person 5,5; `lances_room`: person 5,6; `hall_of_fame`: person 4,2
   - `lavender_radio_tower_1f`: person 2,3, person 9,2, person 15,3
+
+## Second Johto map events pass, 2026-12-23
+- [x] Moved 53 people and 8 signs/beds to their original tiles, added 11 people and 30 signs. Baseline: 472 missing / 268 extra on 171 maps before, 370 / 207 on 147 maps now.
+- [ ] **Entries in the older "Extras to confirm" lists** that are no longer in `tests/world/originalMapEventsBaseline.json` were moved in this pass; the baseline is the current list.
+- [ ] **Not moved: an existing test pins the old tile** (each needs a written test exception): Kimono Girls and Surf Guy (also breaks the HM03 playthrough), Mahogany Gym trainers and Pryce (and `scripts/generated-npcs.json`), Lake of Rage cooltrainer (same file), Chuck, punishment-house father and daughter, Route 40 gate officer, Fast Ship 1F sailor, Ilex Forest story people, Charcoal Kiln Farfetch'd, Slowpoke Well gym guide, Route 34 gate teacher and Butterfree, Dept. Store 5F Mike, Route 35/36 park gate people, Underground haircut brothers and bargain merchant, warehouse director, Olivine Gym and Lighthouse signs.
+- [ ] **Not moved or added: would leave something unreachable on our layouts**: Radio Tower 4F DJ Mary, Olivine Cafe fishing-guru tile, Dept. Store 6F lass, the captain's-cabin trash can (4,25; no walkable tile in front), Azalea Poke Center gentleman.
+- [ ] `azalea_kurt` (Azalea Town 9,6) is never shown (`npcStoryVisibility` returns false for it); left as it was.
+- [ ] **Still missing**: radios (no radio broadcast), Game Corner slot and card machines, elevator buttons, the Goldenrod 6F vending tile, Pokédex books and Pokémon objects without a sprite, Strength and ice boulders (the game's own puzzles), story actors and event-flag people, Radio Tower takeover people, the three warehouse item balls (test pins the count), link/mobile adapter/Game Boy items (Goldenrod link receptionist, Carrie's Mystery Gift, the Eon Mail woman).
+- [ ] Ruins of Alph wall patterns show their text only: no Unown-letter window, and Kabuto's right wall does not switch to the hole text after the wall opens.
+- [ ] Fast Ship beds use the original tiles; their rest text and heal are the game's own.
+- [ ] `public/assets/data/world_maps.json` was not rebuilt (the game loads `maps/<id>.json`).
+- [ ] Live browser check of the moved and added people and signs has not been performed.
+- [ ] **Extras to confirm**: Poke Center PC signs, fruit-tree signs, Slowpoke Well lore signs, Violet/Kyle bookshelf and mart shelf signs, players' house N64 sign, Elm's Lab starter-ball signs (original: objects), and the other extras left in the baseline.

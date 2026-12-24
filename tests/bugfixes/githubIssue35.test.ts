@@ -60,14 +60,14 @@ describe('TICKET-BUGFIX-GITHUB-ISSUE-35-01: Route 34 Gate Butterfree Overworld S
     expect(butterfree?.spriteType).toBe('butterfree');
     expect(butterfree?.speaker).toBe('🦋 BUTTERFREE');
     expect(butterfree?.direction).toBe('LEFT');
-    expect(butterfree?.x).toBe(4);
-    expect(butterfree?.y).toBe(3);
+    expect(butterfree?.x).toBe(9);
+    expect(butterfree?.y).toBe(4);
     expect(butterfree?.pages?.[0]).toContain('Freeh!');
   });
 
   it('asserts gate_butterfree stands on a walkable tile in route_34_ilex_forest_gate', () => {
     const mapData: MapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
-    const tileIndex = 3 * mapData.width + 4;
+    const tileIndex = 4 * mapData.width + 9;
     expect(mapData.collisionGrid[tileIndex]).toBe(0);
   });
 });

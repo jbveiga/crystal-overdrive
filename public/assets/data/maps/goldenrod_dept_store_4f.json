@@ -428,6 +428,14 @@
         "Let Us Pump Up Your POKéMON!",
         "4F MEDICINE BOX"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []

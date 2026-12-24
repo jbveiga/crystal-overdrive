@@ -1564,6 +1564,15 @@
       "targetY": 14
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 27,
+      "y": 9,
+      "speaker": "🗑️ TRASH CAN",
+      "pages": [
+        "There's nothing in here…"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

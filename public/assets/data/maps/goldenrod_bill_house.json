@@ -237,6 +237,15 @@
       "pages": [
         "A whole collection of POKéMON picture books!"
       ]
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "speaker": "📻 RADIO",
+      "pages": [
+        "LUCKY CHANNEL!",
+        "It's DJ REED! Match your POKéMON ID number to win prizes!"
+      ]
     }
   ],
   "grassEncounters": []

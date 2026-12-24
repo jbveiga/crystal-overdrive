@@ -322,6 +322,22 @@
       "pages": [
         "It's a replica of an ancient POKé-MON."
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🪧 WALL PATTERN",
+      "pages": [
+        "Patterns appeared on the walls…"
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "speaker": "🪧 WALL PATTERN",
+      "pages": [
+        "Patterns appeared on the walls…"
+      ]
     }
   ],
   "grassEncounters": []

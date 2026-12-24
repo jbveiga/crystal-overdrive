@@ -460,6 +460,23 @@
       "targetY": 1
     }
   ],
-  "bgEvents": [],
+  "bgEvents": [
+    {
+      "x": 7,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "4F PRODUCTION"
+      ]
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "speaker": "🪧 SIGN",
+      "pages": [
+        "4F STUDIO 2"
+      ]
+    }
+  ],
   "grassEncounters": []
 }

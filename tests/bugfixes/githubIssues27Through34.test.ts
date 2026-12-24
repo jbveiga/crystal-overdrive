@@ -163,11 +163,11 @@ describe('TICKET-BUGFIX-GITHUB-ISSUES-27-THROUGH-34-01: GitHub Issues #27 - #34 
       expect(exitWarp).toBeDefined();
     });
 
-    it('has Elevator Panel bgEvent at (4, 1) with action DEPT_ELEVATOR_PANEL', () => {
+    it('has Elevator Panel bgEvent at (3, 0) with action DEPT_ELEVATOR_PANEL', () => {
       const elevator: MapData = JSON.parse(
         fs.readFileSync(path.join(mapsDir, 'goldenrod_dept_store_elevator.json'), 'utf8')
       );
-      const panel = elevator.bgEvents?.find((bg) => bg.x === 4 && bg.y === 1);
+      const panel = elevator.bgEvents?.find((bg) => bg.x === 3 && bg.y === 0);
       expect(panel).toBeDefined();
       expect(panel?.action).toBe('DEPT_ELEVATOR_PANEL');
     });
@@ -267,9 +267,9 @@ describe('TICKET-BUGFIX-GITHUB-ISSUES-27-THROUGH-34-01: GitHub Issues #27 - #34 
       targetNpc = npcs.find((n) => n.id === 'dept_5f_mike');
     });
 
-    it('registers Camper Mike NPC at (7, 3) facing DOWN with DEPT_STORE_TRADE_MIKE action', () => {
+    it('registers Camper Mike NPC at (6, 3) facing DOWN with DEPT_STORE_TRADE_MIKE action', () => {
       expect(targetNpc).toBeDefined();
-      expect(targetNpc.x).toBe(7);
+      expect(targetNpc.x).toBe(6);
       expect(targetNpc.y).toBe(3);
       expect(targetNpc.direction).toBe('DOWN');
       expect(targetNpc.action).toBe('DEPT_STORE_TRADE_MIKE');

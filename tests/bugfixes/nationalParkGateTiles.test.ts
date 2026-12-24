@@ -42,12 +42,12 @@ describe('TICKET-BUGFIX-NATIONAL-PARK-GATE-TILES-01: Authentic Route 35 & 36 Nat
     expect(officer?.action).toBe('BUG_CONTEST_OFFICER_EVENT');
   });
 
-  it('5. gate_civilian at (6, 4) stands on walkable collision 0', () => {
-    expect(r35Map.collisionGrid[4 * r35Map.width + 6]).toBe(0);
+  it('5. gate_civilian at (6, 5) stands on walkable collision 0', () => {
+    expect(r35Map.collisionGrid[5 * r35Map.width + 6]).toBe(0);
     const civilian = npcs.route_35_national_park_gate.find((n) => n.id === 'gate_civilian');
     expect(civilian).toBeDefined();
     expect(civilian?.x).toBe(6);
-    expect(civilian?.y).toBe(4);
+    expect(civilian?.y).toBe(5);
   });
 
   it('6. all 4 warps in route_35_national_park_gate have walkable collision 0', () => {
