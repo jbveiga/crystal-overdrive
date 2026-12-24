@@ -2226,6 +2226,13 @@
       ]
     }
   ],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 2,
+      "DAY": 2,
+      "NIGHT": 2
+    }
+  },
   "grassEncounters": [
     {
       "speciesId": "rattata",

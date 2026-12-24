@@ -28,6 +28,12 @@ export interface WildEncounterSlot {
   timeOfDay?: 'MORNING' | 'DAY' | 'NIGHT' | 'ANY';
 }
 
+/** Original `db N percent` rates from data/wild (chance = floor(N * 255 / 100) / 256). */
+export interface MapEncounterRates {
+  grass?: { MORNING: number; DAY: number; NIGHT: number };
+  water?: number;
+}
+
 export interface MapConnection { mapId: string; offset: number; }
 
 export interface BgEvent {
@@ -51,6 +57,7 @@ export interface MapData {
   tileMap?: string[]; overlayMap?: (string | null)[];
   connections: Partial<Record<'NORTH' | 'EAST' | 'SOUTH' | 'WEST', MapConnection>>;
   warps: WarpEvent[]; bgEvents?: BgEvent[];
+  encounterRates?: MapEncounterRates;
   grassEncounters: WildEncounterSlot[]; waterEncounters?: WildEncounterSlot[];
 }
 

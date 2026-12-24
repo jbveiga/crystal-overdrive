@@ -2238,6 +2238,13 @@
     }
   ],
   "bgEvents": [],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 4,
+      "DAY": 2,
+      "NIGHT": 8
+    }
+  },
   "grassEncounters": [
     {
       "speciesId": "diglett",

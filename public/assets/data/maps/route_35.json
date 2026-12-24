@@ -2224,6 +2224,14 @@
       ]
     }
   ],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 10,
+      "DAY": 10,
+      "NIGHT": 10
+    },
+    "water": 4
+  },
   "grassEncounters": [
     {
       "speciesId": "snubbull",

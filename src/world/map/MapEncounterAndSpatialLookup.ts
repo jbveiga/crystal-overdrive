@@ -184,7 +184,7 @@ export class MapEncounterAndSpatialLookup {
       threshold *= 0.5;
     }
     const encounterRoll = rng();
-    if (encounterRoll > threshold) {
+    if (encounterRoll >= threshold) {
       return null;
     }
 

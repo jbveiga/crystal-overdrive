@@ -4399,6 +4399,14 @@
     }
   ],
   "bgEvents": [],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 4,
+      "DAY": 4,
+      "NIGHT": 4
+    },
+    "water": 2
+  },
   "grassEncounters": [
     {
       "speciesId": "geodude",

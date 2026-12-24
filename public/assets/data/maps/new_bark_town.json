@@ -1166,6 +1166,9 @@
       ]
     }
   ],
+  "encounterRates": {
+    "water": 6
+  },
   "grassEncounters": [],
   "waterEncounters": [
     {

@@ -594,6 +594,13 @@
     }
   ],
   "bgEvents": [],
+  "encounterRates": {
+    "grass": {
+      "MORNING": 6,
+      "DAY": 6,
+      "NIGHT": 6
+    }
+  },
   "grassEncounters": [
     {
       "speciesId": "krabby",
