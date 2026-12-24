@@ -23,6 +23,7 @@ import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideout
 import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
 import { handleCardKeyShutter, hasRadioCardKey } from './GoldenrodTakeoverInteractions';
 import { prepareDeptStoreElevatorWarp } from '../goldenrodDeptStoreB1F';
+import { formatLength, magikarpRecord } from '../magikarpLength';
 import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
 export class FieldObstacleDispatcher {
@@ -602,6 +603,12 @@ export class FieldObstacleDispatcher {
         return true;
       }
       if (bgEvent.action === 'DAY_OF_WEEK_SIBLINGS_NOTEBOOK') { return handleDayOfWeekSiblingsNotebook(bgEvent, ctx); }
+      // MagikarpHouseSignScript: the record is added once the hideout is cleared.
+      if (currentMap.id === 'lake_of_rage' && facingX === 25 && facingY === 31 && (ctx.storyFlags.has('rocket_base_generator_cleared') || ctx.storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT'))) {
+        const record = magikarpRecord(ctx.storyFlags);
+        ctx.openDialogue([...bgEvent.pages, 'CURRENT RECORD', `${formatLength(record.inches)} caught by ${record.holder}`], bgEvent.speaker);
+        return true;
+      }
 
       ctx.openDialogue(bgEvent.pages.map((p) => p.replace('{PLAYER}', ctx.playerName)), bgEvent.speaker, () => {
         if (

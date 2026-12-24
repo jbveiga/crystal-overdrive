@@ -34,6 +34,7 @@ import { getRoute29TutorialInteractions } from './Route29TutorialInteractions';
 import { getMoveDeleterAndTutorInteractions } from './MoveDeleterAndTutorInteractions';
 import { getKantoTownPokemonInteractions } from './KantoTownPokemonInteractions';
 import { getPhoneCallerInteractions } from './PhoneCallerInteractions';
+import { getDaisyAndForestInteractions } from './DaisyAndForestInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
@@ -112,5 +113,6 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getMoveDeleterAndTutorInteractions(),
     ...getKantoTownPokemonInteractions(),
     ...getPhoneCallerInteractions(),
+    ...getDaisyAndForestInteractions(),
   ]);
 }

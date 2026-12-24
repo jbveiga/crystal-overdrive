@@ -326,7 +326,7 @@ describe('TICKET-WORLD-MAHOGANY-TOWN-AND-LAKE-OF-RAGE-01: Verification Suite', (
       };
       handleMagikarpLengthGuru({} as any, {} as any, mockContext as NpcInteractionContext);
 
-      expect(dialogueSaid).toContain('Magnificent! You brought a MAGIKARP!');
+      expect(dialogueSaid).toContain('LAKE OF RAGE is actually a crater made by rampaging GYARADOS.');
     });
   });
 

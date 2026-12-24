@@ -35,6 +35,11 @@ export function gainLearnMoveFriendship(pokemon: PokemonInstance): void {
   change(pokemon, [1, 1, 0]);
 }
 
+/** HAPPINESS_GROOMING (Daisy): +3, +3, +1. */
+export function gainGroomingFriendship(pokemon: PokemonInstance): void {
+  change(pokemon, [3, 3, 1]);
+}
+
 /** Once per EXP award that raised the level. */
 export function gainLevelFriendship(pokemon: PokemonInstance): void {
   change(pokemon, GAINED_LEVEL);

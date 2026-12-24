@@ -16,7 +16,7 @@ export function createOriginalKantoEastNpcs(): Record<string, GridEntity[]> {
       makeNpc('pokemon_fan_club_clefairy_doll', 2, 4, 'DOWN', 'miltank', 'CLEFAIRY DOLL', ["It's a CLEFAIRY! Huh?", "Oh, right. It's a CLEFAIRY POKé DOLL."], { movementType: 'STILL' }),
       makeNpc('pokemon_fan_club_bayleef', 7, 3, 'DOWN', 'miltank', 'BAYLEEF', ['BAYLEEF: Li liif!'], { movementType: 'STILL' }),
     ],
-    // The NPC trade itself (NPC_TRADE_FOREST) is not built; this is its opening line.
+    // Opening lines of NPC_TRADE_FOREST (DaisyAndForestInteractions).
     power_plant: [
       makeNpc('power_plant_forest', 5, 5, 'UP', 'fat_man', 'FOREST', ['I collect POKéMON. Do you have DUGTRIO?', 'Want to trade it for my MAGNETON?'], { movementType: 'STILL' }),
     ],

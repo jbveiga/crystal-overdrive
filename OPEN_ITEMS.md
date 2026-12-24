@@ -25,7 +25,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
   - [ ] **Extras to confirm (removed for the original behaviour)**: the once-only, in-order prizes with their "already won all our prizes" line, and sending the prize to the PC when the party was full.
   - [ ] Differences left: no nickname prompt (`GivePoke` asks), no new Pokédex entry screen (`GameCornerPrizeMonCheckDex`), a stand-in sound for `SFX_TRANSACTION`, and the Pokémon is handed over as "Here you go!" opens, not after it.
   - [ ] The TM counter is still not the original menu (next missing TM, ¥5,500 and one-time 500-coin paths).
-- Systems: swarms, per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
+- Systems: swarms, per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
 - People and objects: Union Cave trainers, 3 warehouse item balls, some Strength boulders (see "Strength boulders, trainers and warehouse items, 2026-12-24"), the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 
 ### 3. Cosmetic (looks or wording)
@@ -60,7 +60,9 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] **Nine sea trainers added** (2026-12-24, `src/world/npcs/originalKantoSeaNpcs.ts`, `tests/world/kantoSeaTrainers.test.ts` 12/12): Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth. Fixed `NpcMovementType` import from `../GridPhysics` (was `../../types/game`). `route_19`, `route_20`, `route_21` added to water-NPC allowlists in `tests/MapData.test.ts` and `tests/world/mapEntityInvariants.test.ts`. Live browser check not performed.
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
 - [ ] Story scenes not built as standing people: rival at Mt. Moon `(7,3)`, Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`); the Monday-night Clefairy dance at Mt. Moon Square `(6,6)`, `(7,6)`.
-- [ ] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is not built: Forest only says the opening line.
+- [x] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is built (`DaisyAndForestInteractions.ts`, 2026-12-24).
+- [ ] Magikarp measuring: wild Magikarp length filtering in `LoadEnemyMon` is not built. Our Pokémon have no DVs unless set, so the length comes from the Pokémon's `uid`.
+- [ ] The other in-game trades still take the first matching Pokémon; only Forest's lets the player choose.
 - [ ] The Trainer House opponent `(6,11)` only stands there; the daily battle is not built.
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites: Clefairy doll and Bayleef (`miltank`), Fearow (`farfetchd`), Forest (`fat_man`), Trainer House opponent (`boy`).
@@ -493,7 +495,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
     - `bills_house` `BillsGrandpa` (`LEAF_STONE`, `FIRE_STONE`, `THUNDERSTONE`)
     - `dragons_den_b1f` `DragonsDenB1FDragonFangScript` (`DRAGON_FANG`, GS leftover scripted item ball)
     - `goldenrod_poke_center` `GoldenrodPokecenter1FPokefanF` (`EON_MAIL` / `REVIVE` trade)
-    - `lake_of_rage_magikarp_house` `MagikarpLengthRaterScript` (`ELIXER`, Magikarp length record reward)
+    - `lake_of_rage_magikarp_house` `MagikarpLengthRaterScript` (`ELIXER`): built 2026-12-24; its allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale
     - `mahogany_town` `RageCandyBarMerchantScript` (`RAGECANDYBAR`, paid merchant)
     - `radio_tower_1f` `RadioTower1FLuckyNumberManScript` (`PP_UP`, Lucky Number lottery reward)
     - `vermilion_city` `VermilionGymBadgeGuy` (`HP_UP`, 16-badge reward)
@@ -1044,7 +1046,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
   - `saffron_magnet_train_station`: person 6,10, person 6,11
   - `trainer_house_b1f`: person 6,11
   - `viridian_nickname_house`: person 5,2, person 6,3
-- [ ] Daisy says only her greeting; the 3 p.m. grooming (`DaisysGrooming`) is not built.
+- [x] Daisy's 3 p.m. grooming (`DaisysGrooming`) is built (`DaisyAndForestInteractions.ts`, 2026-12-24).
 - [ ] Oak's lab bookshelf 1,7 cannot be read: the assistant at 1,8 stands still here, and paces left and right in the original.
 - [ ] (2026-12-24, confirmed open: `blackthorn_gym_1f.json:611`, nothing in `src` replaces it.) Blackthorn Gym statues show a literal `<PLAYER>`. `tests/world/bgEventSignPages.test.ts` expects that text, so fixing it needs a written test exception. New signs use `{PLAYER}`.
 - [ ] `public/assets/data/world_maps.json` was not rebuilt (the game loads `maps/<id>.json`).

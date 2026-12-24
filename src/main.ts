@@ -546,7 +546,7 @@ async function bootstrap() {
   });
   const npcInteractionRouter = createDefaultNpcInteractionRouter();
   const getNpcInteractionContext = (): NpcInteractionContext => ({
-    playerName, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
+    playerName, playerTrainerId, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
     player, npcsByMap, mapManager, gameClock, audioManager, missionManager, bugContestManager, dayCareManager,
     kurtCraftingManager, boxManager, lastVisitedPokecenter,
     getRivalName: () => rivalName, setRivalName: (name: string) => { rivalName = name; }, setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },
@@ -596,6 +596,6 @@ async function bootstrap() {
     uiOverlay: document.getElementById('ui-overlay') || document.body, mapManager, player, getGameState: () => gameState, inventory, playerParty,
   });
   if (import.meta.env.DEV) { window.syncGitHubIssues = syncGitHubIssues; }
-  console.log('⚡ Crystal Overdrive Vertical Slice 100% playable & booted!');
+  console.log('⚡ Crystal Overdrive 100% playable & booted!');
 }
 window.addEventListener('DOMContentLoaded', bootstrap);

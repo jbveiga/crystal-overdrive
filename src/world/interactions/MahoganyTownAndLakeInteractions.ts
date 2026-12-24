@@ -14,6 +14,7 @@ import type {
 } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { handleMagikarpLengthGuru } from './MagikarpGuruInteractions';
 
 /**
  * 1. Lake of Rage: Shiny Red Gyarados Boss Encounter
@@ -275,32 +276,8 @@ export const handleHiddenPowerGuru: NpcInteractionHandler = (_targetNpc, _map, c
   return true;
 };
 
-/**
- * 8. Lake of Rage: Magikarp Guru House Record Evaluation
- */
-export const handleMagikarpLengthGuru: NpcInteractionHandler = (_targetNpc, _map, ctx) => {
-  const hasMagikarp = ctx.playerParty?.some((p) => p.speciesId?.toLowerCase() === 'magikarp');
-
-  if (hasMagikarp) {
-    ctx.openDialogue(
-      [
-        'FISHING GURU: Magnificent! You brought a MAGIKARP!',
-        'Let me measure its length... Hmm! This is an impressive, healthy specimen!',
-        'Keep fishing! There are legends of truly titanic Magikarp swimming in Lake of Rage!',
-      ],
-      '🎣 FISHING GURU'
-    );
-  } else {
-    ctx.openDialogue(
-      [
-        'FISHING GURU: Lake of Rage is famous for its monstrously huge MAGIKARP.',
-        'If you catch a MAGIKARP with your ROD, bring it to me so I can rate its length!',
-      ],
-      '🎣 FISHING GURU'
-    );
-  }
-  return true;
-};
+/** 8. Lake of Rage: the Magikarp guru lives in MagikarpGuruInteractions. */
+export { handleMagikarpLengthGuru };
 
 /**
  * Registration factory for Mahogany Town and Lake of Rage interactions
