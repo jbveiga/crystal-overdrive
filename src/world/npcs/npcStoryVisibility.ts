@@ -96,7 +96,7 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'forest_farfetchd') return !isFarfetchdReturned;
 
   // Route 30 west fork battling youngster (blocks path to Route 31 until Mystery Egg is delivered; ElmsLab.asm:341-345)
-  if (npcId === 'r30_battle_youngster') {
+  if (npcId === 'r30_battle_youngster' || npcId.startsWith('r30_battle_monster_')) {
     const cleared =
       storyFlags.has('EVENT_GAVE_MYSTERY_EGG_TO_ELM') ||
       storyFlags.has('EVENT_ROUTE_30_BATTLE');
@@ -208,6 +208,10 @@ export function isNpcActiveForStoryFlags(
   if (npcId.startsWith('b3f_electrode_') || npcId.startsWith('b2f_electrode_')) {
     if (storyFlags.has('rocket_base_generator_cleared') || storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')) return false;
     return !storyFlags.has(npcId + '_cleared');
+  }
+  if (npcId.startsWith('b2f_voltorb_copy_')) {
+    if (storyFlags.has('rocket_base_generator_cleared') || storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')) return false;
+    return !storyFlags.has(`b2f_electrode_${npcId.slice(-1)}_cleared`);
   }
   if (npcId === 'team_rocket_base_b3f_petrel') return (
       !storyFlags.has('EVENT_BEAT_ROCKET_EXECUTIVEM_4') &&
@@ -363,6 +367,9 @@ export function isNpcActiveForStoryFlags(
 
   // Tin Tower Suicune Altar, Eusine Cameo & Ho-Oh Roof (Act 8 / Arc A)
   if (npcId === 'suicune_altar') return storyFlags.has('has_clear_bell') && !isSuicuneResolved;
+  // TinTower1F.asm .FaceBeasts: Raikou and Entei wait beside Suicune unless the player owns them
+  if (npcId === 'tin_tower_1f_raikou') return storyFlags.has('has_clear_bell') && !isSuicuneResolved && !storyFlags.has('caught_raikou');
+  if (npcId === 'tin_tower_1f_entei') return storyFlags.has('has_clear_bell') && !isSuicuneResolved && !storyFlags.has('caught_entei');
   if (npcId === 'tin_tower_eusine') return isSuicuneResolved;
   if (npcId === 'ho_oh_boss') {
     return (
@@ -459,7 +466,8 @@ export function isNpcActiveForStoryFlags(
     storyFlags.has('granddaughter_returned') ||
     storyFlags.has('fast_ship_arrived_vermilion');
   if (npcId === 'fast_ship_cabins_se_sse_captains_cabin_gentleman_cabin' || npcId === 'fast_ship_cabins_se_sse_captains_cabin_twin_cabin') return fastShipArrived;
-  if (npcId === 'fast_ship_cabins_se_sse_captains_cabin_twin_2' || npcId === 'fast_ship_1f_gentleman_3') return !fastShipArrived;
+  if (npcId === 'fast_ship_twin_meg' || npcId === 'fast_ship_twin_peg') return !fastShipArrived;
+  if (npcId === 'fast_ship_cabins_se_sse_captains_cabin_twin_2' ||npcId === 'fast_ship_1f_gentleman_3') return !fastShipArrived;
   if (npcId === 'copycats_doll') return storyFlags.has('got_magnet_train_pass') || storyFlags.has('copycat_doll_returned') || storyFlags.has('EVENT_RETURNED_LOST_ITEM_TO_COPYCAT');
   // maps__PokemonFanClub.asm: the doll leaves with the Lost Item.
   if (npcId === 'pokemon_fan_club_clefairy_doll') return !storyFlags.has('got_lost_item_clefairy_doll');

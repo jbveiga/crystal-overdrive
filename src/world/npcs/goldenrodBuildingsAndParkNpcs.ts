@@ -198,7 +198,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           ],
         }
       ),
-      makeNpc('buena', 6, 6, 'DOWN', 'girl', '🎙️ BUENA', 
+      makeNpc('buena', 14, 5, 'RIGHT','girl', '🎙️ BUENA', 
         [
           "I'm BUENA! Tune into BUENA'S PASSWORD every night on the radio to earn points on your BLUE CARD!",
         ],
