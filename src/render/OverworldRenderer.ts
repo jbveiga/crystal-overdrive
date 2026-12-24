@@ -24,6 +24,7 @@ import {
   type CharacterFrames,
 } from './OverworldNpcAndItemSprites';
 import { OverworldParticleAndVfxPool } from './OverworldParticleAndVfxPool';
+import { attachHealMachine, type HealMachineTargets } from './HealMachineEffect';
 import { BASELINE_TILES, OverworldTileLayerRenderer } from './OverworldTileLayerRenderer';
 
 export { ANIMATED_WATER_TILES, NPC_SHEET_PATHS, type CharacterFrames };
@@ -228,6 +229,8 @@ export class OverworldRenderer {
   public getParticlePoolStats(): { active: number; available: number; total: number } {
     return this.particlePoolAndVfx.getParticlePoolStats();
   }
+
+  public attachHealMachine(...to: HealMachineTargets): void { attachHealMachine(this.foregroundContainer, ...to); }
 
   public playFlashEffect(durationMs: number = 380): Promise<void> {
     return this.particlePoolAndVfx.playFlashEffect(durationMs);

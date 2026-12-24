@@ -18,7 +18,7 @@ import { installMockDomGlobals, resetDefaultContainers } from '../helpers/MockDo
 
 const root = path.resolve(__dirname, '../..');
 const readMap = (id: string) => JSON.parse(fs.readFileSync(path.join(root, `public/assets/data/maps/${id}.json`), 'utf8'));
-const asm = (file: string) => fs.readFileSync(path.join(root, '.pokecrystal-ref', file), 'utf8');
+const asm = (file: string) => fs.readFileSync(path.join(root, 'scripts/pokecrystal_raw', file.replace(/\//g, '__')), 'utf8');
 const RADIO = readMap('radio_tower_1f');
 const HOUSE = readMap('trainer_house_b1f');
 
