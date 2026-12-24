@@ -534,10 +534,14 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
         return runPrizeVendor(targetNpc.speaker || '🎁 POKéMON PRIZE CLERK', ctx, catalog, {
           texts: PRIZE_MON_TEXTS,
           cashPrice: (prize) => prize.cost * PRIZE_YEN_PER_COIN,
-          hasRoom: () => ctx.playerParty.length < 6,
+          // Added feature: with a full party the prize goes to the PC instead of being refused.
+          hasRoom: () => ctx.playerParty.length < 6 || !!ctx.boxManager || !!ctx.playerBox,
           checkRoomBeforeConfirm: true,
           grantPrize: (prize) => {
-            ctx.playerParty.push(PokemonFactory.create(prize.speciesId, prize.level, [...prize.moves]));
+            const mon = PokemonFactory.create(prize.speciesId, prize.level, [...prize.moves]);
+            if (ctx.playerParty.length < 6) ctx.playerParty.push(mon);
+            else if (ctx.boxManager) ctx.boxManager.deposit(mon);
+            else ctx.playerBox?.push(mon);
             ctx.storyFlags.add(`EVENT_GOT_GAME_CORNER_${prize.label}`);
             ctx.seenSpecies?.add(prize.speciesId);
             ctx.caughtSpecies?.add(prize.speciesId);
