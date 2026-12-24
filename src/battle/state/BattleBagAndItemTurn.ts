@@ -12,6 +12,7 @@ import { CatchCalculator } from '../CatchCalculator';
 import { PokemonFactory } from '../PokemonFactory';
 import { isSpecialBattleBlockingEscape, type BattleSpecialType } from './ForceSwitchAndTeleportMoves';
 import { hasSmokeBall } from './HeldItemEffects';
+import { pickRandomEnemyMoveId } from './SpecialOutcomeMoves';
 import type { VolatileState } from './VolatileStatus';
 import type {
   BattleAction,
@@ -29,6 +30,8 @@ export interface BagAndItemTurnCallbacks {
   ) => void;
   checkFaints: (events: BattleEvent[]) => BattleTurnResult | null;
   applyEndOfTurnResiduals: (events: BattleEvent[]) => void;
+  /** The foe's volatile state, so a disabled move is not picked. */
+  enemyVolatiles?: VolatileState;
 }
 
 export interface BagCatchRoundParams extends BagAndItemTurnCallbacks {
@@ -90,8 +93,7 @@ export function executeBagCatchRound(params: BagCatchRoundParams): BattleTurnRes
   events.push({ type: 'MESSAGE', text: shakeMessages[catchResult.shakes] || shakeMessages[0] });
 
   // Enemy gets to attack after failed catch
-  const enemyMoves = enemyPokemon.moves;
-  const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
+  const enemyMoveId = pickRandomEnemyMoveId(enemyPokemon, params.enemyVolatiles, Math.random);
   const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
   executeMove(enemyPokemon, playerPokemon, enemyMove, events);
 
@@ -153,8 +155,7 @@ export function executeUseItemRound(params: UseItemRoundParams): BattleTurnResul
   applyBattleItemEffect(playerAction.itemId!, target, events);
 
   // Enemy acts after player uses an item
-  const enemyMoves = enemyPokemon.moves;
-  const enemyMoveId = enemyMoves[Math.floor(Math.random() * enemyMoves.length)].moveId;
+  const enemyMoveId = pickRandomEnemyMoveId(enemyPokemon, params.enemyVolatiles, Math.random);
   const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
   executeMove(enemyPokemon, playerPokemon, enemyMove, events);
 
@@ -229,9 +230,8 @@ export function executeRunRound(params: RunRoundParams): BattleTurnResult {
   }
   events.push({ type: 'FLEE', runnerId: playerPokemon.uid, success: false });
   events.push({ type: 'MESSAGE', text: "Can't escape!" });
-  const enemyMoves = enemyPokemon.moves;
-  if (enemyMoves.length > 0) {
-    const enemyMoveId = enemyMoves[Math.floor(rng() * enemyMoves.length)].moveId;
+  if (enemyPokemon.moves.length > 0) {
+    const enemyMoveId = pickRandomEnemyMoveId(enemyPokemon, params.enemyVolatiles, rng);
     executeMove(enemyPokemon, playerPokemon, PokemonFactory.getMoveData(enemyMoveId), events);
   }
   const faintResult = checkFaints(events);

@@ -16,7 +16,7 @@ import { executeMultiHitMove } from './MultiHitMoves';
 import { checkVolatileTurnBlockers, getVolatile, type VolatileState } from './VolatileStatus';
 import { applyPostDamageEffects, emitDirectHitOutcome } from './MovePostDamageEffects';
 import { consumeLockOnGuaranteedHit, executeFieldOrSupportMove, FIELD_AND_SUPPORT_MOVE_IDS, isSafeguardActive, queueFutureSight, SELF_OR_FIELD_SUPPORT_MOVE_IDS, type SideScreensState } from './FieldAndSupportMoves';
-import { applyRolloutOnHit, checkSemiInvulnerableMiss, clearMultiTurnOnCantMove, clearRolloutOnMiss, getSemiInvulnerableDamageMultiplier, handleChargeTurn, handleRampageBeforeAttack, handleRechargeAfterMove, handleRechargeBeforeTurn } from './MultiTurnMoves';
+import { applyRolloutOnHit, checkSemiInvulnerableMiss, clearMultiTurnOnCantMove, clearRolloutOnMiss, getSemiInvulnerableDamageMultiplier, handleChargeTurn, handleRampageBeforeAttack, handleRechargeAfterMove, handleRechargeBeforeTurn, spendMovePp } from './MultiTurnMoves';
 import { applyDamageWithSubstituteAndEndure, checkDefenderProtected, executeProtectEndureOrSubstitute, hasActiveSubstitute, PROTECT_ENDURE_SUBSTITUTE_MOVE_IDS, resetProtectCountIfOtherMove } from './ProtectAndSubstituteMoves';
 import { executeResidualOrHazardMove, RESIDUAL_AND_HAZARD_MOVE_IDS, SELF_OR_FIELD_HAZARD_MOVE_IDS } from './ResidualAndHazardMoves';
 import { executeWeatherMove, getThunderWeatherAccuracy, getWeatherDamageMultiplier, WEATHER_MOVE_IDS, type WeatherState } from './WeatherMoves';
@@ -72,6 +72,8 @@ export interface ExecuteMoveParams {
   allCombatants?: PokemonInstance[];
   /** Internal: skip recharge/sleep/flinch/confusion/paralysis checks when executing a sub-move (Metronome/Mirror Move/Sleep Talk). */
   skipPreTurnChecks?: boolean;
+  /** Spend this turn's PP here; false when the move menu already did. */
+  spendPp?: boolean;
   /** Internal: recursion guard for delegating moves. */
   subMoveDepth?: number;
   /** True when Pursuit strikes an opponent as it switches out (2× damage). */
@@ -116,6 +118,7 @@ export function executeMove({
   defenderScreens,
   allCombatants,
   skipPreTurnChecks = false,
+  spendPp = false,
   subMoveDepth = 0,
   defenderIsSwitching = false,
   preferredBatonPassTarget,
@@ -202,6 +205,12 @@ export function executeMove({
         type: 'MESSAGE',
         text: `${attacker.nickname} is paralyzed! It can't move!`,
       });
+      return;
+    }
+
+    // `doturn`: after everything that can stop the turn, before the charge turn
+    if (spendPp && !spendMovePp(attacker, move, attackerVolatile, events)) {
+      clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
       return;
     }
 

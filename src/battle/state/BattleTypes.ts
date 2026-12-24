@@ -41,6 +41,8 @@ export interface BattleAction {
   batonPassTarget?: PokemonInstance;
   itemId?: string;
   targetPokemon?: PokemonInstance;
+  /** The move menu chose `moveId` and already spent its PP. */
+  ppSpent?: boolean;
 }
 
 export interface BattleTurnResult {

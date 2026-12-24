@@ -134,8 +134,6 @@ export class BattleMoveMenuAndForgetModal {
     const forced = ctx.callbacks?.getForcedMove?.(activeBattler.uid);
     if (forced) {
       ctx.fightMenu.style.display = 'none';
-      const slot = activeBattler.moves.find((move) => move.moveId === forced.moveId);
-      if (forced.spendsPp && slot && slot.currentPp > 0) slot.currentPp--;
       this.commitMove(ctx, forced.moveId);
       return;
     }

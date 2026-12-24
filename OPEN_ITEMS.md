@@ -278,7 +278,13 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Live browser visual verification of Metronome, Mirror Move, Mimic, Sketch, Transform, Conversion, Conversion 2, Sleep Talk, and Snore has not been performed yet (verified via Vitest only).
 
 ## Special outcome moves follow-ups, 2026-12-23
-- [ ] Battle PP deduction is not yet wired into `BattleStateMachine.executeRound`; Struggle is auto-selected whenever all moves on a combatant already have `currentPp <= 0`, and `DamageCalculator.calculate` applies typeless 1x / no-STAB with 25% recoil.
+- [x] Both sides spend PP in battle and fall back to Struggle (2026-12-24, `tests/battle/battlePpAndStruggle.test.ts`). The player's PP is spent by the move menu; the foe's and locked moves by the engine (`spendMovePp`).
+- [ ] PP, unlike `doturn`: the menu spends the player's PP even if they then sleep, freeze, flinch, are fully paralysed or faint first. `tests/bugfixes/githubIssues53Through57.test.ts` expects the spend at selection, so changing it needs a written exception. A player Encored mid-turn also pays from the move they picked, not the encored one.
+- [ ] A foe whose only move with PP is disabled Struggles in the original (`ParseEnemyAction`). Ours does so on item, ball, run and switch turns, and when the AI picks an empty slot, but on a FIGHT turn it still picks the disabled move if the AI chose it; `tests/battle/disruptionAndSwitchMoves.test.ts` ("player disables enemy last move") expects a one-move foe to be blocked.
+- [ ] The original prints "has no moves left!" before a forced Struggle; ours does not.
+- [ ] A locked Rollout that runs out of PP ends the lock. In the original the substatus stays set, so the user stays locked with no PP (not reproduced there); decide whether to copy that.
+- [ ] `CheckPlayerHasUsableMoves` has a documented bug (a disabled move with PP Ups can stop Struggle); not copied.
+- [ ] PP and Struggle not checked in a live browser.
 - [ ] `Belly Drum` checks `currentHp > floor(maxHp / 2)` *before* boosting Attack to `+6` (clean fix); original Crystal `engine/battle/move_effects/belly_drum.asm` contains a documented glitch that boosts Attack `+2` before checking HP.
 - [x] Doubles/Stadium: Struggle at 0 PP on all four slots, one faint message for Selfdestruct/Explosion, Destiny Bond and crash damage, and the partner still moves after the user faints (2026-12-23, `tests/battle/doubleBattleTurnRules.test.ts`). Selfdestruct/Explosion still hit one target (not made a spread move).
 - [ ] When both sides faint at once, doubles follow `HandleEnemyMonFaint` (the player wins only with a Pokémon left); singles still gives the win to the attacker, and can then ask for a replacement against a fainted foe. Seen in the code, not reproduced.
@@ -297,8 +303,8 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] In singles, item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there, and the trainer AI can switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles handle both (2026-12-23).
 - [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
 - [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
-- [ ] Choosing the last PP of the last move with any PP can turn that same use into Struggle (the menu spends PP before `resolveMoveIdOrStruggle` looks); this includes an Encored move. Seen in the code, not reproduced.
-- [ ] A Rollout hit with 0 PP still attacks; the original's `doturn` ends the move.
+- [x] The last PP of the last move is used as that move, not Struggle (2026-12-24, `tests/battle/battlePpAndStruggle.test.ts`).
+- [x] A Rollout hit with 0 PP ends without attacking (2026-12-24).
 - [ ] (2026-12-24, confirmed: the executor only checks `FRZ` to thaw on `thawsUser`.) A frozen (`FRZ`) Pokémon is not stopped from moving (`BattleMoveAndItemExecutor.ts` has no freeze check, unlike `CheckPlayerTurn`); seen in the code, not reproduced. When added, it must clear the multi-turn state, or a frozen locked-in Pokémon would have no menu until it thaws.
 - [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
 

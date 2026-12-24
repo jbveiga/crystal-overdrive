@@ -18,6 +18,7 @@
 import type { MoveData, PokemonInstance } from '../../types/game';
 import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { PokemonFactory } from '../PokemonFactory';
+import { hasNoUsableMoves } from './SpecialOutcomeMoves';
 import { clearMultiTurnVolatile, type VolatileState } from './VolatileStatus';
 
 /** Gen 2 charging move messages from data/text/common_2.asm. */
@@ -108,10 +109,60 @@ export function getForcedFightMove(
   return moveId ? { moveId, spendsPp: !free } : null;
 }
 
-/** A Rollout hit with no menu still spends PP (rollout.asm skips to `doturn`). */
-export function spendRolloutPp(pkmn: PokemonInstance, volatile: VolatileState | undefined): void {
-  const slot = volatile?.rolloutMoveId && pkmn.moves.find((m) => m.moveId === 'rollout');
-  if (slot && slot.currentPp > 0) slot.currentPp--;
+/** The FIGHT shortcut for one of the player's Pokémon: a locked move, or a forced Struggle. */
+export function getBattleForcedMove(
+  battle: {
+    volatiles: Map<string, VolatileState>;
+    getLockedMoveId: (uid: string) => string | null;
+    playerPokemon: PokemonInstance;
+    playerPartner?: PokemonInstance;
+  },
+  uid: string
+): { moveId: string; spendsPp: boolean } | null {
+  const volatile = battle.volatiles.get(uid);
+  const forced = getForcedFightMove(volatile, battle.getLockedMoveId(uid));
+  if (forced) return forced;
+  // PP left only on the disabled move: FIGHT is Struggle (CheckPlayerHasUsableMoves)
+  const pkmn = [battle.playerPokemon, battle.playerPartner].find((p) => p?.uid === uid);
+  return pkmn && hasNoUsableMoves(pkmn, volatile) && !hasNoUsableMoves(pkmn)
+    ? { moveId: 'struggle', spendsPp: false }
+    : null;
+}
+
+/** `.continuousmoves` of BattleCommand_DoTurn (Dig shares EFFECT_FLY): they print before "used". */
+const CONTINUOUS_MOVE_IDS: ReadonlySet<string> = new Set([
+  'razorwind', 'skyattack', 'skullbash', 'solarbeam', 'fly', 'dig', 'rollout', 'bide',
+  'outrage', 'thrash', 'petaldance',
+]);
+
+/**
+ * BattleCommand_DoTurn (effect_commands.asm): one PP per turn that gets to act. Struggle, a charge
+ * release, a rampage and Bide are free. False when the slot is empty and the move must end.
+ */
+export function spendMovePp(
+  pkmn: PokemonInstance,
+  move: MoveData,
+  volatile: VolatileState | undefined,
+  events: BattleEvent[]
+): boolean {
+  const free =
+    move.id === 'struggle' ||
+    volatile?.chargingMoveId === move.id ||
+    volatile?.rampageMoveId === move.id ||
+    (move.id === 'bide' && (volatile?.bideTurns ?? 0) > 0);
+  const slot = free ? undefined : pkmn.moves.find((m) => m.moveId === move.id);
+  if (!slot) return true;
+  if (slot.currentPp > 0) {
+    slot.currentPp--;
+    return true;
+  }
+  if (CONTINUOUS_MOVE_IDS.has(move.id)) {
+    events.push({ type: 'MESSAGE', text: `${pkmn.nickname} has no PP left for ${move.name}!` });
+  } else {
+    events.push({ type: 'MESSAGE', text: `${pkmn.nickname} used ${move.name}!` });
+    events.push({ type: 'MESSAGE', text: 'But no PP is left for the move!' });
+  }
+  return false;
 }
 
 /** True when the combatant must skip its next turn to recharge (SUBSTATUS_RECHARGE). */
