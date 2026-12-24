@@ -18,7 +18,9 @@ import { BattleAudio } from '../audio/BattleAudio';
 
 export const MT_MOON_RIVAL_FLAG = 'EVENT_BEAT_RIVAL_IN_MT_MOON';
 const MOON_STONE_FLAG = 'EVENT_MOUNT_MOON_SQUARE_HIDDEN_MOON_STONE';
-/** ENGINE_MT_MOON_SQUARE_CLEFAIRY (a daily flag), stored with the date it was set on. */
+/** Set = the rock over the stone is hidden (object_event 7,7). */
+const ROCK_HIDDEN_FLAG = 'EVENT_MT_MOON_SQUARE_ROCK';
+/** ENGINE_MT_MOON_SQUARE_CLEFAIRY(a daily flag), stored with the date it was set on. */
 export const DANCE_FLAG = 'MT_MOON_CLEFAIRY_DANCED_ON:';
 
 export const MT_MOON_RIVAL_BEFORE = (player: string): string[] => [
@@ -61,6 +63,20 @@ function addPeople(ctx: People, mapId: string, people: GridEntity[]): void {
   removePeople(ctx, mapId, people.map((p) => p.id));
   ctx.npcsByMap[mapId].push(...people);
   refresh(ctx.storyFlags);
+}
+
+/**
+ * MAPCALLBACK_NEWMAP and MAPCALLBACK_OBJECTS: every warp into the square hides the rock and
+ * the Moon Stone until that visit's dance. Continuing a save runs neither, so call it on warps only.
+ */
+export function hideMountMoonSquareRockAndStone(ctx: {
+  storyFlags: Set<string>;
+  overworldItemManager: Pick<OverworldItemManager, 'collectItem'>;
+}): void {
+  ctx.storyFlags.add(ROCK_HIDDEN_FLAG);
+  // The A press reads the item manager, the Itemfinder reads the story flags.
+  ctx.storyFlags.add(MOON_STONE_FLAG);
+  ctx.overworldItemManager.collectItem(MOON_STONE_FLAG);
 }
 
 export async function triggerMountMoonRival(ctx: StoryCutsceneContext): Promise<void> {
@@ -168,8 +184,9 @@ async function runClefairyDance(ctx: ClefairyDanceContext): Promise<void> {
     addPeople(ctx, 'mount_moon_square', [first, second]);
     await ScriptedWalk.walkPath(ctx.player, ['UP'], opts);
     await pause(ctx, 250);
-    // `appear MOUNTMOONSQUARE_ROCK`: a rock smashed earlier this visit is back over the stone.
+    // `appear MOUNTMOONSQUARE_ROCK`: also brings back a rock smashed earlier this visit.
     resetBrokenRocksForMap('mount_moon_square');
+    ctx.storyFlags.delete(ROCK_HIDDEN_FLAG);
     refresh(ctx.storyFlags);
     first.direction = 'RIGHT';
     cry();
