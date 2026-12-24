@@ -408,6 +408,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     union_cave_b1f: [
+      makeNpc('union_cave_b1f_boulder', 7, 10, 'DOWN', 'boulder', '🪨 BOULDER', ['A large boulder blocks the path.', 'A Pokémon with STRENGTH could shove it aside!'], { action: 'STRENGTH_BOULDER' }),
       makeNpc('hiker_phillip', 9, 4, 'RIGHT', 'fat_man', '🥾 HIKER PHILLIP', 
         ['I need to train harder in the subterranean depths!'],
         {

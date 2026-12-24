@@ -51,9 +51,7 @@
     ]
   },
   "burned_tower_b1f": {
-    "missing": [
-      "obj:npc@17,8"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@10,3"
     ]
@@ -529,9 +527,7 @@
     ]
   },
   "slowpoke_well_b1f": {
-    "missing": [
-      "obj:npc@3,2"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@17,14",
       "bg:bg@7,10"
@@ -596,8 +592,7 @@
   "union_cave_b1f": {
     "missing": [
       "obj:npc@16,7",
-      "obj:npc@17,30",
-      "obj:npc@7,10"
+      "obj:npc@17,30"
     ],
     "extra": []
   },
