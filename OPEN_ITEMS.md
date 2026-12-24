@@ -1,5 +1,14 @@
 # Open items (noticed, not yet queued)
 
+## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
+- [ ] **`world_maps.json` is out of step with `maps/dance_theater.json`.** At `(1,3)` and `(10,3)` the map file (which `MapManager` loads) has `0`, the bundle has `4`. `ledgesMatchOriginalCollision.test.ts` reads the bundle, so it passes while the game differs; running `scripts/build-world-maps.cjs` copies the `0` and makes it fail. The bundle entry was left as it was. Nothing checks that the two files agree.
+- [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.
+- [ ] Slot machines and Card Flip are not built: with coins and a Coin Case the machine only names itself. Original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
+- [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.
+- [ ] Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`). `copycats_doduo` still says DODUO; the original is DODRIO with a second line.
+- [ ] Not in this pass: Kanto routes and the other areas still in the parity baseline.
+- [ ] Extras kept, to confirm: `celadon_cafe` sign `(8,1)`; `celadon_city` Cut tree `(10,31)`; `celadon_gym` guide `(3,16)`; `cerulean_gym` signs `(3,8)`, `(4,8)`; `copycats_house_2f` doll `(1,4)`; `saffron_gym` statue NPCs `(7,16)`, `(10,16)`; Saffron station commuter `(11,11)`.
+
 ## Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24
 - [x] Added `tests/world/badgeStageWarpReachability.test.ts` (3 tests, 1.3s): BFS from every entry warp to every warp on all 366 maps across 11 badge stages (`0_start` → `10_postgame`, including `7_glacier_takeover`) with active NPCs from `getNpcsForMap` treated as solid, honoring `sideWalls` and 2/3-tile one-way ledges.
 - [x] **Fixed permanent corridor softlock on `fast_ship_b1f`**: `fast_ship_b1f_sailor_0` `(30,6)` and `fast_ship_b1f_sailor_1` `(31,6)` previously both spawned simultaneously, sealing the 2-tile corridor between `(5,11)` and `(31,13)` at all stages. Added mutual-exclusion visibility rules in `src/world/npcs/npcStoryVisibility.ts` matching `scripts/pokecrystal_raw/maps__FastShipB1F.asm:464-465` (`EVENT_FAST_SHIP_B1F_SAILOR_LEFT` / `EVENT_FAST_SHIP_B1F_SAILOR_RIGHT`; default leaves `(30,6)` open).

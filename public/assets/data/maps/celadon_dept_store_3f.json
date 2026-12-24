@@ -428,6 +428,14 @@
         "3F: TM SHOP",
         "Make Your POKéMON Stronger!"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []

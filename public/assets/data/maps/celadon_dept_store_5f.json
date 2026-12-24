@@ -427,6 +427,14 @@
       "pages": [
         "5F: DRUG STORE"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []

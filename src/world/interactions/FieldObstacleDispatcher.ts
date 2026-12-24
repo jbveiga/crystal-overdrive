@@ -16,15 +16,12 @@ import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
 import { handleVermilionGymTrashCan } from './VermilionGymInteractions';
 import { handleCeladonCafeTrashCan, handleCeladonGymGuideAndStatues } from './CeladonAndGymErikaInteractions';
-import { handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor } from './CeladonPrizeRoomInteractions';
+import { handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor, handleGameCornerMachine } from './CeladonPrizeRoomInteractions';
 import { handleCeruleanGymMachinePart, handleCeruleanGymGuideAndStatues } from './CeruleanPowerPlantAndMistyInteractions';
 import { handleFuchsiaGymGuideAndStatues } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideoutInteractions';
 import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
-import {
-  resolveCutReplacementTile,
-  handleOverworldItemsAndHMObstacles,
-} from './FieldCutRockAndWaterDispatcher';
+import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
 export class FieldObstacleDispatcher {
   /**
@@ -554,6 +551,8 @@ export class FieldObstacleDispatcher {
         );
         return true;
       }
+
+      if (bgEvent.action === 'GAME_CORNER_MACHINE') return handleGameCornerMachine(ctx, bgEvent);
 
       // Dept Store Elevator Panel bgEvent (Issue #29 & #33)
       if (bgEvent.action === 'DEPT_ELEVATOR_PANEL' || bgEvent.action === 'DEPT_ELEVATOR') {

@@ -31,6 +31,7 @@ import { getCeruleanPowerPlantAndMistyInteractions } from './CeruleanPowerPlantA
 import { getCyclingRoadAndFuchsiaJanineInteractions } from './CyclingRoadAndFuchsiaJanineInteractions';
 import { getRockSmashInteractions } from './RockSmashInteractions';
 import { getRoute29TutorialInteractions } from './Route29TutorialInteractions';
+import { getKantoTownPokemonInteractions } from './KantoTownPokemonInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
@@ -104,5 +105,6 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getCyclingRoadAndFuchsiaJanineInteractions(),
     ...getRockSmashInteractions(),
     ...getRoute29TutorialInteractions(),
+    ...getKantoTownPokemonInteractions(),
   ]);
 }

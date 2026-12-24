@@ -428,6 +428,14 @@
         "Top Grade Items for Trainers!",
         "2F: TRAINER'S     MARKET"
       ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "speaker": "🛗 ELEVATOR",
+      "pages": [
+        "The elevator button."
+      ]
     }
   ],
   "grassEncounters": []
