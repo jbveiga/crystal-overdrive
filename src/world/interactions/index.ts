@@ -36,6 +36,7 @@ import { getKantoTownPokemonInteractions } from './KantoTownPokemonInteractions'
 import { getPhoneCallerInteractions } from './PhoneCallerInteractions';
 import { getSwarmCallerInteractions } from './SwarmCallerInteractions';
 import { getDaisyAndForestInteractions } from './DaisyAndForestInteractions';
+import { getLuckyNumberInteractions } from './LuckyNumberInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
@@ -87,6 +88,7 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getJohtoTownServiceInteractions(),
     ...getGoldenrodExpansionInteractions(),
     ...getBuenaInteractions(),
+    ...getLuckyNumberInteractions(),
     ...getEastJohtoQuestInteractions(),
     ...createGoldenrodTakeoverInteractions(),
     ...createBattleTowerInteractions(),

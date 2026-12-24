@@ -231,6 +231,8 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Bug Report Diagnostic Modal** | Tactile GitHub issue reporting modal with system telemetry and copy button; hidden via pure CSS `#modal-container:has(...) ~ #github-report-issue-btn` in `index.html` while any `#modal-container` modal is open | `src/ui/BugReportModal.ts` | < 250 lines |
 | **Day-Care Breeding Modal UI** | Route 34 Day-Care inspection card, egg status, level preview, retrieval modal | `src/ui/DayCareModalUI.ts` | < 550 lines |
 | **Slot Machine** | Original reels, bets, bias, reel stopping (Golem, Chansey) and payouts, and the keyboard/touch screen with a reduced-motion mode | `src/world/slotMachine.ts`, `src/ui/SlotMachineUI.ts` | < 350 lines each |
+| **Lucky Number Show** | Radio Tower ID lottery: new number after each Friday; party, open box, then other boxes; Master Ball / Exp. Share / PP Up, one prize a week; `storyFlags` `LUCKY_NUMBER:<n>`, `LUCKY_UNTIL:<day>`, `LUCKY_NUMBER_SHOW_WON` (old saves start fresh) | `src/world/luckyNumber.ts`, `src/world/interactions/LuckyNumberInteractions.ts` | < 150 lines each |
+| **Trainer House Daily Battle** | Step on B1F (7,3): CAL (3) once a day, scripted walk in and out; `TRAINER_HOUSE_FOUGHT_ON:<date>` is set on YES, before the battle | `src/world/interactions/TrainerHouseInteractions.ts` | < 150 lines |
 | **Card Flip** | Original deck shuffle, betting board, cursor moves and payouts, the keyboard/touch screen, and Goldenrod's tables served from code. Celadon's soda can is a table too (`GAME_CORNER_SODA_CAN`) | `src/world/cardFlip.ts`, `src/ui/CardFlipUI.ts` | < 400 lines each |
 | **Dept Store Elevator Modal UI** | Goldenrod/Celadon 6-floor elevator selector, indicator lights, bell chime | `src/ui/DeptStoreElevatorUI.ts` | < 550 lines |
 | **Display Theme Manager** | CRT scanline filter state, GBC palette profiles, canvas filter coordinator | `src/ui/DisplayThemeManager.ts` | < 200 lines |
@@ -924,7 +926,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `ui/SlotMachineUI.ts` / `OverworldModalRegistry.ts` / `FieldObstacleDispatcher.ts` | `tests/ui/slotMachineScreen.test.ts` | 8 | ✅ Covered | `KeyZ` at every slot machine of both Game Corners, rounds by real keys and clicks, coin texts, saving on leaving, reduced motion. |
 | `world/cardFlip.ts` / `engine__games__card_flip.asm` | `tests/world/cardFlip.test.ts` | 7 | ✅ Covered | Win table parsed from the original, all 24 cards on all 48 cells; card order, shuffle, rounds, cursor moves; Goldenrod's table tiles. |
 | `ui/CardFlipUI.ts` / `OverworldModalRegistry.ts` / `FieldObstacleDispatcher.ts` | `tests/ui/cardFlipScreen.test.ts` | 10 | ✅ Covered | `KeyZ` at all 24 tables of both Game Corners, rounds by real keys and clicks, every bet, original texts, refusals, reduced motion. |
-| **Current Baseline** | **365 Suites** | **5632 Tests** | **0 failing** | **Full run 2026-12-24** |
+| `world/luckyNumber.ts` / `LuckyNumberInteractions.ts` / `TrainerHouseInteractions.ts` / `OverworldTickerCoordinator.ts` | `tests/world/luckyNumberAndTrainerHouse.test.ts` | 28 | ✅ Covered | The man through the real router and dialogue box: every prize place, party vs PC, eggs, full bag, every start weekday; Trainer House through the overworld tick: YES, NO, once a day, next day, CAL3 party read from `parties.asm`. |
+| **Current Baseline** | **366 Suites** | **5660 Tests** | **0 failing** | **Full run 2026-12-24** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

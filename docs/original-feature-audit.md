@@ -7,7 +7,7 @@ Legend:
 - **partial**: Handler, UI, or related logic exists, but differs from or omits parts of the original special (details noted).
 - **missing**: Not implemented in Crystal Overdrive.
 
-Summary: **169 specials** (`35 present`, `33 partial`, `101 missing` — includes Link/Mobile/Printer/unused/hardware specials) and **55 event script families** (`30 present`, `15 partial`, `10 missing`).
+Summary: **169 specials** (`40 present`, `33 partial`, `96 missing` — includes Link/Mobile/Printer/unused/hardware specials) and **55 event script families** (`31 present`, `15 partial`, `9 missing`).
 
 Note: Unbound-style additions (Gen 4+ physical/special split, modern move data, Exp. Share modes/level caps, 1x/2x/3x speed, reusable TMs, extra Poké Balls, Link Stone, Mission Log, Unbound battle HUD, 14-box PC storage, effectiveness pills) are deliberately preserved and not listed as defects.
 
@@ -99,10 +99,10 @@ Every special name below appears exactly once in this file, checked by `tests/do
 | `DisplayCoinCaseBalance` | Map events | partial | `src/world/interactions/GoldenrodExpansionInteractions.ts` | Coin balance is printed inline in dialogue text; no dedicated balance HUD box. |
 | `DisplayMoneyAndCoinBalance` | Map events | partial | `src/world/interactions/GoldenrodExpansionInteractions.ts` | Money/coin checks happen in clerks; no dual balance popup window. |
 | `PlaceMoneyTopRight` | Map events | partial | `src/ui/bag/PokeMartRenderer.ts` | Money is displayed in Mart/HUD UI rather than a script-triggered GBC box. |
-| `CheckForLuckyNumberWinners` | Map events | missing | — | Radio Tower Lucky Number Show lottery not implemented. |
-| `CheckLuckyNumberShowFlag` | Map events | missing | — | Lucky Number Show not implemented. |
-| `ResetLuckyNumberShowFlag` | Map events | missing | — | Lucky Number Show not implemented. |
-| `PrintTodaysLuckyNumber` | Map events | missing | — | Lucky Number Show not implemented. |
+| `CheckForLuckyNumberWinners` | Map events | present | `src/world/luckyNumber.ts`, `src/world/interactions/LuckyNumberInteractions.ts` | Radio Tower Lucky Number Show. |
+| `CheckLuckyNumberShowFlag` | Map events | present | `src/world/luckyNumber.ts` | Weekly expiry on Friday. |
+| `ResetLuckyNumberShowFlag` | Map events | present | `src/world/luckyNumber.ts` | New weekly number. |
+| `PrintTodaysLuckyNumber` | Map events | present | `src/world/interactions/LuckyNumberInteractions.ts` | Five digits, zero padded. |
 | `SelectApricornForKurt` | Map events | present | `src/ui/KurtCraftingModalUI.ts`, `src/world/KurtCraftingManager.ts` | Kurt Apricorn crafting modal selects Apricorn and batches ball forging. |
 | `NameRater` | Map events | present | `src/world/interactions/GoldenrodAndRoute34Interactions.ts`, `src/ui/NamingModalUI.ts` | Goldenrod Name Rater evaluates OT and opens nickname modal. |
 | `DisplayLinkRecord` | Map events | missing | — | Link battle record display not implemented. |
@@ -120,7 +120,7 @@ Every special name below appears exactly once in this file, checked by `tests/do
 | `PlayCurMonCry` | Map events | present | `src/audio/BattleAudio.ts`, `src/world/interactions/FieldObstacleDispatcher.ts` | `BattleAudio.playCry(speciesId)` plays species cry. |
 | `ProfOaksPCBoot` | Map events | missing | — | Oak's Pokédex rating PC evaluation (`data/events/pokedex_ratings.asm`) not implemented. |
 | `GameboyCheck` | Map events | missing | — | GBC hardware check; not applicable in browser. |
-| `TrainerHouse` | Map events | missing | — | Viridian Trainer House battle room not implemented. |
+| `TrainerHouse` | Map events | present | `src/world/interactions/TrainerHouseInteractions.ts` | Daily CAL battle; no Mystery Gift, so always CAL3. |
 | `PhotoStudio` | Map events | partial | `src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts` | `PHOTO_STUDIO_EVENT` sets `photo_taken` flag and shows toast; no photo preview or printer. |
 | `InitRoamMons` | Map events | present | `src/world/RoamingManager.ts` | Initializes Raikou/Entei/Suicune roaming state and route graph. |
 | `FadeOutMusic` | Map events | present | `src/audio/AudioManager.ts` | Crossfade/fade-out BGM transitions. |
@@ -214,7 +214,7 @@ Every special name below appears exactly once in this file, checked by `tests/do
 | `halloffame.asm` | present | `src/world/interactions/EliteFourAndChampionInteractions.ts` | Champion Lance climax, Hall of Fame completion, warp home & S.S. Ticket. |
 | `heal_machine_anim.asm` | present | `src/ui/hud/OverworldCutsceneAndPokegearModals.ts` | Pokémon Center healing overlay animation. |
 | `kurt.asm` / `kurt_selectquantity_interpretjoypad.asm` | present | `src/world/KurtCraftingManager.ts`, `src/ui/KurtCraftingModalUI.ts` | Apricorn ball forging modal and order queue. |
-| `lucky_number.asm` | missing | — | Radio Tower Lucky Number Show not implemented. |
+| `lucky_number.asm` | present | `src/world/luckyNumber.ts` | Radio Tower Lucky Number Show. |
 | `magikarp.asm` | partial | `src/world/interactions/MahoganyTownAndLakeInteractions.ts` | Static Magikarp Guru dialogue only; no DV length calculation or prize. |
 | `magnet_train.asm` | partial | `src/world/interactions/SaffronAndRoute6Interactions.ts` | Functional Saffron↔Goldenrod transfer with Pass; no animated train ride. |
 | `map_name_sign.asm` | present | `src/ui/OverworldSignpostBanner.ts` | Dynamic route/city landmark banner on map transition. |
