@@ -121,8 +121,8 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
       expect(warehouseNpcs).toBeDefined();
       const director = warehouseNpcs.find((n) => n.id === 'real_director_warehouse');
       expect(director).toBeDefined();
-      expect(director?.x).toBe(8);
-      expect(director?.y).toBe(2);
+      expect(director?.x).toBe(12);
+      expect(director?.y).toBe(8);
       expect(director?.action).toBe('UNDERGROUND_REAL_DIRECTOR');
     });
 

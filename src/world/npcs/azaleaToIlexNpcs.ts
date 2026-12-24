@@ -23,7 +23,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           "ROCKET GRUNT: No one gets in the GYM! Buzz off, brat!",
         ]
       ),
-      makeNpc('azalea_slowpoke', 21, 10, 'DOWN', 'slowpoke', '🦛 SLOWPOKE', 
+      makeNpc('azalea_slowpoke', 18, 9, 'DOWN', 'slowpoke', '🦛 SLOWPOKE', 
         [
           'SLOWPOKE: ... ... ...',
           'Yaaawn? It seems peaceful and blissfully unbothered.',

@@ -71,11 +71,11 @@ describe('TICKET-BUGFIX-NATIONAL-PARK-GATE-TILES-01: Authentic Route 35 & 36 Nat
   });
 
   it('9. gate_guard at (4, 2) in Route 36 gate stands on walkable collision 0 behind counter (4, 3)', () => {
-    expect(r36Map.collisionGrid[2 * r36Map.width + 4]).toBe(0);
-    expect(r36Map.collisionGrid[3 * r36Map.width + 4]).toBe(1); // solid counter in front
+    expect(r36Map.collisionGrid[2 * r36Map.width + 3]).toBe(0);
+    expect(r36Map.collisionGrid[3 * r36Map.width + 3]).toBe(1); // solid counter in front
     const guard = npcs.route_36_national_park_gate.find((n) => n.id === 'gate_guard');
     expect(guard).toBeDefined();
-    expect(guard?.x).toBe(4);
+    expect(guard?.x).toBe(3);
     expect(guard?.y).toBe(2);
     expect(guard?.direction).toBe('DOWN');
     expect(guard?.talkAcrossCounter).toBe(true);

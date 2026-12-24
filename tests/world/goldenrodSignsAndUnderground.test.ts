@@ -136,32 +136,32 @@ describe('TICKET-WORLD-GOLDENROD-SIGNS-UNDERGROUND-AND-TILES-01: Goldenrod Signs
     it('verifies Haircut Brothers and Merchants positions behind counters with talkAcrossCounter', () => {
       const olderBrother = npcs.find((n) => n.id === 'older_haircut_brother');
       expect(olderBrother).toBeDefined();
-      expect(olderBrother?.x).toBe(2);
-      expect(olderBrother?.y).toBe(11);
+      expect(olderBrother?.x).toBe(7);
+      expect(olderBrother?.y).toBe(14);
       expect(olderBrother?.direction).toBe('RIGHT');
       expect(olderBrother?.talkAcrossCounter).toBe(true);
       expect(olderBrother?.action).toBe('OLDER_HAIRCUT_BROTHER');
 
       const youngerBrother = npcs.find((n) => n.id === 'younger_haircut_brother');
       expect(youngerBrother).toBeDefined();
-      expect(youngerBrother?.x).toBe(2);
-      expect(youngerBrother?.y).toBe(12);
+      expect(youngerBrother?.x).toBe(7);
+      expect(youngerBrother?.y).toBe(15);
       expect(youngerBrother?.direction).toBe('RIGHT');
       expect(youngerBrother?.talkAcrossCounter).toBe(true);
       expect(youngerBrother?.action).toBe('YOUNGER_HAIRCUT_BROTHER');
 
       const bitterMerchant = npcs.find((n) => n.id === 'bitter_merchant');
       expect(bitterMerchant).toBeDefined();
-      expect(bitterMerchant?.x).toBe(2);
-      expect(bitterMerchant?.y).toBe(6);
+      expect(bitterMerchant?.x).toBe(7);
+      expect(bitterMerchant?.y).toBe(21);
       expect(bitterMerchant?.direction).toBe('RIGHT');
       expect(bitterMerchant?.talkAcrossCounter).toBe(true);
       expect(['OPEN_MART', 'BITTER_MERCHANT']).toContain(bitterMerchant?.action);
 
       const bargainMerchant = npcs.find((n) => n.id === 'bargain_merchant');
       expect(bargainMerchant).toBeDefined();
-      expect(bargainMerchant?.x).toBe(2);
-      expect(bargainMerchant?.y).toBe(8);
+      expect(bargainMerchant?.x).toBe(7);
+      expect(bargainMerchant?.y).toBe(11);
       expect(bargainMerchant?.direction).toBe('RIGHT');
       expect(bargainMerchant?.talkAcrossCounter).toBe(true);
       expect(['OPEN_MART', 'BARGAIN_MERCHANT']).toContain(bargainMerchant?.action);
@@ -176,8 +176,8 @@ describe('TICKET-WORLD-GOLDENROD-SIGNS-UNDERGROUND-AND-TILES-01: Goldenrod Signs
 
       const donald = npcs.find((n) => n.id === 'pokemaniac_donald');
       expect(donald).toBeDefined();
-      expect(donald?.x).toBe(4);
-      expect(donald?.y).toBe(14);
+      expect(donald?.x).toBe(2);
+      expect(donald?.y).toBe(6);
       expect(donald?.direction).toBe('UP');
 
       const issac = npcs.find((n) => n.id === 'pokemaniac_issac');

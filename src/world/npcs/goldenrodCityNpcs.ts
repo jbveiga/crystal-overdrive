@@ -458,19 +458,19 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'TRUE_DIRECTOR_EVENT' }
       ),
-      makeNpc('bitter_merchant', 2, 6, 'RIGHT', 'gramps', '🌿 HERB SHOP',
+      makeNpc('bitter_merchant', 7, 21, 'RIGHT', 'gramps', '🌿 HERB SHOP',
         ['Welcome to the HERB SHOP! Our bitter medicine is harsh, but it heals POKéMON effectively!'],
         { talkAcrossCounter: true, action: 'BITTER_MERCHANT' }
       ),
-      makeNpc('bargain_merchant', 2, 8, 'RIGHT', 'clerk', '💎 BARGAIN SHOP',
+      makeNpc('bargain_merchant', 7, 11, 'RIGHT', 'clerk', '💎 BARGAIN SHOP',
         ['Step right up! I sell rare, valuable goods at bargain prices only on weekend mornings!'],
         { talkAcrossCounter: true, action: 'BARGAIN_MERCHANT' }
       ),
-      makeNpc('older_haircut_brother', 2, 11, 'RIGHT', 'super_nerd', '✂️ OLDER HAIRCUT BROTHER',
+      makeNpc('older_haircut_brother', 7, 14, 'RIGHT', 'super_nerd', '✂️ OLDER HAIRCUT BROTHER',
         ['I can groom your POKéMON with expert care for ¥500! It will adore you!'],
         { talkAcrossCounter: true, action: 'OLDER_HAIRCUT_BROTHER' }
       ),
-      makeNpc('younger_haircut_brother', 2, 12, 'RIGHT', 'super_nerd', '✂️ YOUNGER HAIRCUT BROTHER',
+      makeNpc('younger_haircut_brother', 7, 15, 'RIGHT', 'super_nerd', '✂️ YOUNGER HAIRCUT BROTHER',
         ['I give neat trims for ¥300! It will make your POKéMON very happy!'],
         { talkAcrossCounter: true, action: 'YOUNGER_HAIRCUT_BROTHER' }
       ),
@@ -491,7 +491,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('pokemaniac_donald', 4, 14, 'UP', 'super_nerd', '🎒 POKÉMANIAC DONALD', 
+      makeNpc('pokemaniac_donald', 2, 6, 'UP', 'super_nerd', '🎒 POKÉMANIAC DONALD', 
         ['SLOWPOKE may be slow, but its psychic power is immense!'],
         {
           action: 'TRAINER_BATTLE',

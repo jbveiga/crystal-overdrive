@@ -255,12 +255,12 @@ describe('NPC Path and Sprite Audit', () => {
     expect(suicune).toBeDefined();
     expect(entei).toBeDefined();
 
-    expect(raikou?.x).toBe(8);
+    expect(raikou?.x).toBe(7);
     expect(raikou?.y).toBe(3);
     expect(raikou?.spriteType).toBe('raikou');
 
     expect(suicune?.x).toBe(10);
-    expect(suicune?.y).toBe(3);
+    expect(suicune?.y).toBe(4);
     expect(suicune?.spriteType).toBe('suicune');
 
     expect(entei?.x).toBe(12);

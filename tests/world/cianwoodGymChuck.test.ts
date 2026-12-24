@@ -147,7 +147,7 @@ describe('TICKET-BATTLE-CIANWOOD-GYM-CHUCK-01: Cianwood Gym & Leader Chuck', () 
       const chuck = gymNpcs.find((n) => n.id === 'leader_chuck');
       expect(chuck).toBeDefined();
       expect(chuck?.x).toBe(4);
-      expect(chuck?.y).toBe(2);
+      expect(chuck?.y).toBe(1);
       expect(chuck?.action).toBe('CHUCK_EVENT');
       expect(chuck?.challengePages?.some((p) => p.includes('boulder') || p.includes('crush stones'))).toBe(true);
       expect(chuck?.trainerTeam).toEqual([

@@ -289,6 +289,17 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
       makeNpc('copycats_doll', 1, 4, 'DOWN', 'girl', '🧸 CLEFAIRY DOLL', [
         "It's a rare and cuddly CLEFAIRY DOLL!",
       ]),
+      // CopycatsHouse2FDoll. The original draws SPRITE_MONSTER; `slowpoke` is the stand-in.
+      makeNpc(
+        'copycats_monster_doll',
+        2,
+        1,
+        'DOWN',
+        'slowpoke',
+        '🧸 DOLL',
+        ['This is a rare POKéMON! Huh?', "It's only a doll…"],
+        { movementType: 'STILL' }
+      ),
     ],
 
     silph_co_1f: [

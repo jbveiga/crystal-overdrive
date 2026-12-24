@@ -92,10 +92,7 @@
   - `trainer_house_b1f (6,11)`: `SPRITE_CHRIS` (Mystery Gift trainer opponent).
 - [ ] **Left untouched because existing tests contradict the original coordinates/counts:**
   - `tests/MapData.test.ts:251`: pins `players_house_2f.bgEvents.length === 4` (original adds poster at `(6,0)` as a 5th).
-  - `tests/world/cianwoodGymChuck.test.ts:150`: pins `leader_chuck.y === 2` (original `(4,1)`).
-  - `tests/world/mahoganyGymPryce.test.ts:228,301`: pins `roxanne` at `(4,7)` and `pryce` at `(5,4)` (original `(4,6)` and `(5,3)`; other 4 trainers also off by 1 tile).
-  - `tests/world/goldenrodSignsAndUnderground.test.ts:137-165`: pins `older_haircut_brother`, `younger_haircut_brother`, `bargain_merchant` at `(2,11)`, `(2,12)`, `(2,8)`.
-  - `tests/world/burnedTowerEventsAudit.test.ts:125,344`: pins `burned_raikou` at `(8,3)` (original `(7,3)`).
+  - Chuck, the Mahogany Gym, the Underground merchants and Raikou were moved in pass 4 (2026-12-24).
 - [ ] **Remaining Johto items left open:**
   - `goldenrod_game_corner`: 30 slot machine `bg_event`s (SlotMachine mechanic not implemented).
   - 5 Pokémon NPCs whose `NpcSpriteType` is not yet in `GridPhysics.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini, `dance_theater (6,8)` Rhydon, `radio_tower_2f (12,1)` Jigglypuff, `radio_tower_4f (12,7)` Meowth, `violet_nickname_speech_house (5,2)` Pidgey (`STRAWBERRY`).
@@ -1034,3 +1031,30 @@
 - [ ] `public/assets/data/world_maps.json` was not rebuilt (the game loads `maps/<id>.json`).
 - [ ] Live browser check of the moved and added people and signs has not been performed.
 - [ ] **Extras to confirm**: Poke Center PC signs, fruit-tree signs, Slowpoke Well lore signs, Violet/Kyle bookshelf and mart shelf signs, players' house N64 sign, Elm's Lab starter-ball signs (original: objects), and the other extras left in the baseline.
+
+## Johto map events pass 4, 2026-12-24
+- [x] Parity baseline: **118 missing** (84 people, 31 signs, 3 item balls) and **152 extra** on 96 maps (was 235 / 169 on 112). `tests/world/originalMapEventsSkips.ts` skips 68 event/time-only and hardware entries with a reason each; the baseline is the list of what is left.
+- [x] Moved to original tiles: Chuck, Pryce and 5 Mahogany Gym trainers, 4 Underground merchants, Pokemaniac Donald, Psychic Greg, Raikou, Suicune, Route 36 gate officer, Earl, one Azalea Slowpoke, the warehouse Director. Added 31 people and the twins' second object on Route 37.
+- [ ] **Blocked by an existing test:** the rooftop Super Nerd (14,6) takes the only tile from which the sign at (15,6) is read (`tests/world/earlyJohtoOriginalEvents.test.ts`, "every added sign opens").
+- [ ] **Also sealed off in our layout:** Radio Tower 5F Ben (13,5). On 4F, columns 10-11 are a full wall with no warp east of them, so `executive_proton_radio_4f` (14,1) cannot be reached either (found, not fixed).
+- [ ] **Misplaced or later-appearing, not done:** Tin Tower 1F Wise Trio, sages and Eusine (ours stand on other tiles); Lugia (9,5) (water tile); Route 30 battle Pokemon (5,24)/(5,25) (no sprite battle scene).
+- [ ] **Blocked by existing tests that pin counts (no exception given):** Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F) (`tests/UnionCaveMapping.test.ts:222,234`); Goldenrod Underground Warehouse item balls TM Sleep Talk (13,9), Max Ether (18,15), Ultra Ball (2,1) (`tests/OverworldItems.test.ts:92`); the players' room poster (6,0) (`tests/MapData.test.ts:251`).
+- [ ] **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified, they could seal corridors); Game Corner slot/card machines; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
+- [ ] **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Ecruteak Gym gramps, Radio Tower 2F Black Belt and Buena, Rocket Base B2F Voltorbs and B3F Lance, Tin Tower 1F Raikou and Entei.
+- [ ] Kanto entries still in the baseline (out of this task): Copycat's dolls, Mt. Moon, Mt. Moon Square, Vermilion Port sailor, and the swimmers on Routes 19, 20 and 21.
+- [ ] Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman and Lucky Number man say one line each (no quiz or number check here).
+- [ ] Underground merchants keep facing RIGHT and Donald UP (original LEFT / RIGHT): `goldenrodSignsAndUnderground.test.ts` pins the facing.
+- [ ] `tests/world/zz_tmp_pair.test.ts` is a leftover temporary test committed in task 176; it writes to `/tmp` and can be deleted.
+
+## Kanto map events pass 3, 2026-12-24
+- [x] Added Copycat's monster doll (`copycats_house_2f` 2,1, original text; `slowpoke` stand-in sprite). Skipped 5 entries with a reason (Copycat's Clefairy doll, Mt. Moon rival, the two Mt. Moon Square Clefairies, Victory Road rival). Parity baseline: **112 missing** (78 people, 31 signs, 3 item balls) and **152 extra** on 94 maps (was 118 / 152 on 96).
+- [ ] **Not built (the skips do not cover a missing feature):** the Mt. Moon rival battle and the Monday-night Clefairy dance (which also reveals the Moon Stone in the original).
+- [ ] **11 Kanto people still missing:**
+  - 9 swimmer trainers (Routes 19, 20, 21): they stand on water; needs a written exception to add `route_19`, `route_20`, `route_21` to `allowsWater` in `tests/world/mapEntityInvariants.test.ts`.
+  - Copycat's bird doll (`copycats_house_2f` 7,1): a blocked tile; the same test requires people on walkable tiles.
+  - Vermilion Port gangway sailor (7,17): our boarding warp is on that tile, so a person there would block the ship.
+- [ ] **Extras to confirm, Kanto** (none removed):
+  - Same character on another tile: `copycats_house_2f` 1,4 (Clefairy doll; always shown, the original shows it at 6,1 only after it is returned), `victory_road` 13,7 (rival), `vermilion_port` 8,11 (boarding sailor).
+  - Other people: `celadon_city` 10,31; `celadon_gym` 3,16; `hall_of_fame` 4,2; `indigo_plateau_poke_center` 14,4; `pokemon_fan_club` 7,4; `power_plant` 0,3, 18,13, 8,9; `route_6` 15,15, 4,8; `saffron_gym` 7,16, 10,16; `saffron_magnet_train_station` 11,11; `vermilion_city` 10,20; `vermilion_digletts_house` 2,3; `vermilion_fishing_house` 2,3; `vermilion_gym` 2,8, 2,16, 5,12; `vermilion_port` 12,10 (Suicune); `victory_road` 16,33, 4,28.
+  - Signs: `celadon_cafe` 8,1; `cerulean_gym` 3,8, 4,8.
+- [ ] Live browser check of the doll has not been performed.

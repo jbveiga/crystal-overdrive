@@ -339,7 +339,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     cianwood_gym: [
-      makeNpc('leader_chuck', 4, 2, 'DOWN', 'fat_man', '🥋 LEADER CHUCK', 
+      makeNpc('leader_chuck', 4, 1, 'DOWN', 'fat_man', '🥋 LEADER CHUCK', 
         [
           'CHUCK: WAHAHA! The STORMBADGE proves you have true fighting spirit!',
           'From now on, I am going to train 24 hours a day!',
