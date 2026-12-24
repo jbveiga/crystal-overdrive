@@ -24,6 +24,8 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Game Clock & Speed Scaler** | Decoupled 1x/2x/3x/4x overworld & battle tick rate accumulator | `src/core/GameClock.ts` | < 200 lines |
 | **Save State Manager** | IndexedDB / localStorage state persistence & backup slots | `src/core/SaveManager.ts` | < 750 lines |
 | **Main Application Bootstrapper** | Core engine initialization, state coordination, input dispatch | `src/main.ts` | < 750 lines |
+| **Overworld HUD & Input Boot** | HUD construction and buttons, mission toasts, boot save-repair toast, A button (`createInteractHandler`) and overworld keyboard shortcuts | `src/ui/overworldHudBoot.ts` | < 250 lines |
+| **Game Speed & Option Controls** | Player, battle and text speed cycling; applying title-screen options | `src/ui/gameSettingsControls.ts` | < 150 lines |
 | **GitHub Cloud Sync Engine** | Dev-only GitHub issues/sync client (`window.syncGitHubIssues` guarded by `import.meta.env.DEV` in `src/main.ts`, stripped from production builds) | `src/sync/githubSync.ts` | < 350 lines |
 | **Battle Controller Engine** | High-level battle workflow dispatch and action scheduling | `src/battle/BattleController.ts` | < 200 lines |
 | **Battle Session Controller** | Wild battles, trainer duels, 2v2 double battles, pacing, learnsets | `src/battle/BattleSessionController.ts` | < 700 lines |
@@ -928,7 +930,8 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `ui/CardFlipUI.ts` / `OverworldModalRegistry.ts` / `FieldObstacleDispatcher.ts` | `tests/ui/cardFlipScreen.test.ts` | 10 | ✅ Covered | `KeyZ` at all 24 tables of both Game Corners, rounds by real keys and clicks, every bet, original texts, refusals, reduced motion. |
 | `world/luckyNumber.ts` / `LuckyNumberInteractions.ts` / `TrainerHouseInteractions.ts` / `OverworldTickerCoordinator.ts` | `tests/world/luckyNumberAndTrainerHouse.test.ts` | 28 | ✅ Covered | The man through the real router and dialogue box: every prize place, party vs PC, eggs, full bag, every start weekday; Trainer House through the overworld tick: YES, NO, once a day, next day, CAL3 party read from `parties.asm`. |
 | `world/MountMoonCutscenes.ts` / `battle/RivalTeams.ts` / `OverworldWarpAndMapTransitionController.ts` / `OverworldTickerCoordinator.ts` | `tests/world/mountMoonScenes.test.ts` | 40 | ✅ Covered | Rival: both outside entrances × three starters through the real warp transition and dialogue box (loss, rematch, win, never again), teams equal to `parties.asm` RIVAL2 1-3. Dance: every weekday at four hours through the arrow keys and overworld tick; the full dance, once a day, Moon Stone found again with the A press. Save flags: `EVENT_BEAT_RIVAL_IN_MT_MOON`, `MT_MOON_CLEFAIRY_DANCED_ON:<date>` (old saves simply lack them). Baseline below adds these to the previous full run. |
-| **Current Baseline** | **367 Suites** | **5700 Tests** | **0 failing** | **Full run 2026-12-24** |
+| `ui/overworldHudBoot.ts` / `ui/gameSettingsControls.ts` | `tests/ui/bootWiring.test.ts` | 14 | ✅ Covered | The wiring moved out of `main.ts`, on the real HUD and modal registry: Shift speed cycle, radar button, A key, menu button with each modal open, Start Menu keys, battle/text speed, title options, A button targets and busy states. |
+| **Current Baseline** | **368 Suites** | **5716 Tests** | **0 failing** | **Full run 2026-12-24** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:

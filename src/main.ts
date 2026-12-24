@@ -4,7 +4,7 @@
  * @role Application Root Coordinator
  * @exports bootstrap
  * @layer core
- * @sections L1-7: Micro-Header & Types | L8-372: Core Implementation | L373-744: Public Interface & Exports
+ * @sections L1-7: Micro-Header & Types | L8-250: Core Implementation | L251-498: Public Interface & Exports
  */
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
@@ -12,15 +12,17 @@ import { useFlashFromParty } from './world/caveLighting';
 import { eventBus } from './core/EventBus';
 import { AssetManifestQueue } from './core/AssetManifestQueue';
 import { MapManager } from './world/MapManager';
-import { GridPhysics, type GridEntity } from './world/GridPhysics';
+import type { GridEntity } from './world/GridPhysics';
 import { OverworldRenderer } from './render/OverworldRenderer';
-import { OverworldHUD } from './ui/OverworldHUD';
+import type { OverworldHUD } from './ui/OverworldHUD';
+import { mountOverworldHud, bindOverworldKeys, createInteractHandler } from './ui/overworldHudBoot';
+import { createGameSettingsControls } from './ui/gameSettingsControls';
 import { BattleRenderer } from './render/BattleRenderer';
 import { BattleHUD } from './ui/BattleHUD';
 import { StadiumArenaManager } from './battle/StadiumArenaManager';
 import { PokemonFactory } from './battle/PokemonFactory';
 import { BattleSessionController } from './battle/BattleSessionController';
-import { FieldObstacleDispatcher, createDefaultNpcInteractionRouter, handleFishingRodUse } from './world/interactions';
+import { handleFishingRodUse } from './world/interactions';
 import type {
   BattleSessionContext, FieldObstacleContext, NpcInteractionContext,
   TriggerBattleOptions, OverworldTransitionContext, OverworldTrainerSightContext, OverworldTickerContext,
@@ -29,11 +31,7 @@ import { MoveReplacementModalUI } from './ui/MoveReplacementModalUI';
 import { BattleAudio } from './audio/BattleAudio';
 import { AudioManager } from './audio/AudioManager';
 import { RoamingManager } from './world/RoamingManager';
-import {
-  SaveManager,
-  formatBootLoadRepairToast,
-  type BootLoadRepair,
-} from './core/SaveManager';
+import { SaveManager, type BootLoadRepair } from './core/SaveManager';
 import { SaveStateReconciler } from './core/SaveStateReconciler';
 import { BagAndMartUI } from './ui/BagAndMartUI';
 import { PartyManagementUI } from './ui/PartyManagementUI';
@@ -52,7 +50,7 @@ import { KurtCraftingManager } from './world/KurtCraftingManager';
 import { EvolutionSceneUI } from './ui/EvolutionSceneUI';
 import { ensureGlobalNeoKantoStyles } from './ui/styles/globalNeoKantoStyles';
 import { DisplayThemeManager } from './ui/DisplayThemeManager';
-import type { MapData, WarpEvent, Direction, PokemonInstance, PlayerGender, GameOptions, SpeedMultiplier } from './types/game';
+import type { MapData, WarpEvent, Direction, PokemonInstance, PlayerGender } from './types/game';
 import {
   createNpcsByMap, DAY_SIBLINGS, GUIDE_GENT_TOUR_LEGS, isNpcActiveForStoryFlags, applyMapNpcStoryMutations,
   applyStoryRecoveryFlags, filterInitialMapNpcs,
@@ -123,10 +121,8 @@ async function bootstrap() {
   if (gameOptions.encounterRateMode) mapManager.setEncounterRateMode(gameOptions.encounterRateMode);
   let overworldRenderer!: OverworldRenderer, overworldHUD!: OverworldHUD, battleRenderer!: BattleRenderer;
   let battleHUD!: BattleHUD, itemfinderHUD!: ItemfinderHUD, bugContestHUD!: BugContestHUDWidget;
-  let modalRegistry!: OverworldModalRegistry, cycleBattleSpeed!: () => SpeedMultiplier;
+  let modalRegistry!: OverworldModalRegistry;
   let adjacentMapPrefetcher: AdjacentMapPrefetcher | null = null;
-  let setBattleSpeed!: (speed: SpeedMultiplier) => SpeedMultiplier, cyclePlayerSpeed!: () => SpeedMultiplier;
-  let setTextSpeed!: (speed: GameOptions['textSpeed']) => GameOptions['textSpeed'], cycleTextSpeed!: () => GameOptions['textSpeed'];
   const npcsByMap: Record<string, GridEntity[]> = createNpcsByMap();
   filterInitialMapNpcs(npcsByMap, storyFlags);
   applyStoryRecoveryFlags(storyFlags, defeatedTrainers, inventory);
@@ -264,36 +260,12 @@ async function bootstrap() {
   itemfinderHUD = new ItemfinderHUD('overworld-hud-container');
   const namingModalUI = new NamingModalUI('overworld-hud-container');
   bugContestHUD = new BugContestHUDWidget('overworld-hud-container');
-  setBattleSpeed = (speed: SpeedMultiplier): SpeedMultiplier => {
-    gameClock.battleSpeed = speed; gameOptions.battleSpeedMultiplier = speed;
-    if (battleRenderer) battleRenderer.setSpeedMultiplier(speed);
-    if (battleHUD) battleHUD.setSpeedMultiplier(speed);
-    void saveCurrentGame();
-    return speed;
-  };
-  cycleBattleSpeed = (): SpeedMultiplier => setBattleSpeed(gameClock.battleSpeed === 1 ? 2 : gameClock.battleSpeed === 2 ? 3 : 1);
-  setTextSpeed = (speed: GameOptions['textSpeed']): GameOptions['textSpeed'] => {
-    gameOptions.textSpeed = speed;
-    if (overworldHUD) overworldHUD.setTextSpeed(speed);
-    if (battleHUD) battleHUD.setTextSpeed(speed);
-    void saveCurrentGame();
-    return speed;
-  };
-  cycleTextSpeed = (): GameOptions['textSpeed'] => {
-    const speeds: Array<GameOptions['textSpeed']> = ['SLOW', 'MID', 'FAST', 'INSTANT'];
-    return setTextSpeed(speeds[(speeds.indexOf(gameOptions.textSpeed ?? 'MID') + 1) % speeds.length]);
-  };
-  cyclePlayerSpeed = (): SpeedMultiplier => {
-    const newSpeed = gameClock.cyclePlayerSpeed();
-    gameOptions.playerSpeedDefault = newSpeed;
-    bagUI.setSpeedMultiplier(newSpeed);
-    partyUI.setSpeedMultiplier(newSpeed);
-    modalRegistry.startMenuUI.setSpeedMultiplier(newSpeed);
-    if (overworldHUD) overworldHUD.updateSpeedDisplay(newSpeed);
-    eventBus.emit('player:speedChanged', { playerSpeed: newSpeed });
-    void saveCurrentGame();
-    return newSpeed;
-  };
+  const settings = createGameSettingsControls({
+    gameClock, gameOptions, audioManager, displayThemeManager, bagUI, partyUI, saveCurrentGame,
+    getStartMenuUI: () => modalRegistry.startMenuUI, getOverworldHUD: () => overworldHUD,
+    getBattleHUD: () => battleHUD, getBattleRenderer: () => battleRenderer,
+  });
+  const { setBattleSpeed, cycleBattleSpeed, setTextSpeed, cycleTextSpeed, cyclePlayerSpeed } = settings;
   modalRegistry = new OverworldModalRegistry({
     dayCareManager, kurtCraftingManager, bugContestManager, stadiumArenaManager, audioManager, gameClock, gameOptions,
     displayThemeManager, mapManager, missionManager, roamingManager, overworldItemManager, inventory,
@@ -311,59 +283,20 @@ async function bootstrap() {
     },
     cyclePlayerSpeed, cycleBattleSpeed, setBattleSpeed, cycleTextSpeed, setTextSpeed,
   });
-  const { boxManagementUI, townMapUI, ruinsPuzzleModalUI, dayCareModalUI, deptStoreElevatorUI, radioTowerQuizUI, startMenuUI } = modalRegistry;
+  const { boxManagementUI, townMapUI, deptStoreElevatorUI, radioTowerQuizUI, startMenuUI } = modalRegistry;
   const isAnyOverworldModalOpen = () => modalRegistry.isAnyModalOpen(() => gameState);
   bagUI.setSpeedMultiplier(gameClock.playerSpeed);
   partyUI.setSpeedMultiplier(gameClock.playerSpeed);
   startMenuUI.setSpeedMultiplier(gameClock.playerSpeed);
-  overworldHUD = new OverworldHUD('overworld-hud-container', {
-    onSpeedCycle: () => cyclePlayerSpeed(),
-    onMuteToggle: () => {
-      const m = audioManager.toggleMute();
-      gameOptions.muted = m;
-      void saveCurrentGame();
-      return m;
-    },
-    onMenuToggle: () => {
-      if (dayCareModalUI.isOpen()) return dayCareModalUI.close();
-      if (ruinsPuzzleModalUI.isOpen()) return ruinsPuzzleModalUI.close();
-      if (boxManagementUI.isOpen()) return boxManagementUI.close();
-      if (townMapUI.isOpen()) return townMapUI.close();
-      if (deptStoreElevatorUI.isOpen()) return deptStoreElevatorUI.close();
-      if (radioTowerQuizUI.isOpen()) return radioTowerQuizUI.close();
-      if (modalRegistry.closeStationModal()) return;
-      if (missionLogUI.isOpen()) return missionLogUI.hide();
-      if (partyUI.isOpen()) return partyUI.hide();
-      if (bagUI.isOpen()) return bagUI.hide();
-      startMenuUI.toggle();
-    },
-    onPartyOpen: () => { startMenuUI.closeAll(); bagUI.hide(); partyUI.open(); },
-    onBagOpen: () => { startMenuUI.closeAll(); partyUI.hide(); bagUI.open('ITEMS'); },
-    onMartOpen: () => { startMenuUI.closeAll(); partyUI.hide(); bagUI.openMart(); },
-    onSaveGame: () => { saveCurrentGame(); },
+  const hud = mountOverworldHud({
+    gameClock, gameOptions, audioManager, missionManager, roamingManager, modalRegistry, missionLogUI, partyUI, bagUI,
+    initialMapName: initialMap.name, bootLoadRepairs, cyclePlayerSpeed, saveCurrentGame,
     onInteract: () => { handleInteract(); },
     onRadarToggle: () => OverworldTickerCoordinator.toggleLiveItemfinderRadar(getTickerContext()),
     isModalOpen: isAnyOverworldModalOpen,
   });
-  overworldHUD.updateSpeedDisplay(gameClock.playerSpeed);
-  overworldHUD.setTouchControlStyle(gameOptions.touchControlStyle || 'DPAD');
-  if (gameOptions.gamepadActive !== undefined) overworldHUD.setGamepadVisible(gameOptions.gamepadActive);
-  overworldHUD.setTextSpeed(gameOptions.textSpeed ?? 'MID');
-  overworldHUD.updateMuteDisplay(audioManager.isMuted());
-  overworldHUD.updateRouteName(initialMap.name);
-  overworldHUD.updatePokegear(roamingManager.getAllRoamers());
-  overworldHUD.hide();
-  let pendingBootLoadToast = formatBootLoadRepairToast(bootLoadRepairs);
-  const flushBootLoadToast = () => {
-    if (!pendingBootLoadToast) return;
-    overworldHUD.showToast(pendingBootLoadToast);
-    pendingBootLoadToast = null;
-  };
-  missionManager.setCallbacks({
-    onMissionUnlocked: (m) => overworldHUD.showMissionToast(m.title, m.summary, 'unlocked'),
-    onMissionAdvanced: (m, s) => overworldHUD.showMissionToast(m.title, s.description, 'progress'),
-    onMissionCompleted: (m) => { BattleAudio.playOverworldSound('KEY_ITEM'); overworldHUD.showMissionToast(m.title, 'All objectives completed!', 'completed'); },
-  });
+  overworldHUD = hud.overworldHUD;
+  const { flushBootLoadToast } = hud;
   window.updateLoaderProgress?.(40, 'Mounting overworld engine...');
   const canvasContainer = (document.getElementById('canvas-container') || document.getElementById('game-container') || document.body) as HTMLElement;
   overworldRenderer = new OverworldRenderer();
@@ -462,31 +395,12 @@ async function bootstrap() {
     },
     onOptionsChanged: (opts) => {
       Object.assign(gameOptions, opts);
-      audioManager.setBgmVolume(opts.bgmVolume); audioManager.setSfxVolume(opts.soundVolume);
-      gameClock.playerSpeed = opts.playerSpeedDefault;
-      if (opts.battleSpeedMultiplier) setBattleSpeed(opts.battleSpeedMultiplier);
-      if (opts.textSpeed) setTextSpeed(opts.textSpeed);
-      if (opts.touchControlStyle) overworldHUD.setTouchControlStyle(opts.touchControlStyle);
-      if (opts.crtScanlines !== undefined) displayThemeManager.setCrtScanlines(opts.crtScanlines);
-      if (opts.gbcPalette) displayThemeManager.setPalette(opts.gbcPalette);
-      if (opts.lowHpBeepEnabled !== undefined) BattleAudio.setLowHpBeepEnabled(opts.lowHpBeepEnabled);
-      if (opts.chiptuneMode !== undefined) audioManager.setChiptuneMode(opts.chiptuneMode);
-      overworldHUD.updateSpeedDisplay(gameClock.playerSpeed);
-      bagUI.setSpeedMultiplier(gameClock.playerSpeed); partyUI.setSpeedMultiplier(gameClock.playerSpeed); startMenuUI.setSpeedMultiplier(gameClock.playerSpeed);
-      void saveCurrentGame();
+      settings.applyOptions(opts);
     },
   });
-  window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Shift' && !e.repeat && gameState === 'BATTLE') return battleHUD.triggerSpeedToggle();
-    if (gameState === 'OVERWORLD') {
-      if (e.defaultPrevented) return;
-      if (townMapUI.isOpen()) return townMapUI.handleKeyDown(e);
-      if (missionLogUI.isOpen()) return missionLogUI.handleKeyDown(e);
-      if (startMenuUI.isOpen()) return startMenuUI.handleKeyDown(e);
-      if (!isAnyOverworldModalOpen() && !overworldHUD.isDialogueOpen() && !isCutsceneLocked && !e.repeat) {
-        if (startMenuUI.handleOverworldShortcutKey(e.code, e.shiftKey)) e.preventDefault();
-      }
-    }
+  bindOverworldKeys({
+    getGameState: () => gameState, isCutsceneLocked: () => isCutsceneLocked, isAnyModalOpen: isAnyOverworldModalOpen,
+    battleHUD, overworldHUD, modalRegistry, missionLogUI,
   });
   const openPcStorage = () => boxManagementUI.open(playerParty, boxManager, { onSave: syncStorageAndSave, onClose: syncStorageAndSave });
   const openDeptElevatorModal = (id: string, onSel: (mapId: string) => void) =>
@@ -543,7 +457,6 @@ async function bootstrap() {
     openDeptElevatorModal,
     executeWarpTransition,
   });
-  const npcInteractionRouter = createDefaultNpcInteractionRouter();
   const getNpcInteractionContext = (): NpcInteractionContext => ({
     playerName, playerTrainerId, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
     player, npcsByMap, mapManager, gameClock, audioManager, missionManager, bugContestManager, dayCareManager,
@@ -569,24 +482,10 @@ async function bootstrap() {
     launchStadiumChallenge, runGuideGentWalkingTour, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle, triggerAzaleaRivalAmbush, triggerCherrygroveRivalAmbush,
     triggerSlowpokeWellGruntIntercept, setCutsceneLocked: (l) => { isCutsceneLocked = l; }, getCutsceneContext,
   });
-  const handleInteract = () => {
-    if (gameState !== 'OVERWORLD' || isCutsceneLocked || player.isMoving || overworldHUD.isDialogueOpen()) return;
-    const currentMap = mapManager.getCurrentMap();
-    if (!currentMap) return;
-    const { dx, dy } = GridPhysics.getDirectionDelta(player.direction);
-    const facingX = player.x + dx, facingY = player.y + dy;
-    const acrossX = player.x + dx * 2, acrossY = player.y + dy * 2;
-    const visibleWorldNpcs = populateWorldNpcs(currentMap);
-    for (let i = 0; i < visibleWorldNpcs.length; i++) {
-      const targetNpc = visibleWorldNpcs[i];
-      const npcWorldX = targetNpc.x + (targetNpc.worldOffsetX || 0), npcWorldY = targetNpc.y + (targetNpc.worldOffsetY || 0);
-      if ((npcWorldX === facingX && npcWorldY === facingY) || (targetNpc.talkAcrossCounter === true && npcWorldX === acrossX && npcWorldY === acrossY)) {
-        npcInteractionRouter.dispatch(targetNpc, currentMap, getNpcInteractionContext());
-        return;
-      }
-    }
-    if (FieldObstacleDispatcher.handleFieldAndBgInteraction(getFieldObstacleContext(), currentMap, facingX, facingY)) return;
-  };
+  const handleInteract = createInteractHandler({
+    getGameState: () => gameState, isCutsceneLocked: () => isCutsceneLocked, player, mapManager, overworldHUD,
+    populateWorldNpcs, getNpcInteractionContext, getFieldObstacleContext,
+  });
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => { document.hidden ? overworldRenderer.app.ticker.stop() : overworldRenderer.app.ticker.start(); });
   }

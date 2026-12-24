@@ -1187,3 +1187,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale.
 - [ ] Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept.
 - [ ] Live browser check of both features has not been performed.
+
+## `main.ts` headroom, 2026-12-24
+- [ ] The HUD options `onMuteToggle`, `onSpeedCycle` (by button), `onPartyOpen`, `onBagOpen`, `onMartOpen` and `onSaveGame` are passed in, but `OverworldHUDTemplate.ts` has no speed, mute, Party, Bag, Mart or Save button (speed still works with Shift). Moved unchanged.
+- [ ] Live browser check of the moved boot wiring has not been performed.
