@@ -544,18 +544,13 @@
     "extra": []
   },
   "pokemon_fan_club": {
-    "missing": [
-      "obj:npc@2,4",
-      "obj:npc@7,3"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@7,4"
     ]
   },
   "power_plant": {
-    "missing": [
-      "obj:npc@5,5"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@0,3",
       "obj:npc@18,13",
@@ -626,22 +621,6 @@
       "obj:npc@5,4"
     ]
   },
-  "route_1": {
-    "missing": [
-      "obj:npc@4,12"
-    ],
-    "extra": [
-      "obj:npc@4,11"
-    ]
-  },
-  "route_17": {
-    "missing": [
-      "obj:npc@6,80"
-    ],
-    "extra": [
-      "obj:npc@6,79"
-    ]
-  },
   "route_19": {
     "missing": [
       "obj:npc@11,17",
@@ -663,30 +642,6 @@
     "missing": [
       "obj:npc@11,16",
       "obj:npc@2,30"
-    ],
-    "extra": []
-  },
-  "route_24": {
-    "missing": [
-      "obj:npc@8,7"
-    ],
-    "extra": [
-      "obj:npc@11,8"
-    ]
-  },
-  "route_25": {
-    "missing": [
-      "obj:npc@46,10",
-      "obj:npc@46,9"
-    ],
-    "extra": [
-      "obj:npc@26,4",
-      "obj:npc@28,4"
-    ]
-  },
-  "route_28_steel_wing_house": {
-    "missing": [
-      "obj:npc@6,5"
     ],
     "extra": []
   },
@@ -786,14 +741,6 @@
     ],
     "extra": []
   },
-  "route_4": {
-    "missing": [
-      "obj:npc@9,8"
-    ],
-    "extra": [
-      "obj:npc@9,7"
-    ]
-  },
   "route_40_battle_tower_gate": {
     "missing": [
       "obj:npc@3,3"
@@ -814,14 +761,6 @@
       "obj:npc@10,15",
       "obj:npc@17,17",
       "obj:npc@5,27"
-    ]
-  },
-  "route_5_cleanse_tag_house": {
-    "missing": [
-      "obj:npc@2,5"
-    ],
-    "extra": [
-      "obj:npc@2,3"
     ]
   },
   "route_6": {
@@ -942,12 +881,6 @@
       "obj:npc@8,9",
       "obj:npc@9,3"
     ]
-  },
-  "trainer_house_b1f": {
-    "missing": [
-      "obj:npc@6,11"
-    ],
-    "extra": []
   },
   "union_cave_1f": {
     "missing": [

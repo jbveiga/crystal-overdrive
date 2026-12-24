@@ -437,6 +437,8 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'fast_ship_cabins_se_sse_captains_cabin_gentleman_cabin' || npcId === 'fast_ship_cabins_se_sse_captains_cabin_twin_cabin') return fastShipArrived;
   if (npcId === 'fast_ship_cabins_se_sse_captains_cabin_twin_2' || npcId === 'fast_ship_1f_gentleman_3') return !fastShipArrived;
   if (npcId === 'copycats_doll') return storyFlags.has('got_magnet_train_pass') || storyFlags.has('copycat_doll_returned') || storyFlags.has('EVENT_RETURNED_LOST_ITEM_TO_COPYCAT');
+  // maps__PokemonFanClub.asm: the doll leaves with the Lost Item.
+  if (npcId === 'pokemon_fan_club_clefairy_doll') return !storyFlags.has('got_lost_item_clefairy_doll');
   // maps__SaffronMagnetTrainStation.asm: EVENT_SAFFRON_TRAIN_STATION_POPULATION is cleared with the Machine Part.
   if (npcId === 'saffron_train_station_lass' || npcId === 'saffron_train_station_teacher') {
     return storyFlags.has('EVENT_RESTORED_POWER_TO_KANTO') || storyFlags.has('power_plant_restored');

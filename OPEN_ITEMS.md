@@ -1,5 +1,16 @@
 # Open items (noticed, not yet queued)
 
+## Rest-of-Kanto events, 2026-12-24
+- [ ] **Nine sea trainers still missing** (Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth): they stand on water, and `tests/MapData.test.ts:670` allows water only for `route_40`, `route_41`, `whirl_island*`, `cerulean_gym` and `lake_of_rage`. Needs a written test exception.
+- [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
+- [ ] Story scenes not built as standing people: rival at Mt. Moon `(7,3)`, Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`); the Monday-night Clefairy dance at Mt. Moon Square `(6,6)`, `(7,6)`.
+- [ ] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is not built: Forest only says the opening line.
+- [ ] The Trainer House opponent `(6,11)` only stands there; the daily battle is not built.
+- [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
+- [ ] Stand-in sprites: Clefairy doll and Bayleef (`miltank`), Fearow (`farfetchd`), Forest (`fat_man`), Trainer House opponent (`boy`).
+- [ ] Extras kept, to confirm: `fan_club_clefairy_guy` `(7,4)`; `hall_of_fame` `(4,2)`; `indigo_plateau_poke_center` `(14,4)`; `power_plant` `(0,3)`, `(8,9)`, `(18,13)`; `route_6` `(4,8)`, `(15,15)`; `vermilion_city` `(10,20)`; `vermilion_digletts_house` `(2,3)`; `vermilion_fishing_house` `(2,3)`; `vermilion_gym` `(2,8)`, `(2,16)`, `(5,12)`; `vermilion_port` `(8,11)`, `(12,10)`; `victory_road` `(4,28)`, `(16,33)`.
+- [ ] Live browser check not performed.
+
 ## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
 - [ ] **`world_maps.json` is out of step with `maps/dance_theater.json`.** At `(1,3)` and `(10,3)` the map file (which `MapManager` loads) has `0`, the bundle has `4`. `ledgesMatchOriginalCollision.test.ts` reads the bundle, so it passes while the game differs; running `scripts/build-world-maps.cjs` copies the `0` and makes it fail. The bundle entry was left as it was. Nothing checks that the two files agree.
 - [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.

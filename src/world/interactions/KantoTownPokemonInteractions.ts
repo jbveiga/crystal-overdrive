@@ -23,12 +23,19 @@ export const KANTO_TOWN_POKEMON_CRIES: Record<string, string> = {
   viridian_nickname_house_rattey: 'rattata',
 };
 
+/** The same for the Fan Club and the Route 28 house. */
+export const KANTO_EAST_POKEMON_CRIES: Record<string, string> = {
+  pokemon_fan_club_bayleef: 'bayleef',
+  route_28_steel_wing_house_fearow: 'fearow',
+};
+
 export function getKantoTownPokemonInteractions(): NpcInteractionRegistration[] {
+  const cries = { ...KANTO_TOWN_POKEMON_CRIES, ...KANTO_EAST_POKEMON_CRIES };
   return [
     {
-      npcIds: Object.keys(KANTO_TOWN_POKEMON_CRIES),
+      npcIds: Object.keys(cries),
       handler: (npc, _map, ctx) => {
-        BattleAudio.playCry(KANTO_TOWN_POKEMON_CRIES[npc.id]);
+        BattleAudio.playCry(cries[npc.id]);
         ctx.openDialogue(npc.pages ?? [], npc.speaker);
         return true;
       },
