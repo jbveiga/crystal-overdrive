@@ -4,7 +4,7 @@
  * @role Application Root Coordinator
  * @exports bootstrap
  * @layer core
- * @sections L1-7: Micro-Header & Types | L8-372: Core Implementation | L373-744: Public Interface & Exports
+ * @sections Bootstrap
  */
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
@@ -512,6 +512,7 @@ async function bootstrap() {
     cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty; cachedTickerContext.playerName = playerName;
     return cachedTickerContext;
   };
+  overworldRenderer.attachHealMachine(overworldHUD, mapManager, npcsByMap);
   const getFieldObstacleContext = (): FieldObstacleContext => ({
     playerName, playerTrainerId, playerParty, inventory, storyFlags, seenSpecies, caughtSpecies, player, mapManager, overworldItemManager,
     missionManager, visitedMaps, roamingManager,
