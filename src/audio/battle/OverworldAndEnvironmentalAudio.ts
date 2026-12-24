@@ -22,6 +22,7 @@ export type OverworldSoundCue =
   | 'PHONE_RING'
   | 'BUMP'
   | 'HEAL_JINGLE'
+  | 'HEAL_BALL'
   | 'ITEM_FOUND'
   | 'LEVEL_UP'
   | 'STADIUM_APPLAUSE'
@@ -252,6 +253,20 @@ export function playOverworldSound(type: OverworldSoundCue, helper: AudioHelperC
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.07);
+  } else if (type === 'HEAL_BALL') {
+    // One short blip as each ball is set on the healing machine
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(987.77, now);
+    osc.frequency.setValueAtTime(1318.51, now + 0.05);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    helper.bindAutoDisconnect(osc, gain);
+    osc.start(now);
+    osc.stop(now + 0.13);
   } else if (type === 'HEAL_JINGLE') {
     const jingleNotes = [
       { f: 659.25, t: 0, d: 0.11 },
