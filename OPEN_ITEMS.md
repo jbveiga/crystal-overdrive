@@ -70,13 +70,13 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Live browser check not performed.
 
 ## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
-- [ ] **`world_maps.json` is out of step with `maps/dance_theater.json`.** At `(1,3)` and `(10,3)` the map file (which `MapManager` loads) has `0`, the bundle has `4`. `ledgesMatchOriginalCollision.test.ts` reads the bundle, so it passes while the game differs; running `scripts/build-world-maps.cjs` copies the `0` and makes it fail. The bundle entry was left as it was. Nothing checks that the two files agree.
+- [x] **`world_maps.json` is out of step with `maps/dance_theater.json`.** (Fixed 2026-12-24: `dance_theater.json` `(1,3)` and `(10,3)` restored to walkable `0` so the Kimono Girls stage is reachable without a softlock, `world_maps.json` rebuilt to exact parity, and `tests/world/worldMapsBundleParity.test.ts` guards against any bundle vs `maps/*.json` drift.)
 - [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.
 - [x] Slot machines built (2026-12-24, `src/world/slotMachine.ts`, `src/ui/SlotMachineUI.ts`) at the 23 Celadon and 18 Goldenrod machines, from `engine/games/slot_machine.asm`.
 - [x] Card Flip built (2026-12-24, `src/world/cardFlip.ts`, `src/ui/CardFlipUI.ts`) at the 12 Celadon and 12 Goldenrod tiles, from `engine/games/card_flip.asm`.
 - [ ] Game Corner original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
 - [ ] Goldenrod's card tables are served from code (`scriptedCardFlipTable`), like its slot machines.
-- [ ] The soda can's `GAME_CORNER_SODA_CAN` action is in `maps/celadon_game_corner.json` (the file the game loads) but not yet in `world_maps.json`: add it there by hand (rebuilding the bundle trips the `dance_theater` mismatch above).
+- [x] The soda can's `GAME_CORNER_SODA_CAN` action is in `maps/celadon_game_corner.json` and now also in `world_maps.json` (2026-12-24, bundle rebuilt).
 - [ ] Card Flip presentation uses original `gfx/card_flip/` card portraits, board icons, and indicator lights (`public/assets/sprites/card_flip/`, extracted via `scripts/extract-card-flip-graphics.cjs`, 2026-12-24). Still open: coin-by-coin count, card flip sounds, and direct tap selection (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
@@ -147,7 +147,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
     - [ ] Original conditions not modelled: the Cianwood pharmacy sells only after the Secret Potion here (the original also sells before Jasmine explains); the Mt. Moon gramps are not switched by time of day.
     - [ ] Mail, Poké Doll, SlowpokeTail and TinyMushroom can be bought but have no special use. The 2F/3F/5F screen titles are unchanged. No live browser check yet.
   - [x] **Per-map wild encounter rates** (2026-12-24): `MapData.encounterRates` on 114 maps (`scripts/sync-encounter-rates.cjs`), used for grass, cave and water.
-  - **`dance_theater.json` and `world_maps.json` disagree** (older than this task): the map file has `(1,3)` / `(10,3)` as walkable `0`, the bundle the game loads keeps the original one-way hop `4` (`ledgesMatchOriginalCollision.test.ts` asserts it). Running `scripts/build-world-maps.cjs` copies the `0` into the bundle and fails that test; fix the map file, or restore that entry after a rebuild.
+  - [x] **`dance_theater.json` and `world_maps.json` disagree** (Fixed 2026-12-24: `dance_theater.json` `(1,3)` / `(10,3)` restored to canonical `4`, bundle rebuilt, guarded by `tests/world/worldMapsBundleParity.test.ts`.)
   - **Encounter chance, still not as the original**: Bug Contest long grass is 40% (ours uses the 20% normal-grass value everywhere in National Park; the grid does not mark long grass); Pokémon March / Ruins of Alph radio should double and Lullaby halve the rate (no radio music effect); ice tiles should give no encounters (not checked). `scripts/build-tin-tower*.cjs` rewrite their maps without `encounterRates`: rerun `sync-encounter-rates.cjs` after them (the dataset test catches it).
 - [ ] Live browser check of `ruins_of_alph_outside` tall-grass encounters has not been performed yet (verified via Vitest + `MapManager.rollWildEncounter`).
 
