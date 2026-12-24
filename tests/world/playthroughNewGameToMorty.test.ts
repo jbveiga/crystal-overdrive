@@ -13,7 +13,7 @@
  * NO internal shortcuts are used to set story flags. Every flag is earned by
  * walking to the NPC/trigger/warp and interacting through the real path.
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { FieldObstacleDispatcher } from '../../src/world/interactions/FieldObstacleDispatcher';
 import { BattleAudio } from '../../src/audio/BattleAudio';
 import { createHarness } from './playthroughHarness';
@@ -24,7 +24,30 @@ vi.spyOn(BattleAudio, 'playMenuSound').mockImplementation(() => {});
 vi.spyOn(BattleAudio, 'playWarpSound').mockImplementation(() => {});
 vi.spyOn(BattleAudio, 'playCry').mockImplementation(() => {});
 
+function createSeededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 describe('Playthrough: New Game through Badge 4 (Ecruteak / Fog Badge)', () => {
+  let randomSpy: ReturnType<typeof vi.spyOn>;
+  let nowSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    randomSpy = vi.spyOn(Math, 'random').mockImplementation(createSeededRandom(0x20261224));
+    nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1766577799000);
+  });
+
+  afterEach(() => {
+    randomSpy.mockRestore();
+    nowSpy.mockRestore();
+  });
+
   it('replays the story from players_house_2f to Morty and records every gate/blocker', async () => {
     const h = createHarness();
     const report: string[] = [];
