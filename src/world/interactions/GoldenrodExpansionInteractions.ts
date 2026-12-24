@@ -2,15 +2,15 @@
  * @fileoverview GoldenrodExpansionInteractions domain module implementation.
  * @module world/interactions/GoldenrodExpansionInteractions
  * @role GoldenrodExpansionInteractions Component
- * @exports getGoldenrodExpansionInteractions
+ * @exports GOLDENROD_PRIZE_MONS, getGoldenrodExpansionInteractions
  * @layer world
- * @sections L1-15: Micro-Header & Imports | L16-160: Quests & Trades | L161-320: Game Corner & Services
+ * @sections Imports | Game Corner prize catalog & texts | getGoldenrodExpansionInteractions (quests, trades, Game Corner & services)
  */
 
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
-import { hasCoinCaseItem } from './CeladonPrizeRoomInteractions';
+import { hasCoinCaseItem, runPrizeVendor } from './CeladonPrizeRoomInteractions';
 
 import {
   type SpecialtyShopItem,
@@ -20,6 +20,25 @@ import {
 } from './GoldenrodUndergroundInteractions';
 
 export { type SpecialtyShopItem, BITTER_HERB_SHOP_ITEMS, BARGAIN_SHOP_ITEMS };
+
+/** Repeatable coin menu, as in GoldenrodGameCornerPrizeMonVendorScript (maps__GoldenrodGameCorner.asm). */
+export const GOLDENROD_PRIZE_MONS = [
+  { speciesId: 'abra', label: 'ABRA', level: 5, cost: 100, moves: ['teleport'] },
+  { speciesId: 'cubone', label: 'CUBONE', level: 15, cost: 800, moves: ['growl', 'tailwhip', 'boneclub', 'headbutt'] },
+  { speciesId: 'wobbuffet', label: 'WOBBUFFET', level: 15, cost: 1500, moves: ['counter', 'mirrorcoat', 'safeguard', 'destinybond'] },
+] as const;
+
+const PRIZE_MON_TEXTS = {
+  intro: ['Welcome!', 'We exchange your game coins for fabulous prizes!'],
+  noCoinCase: "Oh? You don't have a COIN CASE.",
+  quit: 'OK. Please save your coins and come again!',
+  needCoins: 'Sorry! You need more coins.',
+  noRoom: "Sorry. You can't carry any more.",
+  confirm: (label: string): string => `${label}.\nIs that right?`,
+};
+
+/** ¥ per coin when paying money instead (added feature, not in the original). */
+const PRIZE_YEN_PER_COIN = 10;
 
 /**
  * GoldenrodExpansionInteractions — Gatehouse quests, Department store trades & services,
@@ -511,64 +530,20 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
       actions: ['GAME_CORNER_MON_PRIZE'],
       npcIds: ['game_corner_mon_clerk'],
       handler: (targetNpc, _map, ctx) => {
-        let prize: { flag: string; speciesId: string; level: number; moves: string[]; cost: number; name: string } | null = null;
-        if (!ctx.storyFlags.has('EVENT_GOT_GAME_CORNER_ABRA')) {
-          prize = { flag: 'EVENT_GOT_GAME_CORNER_ABRA', speciesId: 'abra', level: 5, moves: ['teleport'], cost: 100, name: 'ABRA' };
-        } else if (!ctx.storyFlags.has('EVENT_GOT_GAME_CORNER_CUBONE')) {
-          prize = { flag: 'EVENT_GOT_GAME_CORNER_CUBONE', speciesId: 'cubone', level: 15, moves: ['growl', 'tailwhip', 'boneclub', 'headbutt'], cost: 800, name: 'CUBONE' };
-        } else if (!ctx.storyFlags.has('EVENT_GOT_GAME_CORNER_WOBBUFFET')) {
-          prize = { flag: 'EVENT_GOT_GAME_CORNER_WOBBUFFET', speciesId: 'wobbuffet', level: 15, moves: ['counter', 'mirrorcoat', 'safeguard', 'destinybond'], cost: 1500, name: 'WOBBUFFET' };
-        }
-
-        if (!prize) {
-          ctx.openDialogue(
-            ['POKéMON PRIZE CLERK: You have already won all our rare POKéMON prizes! Congratulations!'],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        if (!ctx.inventory.items) ctx.inventory.items = {};
-        const coins = ctx.inventory.items['coins'] || 0;
-
-        if (coins < prize.cost && ctx.inventory.money < prize.cost * 10) {
-          ctx.openDialogue(
-            [`POKéMON PRIZE CLERK: You need ${prize.cost} coins to claim ${prize.name}!`],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        if (coins >= prize.cost) {
-          ctx.inventory.items['coins'] = coins - prize.cost;
-        } else {
-          ctx.inventory.money -= prize.cost * 10;
-        }
-
-        const mon = PokemonFactory.create(prize.speciesId, prize.level, prize.moves);
-        ctx.storyFlags.add(prize.flag);
-        BattleAudio.playOverworldSound('KEY_ITEM');
-        if (ctx.playerParty.length < 6) {
-          ctx.playerParty.push(mon);
-        } else if (ctx.boxManager) {
-          ctx.boxManager.deposit(mon);
-        } else if (ctx.playerBox) {
-          ctx.playerBox.push(mon);
-        }
-        ctx.seenSpecies?.add(prize.speciesId);
-        ctx.caughtSpecies?.add(prize.speciesId);
-
-        const monName = prize.name;
-        const monLvl = prize.level;
-        ctx.openDialogue(
-          [`POKéMON PRIZE CLERK: Here is your ${monName}! Take wonderful care of it!`],
-          targetNpc.speaker,
-          () => {
-            ctx.saveCurrentGame();
-            ctx.showToast(`🎁 Claimed ${monName} (Lv. ${monLvl}) prize!`);
-          }
-        );
-        return true;
+        const catalog = GOLDENROD_PRIZE_MONS.map((p) => ({ ...p, value: p.speciesId }));
+        return runPrizeVendor(targetNpc.speaker || '🎁 POKéMON PRIZE CLERK', ctx, catalog, {
+          texts: PRIZE_MON_TEXTS,
+          cashPrice: (prize) => prize.cost * PRIZE_YEN_PER_COIN,
+          hasRoom: () => ctx.playerParty.length < 6,
+          checkRoomBeforeConfirm: true,
+          grantPrize: (prize) => {
+            ctx.playerParty.push(PokemonFactory.create(prize.speciesId, prize.level, [...prize.moves]));
+            ctx.storyFlags.add(`EVENT_GOT_GAME_CORNER_${prize.label}`);
+            ctx.seenSpecies?.add(prize.speciesId);
+            ctx.caughtSpecies?.add(prize.speciesId);
+            return `🎁 Received ${prize.label} (Lv. ${prize.level}) as a prize!`;
+          },
+        });
       },
     },
 

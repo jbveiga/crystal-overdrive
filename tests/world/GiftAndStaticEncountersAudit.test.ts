@@ -257,10 +257,14 @@ describe('Gift Pokémon & Static Encounters vs pokecrystal_raw', () => {
         priorFlags.add('EVENT_GOT_GAME_CORNER_ABRA');
         priorFlags.add('EVENT_GOT_GAME_CORNER_CUBONE');
       }
+      // maps__GoldenrodGameCorner.asm: checkitem COIN_CASE, then a menu choice before givepoke.
+      let picks = 0;
       const { ctx } = makeMockCtx({
         storyFlags: priorFlags,
-        inventory: { money: 0, items: { coins: cost }, keyItems: [], badges: [], tms: [] },
-      });
+        inventory: { money: 0, items: { coins: cost }, keyItems: ['coin_case'], badges: [], tms: [] },
+        openMenuDialogue: (_p: string[], _s: unknown, _o: unknown, onSelect: (v: string) => void) =>
+          onSelect(picks++ === 0 ? speciesId : 'CANCEL'),
+      } as Partial<NpcInteractionContext>);
       const handled = router.dispatch(
         makeNpc('game_corner_mon_clerk', 'GAME_CORNER_MON_PRIZE'),
         dummyMap,

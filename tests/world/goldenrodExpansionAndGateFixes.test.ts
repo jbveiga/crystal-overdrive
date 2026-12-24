@@ -404,6 +404,10 @@ describe('TICKET-WORLD-GOLDENROD-EXPANSION-AND-GATE-FIXES-01: Full Verification 
 
       const monHandler = findHandler('game_corner_mon_clerk', 'GAME_CORNER_MON_PRIZE')!;
       mockContext.inventory!.items['coins'] = 200;
+      // maps__GoldenrodGameCorner.asm: the prize is chosen from a menu.
+      let picks = 0;
+      mockContext.openDialogue = (_p: string[], _s?: string, onClose?: () => void) => onClose?.();
+      mockContext.openMenuDialogue = (_p, _s, _o, onSelect) => onSelect(picks++ === 0 ? 'abra' : 'CANCEL');
       monHandler({ id: 'game_corner_mon_clerk', x: 9, y: 2, speaker: 'MON', progress: 0, isPlayer: false }, {} as any, mockContext as NpcInteractionContext);
       expect(mockContext.storyFlags!.has('EVENT_GOT_GAME_CORNER_ABRA')).toBe(true);
       expect(mockContext.playerParty!.some((p) => p.speciesId === 'abra')).toBe(true);

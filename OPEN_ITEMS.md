@@ -20,7 +20,11 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
 - Items and party: no way to give or take a held item; the party menu's EVOLVE teaches no moves.
 - [x] **Original phone caller gift items implemented (2026-12-24, `src/world/phoneCallerGifts.ts`, `src/world/interactions/PhoneCallerInteractions.ts`, `src/world/PokegearCalls.ts`, `tests/world/phoneCallerGifts.test.ts` 14/14):** All 10 original pokecrystal gift callers (Beverly, Jose, Wade, Gina, Alan, Dana, Derek, Tully, Tiffany, Wilton) register after defeat (with Marill/Pikachu checks for Beverly/Derek), ring via `pickPokegearCall` with original item odds/weights (including Wade's 4 berries, Wilton's 3 balls, and 1/2→1/11 repeat odds for Gina/Alan/Dana/Tully/Tiffany), and hand over their gift items on talk with pack-full protection. Live browser check not performed.
 - [x] Breeding: the Day Care follows the original gender rule (2026-12-24).
-- Goldenrod Game Corner: each prize Pokémon is given once, in order, with a money fallback, instead of a repeatable coin menu.
+- [x] Goldenrod Game Corner Pokémon counter: the original repeatable menu (ABRA 100, CUBONE 800, WOBBUFFET 1500), refused with a full party (2026-12-24, `tests/world/goldenrodPrizeMonCounter.test.ts`). Live browser check not performed.
+  - [ ] **Extra to confirm**: when coins are short, the player may still pay ¥10 per coin (asked YES/NO, NO by default).
+  - [ ] **Extras to confirm (removed for the original behaviour)**: the once-only, in-order prizes with their "already won all our prizes" line, and sending the prize to the PC when the party was full.
+  - [ ] Differences left: no nickname prompt (`GivePoke` asks), no new Pokédex entry screen (`GameCornerPrizeMonCheckDex`), a stand-in sound for `SFX_TRANSACTION`, and the Pokémon is handed over as "Here you go!" opens, not after it.
+  - [ ] The TM counter is still not the original menu (next missing TM, ¥5,500 and one-time 500-coin paths).
 - Systems: swarms, per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
 - People and objects: Union Cave trainers, 3 warehouse item balls, some Strength boulders (see "Strength boulders, trainers and warehouse items, 2026-12-24"), the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 

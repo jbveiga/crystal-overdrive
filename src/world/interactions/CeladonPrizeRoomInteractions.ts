@@ -2,9 +2,9 @@
  * @fileoverview Celadon Game Corner Prize Room Pokémon and TM vendor interactions.
  * @module world/interactions/CeladonPrizeRoomInteractions
  * @role Repeatable coin-for-Pokémon and coin-for-TM prize exchanges matching scripts/pokecrystal_raw/maps__CeladonGameCornerPrizeRoom.asm
- * @exports CeladonPrizeMonSpec, CELADON_PRIZE_MONS, CeladonPrizeTmSpec, CELADON_PRIZE_TMS, handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor, getCeladonPrizeRoomInteractions
+ * @exports CeladonPrizeMonSpec, CELADON_PRIZE_MONS, CeladonPrizeTmSpec, CELADON_PRIZE_TMS, handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor, getCeladonPrizeRoomInteractions, runPrizeVendor, hasCoinCaseItem, handleGameCornerMachine
  * @layer world
- * @sections L1-14: Micro-Header & Imports | L16-66: Types & Prize Catalogs | L68-186: Shared Prize Vendor Menu Loop | L188-237: Pokémon & TM Vendor Handlers | L239-255: Interaction Registration
+ * @sections L1-14: Micro-Header & Imports | L16-66: Types & Prize Catalogs | L68-230: Coin Case, machines & shared prize loop | L232-275: Pokémon & TM Vendor Handlers | L277-292: Interaction Registration
  */
 
 import type { GridEntity } from '../GridPhysics';
@@ -86,7 +86,17 @@ interface PrizeMenuEntry {
   cost: number;
 }
 
-function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
+const CELADON_TEXTS = {
+  intro: ['Welcome!', 'We exchange your coins for fabulous prizes!'],
+  noCoinCase: "Oh? You don't have a COIN CASE.",
+  quit: 'Oh. Please come back with coins!',
+  needCoins: "You don't have enough coins.",
+  noRoom: 'You have no room for it.',
+  confirm: (label: string): string => `OK, so you wanted a ${label}?`,
+};
+
+/** The counter loop shared by the Celadon and Goldenrod prize vendors. */
+export function runPrizeVendor<T extends PrizeMenuEntry>(
   speaker: string,
   ctx: CeladonPrizeVendorContext,
   catalog: readonly T[],
@@ -94,8 +104,12 @@ function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
     hasRoom: (prize: T) => boolean;
     checkRoomBeforeConfirm: boolean;
     grantPrize: (prize: T) => string;
+    texts?: typeof CELADON_TEXTS;
+    /** Added feature: a money price offered when the coins are short. */
+    cashPrice?: (prize: T) => number;
   }
 ): boolean {
+  const texts = options.texts ?? CELADON_TEXTS;
   const hasCoinCase = hasCoinCaseItem(ctx);
 
   const openPrizeMenuLoop = (): void => {
@@ -126,41 +140,43 @@ function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
       menuOptions,
       (selected) => {
         if (!selected || selected === 'CANCEL') {
-          ctx.openDialogue(['Oh. Please come back with coins!'], speaker);
+          ctx.openDialogue([texts.quit], speaker);
           return;
         }
 
         const prize = catalog.find((p) => p.value === selected);
         if (!prize) {
-          ctx.openDialogue(['Oh. Please come back with coins!'], speaker);
+          ctx.openDialogue([texts.quit], speaker);
           return;
         }
 
         if (!ctx.inventory.items) ctx.inventory.items = {};
         const coins = ctx.inventory.items['coins'] || 0;
-        if (coins < prize.cost) {
-          ctx.openDialogue(["You don't have enough coins."], speaker);
+        const cash = coins < prize.cost ? options.cashPrice?.(prize) : undefined;
+        if (coins < prize.cost && (cash === undefined || ctx.inventory.money < cash || !ctx.openChoiceDialogue)) {
+          ctx.openDialogue([texts.needCoins], speaker);
           return;
         }
 
         if (options.checkRoomBeforeConfirm && !options.hasRoom(prize)) {
-          ctx.openDialogue(['You have no room for it.'], speaker);
+          ctx.openDialogue([texts.noRoom], speaker);
           return;
         }
 
         const completePurchase = (): void => {
           if (!ctx.inventory.items) ctx.inventory.items = {};
           const latestCoins = ctx.inventory.items['coins'] || 0;
-          if (latestCoins < prize.cost) {
-            ctx.openDialogue(["You don't have enough coins."], speaker);
+          if (cash === undefined ? latestCoins < prize.cost : ctx.inventory.money < cash) {
+            ctx.openDialogue([texts.needCoins], speaker);
             return;
           }
           if (!options.hasRoom(prize)) {
-            ctx.openDialogue(['You have no room for it.'], speaker);
+            ctx.openDialogue([texts.noRoom], speaker);
             return;
           }
 
-          ctx.inventory.items['coins'] = latestCoins - prize.cost;
+          if (cash === undefined) ctx.inventory.items['coins'] = latestCoins - prize.cost;
+          else ctx.inventory.money -= cash;
           const toastMessage = options.grantPrize(prize);
           BattleAudio.playOverworldSound('KEY_ITEM');
 
@@ -173,15 +189,18 @@ function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
 
         if (ctx.openChoiceDialogue) {
           ctx.openChoiceDialogue(
-            [`OK, so you wanted a ${prize.label}?`],
+            cash === undefined
+              ? [texts.confirm(prize.label)]
+              : [texts.needCoins, `Pay ¥${cash} for ${prize.label} instead?`],
             speaker,
             (choice) => {
               if (choice !== 'YES') {
-                ctx.openDialogue(['Oh. Please come back with coins!'], speaker);
+                ctx.openDialogue([texts.quit], speaker);
                 return;
               }
               completePurchase();
-            }
+            },
+            cash === undefined ? undefined : { defaultChoice: 'NO' }
           );
         } else {
           completePurchase();
@@ -191,11 +210,11 @@ function runCeladonPrizeVendor<T extends PrizeMenuEntry>(
   };
 
   ctx.openDialogue(
-    ['Welcome!', 'We exchange your coins for fabulous prizes!'],
+    texts.intro,
     speaker,
     () => {
       if (!hasCoinCase) {
-        ctx.openDialogue(["Oh? You don't have a COIN CASE."], speaker);
+        ctx.openDialogue([texts.noCoinCase], speaker);
         return;
       }
       openPrizeMenuLoop();
@@ -215,7 +234,7 @@ export function handleCeladonPrizeMonVendor(
   const speaker = targetNpc.speaker || '🎩 PRIZE CLERK';
   const catalog = CELADON_PRIZE_MONS.map((p) => ({ ...p, value: p.speciesId }));
 
-  return runCeladonPrizeVendor(speaker, ctx, catalog, {
+  return runPrizeVendor(speaker, ctx, catalog, {
     hasRoom: () => ctx.playerParty.length < 6,
     checkRoomBeforeConfirm: true,
     grantPrize: (prize) => {
@@ -238,7 +257,7 @@ export function handleCeladonPrizeTmVendor(
 ): boolean {
   const catalog = CELADON_PRIZE_TMS.map((tm) => ({ ...tm, value: tm.tmId }));
 
-  return runCeladonPrizeVendor(speaker || '🎩 PRIZE CLERK', ctx, catalog, {
+  return runPrizeVendor(speaker || '🎩 PRIZE CLERK', ctx, catalog, {
     hasRoom: (prize) => {
       const tms = ctx.inventory.tms || [];
       return !tms.includes(prize.tmId);
