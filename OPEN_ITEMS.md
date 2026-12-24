@@ -21,7 +21,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
 - Breeding: Day Care ignores gender.
 - Goldenrod Game Corner: each prize Pokémon is given once, in order, with a money fallback, instead of a repeatable coin menu.
 - Systems: swarms, per-town marts, per-map encounter rates, slot machines and card flip, radio broadcasts, move deleter/tutor, Lucky Number, Pokérus, Magikarp measuring (not re-checked), Daisy's grooming, Forest's trade, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
-- People and objects: 9 sea trainers (Routes 19, 20, 21), Union Cave trainers, 3 warehouse item balls, Strength boulders, the rest of `tests/world/originalMapEventsBaseline.json` (`missing`).
+- People and objects: Union Cave trainers, 3 warehouse item balls, Strength boulders, the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 
 ### 3. Cosmetic (looks or wording)
 Stand-in sprites; placeholder or non-original lines (gym leaders, door guards, Santos's item); literal `<PLAYER>` on the Blackthorn Gym statues; missing animations, weather and screen effects; no day/night colours on Battle Tower Outside or on people; Battle HUD badges for screens; elevator title in Celadon; `bgm_battle_tower_lobby` not synthesized.
@@ -44,7 +44,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Extras to confirm with the user (ticked lists below were superseded, not approved): the `extra` arrays of `tests/world/originalMapEventsBaseline.json` (152), the people in `lavender_radio_tower_1f` (not scanned) and Giovanni's Master Ball.
 
 ## Rest-of-Kanto events, 2026-12-24
-- [ ] **Nine sea trainers still missing** (Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth): they stand on water, and `tests/MapData.test.ts:670` allows water only for `route_40`, `route_41`, `whirl_island*`, `cerulean_gym` and `lake_of_rage`. Needs a written test exception.
+- [x] **Nine sea trainers added** (2026-12-24, `src/world/npcs/originalKantoSeaNpcs.ts`, `tests/world/kantoSeaTrainers.test.ts` 12/12): Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth. Fixed `NpcMovementType` import from `../GridPhysics` (was `../../types/game`). `route_19`, `route_20`, `route_21` added to water-NPC allowlists in `tests/MapData.test.ts` and `tests/world/mapEntityInvariants.test.ts`. Live browser check not performed.
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
 - [ ] Story scenes not built as standing people: rival at Mt. Moon `(7,3)`, Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`); the Monday-night Clefairy dance at Mt. Moon Square `(6,6)`, `(7,6)`.
 - [ ] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is not built: Forest only says the opening line.
@@ -1039,7 +1039,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 
 ## Rest of Kanto and Silver Cave map events, 2026-12-23
 - [x] Added 12 people (4 of them trainers) and 48 signs from the original maps. Silver Cave already had no difference in the baseline.
-- [ ] **9 swimmer trainers are not added** (Route 19: Jerome, Harold, Tucker, Dawn; Route 20: Cameron, Lori, Nicole; Route 21: Seth, Nikki). The original puts them on water, and `tests/world/mapEntityInvariants.test.ts` allows water people only on Routes 40/41, Cerulean Gym and Whirl Islands. Adding them needs a written exception to add `route_19`, `route_20`, `route_21` to its `allowsWater` list.
+- [x] **9 swimmer trainers added** (Route 19: Jerome, Harold, Tucker, Dawn; Route 20: Cameron, Lori, Nicole; Route 21: Seth, Nikki) in `src/world/npcs/originalKantoSeaNpcs.ts`, with `route_19`, `route_20`, `route_21` added to water-NPC allowlists in `tests/MapData.test.ts` and `tests/world/mapEntityInvariants.test.ts`. Tested in `tests/world/kantoSeaTrainers.test.ts` (2026-12-24). Live browser check not performed.
 - [ ] Lavender Radio Tower 1F signs 11,0 and 5,0 are not added: in our collision grid the only tile in front of each is a wall, so they could not be read. The parity test does not scan this map (`LavRadioTower1F.asm` is not in `scripts/pokecrystal_raw`). Its receptionist, gentleman and music director already stand on other tiles.
 - [ ] Still missing in the baseline:
   - No sprite: Fan Club Clefairy doll (`pokemon_fan_club` 2,4) and Bayleef (7,3), Celebrity's Fearow (`route_28_steel_wing_house` 6,5).
@@ -1096,7 +1096,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] Added Copycat's monster doll (`copycats_house_2f` 2,1, original text; `slowpoke` stand-in sprite). Skipped 5 entries with a reason (Copycat's Clefairy doll, Mt. Moon rival, the two Mt. Moon Square Clefairies, Victory Road rival). Parity baseline: **112 missing** (78 people, 31 signs, 3 item balls) and **152 extra** on 94 maps (was 118 / 152 on 96).
 - [ ] **Not built (the skips do not cover a missing feature):** the Mt. Moon rival battle and the Monday-night Clefairy dance (which also reveals the Moon Stone in the original).
 - [ ] **11 Kanto people still missing:**
-  - 9 swimmer trainers (Routes 19, 20, 21): they stand on water; needs a written exception to add `route_19`, `route_20`, `route_21` to `allowsWater` in `tests/world/mapEntityInvariants.test.ts`.
+  - 9 swimmer trainers (Routes 19, 20, 21): **done (2026-12-24)** — added in `src/world/npcs/originalKantoSeaNpcs.ts` with `route_19`, `route_20`, `route_21` added to water-NPC allowlists.
   - Copycat's bird doll (`copycats_house_2f` 7,1): a blocked tile; the same test requires people on walkable tiles.
   - Vermilion Port gangway sailor (7,17): our boarding warp is on that tile, so a person there would block the ship.
 - [ ] **Extras to confirm, Kanto** (none removed):

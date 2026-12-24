@@ -667,7 +667,14 @@ describe('MapData & Authentic Tile Integrity', () => {
         const gy = npc.gridY ?? npc.y;
         const tileVal = mapData.collisionGrid[gy * mapData.width + gx];
         const allowedTiles =
-          mapId === 'route_40' || mapId === 'route_41' || mapId.includes('whirl_island') || mapId === 'cerulean_gym' || mapId === 'lake_of_rage'
+          mapId === 'route_40' ||
+          mapId === 'route_41' ||
+          mapId === 'route_19' ||
+          mapId === 'route_20' ||
+          mapId === 'route_21' ||
+          mapId.includes('whirl_island') ||
+          mapId === 'cerulean_gym' ||
+          mapId === 'lake_of_rage'
             ? [0, 2, 3]
             : [0, 2];
         expect(

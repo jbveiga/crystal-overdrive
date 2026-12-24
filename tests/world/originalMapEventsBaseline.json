@@ -443,30 +443,6 @@
       "obj:npc@5,4"
     ]
   },
-  "route_19": {
-    "missing": [
-      "obj:npc@11,17",
-      "obj:npc@13,28",
-      "obj:npc@8,23",
-      "obj:npc@9,23"
-    ],
-    "extra": []
-  },
-  "route_20": {
-    "missing": [
-      "obj:npc@12,13",
-      "obj:npc@45,13",
-      "obj:npc@52,8"
-    ],
-    "extra": []
-  },
-  "route_21": {
-    "missing": [
-      "obj:npc@11,16",
-      "obj:npc@2,30"
-    ],
-    "extra": []
-  },
   "route_29": {
     "missing": [],
     "extra": [
