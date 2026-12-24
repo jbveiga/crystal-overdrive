@@ -31,7 +31,7 @@ export interface FieldObstacleContext {
   showToast: (msg: string) => void; openPcStorage: () => void;
   openTownMap: (mapId: string, visited: Set<string>, roamers: any) => void;
   openRuinsPuzzleModal: (callbacks: { onSolve: (puzzleId: string) => void; onClose: () => void }) => void;
-  handleRuinsPuzzleSolve: (puzzleId: string) => void; openMart: (martId?: string) => void; healPlayerParty: (playAnim?: boolean) => void;
+  handleRuinsPuzzleSolve: (puzzleId: string) => void; openMart: (martId?: string, stock?: import('../core/martStock').MartId) => void; healPlayerParty: (playAnim?: boolean) => void;
   playHealingAnimation: (partyCount: number) => void; playFieldRestAnimation: () => void;
   playFlashEffect: () => void; playCutSlashEffect: (x: number, y: number) => void;
   addOverworldItemToInventory: (itemId: string) => void; removeItemBall: (eventFlag: string) => void;
@@ -130,7 +130,7 @@ export interface NpcInteractionContext {
   showToast: (msg: string) => void; healPlayerParty: (playAnim?: boolean) => void;
   playHealingAnimation: (partyCount?: number, onComplete?: () => void) => void;
   playFieldRestAnimation: (onComplete?: () => void) => void; saveCurrentGame: () => void;
-  openMart: (martId?: string) => void; openPcStorage: () => void; openTownMap: (mapId: string, visited: Set<string>, roamers: any) => void;
+  openMart: (martId?: string, stock?: import('../core/martStock').MartId) => void; openPcStorage: () => void; openTownMap: (mapId: string, visited: Set<string>, roamers: any) => void;
   addOverworldItemToInventory: (itemId: string) => void; renderMap?: (map: MapData) => void;
   syncMapOverworldItems?: (map: MapData) => void; setSurfEnabled?: (enabled: boolean) => void;
   openDayCareModal: () => void; openNamingModal: (title: string, defaultName: string, onConfirm: (name: string) => void) => void;

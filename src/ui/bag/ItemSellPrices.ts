@@ -2,7 +2,7 @@
  * @fileoverview Poké Mart sell prices (half the buy price) and sellable-stock helpers.
  * @module ui/bag/ItemSellPrices
  * @role ItemSellPrices Catalog
- * @exports normalizeSellId, getSellPrice, getSellableStock, removeSellable, getSellableTms, removeSellableTm, SellEntry
+ * @exports getBuyPrice, normalizeSellId, getSellPrice, getSellableStock, removeSellable, getSellableTms, removeSellableTm, SellEntry
  * @layer ui
  */
 
@@ -63,6 +63,8 @@ const UNSTOCKED_BUY_PRICES: Record<string, number> = {
   'up-grade': 2100, 'berserk-gene': 200, 'amulet-coin': 100, charcoal: 9800, 'mystic-water': 100, 'miracle-seed': 100, blackglasses: 100,
   'soft-sand': 100, 'sharp-beak': 100, 'pink-bow': 100, 'black-belt': 100, 'hard-stone': 100,
   'poison-barb': 100, 'spell-tag': 100, magnet: 100, nevermeltice: 100, 'flower-mail': 50,
+  // Shop-only goods
+  'poke-doll': 1000, slowpoketail: 9800, 'surf-mail': 50, litebluemail: 50, portraitmail: 50, 'lovely-mail': 50,
   // Kurt's Apricorn balls
   'level-ball': 150, 'lure-ball': 150, 'moon-ball': 150, 'friend-ball': 150, 'heavy-ball': 150,
   'love-ball': 150,
@@ -93,7 +95,9 @@ export function normalizeSellId(rawId: string): string {
   return ID_ALIASES[norm] ?? norm;
 }
 
-function getBuyPrice(rawId: string): number {
+export function getBuyPrice(rawId: string): number {
+  const tm = /^TM(\d\d)$/.exec(rawId);
+  if (tm) return TM_BUY_PRICES[Number(tm[1]) - 1] ?? 0;
   return BUY_PRICES.get(normalizeSellId(rawId)) ?? 0;
 }
 

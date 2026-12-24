@@ -20,6 +20,8 @@ import {
   type BagInventory,
 } from './BagItemCatalogs';
 import { PokeMartSellRenderer } from './PokeMartSellRenderer';
+import { renderMartStock } from './MartStockSection';
+import { MART_STOCK, type MartId } from '../../core/martStock';
 
 export interface MartRendererContext {
   container: HTMLElement;
@@ -29,6 +31,8 @@ export interface MartRendererContext {
   onInventoryChanged?: () => void;
   reRender: () => void;
   martId?: string;
+  /** The clerk's original list; anything else the counter sold before follows it. */
+  stock?: MartId;
 }
 
 export class PokeMartRenderer {
@@ -80,7 +84,8 @@ export class PokeMartRenderer {
   }
 
   public static renderMartTab(ctx: MartRendererContext): void {
-    const { container, inventory, updateHeaderDisplay, showFeedback, onInventoryChanged, reRender, martId } = ctx;
+    const { container, inventory, updateHeaderDisplay, showFeedback, onInventoryChanged, reRender, martId, stock } = ctx;
+    const listed: ReadonlySet<string> = new Set(stock ? MART_STOCK[stock] : []);
     container.innerHTML = '';
 
     if (!inventory.items) {
@@ -94,7 +99,13 @@ export class PokeMartRenderer {
       martId === 'celadon_dept_store_6f';
     if (!isVendingMachine) PokeMartSellRenderer.renderModeBar(ctx, 'BUY');
 
-    const renderMedSection = (items: MedicineItemDef[], headerTitle: string) => {
+    if (stock) renderMartStock(ctx, stock);
+    // These counters had no shop screen before the original lists: nothing else to keep there.
+    if (stock && /^(cianwood_pharmacy|mahogany_mart|mount_moon_gift_shop)$/.test(martId ?? '')) return;
+
+    const renderMedSection = (all: MedicineItemDef[], headerTitle: string) => {
+      const items = all.filter((m) => !listed.has(m.id));
+      if (items.length === 0) return;
       const header = document.createElement('div');
       header.style.cssText =
         "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 4px; letter-spacing: 0.5px;";
@@ -183,7 +194,7 @@ export class PokeMartRenderer {
 
       if (!inventory.tms) inventory.tms = [];
 
-      for (const tm of DEPT_STORE_5F_TM_CATALOG) {
+      for (const tm of DEPT_STORE_5F_TM_CATALOG.filter((t) => !listed.has(t.id))) {
         const isOwned = inventory.tms.includes(tm.id);
         const card = document.createElement('div');
         card.style.cssText = CARD_STYLE;
@@ -274,7 +285,7 @@ export class PokeMartRenderer {
     repelHeader.innerText = '🛡️ FIELD REPELS (WARD OFF WILD POKÉMON)';
     container.appendChild(repelHeader);
 
-    for (const repel of MART_REPEL_CATALOG) {
+    for (const repel of MART_REPEL_CATALOG.filter((r) => !listed.has(r.id))) {
       const ownedCount = inventory.items[repel.id] ?? 0;
       const card = document.createElement('div');
       card.style.cssText = CARD_STYLE;
@@ -330,7 +341,7 @@ export class PokeMartRenderer {
     container.appendChild(ballHeader);
 
     // Only render available balls unlocked by badge count (completely hide locked items)
-    const availableBalls = MART_POKEBALL_CATALOG.filter((item) => currentBadges >= item.requiredBadges);
+    const availableBalls = MART_POKEBALL_CATALOG.filter((item) => currentBadges >= item.requiredBadges && !listed.has(item.id));
 
     for (const item of availableBalls) {
       const ownedCount = inventory.balls[item.id] ?? 0;

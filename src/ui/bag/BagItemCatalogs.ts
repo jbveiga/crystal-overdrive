@@ -582,10 +582,17 @@ export const ITEM_DISPLAY_NAMES: Record<string, string> = {
   'pnk-apricorn': 'Pnk Apricorn',
 };
 
+/** Goods only the per-town mart lists sell (nothing else in the game grants them). */
+const SHOP_ONLY_NAMES: Record<string, string> = {
+  'poke-doll': 'Poké Doll', slowpoketail: 'SlowpokeTail', 'tiny-mushroom': 'TinyMushroom',
+  'surf-mail': 'Surf Mail', litebluemail: 'LiteBlue Mail', portraitmail: 'Portrait Mail', 'lovely-mail': 'Lovely Mail',
+};
+
 export function formatBagItemName(itemId: string): string {
   const norm = itemId.toLowerCase().replace(/[\s_]+/g, '-');
   return (
     ITEM_DISPLAY_NAMES[norm] ??
+    SHOP_ONLY_NAMES[norm] ??
     norm.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
   );
 }
