@@ -20,6 +20,7 @@ import {
   resolveWarpTransition,
 } from './map/MapClassificationAndWarpRules';
 import { MapEncounterAndSpatialLookup } from './map/MapEncounterAndSpatialLookup';
+import { getGrassSwarm } from './swarms';
 
 export interface WildEncounterResult {
   speciesId: string;
@@ -510,9 +511,9 @@ export class MapManager {
     isCaveOrRuins: boolean = false,
     isWater: boolean = false,
     timeOfDay: 'MORNING' | 'DAY' | 'NIGHT' = 'DAY',
-    isBugContest: boolean = false
+    isBugContest: boolean = false,
+    rates: MapData['encounterRates'] = this.currentMap?.encounterRates
   ): number {
-    const rates = this.currentMap?.encounterRates;
     const percent = isBugContest ? 20 : isWater ? rates?.water : rates?.grass?.[timeOfDay];
     const modeCap = this.getModeCap(isCaveOrRuins);
     if (percent === undefined) return modeCap;
@@ -546,12 +547,13 @@ export class MapManager {
     isCaveOrRuins: boolean = false,
     isWater: boolean = false,
     timeOfDay?: 'MORNING' | 'DAY' | 'NIGHT',
-    isBugContest: boolean = false
+    isBugContest: boolean = false,
+    rates?: MapData['encounterRates']
   ): number {
     if (this.repelStepsRemaining > 0 || this.graceStepsRemaining > 0 || stepAfterGrace <= 0) {
       return 0;
     }
-    const maxCap = this.getMaxEncounterCap(isCaveOrRuins, isWater, timeOfDay, isBugContest);
+    const maxCap = this.getMaxEncounterCap(isCaveOrRuins, isWater, timeOfDay, isBugContest, rates);
     const scale = maxCap / MapManager.GRASS_CAP_NORMAL;
     if (stepAfterGrace === 1) return Number((0.02 * scale).toFixed(5));
     if (stepAfterGrace === 2) return Number((0.035 * scale).toFixed(5));
@@ -571,10 +573,21 @@ export class MapManager {
     rng: () => number = Math.random,
     timeOfDay?: 'MORNING' | 'DAY' | 'NIGHT',
     isBugContestActive: boolean = false,
-    hasCleanseTag: boolean = false
+    hasCleanseTag: boolean = false,
+    storyFlags?: ReadonlySet<string>
   ): WildEncounterResult | null {
+    // A swarm replaces the map's whole land table, rate included (engine/overworld/wildmons.asm).
+    let currentMap = this.currentMap;
+    const swarm = currentMap ? getGrassSwarm(currentMap.id, storyFlags) : undefined;
+    if (currentMap && swarm) {
+      currentMap = {
+        ...currentMap,
+        grassEncounters: swarm.slots,
+        encounterRates: { ...currentMap.encounterRates, grass: swarm.rates },
+      };
+    }
     return MapEncounterAndSpatialLookup.rollWildEncounter({
-      currentMap: this.currentMap,
+      currentMap,
       tileType,
       activeRoamerSpeciesId,
       rng,
@@ -590,7 +603,8 @@ export class MapManager {
           isCave,
           tileType === 3,
           timeOfDay,
-          isBugContestActive && tileType !== 3 && this.currentMap?.id === 'national_park'
+          isBugContestActive && tileType !== 3 && this.currentMap?.id === 'national_park',
+          currentMap?.encounterRates
         ),
       setGraceAndStepState: (grace, steps) => {
         this.graceStepsRemaining = grace;

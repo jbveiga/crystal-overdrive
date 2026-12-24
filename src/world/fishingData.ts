@@ -129,10 +129,14 @@ export function rollFishing(
   rod: FishingRod,
   roll: number,
   timeOfDay: FishingTimeOfDay,
-  biteRoll?: number
+  biteRoll?: number,
+  qwilfishSwarm: boolean = false
 ): FishingEncounterResult | null {
-  const groupName = getFishingGroupForMap(mapId);
-  if (!groupName || groupName === 'none') return null;
+  const mapGroup = getFishingGroupForMap(mapId);
+  if (!mapGroup || mapGroup === 'none') return null;
+  // GetFishGroupIndex (engine/events/fish.asm): the swarm swaps only FISHGROUP_QWILFISH.
+  // FISHSWARM_REMORAID is never set by any script, so that table stays unused.
+  const groupName = qwilfishSwarm && mapGroup === 'qwilfish' ? 'qwilfish_swarm' : mapGroup;
 
   const group = FISHING_DATA.groups[groupName];
   if (!group) return null;

@@ -25,7 +25,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
   - [ ] **Extras to confirm (removed for the original behaviour)**: the once-only, in-order prizes with their "already won all our prizes" line, and sending the prize to the PC when the party was full.
   - [ ] Differences left: no nickname prompt (`GivePoke` asks), no new Pokédex entry screen (`GameCornerPrizeMonCheckDex`), a stand-in sound for `SFX_TRANSACTION`, and the Pokémon is handed over as "Here you go!" opens, not after it.
   - [ ] The TM counter is still not the original menu (next missing TM, ¥5,500 and one-time 500-coin paths).
-- Systems: swarms, per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
+- Systems: per-town marts, slot machines and card flip, radio broadcasts, Lucky Number, Trainer House daily battle, Mt. Moon rival, Clefairy dance.
 - People and objects: Union Cave trainers, 3 warehouse item balls, some Strength boulders (see "Strength boulders, trainers and warehouse items, 2026-12-24"), the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 
 ### 3. Cosmetic (looks or wording)
@@ -130,7 +130,10 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] **Extra wild Pokémon removed (2026-12-23)**: `burned_tower_b1f` Magmar grass slots, `union_cave_b2f` Wooper grass slot, and the grass tables of the water-only `route_40` / `route_41` (their `waterEncounters` are unchanged). Removed from the sync and generator scripts too.
 - [ ] (2026-12-24, confirmed open: line 1829.) The `union_cave_b2f` fallback grass table in `scripts/generate-authentic-tiles.cjs` still lists a non-original `lapras` slot (and placeholder Quagsire/Golbat levels). The committed map JSON, which the generator keeps, does not.
 - [ ] **Needs new mechanics**:
-  - **Swarms** (`data__wild__swarm_grass.asm`, `data__wild__swarm_water.asm`): no swarm runtime state, phone callback activation, or grass encounter override in `MapEncounterAndSpatialLookup.rollWildEncounter` for `dark_cave_violet_entrance` (Dunsparce) or `route_35` (Yanma); `qwilfish_swarm` / `remoraid_swarm` exist in `fishing.json` but are never activated.
+  - [x] **Swarms** (2026-12-24, `src/world/swarms.ts`, `tests/world/swarms.test.ts`): Anthony (Dunsparce), Arnie (Yanma) and Ralph (Qwilfish) give their numbers after being beaten, ring with a one-day swarm, and have their swarm lines.
+    - [ ] Not built: the three trainers' phone rematches (so the original's "wants to battle" branch, after the Goldenrod flypoint for Anthony and Ralph, never takes a call away from the swarm roll), Arnie's "found a rare POKéMON" and the other small-talk calls, calling them yourself (callee and "hurry up" texts), and the phone-service and doorway checks of `CheckPhoneCall`.
+    - `remoraid_swarm` stays unused: no original script sets `FISHSWARM_REMORAID`. `swarm_water.asm` is empty.
+    - [ ] No live browser check yet.
   - [x] **Per-town marts** (2026-12-24, `src/core/martStock.ts`, `tests/world/perTownMarts.test.ts`): every clerk opens their `data/items/marts.asm` list.
     - [ ] **Extras to confirm**: counters that used the shared catalog still sell it below their original list (Potion, Super Potion, Antidote, Parlyz Heal, Awakening, Revive, the three Repels and the badge-gated balls, whichever the list lacks; this covers both Cherrygrove lists, Violet, Azalea, Goldenrod 2F, Olivine, Ecruteak, Blackthorn, Viridian, Pewter, Cerulean, Lavender, Vermilion, Celadon 2F–5F, Fuchsia, Saffron and Indigo Plateau); Cherrygrove therefore sells Poké Balls before the egg delivery while the trainer in the shop says they are out; Goldenrod 5F still sells Headbutt and Rock Smash before the gifts; the Celadon Game Corner coin clerk still opens the shared catalog.
     - [ ] Not rebuilt: rooftop sale (`rooftop_sale.asm`), bargain shop and Buena prize differences; the herb merchant keeps their one-item dialogue (same list); vending machines unchanged.

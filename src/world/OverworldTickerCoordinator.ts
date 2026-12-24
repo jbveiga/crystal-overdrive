@@ -479,7 +479,8 @@ export class OverworldTickerCoordinator {
                 Math.random,
                 currentTimeOfDay,
                 isBugContestActive,
-                partyHasCleanseTag(playerParty)
+                partyHasCleanseTag(playerParty),
+                storyFlags
               );
 
               if (encounter) {

@@ -12,6 +12,13 @@ import {
   getCallerItemClearFlags,
   rollCallerGiftItem,
 } from './phoneCallerGifts';
+import {
+  SWARM_CALLERS,
+  SWARM_CALL_CHANCE,
+  isSwarmActive,
+  staleSwarmFlags,
+  swarmFlag,
+} from './swarms';
 import { CAUGHT_POKERUS_FLAG, ELM_CALLED_POKERUS_FLAG } from '../core/pokerus';
 
 export interface PokegearCall {
@@ -43,6 +50,11 @@ export interface CallState {
   callerChance?: number;
   /** Elm's Pokérus call only rings outdoors (SpecialCallOnlyWhenOutside). */
   isOutdoors?: boolean;
+  /** The player's map: a swarm caller never rings from the map they are on. */
+  currentMapId?: string;
+  playerName?: string;
+  /** Date a swarm is stamped with (defaults to now). */
+  today?: Date;
 }
 
 /**
@@ -115,7 +127,11 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
   const eligibleCallers = PHONE_CALLER_GIFTS.filter(
     (c) => f.has(c.phoneFlag) && !f.has(c.hasItemFlag)
   );
-  if (eligibleCallers.length === 0) {
+  const swarmCallers = SWARM_CALLERS.filter(
+    (c) => f.has(c.phoneFlag) && c.mapId !== state.currentMapId
+  );
+  const callerCount = eligibleCallers.length + swarmCallers.length;
+  if (callerCount === 0) {
     return null;
   }
 
@@ -125,10 +141,22 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
     return null;
   }
 
-  const callerIdx = Math.min(
-    eligibleCallers.length - 1,
-    Math.floor(Math.max(0, rng()) * eligibleCallers.length)
-  );
+  const callerIdx = Math.min(callerCount - 1, Math.floor(Math.max(0, rng()) * callerCount));
+  if (callerIdx >= eligibleCallers.length) {
+    const swarmCaller = swarmCallers[callerIdx - eligibleCallers.length];
+    const today = state.today ?? new Date();
+    // Otherwise it is only small talk, which is not modelled.
+    if (isSwarmActive(f, swarmCaller.swarm, today) || rng() >= SWARM_CALL_CHANCE) {
+      return null;
+    }
+    const stale = staleSwarmFlags(f, swarmCaller.swarm, today);
+    return {
+      flag: swarmFlag(swarmCaller.swarm, today),
+      speaker: swarmCaller.phoneSpeaker,
+      pages: [RING, ...swarmCaller.callPages(state.playerName ?? 'GOLD')],
+      ...(stale.length > 0 ? { clearFlags: stale } : {}),
+    };
+  }
   const caller = eligibleCallers[callerIdx];
   const giftChance =
     caller.gaveOnceFlag && f.has(caller.gaveOnceFlag)
