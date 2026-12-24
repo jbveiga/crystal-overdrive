@@ -158,16 +158,24 @@ export function canTriggerWildEncounter(mapId: string, tileType: number): boolea
  * - Interior warps (stairs/holes): null (triggered from any direction)
  */
 export function getRequiredWarpDirection(warp: WarpEvent, currentMap: MapData): Direction | null {
-  if (isOutdoorMap(currentMap.id)) return null;
+  // A direction set on the warp counts outdoors too: the S.S. Aqua gangways only board on a DOWN step,
+  // so the walk off the ship passes up through them.
   if (warp.direction) return warp.direction;
+  if (isOutdoorMap(currentMap.id)) return null;
 
   // Check lateral West/East doorway thresholds first when not on the top/bottom boundary row
   // Fixes Issue #50 & #61: horizontal gatehouses and day_care (10x8) have lateral warps at (0, 5) and (0, 6)
+  // A doorway that could only be entered out of a wall is a stair or ladder (S.S. Aqua B1F stairs,
+  // Victory Road (1,35)): it fires on the step, from any direction.
+  const wallAt = (x: number) => {
+    const t = currentMap.collisionGrid?.[warp.y * currentMap.width + x];
+    return t !== undefined && t !== 0 && t !== 2 && t !== 3;
+  };
   if (warp.x <= 1 && warp.y > 1 && warp.y < currentMap.height - 1) {
-    return 'LEFT';
+    return wallAt(warp.x + 1) ? null : 'LEFT';
   }
   if (warp.x >= currentMap.width - 2 && warp.y > 1 && warp.y < currentMap.height - 1) {
-    return 'RIGHT';
+    return wallAt(warp.x - 1) ? null : 'RIGHT';
   }
 
   // Check cardinal boundary edge thresholds on indoor/gate maps

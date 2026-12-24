@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Replay: Hall of Fame to Red, 2026-12-24 (task 223)
+`tests/world/playthroughHallOfFameToRed.test.ts` walks it with no teleports. Fixed: the S.S. Aqua B1F stairs `(30,14)` and Victory Road ladder `(1,35)` did nothing on the step (they asked for a press out of a wall); leaving the Seafoam Gym dropped the player behind the building at `(38,6)` with no way on; walking off the S.S. Aqua on a sailing day put the player back aboard. Battles are forced wins; live browser check not run.
+- [ ] Cerulean Gym's Rocket grunt is there before the Power Plant manager is met; the original unlocks him from `maps/PowerPlant.asm` (`clearevent EVENT_CERULEAN_GYM_ROCKET`).
+- [ ] Ice Path's exit to Route 44 lands at `(56,6)`, above its own door `(56,7)`. Not a dead end (checked: the walk to Mahogany works), but probably the wrong side of the door.
+- [ ] S.S. Aqua arrivals: the original stands the player on the pier by a script (`VermilionPortLeaveShipScript`, one step UP, gangway sailor reappears). Ours lands at `(7,18)` / `(7,24)`, below the ship door, which `tests/world/ssAquaAndVermilion.test.ts` pins, so the player walks up two cells. The door now boards only on a DOWN step; before, walking up on a sailing day put the player back aboard.
+- [ ] `tests/world/playthroughClairToRed.test.ts` still teleports through Kanto and pushes `thunder`/`marsh`; the new replay covers that ground for real.
+
 ## Dance Theater and map copies, 2026-12-24 (task 218)
 - [ ] The five Kimono Girls have `visionRange: 2`, so stepping onto `(2,2)` or `(9,2)` starts a battle; the original sight range is 0 (`maps/DanceTheater.asm` object events: talk only).
 - [ ] The girls face DOWN and stand still; the original makes them spin.

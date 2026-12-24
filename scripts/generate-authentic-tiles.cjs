@@ -5414,7 +5414,7 @@ buildMapFromBlk({
   blocksW: 10,
   blocksH: 18,
   connections: {},
-  warps: [{"x":9,"y":5,"targetMapId":"vermilion_port_passage","targetX":3,"targetY":14},{"x":7,"y":17,"targetMapId":"fast_ship_1f","targetX":25,"targetY":1}],
+  warps: [{"x":9,"y":5,"targetMapId":"vermilion_port_passage","targetX":3,"targetY":14},{"x":7,"y":17,"targetMapId":"fast_ship_1f","targetX":25,"targetY":1,"direction":"DOWN"}],
   bgEvents: [],
   grassEncounters: [],
 });
@@ -5505,7 +5505,7 @@ buildMapFromBlk({
   blocksW: 10,
   blocksH: 18,
   connections: {},
-  warps: [{"x":11,"y":7,"targetMapId":"olivine_port_passage","targetX":3,"targetY":14},{"x":7,"y":23,"targetMapId":"fast_ship_1f","targetX":25,"targetY":1}],
+  warps: [{"x":11,"y":7,"targetMapId":"olivine_port_passage","targetX":3,"targetY":14},{"x":7,"y":23,"targetMapId":"fast_ship_1f","targetX":25,"targetY":1,"direction":"DOWN"}],
   bgEvents: [],
   grassEncounters: [],
 });
@@ -6498,7 +6498,7 @@ buildMapFromBlk({
   blocksW: 5,
   blocksH: 4,
   connections: {},
-  warps: [{"x":5,"y":5,"targetMapId":"route_20","targetX":38,"targetY":7}],
+  warps: [{"x":5,"y":5,"targetMapId":"route_20","targetX":38,"targetY":8}],
   bgEvents: [],
   grassEncounters: [],
 });
