@@ -1045,3 +1045,16 @@
 - [ ] Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman and Lucky Number man say one line each (no quiz or number check here).
 - [ ] Underground merchants keep facing RIGHT and Donald UP (original LEFT / RIGHT): `goldenrodSignsAndUnderground.test.ts` pins the facing.
 - [ ] `tests/world/zz_tmp_pair.test.ts` is a leftover temporary test committed in task 176; it writes to `/tmp` and can be deleted.
+
+## Kanto map events pass 3, 2026-12-24
+- [x] Added Copycat's monster doll (`copycats_house_2f` 2,1, original text; `slowpoke` stand-in sprite). Skipped 5 entries with a reason (Copycat's Clefairy doll, Mt. Moon rival, the two Mt. Moon Square Clefairies, Victory Road rival). Parity baseline: **112 missing** (78 people, 31 signs, 3 item balls) and **152 extra** on 94 maps (was 118 / 152 on 96).
+- [ ] **Not built (the skips do not cover a missing feature):** the Mt. Moon rival battle and the Monday-night Clefairy dance (which also reveals the Moon Stone in the original).
+- [ ] **11 Kanto people still missing:**
+  - 9 swimmer trainers (Routes 19, 20, 21): they stand on water; needs a written exception to add `route_19`, `route_20`, `route_21` to `allowsWater` in `tests/world/mapEntityInvariants.test.ts`.
+  - Copycat's bird doll (`copycats_house_2f` 7,1): a blocked tile; the same test requires people on walkable tiles.
+  - Vermilion Port gangway sailor (7,17): our boarding warp is on that tile, so a person there would block the ship.
+- [ ] **Extras to confirm, Kanto** (none removed):
+  - Same character on another tile: `copycats_house_2f` 1,4 (Clefairy doll; always shown, the original shows it at 6,1 only after it is returned), `victory_road` 13,7 (rival), `vermilion_port` 8,11 (boarding sailor).
+  - Other people: `celadon_city` 10,31; `celadon_gym` 3,16; `hall_of_fame` 4,2; `indigo_plateau_poke_center` 14,4; `pokemon_fan_club` 7,4; `power_plant` 0,3, 18,13, 8,9; `route_6` 15,15, 4,8; `saffron_gym` 7,16, 10,16; `saffron_magnet_train_station` 11,11; `vermilion_city` 10,20; `vermilion_digletts_house` 2,3; `vermilion_fishing_house` 2,3; `vermilion_gym` 2,8, 2,16, 5,12; `vermilion_port` 12,10 (Suicune); `victory_road` 16,33, 4,28.
+  - Signs: `celadon_cafe` 8,1; `cerulean_gym` 3,8, 4,8.
+- [ ] Live browser check of the doll has not been performed.

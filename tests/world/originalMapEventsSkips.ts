@@ -56,4 +56,10 @@ export const SKIPPED_EVENTS: SkippedEvent[] = [
   { mapId: 'team_rocket_base_b2f', keys: npc('9,13'), reason: "Event: Lance's Dragonite cutscene (hidden at new game)" },
   { mapId: 'team_rocket_base_b3f', keys: npc('4,5'), reason: 'Event: Rival cutscene object (hidden at new game)' },
   { mapId: 'violet_poke_center', keys: npc('4,3'), reason: "Event: Elm's aide with the egg (hidden at new game)" },
+
+  // Kanto
+  { mapId: 'copycats_house_2f', keys: npc('6,1'), reason: 'Event: Clefairy doll, only after it is returned to Copycat (hidden at new game)' },
+  { mapId: 'mount_moon', keys: npc('7,3'), reason: 'Event: Rival battle on first entry, then gone (the battle is not built)' },
+  { mapId: 'mount_moon_square', keys: npc('6,6', '7,6'), reason: 'Time: Clefairy dance on Monday nights only (hidden at new game; not built)' },
+  { mapId: 'victory_road', keys: npc('18,13'), reason: 'Event: Rival cutscene object (hidden at new game)' },
 ];

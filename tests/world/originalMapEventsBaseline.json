@@ -108,8 +108,6 @@
   },
   "copycats_house_2f": {
     "missing": [
-      "obj:npc@2,1",
-      "obj:npc@6,1",
       "obj:npc@7,1"
     ],
     "extra": [
@@ -367,19 +365,6 @@
     "extra": [
       "obj:npc@11,8"
     ]
-  },
-  "mount_moon": {
-    "missing": [
-      "obj:npc@7,3"
-    ],
-    "extra": []
-  },
-  "mount_moon_square": {
-    "missing": [
-      "obj:npc@6,6",
-      "obj:npc@7,6"
-    ],
-    "extra": []
   },
   "mr_pokemons_house": {
     "missing": [
@@ -715,9 +700,7 @@
     ]
   },
   "victory_road": {
-    "missing": [
-      "obj:npc@18,13"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@13,7",
       "obj:npc@16,33",
