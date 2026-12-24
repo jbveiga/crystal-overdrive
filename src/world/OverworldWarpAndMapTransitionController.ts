@@ -22,6 +22,7 @@ import { evaluateWarpProgressionGuards } from './OverworldWarpProgressionGuards'
 import { TwoPointWarpLinkRegistry } from './map/TwoPointWarpLinkRegistry';
 import { resolveCurrentLandmark } from './map/townMapResolvers';
 import { recordDigWarp } from './escapeRope';
+import { applyBlackthornGymBridges } from './blackthornGymBridges';
 import { openRadioTowerShutter } from './radioTowerShutter';
 import { syncMoveTutorPresence } from './interactions/MoveDeleterAndTutorInteractions';
 import {
@@ -66,6 +67,7 @@ export class OverworldWarpAndMapTransitionController {
   public static applyMapStoryMutations(ctx: OverworldTransitionContext, map: MapData | null): void {
     if (!map) return;
     if (map.id === 'radio_tower_3f' && ctx.storyFlags.has('EVENT_USED_CARD_KEY')) openRadioTowerShutter(map);
+    if (map.id === 'blackthorn_gym_1f') applyBlackthornGymBridges(map, ctx.storyFlags);
     if (map.id === 'goldenrod_dept_store_b1f') {
       ctx.storyFlags.delete(B1F_BLOCKED_OFF_FLAG);
       applyGoldenrodDeptStoreB1FLayout(map, ctx.storyFlags);
@@ -451,8 +453,9 @@ export class OverworldWarpAndMapTransitionController {
         TwoPointWarpLinkRegistry.applyTeleportPreservingPlayerState(player, transitionConfig);
 
         // Strictly await 100% texture hydration while transition veil is 100% black (BUGFIX-ASYNC-TILE-TEXTURE-FADE-SYNC-01)
-        await overworldRenderer.ensureMapTilesLoaded(targetMap, lookupMap);
+        // Story changes first: they can swap in tiles the preload would otherwise miss.
         this.applyMapStoryMutations(ctx, targetMap);
+        await overworldRenderer.ensureMapTilesLoaded(targetMap, lookupMap);
         overworldRenderer.renderMap(targetMap, lookupMap);
         overworldRenderer.evictDistantTileTextures(targetMap, lookupMap);
         mapManager.evictDistantMaps(targetMap.id, 16);
