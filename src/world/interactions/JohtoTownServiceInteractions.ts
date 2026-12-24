@@ -9,6 +9,7 @@
 
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { martForClerk } from '../../core/martStock';
 import { DAY_SIBLINGS } from '../npcData';
 import { ModernHMHandler } from '../ModernHMHandler';
 import { getVioletAndAzaleaServiceInteractions } from './VioletAndAzaleaServiceInteractions';
@@ -378,7 +379,8 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
         if (ctx.storyFlags.has('has_secret_potion')) {
           ctx.openDialogue(
             ['PHARMACIST: My SECRETPOTION is potent! It will cure any illness, guaranteed.'],
-            targetNpc.speaker
+            targetNpc.speaker,
+            () => ctx.openMart(_map.id, martForClerk(targetNpc.id, ctx.storyFlags))
           );
         } else {
           ctx.storyFlags.add('has_secret_potion');

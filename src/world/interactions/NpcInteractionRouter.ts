@@ -13,6 +13,7 @@ import type {
   NpcInteractionHandler,
   NpcInteractionRegistration,
 } from '../../types/gameContext';
+import { martForClerk } from '../../core/martStock';
 
 /**
  * NpcInteractionRouter — Constant-Time O(1) NPC Interaction Dispatcher
@@ -128,6 +129,7 @@ export class NpcInteractionRouter {
     }
 
     // 6. Generic Dialogue & Pokecenter/Mart fallbacks
+    const stock = martForClerk(targetNpc.id, ctx.storyFlags);
     if (targetNpc.pages && targetNpc.pages.length > 0) {
       ctx.openDialogue(targetNpc.pages, targetNpc.speaker, () => {
         if (targetNpc.action === 'HEAL_AND_SAVE') {
@@ -141,8 +143,8 @@ export class NpcInteractionRouter {
             ctx.saveCurrentGame();
             ctx.playFieldRestAnimation();
           }
-        } else if (targetNpc.action === 'OPEN_MART') {
-          ctx.openMart(currentMap.id);
+        } else if (stock || targetNpc.action === 'OPEN_MART') {
+          ctx.openMart(currentMap.id, stock);
         }
       });
       return true;

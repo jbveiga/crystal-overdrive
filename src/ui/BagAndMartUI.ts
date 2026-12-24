@@ -32,6 +32,7 @@ import {
 } from './bag/BagItemCatalogs';
 import { BagPartyTargetRenderer } from './bag/BagPartyTargetRenderer';
 import { PokeMartRenderer } from './bag/PokeMartRenderer';
+import type { MartId } from '../core/martStock';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
 import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
 import { appendBagGiveButton, createBagGiveButton, resolveStoneGiveKey, type BagGiveContext } from './bag/BagHeldItemActions';
@@ -68,6 +69,7 @@ export class BagAndMartUI {
   private activeTeachingTM: TMDefinition | null = null;
   private speedMultiplier: SpeedMultiplier = 1;
   private activeMartId?: string;
+  private activeStock?: MartId;
   private onInventoryChanged?: () => void;
   private onUseItemfinder?: () => void;
   private onUseRepel?: (steps: number, itemName: string) => void;
@@ -317,8 +319,9 @@ export class BagAndMartUI {
     this.attachKeyHandler();
   }
 
-  public openMart(martId?: string): void {
+  public openMart(martId?: string, stock?: MartId): void {
     this.activeMartId = martId;
+    this.activeStock = stock;
     BattleAudio.playMenuSound('CONFIRM');
     this.bagModal.style.display = 'flex';
     this.feedbackBanner.style.display = 'none';
@@ -670,6 +673,7 @@ export class BagAndMartUI {
       onInventoryChanged: this.onInventoryChanged,
       reRender: () => this.renderMartTab(),
       martId: this.activeMartId,
+      stock: this.activeStock,
     });
   }
 
