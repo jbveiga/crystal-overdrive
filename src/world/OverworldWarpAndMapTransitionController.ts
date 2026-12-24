@@ -467,6 +467,12 @@ export class OverworldWarpAndMapTransitionController {
         setCutsceneLocked(false);
         opts?.onArrive?.();
 
+        // maps/MountMoon.asm scene 0: the rival battle starts on entry until it is won.
+        if (transitionConfig.targetMapId === 'mount_moon' && !storyFlags.has('EVENT_BEAT_RIVAL_IN_MT_MOON') && ctx.triggerMountMoonRival) {
+          ctx.triggerMountMoonRival();
+          return;
+        }
+
         // Trigger Prof. Elm's emergency Pokégear phone call upon stepping out of Mr. Pokémon's House with the Mystery Egg
         if (
           previousMapId === 'mr_pokemons_house' &&

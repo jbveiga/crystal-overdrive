@@ -61,8 +61,7 @@ import { TrackedStoryFlagSet, ActiveNpcCache } from './world/ActiveNpcCache';
 import { AdjacentMapPrefetcher } from './world/AdjacentMapPrefetcher';
 export { npcsByMap, createNpcsByMap, DAY_SIBLINGS, GUIDE_GENT_TOUR_LEGS, isNpcActiveForStoryFlags, applyMapNpcStoryMutations } from './world/npcData';
 import { syncGitHubIssues } from './sync/githubSync';
-import { StoryCutscenes, type StoryCutsceneContext } from './world/StoryCutscenes';
-import { OverworldWarpAndMapTransitionController } from './world/OverworldWarpAndMapTransitionController';
+import { StoryCutscenes, type StoryCutsceneContext } from './world/StoryCutscenes';import { OverworldWarpAndMapTransitionController } from './world/OverworldWarpAndMapTransitionController';
 import { OverworldTrainerSightAndTourController } from './world/OverworldTrainerSightAndTourController';
 import { OverworldTickerCoordinator } from './world/OverworldTickerCoordinator';
 import { OverworldModalRegistry } from './ui/OverworldModalRegistry';
@@ -214,7 +213,7 @@ async function bootstrap() {
     overworldHUD, isCutsceneLocked: () => isCutsceneLocked, visitedMaps, saveCurrentGame,
     detectChosenStarterSpecies, getLastVisitedPokecenter: () => lastVisitedPokecenter,
     setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },
-    lookupMap, getActiveMapNpcs, eventBus, triggerAzaleaRivalAmbush, playerName, inventory, audioManager,
+    lookupMap, getActiveMapNpcs, eventBus, triggerAzaleaRivalAmbush, triggerMountMoonRival: () => SC.triggerMountMoonRival(cc()),playerName, inventory, audioManager,
     adjacentMapPrefetcher: adjacentMapPrefetcher || undefined,
     setCutsceneLocked: (locked: boolean) => { isCutsceneLocked = locked; },
     triggerCanvasEarthquake: () => shakeScreen(1200),

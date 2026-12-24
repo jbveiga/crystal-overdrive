@@ -198,6 +198,11 @@ export class OverworldItemManager {
     this.collectedFlags.add(eventFlag);
   }
 
+  /** `clearevent` on a collected item's flag: it can be found again. */
+  public uncollectItem(eventFlag: string): void {
+    this.collectedFlags.delete(eventFlag);
+  }
+
   /**
    * Records a fruit tree pick for today
    */

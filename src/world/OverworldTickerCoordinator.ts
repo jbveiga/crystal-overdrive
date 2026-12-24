@@ -18,6 +18,7 @@ import { ItemfinderRadar } from '../world/ItemfinderRadar';
 import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
 import { handleVictoryRoadGateStep } from './interactions/VictoryRoadGateInteractions';
 import { handleVictoryRoadStep } from './interactions/VictoryRoadInteractions';
+import { handleClefairyDanceStep } from './MountMoonCutscenes';
 import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteractions';
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
@@ -343,6 +344,8 @@ export class OverworldTickerCoordinator {
           if (handleTrainerHouseStep(coord, currentMap, ctx)) {
             return;
           }
+
+          if (handleClefairyDanceStep(coord, currentMap, ctx as any)) return;
 
           if (OverworldItemfinderAndNpcStepper.handleRocketAndMahoganyStepEvents(coord, currentMap, ctx)) {
             return;

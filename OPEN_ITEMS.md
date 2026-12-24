@@ -25,7 +25,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
   - [ ] **Extras to confirm (removed for the original behaviour)**: the once-only, in-order prizes with their "already won all our prizes" line, and sending the prize to the PC when the party was full.
   - [ ] Differences left: no nickname prompt (`GivePoke` asks), no new Pokédex entry screen (`GameCornerPrizeMonCheckDex`), a stand-in sound for `SFX_TRANSACTION`, and the Pokémon is handed over as "Here you go!" opens, not after it.
   - [ ] The TM counter is still not the original menu (next missing TM, ¥5,500 and one-time 500-coin paths).
-- Systems: per-town marts, slot machines and card flip, radio broadcasts, Mt. Moon rival, Clefairy dance.
+- Systems: per-town marts, slot machines and card flip, radio broadcasts. (Mt. Moon rival and Clefairy dance built 2026-12-24.)
 - People and objects: Union Cave trainers, 3 warehouse item balls, some Strength boulders (see "Strength boulders, trainers and warehouse items, 2026-12-24"), the rest of `tests/world/originalMapEventsBaseline.json` (`missing`). (9 sea trainers on Routes 19, 20, 21 added 2026-12-24.)
 
 ### 3. Cosmetic (looks or wording)
@@ -59,7 +59,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 ## Rest-of-Kanto events, 2026-12-24
 - [x] **Nine sea trainers added** (2026-12-24, `src/world/npcs/originalKantoSeaNpcs.ts`, `tests/world/kantoSeaTrainers.test.ts` 12/12): Route 19 Dawn, Harold, Jerome, Tucker; Route 20 Nicole, Lori, Cameron; Route 21 Nikki, Seth. Fixed `NpcMovementType` import from `../GridPhysics` (was `../../types/game`). `route_19`, `route_20`, `route_21` added to water-NPC allowlists in `tests/MapData.test.ts` and `tests/world/mapEntityInvariants.test.ts`. Live browser check not performed.
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
-- [ ] Story scenes not built as standing people: rival at Mt. Moon `(7,3)`, Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`); the Monday-night Clefairy dance at Mt. Moon Square `(6,6)`, `(7,6)`.
+- [ ] Story scenes not built as standing people: rival at Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`). (Mt. Moon rival and Clefairy dance built 2026-12-24 as temporary scene people.)
 - [x] Forest's NPC trade (`NPC_TRADE_FOREST`, Dugtrio for Magneton) is built (`DaisyAndForestInteractions.ts`, 2026-12-24).
 - [ ] Magikarp measuring: wild Magikarp length filtering in `LoadEnemyMon` is not built. Our Pokémon have no DVs unless set, so the length comes from the Pokémon's `uid`.
 - [ ] The other in-game trades still take the first matching Pokémon; only Forest's lets the player choose.
@@ -621,7 +621,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] **Battle HUD / Switch Menu UI for Baton Pass & Disable:** `BattleHUD` does not yet gray out a disabled move button or open the party switch picker after Baton Pass (`BattleStateMachine` accepts `batonPassTarget` and otherwise auto-picks the next alive party member).
 - [x] **Doubles / Stadium:** Baton Pass never picks the other active Pokémon and Pursuit strikes a withdrawn ally before the switch (2026-12-23, `tests/battle/doubleBattleTurnRules.test.ts`). Pursuit gets no bonus when the enemy AI switches in doubles; in singles that bonus lands on the incoming Pokémon, while `PursuitSwitch` hits the outgoing one.
 - [x] (Stale: `enemyAiTurn.ts:229` switches the enemy. The singles Pursuit bonus gap stays recorded in the entry above.) **AI Switch-Out Pursuit:** There is currently no AI switch-out action in `BattleStateMachine`, so Pursuit interception triggers only when the player uses `SWITCH` against an enemy choosing Pursuit.
-- [ ] `mount_moon_square_rock_1` at `(7, 7)` is currently always visible; in original `maps__MountMoonSquare.asm`, `MountMoonSquareDisappearRockCallback` hides it until the Monday-night Clefairy dance cutscene (not yet implemented).
+- [ ] (To confirm with the user, 2026-12-24.) `mount_moon_square_rock_1` at `(7, 7)` is always visible and the Moon Stone under it can be taken once without the dance. The original (`MountMoonSquare.asm`) hides both on every map load until that visit's Monday-night dance. Kept, because the game already had it and `tests/world/rockSmashInteractions.test.ts` expects the rock. The dance is built: it restores a smashed rock and makes a taken stone findable again.
 - [ ] Dedicated rock sprite (`boulder.png` is reused) and rock-shatter overworld animation (`rock_smash 10`) are not wired; live browser visual verification has not been performed yet.
 
 ## Ruins of Alph item & word rooms, 2026-12-22
@@ -1025,7 +1025,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] (Superseded: the baseline and the "pass 3/4" sections hold what is still missing.) Still missing in these maps (78 entries in the baseline). Reasons:
   - Card flips, the soda can, vending machines and department store elevator buttons (scripted machines, not built).
   - Pokémon and doll objects with no sprite (Celadon Mansion, Copycat's house, trade, nickname, Nidoran and police houses, Pewter Poké Center, Celadon Poliwrath).
-  - Story scenes and people who need an event flag the game does not have (Mt. Moon rival, Clefairy dance, Route 24 Rocket, Misty's date, Magnet Train station passengers).
+  - Story scenes and people who need an event flag the game does not have (Route 24 Rocket, Misty's date, Magnet Train station passengers).
   - The same character already stands on another tile (Oak, Mr. Psychic, Schoolboy Danny, Picnicker Hope, Cleanse Tag granny, Saffron Gym guide and statue, Celadon gramps): left where they are.
   - `celadon_city`: person 14,16, person 27,11
   - `celadon_dept_store_1f`: sign 3,0
@@ -1138,7 +1138,12 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 
 ## Kanto map events pass 3, 2026-12-24
 - [x] Added Copycat's monster doll (`copycats_house_2f` 2,1, original text; `slowpoke` stand-in sprite). Skipped 5 entries with a reason (Copycat's Clefairy doll, Mt. Moon rival, the two Mt. Moon Square Clefairies, Victory Road rival). Parity baseline: **112 missing** (78 people, 31 signs, 3 item balls) and **152 extra** on 94 maps (was 118 / 152 on 96).
-- [ ] **Not built (the skips do not cover a missing feature):** the Mt. Moon rival battle and the Monday-night Clefairy dance (which also reveals the Moon Stone in the original).
+- [x] Mt. Moon rival battle and Monday-night Clefairy dance built 2026-12-24 (`src/world/MountMoonCutscenes.ts`). Left open:
+  - [ ] No overworld Clefairy sprite (the two dancers use the Miltank stand-in) and no rival encounter/after music (the trainer battle track plays).
+  - [ ] Jump steps in the dance are walked (as two tiles, not checked against `engine/overworld/movement.asm`) without a hop.
+  - [ ] The original's rival loss line is spoken inside the battle; our battle screen has no trainer loss line, so it is not shown.
+  - [ ] Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it.
+  - [ ] The skip reasons for `mount_moon` and `mount_moon_square` in `tests/world/originalMapEventsSkips.ts` still say "not built" (test file not edited).
 - [ ] **11 Kanto people still missing:**
   - 9 swimmer trainers (Routes 19, 20, 21): **done (2026-12-24)** — added in `src/world/npcs/originalKantoSeaNpcs.ts` with `route_19`, `route_20`, `route_21` added to water-NPC allowlists.
   - Copycat's bird doll (`copycats_house_2f` 7,1): a blocked tile; the same test requires people on walkable tiles.
