@@ -98,7 +98,6 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **NPC Interaction Router** | Universal NPC facing talk actions, dialogue trees, shopkeepers | `src/world/interactions/NpcInteractionRouter.ts` | < 500 lines |
 | **Early Johto Quest Interactions** | New Bark, Elm Lab, Cherrygrove, Mr. Pokemon, Sprout Tower dialogues | `src/world/interactions/EarlyJohtoQuestInteractions.ts` | < 650 lines |
 | **Johto Town Service Interactions** | Pokemon Center Nurse, Mart Clerks, Day-Care Man/Lady, Name Rater | `src/world/interactions/JohtoTownServiceInteractions.ts` | < 700 lines |
-| **Cerulean Daisy & Forest Interactions** | Power Plant Forest in-game trade (DUGTRIO for MAGNETON "MAGGIE" holding Metal Coat) and Pallet Town Daisy daily grooming (3:00–3:59 PM friendship boost) | `src/world/interactions/CeruleanDaisyAndForestInteractions.ts` | < 200 lines |
 | **Mid-to-Late Johto Interactions** | Slowpoke Well, Ilex Charcoal, Radio Tower takeover, Lighthouse Jasmine | `src/world/interactions/MidToLateJohtoQuestInteractions.ts` | < 650 lines |
 | **Gym Leader Interactions** | Johto Gym Leader pre-battle dialogue, badge grants, TM rewards | `src/world/interactions/GymLeaderInteractions.ts` | < 450 lines |
 | **Goldenrod & Route 34 Interactions** | Bike Shop, Underground, Game Corner, Dept Store, Day-Care gate | `src/world/interactions/GoldenrodAndRoute34Interactions.ts` | < 650 lines |

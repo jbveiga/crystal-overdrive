@@ -489,7 +489,7 @@ describe('img alt text on rendered screens', () => {
         traderName,
       }))
     );
-    expect(trades).toHaveLength(5);
+    expect(trades).toHaveLength(4);
     vi.useFakeTimers();
 
     for (const trade of trades) {
