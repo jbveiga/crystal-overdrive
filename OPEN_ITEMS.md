@@ -1,5 +1,13 @@
 # Open items (noticed, not yet queued)
 
+## Dance Theater and map copies, 2026-12-24 (task 218)
+- [ ] The five Kimono Girls have `visionRange: 2`, so stepping onto `(2,2)` or `(9,2)` starts a battle; the original sight range is 0 (`maps/DanceTheater.asm` object events: talk only).
+- [ ] The girls face DOWN and stand still; the original makes them spin.
+- [ ] Hop tiles cannot be stood on or walked along sideways (engine-wide: the player hops from the cell before). In the original the Dance Theater's stage edge `(0..11,3)` is floor until you step off it.
+- [ ] The admirer has no lad/lassie line before the girls are beaten, and his texts differ from `maps/DanceTheater.asm`.
+- [ ] `tests/world/zz_tmp_pair.test.ts` is a temporary-looking file committed by an earlier queue task.
+- [ ] Live browser check of the Dance Theater stairs has not been performed.
+
 ## Triage summary, 2026-12-24 (task 184)
 
 Checked by reading code, data and tests; no browser. This was a targeted pass, **not a check of every entry**: the gaps listed below were checked unless marked otherwise, entries ticked today say how, and other unticked entries are carried over as written and may be stale.

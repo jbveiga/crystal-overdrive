@@ -61,6 +61,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Battle Pokeball & Switch VFX** | Parabolic Pokeball toss, switch recall, faint collapse, capture shake | `src/render/BattlePokeballAndSwitchAnimations.ts` | < 450 lines |
 | **Grid Physics & Motion** | 1x/2x/3x speed, tile collisions, ledges, trainer vision, zero-alloc loop | `src/world/GridPhysics.ts` | < 550 lines |
 | **One-Sided Walls** | `MapData.sideWalls` (generator `wallMask`), `GridPhysics.isStepWalled`, lookup `MapManager.getSideWalls` carried on `getTileType` | `src/world/GridPhysics.ts` | < 700 lines |
+| **Stair-Top Hop Cells** | Hop tiles walked over as floor (Dance Theater side stairs), `openStairLedges` run by `MapManager.registerMap` | `src/world/map/stairLedges.ts` | < 40 lines |
 | **Map Engine Facade** | Binary .blk maps, streaming, collision queries, encounter rolling | `src/world/MapManager.ts` | < 750 lines |
 | **Headbutt & Rock Smash Data** | Canonical TreeMon / RockMon table loader (`public/assets/data/headbutt.json`, built by `scripts/build-headbutt-data.cjs`) and cumulative-percentage encounter selector (`getHeadbuttEncounter`, `getRockSmashEncounter`) | `src/world/headbuttData.ts` | < 150 lines |
 | **Fishing Data** | Canonical `FishGroups` / `TimeFishGroups` table loader (`public/assets/data/fishing.json`, built by `scripts/build-fishing-data.cjs`) using rgbds `percent` threshold bytes (`floor(N * 255 / 100) + offset`, 0–255) and cumulative-threshold encounter selector (`rollFishing`, `doesFishingBite`) | `src/world/fishingData.ts` | < 150 lines |
@@ -568,6 +569,10 @@ When facing a Ledge tile in its permitted traversal direction (`collision === 4 
    - For horizontal hops (LEFT/RIGHT): $\text{renderX} = x + 2\Delta x \cdot p, \quad \text{renderY} = y - 16 \cdot \sin(\pi \cdot p)$
 3. An elliptical ground shadow is drawn at ground level during the arc, and `BattleAudio.playOverworldSound('HOP')` plays.
 
+**Stair-top hop cells.** In the original a hop tile is land and the player only hops when the step is blocked (`.TryStep` before `.TryJump`). The only hop tiles with floor behind them are the two Dance Theater side stairs, `(1,3)` and `(10,3)`: the map JSON keeps value 4 and `openStairLedges` (`src/world/map/stairLedges.ts`, called by `MapManager.registerMap`) turns them into floor.
+
+**Two copies of map data.** The game loads `public/assets/data/maps/<id>.json`; several tests read the `world_maps.json` bundle. `npm run build` does not regenerate it: run `npm run build:maps` after editing a map (`tests/world/mapDataParity.test.ts` fails otherwise).
+
 ### 4.3 Battle Turn Event Stream
 `BattleStateMachine.executeRound` processes round inputs (`FIGHT`, `BAG`, `SWITCH`, `RUN`) and returns a deterministic event stream:
 - `ATTACK` -> `DAMAGE` -> `STAT_CHANGE` -> `STATUS` -> `RESIDUAL_DAMAGE` -> `FAINT`
@@ -932,7 +937,9 @@ Every code addition and pull request must strictly honor these five non-negotiab
 | `world/luckyNumber.ts` / `LuckyNumberInteractions.ts` / `TrainerHouseInteractions.ts` / `OverworldTickerCoordinator.ts` | `tests/world/luckyNumberAndTrainerHouse.test.ts` | 28 | ✅ Covered | The man through the real router and dialogue box: every prize place, party vs PC, eggs, full bag, every start weekday; Trainer House through the overworld tick: YES, NO, once a day, next day, CAL3 party read from `parties.asm`. |
 | `world/MountMoonCutscenes.ts` / `battle/RivalTeams.ts` / `OverworldWarpAndMapTransitionController.ts` / `OverworldTickerCoordinator.ts` | `tests/world/mountMoonScenes.test.ts` | 40 | ✅ Covered | Rival: both outside entrances × three starters through the real warp transition and dialogue box (loss, rematch, win, never again), teams equal to `parties.asm` RIVAL2 1-3. Dance: every weekday at four hours through the arrow keys and overworld tick; the full dance, once a day, Moon Stone found again with the A press. Save flags: `EVENT_BEAT_RIVAL_IN_MT_MOON`, `MT_MOON_CLEFAIRY_DANCED_ON:<date>` (old saves simply lack them). Baseline below adds these to the previous full run. |
 | `ui/overworldHudBoot.ts` / `ui/gameSettingsControls.ts` | `tests/ui/bootWiring.test.ts` | 14 | ✅ Covered | The wiring moved out of `main.ts`, on the real HUD and modal registry: Shift speed cycle, radar button, A key, menu button with each modal open, Start Menu keys, battle/text speed, title options, A button targets and busy states. |
-| **Current Baseline** | **368 Suites** | **5716 Tests** | **0 failing** | **Full run 2026-12-24** |
+| `stairLedges.ts` / `MapManager.ts` / `dance_theater.json` | `tests/world/danceTheaterStage.test.ts` | 16 | ✅ Covered | The stair cells are the only original hop tiles with floor behind them, on every map; arrow keys with the real NPCs: both stairs up and down, every free stage column hops down one way, door to each Kimono Girl and the admirer. |
+| `world_maps.json` / `maps/*.json` | `tests/world/mapDataParity.test.ts` | 2 | ✅ Covered | Same map ids, every field of every map equal. |
+| **Current Baseline** | **372 Suites** | **5747 Tests** | **0 failing** | **Full run 2026-12-24** |
 
 ### 6.1.1 1-Hop Semantic Agent Routing Index (Overworld NPC & Interaction Modules)
 To enable instantaneous 1-hop navigation without exploratory grep searches, overworld mechanics and NPCs route directly to their owning modules:
