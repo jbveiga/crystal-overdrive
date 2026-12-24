@@ -29,7 +29,10 @@ afterEach(() => {
 
 const moveIds = (p: PokemonInstance) => p.moves.map((m) => m.moveId);
 const level5 = (species: string) => moveIds(PokemonFactory.create(species, 5));
-const parent = (species: string, moves: string[]) => PokemonFactory.create(species, 30, moves);
+const parent = (species: string, moves: string[], gender?: 'M' | 'F') => {
+  const p = PokemonFactory.create(species, 30, moves);
+  return gender ? { ...p, gender } : p;
+};
 
 function click(id: string): void {
   const button = doc.getElementById(id);
@@ -145,49 +148,49 @@ describe('Day-Care Egg moves', () => {
   const cases: Array<[string, PokemonInstance[], string, string[]]> = [
     [
       'egg moves come from the father',
-      [parent('charmander', ['scratch']), parent('charizard', ['bellydrum', 'outrage'])],
+      [parent('charmander', ['scratch'], 'F'), parent('charizard', ['bellydrum', 'outrage'], 'M')],
       'charmander',
       [...level5('charmander'), 'bellydrum', 'outrage'],
     ],
     [
       'a pair with nothing to pass on',
-      [parent('pidgey', ['tackle']), parent('pidgey', ['wingattack'])],
+      [parent('pidgey', ['tackle'], 'F'), parent('pidgey', ['wingattack'], 'M')],
       'pidgey',
       level5('pidgey'),
     ],
     [
       'a later level-up move both parents know',
-      [parent('charmander', ['slash']), parent('charmander', ['slash'])],
+      [parent('charmander', ['slash'], 'F'), parent('charmander', ['slash'], 'M')],
       'charmander',
       [...level5('charmander'), 'slash'],
     ],
     [
       'a later level-up move only the father knows',
-      [parent('charmander', ['scratch']), parent('charmander', ['slash'])],
+      [parent('charmander', ['scratch'], 'F'), parent('charmander', ['slash'], 'M')],
       'charmander',
       level5('charmander'),
     ],
     [
       'TM, HM and tutor moves',
-      [parent('charmander', ['scratch']), parent('charmander', ['toxic', 'cut', 'flamethrower'])],
+      [parent('charmander', ['scratch'], 'F'), parent('charmander', ['toxic', 'cut', 'flamethrower'], 'M')],
       'charmander',
       [...level5('charmander'), 'toxic', 'cut', 'flamethrower'].slice(-4),
     ],
     [
       'the mother passes no egg move',
-      [parent('charmander', ['bellydrum']), parent('charmander', ['scratch'])],
+      [parent('charmander', ['bellydrum'], 'F'), parent('charmander', ['scratch'], 'M')],
       'charmander',
       level5('charmander'),
     ],
     [
       'four at most, the oldest pushed out',
-      [parent('charmander', ['scratch']), parent('charizard', ['bellydrum', 'outrage', 'bite', 'rockslide'])],
+      [parent('charmander', ['scratch'], 'F'), parent('charizard', ['bellydrum', 'outrage', 'bite', 'rockslide'], 'M')],
       'charmander',
       ['bellydrum', 'outrage', 'bite', 'rockslide'],
     ],
     [
       'with Ditto the other parent passes its moves',
-      [parent('ditto', ['transform']), parent('charizard', ['bellydrum'])],
+      [parent('ditto', ['transform']), parent('charizard', ['bellydrum'], 'M')],
       'charmander',
       [...level5('charmander'), 'bellydrum'],
     ],
@@ -199,7 +202,7 @@ describe('Day-Care Egg moves', () => {
     ],
     [
       'Dunsparce: a level-5 move pushed out is taken again from the father',
-      [parent('dunsparce', ['splash']), parent('dunsparce', ['ancientpower', 'bide', 'bite', 'rage'])],
+      [parent('dunsparce', ['splash'], 'F'), parent('dunsparce', ['ancientpower', 'bide', 'bite', 'rage'], 'M')],
       'dunsparce',
       ['ancientpower', 'bide', 'bite', 'rage'],
     ],
@@ -255,7 +258,7 @@ describe('Day-Care Egg moves', () => {
       const own = level5(species);
       const passed = eggList.split(',').filter((m) => m && !own.includes(m)).slice(0, 4);
       const expected = [...own, ...passed].slice(-4);
-      const { egg } = breedThroughModal(parent(species, ['splash']), parent(species, passed), species);
+      const { egg } = breedThroughModal(parent(species, ['splash'], 'F'), parent(species, passed, 'M'), species);
       expect(moveIds(egg), species).toEqual(expected);
       expect(moveIds(hatch(egg)), species).toEqual(expected);
     }
