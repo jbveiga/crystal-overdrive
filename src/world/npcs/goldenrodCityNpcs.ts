@@ -163,7 +163,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     goldenrod_city: [
-      makeNpc('goldenrod_pokefan', 18, 14, 'DOWN', 'pokefan_m', '🎩 GENTLEMAN', 
+      makeNpc('goldenrod_city_move_tutor', 12, 22, 'DOWN', 'pokefan_m', 'MOVE TUTOR',
+        ['I can teach your POKéMON amazing moves.'], { movementType: 'SPINRANDOM' }
+      ),
+      makeNpc('goldenrod_pokefan',18, 14, 'DOWN', 'pokefan_m', '🎩 GENTLEMAN', 
         [
           'GOLDENROD CITY is the grandest metropolis in JOHTO!',
           'We have a 6-story DEPT. STORE, a bustling GAME CORNER, and the famous RADIO TOWER!',
@@ -314,7 +317,10 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     goldenrod_game_corner: [
-      makeNpc('coin_guy', 14, 6, 'LEFT', 'fat_man', '🎰 PRIZE CLERK', 
+      makeNpc('goldenrod_game_corner_move_tutor', 17, 10, 'RIGHT', 'pokefan_m', 'MOVE TUTOR',
+        ['Wahahah! The coins keep rolling in!'], { movementType: 'STILL' }
+      ),
+      makeNpc('coin_guy',14, 6, 'LEFT', 'fat_man', '🎰 PRIZE CLERK', 
         ['You can trade GAME CORNER coins for valuable TMs like BLIZZARD, FIRE BLAST, and THUNDER, or rare POKéMON!']
       ),
       makeNpc('slot_player', 5, 8, 'UP', 'boy', '👦 SLOT PLAYER', 

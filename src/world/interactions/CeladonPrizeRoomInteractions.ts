@@ -59,10 +59,12 @@ export type CeladonPrizeVendorContext = Pick<
   | 'saveCurrentGame'
 >;
 
-const hasCoinCaseItem = (ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags'>): boolean =>
+export const hasCoinCaseItem = (ctx: Pick<NpcInteractionContext, 'inventory' | 'storyFlags'>): boolean =>
   ctx.storyFlags.has('has_coin_case') ||
   ctx.storyFlags.has('EVENT_GOT_COIN_CASE') ||
-  Boolean(ctx.inventory?.keyItems?.includes('coin_case'));
+  Boolean(ctx.inventory?.keyItems?.includes('coin_case')) ||
+  // The Underground item ball stores it as an item
+  Boolean(ctx.inventory?.items?.['coin-case']);
 
 /**
  * A Game Corner slot machine or card table: coins first, then the Coin Case, as in
