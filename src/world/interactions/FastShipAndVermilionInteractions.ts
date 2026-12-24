@@ -375,14 +375,14 @@ export function evaluateFastShipWarp(
     if (boundToOlivine) {
       warp.targetMapId = 'olivine_port';
       warp.targetX = 7;
-      warp.targetY = 24;
+      warp.targetY = 22;
       storyFlags.delete('fast_ship_arrived_olivine');
       storyFlags.delete('ship_bound_olivine');
       storyFlags.add('ship_bound_vermilion');
     } else {
       warp.targetMapId = 'vermilion_port';
       warp.targetX = 7;
-      warp.targetY = 18;
+      warp.targetY = 16;
       storyFlags.delete('fast_ship_arrived_vermilion');
       storyFlags.delete('EVENT_FAST_SHIP_ARRIVED_VERMILION');
       storyFlags.delete('ship_bound_vermilion');

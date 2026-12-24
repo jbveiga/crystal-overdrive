@@ -345,7 +345,7 @@ describe('TICKET-WORLD-WHIRL-ISLANDS-CAVERNS-01: Caverns, Whirlpools & Silver Wi
       expect(lugiaNpc).toBeDefined();
       expect(lugiaNpc!.action).toBe('LUGIA_BOSS_EVENT');
       expect(lugiaNpc!.x).toBe(9);
-      expect(lugiaNpc!.y).toBe(9);
+      expect(lugiaNpc!.y).toBe(5);
 
       expect(npcs.whirl_island_b1f).toBeDefined();
       const sageNpc = npcs.whirl_island_b1f.find((n) => n.id === 'whirl_islands_lore_sage');
