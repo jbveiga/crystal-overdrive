@@ -52,6 +52,8 @@ const sanitizePokemonLevels = (list: Array<PokemonInstance | null | undefined>):
 export interface SaveData {
   /** Where Escape Rope leads (absent in older saves). */
   digWarp?: DigWarp | null;
+  /** Local day the Pokérus counters were last advanced. */
+  pokerusDay?: number | null;
   /** Last visited Pokémon Center / blackout spawn (the original's wLastSpawnMapGroup/Number; absent in older saves). */
   lastVisitedPokecenter?: { mapId: string; x: number; y: number };
   version: number;

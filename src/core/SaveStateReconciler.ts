@@ -38,6 +38,7 @@ import { deduplicateAndSortTms } from './tmIds';
 import { toSpeciesId } from './speciesId';
 import { ensureGender } from './gender';
 import { getDigWarp, setDigWarp } from './digWarp';
+import { REACHED_GOLDENROD_FLAG, getPokerusDay, hasPokerus, setPokerusDay, tickPokerus } from './pokerus';
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveManager, type BootLoadRepair, type SaveData } from './SaveManager';
@@ -217,6 +218,8 @@ export class SaveStateReconciler {
     state.rivalName.val = existingSave.player.rivalName || existingSave.rivalName || 'SILVER';
     const validParty = (Array.isArray(existingSave.party) ? existingSave.party : []).filter((p) => p && typeof p === 'object' && p.speciesId);
     state.playerParty.splice(0, state.playerParty.length, ...validParty);
+    setPokerusDay(existingSave.pokerusDay);
+    tickPokerus(state.playerParty);
 
     const legacyBox = StorageManager.sanitizeLegacyBox(existingSave.box);
     const storageState = existingSave.storage && Array.isArray(existingSave.storage.boxes)
@@ -544,6 +547,9 @@ export class SaveStateReconciler {
       battleSpeedMultiplier: gameClock.battleSpeed,
     });
 
+    // CheckPokerusTick: the game saves on every map change, heal and battle end.
+    tickPokerus(playerParty);
+    if (visitedMaps?.has('goldenrod_city')) storyFlags.add(REACHED_GOLDENROD_FLAG);
     const storageState = boxManager.getState();
     StorageManager.reconcilePartyAndStorageIntegrity(playerParty, storageState);
 
@@ -568,6 +574,8 @@ export class SaveStateReconciler {
       rivalName,
       party: playerParty,
       digWarp: getDigWarp(),
+      // Only an active case needs the last tick; without one, loading starts from that day.
+      ...(playerParty.some(hasPokerus) ? { pokerusDay: getPokerusDay() } : {}),
       ...(lastVisitedPokecenter ? { lastVisitedPokecenter: { ...lastVisitedPokecenter } } : {}),
       storage: storageState,
       inventory: {
@@ -614,6 +622,7 @@ export class SaveStateReconciler {
     world.kurtCraftingManager.activeOrder = undefined;
     world.bugContestManager.deserializeRecords([]);
     setDigWarp(null);
+    setPokerusDay(null);
   }
 
   /**

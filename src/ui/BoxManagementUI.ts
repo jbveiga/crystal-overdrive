@@ -11,6 +11,7 @@ import type { PokemonInstance, PokemonStorageState } from '../types/game';
 import { StorageManager, BoxManager } from '../world/StorageManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
+import { hasPokerus, isPokerusImmune } from '../core/pokerus';
 import {
   injectBoxNeoKantoStyles,
   showReleaseConfirmModal,
@@ -641,7 +642,7 @@ export class BoxManagementUI {
           })
           .join(', ');
         this.showToast(
-          `📋 ${pkmn.nickname}: Lv.${pkmn.level} ${pkmn.nature || 'Hardy'} | HP ${pkmn.currentHp}/${pkmn.stats.hp} | Moves: ${moveNames}`
+          `📋 ${pkmn.nickname}: Lv.${pkmn.level} ${pkmn.nature || 'Hardy'}${hasPokerus(pkmn) ? ' PKRS' : isPokerusImmune(pkmn) ? ' .' : ''} | HP ${pkmn.currentHp}/${pkmn.stats.hp} | Moves: ${moveNames}`
         );
       }
     });
