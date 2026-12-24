@@ -33,7 +33,7 @@ const letters = (s: string) =>
   s.replace(/#MON/g, 'POKéMON').replace(/#/g, 'POKé').replace(/[^A-Za-zé0-9]/g, '');
 const originalMapText = (route: 'Route19' | 'Route20' | 'Route21') =>
   letters(
-    [...fs.readFileSync(path.join(ROOT, `.pokecrystal-ref/maps/${route}.asm`), 'utf8')
+    [...fs.readFileSync(path.join(ROOT, `scripts/pokecrystal_raw/maps__${route}.asm`), 'utf8')
       .matchAll(/^\s*(?:text|line|cont|para)\s+"(.*)"/gm)]
       .map((m) => m[1].replace(/@/g, ''))
       .join(' ')
