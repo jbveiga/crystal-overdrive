@@ -17,7 +17,7 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
   - Berserk Gene (`berserk-gene`) now activates at start of turn (`HeldItemEffects.ts:tryTriggerBerserkGene`, `BattleStateMachine.executeRound`, matching `core.asm:175, 348-420` with the 2..5 turn confusion fix from `docs/bugs_and_glitches.md:386`).
   - Live browser visual verification has not been performed yet.
 - Catching: Love Ball boosts the opposite gender; the original boosts the same gender (an existing test pins ours).
-- Items and party: no way to give or take a held item; the party menu's EVOLVE adds no Pokédex entry; Smoke Ball goes to the Balls pocket.
+- Items and party: no way to give or take a held item; the party menu's EVOLVE teaches no moves.
 - [x] **Original phone caller gift items implemented (2026-12-24, `src/world/phoneCallerGifts.ts`, `src/world/interactions/PhoneCallerInteractions.ts`, `src/world/PokegearCalls.ts`, `tests/world/phoneCallerGifts.test.ts` 14/14):** All 10 original pokecrystal gift callers (Beverly, Jose, Wade, Gina, Alan, Dana, Derek, Tully, Tiffany, Wilton) register after defeat (with Marill/Pikachu checks for Beverly/Derek), ring via `pickPokegearCall` with original item odds/weights (including Wade's 4 berries, Wilton's 3 balls, and 1/2→1/11 repeat odds for Gina/Alan/Dana/Tully/Tiffany), and hand over their gift items on talk with pack-full protection. Live browser check not performed.
 - [x] Breeding: the Day Care follows the original gender rule (2026-12-24).
 - Goldenrod Game Corner: each prize Pokémon is given once, in order, with a money fallback, instead of a repeatable coin menu.
@@ -395,7 +395,8 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Live browser / screen-reader announcement verification of the 6 updated dialogs has not been performed yet (only Vitest DOM tests were run).
 
 ## Bag item visibility, 2026-12-23
-- [ ] (2026-12-24, confirmed open: `OverworldItemManager.ts:289`.) `OverworldItemManager.resolveItemPocket` classifies `smoke_ball` into `BALLS` (`norm.endsWith('-ball')`), so it lands in `inventory.balls` instead of `inventory.items`.
+- [x] Smoke Ball goes to the Items pocket, and older saves move it there (2026-12-24, `tests/ui/partyEvolveDexAndSmokeBall.test.ts`). No live browser check.
+- [ ] `OverworldItemManager.resolveItemPocket` also files `gs_ball` under `BALLS`; the original's GS Ball is a key item. Nothing passes it through that function today (Goldenrod pushes it to key items directly).
 - [x] Item prices checked against the original's `data/items/attributes.asm` (`tests/ui/itemPrices.test.ts`); Ultra Ball, Fast Ball and Moon Stone corrected.
 - [ ] Task 094 said "a price 0 item cannot be sold", but Moon Stone is offered for $0: `tests/ui/martSelling.test.ts` requires its sell row, and the attributes file does not mark it `CANT_TOSS`. The original's sell routine (`engine/items/mart.asm`) is not vendored and could not be fetched; vendor it and confirm that it has no price check. If it refuses price 0, change `getSellableStock` and grant that test an exception.
 - [ ] Master Ball is also priced 0 and not `CANT_TOSS` in the attributes file, but is not offered for sale (`tests/ui/martSelling.test.ts` forbids it). Check it against the same routine.
@@ -419,7 +420,9 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap).
 - [x] Stone, Link Stone and battle evolutions mark the new species seen and caught, as Rare Candy does (task 096).
 - [x] Battle level-ups and Rare Candy read level moves from the original learnsets (`levelUpMoves.generated.ts`, task 096).
-- [ ] The party menu's EVOLVE button does not add the new species to the Pokédex sets (it shows as caught only while the Pokémon is owned) and teaches no moves; the original does both after any evolution (`evolve.asm`).
+- [x] The party menu's EVOLVE registers the new species as seen and caught (2026-12-24, `evolve.asm` `SetSeenAndCaughtMon`). No live browser check.
+- [ ] The party menu's EVOLVE teaches no moves; the original runs `LearnLevelMoves` after any evolution (`evolve.asm`).
+- [ ] `src/main.ts` is at 41,997 of the 42,000 bytes `tests/AgentModularArchitectureSlice4.test.ts` allows (2026-12-24; the `world_maps.json` comment was shortened to fit one line of wiring). Move code out before adding more.
 - [x] A battle that gives two or more levels offers the moves of every level gained, in order (`engine__battle__core.asm` `.level_loop`, tasks 122 / 155, 2026-12-23). Evolution learns only the current level's moves, as `engine__pokemon__evolve.asm` `.proceed` does; Rare Candy raises exactly one level, learns its moves, then evolves, as the original does (`engine__items__item_effects.asm` `RareCandyEffect`).
 - [x] Day Care levelling teaches moves on withdrawal without asking, pushing out the oldest (`FillMoves` with `wSkipMovesBeforeLevelUp = TRUE`; `scripts/pokecrystal_raw/engine__pokemon__move_mon.asm:872-881` and `engine__pokemon__evolve.asm:477-594`, 2026-12-23, `tests/world/dayCareWithdrawMoves.test.ts` — 7 tests covering all 251 Gen 1–2 species via the Day-Care Lady NPC modal). Not yet checked in a live browser.
 - [x] The Rare Candy every-level test (`tests/ui/levelUpMovesAndEvolvedDex.test.ts` "teaches exactly the original moves at every learnset level of every species") timeout was raised from the default 5 s to 30000 ms (task 155, 2026-12-23) with no assertion changed.
