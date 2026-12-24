@@ -56,6 +56,7 @@ export interface UseFlashContext {
   openDialogue: (pages: string[], speaker: string, onComplete: () => void) => void;
   playFlashEffect: () => unknown;
   saveCurrentGame: () => unknown;
+  missionManager?: { checkStoryFlags(flags: Set<string>): unknown };
 }
 
 /** FLASH chosen in the party menu. Returns why it cannot be used, or null once it has started. */
@@ -68,6 +69,10 @@ export function useFlashFromParty(user: PokemonInstance, ctx: UseFlashContext, c
   closeMenus();
   ctx.openDialogue(['A blinding FLASH lights the area!'], user.nickname.toUpperCase(), () => {
     ctx.storyFlags.add(FLASH_FLAG);
+    if (mapId.startsWith('dark_cave_')) {
+      ctx.storyFlags.add('dark_cave_cleared');
+      ctx.missionManager?.checkStoryFlags(ctx.storyFlags);
+    }
     ctx.playFlashEffect();
     void ctx.saveCurrentGame();
   });

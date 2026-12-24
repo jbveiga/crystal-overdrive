@@ -243,6 +243,8 @@ export function handleCopycatInteraction(
           }
         }
         ctx.storyFlags.add('got_magnet_train_pass');
+        ctx.storyFlags.add('received_pass');
+        ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
         ctx.storyFlags.add('copycat_doll_returned');
         BattleAudio.playOverworldSound('KEY_ITEM');
 

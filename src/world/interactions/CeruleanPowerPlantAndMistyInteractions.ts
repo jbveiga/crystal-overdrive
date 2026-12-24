@@ -94,6 +94,8 @@ export function handlePowerPlantManager(
   }
 
   ctx.storyFlags.add('EVENT_LEARNED_ABOUT_MACHINE_PART');
+  ctx.storyFlags.add('power_plant_investigated');
+  ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
 
   if (ctx.storyFlags.has('EVENT_DEFEATED_ROUTE24_GRUNT')) {
     ctx.openDialogue(
@@ -249,6 +251,8 @@ export function handleRoute24RocketGrunt(
         onBattleEnd: (res?: any) => {
           if (res?.fled || (res?.winner && res.winner !== 'PLAYER')) return; ctx.storyFlags.add('EVENT_DEFEATED_ROUTE24_GRUNT');
           ctx.storyFlags.add('route_24_grunt_defeated');
+          ctx.storyFlags.add('cerulean_grunt_defeated');
+          ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
           ctx.defeatedTrainers.add(gruntNpc.trainerId || gruntNpc.id);
 
           ctx.openDialogue(

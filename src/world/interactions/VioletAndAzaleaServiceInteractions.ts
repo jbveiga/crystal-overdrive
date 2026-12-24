@@ -133,6 +133,8 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           ctx.triggerBattle(laprasPkmn, {
             onBattleEnd: () => {
               ctx.storyFlags.add('defeated_lapras_union_cave');
+              ctx.storyFlags.add('caught_friday_lapras');
+              ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
               if (ctx.npcsByMap.union_cave_b2f) {
                 ctx.npcsByMap.union_cave_b2f = ctx.npcsByMap.union_cave_b2f.filter(
                   (n) => n.id !== 'union_cave_lapras'
@@ -459,6 +461,8 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           if (!ctx.inventory.balls) ctx.inventory.balls = {};
           ctx.inventory.balls[finished.ballId] = (ctx.inventory.balls[finished.ballId] || 0) + finished.quantity;
           ctx.storyFlags.delete('ENGINE_KURT_MAKING_BALLS');
+          ctx.storyFlags.add('kurt_crafted_ball');
+          ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
           targetNpc.x = 3;
           targetNpc.y = 2;
           targetNpc.renderX = 3;
