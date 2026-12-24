@@ -82,6 +82,8 @@ export function handlePowerPlantManager(
 
         ctx.storyFlags.add('EVENT_RESTORED_POWER_TO_KANTO');
         ctx.storyFlags.add('power_plant_restored');
+        ctx.storyFlags.add('power_restored_to_kanto');
+        ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
 
         BattleAudio.playOverworldSound('KEY_ITEM');
         ctx.showToast('⚡ Restored electrical power across KANTO & received TM07 ZAP CANNON!');

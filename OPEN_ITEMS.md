@@ -6,7 +6,6 @@ Checked by reading code, data and tests; no browser. This was a targeted pass, *
 
 ### 1. Blocks a player (something cannot be reached or finished)
 The triage found no story softlock, but task 186 found one (fixed 2026-12-24): the 3F card key only worked at `(0,7)`, a wall no step reaches, so the shutter never opened and Ariana and Archer never appeared. The original slot at `(14,2)`, the shutter and the stairs at `(12,0)`/`(17,0)` are now in. These still stop a player from reaching or completing something:
-- Mission log: missions that wait for `power_restored_to_kanto` never unlock or complete (nothing sets that flag).
 - Goldenrod Dept. Store B1F: 3 of 4 item balls cannot be walked to (box layouts 2 and 3 not built; from the entry, not re-checked).
 
 ### 2. Original mechanic or content still missing
@@ -26,6 +25,12 @@ Every unticked "live browser / not tried in the running game / screen reader / n
 
 ### Not player-facing
 TypeScript `strict`, type errors in `tests/`, test-only contradictions and leftovers (`tests/world/zz_tmp_pair.test.ts`), generator scripts, unvendored source files, and "extras to confirm". `tests/` type errors have grown to 178. The current extras list is the `extra` arrays of `tests/world/originalMapEventsBaseline.json`, plus Lavender Radio Tower 1F (not scanned) and Giovanni's Master Ball.
+
+## Mission log flags audit, 2026-12-24
+- [x] Fixed `power_restored_to_kanto` (`M14` completion / step 3, `S20` unlock, `S21` unlock): `CeruleanPowerPlantAndMistyInteractions.ts` now sets `power_restored_to_kanto` alongside `EVENT_RESTORED_POWER_TO_KANTO` / `power_plant_restored` and calls `ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags)`; `SaveStateReconciler.hydrateGameState` backfills `power_restored_to_kanto` for older saves carrying either legacy flag. Verified with `tests/world/powerRestoredMissionFlag.test.ts` (5 tests, real `KeyZ` input on `power_plant.json`, real `MissionLogUI` tab clicks, and save-backfill matrix). Live browser check not run.
+- [ ] **12 remaining mission flags (of 86 unique flags in `src/world/missions/`) are never set in `src/`:**
+  - Alias mismatches (equivalent flag IS set elsewhere): `power_plant_investigated` (`M14` step 1; game sets `EVENT_LEARNED_ABOUT_MACHINE_PART`), `cerulean_grunt_defeated` (`M14` step 2; game sets `EVENT_DEFEATED_ROUTE24_GRUNT` / `route_24_grunt_defeated`), `ruins_unown_unlocked` (`S05`; game sets `ENGINE_UNOWN_DEX` / `unown_dex_upgraded`), `received_bills_eevee` (`S10`; game sets `HAS_BILLS_EEVEE` / `EVENT_GOT_EEVEE`), `miltank_cured` (`S12`; game sets `moomoo_healed`), `caught_friday_lapras` (`S15`; game sets `defeated_lapras_union_cave`), `received_pass` (`S21`; game sets `got_magnet_train_pass`).
+  - Never set anywhere: `reached_lighthouse_summit` (`M07` step 1), `dark_cave_cleared` (`S06`), `kurt_crafted_ball` (`S07`), `won_bug_contest` (`S11`), `EVENT_GOT_MYSTIC_WATER` (`S14`).
 
 ## Noticed during triage, 2026-12-24
 - [ ] No player action gives or takes a held item: `heldItem` is only set by scripted gifts and trainers (searched `src/ui` and `src/world`). Items such as Amulet Coin or Leftovers from the Bag can never be held.
