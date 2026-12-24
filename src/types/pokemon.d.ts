@@ -94,6 +94,10 @@ export interface PokemonInstance {
   heldItem?: string;
   ivs?: Partial<BaseStats>;
   evs?: Partial<BaseStats>;
+  /** Gen 2 stat experience (0..65535 per stat); `evs` is derived from it. */
+  statExp?: Partial<BaseStats>;
+  /** Original Pokérus byte: strain (high nybble) and days left (low nybble). */
+  pokerus?: number;
   nature?: string;
   previousSpeciesIds?: string[];
 }

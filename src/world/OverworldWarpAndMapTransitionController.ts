@@ -507,7 +507,8 @@ export class OverworldWarpAndMapTransitionController {
           const activeBoxCount = box ? box.pokemon.filter((p) => p !== null).length : 0;
           // Re-arm Bill's call once the box has room again
           if (activeBoxCount < 20) storyFlags.delete(BOX_FULL_FLAG);
-          const call = pickPokegearCall({ storyFlags, activeBoxCount });
+          const isOutdoors = mapManager.isCurrentMapOutdoor?.() ?? false;
+          const call = pickPokegearCall({ storyFlags, activeBoxCount, isOutdoors });
           if (call) {
             storyFlags.add(call.flag);
             if (call.clearFlags) {

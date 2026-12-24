@@ -9,7 +9,8 @@
 
 import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import { hasLuckyEgg } from './state/HeldItemEffects';
-import type { ExpShareMode, PokemonInstance } from '../types/game';
+import type { BaseStats, ExpShareMode, PokemonInstance } from '../types/game';
+import { gainStatExp } from '../core/pokerus';
 
 export interface PartyExpAward {
   pokemon: PokemonInstance;
@@ -138,7 +139,8 @@ export class PokemonExpAndBadgeScaling {
     baseExpGained: number,
     mode: ExpShareMode = 'CAPPED',
     badgeCount: number = 0,
-    explicitLevelCap?: number
+    explicitLevelCap?: number,
+    defeatedBaseStats?: BaseStats
   ): PartyExpAward[] {
     const levelCap =
       typeof explicitLevelCap === 'number' ? explicitLevelCap : this.getLevelCapForBadges(badgeCount);
@@ -159,6 +161,9 @@ export class PokemonExpAndBadgeScaling {
       }
       const isCapped = mode === 'CAPPED' && member.level >= levelCap;
       const expAwarded = isCapped ? 1 : rawShare;
+
+      // Before the level-up, so this KO's stat experience counts in it, as in the original.
+      if (defeatedBaseStats) gainStatExp(member, defeatedBaseStats, isActiveBattler ? 1 : 2);
 
       const oldLevel = member.level;
       const levelResult = this.gainExp(member, expAwarded);
@@ -199,7 +204,6 @@ export class PokemonExpAndBadgeScaling {
 
     pokemon.exp += amount;
     let leveledUp = false;
-    const iv = 15;
 
     while (pokemon.exp >= pokemon.nextLevelExp && pokemon.level < 100) {
       pokemon.level++;
@@ -207,21 +211,27 @@ export class PokemonExpAndBadgeScaling {
       pokemon.nextLevelExp = (pokemon.level + 1) * (pokemon.level + 1) * (pokemon.level + 1);
 
       const oldMaxHp = pokemon.stats.hp;
-      const newMaxHp = Math.floor(((2 * pokemon.baseStats.hp + iv) * pokemon.level) / 100) + pokemon.level + 10;
-      const hpDiff = Math.max(1, newMaxHp - oldMaxHp);
-
-      pokemon.stats = {
-        hp: newMaxHp,
-        attack: Math.floor(((2 * pokemon.baseStats.attack + iv) * pokemon.level) / 100) + 5,
-        defense: Math.floor(((2 * pokemon.baseStats.defense + iv) * pokemon.level) / 100) + 5,
-        spAttack: Math.floor(((2 * pokemon.baseStats.spAttack + iv) * pokemon.level) / 100) + 5,
-        spDefense: Math.floor(((2 * pokemon.baseStats.spDefense + iv) * pokemon.level) / 100) + 5,
-        speed: Math.floor(((2 * pokemon.baseStats.speed + iv) * pokemon.level) / 100) + 5,
-      };
-      pokemon.currentHp = Math.min(newMaxHp, pokemon.currentHp + hpDiff);
+      pokemon.stats = this.levelStats(pokemon);
+      const hpDiff = Math.max(1, pokemon.stats.hp - oldMaxHp);
+      pokemon.currentHp = Math.min(pokemon.stats.hp, pokemon.currentHp + hpDiff);
     }
 
     return { leveledUp, newLevel: pokemon.level };
+  }
+
+  /** The stats of a level-up: base stats, the fixed IV of 15 and any stat experience (`evs`). */
+  public static levelStats(pokemon: PokemonInstance): BaseStats {
+    const effort = (key: keyof BaseStats) => Math.floor((pokemon.evs?.[key] ?? 0) / 4);
+    const scaled = (key: keyof BaseStats) =>
+      Math.floor(((2 * pokemon.baseStats[key] + 15 + effort(key)) * pokemon.level) / 100);
+    return {
+      hp: scaled('hp') + pokemon.level + 10,
+      attack: scaled('attack') + 5,
+      defense: scaled('defense') + 5,
+      spAttack: scaled('spAttack') + 5,
+      spDefense: scaled('spDefense') + 5,
+      speed: scaled('speed') + 5,
+    };
   }
 
   /**

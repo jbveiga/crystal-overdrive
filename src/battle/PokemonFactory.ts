@@ -672,7 +672,8 @@ export class PokemonFactory {
     baseExpGained: number,
     mode: ExpShareMode = 'CAPPED',
     badgeCount: number = 0,
-    explicitLevelCap?: number
+    explicitLevelCap?: number,
+    defeatedBaseStats?: PokemonInstance['baseStats']
   ): PartyExpAward[] {
     return PokemonExpAndBadgeScaling.distributePartyExp(
       party,
@@ -680,7 +681,8 @@ export class PokemonFactory {
       baseExpGained,
       mode,
       badgeCount,
-      explicitLevelCap
+      explicitLevelCap,
+      defeatedBaseStats
     );
   }
 

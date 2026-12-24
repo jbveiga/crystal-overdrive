@@ -12,6 +12,7 @@ import {
   getCallerItemClearFlags,
   rollCallerGiftItem,
 } from './phoneCallerGifts';
+import { CAUGHT_POKERUS_FLAG, ELM_CALLED_POKERUS_FLAG } from '../core/pokerus';
 
 export interface PokegearCall {
   /** Flag recorded when the call has rung (prevents repeats). */
@@ -40,6 +41,8 @@ export interface CallState {
   rng?: () => number;
   /** Optional override for the per-transition caller ring chance (defaults to CALLER_GIFT_CALL_CHANCE). */
   callerChance?: number;
+  /** Elm's Pokérus call only rings outdoors (SpecialCallOnlyWhenOutside). */
+  isOutdoors?: boolean;
 }
 
 /**
@@ -74,6 +77,23 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
         RING,
         'PROF. ELM: GOLD! Terrible news! TEAM ROCKET has seized the RADIO TOWER in GOLDENROD CITY!',
         'They are broadcasting a signal to summon their boss! Please hurry to GOLDENROD CITY!',
+      ],
+    };
+  }
+
+  if (state.isOutdoors && f.has(CAUGHT_POKERUS_FLAG) && !f.has(ELM_CALLED_POKERUS_FLAG)) {
+    return {
+      flag: ELM_CALLED_POKERUS_FLAG,
+      speaker: ELM,
+      pages: [
+        RING,
+        'PROF. ELM: Hello, GOLD?',
+        'I discovered an odd thing.',
+        "Apparently there's something called POKéRUS that infects POKéMON.",
+        "Yes, it's like a virus, so it's called POKéRUS.",
+        "It multiplies fast and infects other POKéMON too. But that's all.",
+        "It doesn't seem to do anything, and it goes away over time.",
+        "I guess it's nothing to worry about. Bye!",
       ],
     };
   }

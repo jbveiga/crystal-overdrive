@@ -14,6 +14,7 @@ import type {
   NpcInteractionRegistration,
 } from '../../types/gameContext';
 import { martForClerk } from '../../core/martStock';
+import { CAUGHT_POKERUS_FLAG, NURSE_POKERUS_PAGES, hasPokerus } from '../../core/pokerus';
 
 /**
  * NpcInteractionRouter — Constant-Time O(1) NPC Interaction Dispatcher
@@ -137,7 +138,17 @@ export class NpcInteractionRouter {
             ctx.setLastVisitedPokecenter({ mapId: currentMap.id, x: 3, y: 3 });
             ctx.healPlayerParty(false);
             ctx.saveCurrentGame();
-            ctx.playHealingAnimation(ctx.playerParty.length);
+            // std_scripts.asm PokecenterNurseScript: told once, then Elm calls about it.
+            if (!ctx.storyFlags.has(CAUGHT_POKERUS_FLAG) && ctx.playerParty.some(hasPokerus)) {
+              ctx.playHealingAnimation(ctx.playerParty.length, () => {
+                ctx.openDialogue(NURSE_POKERUS_PAGES, targetNpc.speaker, () => {
+                  ctx.storyFlags.add(CAUGHT_POKERUS_FLAG);
+                  ctx.saveCurrentGame();
+                });
+              });
+            } else {
+              ctx.playHealingAnimation(ctx.playerParty.length);
+            }
           } else {
             ctx.healPlayerParty(false);
             ctx.saveCurrentGame();

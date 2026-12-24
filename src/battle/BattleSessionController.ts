@@ -18,6 +18,7 @@ import { BattleStateMachine, type BattleEvent, type BattleTurnResult } from './B
 import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
+import { REACHED_GOLDENROD_FLAG, givePokerusAfterBattle } from '../core/pokerus';
 import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
@@ -462,7 +463,8 @@ export class BattleSessionController {
             activePlayerPokemon,
             expGained,
             expShareMode,
-            ctx.inventory.badges.length
+            ctx.inventory.badges.length,
+            undefined, opponentPokemon.baseStats
           );
 
           const processLevelUpAndMoves = async (award: PartyExpAward) => {
@@ -663,6 +665,7 @@ export class BattleSessionController {
         // Check and run post-battle Level-Up Evolution sequences for any eligible party Pokémon
         if (result.winner === 'PLAYER') {
           await runPostBattleEvolutions(ctx);
+          givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
         }
 
         ctx.saveCurrentGame();

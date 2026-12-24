@@ -11,6 +11,7 @@ import { Dex } from '@pkmn/dex';
 import type { PokemonGender, PokemonInstance } from '../types/game';
 import { ensureGender } from '../core/gender';
 import { PokemonFactory } from '../battle/PokemonFactory';
+import { PokemonExpAndBadgeScaling } from '../battle/PokemonExpAndBadgeScaling';
 import { LEVEL_UP_MOVES } from '../battle/levelUpMoves.generated';
 import { BREEDING_MOVES } from '../battle/eggMoves.generated';
 
@@ -263,8 +264,9 @@ export class DayCareManager {
           slot.pokemon.nextLevelExp = (slot.pokemon.level + 1) ** 3;
           // Recalculate stats with factory
           const updated = PokemonFactory.create(slot.pokemon.speciesId, slot.pokemon.level);
-          slot.pokemon.stats = updated.stats;
-          slot.pokemon.currentHp = Math.min(slot.pokemon.currentHp + 2, updated.stats.hp);
+          // Stat experience stays in the stats, as in the original's recalculation.
+          slot.pokemon.stats = slot.pokemon.statExp ? PokemonExpAndBadgeScaling.levelStats(slot.pokemon) : updated.stats;
+          slot.pokemon.currentHp = Math.min(slot.pokemon.currentHp + 2, slot.pokemon.stats.hp);
         }
       }
     }

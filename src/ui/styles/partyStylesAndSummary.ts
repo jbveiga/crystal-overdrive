@@ -10,6 +10,7 @@ import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { getGenderSymbolHtml } from '../battle/BattleItemCatalogAndStyles';
 import { formatBagItemName } from '../bag/BagItemCatalogs';
+import { hasPokerus, isPokerusImmune } from '../../core/pokerus';
 
 export const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   Normal: { bg: '#8A9BA8', text: '#0D1322' },
@@ -156,11 +157,11 @@ export function renderPartyMemberSummaryHtml(
           ${getGenderSymbolHtml(pkmn)}
           ${typeBadgesHtml}
         </div>
-        <span style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FFD028;">Lv. ${pkmn.level}</span>
+        <span style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FFD028;">Lv. ${pkmn.level}${isPokerusImmune(pkmn) ? '<span class="summary-pokerus-immune" title="Pokérus immunity">.</span>' : ''}</span>
       </div>
       <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">
         <strong style="color: #DDE2F7;">HP:</strong> ${pkmn.currentHp} / ${pkmn.stats.hp} &nbsp;|&nbsp;
-        <strong style="color: #DDE2F7;">STATUS:</strong> ${pkmn.status === 'NONE' ? 'HEALTHY' : pkmn.status} &nbsp;|&nbsp;
+        <strong style="color: #DDE2F7;">STATUS:</strong> ${hasPokerus(pkmn) ? '<span class="summary-pokerus" style="color: #C084FC; font-weight: 800;">PKRS</span>' : pkmn.status === 'NONE' ? 'HEALTHY' : pkmn.status} &nbsp;|&nbsp;
         <strong style="color: #DDE2F7;">ITEM:</strong> <span class="summary-held-item" style="color: ${pkmn.heldItem ? '#FFD028' : '#64748B'};">${pkmn.heldItem ? formatBagItemName(pkmn.heldItem).toUpperCase() : 'NONE'}</span>
       </div>
       <div>
