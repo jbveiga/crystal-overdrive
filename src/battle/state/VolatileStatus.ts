@@ -12,6 +12,7 @@
 import type { BaseStats, MoveData, PokemonInstance, PokemonType, StatStages } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
+import { tryConsumeConfusionBerry } from './HeldItemEffects';
 
 /** Snapshot of a Pokémon's pre-Transform state, restored on switch-out or battle end. */
 export interface TransformBackup {
@@ -101,6 +102,8 @@ export interface VolatileState {
   encoreTurns: number;
   /** True while infatuated by Attract (SUBSTATUS_IN_LOVE). */
   infatuated: boolean;
+  /** True if frozen on the current turn (prevents same-turn end-of-turn defrost). */
+  justGotFrozen: boolean;
 }
 
 export function createVolatileState(): VolatileState {
@@ -145,6 +148,7 @@ export function createVolatileState(): VolatileState {
     encoreMoveId: null,
     encoreTurns: 0,
     infatuated: false,
+    justGotFrozen: false,
   };
 }
 
@@ -368,5 +372,7 @@ export function tryInflictConfusion(
   }
   defenderVolatile.confusionTurns = rollConfusionTurns();
   events.push({ type: 'MESSAGE', text: `${defender.nickname} became confused!` });
+  // Matches BattleCommand_ConfuseTarget (effect_commands.asm:5811-5818): cure immediately with Bitter Berry / MiracleBerry.
+  tryConsumeConfusionBerry(defender, defenderVolatile, events);
   return true;
 }

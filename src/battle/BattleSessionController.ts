@@ -14,7 +14,7 @@ import type {
   SpeedMultiplier,
 } from '../types/game';
 import type { BattleSessionContext, TriggerBattleOptions } from '../types/gameContext';
-import { BattleStateMachine, type BattleTurnResult } from './BattleStateMachine';
+import { BattleStateMachine, type BattleEvent, type BattleTurnResult } from './BattleStateMachine';
 import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
@@ -26,7 +26,6 @@ import {
   recordLegendaryEncounterResolution,
   runPostBattleEvolutions,
 } from './state/PostBattleEvolutionHelper';
-import { hasAmuletCoin } from './state/HeldItemEffects';
 import { getForcedFightMove, isBattleMenuSkipped, spendRolloutPp } from './state/MultiTurnMoves';
 
 export class BattleSessionController {
@@ -72,9 +71,7 @@ export class BattleSessionController {
       await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
       await ctx.battleHUD.showMessage('DUDE threw a POKé BALL!');
       const ballGraphic = await ctx.battleRenderer.animateThrowBall('poke-ball');
-      if (ballGraphic) {
-        await ctx.battleRenderer.animateShake(ballGraphic, 3, true);
-      }
+      if (ballGraphic) await ctx.battleRenderer.animateShake(ballGraphic, 3, true);
       await ctx.battleHUD.showMessage(`Gotcha! ${opponentPokemon.nickname} was caught!`);
       ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
       ctx.battleRenderer.endBattle();
@@ -84,13 +81,7 @@ export class BattleSessionController {
       ctx.overworldHUD.show();
       ctx.itemfinderHUD.resume();
       if (options.onBattleEnd) {
-        await options.onBattleEnd({
-          turnNumber: 1,
-          isBattleOver: true,
-          caught: true,
-          winner: 'PLAYER',
-          events: [],
-        });
+        await options.onBattleEnd({ turnNumber: 1, isBattleOver: true, caught: true, winner: 'PLAYER', events: [] });
       }
       return;
     }
@@ -187,6 +178,13 @@ export class BattleSessionController {
     } else {
       await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
     }
+
+    const playSpikeEvents = async (isPlayer: boolean, mon: PokemonInstance, evs: BattleEvent[]) => {
+      for (const ev of evs) {
+        if (ev.type === 'RESIDUAL_DAMAGE') ctx.battleHUD.updateHp(isPlayer, ev.remainingHp, mon.stats.hp);
+        else if (ev.type === 'MESSAGE') await ctx.battleHUD.showMessage(ev.text);
+      }
+    };
 
     const bindBattleHudForActiveFoe = () => {
       ctx.battleHUD.initBattle(
@@ -553,32 +551,21 @@ export class BattleSessionController {
           }
 
           // Multi-Pokémon Trainer Team continuation (Ticket 5.5)
+          // Keep the existing BattleStateMachine so player volatiles, stat stages, screens, weather,
+          // Spikes, and Fury Cutter streaks persist across the trainer's replacement (core.asm:2750-2810).
           if (options.isTrainer && remainingTrainerParty.length > 0) {
-            opponentPokemon = remainingTrainerParty.shift()!;
-            opponentPokemon.isTrapped = false;
-            ctx.seenSpecies.add(opponentPokemon.speciesId);
-            const prevAmuletCoin = battleSM.amuletCoinActive;
-            const prevPayDayMoney = battleSM.payDayMoney;
-            const prevTrainerClass = battleSM.trainerClass;
-            const prevTrainerItems = battleSM.trainerItems;
-            const prevPlayerUsedMoves = battleSM.playerUsedMoves;
-            const prevPlayerTurnsTaken = battleSM.playerTurnsTaken;
-            const prevBattleType = battleSM.battleType;
-            battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, false), teams);
-            battleSM.battleType = prevBattleType;
-            battleSM.amuletCoinActive = prevAmuletCoin || battleSM.amuletCoinActive;
-            battleSM.payDayMoney = prevPayDayMoney;
-            battleSM.trainerClass = prevTrainerClass;
-            battleSM.trainerName = options.trainerName || battleSM.trainerName;
-            battleSM.trainerItems = prevTrainerItems;
-            battleSM.inBattleTower = Boolean(options.inBattleTower);
-            battleSM.playerUsedMoves = prevPlayerUsedMoves;
-            battleSM.playerTurnsTaken = prevPlayerTurnsTaken;
-            await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
-            await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
-            bindBattleHudForActiveFoe();
-            ctx.battleHUD.slideInHealthCard(false);
-            return;
+            while (remainingTrainerParty.length > 0) {
+              opponentPokemon = remainingTrainerParty.shift()!;
+              ctx.seenSpecies.add(opponentPokemon.speciesId);
+              const spikeEvents: BattleEvent[] = [];
+              const faintedFromSpikes = battleSM.replaceFaintedEnemy(opponentPokemon, spikeEvents);
+              await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
+              await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
+              bindBattleHudForActiveFoe();
+              ctx.battleHUD.slideInHealthCard(false);
+              await playSpikeEvents(false, opponentPokemon, spikeEvents);
+              if (!faintedFromSpikes) return;
+            }
           }
 
           if (options.isTrainer) {
@@ -599,56 +586,66 @@ export class BattleSessionController {
             await ctx.battleHUD.showMessage(`${ctx.playerName} picked up $${payDayPayout}!`);
           }
         } else if (result.winner === 'ENEMY') {
+          const runBlackout = async () => {
+            const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
+            ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
+            await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);
+            if (fine > 0) {
+              await ctx.battleHUD.showMessage(`${ctx.playerName} paid $${fine} as the prize money…`);
+            }
+            await ctx.battleHUD.showMessage(
+              `${ctx.playerName} blacked out and rushed to the POKéMON CENTER!`
+            );
+
+            if (options.isRoamer) {
+              ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
+            }
+
+            ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
+            ctx.battleRenderer.endBattle();
+            ctx.battleHUD.hide();
+            ctx.setGameState('OVERWORLD');
+
+            await ctx.respawnAtLastPokecenter();
+            if (options.onBattleEnd) {
+              await options.onBattleEnd(result);
+            }
+          };
+
+          const promptPlayerReplacement = () => {
+            ctx.battleHUD.showPartyMenu({
+              forcedSwitch: true,
+              onSelected: async (nextPokemon: PokemonInstance) => {
+                activePlayerPokemon = nextPokemon;
+                const spikeEvents: BattleEvent[] = [];
+                const faintedFromSpikes = battleSM.replaceFaintedPlayer(nextPokemon, spikeEvents);
+                await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);
+                await ctx.battleRenderer.animateSendOutNextPokemon(true, activePlayerPokemon);
+                bindBattleHudForActiveFoe();
+                ctx.battleHUD.slideInHealthCard(true);
+                await playSpikeEvents(true, activePlayerPokemon, spikeEvents);
+                if (!faintedFromSpikes) return;
+                const stillAlive = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);
+                if (stillAlive.length > 0) {
+                  await ctx.battleHUD.showMessage(`${activePlayerPokemon.nickname} fainted! Choose another POKéMON to send in!`);
+                  promptPlayerReplacement();
+                } else {
+                  await runBlackout();
+                }
+              },
+            });
+          };
+
           const remainingConscious = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);
           if (remainingConscious.length > 0) {
             await ctx.battleHUD.showMessage(
               `${activePlayerPokemon.nickname} fainted! Choose another POKéMON to send in!`
             );
-            ctx.battleHUD.showPartyMenu({
-              forcedSwitch: true,
-              onSelected: async (nextPokemon: PokemonInstance) => {
-                activePlayerPokemon = nextPokemon;
-                battleSM.playerPokemon = nextPokemon;
-                // A fainted Stadium partner is a copy of a party member who may now be sent in
-                if (battleSM.playerPartner?.uid === nextPokemon.uid) battleSM.playerPartner = undefined;
-                if (hasAmuletCoin(nextPokemon)) {
-                  battleSM.amuletCoinActive = true;
-                }
-                battleSM.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
-                battleSM.isBattleOver = false;
-                await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);
-                await ctx.battleRenderer.animateSendOutNextPokemon(true, activePlayerPokemon);
-                bindBattleHudForActiveFoe();
-                ctx.battleHUD.slideInHealthCard(true);
-              },
-            });
+            promptPlayerReplacement();
             return;
           }
 
-          // Whiteout / Blackout sequence (all party Pokémon fainted)
-          const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
-          ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
-          await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);
-          if (fine > 0) {
-            await ctx.battleHUD.showMessage(`${ctx.playerName} paid $${fine} as the prize money…`);
-          }
-          await ctx.battleHUD.showMessage(
-            `${ctx.playerName} blacked out and rushed to the POKéMON CENTER!`
-          );
-
-          if (options.isRoamer) {
-            ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
-          }
-
-          ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
-          ctx.battleRenderer.endBattle();
-          ctx.battleHUD.hide();
-          ctx.setGameState('OVERWORLD');
-
-          await ctx.respawnAtLastPokecenter();
-          if (options.onBattleEnd) {
-            await options.onBattleEnd(result);
-          }
+          await runBlackout();
           return;
         }
 

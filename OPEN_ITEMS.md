@@ -9,7 +9,13 @@ The triage found no story softlock, but task 186 found one (fixed 2026-12-24): t
 - [x] Goldenrod Dept. Store B1F changing box layouts 1/2/3 and Card Key passage implemented (2026-12-24, `src/world/goldenrodDeptStoreB1F.ts`, `tests/world/goldenrodDeptB1FLayouts.test.ts` 11/11); all 4 item balls (`ether`, `amulet_coin`, `burn_heal`, `ultra_ball`) and the Underground Warehouse warp `(17,2)` are reachable. Live browser check not run.
 
 ### 2. Original mechanic or content still missing
-- Battle: frozen Pokémon can still move; player volatiles reset when the trainer sends out a new Pokémon (Hyper Beam recharge, rampage, Rollout); no Spikes damage after a faint replacement; no held-item confusion guard or Berserk Gene.
+- [x] **Task 184 battle parity fixes (2026-12-24, `tests/battle/task184ParityFixes.test.ts`, 20 tests):**
+  - Frozen Pokémon can no longer move (`BattleMoveAndItemExecutor.ts` matches `effect_commands.asm:193-210, 420-437`; `flamewheel`/`sacredfire` bypass and defrost); `HandleDefrost` runs at end-of-turn with 25/256 chance and skips the turn the Pokémon was frozen (`justGotFrozen` in `VolatileStatus.ts`, `MovePostDamageEffects.ts`, `EndOfTurnRound.ts`).
+  - Trainer faint replacement (`BattleSessionController.ts` -> `BattleStateMachine.replaceFaintedEnemy` / `DisruptionAndSwitchMoves.ts`) now keeps the existing `BattleStateMachine` so player volatiles, stat stages, screens, weather, Spikes, and Fury Cutter streaks persist (`core.asm:2750-2810`); attraction and wrap tied to the fainted foe are cleared.
+  - Both trainer and player faint replacements now invoke `applySpikesOnSwitch` (`core.asm:2780/2801`), update HUD HP, show Spikes messages, and advance/re-prompt (or blackout) if Spikes KOs the replacement.
+  - Held confusion berries (`bitter-berry`, `miracleberry`) now cure confusion immediately on infliction inside `tryInflictConfusion` (`effect_commands.asm:5811-5818`), in addition to end-of-turn `HandleHealingItems`.
+  - Berserk Gene (`berserk-gene`) now activates at start of turn (`HeldItemEffects.ts:tryTriggerBerserkGene`, `BattleStateMachine.executeRound`, matching `core.asm:175, 348-420` with the 2..5 turn confusion fix from `docs/bugs_and_glitches.md:386`).
+  - Live browser visual verification has not been performed yet.
 - Catching: Love Ball boosts the opposite gender; the original boosts the same gender (an existing test pins ours).
 - Items and party: phone callers never give their gift items; no way to give or take a held item; the party menu's EVOLVE adds no Pokédex entry; Smoke Ball goes to the Balls pocket.
 - Breeding: Day Care ignores gender.
@@ -227,7 +233,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 
 ## Multi-turn moves follow-ups, 2026-12-23
 - [x] No battle menu while locked in (charge, recharge, rampage, Rollout); Bide and Encore keep the menu and FIGHT skips the move list, as in the original; double battles use the locked move for all four Pokémon (2026-12-23, `tests/battle/lockedInMenu.test.ts`). `BattleStateMachine.executeRound` still accepts SWITCH/BAG/RUN while locked. In singles no menu offers them; in doubles with only one of the two player Pokémon locked the action menu opens, so BAG, POKéMON and RUN are reachable even when the locked one is in the first slot.
-- [ ] A trainer's next Pokémon gets a new `BattleStateMachine`, which wipes the player's volatiles: after a knock-out with Hyper Beam there is no recharge, and a rampage or Rollout ends. `HandleEnemyMonFaint` in `engine/battle/core.asm` clears none of these.
+- [x] (Fixed 2026-12-24 in `tests/battle/task184ParityFixes.test.ts`.) A trainer's next Pokémon gets a new `BattleStateMachine`, which wipes the player's volatiles: after a knock-out with Hyper Beam there is no recharge, and a rampage or Rollout ends. `HandleEnemyMonFaint` in `engine/battle/core.asm` clears none of these.
 - [ ] In singles, item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there, and the trainer AI can switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles handle both (2026-12-23).
 - [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
 - [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
@@ -814,7 +820,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 
 ## Residual, hazard & trapping moves (Leech Seed, Toxic, Nightmare, Curse, Wrap family, Spikes, Rapid Spin, Perish Song), 2026-12-23
 - [x] Implemented `src/battle/state/ResidualAndHazardMoves.ts` with `VolatileState` fields (`leechSeed`, `toxicCount`, `nightmare`, `cursed`, `wrapTurns`, `trappingMoveName`, `perishCount`) and `SideScreensState.spikes`, wired into `BattleMoveAndItemExecutor.ts`, `MovePostDamageEffects.ts`, `BattleItemAndResidualExecutor.ts`, `BattleStateMachine.ts`, and `PokemonFactory.ts` (fixed `tox` -> `'TOX'` mapping and skipped generic `boosts` hydration for `curse`). Vendored `engine__battle__move_effects__{leech_seed,nightmare,curse,spikes,rapid_spin,perish_song}.asm` into `scripts/pokecrystal_raw/`. Covered by `tests/battle/residualAndHazardMoves.test.ts` (22 tests, including parity table, player & AI singles turns, exact pokecrystal end-of-turn order, real `BattleHUD` click path, and doubles Perish Song).
-- [ ] Forced switches after faint in `BattleSessionController.ts` (`battleSM.playerPokemon = nextPokemon`) do not yet invoke `applySpikesOnSwitch`; voluntary `SWITCH` actions in `BattleStateMachine.executeRound` do.
+- [x] (Fixed 2026-12-24 in `tests/battle/task184ParityFixes.test.ts`.) Forced switches after faint in `BattleSessionController.ts` (`battleSM.playerPokemon = nextPokemon`) do not yet invoke `applySpikesOnSwitch`; voluntary `SWITCH` actions in `BattleStateMachine.executeRound` do.
 - [ ] `BattleMoveAndItemExecutor.ts` `applyBattleItemEffect` does not yet clear `volatile.nightmare` / `volatile.toxicCount` directly when a bag item cures Sleep/Toxic (held berries in `tryConsumeHeldBerry` do).
 - [ ] Live browser visual verification of Leech Seed, Toxic, Nightmare, Curse, Wrap family, Spikes, Rapid Spin, and Perish Song messages/HUD updates has not been performed yet.
 

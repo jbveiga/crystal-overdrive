@@ -11,16 +11,7 @@ import type { MoveData, PokemonInstance, StatId } from '../../types/game';
 import type { BattleEvent, StadiumWeather } from '../BattleStateMachine';
 import { DamageCalculator } from '../DamageCalculator';
 import { executeBeatUp, psywaveDamage, resolveVariablePower } from './VariablePowerMoves';
-import {
-  applyBideUnleashDamage,
-  executeCounter,
-  executeOhko,
-  isCounterMove,
-  OHKO_MOVE_IDS,
-  startBide,
-  stepBideTurn,
-  type HitRecord,
-} from './OhkoAndCounterMoves';
+import { applyBideUnleashDamage, executeCounter, executeOhko, isCounterMove, OHKO_MOVE_IDS, startBide, stepBideTurn, type HitRecord } from './OhkoAndCounterMoves';
 import { executeMultiHitMove } from './MultiHitMoves';
 import { checkVolatileTurnBlockers, getVolatile, type VolatileState } from './VolatileStatus';
 import { applyPostDamageEffects, emitDirectHitOutcome } from './MovePostDamageEffects';
@@ -30,33 +21,13 @@ import { applyDamageWithSubstituteAndEndure, checkDefenderProtected, executeProt
 import { executeResidualOrHazardMove, RESIDUAL_AND_HAZARD_MOVE_IDS, SELF_OR_FIELD_HAZARD_MOVE_IDS } from './ResidualAndHazardMoves';
 import { executeWeatherMove, getThunderWeatherAccuracy, getWeatherDamageMultiplier, WEATHER_MOVE_IDS, type WeatherState } from './WeatherMoves';
 import { applyJumpKickCrash, applySelfdestructUserFaint, checkDreamEaterCanHit, clearDestinyBond, executeSpecialOutcomeMove, isSelfdestructMove, SPECIAL_OUTCOME_MOVE_IDS, SPECIAL_OUTCOME_SELF_STATUS_IDS } from './SpecialOutcomeMoves';
-import {
-  COPY_AND_TRANSFORM_MOVE_IDS,
-  COPY_AND_TRANSFORM_SELF_STATUS_IDS,
-  DELEGATING_MOVE_IDS,
-  executeCopyOrTransformMove,
-  SLEEP_USABLE_MOVE_IDS,
-} from './CopyAndTransformMoves';
-import {
-  DISRUPTION_MOVE_IDS,
-  DISRUPTION_SELF_STATUS_IDS,
-  executeDisruptionMove,
-  getPursuitDamageMultiplier,
-} from './DisruptionAndSwitchMoves';
-import {
-  FORCE_SWITCH_OR_TELEPORT_MOVE_IDS,
-  FORCE_SWITCH_SELF_STATUS_IDS,
-  executeForceSwitchOrTeleport,
-  type BattleSpecialType,
-} from './ForceSwitchAndTeleportMoves';
+import { COPY_AND_TRANSFORM_MOVE_IDS, COPY_AND_TRANSFORM_SELF_STATUS_IDS, DELEGATING_MOVE_IDS, executeCopyOrTransformMove, SLEEP_USABLE_MOVE_IDS } from './CopyAndTransformMoves';
+import { DISRUPTION_MOVE_IDS, DISRUPTION_SELF_STATUS_IDS, executeDisruptionMove, getPursuitDamageMultiplier } from './DisruptionAndSwitchMoves';
+import { FORCE_SWITCH_OR_TELEPORT_MOVE_IDS, FORCE_SWITCH_SELF_STATUS_IDS, executeForceSwitchOrTeleport, type BattleSpecialType } from './ForceSwitchAndTeleportMoves';
 import { executeStatHealOrStatusMove } from './StatHealAndStatusMoves';
 import { getBrightPowderPenalty } from './HeldItemEffects';
 
-export const ALWAYS_HIT_MOVE_IDS: ReadonlySet<string> = new Set([
-  'swift',
-  'feintattack',
-  'vitalthrow',
-]);
+export const ALWAYS_HIT_MOVE_IDS: ReadonlySet<string> = new Set(['swift', 'feintattack', 'vitalthrow']);
 
 export const SPREAD_MOVE_IDS: Set<string> = new Set([
   'surf', 'earthquake', 'razorleaf', 'icywind', 'rockslide', 'mudslap', 'swift',
@@ -209,6 +180,13 @@ export function executeMove({
           text: `${attacker.nickname} woke up!`,
         });
       }
+    }
+
+    // 1a. Freeze Check (effect_commands.asm:193-210, 420-437): Flame Wheel / Sacred Fire defrost user.
+    if (attacker.status === 'FRZ' && !move.thawsUser) {
+      clearMultiTurnOnCantMove(attackerVolatile, attacker.uid, furyCutterStreaks);
+      events.push({ type: 'MESSAGE', text: `${attacker.nickname}'s frozen solid!` });
+      return;
     }
 
     // 1b. Volatile Status Check (Flinch -> Disable countdown -> Confusion -> Infatuation -> Disabled move)

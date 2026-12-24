@@ -19,6 +19,7 @@ import type { BattleEvent, BattleStateMachine, BattleTurnResult } from '../Battl
 import { PokemonFactory } from '../PokemonFactory';
 import { getVolatile, resetVolatile, restoreVolatileBackups, type VolatileState } from './VolatileStatus';
 import { applySpikesOnSwitch } from './ResidualAndHazardMoves';
+import { hasAmuletCoin } from './HeldItemEffects';
 import { resolveMoveIdOrStruggle } from './SpecialOutcomeMoves';
 
 /** Status moves handled before standard status/damage resolution. */
@@ -499,4 +500,84 @@ export function executePlayerSwitchRound({
     events,
     isBattleOver: false,
   };
+}
+
+/**
+ * Replaces a fainted enemy/trainer Pokémon while preserving the player's volatiles,
+ * stat stages, side screens, weather, Spikes, and Fury Cutter streaks.
+ * Applies Spikes damage to the incoming Pokémon (core.asm:2780/2801).
+ * Returns true if Spikes KO'd the incoming Pokémon.
+ */
+export function replaceFaintedEnemyOnBattle(
+  state: BattleStateMachine,
+  incoming: PokemonInstance,
+  events: BattleEvent[] = []
+): boolean {
+  const prevEnemyUid = state.enemyPokemon.uid;
+  resetVolatile(state.volatiles, prevEnemyUid);
+  resetVolatile(state.volatiles, incoming.uid);
+  state.furyCutterStreaks.delete(prevEnemyUid);
+  state.furyCutterStreaks.delete(incoming.uid);
+
+  const playerVolatile = state.volatiles.get(state.playerPokemon.uid);
+  if (playerVolatile) {
+    playerVolatile.infatuated = false;
+    playerVolatile.wrapTurns = 0;
+    playerVolatile.trappingMoveName = null;
+  }
+
+  state.enemyPokemon = incoming;
+  state.enemyPokemon.isTrapped = false;
+  state.enemyPokemon.statStages = PokemonFactory.createDefaultStatStages();
+  state.isBattleOver = false;
+
+  const spiked = applySpikesOnSwitch(incoming, state.sides.enemy, events);
+  if (spiked && incoming.currentHp <= 0) {
+    incoming.currentHp = 0;
+    events.push({ type: 'FAINT', targetId: incoming.uid });
+    events.push({ type: 'MESSAGE', text: `${incoming.nickname} fainted!` });
+  }
+  return incoming.currentHp <= 0;
+}
+
+/**
+ * Replaces a fainted player Pokémon, clearing only the outgoing/incoming player volatiles
+ * and foe trap/attraction tied to the fainted mon.
+ * Applies Spikes damage to the incoming player Pokémon (core.asm:2780/2801).
+ * Returns true if Spikes KO'd the incoming Pokémon.
+ */
+export function replaceFaintedPlayerOnBattle(
+  state: BattleStateMachine,
+  incoming: PokemonInstance,
+  events: BattleEvent[] = []
+): boolean {
+  const prevPlayerUid = state.playerPokemon.uid;
+  resetVolatile(state.volatiles, prevPlayerUid);
+  resetVolatile(state.volatiles, incoming.uid);
+  state.furyCutterStreaks.delete(prevPlayerUid);
+  state.furyCutterStreaks.delete(incoming.uid);
+
+  const enemyVolatile = state.volatiles.get(state.enemyPokemon.uid);
+  if (enemyVolatile) {
+    enemyVolatile.infatuated = false;
+    enemyVolatile.wrapTurns = 0;
+    enemyVolatile.trappingMoveName = null;
+  }
+
+  state.playerPokemon = incoming;
+  // A fainted Stadium partner is a copy of a party member who may now be sent in
+  if (state.playerPartner?.uid === incoming.uid) state.playerPartner = undefined;
+  if (hasAmuletCoin(incoming)) {
+    state.amuletCoinActive = true;
+  }
+  state.playerPokemon.statStages = PokemonFactory.createDefaultStatStages();
+  state.isBattleOver = false;
+
+  const spiked = applySpikesOnSwitch(incoming, state.sides.player, events);
+  if (spiked && incoming.currentHp <= 0) {
+    incoming.currentHp = 0;
+    events.push({ type: 'FAINT', targetId: incoming.uid });
+    events.push({ type: 'MESSAGE', text: `${incoming.nickname} fainted!` });
+  }
+  return incoming.currentHp <= 0;
 }

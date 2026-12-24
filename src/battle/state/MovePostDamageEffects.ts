@@ -274,6 +274,9 @@ export function applyPostDamageEffects({
 
     if (!isImmuneFireBurn && !isImmuneElecPar && !isImmunePoison && !isImmuneFreeze && Math.random() < sec.chance) {
       defender.status = sec.status;
+      if (sec.status === 'FRZ' && defenderVolatile) {
+        defenderVolatile.justGotFrozen = true;
+      }
       events.push({
         type: 'STATUS',
         targetId: defender.uid,
