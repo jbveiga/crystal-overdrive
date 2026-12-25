@@ -1,6 +1,6 @@
 # Open items (noticed, not yet queued)
 
-> Cleaned up 2026-12-25: removed ticked and verified-stale entries. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
+> Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
 ## Summary: what still blocks full fidelity
 
@@ -16,6 +16,29 @@
 10. **Verification & repo hygiene:** Many finished features still lack a live browser check; `tests/world/zz_tmp_pair.test.ts` is a leftover temporary test; `lavender_radio_tower_1f` and `battle_tower_lobby` are not yet in the automated map-events parity scan; `tests/` carries TypeScript errors.
 
 **Already decided (do not change):** Love Ball boosts the opposite gender; HM moves stay forgettable; deliberate Unbound-style features are kept.
+
+---
+
+## Blockers (triaged 2026-12-25)
+
+> Moved to the top from sections below (16 items). See [`docs/open-items-triage.md`](docs/open-items-triage.md) for the full 418-item table.
+
+- [ ] *(Replay: Hall of Fame to Red, 2026-12-24 (task 223))* Cerulean Gym's Rocket grunt is there before the Power Plant manager is met; the original unlocks him from `maps/PowerPlant.asm` (`clearevent EVENT_CERULEAN_GYM_ROCKET`).
+- [ ] *(Strength boulders, trainers and warehouse items, 2026-12-24)* Cianwood Gym boulders `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)`: they work (Chuck is reachable by pushing), but need a written test exception. `tests/world/cianwoodGymChuck.test.ts:55` pins 6 NPCs (would be 10), its line 72 sprite list has no `boulder`, and `tests/world/playthroughMortyToClair.test.ts:582` (story replay) fails because the replay does not push boulders.
+- [ ] *(Mission log flags audit, 2026-12-24)* Older saves cannot be backfilled for `dark_cave_cleared` (FLASH resets on leaving the cave) or `kurt_crafted_ball` (a collected order leaves no record): use FLASH in Dark Cave / collect another order. A first place in the contest is only recovered from the flag or the saved top-10 records.
+- [ ] *(Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24)* `whirl_island_b1f` is missing the original Strength boulder at `(23,26)` (`maps__WhirlIslandB1F.asm:68`); it sits in the same corridor, so adding it needs a reachability check with Strength.
+- [ ] *(Johto map events pass 3, 2026-12-23)* `fast_ship_1f_sailor_0` is kept at `(24, 2)` (original `FastShip1F.asm:310` has `(25, 2)`) because our engine does not yet run `FastShip1FEnterShipScript` to move the sailor aside on boarding; placing him at `(25, 2)` would softlock the player at warp `(25, 1)` (asserted by `tests/world/ssAquaAndVermilion.test.ts`).
+- [ ] *(Special outcome moves follow-ups, 2026-12-23)* When both sides faint at once, doubles follow `HandleEnemyMonFaint` (the player wins only with a Pokémon left); singles still gives the win to the attacker, and can then ask for a replacement against a fainted foe. Seen in the code, not reproduced.
+- [ ] *(Start menu & BUG button layout, 2026-12-19)* Modals mounted outside `#modal-container` inside `#overworld-hud-container` (`z-index: 10` stacking context, below `#github-report-issue-btn`'s `z-index: 50`) are not covered by the `#modal-container:has(...) ~ #github-report-issue-btn` CSS rule: `#rival-naming-modal` (`NamingModalUI.ts`, `z-index: 1000` trapped in `z-index: 10`), `#pokegear-modal` (`OverworldHUDTemplate.ts`), and `#starter-choice-modal` / `#pokecenter-heal-overlay` / `#field-rest-overlay` / `#pokemon-trade-overlay` (`OverworldCutsceneAndPokegearModals.ts`). (`#kyle-trade-confirm-modal` at `z-index: 95` on `document.body` and `#github-report-modal-card` at `z-index: 99` on `#ui-overlay` already paint above the button.)
+- [ ] *(Bag item visibility, 2026-12-23)* A save made inside a cave before task 090 has no remembered entrance, so the rope is refused until a cave or dungeon is entered again.
+- [ ] *(Corrupt & old save resilience audit, 2026-12-22)* Unwalkable-spawn fallback (known `mapId` where `(initialPlayerX, initialPlayerY)` is blocked) still falls back to `new_bark_town` `(13, 6)` without a dedicated toast message.
+- [ ] *(Kanto-west map events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon), 2026-12-23)* Oak's lab bookshelf 1,7 cannot be read: the assistant at 1,8 stands still here, and paces left and right in the original.
+- [ ] *(Second Johto map events pass, 2026-12-23)* (2026-12-24, confirmed open: `npcStoryVisibility.ts:71`.) `azalea_kurt` (Azalea Town 9,6) is never shown (`npcStoryVisibility` returns false for it); left as it was.
+- [ ] *(Johto map events pass 4, 2026-12-24)* **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified, they could seal corridors); Game Corner card tables; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
+- [ ] *(Johto map events pass 5, 2026-12-24 (task 185))* Cannot be walked up to: the three x=22 Electrodes, Raikou and Entei (walled off in our layout; the original layout was not compared); the second Route 30 Pokémon (hemmed in).
+- [ ] *(Cianwood & Blackthorn Gym Boulders (2026-12-24))* `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing and save-load unstuck check inside Cianwood Gym remain to be completed and verified. (Blackthorn Gym 2F boulder push & StoneTable puzzle fixed and verified 2026-12-25.)
+- [ ] *(Playthrough check: Blackthorn to the Hall of Fame, 2026-12-24)* Missing gate: the Underground switches open nothing; the walk to the warehouse never needs one. The original opens and shuts doors with them (`changeblock`s in `maps__GoldenrodUndergroundSwitchRoomEntrances.asm`).
+- [ ] *(Playthrough check: Blackthorn to the Hall of Fame, 2026-12-24)* Missing gate: Tohjo Falls is crossed with SURF alone; the original needs WATERFALL (HM07 and the RISINGBADGE). HM07 can be obtained but the route never asks for it.
 
 ---
 
@@ -62,7 +85,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] The other in-game trades still take the first matching Pokémon; only Forest's lets the player choose.
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites remaining (see above): Bayleef, Psyduck, Nidorino, Trainer House opponent.
-- [ ] Lugia stands at (9,9) in `whirl_island_lugia_chamber` (`seaRoutesNpcs.ts`); the original `object_event` is at (9,5). Found while testing the sprite; not moved.
 - [ ] Ho-Oh and Lugia stand still: the original (`SPRITEMOVEDATA_POKEMON`) keeps alternating the two icon frames. The second frame is in the sheet (walk frames), but the renderer has no idle animation for NPCs.
 - [ ] Live browser check not performed.
 
@@ -225,7 +247,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] In singles, item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there, and the trainer AI can switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles handle both (2026-12-23).
 - [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
 - [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
-- [ ] (2026-12-24, confirmed: the executor only checks `FRZ` to thaw on `thawsUser`.) A frozen (`FRZ`) Pokémon is not stopped from moving (`BattleMoveAndItemExecutor.ts` has no freeze check, unlike `CheckPlayerTurn`); seen in the code, not reproduced. When added, it must clear the multi-turn state, or a frozen locked-in Pokémon would have no menu until it thaws.
 - [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
 
 ## Project review, 2026-11-28
@@ -260,7 +281,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `tests/ui/levelUpMovesAndEvolvedDex.test.ts` (Rare Candy at every learnset level) can exceed the 5 s test limit when the machine is busy: it timed out once in a full run, takes about 2.1 s alone and passed on the next full run (2026-12-23). The test was not changed.
 - [ ] Time-of-day colors follow-ups: NPC/player object palettes are not recolored for morning/night; `NationalParkBugContest` and `SafariZoneBeta` (`PALETTE_AUTO` in `maps.asm`) are not separate maps in `world_maps.json`; live browser visual verification across morning (`4:00–9:59`), day (`10:00–17:59`), and night (`18:00–3:59`) has not been performed yet.
 - [ ] Flash follow-ups: Auto-HM does not light caves by itself (a Flash user is still chosen in the party menu). Inside the Aerodactyl chamber the party-menu FLASH says "Can't use that here.", while the original opens the wall from there (our A-button interaction still does). Not copied from the original: the darkness battle transition, the two yellow tiles of the dark cave palette, black Rock Smash rocks in the dark, night colours on people after FLASH, the `SFX_FLASH` sound.
-- [ ] (2026-12-24, partly stale: BlackGlasses now boosts Dark moves, `HeldItemEffects.ts:88`.) Dark Cave: It is drawn with the `cave` tileset files (no separate Dark Cave tileset is vendored; not checked against `gfx/tilesets.asm`). The Pharmacist does not spin in place. BlackGlasses has no held-item effect in battle.
 - [ ] Silver Cave Cut trees: the ground drawn after cutting is copied from a neighbouring cell; the original's replacement blocks are not vendored in `scripts/pokecrystal_raw`, so the art was not compared.
 - [ ] The rescue runs only on the four rebuilt maps (`REBUILT_LAYOUT_MAPS`). It does not model spin tiles, ice, holes, Strength, Rock Smash, Whirlpool or Waterfall, so it must not be widened to all maps without them. It assumes the player has Surf and Cut; it does not check the badges (Dark Cave is reached before Surf).
 - [ ] `dark_cave_blackthorn_entrance`: walking from the `(3,25)` entrance reaches 26 cells and no other warp (items, signs and NPCs of the map are all reachable from one warp or the other). Not compared with the original.
@@ -351,14 +371,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] (2026-12-24: `item_effects.asm` is vendored now; value not compared.) MysteryBerry's 5 PP comes from the task and from memory of `engine/items/item_effects.asm` (not vendored; its attribute parameter is -1). No live browser check yet (Vitest mock DOM only).
 - [ ] (2026-12-24: `item_effects.asm` is vendored now; not compared.) Written from memory, `engine/items/item_effects.asm` and `engine/overworld/warp_connection.asm` not being vendored: Rare Candy also raising a fainted Pokémon's HP, the PP Up step, and Mount Moon Square / Tin Tower Roof never becoming the Escape Rope destination.
 - [ ] Rare Candy ignores the badge level cap of the `CAPPED` Exp. Share mode (the original has no cap).
-- [ ] `src/main.ts` is at 41,997 of the 42,000 bytes `tests/AgentModularArchitectureSlice4.test.ts` allows (2026-12-24; the `world_maps.json` comment was shortened to fit one line of wiring). Move code out before adding more.
-- [ ] `src/ui/BagAndMartUI.ts` is at its 700-line ceiling (`tests/AgentModularArchitectureSlice7.test.ts`; task 096 joined two properties onto one line to fit). Split it before adding more.
 - [ ] (2026-12-24, confirmed open: `FieldObstacleDispatcher.ts:434` only checks the Bag.) Escape Rope in the Kabuto chamber does not open the hidden wall (`SpecialKabutoChamber`); the wall still opens on examining it with a rope in the Bag.
 - [ ] A save made inside a cave before task 090 has no remembered entrance, so the rope is refused until a cave or dungeon is entered again.
 - [ ] Rare Candy, PP items and Escape Rope not checked in a live browser.
 - [ ] Heal amounts, status cures (incl. Ice Berry = burn, Burnt Berry = freeze) and herb friendship drops in `healingItems.ts` are Gen 2 values written from memory: `data/items/heal_hp.asm`, `heal_status.asm` and `data/events/happiness_changes.asm` are not vendored.
 - [ ] (2026-12-24, confirmed: `FieldObstacleDispatcher.ts:439` still gives them.) `oran-berry` / `pecha-berry` (Ruins of Alph vault) are not Crystal items; they act as Berry / PSNCureBerry. Decide whether the vault should give the original items.
-- [ ] (2026-12-24, partly stale: `berry-juice` is in `healingItems.ts:65` and `bitter-berry` in `HeldItemEffects.ts:79`; end-of-turn timing not re-checked.) Held healing berries (`tryConsumeHeldBerry`) are checked at end-of-turn inside `applyEndOfTurnResiduals` rather than immediately after a move inflicts damage or status; `berry-juice` (`HELD_BERRY`, 20 HP in `data__items__attributes.asm:288`) is not yet in `src/core/healingItems.ts`; `bitter-berry` (confusion cure) is not modeled because confusion is not in `StatusCondition`.
 - [ ] Battle Bag healing buttons, herb friendship drops, and held-berry triggers have not been inspected in a live browser session yet (verified via Vitest + `MockDomEnv` only).
 - [ ] Healing Bag buttons not checked in a live browser.
 - [ ] `scripts/pokecrystal_raw/` in this workspace does not include `data/items/names.asm`; `ITEM_DISPLAY_NAMES` in `src/ui/bag/BagItemCatalogs.ts` uses canonical Gen II Crystal item names matching existing Bag/Battle catalogs.
@@ -516,7 +533,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `tests/MapDataLateJohtoAndKanto.test.ts:241-256`: updated to assert `azalea_town` -> `ilex_forest_azalea_gate` <-> `ilex_forest`.
   - `tests/world/goldenrodTakeoverPhaseB.test.ts:99-112`: updated `goldenrod_underground_warehouse` warp `(18, 1)` to assert `goldenrod_dept_store_b1f` `(17, 2)` per `maps__GoldenrodDeptStoreB1F.asm:114`.
   - `tests/world/mapEntityInvariants.test.ts:28-41`: replaced removed `goldenrod_underground_warehouse -> goldenrod_dept_store_1f` with `goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator` in `ONE_WAY_WARPS`.
-- [ ] (2026-12-24: the held effect exists in battle now; the player just cannot give it to a Pokémon, see "Noticed during triage".) AMULET_COIN has no held effect (original `HELD_AMULET_COIN` doubles battle prize money); it can be picked up, seen in the Bag and sold for $50.
 - [ ] **Missing systems noted in original `.asm` scripts:**
   - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).
   - House `bg_event`s (`Radio2Script`, `DifficultBookshelfScript`, `MagazineBookshelfScript`) are not implemented as interactive radio/bookshelf overlays yet.
@@ -544,7 +560,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Not tried in the running game.
 
 ## Ho-Oh species id, 2026-12-23
-- [ ] (2026-12-24, confirmed open: `pokedexData.ts:105`.) `JOHTO_DEX_SPECIES` still says `ho-oh`: `tests/core/hoothootIdMigration.test.ts` pins that value, which contradicts the Dex id `hooh`. Changing both needs a written exception. Nothing at runtime reads the list (the Pokédex uses `getCompleteDexSpecies()`).
 - [ ] `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. We keep it on the roof, and `tests/world/tinTowerHoOh.test.ts` test 15 asserts that.
 - [ ] The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
 - [ ] Not tried in the running game.
@@ -595,7 +610,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Variable power moves, 2026-12-23
 - [ ] (2026-12-24: `data__moves__effects.asm` is vendored now; these five effects not compared.) `data/moves/effects.asm` is not vendored, so which of critical hit, damage variation, STAB and type immunity apply to Flail, Reversal, Present, Psywave and Beat Up is unverified. They use the normal damage pipeline (Psywave behaves like the other fixed-damage moves and ignores Dark immunity).
-- [ ] (2026-12-24: the semi-invulnerable turn now exists in `MultiTurnMoves.ts`; Magnitude's doubling was not re-checked.) No Dig/Fly semi-invulnerable turn exists, so Magnitude's double damage against an underground target is not implemented.
 - [ ] The Present text for a full-HP target, the healed text and the `percent` macro (assumed `n * 255 / 100`) are not in `scripts/pokecrystal_raw`.
 - [ ] Beat Up reads base stats from the Gen 2 Dex; the rest of the game's species stats come from the current-generation Dex, and most move accuracy/power values are not checked against `moves.asm` (only these nine).
 - [ ] Not checked in a live browser (Vitest mock DOM only).
@@ -613,7 +627,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Playthrough check: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Rising Badge), 2026-12-23
 - [ ] Door guards still use placeholder lines: the Super Nerds (`Text_ClairIsOut` / `Text_ClairIsIn` / after Clair), Gramps (`BlackthornGrampsRefusesEntryText`; after Clair he has our own pass message) and Route 6's Pokéfan do not say the original text.
-- [ ] (2026-12-24, confirmed by search: nothing in `src` adds it.) The missions wait for the story flag `power_restored_to_kanto` (`midToLateJohtoMissions.ts`, `lateJohtoAndLeagueMissions.ts`), but no code in `src` adds it; returning the Machine Part adds `EVENT_RESTORED_POWER_TO_KANTO` and `power_plant_restored`.
 - [ ] (2026-12-24, confirmed open: `BlackthornGymAndDragonDenInteractions.ts:295`.) `handleDragonsDenGuard` checks only `clair_defeated`; a save with `has_rising_badge` alone would get the refusal line from the Gramps who has stepped aside. Current badge paths always set `clair_defeated`.
 - [ ] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit.
 - [ ] Movement is assigned by hashing the NPC id (`npcShared.ts` `resolveNpcMovement`), so other NPCs that stand still in the original can wander. Audit against `SPRITEMOVEDATA_*`, especially next to doorways and corridors.
@@ -650,7 +663,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] No visual weather overlay/animation (rain drops, sunlight glow, sandstorm particles) in `BattleRenderer` or live browser HUD verification yet.
 
 ## Held Item Effects (`data/items/attributes.asm`), 2026-12-23
-- [ ] (2026-12-24, confirmed open: `berserk-gene` appears only in item catalogs.) Non-`HELD_*` Crystal special held items not covered by `data/items/attributes.asm`'s held effect byte: `BERSERK_GENE` (switch-in +2 Atk and confuse, consumed) is not yet wired into switch-in (`LUCKY_EGG` 1.5× EXP gain is now wired in `PokemonExpAndBadgeScaling.ts`).
 - [ ] Live browser visual verification of held item battle messages (`LEFTOVERS`, `QUICK CLAW`, `FOCUS BAND`, `MYSTERYBERRY`, confusion berries) has not been performed yet.
 
 ## Olivine Rival & Scripted Scene Speaker Visibility, 2026-12-23
@@ -865,7 +877,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Johto map events pass 4, 2026-12-24
 - [ ] **Blocked by an existing test:** the rooftop Super Nerd (14,6) takes the only tile from which the sign at (15,6) is read (`tests/world/earlyJohtoOriginalEvents.test.ts`, "every added sign opens").
-- [ ] The committed `public/assets/data/world_maps.json` is behind `maps/dance_theater.json`; rebuilding the whole bundle makes `ledgesMatchOriginalCollision.test.ts` fail (`dance_theater 1,3 DOWN`), so task 186 updated only the three Radio Tower maps in it.
 - [ ] Radio Tower leftovers (task 186): the invented `(0,7)` "CARD KEY SHUTTER" plate on 3F still shows its "blocks the stairwell" text (and its step trigger in `OverworldItemfinderAndNpcStepper.ts` is dead code, the cell is a wall); the 3F slot with the shutter already open and no card key in the Bag shows only the slot text (as in the original); `scripts/generate-authentic-tiles.cjs` still defines the old Radio Tower warps and would undo these if rerun; DJ Mary stands at (7,4), the original has her at (14,6); the climax still happens on 3F (Ariana, Archer), the original has it on 5F east (boss at (13,5) via the `coord_event` at (16,5), Executive at (17,2)), which is reachable now.
 - [ ] **Misplaced or later-appearing, not done:** Tin Tower 1F Wise Trio, sages and Eusine (ours stand on other tiles); Lugia (9,5) (water tile); Route 30 battle Pokemon (5,24)/(5,25) (no sprite battle scene).
 - [ ] **Blocked by existing tests that pin counts (no exception given):** Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F) (`tests/UnionCaveMapping.test.ts:222,234`); Goldenrod Underground Warehouse item balls TM Sleep Talk (13,9), Max Ether (18,15), Ultra Ball (2,1) (`tests/OverworldItems.test.ts:92`); the players' room poster (6,0) (`tests/MapData.test.ts:251`).
@@ -924,7 +935,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] The Lucky Number man does not walk to the PC and back (`RadioTower1FLuckyNumberManGoToPCMovement`); the place jingles are one stand-in sound.
 - [ ] Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/bugfixes/githubIssues27Through34.test.ts`); the original is `37460` (`data/events/npc_trades.asm`).
 - [ ] Trainer House: CAL2 (Mystery Gift) cannot happen. CAL's team uses this game's level-up moves and default stats, not the original trainer DVs.
-- [ ] The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale.
 - [ ] Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept.
 - [ ] Live browser check of both features has not been performed.
 
