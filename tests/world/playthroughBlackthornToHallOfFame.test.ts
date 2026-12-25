@@ -259,7 +259,11 @@ describe('Playthrough: Blackthorn City to the Hall of Fame', () => {
       await go(h, 'radio_tower_4f', 'radio_tower_3f', 'radio_tower_2f', 'radio_tower_1f', 'goldenrod_city',
         'goldenrod_underground@9,5');
       await useTile(h, 18, 6);
-      await go(h, 'goldenrod_underground_switch_room_entrances', 'goldenrod_underground_warehouse@22,10');
+      await go(h, 'goldenrod_underground_switch_room_entrances');
+      await useTile(h, 2, 1);
+      await useTile(h, 10, 1);
+      await useTile(h, 16, 1);
+      await go(h, 'goldenrod_underground_warehouse@22,10');
       await talk(h, 'real_director_warehouse');
       expect(h.storyFlags.has('has_card_key')).toBe(true);
 

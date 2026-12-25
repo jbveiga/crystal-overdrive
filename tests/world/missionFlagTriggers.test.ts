@@ -65,7 +65,7 @@ function expectMissionProgress(missions: MissionManager, flag: string) {
 
 function talk(
   npcId: string,
-  setup: { flags?: string[]; ctx?: Record<string, unknown>; presses?: number } = {}
+  setup: { flags?: string[]; ctx?: Record<string, unknown>; presses?: number; talks?: number } = {}
 ) {
   const npcsByMap = createNpcsByMap();
   const mapId = Object.keys(npcsByMap).find((m) => npcsByMap[m].some((n) => n.id === npcId))!;
@@ -114,8 +114,11 @@ function talk(
     const ev = { code: 'KeyZ', key: 'z', preventDefault: () => {}, stopPropagation: () => {} };
     for (const fn of [...keys]) fn(ev);
   };
-  press(); // talk
-  for (let i = 0; i < 10 && open; i++) press(); // read to the end
+  const totalTalks = setup.talks ?? 1;
+  for (let t = 0; t < totalTalks; t++) {
+    press(); // talk
+    for (let i = 0; i < 10 && open; i++) press(); // read to the end
+  }
   return { storyFlags, missions, inventory };
 }
 
@@ -137,7 +140,7 @@ describe('NPC events set their mission flag (KeyZ on the real NPC)', () => {
     ['cerulean_grunt_defeated', 'route_24_rocket_grunt', () => ({ flags: ['EVENT_MET_ROCKET_GRUNT_AT_CERULEAN_GYM', 'EVENT_LEARNED_ABOUT_MACHINE_PART'] })],
     ['ruins_unown_unlocked', 'research_scientist1', () => ({ flags: ['EVENT_SOLVED_KABUTO_PUZZLE'] })],
     ['received_bills_eevee', 'bill', () => ({})],
-    ['miltank_cured', 'moomoo_miltank', () => ({ ctx: { inventory: { items: { berry: 1 }, berries: {}, balls: {} } } })],
+    ['miltank_cured', 'moomoo_miltank', () => ({ talks: 7, ctx: { inventory: { items: { berry: 7 }, berries: {}, balls: {} } } })],
     ['caught_friday_lapras', 'union_cave_lapras', () => ({})],
     ['received_pass', 'copycat', () => ({ ctx: { inventory: { keyItems: ['lost-item'], items: {}, balls: {}, tms: [] } } })],
     ['kurt_crafted_ball', 'kurt_house_kurt', () => ({ flags: ['slowpoke_well_cleared', 'EVENT_KURT_GAVE_YOU_LURE_BALL'], ctx: { kurtCraftingManager: kurt() } })],

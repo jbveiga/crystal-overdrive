@@ -228,7 +228,7 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
     expect(flags.has('ship_bound_olivine')).toBe(false);
 
     // Step B: On Fast Ship en route to Vermilion, exit warp (25, 1) is blocked
-    const shipExitWarp = { x: 25, y: 1, targetMapId: 'vermilion_port', targetX: 7, targetY: 18 };
+    const shipExitWarp = { x: 25, y: 1, targetMapId: 'vermilion_port', targetX: 7, targetY: 16 };
     evalResult = evaluateFastShipWarp('fast_ship_1f', shipExitWarp, flags, inv);
     expect(evalResult.blocked).toBe(true);
     expect(evalResult.blockedMessages![0]).toContain('en route to VERMILION CITY');
@@ -236,12 +236,12 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
     // Step C: Arrival triggers (e.g., via cabin rest or grandpa quest)
     flags.add('fast_ship_arrived_vermilion');
 
-    // Step D: Exit warp now succeeds, warps to vermilion_port (7, 18), and sets next destination to Olivine
+    // Step D: Exit warp now succeeds, warps to vermilion_port (7, 16), and sets next destination to Olivine
     evalResult = evaluateFastShipWarp('fast_ship_1f', shipExitWarp, flags, inv);
     expect(evalResult.blocked).toBe(false);
     expect(shipExitWarp.targetMapId).toBe('vermilion_port');
     expect(shipExitWarp.targetX).toBe(7);
-    expect(shipExitWarp.targetY).toBe(18);
+    expect(shipExitWarp.targetY).toBe(16);
     expect(flags.has('ship_bound_olivine')).toBe(true);
     expect(flags.has('fast_ship_arrived_vermilion')).toBe(false); // Arrival cleared
 
@@ -252,7 +252,7 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
     expect(flags.has('ship_bound_olivine')).toBe(true);
 
     // Step F: On Fast Ship en route to Olivine, exit warp (25, 1) is blocked
-    const returnExitWarp = { x: 25, y: 1, targetMapId: 'vermilion_port', targetX: 7, targetY: 18 };
+    const returnExitWarp = { x: 25, y: 1, targetMapId: 'vermilion_port', targetX: 7, targetY: 16 };
     evalResult = evaluateFastShipWarp('fast_ship_1f', returnExitWarp, flags, inv);
     expect(evalResult.blocked).toBe(true);
     expect(evalResult.blockedMessages![0]).toContain('en route to OLIVINE CITY');
@@ -260,12 +260,12 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
     // Step G: Arrival at Olivine triggered
     flags.add('fast_ship_arrived_olivine');
 
-    // Step H: Return exit warp now succeeds, warps to olivine_port (7, 24), and resets destination to Vermilion
+    // Step H: Return exit warp now succeeds, warps to olivine_port (7, 22), and resets destination to Vermilion
     evalResult = evaluateFastShipWarp('fast_ship_1f', returnExitWarp, flags, inv);
     expect(evalResult.blocked).toBe(false);
     expect(returnExitWarp.targetMapId).toBe('olivine_port');
     expect(returnExitWarp.targetX).toBe(7);
-    expect(returnExitWarp.targetY).toBe(24);
+    expect(returnExitWarp.targetY).toBe(22);
     expect(flags.has('ship_bound_vermilion')).toBe(true);
     expect(flags.has('fast_ship_arrived_olivine')).toBe(false);
   });

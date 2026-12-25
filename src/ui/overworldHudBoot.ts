@@ -164,7 +164,7 @@ export function bindOverworldKeys(deps: OverworldKeyDeps): void {
       if (townMapUI.isOpen()) return townMapUI.handleKeyDown(e);
       if (missionLogUI.isOpen()) return missionLogUI.handleKeyDown(e);
       if (startMenuUI.isOpen()) return startMenuUI.handleKeyDown(e);
-      if (!deps.isAnyModalOpen() && !overworldHUD.isDialogueOpen() && !deps.isCutsceneLocked() && !e.repeat) {
+      if (!deps.isAnyModalOpen() && !overworldHUD.isPokegearOpen() && !overworldHUD.isDialogueOpen() && !deps.isCutsceneLocked() && !e.repeat) {
         if (startMenuUI.handleOverworldShortcutKey(e.code, e.shiftKey)) e.preventDefault();
       }
     }

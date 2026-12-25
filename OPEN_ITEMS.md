@@ -1,5 +1,14 @@
 # Open items (noticed, not yet queued)
 
+## Radio broadcasts, 2026-12-24 (task 226)
+The nine original stations, their places and times, Rocket Radio and every show's text are in (`src/world/radio/`, `tests/world/radioBroadcasts.test.ts`). The Pokégear panel had no way in before; it now opens from the town map's RADIO button (or T), or straight from the POKéGEAR menu entry without a Map Card. Live browser check not run.
+- [ ] No station music: none of the channel tracks exist in `public/assets/audio/`, so the map music keeps playing.
+- [ ] Radio effects on the world are missing: Pokémon March doubles and Lullaby halves wild encounters, Ruins of Alph radio doubles them; the Poké Flute channel does not wake Snorlax from the radio itself.
+- [ ] The radios in houses (`Radio1Script`, `Radio2Script`, map radios) still do not play a show.
+- [ ] Buena answers without the player having listened that day; the original says to tune in first (and is away before 18:00). Adding it contradicts `tests/world/buenaPointExchange.test.ts`, which answers without tuning, so it needs a written exception.
+- [ ] The Radio Tower quiz screen still lists invented frequencies (e.g. `105.7 MHz [PASSWORD]`).
+- [ ] Extras to confirm: the Director's line about a "POKé FLUTE channel at frequency 20.0" handed over at the Radio Tower (`GoldenrodTakeoverInteractions.ts`); in the original that station only needs the EXPN Card, in Kanto. The Pokégear Roamer Radar is kept under the radio.
+
 ## Replay: Hall of Fame to Red, 2026-12-24 (task 223)
 `tests/world/playthroughHallOfFameToRed.test.ts` walks it with no teleports. Fixed: the S.S. Aqua B1F stairs `(30,14)` and Victory Road ladder `(1,35)` did nothing on the step (they asked for a press out of a wall); leaving the Seafoam Gym dropped the player behind the building at `(38,6)` with no way on; walking off the S.S. Aqua on a sailing day put the player back aboard. Battles are forced wins; live browser check not run.
 - [ ] Cerulean Gym's Rocket grunt is there before the Power Plant manager is met; the original unlocks him from `maps/PowerPlant.asm` (`clearevent EVENT_CERULEAN_GYM_ROCKET`).
@@ -66,7 +75,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Older saves cannot be backfilled for `dark_cave_cleared` (FLASH resets on leaving the cave) or `kurt_crafted_ball` (a collected order leaves no record): use FLASH in Dark Cave / collect another order. A first place in the contest is only recovered from the flag or the saved top-10 records.
 - [ ] Mission texts that do not match the game: `S14` says Surf to an island fisherman (the Mystic Water man stands on land); `S06` mentions Dunsparce but only needs FLASH; `S15` says encounter Lapras and also completes if it is defeated.
 - [ ] Mission rewards are only labels: completing a mission grants nothing by itself.
-- [ ] Moomoo is healed by one BERRY; `maps__Route39Barn.asm` needs seven (the `S12` mission text already says 7).
+- [x] Moomoo now requires seven BERRIES as in `maps__Route39Barn.asm` (milestones at 3, 5, and 7; saves that already healed her stay healed; `tests/world/route38AndRoute39Completion.test.ts` updated and passing).
 
 ## Noticed during triage, 2026-12-24
 - [x] Held item GIVE/TAKE implemented (2026-12-24, `src/core/heldItems.ts`, `src/ui/party/PartyItemPicker.ts`, `src/ui/bag/BagHeldItemActions.ts`, `tests/ui/heldItemsGiveTake.test.ts`): players can now give, swap (with YES/NO confirmation), and take held items (including Leftovers, Amulet Coin, Exp. Share, berries, Poké Balls, and Mail) from both the Party menu and the Bag, matching `.pokecrystal-ref/engine/pokemon/mon_menu.asm` and `engine/items/pack.asm`. Eggs cannot hold items, Mail must be removed before swapping, key items and reusable TMs/HMs are excluded, and `Escape` backs out of the Party item picker before closing the modal.
@@ -447,7 +456,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 ## Buena's password points and prize exchange, 2026-12-23
 - [x] A right password gives one Blue Card point (cap 30), one try per day; the receptionist at Radio Tower 2F (12, 7) trades points for the nine original prizes (`data/items/buena_prizes.asm`).
 - [x] (Done, ran `aidePotionAndSingleGifts` and `originalMapEventsParity`: both pass.) Two existing tests need a written exception (both fail now): `tests/world/aidePotionAndSingleGifts.test.ts:218` (the `Buena Ultra Ball` gift row, which no longer exists in the original) and `tests/world/originalMapEventsBaseline.json` (`radio_tower_2f.missing` still lists `obj:npc@12,7`, now filled).
-- [ ] The password is not broadcast anywhere the player can hear it (`src/ui/RadioTowerQuizUI.ts` only lists a `105.7 MHz [PASSWORD]` label on the quiz terminal), and it is always CYNDAQUIL from the original's first category (`data/radio/buenas_passwords.asm` picks one of 33 per day).
+- [x] (2026-12-24) The password is heard on 10.5 from 18:00 and Buena asks for that day's one of 33.
 - [ ] Not done from `maps__RadioTower2F.asm`: Buena only from 18:00, the "HELP" line and hidden receptionist during the Rocket takeover, forgetting the Blue Card, and her phone number at 30 points. Buena stands at (6, 6); the original is (14, 5).
 
 ## Lockfile sync & bun.lock check, 2026-12-19

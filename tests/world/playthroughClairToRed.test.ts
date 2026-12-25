@@ -341,7 +341,9 @@ describe('Playthrough: Badge 8 (Clair / Rising Badge) through Elite Four, Kanto 
       expect(await h.talkToNpc('fuchsia_gym_janine')).toBe(true);
       expect(h.inventory.badges).toContain('soul');
 
-      // 4. Cerulean Gym revisit regression check: enter before Misty returns, do Grunt -> Route 24 -> Route 25 Misty, then revisit Gym
+      // 4. Cerulean Gym revisit regression check: talk to Power Plant Manager first, enter before Misty returns, do Grunt -> Route 24 -> Route 25 Misty, then revisit Gym
+      placePlayer(h, 'power_plant', 14, 11);
+      expect(await h.talkToNpc('power_plant_manager')).toBe(true);
       placePlayer(h, 'cerulean_city', 30, 24);
       expect(await h.warpTo('cerulean_gym')).toBe(true);
       expect(await h.talkToNpc('cerulean_gym_rocket_grunt')).toBe(true);

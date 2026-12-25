@@ -8,6 +8,7 @@
  */
 
 import { BattleAudio } from '../../audio/BattleAudio';
+import { getBuenaPassword } from '../radio/buenaPassword';
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/gameContext';
 
 export const BLUE_CARD_POINT_CAP = 30;
@@ -96,12 +97,13 @@ function handleBuena(speaker: string | undefined, ctx: Ctx): boolean {
     return true;
   }
 
+  const password = getBuenaPassword(ctx.storyFlags);
   const answer = (choice: string | null): void => {
     // The original disables B on the password list
     if (choice === null) return askPassword();
     replaceFlag(ctx.storyFlags, PLAYED_FLAG, today);
     const thanks = `BUENA: Yup! Our contestant was ${ctx.playerName}. Thanks for coming!`;
-    if (choice !== 'CYNDAQUIL') {
+    if (choice !== password.answer) {
       ctx.saveCurrentGame();
       say(["BUENA: Aww… That's not it… Did you forget the password?", thanks]);
       return;
@@ -119,7 +121,7 @@ function handleBuena(speaker: string | undefined, ctx: Ctx): boolean {
     ctx.openMenuDialogue?.(
       [`BUENA: ${ctx.playerName}, OK! Everyone, say the password!`],
       speaker,
-      ['CYNDAQUIL', 'TOTODILE', 'CHIKORITA'].map((name) => ({ label: name, value: name })),
+      password.options.map((name) => ({ label: name, value: name })),
       answer
     );
 

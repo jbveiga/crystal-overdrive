@@ -274,7 +274,11 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
     {
       npcIds: ['moomoo_miltank'],
       handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('moomoo_healed')) {
+        if (
+          ctx.storyFlags.has('moomoo_healed') ||
+          ctx.storyFlags.has('EVENT_HEALED_MOOMOO') ||
+          ctx.storyFlags.has('miltank_cured')
+        ) {
           BattleAudio.playCry('miltank');
           ctx.openDialogue(['MILTANK: Mooo! (Moomoo is bursting with energy and happiness!)'], targetNpc.speaker);
           return true;
@@ -291,21 +295,59 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           } else if (hasLegacyBerry && ctx.inventory.items) {
             ctx.inventory.items['berry'] = (ctx.inventory.items['berry'] ?? 0) - 1;
           }
-          ctx.storyFlags.add('moomoo_healed');
-          ctx.storyFlags.add('EVENT_HEALED_MOOMOO');
-          ctx.storyFlags.add('miltank_cured');
-          ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
+
+          let fedCount = 0;
+          for (let i = 6; i >= 1; i--) {
+            if (ctx.storyFlags.has(`moomoo_berries_${i}`)) {
+              fedCount = i;
+              break;
+            }
+          }
+          const nextFed = fedCount + 1;
+          for (let i = 1; i <= 6; i++) {
+            ctx.storyFlags.delete(`moomoo_berries_${i}`);
+          }
+
+          const pages = [
+            'MILTANK: …Moo…',
+            'Its cry is weak…',
+            `${ctx.playerName} gave a BERRY to MILTANK.`,
+          ];
+
+          if (nextFed >= 7) {
+            ctx.storyFlags.add('moomoo_healed');
+            ctx.storyFlags.add('EVENT_HEALED_MOOMOO');
+            ctx.storyFlags.add('miltank_cured');
+            ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
+            BattleAudio.playCry('miltank');
+            BattleAudio.playMenuSound('HEAL');
+            pages.push('MILTANK became totally healthy!', 'MILTANK: Mooo!');
+            ctx.openDialogue(
+              pages,
+              targetNpc.speaker,
+              () => { ctx.saveCurrentGame(); ctx.showToast('🐮 Moomoo Miltank was restored to full health!'); }
+            );
+            return true;
+          }
+
+          ctx.storyFlags.add(`moomoo_berries_${nextFed}`);
+          if (nextFed === 3) {
+            pages.push('MILTANK became a little healthier!');
+          } else if (nextFed === 5) {
+            pages.push('MILTANK became quite healthy!');
+          }
           BattleAudio.playCry('miltank');
-          BattleAudio.playMenuSound('HEAL');
-          ctx.openDialogue(
-            [`${ctx.playerName} fed a sweet BERRY to MOOMOO!`, 'MOOMOO munched happily… Its energy came rushing back!', 'MILTANK: Mooo! Mooooo!'],
-            targetNpc.speaker,
-            () => { ctx.saveCurrentGame(); ctx.showToast('🐮 Moomoo Miltank was restored to full health!'); }
-          );
+          ctx.openDialogue(pages, targetNpc.speaker, () => { ctx.saveCurrentGame(); });
           return true;
         }
         BattleAudio.playCry('miltank');
-        ctx.openDialogue(['MILTANK: …Moo… (Its cry is weak… It needs sweet BERRIES to recover!)'], targetNpc.speaker);
+        ctx.openDialogue(
+          [
+            'MILTANK: …Moo… (Its cry is weak… It needs sweet BERRIES to recover!)',
+            `${ctx.playerName} has no BERRIES…`,
+          ],
+          targetNpc.speaker
+        );
         return true;
       },
     },

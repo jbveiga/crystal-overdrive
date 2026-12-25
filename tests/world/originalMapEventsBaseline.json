@@ -656,12 +656,9 @@
     ]
   },
   "whirl_island_lugia_chamber": {
-    "missing": [
-      "obj:npc@9,5"
-    ],
+    "missing": [],
     "extra": [
-      "bg:bg@9,5",
-      "obj:npc@9,9"
+      "bg:bg@9,5"
     ]
   }
 }

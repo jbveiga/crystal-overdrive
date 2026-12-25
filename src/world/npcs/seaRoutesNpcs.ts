@@ -277,7 +277,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       makeNpc(
         'whirl_island_lugia',
         9,
-        9,
+        5,
         'DOWN',
         'lugia',
         '🌊 LUGIA',

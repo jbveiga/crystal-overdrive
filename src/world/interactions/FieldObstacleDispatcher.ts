@@ -25,6 +25,11 @@ import { handleOfficeDoor, handleTransmitterDoor } from './MahoganyRocketHideout
 import { handleDayOfWeekSiblingsNotebook } from './DayOfWeekSiblingsHouseInteractions';
 import { handleCardKeyShutter, hasRadioCardKey } from './GoldenrodTakeoverInteractions';
 import { prepareDeptStoreElevatorWarp } from '../goldenrodDeptStoreB1F';
+import {
+  applyUndergroundSwitchDoors,
+  toggleUndergroundSwitch,
+  type UndergroundSwitchId,
+} from '../undergroundSwitchDoors';
 import { formatLength, magikarpRecord } from '../magikarpLength';
 import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
@@ -559,15 +564,16 @@ export class FieldObstacleDispatcher {
         currentMap.id === 'goldenrod_underground_switch_room_entrances' &&
         (bgEvent.speaker?.toUpperCase().includes('SWITCH') || bgEvent.action?.toUpperCase().includes('SWITCH'))
       ) {
+        let switchId: UndergroundSwitchId = 1;
         let flagName = 'SWITCH_1_ON', label = 'SWITCH 1';
-        if (facingX === 10 || bgEvent.speaker?.includes('2')) { flagName = 'SWITCH_2_ON'; label = 'SWITCH 2'; }
-        else if (facingX === 2 || bgEvent.speaker?.includes('3')) { flagName = 'SWITCH_3_ON'; label = 'SWITCH 3'; }
-        else if (facingX === 20 || bgEvent.speaker?.toUpperCase().includes('EMERGENCY')) { flagName = 'SWITCH_EMERGENCY_ON'; label = 'EMERGENCY SWITCH'; }
+        if (facingX === 10 || bgEvent.speaker?.includes('2')) { switchId = 2; flagName = 'SWITCH_2_ON'; label = 'SWITCH 2'; }
+        else if (facingX === 2 || bgEvent.speaker?.includes('3')) { switchId = 3; flagName = 'SWITCH_3_ON'; label = 'SWITCH 3'; }
+        else if (facingX === 20 || bgEvent.speaker?.toUpperCase().includes('EMERGENCY')) { switchId = 'EMERGENCY'; flagName = 'SWITCH_EMERGENCY_ON'; label = 'EMERGENCY SWITCH'; }
 
         const toggleSwitch = () => {
-          const wasOn = ctx.storyFlags.has(flagName);
-          if (wasOn) ctx.storyFlags.delete(flagName);
-          else ctx.storyFlags.add(flagName);
+          const { wasOn } = toggleUndergroundSwitch(ctx.storyFlags, switchId);
+          applyUndergroundSwitchDoors(currentMap, ctx.storyFlags);
+          ctx.renderMap(currentMap);
           BattleAudio.playMenuSound('CONFIRM');
           const stateText = wasOn ? 'Turned it OFF.' : 'Turned it ON.';
           ctx.openDialogue([`Click! ${stateText}`], bgEvent.speaker || `🔌 ${label}`, () => { ctx.saveCurrentGame(); });
