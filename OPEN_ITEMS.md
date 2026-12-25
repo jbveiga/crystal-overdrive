@@ -937,3 +937,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Missing gate: Tohjo Falls is crossed with SURF alone; the original needs WATERFALL (HM07 and the RISINGBADGE). HM07 can be obtained but the route never asks for it.
 - [ ] The test harness files item balls differently from the game (`hm_waterfall` becomes `HM_WATERFALL`); the new replay uses the game's own function, the older replays do not.
 - [ ] The new replay seeds the end state of the Morty-to-Clair replay (same beaten trainers; no visit markers, trap flags, items or balls) instead of running it, forces battle wins, and has not been played in a live browser.
+
+## Browser playthrough from New Game, 2026-12-25 (scripts/browser-playthrough.cjs)
+- [ ] Playthrough stops at "New Bark Town: leave the house by the front door" (screenshot `fail-6.png` in test-results/playthrough). Cause: the script's hard-coded walking (key-hold durations) does not reach the front door mat; no dead end seen in the game. Script weakness; fix by walking from map data or by a step-until-label loop.
+- [ ] Stages not yet scripted: Professor Elm's lab and the starter, Cherrygrove City, Violet City and the first badge, the Elite Four and Red. Nothing has been driven past the house exit yet.
+- [ ] The location label check reads the overworld HUD text; the house stage passed with it, the town stage did not reach it.
