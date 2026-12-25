@@ -503,7 +503,7 @@ export class OverworldWarpAndMapTransitionController {
           overworldHUD.openDialogue(
             [
               '📻 *BEEP! BEEP! Your POKéGEAR is ringing!*',
-              "PROF. ELM: H-hello? GOLD? It's a disaster here at the LAB!",
+              `PROF. ELM: H-hello? ${ctx.playerName || 'GOLD'}? It's a disaster here at the LAB!`,
               'A red-haired boy broke in! Please bring that MYSTERY EGG back to NEW BARK TOWN when you can!',
             ],
             '📻 PROF. ELM (POKéGEAR)',
@@ -520,7 +520,7 @@ export class OverworldWarpAndMapTransitionController {
           overworldHUD.openDialogue(
             [
               '📻 *BEEP! BEEP! Your POKéGEAR is ringing!*',
-              'PROF. ELM: Hello! GOLD? I heard from CLAIR in BLACKTHORN CITY!',
+              `PROF. ELM: Hello! ${ctx.playerName || 'GOLD'}? I heard from CLAIR in BLACKTHORN CITY!`,
               'You conquered the DRAGON DEN and earned all 8 JOHTO BADGES!',
               'Please come see me at the LAB in NEW BARK TOWN. I have something special for you!',
             ],

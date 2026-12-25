@@ -273,6 +273,40 @@ describe('radio shows', () => {
     expect(r.ctx.save).toHaveBeenCalled();
   });
 
+  it('matches every Lucky Channel line from common_1.asm including the 1/256 drag lines', () => {
+    const source = raw('data__text__common_1.asm');
+    const getText = (label: string) => {
+      const m = source.match(new RegExp(`^_${label}::[\\s\\S]*?line "([^"]*)"`, 'm'));
+      if (!m) throw new Error(`missing ${label}`);
+      return m[1];
+    };
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const r = rig();
+    r.hud.openPokegear();
+    r.tuneTo(8.5);
+    const lines = r.listen(16);
+    random.mockRestore();
+    const expectedNumber = '00000';
+    expect(lines.slice(0, 15)).toEqual([
+      getText('LC_Text1'),
+      getText('LC_Text2'),
+      getText('LC_Text3'),
+      getText('LC_Text4'),
+      getText('LC_Text5'),
+      getText('LC_Text6'),
+      getText('LC_Text7'),
+      `Number is ${expectedNumber}!`,
+      getText('LC_Text9'),
+      getText('LC_Text7'),
+      `Number is ${expectedNumber}!`,
+      getText('LC_Text10'),
+      getText('LC_Text11'),
+      getText('LC_DragText1'),
+      getText('LC_DragText2'),
+    ]);
+    expect(lines[15]).toBe(getText('LC_Text1'));
+  });
+
   it('talks about people and places, hiding the League until the Hall of Fame', () => {
     const r = rig(['has_radio_card', 'has_expn_card']);
     r.ctx.mapId = 'saffron_city';
