@@ -10,16 +10,16 @@
 import type {
   PokemonInstance,
   PokeballId,
-  ExpShareMode,
   SpeedMultiplier,
 } from '../types/game';
 import type { BattleSessionContext, TriggerBattleOptions } from '../types/gameContext';
 import { BattleStateMachine, type BattleEvent, type BattleTurnResult } from './BattleStateMachine';
-import { PokemonFactory, type PartyExpAward } from './PokemonFactory';
+import { PokemonFactory } from './PokemonFactory';
+import { awardExperienceForFaintedFoe } from './state/ExperienceAward';
 import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
 import { REACHED_GOLDENROD_FLAG, givePokerusAfterBattle } from '../core/pokerus';
-import { applyFaintFriendship, gainLevelFriendship } from '../core/friendship';
+import { applyFaintFriendship } from '../core/friendship';
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
@@ -319,7 +319,148 @@ export class BattleSessionController {
       }
     };
 
-    const playTurnEventsAndFinishCheck = async (result: BattleTurnResult) => {
+    const rewardedFoes = new Set<string>();
+    const leveledUids = new Set<string>();
+    const hasFitMon = () => ctx.playerParty.some((p) => !p.isEgg && p.currentHp > 0);
+    const rewardFaintedFoe = async (foe: PokemonInstance) => {
+      if (rewardedFoes.has(foe.uid) || !hasFitMon()) return;
+      rewardedFoes.add(foe.uid);
+      await awardExperienceForFaintedFoe(ctx, foe, activePlayerPokemon, Boolean(options.isTrainer), leveledUids);
+    };
+
+    // Multi-Pokémon Trainer Team continuation (Ticket 5.5)
+    // Keeps the existing BattleStateMachine so player volatiles, stat stages, screens, weather,
+    // Spikes, and Fury Cutter streaks persist across the trainer's replacement (core.asm:2750-2810).
+    // Returns false when Spikes knocked out every Pokémon the trainer had left.
+    const sendNextFoe = async (): Promise<boolean> => {
+      while (remainingTrainerParty.length > 0) {
+        opponentPokemon = remainingTrainerParty.shift()!;
+        ctx.seenSpecies.add(opponentPokemon.speciesId);
+        const spikeEvents: BattleEvent[] = [];
+        const faintedFromSpikes = battleSM.replaceFaintedEnemy(opponentPokemon, spikeEvents);
+        await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
+        await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
+        bindBattleHudForActiveFoe();
+        ctx.battleHUD.slideInHealthCard(false);
+        await playSpikeEvents(false, opponentPokemon, spikeEvents);
+        if (!faintedFromSpikes) {
+          // Spike messages hide the menu, so ask for the next turn again
+          if (spikeEvents.length > 0) await startNextTurn();
+          return true;
+        }
+        await rewardFaintedFoe(opponentPokemon);
+      }
+      return false;
+    };
+
+    const payVictoryMoney = async () => {
+      if (options.isTrainer) {
+        const fullTrainerTeam = options.trainerTeam || [opponentPokemon];
+        const basePrize = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
+        const prizeMoney = battleSM.amuletCoinActive ? basePrize * 2 : basePrize;
+        ctx.inventory.money += prizeMoney;
+        await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
+        await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+      }
+
+      // CheckPayDay (engine/battle/core.asm:8326-8353): double with Amulet Coin, pay out on victory
+      if (battleSM.payDayMoney > 0) {
+        const payDayPayout = battleSM.amuletCoinActive
+          ? battleSM.payDayMoney * 2
+          : battleSM.payDayMoney;
+        ctx.inventory.money += payDayPayout;
+        await ctx.battleHUD.showMessage(`${ctx.playerName} picked up $${payDayPayout}!`);
+      }
+    };
+
+    const leaveBattle = async (result: BattleTurnResult) => {
+      if (options.isRoamer) {
+        ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
+      }
+      ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
+      ctx.battleRenderer.endBattle();
+      ctx.battleHUD.hide();
+      ctx.setGameState('OVERWORLD');
+      ctx.audioManager.restoreOverworldBgm(0.6);
+      ctx.overworldHUD.show();
+      ctx.itemfinderHUD.resume();
+
+      // Check and run post-battle Level-Up Evolution sequences for any eligible party Pokémon
+      if (result.winner === 'PLAYER') {
+        await runPostBattleEvolutions(ctx, leveledUids);
+        givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
+      }
+
+      ctx.saveCurrentGame();
+
+      if (options.onBattleEnd) {
+        await options.onBattleEnd(result);
+      }
+      if (result.winner === 'PLAYER' && options.onVictory) {
+        await options.onVictory();
+      }
+    };
+
+    const runBlackout = async (result: BattleTurnResult) => {
+      const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
+      ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
+      await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);
+      if (fine > 0) {
+        await ctx.battleHUD.showMessage(`${ctx.playerName} paid $${fine} as the prize money…`);
+      }
+      await ctx.battleHUD.showMessage(
+        `${ctx.playerName} blacked out and rushed to the POKéMON CENTER!`
+      );
+
+      if (options.isRoamer) {
+        ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
+      }
+
+      ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
+      ctx.battleRenderer.endBattle();
+      ctx.battleHUD.hide();
+      ctx.setGameState('OVERWORLD');
+
+      await ctx.respawnAtLastPokecenter();
+      if (options.onBattleEnd) {
+        // A mutual knock-out reads as a win until the last Pokémon is gone
+        await options.onBattleEnd({ ...result, winner: 'ENEMY' });
+      }
+    };
+
+    const promptPlayerReplacement = (result: BattleTurnResult) => {
+      ctx.battleHUD.showPartyMenu({
+        forcedSwitch: true,
+        onSelected: async (nextPokemon: PokemonInstance) => {
+          activePlayerPokemon = nextPokemon;
+          const spikeEvents: BattleEvent[] = [];
+          const faintedFromSpikes = battleSM.replaceFaintedPlayer(nextPokemon, spikeEvents);
+          await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);
+          await ctx.battleRenderer.animateSendOutNextPokemon(true, activePlayerPokemon);
+          bindBattleHudForActiveFoe();
+          ctx.battleHUD.slideInHealthCard(true);
+          await playSpikeEvents(true, activePlayerPokemon, spikeEvents);
+          if (!faintedFromSpikes) {
+            // The foe fell in the same turn: its replacement enters now (core.asm DoubleSwitch)
+            if (options.isTrainer && opponentPokemon.currentHp <= 0 && !(await sendNextFoe())) {
+              await payVictoryMoney();
+              await leaveBattle({ ...result, winner: 'PLAYER' });
+            }
+            return;
+          }
+          const stillAlive = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);
+          if (stillAlive.length > 0) {
+            await ctx.battleHUD.showMessage(`${activePlayerPokemon.nickname} fainted! Choose another POKéMON to send in!`);
+            promptPlayerReplacement(result);
+          } else {
+            await runBlackout(result);
+          }
+        },
+      });
+    };
+
+    const playTurnEventsAndFinishCheck = async (turn: BattleTurnResult) => {
+      let result = turn;
       let ballGraphic: any = null;
       // A Stadium partner is a copy sharing the real Pokémon's uid, so Stadium faints cost nothing
       if (!options.doubleConfig?.stadiumRules) {
@@ -410,7 +551,21 @@ export class BattleSessionController {
         }
       }
 
+      // Each foe is worth its experience as soon as it faints (doubles: when the battle ends)
+      if (!result.caught && (!battleSM.isDoubleBattle || result.isBattleOver)) {
+        for (const foe of [opponentPokemon, battleSM.enemyPartner]) {
+          if (foe && foe.currentHp <= 0) await rewardFaintedFoe(foe);
+        }
+      }
+
       if (result.isBattleOver) {
+        // Both sides can go down at once (core.asm HandlePlayerMonFaint): with no fit Pokémon the
+        // battle is lost, otherwise a fainted foe counts even if the player's Pokémon fell too
+        if (!options.doubleConfig && !result.caught && result.winner && result.winner !== 'NONE') {
+          if (!hasFitMon()) result = { ...result, winner: 'ENEMY' };
+          else if (opponentPokemon.currentHp <= 0) result = { ...result, winner: 'PLAYER' };
+        }
+
         const oppSpecies = toSpeciesId(opponentPokemon.speciesId);
         const isRoamerSpecies =
           Boolean(options.isRoamer) || ['raikou', 'entei', 'suicune'].includes(oppSpecies);
@@ -456,227 +611,31 @@ export class BattleSessionController {
             }
           }
 
-          // Award EXP & Check Level-Up across party via Unbound-Style Exp. Share (OFF | ALL | CAPPED)
-          const expGained = PokemonFactory.calculateExpGain(opponentPokemon, Boolean(options.isTrainer));
-          const expShareMode: ExpShareMode = ctx.gameOptions.expShare || 'CAPPED';
-          const expAwards = PokemonFactory.distributePartyExp(
-            ctx.playerParty,
-            activePlayerPokemon,
-            expGained,
-            expShareMode,
-            ctx.inventory.badges.length,
-            undefined, opponentPokemon.baseStats
-          );
-
-          const processLevelUpAndMoves = async (award: PartyExpAward) => {
-            if (!award.leveledUp) return;
-            const member = award.pokemon;
-            gainLevelFriendship(member);
-            BattleAudio.playBallEvent('LEVEL_UP');
-            await ctx.battleHUD.showMessage(
-              `🎉 ${member.nickname} grew to Lv. ${award.newLevel}!`
-            );
-
-            // As the original (engine/battle/core.asm .level_loop): the moves of every level
-            // gained, in order, checking the current moves at each one.
-            const learnableMoveIds: string[] = [];
-            for (let level = (award.oldLevel ?? award.newLevel - 1) + 1; level <= award.newLevel; level++) {
-              learnableMoveIds.push(...(await PokemonFactory.getLearnableMovesAtLevel(member.speciesId, level)));
-            }
-
-            for (const newMoveId of learnableMoveIds) {
-              const alreadyKnown = member.moves.some((m) => m.moveId === newMoveId);
-              if (alreadyKnown) continue;
-
-              const newMoveData = PokemonFactory.getMoveData(newMoveId);
-
-              if (member.moves.length < 4) {
-                // Auto-learn if fewer than 4 moves
-                member.moves.push({
-                  moveId: newMoveData.id,
-                  currentPp: newMoveData.pp,
-                  maxPp: newMoveData.pp,
-                });
-                BattleAudio.playBallEvent('LEVEL_UP');
-                await ctx.battleHUD.showMessage(
-                  `✨ ${member.nickname} learned ${newMoveData.name}!`
-                );
-              } else {
-                // Prompt to forget an existing move or decline
-                const chosenIdx = await ctx.battleHUD.promptMoveForget(member, newMoveData);
-                if (chosenIdx !== null && chosenIdx >= 0 && chosenIdx < 4) {
-                  const forgottenMove = member.moves[chosenIdx];
-                  const forgottenData = PokemonFactory.getMoveData(forgottenMove.moveId);
-                  member.moves[chosenIdx] = {
-                    moveId: newMoveData.id,
-                    currentPp: newMoveData.pp,
-                    maxPp: newMoveData.pp,
-                  };
-                  BattleAudio.playBallEvent('LEVEL_UP');
-                  await ctx.battleHUD.showMessage(
-                    `1, 2, and... Poof! ${member.nickname} forgot ${forgottenData.name} and learned ${newMoveData.name}!`
-                  );
-                } else {
-                  await ctx.battleHUD.showMessage(
-                    `${member.nickname} did not learn ${newMoveData.name}.`
-                  );
-                }
-              }
-            }
-          };
-
-          // 1. Process active battler first
-          for (const award of expAwards) {
-            if (!award.isActiveBattler) continue;
-            const member = award.pokemon;
-            if (award.isCapped) {
-              await ctx.battleHUD.showMessage(
-                `🧢 ${member.nickname} is at the level cap (Lv. ${award.levelCap})! Received 1 EXP.`
-              );
-            } else {
-              await ctx.battleHUD.showMessage(`${member.nickname} gained ${award.expAwarded} EXP. Points!`);
-            }
-            ctx.battleHUD.updateExp(activePlayerPokemon);
-            ctx.battleHUD.updateHp(true, activePlayerPokemon.currentHp, activePlayerPokemon.stats.hp);
-            await processLevelUpAndMoves(award);
-          }
-
-          // 2. Process benched party members via consolidated summary (Pokémon Unbound style)
-          const benchSummary = PokemonFactory.formatBenchExpShareSummary(expAwards);
-          if (benchSummary) {
-            await ctx.battleHUD.showMessage(benchSummary);
-          }
-
-          // 3. Process benched members' level-ups and move learns
-          for (const award of expAwards) {
-            if (award.isActiveBattler || !award.leveledUp) continue;
-            await processLevelUpAndMoves(award);
-          }
-
-          // Multi-Pokémon Trainer Team continuation (Ticket 5.5)
-          // Keep the existing BattleStateMachine so player volatiles, stat stages, screens, weather,
-          // Spikes, and Fury Cutter streaks persist across the trainer's replacement (core.asm:2750-2810).
           if (options.isTrainer && remainingTrainerParty.length > 0) {
-            while (remainingTrainerParty.length > 0) {
-              opponentPokemon = remainingTrainerParty.shift()!;
-              ctx.seenSpecies.add(opponentPokemon.speciesId);
-              const spikeEvents: BattleEvent[] = [];
-              const faintedFromSpikes = battleSM.replaceFaintedEnemy(opponentPokemon, spikeEvents);
-              await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
-              await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
-              bindBattleHudForActiveFoe();
-              ctx.battleHUD.slideInHealthCard(false);
-              await playSpikeEvents(false, opponentPokemon, spikeEvents);
-              if (!faintedFromSpikes) return;
+            // The player picks a replacement first, then the trainer sends out (DoubleSwitch)
+            if (activePlayerPokemon.currentHp <= 0) {
+              await ctx.battleHUD.showMessage(`${activePlayerPokemon.nickname} fainted! Choose another POKéMON to send in!`);
+              promptPlayerReplacement(result);
+              return;
             }
+            if (await sendNextFoe()) return;
           }
 
-          if (options.isTrainer) {
-            const fullTrainerTeam = options.trainerTeam || [opponentPokemon];
-            const basePrize = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
-            const prizeMoney = battleSM.amuletCoinActive ? basePrize * 2 : basePrize;
-            ctx.inventory.money += prizeMoney;
-            await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
-            await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
-          }
-
-          // CheckPayDay (engine/battle/core.asm:8326-8353): double with Amulet Coin, pay out on victory
-          if (battleSM.payDayMoney > 0) {
-            const payDayPayout = battleSM.amuletCoinActive
-              ? battleSM.payDayMoney * 2
-              : battleSM.payDayMoney;
-            ctx.inventory.money += payDayPayout;
-            await ctx.battleHUD.showMessage(`${ctx.playerName} picked up $${payDayPayout}!`);
-          }
+          await payVictoryMoney();
         } else if (result.winner === 'ENEMY') {
-          const runBlackout = async () => {
-            const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
-            ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
-            await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);
-            if (fine > 0) {
-              await ctx.battleHUD.showMessage(`${ctx.playerName} paid $${fine} as the prize money…`);
-            }
-            await ctx.battleHUD.showMessage(
-              `${ctx.playerName} blacked out and rushed to the POKéMON CENTER!`
-            );
-
-            if (options.isRoamer) {
-              ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
-            }
-
-            ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
-            ctx.battleRenderer.endBattle();
-            ctx.battleHUD.hide();
-            ctx.setGameState('OVERWORLD');
-
-            await ctx.respawnAtLastPokecenter();
-            if (options.onBattleEnd) {
-              await options.onBattleEnd(result);
-            }
-          };
-
-          const promptPlayerReplacement = () => {
-            ctx.battleHUD.showPartyMenu({
-              forcedSwitch: true,
-              onSelected: async (nextPokemon: PokemonInstance) => {
-                activePlayerPokemon = nextPokemon;
-                const spikeEvents: BattleEvent[] = [];
-                const faintedFromSpikes = battleSM.replaceFaintedPlayer(nextPokemon, spikeEvents);
-                await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);
-                await ctx.battleRenderer.animateSendOutNextPokemon(true, activePlayerPokemon);
-                bindBattleHudForActiveFoe();
-                ctx.battleHUD.slideInHealthCard(true);
-                await playSpikeEvents(true, activePlayerPokemon, spikeEvents);
-                if (!faintedFromSpikes) return;
-                const stillAlive = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);
-                if (stillAlive.length > 0) {
-                  await ctx.battleHUD.showMessage(`${activePlayerPokemon.nickname} fainted! Choose another POKéMON to send in!`);
-                  promptPlayerReplacement();
-                } else {
-                  await runBlackout();
-                }
-              },
-            });
-          };
-
-          const remainingConscious = ctx.playerParty.filter((p) => !p.isEgg && p.currentHp > 0);
-          if (remainingConscious.length > 0) {
+          if (hasFitMon()) {
             await ctx.battleHUD.showMessage(
               `${activePlayerPokemon.nickname} fainted! Choose another POKéMON to send in!`
             );
-            promptPlayerReplacement();
+            promptPlayerReplacement(result);
             return;
           }
 
-          await runBlackout();
+          await runBlackout(result);
           return;
         }
 
-        if (options.isRoamer) {
-          ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
-        }
-        ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
-        ctx.battleRenderer.endBattle();
-        ctx.battleHUD.hide();
-        ctx.setGameState('OVERWORLD');
-        ctx.audioManager.restoreOverworldBgm(0.6);
-        ctx.overworldHUD.show();
-        ctx.itemfinderHUD.resume();
-
-        // Check and run post-battle Level-Up Evolution sequences for any eligible party Pokémon
-        if (result.winner === 'PLAYER') {
-          await runPostBattleEvolutions(ctx);
-          givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
-        }
-
-        ctx.saveCurrentGame();
-
-        if (options.onBattleEnd) {
-          await options.onBattleEnd(result);
-        }
-        if (result.winner === 'PLAYER' && options.onVictory) {
-          await options.onVictory();
-        }
+        await leaveBattle(result);
       } else {
         await startNextTurn();
       }
