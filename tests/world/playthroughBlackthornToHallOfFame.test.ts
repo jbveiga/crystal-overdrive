@@ -214,6 +214,22 @@ async function talk(h: Harness, id: string) {
   h.activeNpcCache.invalidateAll();
 }
 
+/** Push a boulder 1 tile at a time by standing behind it and pressing A. */
+async function pushBoulder(h: Harness, id: string, ...dirs: Direction[]) {
+  for (const dir of dirs) {
+    const m = h.mapManager.getCurrentMap()!;
+    const npc = h.getActiveMapNpcs(m.id).find((n) => n.id === id);
+    expect(npc, `${id} missing on ${m.id}`).toBeDefined();
+    const [dx, dy] = DELTA[dir];
+    const path = findPath(h, (x, y) => x === npc!.x - dx && y === npc!.y - dy);
+    expect(path, `cannot get behind ${id}@(${npc!.x},${npc!.y}) to push ${dir}; ${why(h)}`).not.toBeNull();
+    await follow(h, path!);
+    h.player.direction = dir;
+    expect(h.router.dispatch(npc!, m, realItems(h.makeNpcCtx())), `${id} did not move`).toBe(true);
+    h.activeNpcCache.invalidateAll();
+  }
+}
+
 describe('Playthrough: Blackthorn City to the Hall of Fame', () => {
   it('finishes the game from the state the Morty-to-Clair replay ends in', async () => {
     const randSpy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
@@ -292,8 +308,11 @@ describe('Playthrough: Blackthorn City to the Hall of Fame', () => {
       // 6. Clair, then Dragon's Den -> Dragon Shrine -> RISINGBADGE
       expect(guards()).not.toContain('blackthorn_city_super_nerd_0');
       await go(h, 'blackthorn_gym_1f', 'blackthorn_gym_2f@1,7');
-      // Boulder 3 and boulder 1 fill the two gaps on the way to Clair; boulder 5 stands before boulder 1.
-      for (const n of [3, 5, 1]) await talk(h, `blackthorn_gym_2f_boulder_${n}`);
+      // Boulder 6 blocks the way behind boulder 3 (push down to (8,17)); boulder 5 blocks boulder 1; boulders 3 and 1 fill the 1F gaps.
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_6', 'DOWN', 'DOWN', 'DOWN');
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_3', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'RIGHT', 'RIGHT');
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_5', 'RIGHT', 'RIGHT', 'RIGHT');
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_1', 'DOWN');
       await go(h, 'blackthorn_gym_1f@7,9');
       await talk(h, 'blackthorn_gym_1f_clair_0');
       expect(h.storyFlags.has('clair_defeated')).toBe(true);
@@ -378,9 +397,16 @@ describe('Blackthorn Gym 1F against the original', () => {
     const h = createHarness();
     seedEndOfPreviousReplay(h);
     place(h, 'blackthorn_gym_2f', 1, 7);
-    const boulder = h.getActiveMapNpcs('blackthorn_gym_2f').find((b) => b.id === `blackthorn_gym_2f_boulder_${n}`)!;
-    h.router.dispatch(boulder, h.mapManager.getCurrentMap()!, h.makeNpcCtx());
-    place(h, 'blackthorn_gym_2f', 2, 7);
+    if (n === 1) {
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_5', 'RIGHT', 'RIGHT', 'RIGHT');
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_1', 'DOWN');
+    } else if (n === 2) {
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_4', 'UP', 'UP');
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_2', 'DOWN', 'DOWN');
+    } else {
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_6', 'DOWN', 'DOWN', 'DOWN');
+      await pushBoulder(h, 'blackthorn_gym_2f_boulder_3', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'RIGHT', 'RIGHT');
+    }
     await go(h, 'blackthorn_gym_1f@1,7');
 
     const map = h.mapManager.getCurrentMap()!;
@@ -419,10 +445,110 @@ describe('Blackthorn Gym 1F against the original', () => {
   ])('falling down the hole at %j leaves the player able to walk to stairs', async (hole, beside, landing, stairs) => {
     const h = createHarness();
     seedEndOfPreviousReplay(h);
-    for (const n of [1, 2, 3, 5]) h.storyFlags.add(`EVENT_BOULDER_IN_BLACKTHORN_GYM_${n}`);
+    for (const n of [1, 2, 3]) h.storyFlags.add(`EVENT_BOULDER_IN_BLACKTHORN_GYM_${n}`);
     place(h, 'blackthorn_gym_2f', beside[0], beside[1]);
     await go(h, `blackthorn_gym_1f@${hole[0]},${hole[1]}`);
     expect([h.player.x, h.player.y]).toEqual(landing);
     await go(h, `blackthorn_gym_2f@${stairs[0]},${stairs[1]}`);
+  });
+
+  it.each([
+    ['blackthorn_gym_1f', 1, 7, 'blackthorn_gym_2f'],
+    ['blackthorn_gym_2f', 1, 7, 'blackthorn_gym_1f'],
+    ['blackthorn_gym_2f', 8, 7, 'blackthorn_gym_1f'],
+    ['blackthorn_gym_2f', 8, 3, 'blackthorn_gym_1f'],
+  ])('%s (%i,%i) triggers from every reachable adjacent side', async (mapId, wx, wy, targetId) => {
+    for (const dir of DIRS) {
+      const [dx, dy] = DELTA[dir];
+      const h = createHarness();
+      const m = h.mapManager.getMap(mapId)!;
+      const sx = wx - dx;
+      const sy = wy - dy;
+      if (sx < 0 || sy < 0 || sx >= m.width || sy >= m.height) continue;
+      if (m.collisionGrid[sy * m.width + sx] !== 0) continue;
+      place(h, mapId, sx, sy);
+      await h.stepDir(dir);
+      expect(h.mapManager.getCurrentMap()!.id, `${mapId} (${wx},${wy}) from ${dir}`).toBe(targetId);
+    }
+  });
+
+  it('boulders 4, 5, 6 never vanish and reset on leaving 2F; no push order traps the player on 2F', async () => {
+    const h = createHarness();
+    seedEndOfPreviousReplay(h);
+    place(h, 'blackthorn_gym_2f', 1, 7);
+    await pushBoulder(h, 'blackthorn_gym_2f_boulder_5', 'RIGHT', 'RIGHT', 'RIGHT');
+    expect(h.storyFlags.has('EVENT_BOULDER_IN_BLACKTHORN_GYM_5')).toBe(false);
+    expect(h.getActiveMapNpcs('blackthorn_gym_2f').some((n) => n.id === 'blackthorn_gym_2f_boulder_5')).toBe(true);
+    await go(h, 'blackthorn_gym_1f@1,7');
+    await h.stepDir('RIGHT');
+    await h.stepDir('LEFT');
+    expect(h.mapManager.getCurrentMap()!.id).toBe('blackthorn_gym_2f');
+    const reset5 = h.getActiveMapNpcs('blackthorn_gym_2f').find((n) => n.id === 'blackthorn_gym_2f_boulder_5')!;
+    expect([reset5.x, reset5.y]).toEqual([6, 1]);
+
+    // Exhaustive BFS over 2F boulder push states on each side: every reachable state can reach an exit warp.
+    const m = h.mapManager.getMap('blackthorn_gym_2f')!;
+    const exits = new Set(['1,7', '7,9', '2,5', '8,7', '8,3']);
+    const npcs = h.getActiveMapNpcs('blackthorn_gym_2f').filter((n) => !n.id.includes('boulder'));
+    const solidStatic = new Set(npcs.map((n) => `${n.x},${n.y}`));
+    const bouldersInit = [
+      { id: 1, x: 8, y: 2, hole: '8,3' },
+      { id: 2, x: 2, y: 3, hole: '2,5' },
+      { id: 3, x: 6, y: 16, hole: '8,7' },
+      { id: 4, x: 3, y: 3, hole: '' },
+      { id: 5, x: 6, y: 1, hole: '' },
+      { id: 6, x: 8, y: 14, hole: '' },
+    ];
+    type BState = Array<{ x: number; y: number; fallen: boolean }>;
+    const reachableFrom = (px: number, py: number, bs: BState) => {
+      const occ = new Set(bs.filter((b) => !b.fallen).map((b) => `${b.x},${b.y}`));
+      const q = [[px, py]];
+      const vis = new Set([`${px},${py}`]);
+      for (let i = 0; i < q.length; i++) {
+        const [cx, cy] = q[i];
+        for (const [dx, dy] of Object.values(DELTA)) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          const k = `${nx},${ny}`;
+          if (nx < 0 || ny < 0 || nx >= m.width || ny >= m.height) continue;
+          if (m.collisionGrid[ny * m.width + nx] !== 0 || solidStatic.has(k) || occ.has(k) || vis.has(k)) continue;
+          vis.add(k);
+          q.push([nx, ny]);
+        }
+      }
+      return vis;
+    };
+    const startStates: Array<[number, number, BState]> = [
+      [1, 7, bouldersInit.map((b) => ({ x: b.x, y: b.y, fallen: false }))],
+      [7, 9, bouldersInit.map((b) => ({ x: b.x, y: b.y, fallen: false }))],
+    ];
+    const seen = new Set<string>();
+    for (let i = 0; i < startStates.length && seen.size < 400; i++) {
+      const [px, py, bs] = startStates[i];
+      const vis = reachableFrom(px, py, bs);
+      expect([...exits].some((e) => vis.has(e)), `trapped at (${px},${py})`).toBe(true);
+      const occ = new Set(bs.filter((b) => !b.fallen).map((b) => `${b.x},${b.y}`));
+      for (let bi = 0; bi < bs.length; bi++) {
+        if (bs[bi].fallen) continue;
+        for (const [dx, dy] of Object.values(DELTA)) {
+          const sx = bs[bi].x - dx;
+          const sy = bs[bi].y - dy;
+          if (!vis.has(`${sx},${sy}`)) continue;
+          const tx = bs[bi].x + dx;
+          const ty = bs[bi].y + dy;
+          const tk = `${tx},${ty}`;
+          if (tx < 0 || ty < 0 || tx >= m.width || ty >= m.height) continue;
+          if (m.collisionGrid[ty * m.width + tx] !== 0 || solidStatic.has(tk) || occ.has(tk)) continue;
+          const nextBs = bs.map((b, j) =>
+            j === bi ? { x: tx, y: ty, fallen: tk === bouldersInit[bi].hole } : b
+          );
+          const key = `${sx},${sy}|${nextBs.map((b) => (b.fallen ? 'F' : `${b.x},${b.y}`)).join(';')}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            startStates.push([sx, sy, nextBs]);
+          }
+        }
+      }
+    }
   });
 });

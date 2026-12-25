@@ -346,35 +346,45 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
       expect(lastDialoguePages[0]).toContain('CLAIR has instructed me to let you pass');
     });
 
-    it('handleBlackthornGymBoulderDrop moves boulder with Strength and drops into 1F lava trench', () => {
+    it('handleBlackthornGymBoulderDrop pushes boulder 1 tile and drops into its StoneTable hole', () => {
       mockContext.inventory!.badges = ['plain'];
       mockContext.inventory!.tms = ['HM04'];
       mockContext.playerParty = [PokemonFactory.create('machamp', 40, ['strength', 'karatechop'])];
-      const boulderNpc = { id: 'blackthorn_gym_2f_boulder_2' } as any;
+      mockContext.player = { x: 2, y: 2, direction: 'DOWN' } as any;
+      const gym2f = JSON.parse(
+        fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/blackthorn_gym_2f.json'), 'utf8')
+      );
+      const boulderNpc = { id: 'blackthorn_gym_2f_boulder_2', x: 2, y: 3 } as any;
 
-      const res = handleBlackthornGymBoulderDrop(boulderNpc, null as any, mockContext as NpcInteractionContext);
-      expect(res).toBe(true);
+      expect(handleBlackthornGymBoulderDrop(boulderNpc, gym2f, mockContext as NpcInteractionContext)).toBe(true);
+      expect([boulderNpc.x, boulderNpc.y]).toEqual([2, 4]);
+      expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_BLACKTHORN_GYM_2')).toBe(false);
+      expect(lastDialoguePages[0]).toContain('STRENGTH moved the boulder!');
+
+      mockContext.player = { x: 2, y: 3, direction: 'DOWN' } as any;
+      expect(handleBlackthornGymBoulderDrop(boulderNpc, gym2f, mockContext as NpcInteractionContext)).toBe(true);
+      expect([boulderNpc.x, boulderNpc.y]).toEqual([2, 5]);
       expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_BLACKTHORN_GYM_2')).toBe(true);
       expect(savedGameCalled).toBe(true);
-      expect(lastToastMessage).toBe('🪨 Dropped boulder #2 into 1F lava trench!');
-      expect(lastDialoguePages[0]).toContain('STRENGTH moved the boulder!');
-      expect(lastDialoguePages[1]).toContain('plunged into the lava pit on 1F');
+      expect(lastToastMessage).toBe('🪨 The boulder fell through!');
+      expect(lastDialoguePages[1]).toContain('The boulder fell through!');
     });
 
-    it('isNpcActiveForStoryFlags despawns 2F boulders and spawns 1F fallen boulders', () => {
+    it('isNpcActiveForStoryFlags despawns only boulders 1..3 when dropped and never spawns 1F boulder objects', () => {
       const storyFlags = new Set<string>();
       const b2fId = 'blackthorn_gym_2f_boulder_1';
-      const b1fId = 'blackthorn_gym_1f_boulder_1';
+      const b5Id = 'blackthorn_gym_2f_boulder_5';
 
       expect(isNpcActiveForStoryFlags(b2fId, storyFlags)).toBe(true);
-      expect(isNpcActiveForStoryFlags(b1fId, storyFlags)).toBe(false);
+      expect(isNpcActiveForStoryFlags(b5Id, storyFlags)).toBe(true);
 
       storyFlags.add('EVENT_BOULDER_IN_BLACKTHORN_GYM_1');
+      storyFlags.add('EVENT_BOULDER_IN_BLACKTHORN_GYM_5');
       expect(isNpcActiveForStoryFlags(b2fId, storyFlags)).toBe(false);
-      expect(isNpcActiveForStoryFlags(b1fId, storyFlags)).toBe(true);
+      expect(isNpcActiveForStoryFlags(b5Id, storyFlags)).toBe(true);
     });
 
-    it('createMahoganyToIndigoNpcs defines 6 boulders on Gym 2F and 3 fallen boulders on Gym 1F', () => {
+    it('createMahoganyToIndigoNpcs defines 6 boulders on Gym 2F and 0 boulder objects on Gym 1F', () => {
       const allNpcs = createMahoganyToIndigoNpcs();
       const g2Npcs = allNpcs['blackthorn_gym_2f'];
       expect(g2Npcs).toBeDefined();
@@ -388,14 +398,7 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
         'blackthorn_gym_2f_boulder_6',
       ]);
 
-      const g1Npcs = allNpcs['blackthorn_gym_1f'];
-      expect(g1Npcs).toBeDefined();
-      expect(g1Npcs.length).toBe(3);
-      expect(g1Npcs.map((n) => n.id)).toEqual([
-        'blackthorn_gym_1f_boulder_1',
-        'blackthorn_gym_1f_boulder_2',
-        'blackthorn_gym_1f_boulder_3',
-      ]);
+      expect(allNpcs['blackthorn_gym_1f']).toBeUndefined();
     });
   });
 
@@ -543,8 +546,11 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
       const elderNpc = { id: 'dragon_elder', action: 'DRAGON_ELDER_EVENT', isMoving: false } as any;
       expect(router.dispatch(elderNpc, null as any, mockContext as any)).toBe(true);
 
-      const boulderNpc = { id: 'blackthorn_gym_2f_boulder_1', action: 'BLACKTHORN_BOULDER', isMoving: false } as any;
-      expect(router.dispatch(boulderNpc, null as any, mockContext as any)).toBe(true);
+      const gym2f = JSON.parse(
+        fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/blackthorn_gym_2f.json'), 'utf8')
+      );
+      const boulderNpc = { id: 'blackthorn_gym_2f_boulder_1', x: 8, y: 2, action: 'BLACKTHORN_BOULDER', isMoving: false } as any;
+      expect(router.dispatch(boulderNpc, gym2f, mockContext as any)).toBe(true);
 
       const guardNpc = { id: 'blackthorn_city_gramps_2', action: 'DRAGONS_DEN_GUARD', isMoving: false } as any;
       expect(router.dispatch(guardNpc, null as any, mockContext as any)).toBe(true);

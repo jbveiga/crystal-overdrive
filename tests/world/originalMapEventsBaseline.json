@@ -19,14 +19,6 @@
       "obj:npc@2,4"
     ]
   },
-  "blackthorn_gym_1f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@3,7",
-      "obj:npc@4,14",
-      "obj:npc@7,6"
-    ]
-  },
   "burned_tower_1f": {
     "missing": [
       "obj:npc@14,14",

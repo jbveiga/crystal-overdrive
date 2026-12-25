@@ -172,10 +172,12 @@ export function getRequiredWarpDirection(warp: WarpEvent, currentMap: MapData): 
     return t !== undefined && t !== 0 && t !== 2 && t !== 3;
   };
   if (warp.x <= 1 && warp.y > 1 && warp.y < currentMap.height - 1) {
-    return wallAt(warp.x + 1) ? null : 'LEFT';
+    const interiorStair = warp.x === 1 && !isOutdoorMap(warp.targetMapId) && !wallAt(warp.x - 1);
+    return wallAt(warp.x + 1) || interiorStair ? null : 'LEFT';
   }
   if (warp.x >= currentMap.width - 2 && warp.y > 1 && warp.y < currentMap.height - 1) {
-    return wallAt(warp.x - 1) ? null : 'RIGHT';
+    const interiorStair = warp.x === currentMap.width - 2 && !isOutdoorMap(warp.targetMapId) && !wallAt(warp.x + 1);
+    return wallAt(warp.x - 1) || interiorStair ? null : 'RIGHT';
   }
 
   // Check cardinal boundary edge thresholds on indoor/gate maps
