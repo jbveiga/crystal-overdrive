@@ -1214,9 +1214,9 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] No EXP rule for Battle Tower battles (the original gives none); nothing sets `inBattleTower` today.
 - [ ] Live browser check of the per-faint awards has not been performed.
 - [ ] Stat experience is not recalculated when a Pokémon leaves the PC box; it counts from the next level-up or evolution.
-- [ ] Elm's Pokérus call says "GOLD" whatever the player's name, like the other calls in `PokegearCalls.ts`.
+- [x] Elm's phone calls (`PokegearCalls.ts`: egg aide, Radio Tower, Pokérus; `OverworldWarpAndMapTransitionController.ts`: lab theft, Master Ball) now use `playerName` (falling back to `'GOLD'` when empty/omitted), and `SWARM_CALLERS` share the same fallback (2026-12-25, `tests/world/pokegearCalls.test.ts` 12/12).
 - [ ] Live browser check of Pokérus has not been performed.
-- [ ] The PokéCom Center nurse wording (`PokeComNursePokerusText`, after `EVENT_WELCOMED_TO_POKECOM_CENTER`) is not built: the game has no PokéCom Center welcome.
+- [ ] The PokéCom Center nurse wording (`PokeComNursePokerusText`) is unreachable in the original English game (`engine/events/std_scripts.asm`: `; EVENT_WELCOMED_TO_POKECOM_CENTER is never set`, and line 107 clears it before line 152 checks it). Left unbuilt to match the original.
 - [x] Intermittent failure in `tests/world/playthroughNewGameToMorty.test.ts` (fixed 2026-12-24): seeded `Math.random` with a deterministic PRNG (`createSeededRandom(0x20261224)`) and stubbed `Date.now` in `beforeEach` / restored in `afterEach` inside `tests/world/playthroughNewGameToMorty.test.ts` so wandering NPCs in `OverworldTickerCoordinator` no longer cause nondeterministic path interference; verified 20/20 consecutive runs passing. (Note: `walkTo` in `tests/world/playthroughNavigator.ts` itself was left unchanged.)
 
 ## Cianwood & Blackthorn Gym Boulders (2026-12-24)
@@ -1227,7 +1227,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 
 ## Lucky Number and Trainer House, 2026-12-24
 - [ ] The Lucky Number man does not walk to the PC and back (`RadioTower1FLuckyNumberManGoToPCMovement`); the place jingles are one stand-in sound.
-- [ ] The Lucky Channel radio broadcast (`LuckyNumberShow1`, `engine/pokegear/radio.asm`) is not built.
+- [x] The Lucky Channel radio broadcast (`LuckyNumberShow1`, `engine/pokegear/radio.asm`) is built (`src/world/radio/radioShows.ts:luckyShow`), matching `LC_Text1`–`LC_Text11` and the 1/256 `LC_DragText1`/`LC_DragText2` lines in `scripts/pokecrystal_raw/data__text__common_1.asm` (verified through the Pokégear in `tests/world/radioBroadcasts.test.ts` 49/49, 2026-12-25).
 - [ ] Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/bugfixes/githubIssues27Through34.test.ts`); the original is `37460` (`data/events/npc_trades.asm`).
 - [ ] Trainer House: CAL2 (Mystery Gift) cannot happen. CAL's team uses this game's level-up moves and default stats, not the original trainer DVs.
 - [ ] The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale.

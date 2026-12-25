@@ -63,6 +63,7 @@ export interface CallState {
  */
 export function pickPokegearCall(state: CallState): PokegearCall | null {
   const f = state.storyFlags;
+  const player = state.playerName || 'GOLD';
 
   if (f.has('falkner_defeated') && !f.has('togepi_egg_received') && !f.has('ELM_CALLED_EGG_AIDE')) {
     return {
@@ -70,7 +71,7 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
       speaker: ELM,
       pages: [
         RING,
-        'PROF. ELM: Hello, GOLD? I heard you beat FALKNER in VIOLET CITY!',
+        `PROF. ELM: Hello, ${player}? I heard you beat FALKNER in VIOLET CITY!`,
         "My AIDE is waiting at the POKéMON CENTER in VIOLET CITY. He has something for you. Please go see him!",
       ],
     };
@@ -87,7 +88,7 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
       speaker: ELM,
       pages: [
         RING,
-        'PROF. ELM: GOLD! Terrible news! TEAM ROCKET has seized the RADIO TOWER in GOLDENROD CITY!',
+        `PROF. ELM: ${player}! Terrible news! TEAM ROCKET has seized the RADIO TOWER in GOLDENROD CITY!`,
         'They are broadcasting a signal to summon their boss! Please hurry to GOLDENROD CITY!',
       ],
     };
@@ -99,7 +100,7 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
       speaker: ELM,
       pages: [
         RING,
-        'PROF. ELM: Hello, GOLD?',
+        `PROF. ELM: Hello, ${player}?`,
         'I discovered an odd thing.',
         "Apparently there's something called POKéRUS that infects POKéMON.",
         "Yes, it's like a virus, so it's called POKéRUS.",
@@ -153,7 +154,7 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
     return {
       flag: swarmFlag(swarmCaller.swarm, today),
       speaker: swarmCaller.phoneSpeaker,
-      pages: [RING, ...swarmCaller.callPages(state.playerName ?? 'GOLD')],
+      pages: [RING, ...swarmCaller.callPages(player)],
       ...(stale.length > 0 ? { clearFlags: stale } : {}),
     };
   }
