@@ -17,6 +17,8 @@ export interface PartyExpAward {
   expAwarded: number;
   isCapped: boolean;
   isActiveBattler: boolean;
+  /** Sent out against the foe (the active battler included): shares the EXP evenly with the other participants. */
+  isParticipant?: boolean;
   leveledUp: boolean;
   newLevel: number;
   /** Level before this award: every level after it, up to newLevel, teaches its moves. */
@@ -133,6 +135,13 @@ export class PokemonExpAndBadgeScaling {
     };
   }
 
+  /**
+   * Splits one fainted foe's EXP as engine/battle/core.asm GiveExperiencePoints does: every
+   * participant (sent out against the foe, not fainted) gets an equal share (its base EXP is
+   * divided by the participant count) and its stat EXP is divided the same way. Exp. Share
+   * (bench) members who did not take part get half the full amount, as before.
+   * `participantUids` is the battle's participant set; without it only the active battler takes part.
+   */
   public static distributePartyExp(
     party: PokemonInstance[],
     activeBattler: PokemonInstance,
@@ -140,21 +149,33 @@ export class PokemonExpAndBadgeScaling {
     mode: ExpShareMode = 'CAPPED',
     badgeCount: number = 0,
     explicitLevelCap?: number,
-    defeatedBaseStats?: BaseStats
+    defeatedBaseStats?: BaseStats,
+    participantUids?: ReadonlySet<string>
   ): PartyExpAward[] {
     const levelCap =
       typeof explicitLevelCap === 'number' ? explicitLevelCap : this.getLevelCapForBadges(badgeCount);
+    const isParticipantMember = (member: PokemonInstance): boolean =>
+      member === activeBattler || member.uid === activeBattler.uid || (participantUids?.has(member.uid) ?? false);
+
+    let participantCount = 0;
+    for (const member of party) {
+      if (!member.isEgg && member.currentHp > 0 && isParticipantMember(member)) participantCount++;
+    }
+    const splitDivisor = Math.max(1, participantCount);
     const awards: PartyExpAward[] = [];
 
     for (const member of party) {
       if (member.isEgg || member.currentHp <= 0) continue;
 
       const isActiveBattler = member === activeBattler || member.uid === activeBattler.uid;
-      if (mode === 'OFF' && !isActiveBattler) {
+      const isParticipant = isParticipantMember(member);
+      if (mode === 'OFF' && !isParticipant) {
         continue;
       }
 
-      let rawShare = isActiveBattler ? baseExpGained : Math.max(1, Math.floor(baseExpGained * 0.5));
+      let rawShare = isParticipant
+        ? Math.max(1, Math.floor(baseExpGained / splitDivisor))
+        : Math.max(1, Math.floor(baseExpGained * 0.5));
       if (hasLuckyEgg(member)) {
         // Matches BoostExp in engine/battle/core.asm:7397 (1.5x integer floor).
         rawShare = rawShare + Math.floor(rawShare / 2);
@@ -163,7 +184,7 @@ export class PokemonExpAndBadgeScaling {
       const expAwarded = isCapped ? 1 : rawShare;
 
       // Before the level-up, so this KO's stat experience counts in it, as in the original.
-      if (defeatedBaseStats) gainStatExp(member, defeatedBaseStats, isActiveBattler ? 1 : 2);
+      if (defeatedBaseStats) gainStatExp(member, defeatedBaseStats, isParticipant ? splitDivisor : 2);
 
       const oldLevel = member.level;
       const levelResult = this.gainExp(member, expAwarded);
@@ -173,6 +194,7 @@ export class PokemonExpAndBadgeScaling {
         expAwarded,
         isCapped,
         isActiveBattler,
+        isParticipant,
         leveledUp: levelResult.leveledUp,
         newLevel: levelResult.newLevel,
         levelCap,
@@ -183,7 +205,7 @@ export class PokemonExpAndBadgeScaling {
   }
 
   public static formatBenchExpShareSummary(awards: PartyExpAward[]): string | null {
-    const benchAwards = awards.filter((a) => !a.isActiveBattler && a.expAwarded > 0);
+    const benchAwards = awards.filter((a) => !a.isActiveBattler && !a.isParticipant && a.expAwarded > 0);
     if (benchAwards.length === 0) return null;
 
     const uncappedBench = benchAwards.find((a) => !a.isCapped);
