@@ -84,8 +84,8 @@ const CUTSCENE_SPECS: CutsceneSpec[] = [
   {
     id: 'route_36',
     mapFile: 'route_36.json',
-    startCoord: { x: 35, y: 11 },
-    triggerCoord: { x: 35, y: 10 },
+    startCoord: { x: 20, y: 8 },
+    triggerCoord: { x: 20, y: 7 },
     direction: 'UP',
     prerequisiteFlags: ['beasts_awakened', 'sudowoodo_cleared'],
     guardFlag: 'EVENT_SAW_SUICUNE_ON_ROUTE_36',
@@ -203,7 +203,7 @@ describe('SuicuneAndBeastsCutscenes (real map triggers, real OverworldHUD DOM, f
       ],
       cianwood_city: [],
       route_42: [],
-      route_36: [makeEntity('route_36_suicune', 35, 9, 'suicune')],
+      route_36: [makeEntity('route_36_suicune', 21, 6, 'suicune')],
       vermilion_port: [makeEntity('vermilion_port_suicune', 12, 10, 'suicune')],
     };
 

@@ -264,8 +264,11 @@ export class DayCareManager {
           slot.pokemon.nextLevelExp = (slot.pokemon.level + 1) ** 3;
           // Recalculate stats with factory
           const updated = PokemonFactory.create(slot.pokemon.speciesId, slot.pokemon.level);
-          // Stat experience stays in the stats, as in the original's recalculation.
-          slot.pokemon.stats = slot.pokemon.statExp ? PokemonExpAndBadgeScaling.levelStats(slot.pokemon) : updated.stats;
+          // Stat experience and custom IVs stay in the stats, as in the original's recalculation.
+          slot.pokemon.stats =
+            slot.pokemon.statExp || slot.pokemon.ivs
+              ? PokemonExpAndBadgeScaling.levelStats(slot.pokemon)
+              : updated.stats;
           slot.pokemon.currentHp = Math.min(slot.pokemon.currentHp + 2, slot.pokemon.stats.hp);
         }
       }
