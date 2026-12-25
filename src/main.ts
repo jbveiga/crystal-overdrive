@@ -69,6 +69,19 @@ declare global {
     updateLoaderProgress?: (pct: number, label: string) => void;
     dismissLoader?: () => void;
     syncGitHubIssues?: typeof syncGitHubIssues;
+    __crystalDebug?: () => {
+      gameState: 'TITLE' | 'OVERWORLD' | 'BATTLE';
+      mapId: string | null;
+      x: number;
+      y: number;
+      direction: Direction;
+      isMoving: boolean;
+      isCutsceneLocked: boolean;
+      isAnyModalOpen: boolean;
+      partyCount: number;
+      storyFlags: string[];
+      npcs: Array<{ id: string; x: number; y: number }>;
+    };
   }
 }
 async function bootstrap() {
@@ -498,6 +511,26 @@ async function bootstrap() {
   modalRegistry.mountReportButton({
     uiOverlay: document.getElementById('ui-overlay') || document.body, mapManager, player, getGameState: () => gameState, inventory, playerParty,
   });
+  window.__crystalDebug = () => {
+    const map = mapManager.getCurrentMap();
+    return {
+      gameState,
+      mapId: map?.id ?? null,
+      x: player.x,
+      y: player.y,
+      direction: player.direction,
+      isMoving: player.isMoving,
+      isCutsceneLocked,
+      isAnyModalOpen: isAnyOverworldModalOpen(),
+      partyCount: playerParty.length,
+      storyFlags: Array.from(storyFlags),
+      npcs: map
+        ? (npcsByMap[map.id] ?? [])
+            .filter((n) => isNpcActiveForStoryFlags(n.id, storyFlags))
+            .map((n) => ({ id: n.id, x: n.x, y: n.y }))
+        : [],
+    };
+  };
   if (import.meta.env.DEV) { window.syncGitHubIssues = syncGitHubIssues; }
   console.log('⚡ Crystal Overdrive 100% playable & booted!');
 }
