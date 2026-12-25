@@ -1207,7 +1207,12 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [ ] Level-up (`levelStats`) ignores a Pokémon's own `ivs` (e.g. MAGGIE); vitamins and evolution use them, so MAGGIE's stats can differ between the two (unchanged).
 - [ ] The X items used from the Bag still give a flat +5 friendship out of battle (kept).
 - [ ] Live browser check of vitamins has not been performed.
-- [ ] Trainer battles give EXP and stat experience for the last opponent only (EXP already worked this way).
+- [x] Trainer battles give EXP and stat experience as each opponent faints (2026-12-25).
+- [ ] Only the Pokémon on the field counts as having fought: the original splits EXP among every Pokémon that faced that foe (`EvenlyDivideExpAmongParticipants`), and they get stat experience even with no Exp. Share.
+- [ ] Double battles (Stadium only) still award when the battle ends, though now for both foes.
+- [ ] A player's Transform, Mimic or Sketch is undone when each trainer Pokémon faints; the original keeps it until the user leaves the field (unchanged).
+- [ ] No EXP rule for Battle Tower battles (the original gives none); nothing sets `inBattleTower` today.
+- [ ] Live browser check of the per-faint awards has not been performed.
 - [ ] Stat experience is not recalculated when a Pokémon leaves the PC box; it counts from the next level-up or evolution.
 - [ ] Elm's Pokérus call says "GOLD" whatever the player's name, like the other calls in `PokegearCalls.ts`.
 - [ ] Live browser check of Pokérus has not been performed.

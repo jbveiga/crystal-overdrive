@@ -57,9 +57,13 @@ export function recordLegendaryEncounterResolution(
 /**
  * Checks and runs post-battle Level-Up Evolution sequences for any eligible party Pokémon.
  */
-export async function runPostBattleEvolutions(ctx: BattleSessionContext): Promise<void> {
+export async function runPostBattleEvolutions(
+  ctx: BattleSessionContext,
+  leveledUids: ReadonlySet<string> = new Set()
+): Promise<void> {
   for (const member of ctx.playerParty) {
-    if (member.isEgg || member.currentHp <= 0) continue;
+    // EvolveAfterBattle goes by who levelled up, so one that fainted afterwards still evolves
+    if (member.isEgg || (member.currentHp <= 0 && !leveledUids.has(member.uid))) continue;
     const evoCandidate = EvolutionManager.canEvolve(member, {
       trigger: 'LEVEL_UP',
       level: member.level,
