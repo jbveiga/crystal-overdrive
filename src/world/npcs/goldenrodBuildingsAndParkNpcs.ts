@@ -576,7 +576,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         ],
         { action: 'SUDOWOODO_EVENT' }
       ),
-      makeNpc('route_36_suicune', 35, 9, 'DOWN', 'suicune', '💎 SUICUNE',
+      makeNpc('route_36_suicune', 21, 6, 'DOWN', 'suicune', '💎 SUICUNE',
         [
           'SUICUNE: Gurr-oooh! (The azure beast pauses before bounding across the trees!)',
         ],

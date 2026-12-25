@@ -219,11 +219,12 @@ export class PokemonExpAndBadgeScaling {
     return { leveledUp, newLevel: pokemon.level };
   }
 
-  /** The stats of a level-up: base stats, the fixed IV of 15 and any stat experience (`evs`). */
+  /** The stats of a level-up: base stats, the Pokémon's IVs (default 15) and any stat experience (`evs`). */
   public static levelStats(pokemon: PokemonInstance): BaseStats {
+    const iv = (key: keyof BaseStats) => pokemon.ivs?.[key] ?? 15;
     const effort = (key: keyof BaseStats) => Math.floor((pokemon.evs?.[key] ?? 0) / 4);
     const scaled = (key: keyof BaseStats) =>
-      Math.floor(((2 * pokemon.baseStats[key] + 15 + effort(key)) * pokemon.level) / 100);
+      Math.floor(((2 * pokemon.baseStats[key] + iv(key) + effort(key)) * pokemon.level) / 100);
     return {
       hp: scaled('hp') + pokemon.level + 10,
       attack: scaled('attack') + 5,

@@ -489,12 +489,12 @@ export class SuicuneAndBeastsCutscenes {
 
     const suicuneNpc: GridEntity = {
       id: 'route36_suicune_cutscene',
-      x: 35,
-      y: 9,
-      targetX: 35,
-      targetY: 9,
-      renderX: 35,
-      renderY: 9,
+      x: 21,
+      y: 6,
+      targetX: 21,
+      targetY: 6,
+      renderX: 21,
+      renderY: 6,
       direction: 'DOWN',
       isMoving: false,
       progress: 0,
@@ -534,16 +534,16 @@ export class SuicuneAndBeastsCutscenes {
       BattleAudio.playCry('suicune');
       BattleAudio.playOverworldSound('HOP');
       suicuneNpc.isJumping = true;
-      suicuneNpc.targetY = 7;
-      suicuneNpc.y = 7;
-      suicuneNpc.renderY = 7;
+      suicuneNpc.targetY = 5;
+      suicuneNpc.y = 5;
+      suicuneNpc.renderY = 5;
 
       schedule(() => {
         BattleAudio.playOverworldSound('HOP');
         suicuneNpc.isJumping = true;
-        suicuneNpc.targetY = 4;
-        suicuneNpc.y = 4;
-        suicuneNpc.renderY = 4;
+        suicuneNpc.targetY = 3;
+        suicuneNpc.y = 3;
+        suicuneNpc.renderY = 3;
 
         schedule(() => {
           finishRoute36();

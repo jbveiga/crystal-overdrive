@@ -287,12 +287,12 @@ export class OverworldTickerCoordinator {
             return;
           }
 
-          // Route 36 Suicune Sighting (Story Arc A)
+          // Route 36 Suicune Sighting (Story Arc A; maps__Route36.asm coord_events at 20,7 and 22,7)
           if (
             !isSuicuneResolved &&
             currentMap?.id === 'route_36' &&
-            ((coord.x === 35 && (coord.y === 10 || coord.y === 11)) ||
-             (coord.y === 9 && (coord.x === 34 || coord.x === 36))) &&
+            ((coord.x === 20 && coord.y === 7) ||
+             (coord.x === 22 && coord.y === 7)) &&
             (storyFlags.has('sudowoodo_cleared') || storyFlags.has('EVENT_FOUGHT_SUDOWOODO')) &&
             (storyFlags.has('beasts_awakened') || storyFlags.has('EVENT_RELEASED_THE_BEASTS')) &&
             !storyFlags.has('EVENT_SAW_SUICUNE_ON_ROUTE_36') &&

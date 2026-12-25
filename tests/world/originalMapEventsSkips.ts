@@ -44,7 +44,6 @@ export const SKIPPED_EVENTS: SkippedEvent[] = [
   { mapId: 'radio_tower_5f', keys: npc('17,2'), reason: 'Event: Rocket takeover (hidden at new game)' },
   { mapId: 'route_34', keys: npc('14,18', '15,16', '17,19'), reason: 'Event: Day-Care Pokemon and Day-Care man only with a deposit or egg' },
   { mapId: 'route_34_ilex_forest_gate', keys: npc('5,7'), reason: 'Event: teacher in the walkway (hidden at new game)' },
-  { mapId: 'route_36', keys: npc('21,6'), reason: 'Event: Suicune sighting (hidden at new game)' },
   { mapId: 'route_36', keys: npc('33,12'), reason: 'Event: Floria (hidden at new game)' },
   { mapId: 'route_36_national_park_gate', keys: npc('2,5', '2,6', '2,7', '3,6', '4,5', '4,7', '5,6', '6,5', '6,6', '6,7'), reason: 'Event: contestants during the Bug-Catching Contest (hidden at new game)' },
   { mapId: 'route_36_national_park_gate', keys: npc('0,3'), reason: 'Time: Bug-Catching Contest days only' },

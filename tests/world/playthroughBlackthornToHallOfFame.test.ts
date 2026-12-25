@@ -254,8 +254,10 @@ describe('Playthrough: Blackthorn City to the Hall of Fame', () => {
       await cross(h, 'NORTH', 'route_31');
       await go(h, 'route_31_violet_gate', 'violet_city');
       await cross(h, 'WEST', 'route_36');
-      // Suicune stands in the one-tile path; walking up to it sets off the sighting and it leaves.
-      await faceTile(h, 35, 9);
+      // Suicune stands at its original tile (21,6); stepping onto the coord_event at (22,7) sets off the sighting.
+      const suicunePath = findPath(h, (x, y) => x === 22 && y === 7);
+      expect(suicunePath, `no path to Route 36 Suicune coord_event (22,7); ${why(h)}`).not.toBeNull();
+      await follow(h, suicunePath!);
       expect(h.storyFlags.has('EVENT_SAW_SUICUNE_ON_ROUTE_36'), why(h)).toBe(true);
       await go(h,'route_36_national_park_gate', 'national_park', 'route_35_national_park_gate', 'route_35',
         'route_35_goldenrod_gate', 'goldenrod_city');
