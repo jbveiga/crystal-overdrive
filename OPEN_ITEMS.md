@@ -1222,7 +1222,7 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 ## Cianwood & Blackthorn Gym Boulders (2026-12-24)
 - [x] Added all 4 original Cianwood Gym boulders at `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)` in `src/world/npcs/olivineToIndigoNpcs.ts` matching `.pokecrystal-ref/maps/CianwoodGym.asm`, and registered them with `handleVictoryRoadBoulder` in `src/world/interactions/VictoryRoadInteractions.ts`.
 - [x] Updated Blackthorn Gym 2F to all 6 original boulders at `(8,2)`, `(2,3)`, `(6,16)`, `(3,3)`, `(6,1)`, `(8,14)` in `src/world/npcs/mahoganyToIndigoNpcs.ts` matching `.pokecrystal-ref/maps/BlackthornGym2F.asm`.
-- [ ] `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing / Blackthorn 2F stone-table movement puzzle and save-load unstuck check inside either gym remain to be completed and verified.
+- [ ] `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing and save-load unstuck check inside Cianwood Gym remain to be completed and verified. (Blackthorn Gym 2F boulder push & StoneTable puzzle fixed and verified 2026-12-25.)
 - [ ] `ARCHITECTURE.md` test counts and live browser check of both gyms have not been performed.
 
 ## Lucky Number and Trainer House, 2026-12-24
@@ -1244,9 +1244,9 @@ TypeScript `strict`, type errors in `tests/`, test-only contradictions and lefto
 - [x] **Fixed: warps preloaded tiles before story tile changes**, which would leave the new bridge tile unloaded.
 - [ ] Missing gate: the Underground switches open nothing; the walk to the warehouse never needs one. The original opens and shuts doors with them (`changeblock`s in `maps__GoldenrodUndergroundSwitchRoomEntrances.asm`).
 - [ ] Missing gate: Tohjo Falls is crossed with SURF alone; the original needs WATERFALL (HM07 and the RISINGBADGE). HM07 can be obtained but the route never asks for it.
-- [ ] Blackthorn Gym boulders drop as soon as A is pressed instead of being pushed; boulders 4-6 (which never fall in the original) also vanish with the "fell to 1F" text. Boulder 5 has to be cleared this way to reach boulder 1.
-- [ ] Gym 1F still shows solid boulder objects at (7,6), (3,7), (4,14) after drops; the original only changes the floor tiles. They do not block the route.
-- [ ] Blackthorn Gym stairs at (1,7), on both floors, only fire when stepped onto moving left (treated as a left doorway), and the 2F holes at (8,3) and (8,7) only when stepped onto moving right; the original fires from any side. Each can be approached that way, so none is a dead end.
+- [x] **Fixed (2026-12-25):** Blackthorn Gym 2F boulders now push 1 tile at a time (`handleBlackthornGymBoulderDrop`), only boulders 1–3 fall into their `StoneTable` holes (`(8,3)`, `(2,5)`, `(8,7)`), and boulders 4–6 never vanish and reset on leaving 2F (`tests/world/playthroughBlackthornToHallOfFame.test.ts`, `tests/world/blackthornGymAndDragonDen.test.ts`). Live browser check not run.
+- [x] **Fixed (2026-12-25):** Removed the 3 non-original solid boulder objects from 1F (`mahoganyToIndigoNpcs.ts`, `npcStoryVisibility.ts`, `tests/world/originalMapEventsBaseline.json`).
+- [x] **Fixed (2026-12-25):** Blackthorn Gym stairs at `(1,7)` on both floors and 2F holes at `(8,3)` and `(8,7)` now trigger from every reachable adjacent side (`MapClassificationAndWarpRules.ts`).
 - [ ] Route 36 Suicune stands on the only east-west path at (35,9); the original has it at (21,6). Walking up to it starts the sighting and it leaves, so it does not block.
 - [ ] The test harness files item balls differently from the game (`hm_waterfall` becomes `HM_WATERFALL`); the new replay uses the game's own function, the older replays do not.
 - [ ] The new replay seeds the end state of the Morty-to-Clair replay (same beaten trainers; no visit markers, trap flags, items or balls) instead of running it, forces battle wins, and has not been played in a live browser.

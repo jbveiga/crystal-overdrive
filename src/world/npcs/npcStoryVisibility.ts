@@ -405,14 +405,14 @@ export function isNpcActiveForStoryFlags(
     return storyFlags.has(`EVENT_BOULDER_IN_ICE_PATH_${num}`);
   }
 
-  // Blackthorn Gym 2F & 1F Strength Boulders
-  if (npcId.startsWith('blackthorn_gym_2f_boulder_')) {
+  // Blackthorn Gym 2F Strength Boulders (only boulders 1..3 have event flags & fall into holes)
+  if (
+    npcId === 'blackthorn_gym_2f_boulder_1' ||
+    npcId === 'blackthorn_gym_2f_boulder_2' ||
+    npcId === 'blackthorn_gym_2f_boulder_3'
+  ) {
     const num = npcId.split('_').pop();
     return !storyFlags.has(`EVENT_BOULDER_IN_BLACKTHORN_GYM_${num}`);
-  }
-  if (npcId.startsWith('blackthorn_gym_1f_boulder_')) {
-    const num = npcId.split('_').pop();
-    return storyFlags.has(`EVENT_BOULDER_IN_BLACKTHORN_GYM_${num}`);
   }
   // Blackthorn City door guards: each original event swaps one NPC for its neighbour
   // (maps__BlackthornCity.asm:338-341). Gym: RadioTower5F.asm:112-113. Den: BlackthornGym1F.asm:54-55.
