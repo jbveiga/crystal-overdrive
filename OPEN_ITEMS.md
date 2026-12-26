@@ -236,7 +236,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of all 9 moves has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
 ## Multi-turn moves follow-ups, 2026-12-23
-- [ ] In singles, item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there, and the trainer AI can switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles handle both (2026-12-23).
 - [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
 - [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
 - [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
@@ -912,7 +911,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser check of vitamins has not been performed.
 - [ ] Only the Pokémon on the field counts as having fought: the original splits EXP among every Pokémon that faced that foe (`EvenlyDivideExpAmongParticipants`), and they get stat experience even with no Exp. Share.
 - [ ] Double battles (Stadium only) still award when the battle ends, though now for both foes.
-- [ ] A player's Transform, Mimic or Sketch is undone when each trainer Pokémon faints; the original keeps it until the user leaves the field (unchanged).
 - [ ] No EXP rule for Battle Tower battles (the original gives none); nothing sets `inBattleTower` today.
 - [ ] Live browser check of the per-faint awards has not been performed.
 - [ ] Stat experience is not recalculated when a Pokémon leaves the PC box; it counts from the next level-up or evolution.

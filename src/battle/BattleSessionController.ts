@@ -384,6 +384,7 @@ export class BattleSessionController {
     };
 
     const leaveBattle = async (result: BattleTurnResult) => {
+      battleSM.restoreAllBackups();
       if (options.isRoamer) {
         ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
       }
@@ -412,6 +413,7 @@ export class BattleSessionController {
     };
 
     const runBlackout = async (result: BattleTurnResult) => {
+      battleSM.restoreAllBackups();
       const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
       ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
       await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);
