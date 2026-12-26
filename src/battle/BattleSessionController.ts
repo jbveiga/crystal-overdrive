@@ -338,16 +338,10 @@ export class BattleSessionController {
     const leveledUids = new Set<string>();
     const hasFitMon = () => ctx.playerParty.some((p) => !p.isEgg && p.currentHp > 0);
     const rewardFaintedFoe = async (foe: PokemonInstance) => {
-      if (rewardedFoes.has(foe.uid) || !hasFitMon()) return;
+      // GiveExperiencePoints (engine__battle__core.asm:6990-6992): no EXP in Battle Tower
+      if (options.inBattleTower || rewardedFoes.has(foe.uid) || !hasFitMon()) return;
       rewardedFoes.add(foe.uid);
-      await awardExperienceForFaintedFoe(
-        ctx,
-        foe,
-        activePlayerPokemon,
-        Boolean(options.isTrainer),
-        leveledUids,
-        battleParticipantUids
-      );
+      await awardExperienceForFaintedFoe(ctx, foe, activePlayerPokemon, Boolean(options.isTrainer), leveledUids, battleParticipantUids);
     };
 
     // Multi-Pokémon Trainer Team continuation (Ticket 5.5)
@@ -377,19 +371,19 @@ export class BattleSessionController {
 
     const payVictoryMoney = async () => {
       if (options.isTrainer) {
-        const fullTrainerTeam = options.trainerTeam || [opponentPokemon];
-        const basePrize = BattleStateMachine.calculateTrainerPayout(fullTrainerTeam);
-        const prizeMoney = battleSM.amuletCoinActive ? basePrize * 2 : basePrize;
-        ctx.inventory.money += prizeMoney;
         await ctx.battleHUD.showMessage(`You defeated ${options.trainerName}!`);
-        await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+        // engine__battle__core.asm:2371-2420: Battle Tower skips .give_money (Pay Day still pays out)
+        if (!options.inBattleTower) {
+          const basePrize = BattleStateMachine.calculateTrainerPayout(options.trainerTeam || [opponentPokemon]);
+          const prizeMoney = basePrize * (battleSM.amuletCoinActive ? 2 : 1);
+          ctx.inventory.money += prizeMoney;
+          await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+        }
       }
 
       // CheckPayDay (engine/battle/core.asm:8326-8353): double with Amulet Coin, pay out on victory
       if (battleSM.payDayMoney > 0) {
-        const payDayPayout = battleSM.amuletCoinActive
-          ? battleSM.payDayMoney * 2
-          : battleSM.payDayMoney;
+        const payDayPayout = battleSM.payDayMoney * (battleSM.amuletCoinActive ? 2 : 1);
         ctx.inventory.money += payDayPayout;
         await ctx.battleHUD.showMessage(`${ctx.playerName} picked up $${payDayPayout}!`);
       }
@@ -429,15 +423,15 @@ export class BattleSessionController {
 
     const runBlackout = async (result: BattleTurnResult) => {
       battleSM.restoreAllBackups();
-      const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
+      // LostBattle (engine__battle__core.asm:2919-2960): Battle Tower skips fine and Poké Center respawn
+      const inTower = !!options.inBattleTower;
+      const fine = inTower ? 0 : Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
       ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
       await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);
       if (fine > 0) {
         await ctx.battleHUD.showMessage(`${ctx.playerName} paid $${fine} as the prize money…`);
       }
-      await ctx.battleHUD.showMessage(
-        `${ctx.playerName} blacked out and rushed to the POKéMON CENTER!`
-      );
+      await ctx.battleHUD.showMessage(inTower ? 'Your BATTLE TOWER challenge has ended.' : `${ctx.playerName} blacked out and rushed to the POKéMON CENTER!`);
 
       if (options.isRoamer) {
         ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
@@ -448,7 +442,14 @@ export class BattleSessionController {
       ctx.battleHUD.hide();
       ctx.setGameState('OVERWORLD');
 
-      await ctx.respawnAtLastPokecenter();
+      if (inTower) {
+        ctx.audioManager.restoreOverworldBgm(0.6);
+        ctx.overworldHUD.show();
+        ctx.itemfinderHUD.resume();
+        ctx.healPlayerParty();
+      } else {
+        await ctx.respawnAtLastPokecenter();
+      }
       if (options.onBattleEnd) {
         // A mutual knock-out reads as a win until the last Pokémon is gone
         await options.onBattleEnd({ ...result, winner: 'ENEMY' });

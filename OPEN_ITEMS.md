@@ -980,7 +980,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser check of vitamins has not been performed.
 - [ ] Only the Pokémon on the field counts as having fought: the original splits EXP among every Pokémon that faced that foe (`EvenlyDivideExpAmongParticipants`), and they get stat experience even with no Exp. Share.
 - [ ] Double battles (Stadium only) still award when the battle ends, though now for both foes.
-- [ ] No EXP rule for Battle Tower battles (the original gives none); nothing sets `inBattleTower` today.
+- [ ] Battle Tower rules fixed 2026-12-26 (verified against `scripts/pokecrystal_raw/engine__battle__core.asm` lines 2371, 2919, 6990): `BattleTowerInteractions` now sets `inBattleTower: true`, and `BattleSessionController` awards 0 EXP, skips trainer prize money (Pay Day still pays out), and skips blackout fine / Poké Center respawn on loss (healing the party and returning to the lobby). Still open against `.pokecrystal-ref/engine/events/battle_tower/rules.asm` and `.pokecrystal-ref/mobile/mobile_46.asm`:
+  - Party count check is `>= 3` healthy (original `CheckBTRule_PartyCountEq3` requires exactly 3, with a 3-mon selection screen).
+  - Species uniqueness (`CheckBTRule_PartySpeciesAreUnique`), held-item uniqueness (`CheckBTRule_PartyItemsAreUnique`), and Egg exclusion (`CheckBTRule_HasPartyAnEgg`) are not enforced yet.
+  - Level-bracket selector (Lv. 10–100, `BattleTower_LevelCheck`) and Ubers ban below Lv. 70 (`BattleTower_UbersCheck`) are not implemented; our Tower scales opponents to the average of the player's top 3 Pokémon clamped 10–100 (`tests/world/battleTower.test.ts`).
+  - Live browser check blocked in builder sandbox.
 - [ ] Live browser check of the per-faint awards has not been performed.
 - [ ] Live browser check of Pokérus and unified `CalcMonStats` recalculation has not been performed (builder sandbox blocks Chrome).
 - [ ] The PokéCom Center nurse wording (`PokeComNursePokerusText`) is unreachable in the original English game (`engine/events/std_scripts.asm`: `; EVENT_WELCOMED_TO_POKECOM_CENTER is never set`, and line 107 clears it before line 152 checks it). Left unbuilt to match the original.

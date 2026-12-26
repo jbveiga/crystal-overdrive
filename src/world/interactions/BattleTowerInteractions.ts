@@ -99,6 +99,7 @@ export const handleBattleTowerReceptionist: NpcInteractionHandler = (targetNpc, 
         const team = buildBattleTowerOpponent(t, battleTowerLevel(ctx.playerParty));
         ctx.triggerBattle(team[0], {
           isTrainer: true,
+          inBattleTower: true,
           trainerName: `${t.title} ${t.name}`,
           trainerTeam: team,
           onVictory: () => {
