@@ -20,6 +20,8 @@ export interface RadioContext {
   badgeCount: number;
   caughtSpecies: Iterable<string>;
   save?: () => void;
+  /** Called when the player tunes the dial to a station (or null for static). */
+  onTune?: (stationId: StationId | null) => void;
 }
 
 /** The knob runs from 0 to 80 in steps of 2. */

@@ -134,6 +134,7 @@ export class MapEncounterAndSpatialLookup {
     setGraceAndStepState: (graceStepsRemaining: number, stepsSinceGraceEnd: number) => void;
     isBugContestActive?: boolean;
     hasCleanseTag?: boolean;
+    radioEncounterMultiplier?: number;
   }): WildEncounterResult | null {
     const {
       currentMap,
@@ -150,6 +151,7 @@ export class MapEncounterAndSpatialLookup {
       setGraceAndStepState,
       isBugContestActive = false,
       hasCleanseTag = false,
+      radioEncounterMultiplier = 1,
     } = opts;
 
     if (!currentMap) return null;
@@ -179,6 +181,11 @@ export class MapEncounterAndSpatialLookup {
       nextStepsSinceGraceEnd,
       isCaveOrRuins || isWaterTile
     );
+    if (radioEncounterMultiplier !== 1) {
+      // Matches ApplyMusicEffectOnEncounterRate (engine/overworld/wildmons.asm:216):
+      // Pokémon March / Ruins of Alph radio double rate; Lullaby halves rate.
+      threshold = Math.min(1, threshold * radioEncounterMultiplier);
+    }
     if (hasCleanseTag) {
       // Matches ApplyCleanseTagEffectOnEncounterRate (engine/overworld/wildmons.asm:233): halves rate.
       threshold *= 0.5;
