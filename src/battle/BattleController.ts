@@ -69,13 +69,15 @@ export class BattleController {
       });
 
       ScriptedWalk.faceEachOther(trainer, ctx.player);
-      const dialoguePages =
+      const rawPages =
         trainer.challengePages && trainer.challengePages.length > 0
           ? trainer.challengePages
-          : trainer.pages || ['Let us battle!'];
+          : trainer.pages;
+      const dialoguePages = rawPages && rawPages.length > 0 ? rawPages : ['Let us battle!'];
 
-      dialogueOpened = true;
+      let completedSynchronously = false;
       ctx.overworldHUD.openDialogue(dialoguePages, trainer.speaker, () => {
+        completedSynchronously = true;
         ctx.setCutsceneLocked(false);
         const team = BattleController.buildTrainerTeamInstances(trainer);
         if (team.length === 0) return;
@@ -88,6 +90,11 @@ export class BattleController {
           },
         });
       });
+      dialogueOpened =
+        completedSynchronously ||
+        (typeof ctx.overworldHUD.isDialogueOpen === 'function'
+          ? ctx.overworldHUD.isDialogueOpen()
+          : true);
     } finally {
       if (!dialogueOpened) {
         ctx.setCutsceneLocked(false);
