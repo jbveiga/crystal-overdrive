@@ -50,6 +50,15 @@ function formatDiagnostics(dbg, recentKeys = []) {
     parts.push(`locked=${dbg.isCutsceneLocked}`);
     parts.push(`moving=${dbg.isMoving}`);
     parts.push(`party=${dbg.partyCount}`);
+    if (dbg.battle) {
+      const b = dbg.battle;
+      parts.push(
+        `battle={active:${b.active},turn:${b.turn},error:${b.lastError ?? 'none'},lastMessages:${JSON.stringify(b.lastMessages)}}`
+      );
+    }
+    if (Array.isArray(dbg.openUi) && dbg.openUi.length > 0) {
+      parts.push(`openUi=[${dbg.openUi.join(',')}]`);
+    }
   }
   if (recentKeys.length > 0) {
     parts.push(`lastKeys=[${recentKeys.join(',')}]`);

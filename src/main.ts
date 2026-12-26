@@ -22,6 +22,7 @@ import { BattleHUD } from './ui/BattleHUD';
 import { StadiumArenaManager } from './battle/StadiumArenaManager';
 import { PokemonFactory } from './battle/PokemonFactory';
 import { BattleSessionController } from './battle/BattleSessionController';
+import { BattleSessionDebug } from './battle/state/BattleSessionDebug';
 import { handleFishingRodUse, handleSleepingSnorlaxAwakening } from './world/interactions';
 import { isNearSleepingSnorlax, isPokeFlutePlaying } from './world/radio/radioEffects';
 import type {
@@ -91,6 +92,7 @@ declare global {
         totalMaxPp: number;
       }>;
       storyFlags: string[];
+      battle?: import('./battle/state/BattleSessionDebug').BattleDebugSnapshot;
       npcs: Array<{ id: string; x: number; y: number }>;
     };
   }
@@ -556,6 +558,7 @@ async function bootstrap() {
         totalMaxPp: (p.moves || []).reduce((sum, m) => sum + (m.maxPp || 0), 0),
       })),
       storyFlags: Array.from(storyFlags),
+      battle: BattleSessionDebug.get(),
       npcs: map
         ? (npcsByMap[map.id] ?? [])
             .filter((n) => isNpcActiveForStoryFlags(n.id, storyFlags))
