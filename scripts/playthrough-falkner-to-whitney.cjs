@@ -5,9 +5,12 @@
  * Loaded by scripts/browser-playthrough.cjs to keep both files under 800 lines.
  */
 
+const { healAtPokecenter, trainNearAzalea, trainNearGoldenrod } = require('./playthrough-trainer.cjs');
+
 async function runFalknerToWhitneyStages(ctx) {
   const {
     stage,
+    stageWithRetry,
     walkTo,
     waitFor,
     readDebug,
@@ -17,6 +20,9 @@ async function runFalknerToWhitneyStages(ctx) {
     shot,
     log,
   } = ctx;
+  const runStage = stageWithRetry || stage;
+  const recoverAzalea = async () => { await clearModalsAndBattles(60); await healAtPokecenter(ctx, 'azalea_town'); };
+  const recoverGoldenrod = async () => { await clearModalsAndBattles(60); await healAtPokecenter(ctx, 'goldenrod_city'); };
 
   // ─── Stage 18: Violet Poké Center (Togepi Egg) + Route 32 Attendant ────────
   await stage('Violet City: get the Togepi Egg and clear the Route 32 attendant', async () => {
@@ -100,28 +106,33 @@ async function runFalknerToWhitneyStages(ctx) {
   }, log);
 
   // ─── Stage 21: Kurt's House -> Slowpoke Well B1F (clear Proton) ────────────
-  await stage('Slowpoke Well: visit Kurt and defeat Executive Proton', async () => {
-    await walkTo('azalea_town', (x, y) => x === 9 && y === 5, {
-      targetMapId: 'kurts_house',
-      exitDir: 'UP',
-      maxSteps: 200,
-      label: 'Kurt\'s House door (9,5)',
-    });
-    await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'kurts_house', 'kurts_house', 10000, 200);
-    await clearModalsAndBattles(40);
-    await talkToNpc('kurts_house', 'kurt_house_kurt');
-    const afterKurt = await readDebug(ctx.page);
-    if (!afterKurt || !afterKurt.storyFlags.includes('EVENT_KURT_LEFT_FOR_WELL')) {
-      throw new Error('EVENT_KURT_LEFT_FOR_WELL not set after talking to Kurt');
+  await runStage('Slowpoke Well: visit Kurt and defeat Executive Proton', async () => {
+    const start = await readDebug(ctx.page);
+    if (!start?.storyFlags?.includes('EVENT_KURT_LEFT_FOR_WELL')) {
+      await walkTo('azalea_town', (x, y) => x === 9 && y === 5, {
+        targetMapId: 'kurts_house',
+        exitDir: 'UP',
+        maxSteps: 200,
+        label: 'Kurt\'s House door (9,5)',
+      });
+      await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'kurts_house', 'kurts_house', 10000, 200);
+      await clearModalsAndBattles(40);
+      await talkToNpc('kurts_house', 'kurt_house_kurt');
+      const afterKurt = await readDebug(ctx.page);
+      if (!afterKurt || !afterKurt.storyFlags.includes('EVENT_KURT_LEFT_FOR_WELL')) {
+        throw new Error('EVENT_KURT_LEFT_FOR_WELL not set after talking to Kurt');
+      }
+      await walkTo('kurts_house', (x, y) => (x === 3 || x === 4) && y === 7, {
+        targetMapId: 'azalea_town',
+        exitDir: 'DOWN',
+        maxSteps: 60,
+        label: 'Kurt\'s House exit',
+      });
+      await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
+      await clearModalsAndBattles(40);
     }
-    await walkTo('kurts_house', (x, y) => (x === 3 || x === 4) && y === 7, {
-      targetMapId: 'azalea_town',
-      exitDir: 'DOWN',
-      maxSteps: 60,
-      label: 'Kurt\'s House exit',
-    });
-    await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
-    await clearModalsAndBattles(40);
+    await healAtPokecenter(ctx, 'azalea_town');
+    await trainNearAzalea(ctx, 'executive_proton');
     await walkTo('azalea_town', (x, y) => x === 31 && y === 7, {
       targetMapId: 'slowpoke_well_b1f',
       exitDir: 'UP',
@@ -144,10 +155,12 @@ async function runFalknerToWhitneyStages(ctx) {
     });
     await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
     await clearModalsAndBattles(40);
-  }, log);
+  }, log, { timeoutMs: 240_000, recover: recoverAzalea });
 
   // ─── Stage 22: Azalea Gym (Bugsy / Hive Badge) ─────────────────────────────
-  await stage('Hive Badge: enter Azalea Gym and defeat Bugsy', async () => {
+  await runStage('Hive Badge: enter Azalea Gym and defeat Bugsy', async () => {
+    await healAtPokecenter(ctx, 'azalea_town');
+    await trainNearAzalea(ctx, 'bugsy');
     await walkTo('azalea_town', (x, y) => x === 10 && y === 15, {
       targetMapId: 'azalea_gym',
       exitDir: 'UP',
@@ -170,10 +183,12 @@ async function runFalknerToWhitneyStages(ctx) {
     });
     await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
     await clearModalsAndBattles(40);
-  }, log);
+  }, log, { timeoutMs: 240_000, recover: recoverAzalea });
 
   // ─── Stage 23: Ilex Forest (Rival 2, Farfetch'd, HM01 Cut, Cut Tree) ───────
-  await stage('Ilex Forest: beat Rival, herd Farfetch\'d, get HM01 Cut, and cut the tree', async () => {
+  await runStage('Ilex Forest: beat Rival, herd Farfetch\'d, get HM01 Cut, and cut the tree', async () => {
+    await healAtPokecenter(ctx, 'azalea_town');
+    await trainNearAzalea(ctx, 'rival_azalea');
     await walkTo('azalea_town', (x, y) => x === 2 && (y === 10 || y === 11), {
       targetMapId: 'ilex_forest_azalea_gate',
       exitDir: 'LEFT',
@@ -229,7 +244,7 @@ async function runFalknerToWhitneyStages(ctx) {
     });
     await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'route_34_ilex_forest_gate', 'route_34_ilex_forest_gate', 10000, 200);
     await clearModalsAndBattles(40);
-  }, log);
+  }, log, { timeoutMs: 240_000, recover: recoverAzalea });
 
   // ─── Stage 24: Route 34 -> Goldenrod City ──────────────────────────────────
   await stage('Goldenrod City: walk north up Route 34 into Goldenrod City', async () => {
@@ -253,7 +268,9 @@ async function runFalknerToWhitneyStages(ctx) {
   }, log);
 
   // ─── Stage 25: Goldenrod Gym (Whitney / Plain Badge) ──────────────────────
-  await stage('Plain Badge: enter Goldenrod Gym and defeat Whitney', async () => {
+  await runStage('Plain Badge: enter Goldenrod Gym and defeat Whitney', async () => {
+    await healAtPokecenter(ctx, 'goldenrod_city');
+    await trainNearGoldenrod(ctx, 'whitney');
     await walkTo('goldenrod_city', (x, y) => x === 24 && y === 7, {
       targetMapId: 'goldenrod_gym',
       exitDir: 'UP',
@@ -274,7 +291,7 @@ async function runFalknerToWhitneyStages(ctx) {
       throw new Error('plain_badge_received not set after receiving Plain Badge from Whitney');
     }
     await shot('25-plain-badge.png');
-  }, log);
+  }, log, { timeoutMs: 240_000, recover: recoverGoldenrod });
 }
 
 module.exports = { runFalknerToWhitneyStages };
