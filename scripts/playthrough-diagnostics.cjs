@@ -1,0 +1,184 @@
+/**
+ * Hard timeout and diagnostic helpers for scripts/browser-playthrough.cjs.
+ * Keeps stage/walk limits cooperative and prints map, tile, game state,
+ * recent keys, and nearest blocking NPCs whenever a stage stops or times out.
+ */
+
+const STAGE_HARD_TIMEOUT_MS = 180_000;
+const WALK_HARD_TIMEOUT_MS = 180_000;
+const MAX_RECENT_KEYS = 20;
+
+function createKeyTracker(limit = MAX_RECENT_KEYS) {
+  const keys = [];
+  return {
+    record(key) {
+      keys.push(String(key));
+      if (keys.length > limit) keys.shift();
+    },
+    getRecent() {
+      return keys.slice();
+    },
+    reset() {
+      keys.length = 0;
+    },
+  };
+}
+
+function findNearestNpcs(dbg, count = 5) {
+  if (!dbg || !Array.isArray(dbg.npcs) || typeof dbg.x !== 'number' || typeof dbg.y !== 'number') {
+    return [];
+  }
+  return dbg.npcs
+    .map((n) => ({
+      id: n.id,
+      x: n.x,
+      y: n.y,
+      dist: Math.abs(n.x - dbg.x) + Math.abs(n.y - dbg.y),
+    }))
+    .sort((a, b) => a.dist - b.dist || String(a.id).localeCompare(String(b.id)))
+    .slice(0, count);
+}
+
+function formatDiagnostics(dbg, recentKeys = []) {
+  const parts = [];
+  if (dbg) {
+    parts.push(`state=${dbg.gameState}`);
+    parts.push(`map=${dbg.mapId}`);
+    parts.push(`pos=(${dbg.x},${dbg.y})`);
+    parts.push(`dir=${dbg.direction}`);
+    parts.push(`modal=${dbg.isAnyModalOpen}`);
+    parts.push(`locked=${dbg.isCutsceneLocked}`);
+    parts.push(`moving=${dbg.isMoving}`);
+    parts.push(`party=${dbg.partyCount}`);
+  }
+  if (recentKeys.length > 0) {
+    parts.push(`lastKeys=[${recentKeys.join(',')}]`);
+  } else {
+    parts.push('lastKeys=[]');
+  }
+  const nearest = findNearestNpcs(dbg, 5);
+  if (nearest.length > 0) {
+    parts.push(`nearestNpcs=[${nearest.map((n) => `${n.id}@(${n.x},${n.y}):d${n.dist}`).join(',')}]`);
+  } else {
+    parts.push('nearestNpcs=[]');
+  }
+  if (dbg && Array.isArray(dbg.storyFlags)) {
+    parts.push(`flags=${dbg.storyFlags.join(',')}`);
+  }
+  return `[${parts.join(' ')}]`;
+}
+
+function checkDeadline(deadlineMs, label) {
+  if (deadlineMs && Date.now() >= deadlineMs) {
+    const err = new Error(`hard timeout reached during ${label}`);
+    err.name = 'PlaythroughTimeoutError';
+    throw err;
+  }
+}
+
+async function runWithHardTimeout(label, body, timeoutMs = STAGE_HARD_TIMEOUT_MS) {
+  let timer = null;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(() => body()),
+      new Promise((_resolve, reject) => {
+        timer = setTimeout(() => {
+          const err = new Error(`timed out after ${Math.round(timeoutMs / 1000)} s in ${label}`);
+          err.name = 'PlaythroughTimeoutError';
+          reject(err);
+        }, timeoutMs);
+        if (typeof timer.unref === 'function') timer.unref();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+const DIRS = {
+  UP: { dx: 0, dy: -1, key: 'ArrowUp' },
+  DOWN: { dx: 0, dy: 1, key: 'ArrowDown' },
+  LEFT: { dx: -1, dy: 0, key: 'ArrowLeft' },
+  RIGHT: { dx: 1, dy: 0, key: 'ArrowRight' },
+};
+
+function isWalkable(col) {
+  return col === 0 || col === 2;
+}
+
+function canJumpLedge(dir, col) {
+  if (dir === 'DOWN') return col === 4 || col === 8 || col === 9;
+  if (dir === 'UP') return col === 5;
+  if (dir === 'LEFT') return col === 6 || col === 8;
+  if (dir === 'RIGHT') return col === 7 || col === 9;
+  return false;
+}
+
+/**
+ * Shortest-path Dijkstra on a map's collisionGrid.
+ * Prefers non-grass walkable tiles (cost 1) over grass tiles (cost 15) to reduce wild battles.
+ */
+function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = null } = {}) {
+  const { width, height, collisionGrid, warps = [] } = map;
+  const warpSet = new Set(warps.map((w) => `${w.x},${w.y}`));
+  const startKey = `${startX},${startY}`;
+  if (goalFn(startX, startY)) return [];
+
+  const queue = [{ x: startX, y: startY, cost: 0, path: [] }];
+  const bestCost = new Map([[startKey, 0]]);
+
+  while (queue.length > 0) {
+    queue.sort((a, b) => a.cost - b.cost);
+    const cur = queue.shift();
+    if (cur.cost > (bestCost.get(`${cur.x},${cur.y}`) ?? Infinity)) continue;
+    if (goalFn(cur.x, cur.y)) return cur.path;
+
+    for (const [dirName, { dx, dy }] of Object.entries(DIRS)) {
+      let nx = cur.x + dx;
+      let ny = cur.y + dy;
+      if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+
+      let col = collisionGrid[ny * width + nx];
+      if (!isWalkable(col)) {
+        if (canJumpLedge(dirName, col)) {
+          const lx = cur.x + dx * 2;
+          const ly = cur.y + dy * 2;
+          if (lx < 0 || lx >= width || ly < 0 || ly >= height) continue;
+          const landCol = collisionGrid[ly * width + lx];
+          if (!isWalkable(landCol)) continue;
+          nx = lx;
+          ny = ly;
+          col = landCol;
+        } else {
+          continue;
+        }
+      }
+
+      const key = `${nx},${ny}`;
+      if (blockedSet && blockedSet.has(key) && !goalFn(nx, ny)) continue;
+      if (warpSet.has(key) && !goalFn(nx, ny) && !(allowWarpKeys && allowWarpKeys.has(key))) continue;
+
+      const stepCost = col === 2 ? 15 : 1;
+      const nextCost = cur.cost + stepCost;
+      if (nextCost >= (bestCost.get(key) ?? Infinity)) continue;
+      bestCost.set(key, nextCost);
+      queue.push({ x: nx, y: ny, cost: nextCost, path: cur.path.concat(dirName) });
+    }
+  }
+  return null;
+}
+
+module.exports = {
+  STAGE_HARD_TIMEOUT_MS,
+  WALK_HARD_TIMEOUT_MS,
+  MAX_RECENT_KEYS,
+  DIRS,
+  isWalkable,
+  canJumpLedge,
+  findPath,
+  createKeyTracker,
+  findNearestNpcs,
+  formatDiagnostics,
+  checkDeadline,
+  runWithHardTimeout,
+};
