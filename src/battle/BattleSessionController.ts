@@ -18,7 +18,7 @@ import { PokemonFactory } from './PokemonFactory';
 import { awardExperienceForFaintedFoe } from './state/ExperienceAward';
 import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
-import { REACHED_GOLDENROD_FLAG, givePokerusAfterBattle } from '../core/pokerus';
+import { REACHED_GOLDENROD_FLAG, convertBerriesToBerryJuice, givePokerusAfterBattle } from '../core/pokerus';
 import { applyFaintFriendship, applyGymLeaderFriendship } from '../core/friendship';
 import { resolveLocationId } from '../world/townMapData';
 import { MapManager } from '../world/MapManager';
@@ -408,6 +408,7 @@ export class BattleSessionController {
           applyGymLeaderFriendship(ctx.playerParty);
         }
         await runPostBattleEvolutions(ctx, leveledUids);
+        convertBerriesToBerryJuice(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
         givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
       }
 

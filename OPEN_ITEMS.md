@@ -973,7 +973,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser check of this pass has not been performed.
 
 ## Pokérus, 2026-12-24 (task 198)
-- [ ] Shuckle turning a held Berry into Berry Juice (same routine, `ConvertBerriesToBerryJuice`) is not done.
+- [ ] Day-Care / Cianwood gift parity notes (verified 2026-12-26 against `scripts/pokecrystal_raw/engine__events__shuckle.asm`, `maps__ManiasHouse.asm`, `maps__DayCare.asm`, `maps__CianwoodPharmacy.asm`):
+  - Kirk/Shuckie: our `MANIA_SHUCKLE_EVENT` gives Lv. 20, OT `KIRK` (pinned by `tests/world/cianwoodCityAndPharmacy.test.ts`); original gives Lv. 15, OT `MANIA`, OT ID `00518`, sets `DAILYFLAGS1_GOT_SHUCKIE_TODAY_F`, and supports `ReturnShuckie` on later days (keeps if happiness ≥ 150).
+  - Day-Care Man: Odd Egg gift matches when `!HAS_ODD_EGG` and party < 6; post-Odd-Egg dialogue does not call `special DayCareMan` (bred egg pickup is handled by Day-Care Lady modal).
+  - Cianwood Pharmacy: `SECRETPOTION` is given without requiring `EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS`.
+  - Live Chrome check of Shuckle Berry Juice conversion is blocked in the builder sandbox; orchestrator to run live verification.
 - [ ] A Pokémon that took the old vitamins keeps any stat experience already recorded, but loses the flat +3/+4 the old effect also baked into `stats` at the next recalculation (level-up, evolution, vitamin, or PC withdrawal), converging to `CalcMonStats`.
 - [ ] Decision left open: PC withdrawal (`StorageManager.withdrawPokemon` / `swapPartyAndBox`) now recalculates stats from `ivs`/`statExp`/`evs` like `engine__pokemon__move_mon.asm:663`, but does **not** auto-heal HP or status on withdrawal (left as-is to preserve existing HP/fainted-guard behavior).
 - [ ] The X items used from the Bag still give a flat +5 friendship out of battle (kept).
