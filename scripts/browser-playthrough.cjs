@@ -14,6 +14,16 @@ const net = require('net');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { runFalknerToWhitneyStages } = require('./playthrough-falkner-to-whitney.cjs');
+const {
+  STAGE_HARD_TIMEOUT_MS,
+  WALK_HARD_TIMEOUT_MS,
+  DIRS,
+  findPath,
+  createKeyTracker,
+  formatDiagnostics,
+  checkDeadline,
+  runWithHardTimeout,
+} = require('./playthrough-diagnostics.cjs');
 
 const BOOT_LINE = '100% playable & booted';
 const BOOT_TIMEOUT_MS = 60000;
@@ -23,13 +33,6 @@ const ROOT = arg('--root', path.resolve(__dirname, '..'));
 const OUT = arg('--out', path.join(ROOT, 'test-results', 'playthrough'));
 const MAPS_DIR = path.join(ROOT, 'public', 'assets', 'data', 'maps');
 
-const DIRS = {
-  UP: { dx: 0, dy: -1, key: 'ArrowUp' },
-  DOWN: { dx: 0, dy: 1, key: 'ArrowDown' },
-  LEFT: { dx: -1, dy: 0, key: 'ArrowLeft' },
-  RIGHT: { dx: 1, dy: 0, key: 'ArrowRight' },
-};
-
 const mapCache = new Map();
 function loadMap(mapId) {
   if (mapCache.has(mapId)) return mapCache.get(mapId);
@@ -38,73 +41,6 @@ function loadMap(mapId) {
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   mapCache.set(mapId, data);
   return data;
-}
-
-function isWalkable(col) {
-  return col === 0 || col === 2;
-}
-
-function canJumpLedge(dir, col) {
-  if (dir === 'DOWN') return col === 4 || col === 8 || col === 9;
-  if (dir === 'UP') return col === 5;
-  if (dir === 'LEFT') return col === 6 || col === 8;
-  if (dir === 'RIGHT') return col === 7 || col === 9;
-  return false;
-}
-
-/**
- * Shortest-path Dijkstra on a map's collisionGrid.
- * Prefers non-grass walkable tiles (cost 1) over grass tiles (cost 15) to reduce wild battles.
- * Returns an array of direction strings ('UP' | 'DOWN' | 'LEFT' | 'RIGHT'), or null if unreachable.
- */
-function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = null } = {}) {
-  const { width, height, collisionGrid, warps = [] } = map;
-  const warpSet = new Set(warps.map((w) => `${w.x},${w.y}`));
-  const startKey = `${startX},${startY}`;
-  if (goalFn(startX, startY)) return [];
-
-  const queue = [{ x: startX, y: startY, cost: 0, path: [] }];
-  const bestCost = new Map([[startKey, 0]]);
-
-  while (queue.length > 0) {
-    queue.sort((a, b) => a.cost - b.cost);
-    const cur = queue.shift();
-    if (cur.cost > (bestCost.get(`${cur.x},${cur.y}`) ?? Infinity)) continue;
-    if (goalFn(cur.x, cur.y)) return cur.path;
-
-    for (const [dirName, { dx, dy }] of Object.entries(DIRS)) {
-      let nx = cur.x + dx;
-      let ny = cur.y + dy;
-      if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-
-      let col = collisionGrid[ny * width + nx];
-      if (!isWalkable(col)) {
-        if (canJumpLedge(dirName, col)) {
-          const lx = cur.x + dx * 2;
-          const ly = cur.y + dy * 2;
-          if (lx < 0 || lx >= width || ly < 0 || ly >= height) continue;
-          const landCol = collisionGrid[ly * width + lx];
-          if (!isWalkable(landCol)) continue;
-          nx = lx;
-          ny = ly;
-          col = landCol;
-        } else {
-          continue;
-        }
-      }
-
-      const key = `${nx},${ny}`;
-      if (blockedSet && blockedSet.has(key) && !goalFn(nx, ny)) continue;
-      if (warpSet.has(key) && !goalFn(nx, ny) && !(allowWarpKeys && allowWarpKeys.has(key))) continue;
-
-      const stepCost = col === 2 ? 15 : 1;
-      const nextCost = cur.cost + stepCost;
-      if (nextCost >= (bestCost.get(key) ?? Infinity)) continue;
-      bestCost.set(key, nextCost);
-      queue.push({ x: nx, y: ny, cost: nextCost, path: cur.path.concat(dirName) });
-    }
-  }
-  return null;
 }
 
 function arg(name, fallback) {
@@ -126,39 +62,47 @@ function freePort() {
 
 class StageFailure extends Error {}
 let currentPage = null;
+let activeStageDeadline = null;
+const keyTracker = createKeyTracker();
 
 async function readDebug(page) {
   return page.evaluate(() => (typeof window.__crystalDebug === 'function' ? window.__crystalDebug() : null));
 }
 
 async function waitFor(predicate, label, timeout = STAGE_TIMEOUT_MS, interval = 250) {
-  const end = Date.now() + timeout;
+  const ownEnd = Date.now() + timeout;
+  const end = activeStageDeadline ? Math.min(ownEnd, activeStageDeadline) : ownEnd;
   while (Date.now() < end) {
+    checkDeadline(activeStageDeadline, `waitFor(${label})`);
     if (await predicate()) return;
     await new Promise((r) => setTimeout(r, interval));
   }
+  checkDeadline(activeStageDeadline, `waitFor(${label})`);
   throw new Error(`timed out after ${timeout / 1000} s waiting for ${label}`);
 }
 
-/** Runs the stage body; prints the result and rethrows failures with the stage name. */
-async function stage(name, body, log) {
+/** Runs the stage body with a hard timeout; prints diagnostics and saves a screenshot on failure. */
+async function stage(name, body, log, timeoutMs = STAGE_HARD_TIMEOUT_MS) {
   const started = Date.now();
+  const prevDeadline = activeStageDeadline;
+  activeStageDeadline = started + timeoutMs;
+  keyTracker.reset();
   try {
-    await body();
+    await runWithHardTimeout(`stage "${name}"`, body, timeoutMs);
     log.push({ name, ok: true, ms: Date.now() - started });
     console.log(`PLAYTHROUGH: PASS ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
   } catch (err) {
     let detail = err.message;
     if (currentPage) {
       const dbg = await readDebug(currentPage).catch(() => null);
-      if (dbg) {
-        detail += ` [state=${dbg.gameState} map=${dbg.mapId} pos=(${dbg.x},${dbg.y}) dir=${dbg.direction} modal=${dbg.isAnyModalOpen} locked=${dbg.isCutsceneLocked} party=${dbg.partyCount} flags=${dbg.storyFlags.join(',')}]`;
-      }
+      detail += ` ${formatDiagnostics(dbg, keyTracker.getRecent())}`;
       await currentPage.screenshot({ path: path.join(OUT, `fail-${log.length + 1}.png`) }).catch(() => {});
     }
     log.push({ name, ok: false, ms: Date.now() - started, error: detail });
     console.log(`PLAYTHROUGH: STOP at "${name}": ${detail}`);
     throw new StageFailure(name);
+  } finally {
+    activeStageDeadline = prevDeadline;
   }
 }
 
@@ -190,6 +134,8 @@ async function main() {
 
     const shot = (file) => page.screenshot({ path: path.join(OUT, file) });
     const press = async (key, wait = 400) => {
+      checkDeadline(activeStageDeadline, `press(${key})`);
+      keyTracker.record(key);
       await page.keyboard.press(key);
       await page.waitForTimeout(wait);
     };
@@ -258,8 +204,9 @@ async function main() {
       return false;
     };
 
-    const fightBattleToEnd = async (maxSteps = 500) => {
+    const fightBattleToEnd = async (maxSteps = 500, deadlineMs = activeStageDeadline) => {
       for (let i = 0; i < maxSteps; i++) {
+        checkDeadline(deadlineMs, 'fightBattleToEnd');
         const s = await readDebug(page);
         if (!s) return;
         const menu = await getBattleMenuState();
@@ -287,8 +234,9 @@ async function main() {
       }
     };
 
-    const clearModalsAndBattles = async (maxSteps = 120, { maxBattleSteps = 500 } = {}) => {
+    const clearModalsAndBattles = async (maxSteps = 120, { maxBattleSteps = 500, deadlineMs = activeStageDeadline } = {}) => {
       for (let i = 0; i < maxSteps; i++) {
+        checkDeadline(deadlineMs, 'clearModalsAndBattles');
         const s = await readDebug(page);
         if (!s) return;
         const rivalOpen = await page.evaluate(() => {
@@ -310,7 +258,7 @@ async function main() {
           continue;
         }
         if (s.gameState === 'BATTLE') {
-          await fightBattleToEnd(maxBattleSteps);
+          await fightBattleToEnd(maxBattleSteps, deadlineMs);
           continue;
         }
         const blocking = await isUiBlocking();
@@ -323,9 +271,11 @@ async function main() {
       }
     };
 
-    const waitIdle = async (timeout = 5000) => {
-      const end = Date.now() + timeout;
+    const waitIdle = async (timeout = 5000, deadlineMs = activeStageDeadline) => {
+      const ownEnd = Date.now() + timeout;
+      const end = deadlineMs ? Math.min(ownEnd, deadlineMs) : ownEnd;
       while (Date.now() < end) {
+        checkDeadline(deadlineMs, 'waitIdle');
         const s = await readDebug(page);
         if (s && !s.isMoving) return s;
         await page.waitForTimeout(80);
@@ -333,16 +283,15 @@ async function main() {
       return readDebug(page);
     };
 
-    /**
-     * Holds the arrow key for one step (until x, y, or mapId changes, or timeout).
-     * Returns true if the player moved or changed map.
-     */
-    const stepDir = async (dirName, timeoutMs = 1200) => {
+    const stepDir = async (dirName, timeoutMs = 1200, deadlineMs = activeStageDeadline) => {
+      checkDeadline(deadlineMs, `stepDir(${dirName})`);
       const before = await readDebug(page);
       if (!before) throw new Error('window.__crystalDebug() returned null');
       const key = DIRS[dirName].key;
+      keyTracker.record(key);
       await page.keyboard.down(key);
-      const end = Date.now() + timeoutMs;
+      const ownEnd = Date.now() + timeoutMs;
+      const end = deadlineMs ? Math.min(ownEnd, deadlineMs) : ownEnd;
       let changed = false;
       try {
         while (Date.now() < end) {
@@ -360,17 +309,16 @@ async function main() {
       } finally {
         await page.keyboard.up(key);
       }
-      await waitIdle(2000);
+      await waitIdle(2000, deadlineMs);
       return changed;
     };
 
-    /**
-     * Walks on the current map until `goalFn(x, y)` is true or map changes to `targetMapId`.
-     */
-    const walkTo = async (mapId, goalFn, { targetMapId = null, maxSteps = 200, label = 'target', allowWarpKeys = null, exitDir = null } = {}) => {
+    const walkTo = async (mapId, goalFn, { targetMapId = null, maxSteps = 200, label = 'target', allowWarpKeys = null, exitDir = null, walkTimeoutMs = WALK_HARD_TIMEOUT_MS } = {}) => {
+      const walkDeadline = activeStageDeadline ? Math.min(Date.now() + walkTimeoutMs, activeStageDeadline) : Date.now() + walkTimeoutMs;
       let stuckCount = 0;
       for (let step = 0; step < maxSteps; step++) {
-        await clearModalsAndBattles(40);
+        checkDeadline(walkDeadline, `walkTo(${mapId} -> ${label})`);
+        await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
         const s = await readDebug(page);
         if (!s) throw new Error('missing debug hook');
         if (targetMapId && s.mapId === targetMapId) return s;
@@ -382,13 +330,12 @@ async function main() {
         }
         if (goalFn(s.x, s.y)) {
           if (exitDir && targetMapId) {
-            await stepDir(exitDir, 1200);
-            await waitIdle(1500);
+            await stepDir(exitDir, 1200, walkDeadline);
+            await waitIdle(1500, walkDeadline);
             const after = await readDebug(page);
             if (after && after.mapId === targetMapId) return after;
-            // Some doors require a second brief press if the first only turned the player
-            await stepDir(exitDir, 1200);
-            return waitIdle(1500);
+            await stepDir(exitDir, 1200, walkDeadline);
+            return waitIdle(1500, walkDeadline);
           }
           return s;
         }
@@ -400,16 +347,16 @@ async function main() {
           throw new Error(`no BFS path on ${mapId} from (${s.x},${s.y}) to ${label} (blocked NPCs: ${Array.from(blocked).join(' ')})`);
         }
         const nextDir = pathDirs[0];
-        const moved = await stepDir(nextDir);
+        const moved = await stepDir(nextDir, 1200, walkDeadline);
         const postStep = await readDebug(page);
         if (postStep && (postStep.gameState === 'BATTLE' || postStep.isAnyModalOpen || postStep.isCutsceneLocked)) {
-          await clearModalsAndBattles(120);
+          await clearModalsAndBattles(120, { deadlineMs: walkDeadline });
           stuckCount = 0;
           continue;
         }
         if (!moved) {
           stuckCount += 1;
-          await clearModalsAndBattles(40);
+          await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
           if (stuckCount >= 6) {
             const after = await readDebug(page);
             throw new Error(`stuck trying to step ${nextDir} on ${mapId} from (${s.x},${s.y}) toward ${label}; now at (${after?.x},${after?.y}) map=${after?.mapId}`);
@@ -427,6 +374,8 @@ async function main() {
       const end = Date.now() + 2000;
       let s = await readDebug(page);
       while (s && s.direction !== dirName && Date.now() < end) {
+        checkDeadline(activeStageDeadline, `faceAndInteract(${dirName})`);
+        keyTracker.record(key);
         await page.keyboard.down(key);
         await page.waitForTimeout(100);
         await page.keyboard.up(key);
