@@ -54,12 +54,8 @@ export interface MoveData {
 export interface EffectivenessBadge { multiplier: 0 | 0.25 | 0.5 | 1 | 2 | 4; label: string; colorClass: string; }
 
 export interface BaseStats {
-  hp: number;
-  attack: number;
-  defense: number;
-  spAttack: number;
-  spDefense: number;
-  speed: number;
+  hp: number; attack: number; defense: number;
+  spAttack: number; spDefense: number; speed: number;
 }
 
 /** 'N' is a genderless species. */
@@ -89,6 +85,8 @@ export interface PokemonInstance {
   isShiny?: boolean;
   gender?: PokemonGender;
   friendship?: number;
+  /** Landmark (or map) id where this Pokémon was caught; used for HAPPINESS_GAINLEVELATHOME. */
+  caughtLocation?: string;
   originalTrainer?: string;
   otId?: string;
   heldItem?: string;

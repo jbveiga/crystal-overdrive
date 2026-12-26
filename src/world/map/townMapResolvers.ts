@@ -237,6 +237,17 @@ export function computeLandmarkDistance(fromId: string, toId: string): number | 
 }
 
 /**
+ * Resolves a map ID to a stable location identifier for caughtLocation matching
+ * (canonical Johto landmark ID when known, otherwise the normalized map ID).
+ */
+export function resolveLocationId(mapId?: string | null): string | undefined {
+  if (!mapId) return undefined;
+  const clean = mapId.toLowerCase().trim();
+  if (!clean) return undefined;
+  return resolveCurrentLandmark(clean)?.id ?? clean;
+}
+
+/**
  * Finds all regional Johto landmarks where a given Pokémon species can be encountered in the wild.
  */
 export function findHabitatsForSpecies(speciesId: string): TownMapLandmark[] {

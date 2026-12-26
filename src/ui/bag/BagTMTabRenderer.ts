@@ -11,6 +11,7 @@ import type { PokemonInstance, MoveData } from '../../types/game';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { OverworldItemManager } from '../../world/OverworldItemManager';
+import { gainLearnMoveFriendship } from '../../core/friendship';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import {
   CARD_STYLE,
@@ -338,6 +339,9 @@ export class BagTMTabRenderer {
         currentPp: moveData.pp,
         maxPp: moveData.pp,
       });
+      if (!tm.id.toUpperCase().startsWith('HM')) {
+        gainLearnMoveFriendship(target);
+      }
       BattleAudio.playMenuSound('HEAL');
       showFeedback(`✨ ${target.nickname} learned ${tm.name}! (TM ${tm.id} remains intact)`);
       reRender();
@@ -360,6 +364,9 @@ export class BagTMTabRenderer {
           currentPp: moveData.pp,
           maxPp: moveData.pp,
         };
+        if (!tm.id.toUpperCase().startsWith('HM')) {
+          gainLearnMoveFriendship(target);
+        }
         BattleAudio.playMenuSound('HEAL');
         showFeedback(
           `✨ 1, 2, and... Poof! ${target.nickname} forgot ${replacedName} and learned ${tm.name}!`

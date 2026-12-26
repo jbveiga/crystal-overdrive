@@ -45,6 +45,11 @@
 
 ---
 
+## Friendship & haircuts (2026-12-26)
+- [ ] **Goldenrod Underground Haircut Brothers still use flat values (+15 older / +10 younger) instead of the original weighted tiers** (`engine/events/haircut.asm`, `data/events/happiness_probabilities.asm`, `data/events/happiness_changes.asm`): Older Brother should roll `76/256` (+1/+1/+1), `128/256` (+3/+3/+1), `52/256` (+5/+5/+2); Younger Brother should roll `154/256` (+1/+1/+1), `76/256` (+3/+3/+1), `26/256` (+10/+10/+4). Left unchanged because two existing tests assert the flat values and require a written test exception:
+  - `tests/world/goldenrodExpansionAndGateFixes.test.ts:423` (`expect(lead.friendship).toBe(85)` from `70`)
+  - `tests/world/goldenrodPhaseAFixes.test.ts:324` (`expect(mockContext.playerParty![0].friendship).toBe(115)` from `100`) and `:351` (`expect(mockContext.playerParty![0].friendship).toBe(110)` from `100`).
+
 ## Blockers (re-checked 2026-12-26, task 240)
 
 > Of the 16 lines marked BLOCKER on 2026-12-25, **6 are fixed** (removed) and **10 are open but do not stop a player** (kept below). **Blockers left: 0.** Evidence: "Blocker re-check, task 240" in [`docs/open-items-triage.md`](docs/open-items-triage.md).

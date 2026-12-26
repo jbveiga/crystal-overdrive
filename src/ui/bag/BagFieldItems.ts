@@ -14,6 +14,7 @@ import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import { applyPpItem, getPpItem } from '../../core/ppItems';
 import { gainLevelFriendship } from '../../core/friendship';
+import { resolveLocationId } from '../../world/townMapData';
 
 export interface FieldItemContext {
   bucket: Partial<Record<string, number>>;
@@ -23,6 +24,8 @@ export interface FieldItemContext {
   reRender: () => void;
   onInventoryChanged?: () => void;
   getTimeOfDay?: () => TimeOfDay;
+  /** Returns the current map id so Rare Candy applies HAPPINESS_GAINLEVELATHOME. */
+  getCurrentMapId?: () => string | undefined;
   /** Returns the escape to run, or null where the rope cannot be used. */
   onUseEscapeRope?: () => (() => void) | null;
   /** The original marks an evolved species as seen and caught (engine/pokemon/evolve.asm). */
@@ -42,7 +45,7 @@ function button(className: string, label: string, onClick: () => void): HTMLButt
 }
 
 /** The parts of the context that come from the running game rather than the Bag. */
-export type FieldHooks = Pick<FieldItemContext, 'onUseEscapeRope' | 'getTimeOfDay' | 'onEvolved'>;
+export type FieldHooks = Pick<FieldItemContext, 'onUseEscapeRope' | 'getTimeOfDay' | 'getCurrentMapId' | 'onEvolved'>;
 
 export class BagFieldItems {
   public static decorator(ctx: FieldItemContext): (card: HTMLElement, itemId: string) => void {
@@ -136,7 +139,7 @@ export class BagFieldItems {
     const next = target.nextLevelExp ?? Math.pow(target.level + 1, 3);
     const exp = target.exp ?? Math.pow(target.level, 3);
     PokemonFactory.gainExp(target, Math.max(0, next - exp));
-    gainLevelFriendship(target);
+    gainLevelFriendship(target, resolveLocationId(ctx.getCurrentMapId?.()));
     BattleAudio.playBallEvent('LEVEL_UP');
     ctx.showFeedback(`🎉 ${target.nickname} grew to Lv. ${target.level}!`);
     ctx.reRender();
