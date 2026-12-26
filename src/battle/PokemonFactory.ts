@@ -21,6 +21,7 @@ import type {
 
 import { genderFromSeed } from '../core/gender';
 import { oddEggGender } from '../core/fixedDvs';
+import { calcMonStats } from '../core/stats';
 import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import {
   type PartyExpAward,
@@ -491,7 +492,6 @@ export class PokemonFactory {
       throw new Error(`Species "${speciesId}" not found in Dex.`);
     }
 
-    const iv = 15; // Balanced average IV
     const baseStats = {
       hp: species.baseStats.hp,
       attack: species.baseStats.atk,
@@ -501,16 +501,9 @@ export class PokemonFactory {
       speed: species.baseStats.spe,
     };
 
-    // Stat formula
-    const maxHp = Math.floor(((2 * baseStats.hp + iv) * level) / 100) + level + 10;
-    const stats = {
-      hp: maxHp,
-      attack: Math.floor(((2 * baseStats.attack + iv) * level) / 100) + 5,
-      defense: Math.floor(((2 * baseStats.defense + iv) * level) / 100) + 5,
-      spAttack: Math.floor(((2 * baseStats.spAttack + iv) * level) / 100) + 5,
-      spDefense: Math.floor(((2 * baseStats.spDefense + iv) * level) / 100) + 5,
-      speed: Math.floor(((2 * baseStats.speed + iv) * level) / 100) + 5,
-    };
+    // Stat formula (CalcMonStats / CalcMonStatC)
+    const stats = calcMonStats(baseStats, level);
+    const maxHp = stats.hp;
 
     const moveIds = customMoves || this.getDefaultMoveIds(species.id, level);
     const moves = moveIds.map((mId) => {

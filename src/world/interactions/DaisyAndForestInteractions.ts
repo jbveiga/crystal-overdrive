@@ -8,10 +8,9 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
 import { gainGroomingFriendship } from '../../core/friendship';
-import { Dex } from '@pkmn/dex';
 import type { GridEntity } from '../GridPhysics';
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/worldContext';
-import { EvolutionManager } from '../EvolutionManager';
+import { recalculateMonStats } from '../../core/stats';
 import { monName, pickPartyMon } from './partyPicker';
 
 const TRADED_FLAG = 'traded_magneton_maggie';
@@ -20,13 +19,8 @@ const MAGGIE_IVS = { hp: 16, attack: 18, defense: 12, speed: 12, spAttack: 12, s
 
 function createMaggie(level: number) {
   const mon = PokemonFactory.create('magneton', level);
-  const base = Dex.species.get('magneton').baseStats;
   mon.ivs = { ...MAGGIE_IVS };
-  mon.stats = EvolutionManager.calculateStats(
-    { hp: base.hp, attack: base.atk, defense: base.def, spAttack: base.spa, spDefense: base.spd, speed: base.spe },
-    level,
-    mon.ivs
-  );
+  mon.stats = recalculateMonStats(mon);
   mon.currentHp = mon.stats.hp;
   mon.nickname = 'MAGGIE';
   mon.gender = npcTradeGender('MAGGIE');

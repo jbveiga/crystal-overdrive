@@ -11,6 +11,7 @@ import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import { hasLuckyEgg } from './state/HeldItemEffects';
 import type { BaseStats, ExpShareMode, PokemonInstance } from '../types/game';
 import { gainStatExp } from '../core/pokerus';
+import { recalculateMonStats } from '../core/stats';
 
 export interface PartyExpAward {
   pokemon: PokemonInstance;
@@ -241,20 +242,9 @@ export class PokemonExpAndBadgeScaling {
     return { leveledUp, newLevel: pokemon.level };
   }
 
-  /** The stats of a level-up: base stats, the Pokémon's IVs (default 15) and any stat experience (`evs`). */
+  /** The stats of a level-up: base stats, the Pokémon's IVs (default 15), and stat experience (`statExp` / `evs`). */
   public static levelStats(pokemon: PokemonInstance): BaseStats {
-    const iv = (key: keyof BaseStats) => pokemon.ivs?.[key] ?? 15;
-    const effort = (key: keyof BaseStats) => Math.floor((pokemon.evs?.[key] ?? 0) / 4);
-    const scaled = (key: keyof BaseStats) =>
-      Math.floor(((2 * pokemon.baseStats[key] + iv(key) + effort(key)) * pokemon.level) / 100);
-    return {
-      hp: scaled('hp') + pokemon.level + 10,
-      attack: scaled('attack') + 5,
-      defense: scaled('defense') + 5,
-      spAttack: scaled('spAttack') + 5,
-      spDefense: scaled('spDefense') + 5,
-      speed: scaled('speed') + 5,
-    };
+    return recalculateMonStats(pokemon);
   }
 
   /**

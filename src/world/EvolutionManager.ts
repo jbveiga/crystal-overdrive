@@ -15,6 +15,7 @@ import type {
   EvolutionCheckContext,
   EvolutionCandidate,
 } from '../types/game';
+import { calcMonStats, DEFAULT_MON_IV } from '../core/stats';
 
 /**
  * Pure domain Evolution Engine for Crystal Overdrive (Ticket 14.1).
@@ -29,7 +30,7 @@ import type {
  */
 export class EvolutionManager {
   public static readonly FRIENDSHIP_THRESHOLD = 220;
-  public static readonly DEFAULT_BASE_IV = 15;
+  public static readonly DEFAULT_BASE_IV = DEFAULT_MON_IV;
 
   /**
    * Normalizes an item or species identifier by removing non-alphanumeric characters.
@@ -39,34 +40,16 @@ export class EvolutionManager {
   }
 
   /**
-   * Recalculates full stats based on new base stats, level, and optional IVs/EVs.
+   * Recalculates full stats based on new base stats, level, and optional IVs/EVs/statExp.
    */
   public static calculateStats(
     baseStats: BaseStats,
     level: number,
     ivs?: Partial<BaseStats>,
-    evs?: Partial<BaseStats>
+    evs?: Partial<BaseStats>,
+    statExp?: Partial<BaseStats>
   ): BaseStats {
-    const getIv = (stat: keyof BaseStats) => ivs?.[stat] ?? this.DEFAULT_BASE_IV;
-    const getEv = (stat: keyof BaseStats) => evs?.[stat] ?? 0;
-
-    const maxHp =
-      Math.floor(((2 * baseStats.hp + getIv('hp') + Math.floor(getEv('hp') / 4)) * level) / 100) +
-      level +
-      10;
-
-    const calcStat = (key: keyof Omit<BaseStats, 'hp'>) =>
-      Math.floor(((2 * baseStats[key] + getIv(key) + Math.floor(getEv(key) / 4)) * level) / 100) +
-      5;
-
-    return {
-      hp: maxHp,
-      attack: calcStat('attack'),
-      defense: calcStat('defense'),
-      spAttack: calcStat('spAttack'),
-      spDefense: calcStat('spDefense'),
-      speed: calcStat('speed'),
-    };
+    return calcMonStats(baseStats, level, ivs, evs, statExp);
   }
 
   /**
@@ -293,7 +276,7 @@ export class EvolutionManager {
       speed: targetSpecies.baseStats.spe,
     };
 
-    const newStats = this.calculateStats(newBaseStats, pokemon.level, pokemon.ivs, pokemon.evs);
+    const newStats = this.calculateStats(newBaseStats, pokemon.level, pokemon.ivs, pokemon.evs, pokemon.statExp);
 
     // Proportionally recalculate current HP
     const oldMaxHp = Math.max(1, pokemon.stats.hp);
