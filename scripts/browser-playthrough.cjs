@@ -207,27 +207,54 @@ async function main() {
       if (dlg && getComputedStyle(dlg).display !== 'none') return true;
       const starter = document.getElementById('starter-choice-modal');
       if (starter && getComputedStyle(starter).display !== 'none') return true;
+      const rival = document.getElementById('rival-naming-modal');
+      if (rival && getComputedStyle(rival).display !== 'none') return true;
       return false;
     });
 
-    const clearModalsAndBattles = async (maxSteps = 80) => {
+    const getBattleMenuState = () => page.evaluate(() => {
+      const action = document.getElementById('battle-action-menu');
+      const fight = document.getElementById('battle-fight-menu');
+      return {
+        actionOpen: !!action && action.style.display === 'grid',
+        fightOpen: !!fight && fight.style.display === 'grid',
+      };
+    });
+
+    const clearModalsAndBattles = async (maxSteps = 80, { fight = false } = {}) => {
       let battleTicks = 0;
+      let runAttempts = 0;
       for (let i = 0; i < maxSteps; i++) {
         const s = await readDebug(page);
         if (!s) return;
+        const rivalOpen = await page.evaluate(() => {
+          const m = document.getElementById('rival-naming-modal');
+          return !!m && getComputedStyle(m).display !== 'none';
+        });
+        if (rivalOpen) {
+          await page.evaluate(() => document.getElementById('rival-confirm-btn')?.click());
+          await page.waitForTimeout(450);
+          continue;
+        }
         const blocking = await isUiBlocking();
         if (s.gameState === 'OVERWORLD' && !s.isAnyModalOpen && !s.isCutsceneLocked && !s.isMoving && !blocking) return;
         if (s.gameState === 'BATTLE') {
           battleTicks += 1;
-          // Try running from wild battles with [R]; fall back to [F] + [1] / [Enter] if it can't flee
-          if (battleTicks % 4 === 1) {
-            await press('r', 350);
-          } else if (battleTicks > 8 && battleTicks % 4 === 2) {
-            await press('f', 250);
-            await press('Enter', 300);
+          const menu = await getBattleMenuState();
+          if (menu.fightOpen) {
+            await press('1', 450);
+          } else if (menu.actionOpen) {
+            // Try running from wild battles first unless fight mode is requested or running already failed
+            if (!fight && runAttempts < 2) {
+              runAttempts += 1;
+              await press('r', 400);
+            } else {
+              await press('f', 300);
+            }
           } else {
             await press('Enter', 350);
           }
+          if (battleTicks > maxSteps - 2) return;
         } else if (s.isAnyModalOpen || s.isCutsceneLocked || blocking) {
           await press('Enter', 350);
         } else {
@@ -342,6 +369,24 @@ async function main() {
       }
       await page.waitForTimeout(150);
       await press('Enter', pauseMs);
+    };
+
+    const talkToNpc = async (mapId, npcId, { fight = true, maxBattleSteps = 240 } = {}) => {
+      await clearModalsAndBattles(40, { fight });
+      const s = await readDebug(page);
+      const target = s?.npcs?.find((n) => n.id === npcId);
+      if (!target) throw new Error(`NPC "${npcId}" not present on ${mapId}`);
+      await walkTo(mapId, (x, y) => Math.abs(x - target.x) + Math.abs(y - target.y) === 1, {
+        maxSteps: 120,
+        label: `adjacent to NPC ${npcId} (${target.x},${target.y})`,
+      });
+      const at = await readDebug(page);
+      const dir =
+        at.x < target.x ? 'RIGHT' :
+        at.x > target.x ? 'LEFT' :
+        at.y < target.y ? 'DOWN' : 'UP';
+      await faceAndInteract(dir, 500);
+      await clearModalsAndBattles(maxBattleSteps, { fight });
     };
 
     // ─── Stage 1: Boot ───────────────────────────────────────────────────────
@@ -509,20 +554,103 @@ async function main() {
       await shot('11-route-30.png');
     }, log);
 
-    // ─── Stage 12: Cross Route 30 -> Route 31 ────────────────────────────────
-    await stage('Route 31: walk north across Route 30 onto Route 31', async () => {
+    // ─── Stage 12: Route 30 east fork -> Mr. Pokémon's House (Mystery Egg) ──
+    await stage('Mr. Pokémon\'s House: take Route 30 east fork and get the Mystery Egg', async () => {
+      await walkTo('route_30', (x, y) => x === 17 && y === 5, {
+        targetMapId: 'mr_pokemons_house',
+        exitDir: 'UP',
+        maxSteps: 220,
+        label: 'Mr. Pokémon\'s House door (17,5)',
+      });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'mr_pokemons_house', 'mr_pokemons_house', 10000, 200);
+      await clearModalsAndBattles(40);
+      await talkToNpc('mr_pokemons_house', 'mr_pokemon_npc', { fight: false });
+      const s = await readDebug(page);
+      if (!s || !s.storyFlags.includes('HAS_MYSTERY_EGG')) {
+        throw new Error('HAS_MYSTERY_EGG not set after talking to Mr. Pokémon');
+      }
+      await shot('12-mr-pokemon-egg.png');
+    }, log);
+
+    // ─── Stage 13: Return to Elm's Lab (Rival 1 + Police + Deliver Egg) ─────
+    await stage('Elm\'s Lab (Egg delivered): return via Cherrygrove rival battle and deliver the Egg', async () => {
+      await walkTo('mr_pokemons_house', (x, y) => (x === 2 || x === 3) && y === 7, {
+        targetMapId: 'route_30',
+        exitDir: 'DOWN',
+        label: 'Mr. Pokémon\'s House exit',
+      });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'route_30', 'route_30', 10000, 200);
+      await clearModalsAndBattles(40);
+      await walkTo('route_30', (_x, y) => y === 53, {
+        targetMapId: 'cherrygrove_city',
+        exitDir: 'DOWN',
+        maxSteps: 250,
+        label: 'Route 30 south edge (y=53)',
+      });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'cherrygrove_city', 'cherrygrove_city', 10000, 200);
+      await clearModalsAndBattles(40, { fight: true });
+      await walkTo('cherrygrove_city', (x) => x === 39, {
+        targetMapId: 'route_29',
+        exitDir: 'RIGHT',
+        maxSteps: 220,
+        label: 'Cherrygrove east edge (x=39)',
+      });
+      await clearModalsAndBattles(200, { fight: true });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'route_29', 'route_29', 15000, 200);
+      await walkTo('route_29', (x) => x === 59, {
+        targetMapId: 'new_bark_town',
+        exitDir: 'RIGHT',
+        maxSteps: 260,
+        label: 'Route 29 east edge (x=59)',
+      });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'new_bark_town', 'new_bark_town', 10000, 200);
+      await clearModalsAndBattles(40);
+      await walkTo('new_bark_town', (x, y) => x === 6 && y === 3, {
+        targetMapId: 'elms_lab',
+        exitDir: 'UP',
+        label: 'Elm\'s lab door (6,3)',
+      });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'elms_lab', 'elms_lab', 10000, 200);
+      await clearModalsAndBattles(40);
+      const before = await readDebug(page);
+      if (before?.npcs?.some((n) => n.id === 'lab_police_officer')) {
+        await talkToNpc('elms_lab', 'lab_police_officer', { fight: false });
+      }
+      await talkToNpc('elms_lab', 'elm_npc', { fight: false });
+      const after = await readDebug(page);
+      if (!after || !after.storyFlags.includes('EVENT_GAVE_MYSTERY_EGG_TO_ELM')) {
+        throw new Error('EVENT_GAVE_MYSTERY_EGG_TO_ELM not set after delivering the Mystery Egg to Elm');
+      }
+      await shot('13-egg-delivered.png');
+    }, log);
+
+    // ─── Stage 14: Cross Route 30 west fork -> Route 31 ──────────────────────
+    await stage('Route 31: return north past the cleared Route 30 west fork onto Route 31', async () => {
+      await walkTo('elms_lab', (x, y) => (x === 4 || x === 5) && y === 11, {
+        targetMapId: 'new_bark_town',
+        exitDir: 'DOWN',
+        label: 'Elm\'s lab exit (4,11 or 5,11)',
+      });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'new_bark_town', 'new_bark_town', 10000, 200);
+      await clearModalsAndBattles(40);
+      await walkTo('new_bark_town', (x) => x === 0, { targetMapId: 'route_29', exitDir: 'LEFT', label: 'New Bark west edge' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'route_29', 'route_29', 10000, 200);
+      await walkTo('route_29', (x) => x === 0, { targetMapId: 'cherrygrove_city', exitDir: 'LEFT', maxSteps: 260, label: 'Route 29 west edge' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'cherrygrove_city', 'cherrygrove_city', 10000, 200);
+      await walkTo('cherrygrove_city', (_x, y) => y === 0, { targetMapId: 'route_30', exitDir: 'UP', maxSteps: 200, label: 'Cherrygrove north edge' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'route_30', 'route_30', 10000, 200);
       await walkTo('route_30', (_x, y) => y === 0, {
         targetMapId: 'route_31',
         exitDir: 'UP',
-        maxSteps: 250,
+        maxSteps: 260,
         label: 'Route 30 north edge (y=0)',
       });
       await waitFor(async () => (await readDebug(page))?.mapId === 'route_31', 'route_31', 10000, 200);
-      await clearModalsAndBattles(40);
-      await shot('12-route-31.png');
+      await clearModalsAndBattles(80, { fight: true });
+      await shot('14-route-31.png');
     }, log);
 
-    // ─── Stage 13: Cross Route 31 -> Violet Gate -> Violet City ──────────────
+    // ─── Stage 15: Cross Route 31 -> Violet Gate -> Violet City ──────────────
     await stage('Violet City: cross Route 31 west through the gate into Violet City', async () => {
       await walkTo('route_31', (x, y) => x === 4 && (y === 6 || y === 7), {
         targetMapId: 'route_31_violet_gate',
@@ -540,7 +668,45 @@ async function main() {
       });
       await waitFor(async () => (await readDebug(page))?.mapId === 'violet_city', 'violet_city', 10000, 200);
       await clearModalsAndBattles(40);
-      await shot('13-violet-city.png');
+      await shot('15-violet-city.png');
+    }, log);
+
+    // ─── Stage 16: Sprout Tower (Elder Li) ───────────────────────────────────
+    await stage('Sprout Tower: climb to 3F, battle Elder Li, and return to Violet City', async () => {
+      await walkTo('violet_city', (x, y) => x === 23 && y === 5, { targetMapId: 'sprout_tower_1f', exitDir: 'UP', maxSteps: 220, label: 'Sprout Tower door (23,5)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
+      await walkTo('sprout_tower_1f', (x, y) => x === 6 && y === 4, { targetMapId: 'sprout_tower_2f', exitDir: 'UP', maxSteps: 120, label: '1F stairs (6,4)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_2f', 'sprout_tower_2f', 10000, 200);
+      await walkTo('sprout_tower_2f', (x, y) => x === 17 && y === 3, { targetMapId: 'sprout_tower_1f', exitDir: 'UP', maxSteps: 120, label: '2F stairs (17,3)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
+      await walkTo('sprout_tower_1f', (x, y) => x === 2 && y === 6, { targetMapId: 'sprout_tower_2f', exitDir: 'UP', maxSteps: 120, label: '1F stairs (2,6)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_2f', 'sprout_tower_2f', 10000, 200);
+      await walkTo('sprout_tower_2f', (x, y) => x === 10 && y === 14, { targetMapId: 'sprout_tower_3f', exitDir: 'DOWN', maxSteps: 120, label: '2F stairs to 3F (10,14)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_3f', 'sprout_tower_3f', 10000, 200);
+      await talkToNpc('sprout_tower_3f', 'elder_li', { fight: true, maxBattleSteps: 300 });
+      await shot('16-sprout-tower-3f.png');
+      await walkTo('sprout_tower_3f', (x, y) => x === 10 && y === 14, { targetMapId: 'sprout_tower_2f', exitDir: 'DOWN', maxSteps: 120, label: '3F exit (10,14)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_2f', 'sprout_tower_2f', 10000, 200);
+      await walkTo('sprout_tower_2f', (x, y) => x === 2 && y === 6, { targetMapId: 'sprout_tower_1f', exitDir: 'DOWN', maxSteps: 120, label: '2F exit (2,6)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
+      await walkTo('sprout_tower_1f', (x, y) => x === 17 && y === 3, { targetMapId: 'sprout_tower_2f', exitDir: 'UP', maxSteps: 120, label: '1F stairs (17,3)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_2f', 'sprout_tower_2f', 10000, 200);
+      await walkTo('sprout_tower_2f', (x, y) => x === 6 && y === 4, { targetMapId: 'sprout_tower_1f', exitDir: 'UP', maxSteps: 120, label: '2F stairs (6,4)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
+      await walkTo('sprout_tower_1f', (x, y) => (x === 9 || x === 10) && y === 15, { targetMapId: 'violet_city', exitDir: 'DOWN', maxSteps: 120, label: 'Sprout Tower exit' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'violet_city', 'violet_city', 10000, 200);
+    }, log);
+
+    // ─── Stage 17: Violet Gym (Falkner / Zephyr Badge) ───────────────────────
+    await stage('Zephyr Badge: enter Violet Gym and defeat Falkner', async () => {
+      await walkTo('violet_city', (x, y) => x === 18 && y === 17, { targetMapId: 'violet_gym', exitDir: 'UP', maxSteps: 220, label: 'Violet Gym door (18,17)' });
+      await waitFor(async () => (await readDebug(page))?.mapId === 'violet_gym', 'violet_gym', 10000, 200);
+      await talkToNpc('violet_gym', 'falkner', { fight: true, maxBattleSteps: 360 });
+      const after = await readDebug(page);
+      if (!after || !after.storyFlags.includes('falkner_defeated')) {
+        throw new Error('falkner_defeated not set after battling Falkner');
+      }
+      await shot('17-zephyr-badge.png');
     }, log);
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);

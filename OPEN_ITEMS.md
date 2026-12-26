@@ -953,6 +953,30 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Stages not yet scripted: Professor Elm's lab and the starter, Cherrygrove City, Violet City and the first badge, the Elite Four and Red. Nothing has been driven past the house exit yet.
 - [ ] The location label check reads the overworld HUD text; the house stage passed with it, the town stage did not reach it.
 
+## Browser playthrough Route 30 investigation & stages through Zephyr Badge, 2026-12-26 (scripts/browser-playthrough.cjs)
+- **Root cause of Route 30/31 stop:** Not a dead end in the game. Matches original Pokémon Crystal (`scripts/pokecrystal_raw/maps__Route30.asm:424-430`, `maps__Route30.blk` blocks `0x57`/`0x5a` at `y=24..25`, `maps__ElmsLab.asm:345`): before delivering the Mystery Egg (`EVENT_GAVE_MYSTERY_EGG_TO_ELM` / `EVENT_ROUTE_30_BATTLE`), `r30_battle_youngster` `(5,26)` and his two Pokémon `(5,25)`/`(5,24)` block the only non-ledge northbound tile `(5,25)` on the west fork. The east fork to Mr. Pokémon's House `(17,5)` is open (64 steps from `(7,53)`). After returning the Mystery Egg to Elm, the blockers clear and `(7,53) -> y=0` is open (76 steps).
+- **Script fix:** Updated `scripts/browser-playthrough.cjs` to follow the canonical Egg quest order, handle `#rival-naming-modal` (`#rival-confirm-btn`), fix battle key input (`f` -> `1` in `#battle-fight-menu` instead of `f` -> `Enter`), add `talkToNpc()`, and extend stages through Sprout Tower and Violet Gym (Zephyr Badge).
+- **Offline stage/path verification (live browser run not executed here; server start forbidden in this task):**
+  1. `boot` — scripted (unchanged)
+  2. `title: New Game starts the intro` — scripted (unchanged)
+  3. `intro: welcome, Pokémon reveal, gender, name, clock, shrink warp` — scripted (unchanged)
+  4. `bedroom: the overworld is drawn after the intro` — scripted (unchanged)
+  5. `house: walk to the stairs and go down to Player's House` — scripted (unchanged)
+  6. `New Bark Town: leave the house by the front door` — scripted (unchanged)
+  7. `Professor Elm's lab: enter Elm's lab` — scripted (unchanged)
+  8. `starter chosen (Elm's lab): pick Cyndaquil` — scripted (unchanged)
+  9. `Route 29: leave Elm's lab and walk west onto Route 29` — scripted (unchanged)
+  10. `Cherrygrove City: cross Route 29 west into Cherrygrove City` — scripted (unchanged)
+  11. `Route 30: walk north out of Cherrygrove City onto Route 30` — scripted (unchanged)
+  12. `Mr. Pokémon's House: take Route 30 east fork and get the Mystery Egg` — offline BFS PASS (64 steps)
+  13. `Elm's Lab (Egg delivered): return via Cherrygrove rival battle and deliver the Egg` — offline BFS PASS (Route 30 south: 68 steps)
+  14. `Route 31: return north past the cleared Route 30 west fork onto Route 31` — offline BFS PASS (76 steps)
+  15. `Violet City: cross Route 31 west through the gate into Violet City` — offline BFS PASS (Route 31 `(25,17)->(4,6..7)`: 52 steps; gate: 9 steps)
+  16. `Sprout Tower: climb to 3F, battle Elder Li, and return to Violet City` — offline BFS PASS (all floor legs verified: 39 / 13 / 13 / 23 / 15 / 12 steps)
+  17. `Zephyr Badge: enter Violet Gym and defeat Falkner` — offline BFS PASS (Violet City->Gym: 18 steps; Gym->Falkner adj: 19 steps)
+- [ ] Run `node scripts/browser-playthrough.cjs` against a fresh `dist/` build to confirm live browser execution of Stages 12–17 (including trainer battles against the Cherrygrove Rival, Elder Li, and Falkner).
+- [ ] Minor parity note: `youngster_mikey` in `src/world/npcs/newBarkToSproutTowerNpcs.ts:135` has `visionRange: 3`, while `scripts/pokecrystal_raw/maps__Route30.asm:426` has `1` (left unchanged).
+
 ## Shared experience among participants, 2026-12-25
 - [ ] Extras to confirm: an Exp. Share bench member (alive, not sent out against the foe) still gets half the full EXP and is not counted in the split, as before. The original's Exp. Share holders are counted in their own pass (divided by the number of holders). Kept as the game's Exp. Share mode, per the orchestrator's note.
 - [ ] Behaviour change to confirm: with Exp. Share OFF, party members that took part in the battle now share the EXP (the original does this without Exp. Share); before, only the active battler got EXP.
