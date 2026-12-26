@@ -14,9 +14,14 @@ import {
   BATTLE_ITEM_CATALOG,
   type BattleBagTab,
 } from './BattleItemCatalogAndStyles';
+import type {
+  BattleFieldBadgeSide,
+  BattleFieldBadgeVolatile,
+} from '../styles/battleHudStyles';
 
 export interface BattleHUDCallbacks {
-  onMoveSelected: (moveId: string) => void;
+  /** `batonPassTarget` is the party member the player picked for Baton Pass. */
+  onMoveSelected: (moveId: string, batonPassTarget?: PokemonInstance) => void;
   onDoubleMovesSelected?: (
     slot1MoveId: string,
     slot2MoveId?: string,
@@ -28,6 +33,13 @@ export interface BattleHUDCallbacks {
   onPokemonSelected?: (pokemon: PokemonInstance) => void;
   /** The move FIGHT uses without asking (locked in, Bide, Encore), or null. */
   getForcedMove?: (uid: string) => { moveId: string; spendsPp: boolean } | null;
+  /** The move Disable currently blocks for this Pokémon, or null. */
+  getDisabledMoveId?: (uid: string) => string | null;
+  /** Side screens and per-uid flags for the HUD badges. */
+  getFieldState?: () => {
+    sides: { player: BattleFieldBadgeSide; enemy: BattleFieldBadgeSide };
+    volatiles: ReadonlyMap<string, BattleFieldBadgeVolatile>;
+  };
   onRunSelected: () => void;
   onSpeedToggle: () => any;
 }

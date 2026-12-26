@@ -231,12 +231,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Field & support moves follow-ups, 2026-12-23
 - [ ] Reflect and Light Screen halve Physical/Special damage (`defenseStat *= 2`) on both singles and doubles/Stadium (matching Gen 2 Crystal; modern Gen 3+ doubles uses a 2/3 multiplier).
 - [ ] `Focus Energy` raises critical hit probability from the game's existing `1/16` (0.0625) to `1/8` (0.125); base stage 0 in `data/battle/critical_hit_chances.asm` is `1 out_of 15` (`17/256`), and Scope Lens / high-crit moves / Lucky Punch / Stick are not yet modeled in `DamageCalculator.calculate`.
-- [ ] (2026-12-24, confirmed open: nothing in `src/ui/battle` reads the screens.) `BattleHUD` does not yet display side screen badges (Reflect / Light Screen / Safeguard turn counters) or Mist / Focus Energy / Foresight / Lock-On icons.
 - [ ] (2026-12-24, confirmed open: no `defenderIdentified` in `src/ui/battle`.) `EffectivenessHelper.evaluate` (Unbound effectiveness pills in the move menu) does not yet receive `defenderIdentified`, so Normal/Fighting moves against an identified Ghost still show `0x IMMUNE` on the pill even though `executeMove` deals `1x`/`0.5x` damage.
 - [ ] Live browser visual verification of all 9 moves has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
 ## Multi-turn moves follow-ups, 2026-12-23
-- [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
+- [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon (singles now ask; see the Baton Pass item above).
 - [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
 - [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
 
@@ -487,7 +486,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `scripts/pokecrystal_raw/` omits `data/text/common_*.asm` (`_UseRockSmashText`, `_AskRockSmashText`, `_MaySmashText`).
 
 ## Disruption, Steal, Pursuit & Baton Pass moves (2026-12-23)
-- [ ] **Battle HUD / Switch Menu UI for Baton Pass & Disable:** `BattleHUD` does not yet gray out a disabled move button or open the party switch picker after Baton Pass (`BattleStateMachine` accepts `batonPassTarget` and otherwise auto-picks the next alive party member).
+- [ ] (2026-12-26: screen/flag badges, greyed Disable and the singles Baton Pass picker are done.) Still open: in doubles the Baton Pass picker does not open (the double callback carries no target, so the next healthy Pokémon is picked); the picker opens when the move is chosen, whereas the original asks at the moment the move runs (`baton_pass.asm`), so a Baton Pass that fails or is blocked still asks; Spikes show on the foe card as `SPIKES` (an addition to the original's text-only feedback).
 - [ ] Smashed rocks are not saved: smash the square's rock after the dance, save and continue, and the rock is over the stone again. The original keeps it gone until the next map load.
 - [ ] Dedicated rock sprite (`boulder.png` is reused) and rock-shatter overworld animation (`rock_smash 10`) are not wired; live browser visual verification has not been performed yet.
 

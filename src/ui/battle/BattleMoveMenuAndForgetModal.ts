@@ -44,6 +44,10 @@ export interface BattleMoveMenuContext {
   readonly callbacks?: BattleHUDCallbacks;
   showActionMenu: () => void;
   showFightMenu: () => void;
+  /** Opens the party picker for Baton Pass; BACK returns to the action menu without spending the turn. */
+  pickBatonPassTarget: (onSelected: (target: PokemonInstance) => void) => void;
+  /** Party members Baton Pass can hand over to (alive, not an egg, not the active battler). */
+  readonly batonPassCandidates?: PokemonInstance[];
 }
 
 export class BattleMoveMenuAndForgetModal {
@@ -62,17 +66,37 @@ export class BattleMoveMenuAndForgetModal {
       return;
     }
 
-    const chosenMoveId = moveSlot.currentPp <= 0 ? 'struggle' : moveSlot.moveId;
-    const moveData = PokemonFactory.getMoveData(chosenMoveId);
-    if (moveSlot.currentPp > 0) {
-      moveSlot.currentPp--;
+    // As core.asm .move_disabled: the move is refused and the list stays open
+    if (ctx.callbacks?.getDisabledMoveId?.(activeBattler.uid) === moveSlot.moveId) {
+      BattleAudio.playMenuSound('CANCEL');
+      const tooltip = ctx.fightMenu.querySelector('#battle-move-tooltip') as HTMLElement | null;
+      if (tooltip) {
+        tooltip.innerHTML = `<span class="move-disabled-notice" style="color: #ef4444; font-weight: 800;">⚠️ The move is DISABLED!</span>`;
+      }
+      return;
     }
 
+    const chosenMoveId = moveSlot.currentPp <= 0 ? 'struggle' : moveSlot.moveId;
+    const moveData = PokemonFactory.getMoveData(chosenMoveId);
+    const spend = () => {
+      if (moveSlot.currentPp > 0) moveSlot.currentPp--;
+    };
+
+    // Baton Pass asks who comes in (singles); PP is spent only once the target is chosen
+    if (moveData.id === 'batonpass' && !ctx.isDoubleBattleMode && (ctx.batonPassCandidates?.length ?? 0) > 0) {
+      ctx.pickBatonPassTarget((target) => {
+        spend();
+        this.commitMove(ctx, moveData.id, target);
+      });
+      return;
+    }
+
+    spend();
     this.commitMove(ctx, moveData.id);
   }
 
   /** Records the move for the ordering slot and sends the turn once every slot has one. */
-  private static commitMove(ctx: BattleMoveMenuContext, moveId: string): void {
+  private static commitMove(ctx: BattleMoveMenuContext, moveId: string, batonPassTarget?: PokemonInstance): void {
     // If 2v2 Double Battle and Slot 1 just chose a move while Partner Slot 2 is conscious:
     if (
       ctx.isDoubleBattleMode &&
@@ -107,7 +131,7 @@ export class BattleMoveMenuAndForgetModal {
         ctx.selectedSlot2Target
       );
     } else if (ctx.callbacks?.onMoveSelected) {
-      ctx.callbacks.onMoveSelected(slot1Move);
+      ctx.callbacks.onMoveSelected(slot1Move, batonPassTarget);
     }
   }
 
@@ -263,21 +287,22 @@ export class BattleMoveMenuAndForgetModal {
       const badge = EffectivenessHelper.evaluate(moveData, activeTargetFoe);
       const pill = EffectivenessHelper.getPillStyle(badge.multiplier, moveData.category === 'Status');
       const isOutOfPp = moveSlot.currentPp <= 0;
+      const isDisabled = ctx.callbacks?.getDisabledMoveId?.(activeBattler.uid) === moveSlot.moveId;
 
       const btn = document.createElement('button');
       btn.id = `move-btn-${idx}`;
-      btn.className = 'battle-move-btn';
-      if (isOutOfPp && hasAnyPp) {
+      btn.className = isDisabled ? 'battle-move-btn move-disabled' : 'battle-move-btn';
+      if ((isOutOfPp && hasAnyPp) || isDisabled) {
         btn.setAttribute('aria-disabled', 'true');
-      }
-      btn.style.cssText = `
+      }      btn.style.cssText = `
         background: #141E33;
         color: white;
         border: 1.5px solid ${isOutOfPp ? '#7f1d1d' : '#22324F'};
         border-radius: 8px;
         padding: 9px 12px;
-        cursor: ${isOutOfPp && hasAnyPp ? 'not-allowed' : 'pointer'};
-        opacity: ${isOutOfPp && hasAnyPp ? '0.55' : '1'};
+        cursor: ${(isOutOfPp && hasAnyPp) || isDisabled ? 'not-allowed' : 'pointer'};
+        opacity: ${(isOutOfPp && hasAnyPp) || isDisabled ? '0.55' : '1'};
+        filter: ${isDisabled ? 'grayscale(1)' : 'none'};
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -301,7 +326,7 @@ export class BattleMoveMenuAndForgetModal {
         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="keyboard-hint" style="font-size: 10px; font-weight: 800; color: #94a3b8; background: #0f172a; border: 1px solid #334155; padding: 1px 5px; border-radius: 4px;">[${shortcutHint}]</span>
-            <span class="move-btn-name" style="font-weight: 800; font-size: 15px;">${moveData.name}</span>
+            <span class="move-btn-name" style="font-weight: 800; font-size: 15px;">${moveData.name}</span>${isDisabled ? '<span class="move-disabled-tag" style="font-size: 9px; font-weight: 800; color: #ef4444;">DISABLED</span>' : ''}
           </div>
           <span style="display: flex; align-items: center;">${categorySvg}</span>
         </div>

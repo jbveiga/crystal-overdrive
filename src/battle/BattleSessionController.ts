@@ -196,8 +196,8 @@ export class BattleSessionController {
         activePlayerPokemon,
         opponentPokemon,
         {
-          onMoveSelected: async (moveId: string) => {
-            const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true });
+          onMoveSelected: async (moveId: string, batonPassTarget?: PokemonInstance) => {
+            const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true, batonPassTarget });
             await playTurnEventsAndFinishCheck(result);
           },
           onDoubleMovesSelected: async (
@@ -271,6 +271,8 @@ export class BattleSessionController {
           },
           getForcedMove: (uid: string) =>
             getBattleForcedMove(battleSM, uid),
+          getDisabledMoveId: (uid: string) => battleSM.volatiles.get(uid)?.disabledMoveId ?? null,
+          getFieldState: () => ({ sides: battleSM.sides, volatiles: battleSM.volatiles }),
           onRunSelected: async () => {
             if (options.isTrainer) {
               await ctx.battleHUD.showMessage("No! There's no running from a Trainer battle!");
