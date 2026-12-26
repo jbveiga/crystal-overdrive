@@ -211,19 +211,28 @@ function isBlackoutMap(mapId, fromMapId, expectedTargetMapId) {
   return RESPAWN_TOWNS.has(mapId) || mapId.endsWith('_poke_center');
 }
 
-function findGrassPair(map) {
+function findGrassPair(map, from = null) {
+  // Picks the adjacent grass pair closest to `from` (default: first in reading order), so the
+  // walk from the map entrance stays short instead of crossing the whole route.
   const { width, height, collisionGrid } = map;
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 2; x++) {
-      if (collisionGrid[y * width + x] === 2 && collisionGrid[y * width + (x + 1)] === 2) {
-        return [{ x, y }, { x: x + 1, y }];
-      }
-      if (collisionGrid[y * width + x] === 2 && collisionGrid[(y + 1) * width + x] === 2) {
-        return [{ x, y }, { x, y: y + 1 }];
-      }
+  let best = null;
+  let bestDist = Infinity;
+  const consider = (a, b) => {
+    const d = from ? Math.abs(a.x - from.x) + Math.abs(a.y - from.y) : 0;
+    if (d < bestDist) {
+      bestDist = d;
+      best = [a, b];
+    }
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (collisionGrid[y * width + x] !== 2) continue;
+      if (x + 1 < width && collisionGrid[y * width + x + 1] === 2) consider({ x, y }, { x: x + 1, y });
+      else if (y + 1 < height && collisionGrid[(y + 1) * width + x] === 2) consider({ x, y }, { x, y: y + 1 });
+      if (!from && best) return best;
     }
   }
-  return null;
+  return best;
 }
 
 /**
@@ -323,11 +332,7 @@ async function trainInGrass(ctx, options) {
   console.log(`PLAYTHROUGH: TRAIN ${label}: Lv.${startLevel} -> Lv.${targetLevel} (cap ${Math.round(maxGrindMs / 1000)} s)`);
   const grindEnd = Date.now() + maxGrindMs;
   const grassMap = loadMap(grassMapId);
-  const pair = findGrassPair(grassMap);
-  if (!pair) {
-    console.log(`PLAYTHROUGH: TRAIN skipped (${grassMapId} has no adjacent grass tiles)`);
-    return;
-  }
+  let pair = null;
 
   let toggle = 0;
   let battles = 0;
@@ -353,12 +358,21 @@ async function trainInGrass(ctx, options) {
       if (!s || s.mapId !== grassMapId) break;
     }
 
+    // Pick the grass pair nearest to where we entered. The walk used to be capped at 40 steps and
+    // aimed at the first pair in reading order, so it never arrived and the grind ended with 0 battles.
+    if (!pair) {
+      pair = findGrassPair(grassMap, { x: s.x, y: s.y });
+      if (!pair) {
+        console.log(`PLAYTHROUGH: TRAIN skipped (${grassMapId} has no adjacent grass tiles)`);
+        return;
+      }
+    }
     // Walk to the next tile in our grass pair to trigger wild encounters
     const targetTile = pair[toggle % 2];
     toggle += 1;
     try {
       await walkTo(grassMapId, (x, y) => x === targetTile.x && y === targetTile.y, {
-        maxSteps: 40,
+        maxSteps: 200,
         label: `grass (${targetTile.x},${targetTile.y})`,
         walkTimeoutMs: Math.max(5_000, grindEnd - Date.now()),
       });
@@ -368,6 +382,7 @@ async function trainInGrass(ctx, options) {
         await clearModalsAndBattles(60, { deadlineMs: grindEnd });
         return;
       }
+      console.log(`PLAYTHROUGH: TRAIN stopped: ${err && err.message}`);
       break;
     }
 
