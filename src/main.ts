@@ -9,6 +9,7 @@
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
 import { useFlashFromParty } from './world/caveLighting';
+import { useSweetScentFromParty } from './world/sweetScent';
 import { eventBus } from './core/EventBus';
 import { AssetManifestQueue } from './core/AssetManifestQueue';
 import { MapManager } from './world/MapManager';
@@ -283,6 +284,14 @@ async function bootstrap() {
   const partyUI = new PartyManagementUI('modal-container', playerParty, saveCurrentGame, inventory);
   partyUI.onEvolved = bagUI.fieldHooks.onEvolved;
   partyUI.onUseFlash = (u) => useFlashFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
+  partyUI.onUseSweetScent = (u) => useSweetScentFromParty(u, {
+    getCurrentMap: () => mapManager.getCurrentMap(), getPlayerTileType: () => mapManager.getTileType(player.x, player.y),
+    getTimeOfDay: () => gameClock.getTimeOfDay(), storyFlags,
+    getRoamer: () => { const id = mapManager.getCurrentMap()?.id; return id ? roamingManager.getActiveRoamerOnRoute(id) : undefined; },
+    isBugContestActive: () => Boolean(bugContestManager.state?.isActive),
+    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), startWildBattle: triggerBattle,
+    createWild: (id, lv) => PokemonFactory.create(id, lv),
+  }, () => modalRegistry.startMenuUI.closeAll());
   const missionLogUI = new MissionLogUI('modal-container', missionManager);
   itemfinderHUD = new ItemfinderHUD('overworld-hud-container');
   const namingModalUI = new NamingModalUI('overworld-hud-container');

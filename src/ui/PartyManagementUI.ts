@@ -14,7 +14,7 @@ import { EvolutionManager } from '../world/EvolutionManager';
 import { EvolutionSceneUI } from './EvolutionSceneUI';
 import { MoveReplacementModalUI } from './MoveReplacementModalUI';
 import { learnEvolutionMoves } from '../battle/state/PostBattleEvolutionHelper';
-import { createPartyFlashButton } from './partyFlashButton';
+import { appendPartyFieldMoveButtons } from './partyFlashButton';
 import { TYPE_COLORS, STATUS_COLORS, ensureNeoKantoPartyStyles, renderPartyMemberSummaryHtml } from './styles/partyStylesAndSummary';
 import { renderPartyItemPicker, createPartyHeldItemButtons } from './party/PartyItemPicker';
 import { formatBagItemName, type BagInventory } from './bag/BagItemCatalogs';
@@ -38,6 +38,8 @@ export class PartyManagementUI {
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
   /** FLASH from the party menu; returns why it cannot be used, or null once it has started. */
   public onUseFlash?: (user: PokemonInstance) => string | null;
+  /** SWEET SCENT from the party menu (always works; the game starts the battle or says nothing is here). */
+  public onUseSweetScent?: (user: PokemonInstance) => string | null;
   /** Records an evolved species in the Pokédex (`evolve.asm` `SetSeenAndCaughtMon`). */
   public onEvolved?: (speciesId: string) => void;
 
@@ -385,9 +387,7 @@ export class PartyManagementUI {
           actionRow.appendChild(giveBtn);
           actionRow.appendChild(takeBtn);
         }
-        if (!isEgg && pkmn.moves.some((m) => m.moveId === 'flash')) {
-          actionRow.appendChild(createPartyFlashButton(switchBtn.style.cssText, () => this.onUseFlash?.(pkmn), this.bannerEl, () => this.hide()));
-        }
+        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent);
         if (evoCandidate) {
           const evolveBtn = document.createElement('button');
           evolveBtn.className = 'party-action-evolve-btn party-tactile-btn';
