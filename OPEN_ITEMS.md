@@ -974,17 +974,15 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Pokérus, 2026-12-24 (task 198)
 - [ ] Shuckle turning a held Berry into Berry Juice (same routine, `ConvertBerriesToBerryJuice`) is not done.
-- [ ] A Pokémon that took the old vitamins keeps the raised base stats, but loses the flat +3/+4 the old effect also added to its stats at the next recalculation (vitamin or level-up), so a stat can go down at low levels.
-- [ ] Evolution replaces `baseStats` with the new species', dropping what the old vitamins had raised (unchanged).
-- [ ] Level-up (`levelStats`) ignores a Pokémon's own `ivs` (e.g. MAGGIE); vitamins and evolution use them, so MAGGIE's stats can differ between the two (unchanged).
+- [ ] A Pokémon that took the old vitamins keeps any stat experience already recorded, but loses the flat +3/+4 the old effect also baked into `stats` at the next recalculation (level-up, evolution, vitamin, or PC withdrawal), converging to `CalcMonStats`.
+- [ ] Decision left open: PC withdrawal (`StorageManager.withdrawPokemon` / `swapPartyAndBox`) now recalculates stats from `ivs`/`statExp`/`evs` like `engine__pokemon__move_mon.asm:663`, but does **not** auto-heal HP or status on withdrawal (left as-is to preserve existing HP/fainted-guard behavior).
 - [ ] The X items used from the Bag still give a flat +5 friendship out of battle (kept).
 - [ ] Live browser check of vitamins has not been performed.
 - [ ] Only the Pokémon on the field counts as having fought: the original splits EXP among every Pokémon that faced that foe (`EvenlyDivideExpAmongParticipants`), and they get stat experience even with no Exp. Share.
 - [ ] Double battles (Stadium only) still award when the battle ends, though now for both foes.
 - [ ] No EXP rule for Battle Tower battles (the original gives none); nothing sets `inBattleTower` today.
 - [ ] Live browser check of the per-faint awards has not been performed.
-- [ ] Stat experience is not recalculated when a Pokémon leaves the PC box; it counts from the next level-up or evolution.
-- [ ] Live browser check of Pokérus has not been performed.
+- [ ] Live browser check of Pokérus and unified `CalcMonStats` recalculation has not been performed (builder sandbox blocks Chrome).
 - [ ] The PokéCom Center nurse wording (`PokeComNursePokerusText`) is unreachable in the original English game (`engine/events/std_scripts.asm`: `; EVENT_WELCOMED_TO_POKECOM_CENTER is never set`, and line 107 clears it before line 152 checks it). Left unbuilt to match the original.
 
 ## Cianwood & Blackthorn Gym Boulders (2026-12-24)

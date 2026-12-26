@@ -8,7 +8,7 @@
 import type { BaseStats, PokemonInstance } from '../types/pokemon';
 import { gainVitaminFriendship } from '../core/friendship';
 import { statExpToEv } from '../core/pokerus';
-import { EvolutionManager } from './EvolutionManager';
+import { recalculateMonStats } from '../core/stats';
 
 /** StatExpItemPointerOffsets and StatStrings; both special stats share `spAttack`. */
 export const VITAMIN_STATS: Partial<Record<string, { key: keyof BaseStats; label: string }>> = {
@@ -43,7 +43,7 @@ export function useVitamin(pokemon: PokemonInstance, itemId: string): { ok: bool
   if (stat.key === 'spAttack') evs.spDefense = evs.spAttack;
   pokemon.statExp = statExp;
   pokemon.evs = evs;
-  pokemon.stats = EvolutionManager.calculateStats(pokemon.baseStats, pokemon.level, pokemon.ivs, evs);
+  pokemon.stats = recalculateMonStats(pokemon);
   pokemon.currentHp = Math.min(pokemon.currentHp, pokemon.stats.hp);
   gainVitaminFriendship(pokemon);
   return { ok: true, message: `${pokemon.nickname}'s ${stat.label} rose.` };

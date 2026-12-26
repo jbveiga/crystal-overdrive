@@ -8,6 +8,7 @@
  */
 
 import type { PokemonInstance, StorageBox, PokemonStorageState } from '../types/game';
+import { recalculateMonStats } from '../core/stats';
 
 export interface DepositResult {
   boxIndex: number;
@@ -246,6 +247,10 @@ export class StorageManager {
     const pkmn = box.pokemon[slotIndex];
     if (pkmn) {
       box.pokemon[slotIndex] = null;
+      if (!pkmn.isEgg && pkmn.baseStats) {
+        pkmn.stats = recalculateMonStats(pkmn);
+        pkmn.currentHp = Math.min(pkmn.currentHp, pkmn.stats.hp);
+      }
     }
     return pkmn;
   }
@@ -291,6 +296,10 @@ export class StorageManager {
     if (!partyPkmn && boxPkmn) {
       if (party.length >= 6) return false;
       box.pokemon[slotIndex] = null;
+      if (!boxPkmn.isEgg && boxPkmn.baseStats) {
+        boxPkmn.stats = recalculateMonStats(boxPkmn);
+        boxPkmn.currentHp = Math.min(boxPkmn.currentHp, boxPkmn.stats.hp);
+      }
       party.push(boxPkmn);
       this.reconcilePartyAndStorageIntegrity(party, state);
       return true;
@@ -307,6 +316,10 @@ export class StorageManager {
         return false; // Invariant: Cannot leave party with zero conscious Pokémon
       }
 
+      if (!boxPkmn.isEgg && boxPkmn.baseStats) {
+        boxPkmn.stats = recalculateMonStats(boxPkmn);
+        boxPkmn.currentHp = Math.min(boxPkmn.currentHp, boxPkmn.stats.hp);
+      }
       party[partyIndex] = boxPkmn;
       box.pokemon[slotIndex] = partyPkmn;
       this.reconcilePartyAndStorageIntegrity(party, state);

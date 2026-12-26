@@ -237,7 +237,8 @@ export class EvolutionSceneUI {
         targetBaseStats,
         pokemon.level,
         pokemon.ivs,
-        pokemon.evs
+        pokemon.evs,
+        pokemon.statExp
       );
       this.statDeltas = {
         hp: Math.max(0, nextStats.hp - pokemon.stats.hp),
