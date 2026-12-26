@@ -3,7 +3,7 @@
  * The game has no stored DVs, so only the Attack DV is used: it alone decides gender (see gender.ts).
  * @module core/fixedDvs
  * @role Fixed DV Tables
- * @exports TRAINER_CLASS_DVS, ODD_EGG_ATK_DV, NPC_TRADE_DVS, trainerClassGender, oddEggGender, npcTradeGender
+ * @exports TRAINER_CLASS_DVS, ODD_EGG_ATK_DV, NPC_TRADE_DVS, trainerClassGender, trainerClassIvs, oddEggGender, npcTradeGender
  * @layer core
  *
  * Verified against scripts/pokecrystal_raw/data__trainers__dvs.asm (TrainerClassDVs),
@@ -11,7 +11,7 @@
  */
 
 import { genderFor } from './gender';
-import type { PokemonGender } from '../types/game';
+import type { BaseStats, PokemonGender } from '../types/game';
 
 /** [atk, def, spd, spc] per trainer class id, in the original's order. */
 export const TRAINER_CLASS_DVS: Readonly<Record<string, readonly [number, number, number, number]>> = {
@@ -97,6 +97,25 @@ export const NPC_TRADE_DVS = {
   AEROY: { speciesId: 'aerodactyl', atk: 0x9 },
   MAGGIE: { speciesId: 'magneton', atk: 0x9 },
 } as const;
+
+/**
+ * Returns the doubled-DV `ivs` object (matching `calcMonStats`) for a trainer class,
+ * deriving the HP DV from the low bits of Atk, Def, Spd, Spc per Gen 2 rules.
+ */
+export function trainerClassIvs(classId: string | null | undefined): BaseStats | undefined {
+  const dvs = classId ? TRAINER_CLASS_DVS[classId] : undefined;
+  if (!dvs) return undefined;
+  const [atk, def, spd, spc] = dvs;
+  const hp = ((atk & 1) << 3) | ((def & 1) << 2) | ((spd & 1) << 1) | (spc & 1);
+  return {
+    hp: hp * 2,
+    attack: atk * 2,
+    defense: def * 2,
+    speed: spd * 2,
+    spAttack: spc * 2,
+    spDefense: spc * 2,
+  };
+}
 
 /** Gender of a Pokémon of this species owned by the trainer class; undefined for an unknown class. */
 export function trainerClassGender(

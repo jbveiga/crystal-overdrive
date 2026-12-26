@@ -6,6 +6,8 @@
  */
 
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { trainerClassIvs } from '../../core/fixedDvs';
+import { recalculateMonStats } from '../../core/stats';
 import type { Direction, MapData } from '../../types/game';
 import type { OverworldTickerContext } from '../../types/worldContext';
 import { ScriptedWalk } from '../ScriptedWalk';
@@ -52,10 +54,20 @@ export function handleTrainerHouseStep(
   const fight = async (): Promise<void> => {
     await walk(ctx, ENTER, 'RIGHT');
     say(['I traveled out here just so I could battle you.'], CAL, () => {
-      const team = CAL_TEAM.map((id) => PokemonFactory.create(id, CAL_LEVEL));
+      const calIvs = trainerClassIvs('CAL');
+      const team = CAL_TEAM.map((id) => {
+        const mon = PokemonFactory.create(id, CAL_LEVEL);
+        if (calIvs) {
+          mon.ivs = { ...calIvs };
+          mon.stats = recalculateMonStats(mon);
+          mon.currentHp = mon.stats.hp;
+        }
+        return mon;
+      });
       void ctx.triggerBattle?.(team[0], {
         isTrainer: true,
         trainerName: 'CAL',
+        trainerClass: 'CAL',
         trainerTeam: team,
         onVictory: () => say(['I lost…\nDarn…'], CAL, () => void walk(ctx, EXIT).then(() => ctx.saveCurrentGame())),
       });

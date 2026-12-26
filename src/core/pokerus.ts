@@ -1,7 +1,7 @@
 /**
  * @fileoverview Pokérus and Gen 2 stat experience (engine/events/pokerus/*.asm, GiveExperiencePoints).
  * @module core/pokerus
- * @exports hasPokerus, isPokerusImmune, tickPokerus, givePokerusAfterBattle, gainStatExp, statExpToEv, pokerus day state
+ * @exports hasPokerus, isPokerusImmune, tickPokerus, convertBerriesToBerryJuice, givePokerusAfterBattle, gainStatExp, statExpToEv, pokerus day state
  * @layer core
  */
 
@@ -73,6 +73,30 @@ function spreadPokerus(party: PokemonInstance[], from: number, random: () => num
     source = value;
     if ((value & 3) === 0) return; // the original stops here (cured, or 4 days left)
   }
+}
+
+/**
+ * ConvertBerriesToBerryJuice (engine/events/pokerus/pokerus.asm):
+ * Once Goldenrod City has been reached, after a won battle there is a 1-in-16 (16/256, 6.25%)
+ * chance that the first Shuckle in the party holding a Berry turns it into a Berry Juice.
+ * Runs before Pokérus spread/contraction and silently (no message in the original).
+ *
+ * Checking for an eligible Shuckle before rolling is mathematically identical to rolling first
+ * when none is present, and avoids consuming RNG bytes from callers that have no Shuckle holding a Berry.
+ */
+export function convertBerriesToBerryJuice(
+  party: PokemonInstance[],
+  reachedGoldenrod: boolean,
+  random: () => number = randomByte
+): boolean {
+  if (!reachedGoldenrod) return false;
+  const target = party.find(
+    (p) => !p.isEgg && p.speciesId.toLowerCase() === 'shuckle' && p.heldItem?.toLowerCase() === 'berry'
+  );
+  if (!target) return false;
+  if (random() >= 16) return false; // 1 out_of 16 (6.25% chance)
+  target.heldItem = 'berry-juice';
+  return true;
 }
 
 /**
