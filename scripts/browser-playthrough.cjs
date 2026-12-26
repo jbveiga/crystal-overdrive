@@ -95,6 +95,17 @@ async function reportStageFailure(name, err, started, log) {
   let detail = err.message;
   if (currentPage) {
     const dbg = await readDebug(currentPage).catch(() => null);
+    if (dbg) {
+      // Ids of visible modal/menu/battle elements: what the game was waiting for
+      dbg.openUi = await currentPage
+        .evaluate(() =>
+          Array.from(document.querySelectorAll('[id]'))
+            .filter((el) => /modal|menu|battle|dialog|evolution/i.test(el.id) && getComputedStyle(el).display !== 'none')
+            .map((el) => el.id)
+            .slice(0, 12)
+        )
+        .catch(() => []);
+    }
     detail += ` ${formatDiagnostics(dbg, keyTracker.getRecent())}`;
     await currentPage.screenshot({ path: path.join(OUT, `fail-${log.length + 1}.png`) }).catch(() => {});
   }

@@ -30,6 +30,14 @@ import {
 } from './state/PostBattleEvolutionHelper';
 import { getBattleForcedMove, isBattleMenuSkipped } from './state/MultiTurnMoves';
 import { applyTrainerClassGenders } from './TrainerFixedGenders';
+import { BattleSessionDebug } from './state/BattleSessionDebug';
+import {
+  collectCaughtSpeciesIds,
+  forceReturnBattleToOverworld,
+  guardBattleCallbacks,
+  resolveBattleBgmTrack,
+  runTutorialBattle,
+} from './state/BattleSessionLifecycle';
 
 export class BattleSessionController {
   /**
@@ -67,6 +75,8 @@ export class BattleSessionController {
         ? options.trainerTeam.slice(1)
         : [];
 
+    if (ctx.playerParty.length === 0) return; // nothing to fight with: never enter BATTLE
+    BattleSessionDebug.begin();
     ctx.setGameState('BATTLE');
     ctx.overworldHUD.hide();
     ctx.itemfinderHUD.suspend();
@@ -74,46 +84,11 @@ export class BattleSessionController {
     ctx.player.progress = 0;
 
     if (options.isTutorial) {
-      ctx.audioManager.playBattleBgm('wild');
-      ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
-      ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
-      const demoPlayerPokemon = PokemonFactory.create('rattata', 5);
-      await ctx.battleRenderer.startBattle(demoPlayerPokemon, opponentPokemon);
-      await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
-      await ctx.battleHUD.showMessage('DUDE threw a POKé BALL!');
-      const ballGraphic = await ctx.battleRenderer.animateThrowBall('poke-ball');
-      if (ballGraphic) await ctx.battleRenderer.animateShake(ballGraphic, 3, true);
-      await ctx.battleHUD.showMessage(`Gotcha! ${opponentPokemon.nickname} was caught!`);
-      ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
-      ctx.battleRenderer.endBattle();
-      ctx.battleHUD.hide();
-      ctx.setGameState('OVERWORLD');
-      ctx.audioManager.restoreOverworldBgm(0.6);
-      ctx.overworldHUD.show();
-      ctx.itemfinderHUD.resume();
-      if (options.onBattleEnd) {
-        await options.onBattleEnd({ turnNumber: 1, isBattleOver: true, caught: true, winner: 'PLAYER', events: [] });
-      }
+      await runTutorialBattle(ctx, opponentPokemon, options);
       return;
     }
 
-    const isLegendaryBeast =
-      opponentPokemon.speciesId === 'suicune' ||
-      opponentPokemon.speciesId === 'entei' ||
-      opponentPokemon.speciesId === 'raikou' ||
-      opponentPokemon.speciesId === '243' ||
-      opponentPokemon.speciesId === '244' ||
-      opponentPokemon.speciesId === '245';
-
-    ctx.audioManager.playBattleBgm(
-      isLegendaryBeast
-        ? 'suicune'
-        : options.isGymLeader
-        ? 'gym_leader'
-        : options.isTrainer
-        ? 'trainer'
-        : 'wild'
-    );
+    ctx.audioManager.playBattleBgm(resolveBattleBgmTrack(opponentPokemon, options));
 
     // Record species as SEEN in Pokédex
     ctx.seenSpecies.add(opponentPokemon.speciesId);
@@ -122,7 +97,6 @@ export class BattleSessionController {
     }
 
     // Reset temporary trapping flag at the start of a new encounter while keeping persistent HP/Status
-    if (ctx.playerParty.length === 0) return;
     opponentPokemon.isTrapped = false;
 
     let activePlayerPokemon =
@@ -154,19 +128,24 @@ export class BattleSessionController {
     ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
 
     // Everything registered as caught, including Pokémon since released
-    const caughtSpeciesIds = new Set<string>(ctx.caughtSpecies);
-    for (const p of ctx.playerParty) {
-      for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) {
-        caughtSpeciesIds.add(id);
-      }
-    }
-    const boxedPokemon = ctx.boxManager ? ctx.boxManager.flatten() : (ctx.playerBox || []);
-    for (const p of boxedPokemon) {
-      for (const id of PokemonFactory.getOwnedAndEvolvedSpeciesIds(p)) {
-        caughtSpeciesIds.add(id);
-      }
-    }
+    const caughtSpeciesIds = collectCaughtSpeciesIds(ctx);
 
+    // True once the battle screen is torn down and the game is back in the overworld
+    let battleUiClosed = false;
+    // Safety net: an exception anywhere in the battle flow must never leave state BATTLE on a blank screen
+    const forceReturnToOverworld = async (error: unknown) => {
+      if (battleUiClosed) {
+        console.error('Battle session failed; returning to the overworld', error);
+        BattleSessionDebug.error(error);
+        return;
+      }
+      battleUiClosed = true;
+      await forceReturnBattleToOverworld(ctx, () => battleSM.restoreAllBackups(), options, error);
+    };
+    const guardCallbacks = <T extends object>(callbacks: T): T =>
+      guardBattleCallbacks(callbacks, forceReturnToOverworld);
+
+    try {
     await ctx.battleRenderer.startBattle(activePlayerPokemon, opponentPokemon);
 
     if (options.doubleConfig?.isDoubleBattle) {
@@ -205,7 +184,7 @@ export class BattleSessionController {
       ctx.battleHUD.initBattle(
         activePlayerPokemon,
         opponentPokemon,
-        {
+        guardCallbacks({
           onMoveSelected: async (moveId: string, batonPassTarget?: PokemonInstance) => {
             const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true, batonPassTarget });
             await playTurnEventsAndFinishCheck(result);
@@ -304,7 +283,9 @@ export class BattleSessionController {
             ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
             ctx.battleRenderer.endBattle();
             ctx.battleHUD.hide();
+            battleUiClosed = true;
             ctx.setGameState('OVERWORLD');
+            BattleSessionDebug.end();
             ctx.audioManager.restoreOverworldBgm(0.6);
             ctx.overworldHUD.show();
             ctx.itemfinderHUD.resume();
@@ -315,7 +296,7 @@ export class BattleSessionController {
           onSpeedToggle: () => {
             return ctx.cycleBattleSpeed();
           },
-        },
+        }),
         ctx.inventory.balls,
         ctx.playerParty,
         caughtSpeciesIds,
@@ -397,7 +378,9 @@ export class BattleSessionController {
       ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
       ctx.battleRenderer.endBattle();
       ctx.battleHUD.hide();
+      battleUiClosed = true;
       ctx.setGameState('OVERWORLD');
+      BattleSessionDebug.end();
       ctx.audioManager.restoreOverworldBgm(0.6);
       ctx.overworldHUD.show();
       ctx.itemfinderHUD.resume();
@@ -441,7 +424,9 @@ export class BattleSessionController {
       ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
       ctx.battleRenderer.endBattle();
       ctx.battleHUD.hide();
+      battleUiClosed = true;
       ctx.setGameState('OVERWORLD');
+      BattleSessionDebug.end();
 
       if (inTower) {
         ctx.audioManager.restoreOverworldBgm(0.6);
@@ -492,6 +477,7 @@ export class BattleSessionController {
     const playTurnEventsAndFinishCheck = async (turn: BattleTurnResult) => {
       let result = turn;
       let ballGraphic: any = null;
+      BattleSessionDebug.setTurn(turn.turnNumber);
       // A Stadium partner is a copy sharing the real Pokémon's uid, so Stadium faints cost nothing
       if (!options.doubleConfig?.stadiumRules) {
         applyFaintFriendship(ctx.playerParty, result.events, opponentPokemon.level);
@@ -499,6 +485,7 @@ export class BattleSessionController {
 
       for (const ev of result.events) {
         if (ev.type === 'MESSAGE') {
+          BattleSessionDebug.message(ev.text);
           await ctx.battleHUD.showMessage(ev.text);
         } else if (ev.type === 'SWITCH' && battleSM.isDoubleBattle) {
           // Either slot of either side may have changed: read the leads back from the state machine
@@ -691,5 +678,8 @@ export class BattleSessionController {
     };
 
     bindBattleHudForActiveFoe();
+    } catch (e) {
+      await forceReturnToOverworld(e);
+    }
   }
 }
