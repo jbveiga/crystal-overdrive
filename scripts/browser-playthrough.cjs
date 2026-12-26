@@ -15,6 +15,16 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const { runFalknerToWhitneyStages } = require('./playthrough-falkner-to-whitney.cjs');
 const {
+  BlackoutError,
+  selectBestMoveIndex,
+  isBlackoutMap,
+  healAtPokecenter,
+  runStageWithRetry,
+  recoverCherrygroveRival,
+  trainNearCherrygrove,
+  trainNearViolet,
+} = require('./playthrough-trainer.cjs');
+const {
   STAGE_HARD_TIMEOUT_MS,
   WALK_HARD_TIMEOUT_MS,
   DIRS,
@@ -81,6 +91,17 @@ async function waitFor(predicate, label, timeout = STAGE_TIMEOUT_MS, interval = 
   throw new Error(`timed out after ${timeout / 1000} s waiting for ${label}`);
 }
 
+async function reportStageFailure(name, err, started, log) {
+  let detail = err.message;
+  if (currentPage) {
+    const dbg = await readDebug(currentPage).catch(() => null);
+    detail += ` ${formatDiagnostics(dbg, keyTracker.getRecent())}`;
+    await currentPage.screenshot({ path: path.join(OUT, `fail-${log.length + 1}.png`) }).catch(() => {});
+  }
+  log.push({ name, ok: false, ms: Date.now() - started, error: detail });
+  console.log(`PLAYTHROUGH: STOP at "${name}": ${detail}`);
+}
+
 /** Runs the stage body with a hard timeout; prints diagnostics and saves a screenshot on failure. */
 async function stage(name, body, log, timeoutMs = STAGE_HARD_TIMEOUT_MS) {
   const started = Date.now();
@@ -92,15 +113,28 @@ async function stage(name, body, log, timeoutMs = STAGE_HARD_TIMEOUT_MS) {
     log.push({ name, ok: true, ms: Date.now() - started });
     console.log(`PLAYTHROUGH: PASS ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
   } catch (err) {
-    let detail = err.message;
-    if (currentPage) {
-      const dbg = await readDebug(currentPage).catch(() => null);
-      detail += ` ${formatDiagnostics(dbg, keyTracker.getRecent())}`;
-      await currentPage.screenshot({ path: path.join(OUT, `fail-${log.length + 1}.png`) }).catch(() => {});
-    }
-    log.push({ name, ok: false, ms: Date.now() - started, error: detail });
-    console.log(`PLAYTHROUGH: STOP at "${name}": ${detail}`);
+    await reportStageFailure(name, err, started, log);
     throw new StageFailure(name);
+  } finally {
+    activeStageDeadline = prevDeadline;
+  }
+}
+
+/** Runs a stage with blackout recovery: retries once after a blackout, stops on the second. */
+async function stageWithRetry(name, body, log, { timeoutMs = STAGE_HARD_TIMEOUT_MS, recover } = {}) {
+  const prevDeadline = activeStageDeadline;
+  keyTracker.reset();
+  try {
+    await runStageWithRetry({
+      name,
+      body: () => runWithHardTimeout(`stage "${name}"`, body, timeoutMs),
+      log,
+      timeoutMs,
+      recover,
+      onStart: (ms) => { activeStageDeadline = Date.now() + ms; },
+      onFail: reportStageFailure,
+      StageFailureClass: StageFailure,
+    });
   } finally {
     activeStageDeadline = prevDeadline;
   }
@@ -157,30 +191,27 @@ async function main() {
       return false;
     });
 
-    const getBattleMenuState = () => page.evaluate(() => {
-      const isVisible = (id) => {
-        const el = document.getElementById(id);
-        return !!el && getComputedStyle(el).display !== 'none';
-      };
-      const moveButtons = Array.from(document.querySelectorAll('#battle-fight-menu button'));
-      let bestMoveIdx = 0;
-      for (let i = 0; i < Math.min(4, moveButtons.length); i++) {
-        const txt = moveButtons[i].textContent || '';
-        // Prefer the first move slot that does not clearly show 0/ PP remaining
-        if (!/\b0\s*\//.test(txt)) {
-          bestMoveIdx = i;
-          break;
-        }
-      }
-      return {
-        actionOpen: isVisible('battle-action-menu'),
-        fightOpen: isVisible('battle-fight-menu'),
-        partyOpen: isVisible('battle-party-menu'),
-        moveLearnOpen: isVisible('move-learn-modal'),
-        evoOpen: isVisible('evolution-scene-modal'),
-        bestMoveKey: String(bestMoveIdx + 1),
-      };
-    });
+    const getBattleMenuState = async () => {
+      const raw = await page.evaluate(() => {
+        const isVisible = (id) => {
+          const el = document.getElementById(id);
+          return !!el && getComputedStyle(el).display !== 'none';
+        };
+        const buttons = Array.from(document.querySelectorAll('#battle-fight-menu button')).map((btn) => ({
+          text: btn.textContent || '',
+          ariaDisabled: btn.getAttribute('aria-disabled') === 'true',
+        }));
+        return {
+          actionOpen: isVisible('battle-action-menu'),
+          fightOpen: isVisible('battle-fight-menu'),
+          partyOpen: isVisible('battle-party-menu'),
+          moveLearnOpen: isVisible('move-learn-modal'),
+          evoOpen: isVisible('evolution-scene-modal'),
+          buttons,
+        };
+      });
+      return { ...raw, bestMoveKey: String(selectBestMoveIndex(raw.buttons) + 1) };
+    };
 
     const handleForcedSwitch = async () => {
       // Focus the first healthy, non-active, non-egg Pokémon button and press Enter
@@ -324,6 +355,9 @@ async function main() {
         if (targetMapId && s.mapId === targetMapId) return s;
         if (s.mapId !== mapId) {
           if (targetMapId) {
+            if (isBlackoutMap(s.mapId, mapId, targetMapId)) {
+              throw new BlackoutError(`blacked out to "${s.mapId}" while walking on "${mapId}" toward "${targetMapId}" (${label})`);
+            }
             throw new Error(`unexpectedly warped to "${s.mapId}" while walking on "${mapId}" toward "${targetMapId}" (${label})`);
           }
           return s;
@@ -402,6 +436,11 @@ async function main() {
         at.y < target.y ? 'DOWN' : 'UP';
       await faceAndInteract(dir, 500);
       await clearModalsAndBattles(120, { maxBattleSteps });
+    };
+
+    const playCtx = {
+      page, stage, stageWithRetry, walkTo, waitFor, readDebug, clearModalsAndBattles,
+      talkToNpc, faceAndInteract, stepDir, loadMap, shot, log,
     };
 
     // ─── Stage 1: Boot ───────────────────────────────────────────────────────
@@ -588,43 +627,34 @@ async function main() {
     }, log);
 
     // ─── Stage 13: Return to Elm's Lab (Rival 1 + Police + Deliver Egg) ─────
-    await stage('Elm\'s Lab (Egg delivered): return via Cherrygrove rival battle and deliver the Egg', async () => {
-      await walkTo('mr_pokemons_house', (x, y) => (x === 2 || x === 3) && y === 7, {
-        targetMapId: 'route_30',
-        exitDir: 'DOWN',
-        label: 'Mr. Pokémon\'s House exit',
-      });
-      await waitFor(async () => (await readDebug(page))?.mapId === 'route_30', 'route_30', 10000, 200);
-      await clearModalsAndBattles(40);
-      await walkTo('route_30', (_x, y) => y === 53, {
-        targetMapId: 'cherrygrove_city',
-        exitDir: 'DOWN',
-        maxSteps: 250,
-        label: 'Route 30 south edge (y=53)',
-      });
-      await waitFor(async () => (await readDebug(page))?.mapId === 'cherrygrove_city', 'cherrygrove_city', 10000, 200);
-      await clearModalsAndBattles(40);
-      await walkTo('cherrygrove_city', (x) => x === 39, {
-        targetMapId: 'route_29',
-        exitDir: 'RIGHT',
-        maxSteps: 220,
-        label: 'Cherrygrove east edge (x=39)',
-      });
-      await clearModalsAndBattles(200);
-      await waitFor(async () => (await readDebug(page))?.mapId === 'route_29', 'route_29', 15000, 200);
-      await walkTo('route_29', (x) => x === 59, {
-        targetMapId: 'new_bark_town',
-        exitDir: 'RIGHT',
-        maxSteps: 260,
-        label: 'Route 29 east edge (x=59)',
-      });
+    await stageWithRetry('Elm\'s Lab (Egg delivered): return via Cherrygrove rival battle and deliver the Egg', async () => {
+      let s = await readDebug(page);
+      if (s?.mapId === 'mr_pokemons_house') {
+        await walkTo('mr_pokemons_house', (x, y) => (x === 2 || x === 3) && y === 7, { targetMapId: 'route_30', exitDir: 'DOWN', label: 'Mr. Pokémon\'s House exit' });
+        await waitFor(async () => (await readDebug(page))?.mapId === 'route_30', 'route_30', 10000, 200);
+        await clearModalsAndBattles(40);
+      }
+      s = await readDebug(page);
+      if (s?.mapId === 'route_30') {
+        await trainNearCherrygrove(playCtx, 'rival_cherrygrove');
+      }
+      s = await readDebug(page);
+      if (s?.mapId === 'route_30') {
+        await walkTo('route_30', (_x, y) => y === 53, { targetMapId: 'cherrygrove_city', exitDir: 'DOWN', maxSteps: 250, label: 'Route 30 south edge (y=53)' });
+        await waitFor(async () => (await readDebug(page))?.mapId === 'cherrygrove_city', 'cherrygrove_city', 10000, 200);
+        await clearModalsAndBattles(40);
+      }
+      s = await readDebug(page);
+      if (s?.mapId === 'cherrygrove_city') {
+        await healAtPokecenter(playCtx, 'cherrygrove_city');
+        await walkTo('cherrygrove_city', (x) => x === 39, { targetMapId: 'route_29', exitDir: 'RIGHT', maxSteps: 220, label: 'Cherrygrove east edge (x=39)' });
+        await clearModalsAndBattles(200);
+        await waitFor(async () => (await readDebug(page))?.mapId === 'route_29', 'route_29', 15000, 200);
+      }
+      await walkTo('route_29', (x) => x === 59, { targetMapId: 'new_bark_town', exitDir: 'RIGHT', maxSteps: 260, label: 'Route 29 east edge (x=59)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'new_bark_town', 'new_bark_town', 10000, 200);
       await clearModalsAndBattles(40);
-      await walkTo('new_bark_town', (x, y) => x === 6 && y === 3, {
-        targetMapId: 'elms_lab',
-        exitDir: 'UP',
-        label: 'Elm\'s lab door (6,3)',
-      });
+      await walkTo('new_bark_town', (x, y) => x === 6 && y === 3, { targetMapId: 'elms_lab', exitDir: 'UP', label: 'Elm\'s lab door (6,3)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'elms_lab', 'elms_lab', 10000, 200);
       await clearModalsAndBattles(40);
       const before = await readDebug(page);
@@ -637,7 +667,7 @@ async function main() {
         throw new Error('EVENT_GAVE_MYSTERY_EGG_TO_ELM not set after delivering the Mystery Egg to Elm');
       }
       await shot('13-egg-delivered.png');
-    }, log);
+    }, log, { timeoutMs: 240_000, recover: () => recoverCherrygroveRival(playCtx) });
 
     // ─── Stage 14: Cross Route 30 west fork -> Route 31 ──────────────────────
     await stage('Route 31: return north past the cleared Route 30 west fork onto Route 31', async () => {
@@ -687,7 +717,9 @@ async function main() {
     }, log);
 
     // ─── Stage 16: Sprout Tower (Elder Li) ───────────────────────────────────
-    await stage('Sprout Tower: climb to 3F, battle Elder Li, and return to Violet City', async () => {
+    await stageWithRetry('Sprout Tower: climb to 3F, battle Elder Li, and return to Violet City', async () => {
+      await healAtPokecenter(playCtx, 'violet_city');
+      await trainNearViolet(playCtx, 'elder_li');
       await walkTo('violet_city', (x, y) => x === 23 && y === 5, { targetMapId: 'sprout_tower_1f', exitDir: 'UP', maxSteps: 220, label: 'Sprout Tower door (23,5)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
       await walkTo('sprout_tower_1f', (x, y) => x === 6 && y === 4, { targetMapId: 'sprout_tower_2f', exitDir: 'UP', maxSteps: 120, label: '1F stairs (6,4)' });
@@ -710,10 +742,12 @@ async function main() {
       await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
       await walkTo('sprout_tower_1f', (x, y) => (x === 9 || x === 10) && y === 15, { targetMapId: 'violet_city', exitDir: 'DOWN', maxSteps: 120, label: 'Sprout Tower exit' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'violet_city', 'violet_city', 10000, 200);
-    }, log);
+    }, log, { timeoutMs: 240_000, recover: async () => { await clearModalsAndBattles(60); await healAtPokecenter(playCtx, 'violet_city'); } });
 
     // ─── Stage 17: Violet Gym (Falkner / Zephyr Badge) ───────────────────────
-    await stage('Zephyr Badge: enter Violet Gym and defeat Falkner', async () => {
+    await stageWithRetry('Zephyr Badge: enter Violet Gym and defeat Falkner', async () => {
+      await healAtPokecenter(playCtx, 'violet_city');
+      await trainNearViolet(playCtx, 'falkner');
       await walkTo('violet_city', (x, y) => x === 18 && y === 17, { targetMapId: 'violet_gym', exitDir: 'UP', maxSteps: 220, label: 'Violet Gym door (18,17)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'violet_gym', 'violet_gym', 10000, 200);
       await talkToNpc('violet_gym', 'falkner', { maxBattleSteps: 360 });
@@ -722,9 +756,9 @@ async function main() {
         throw new Error('falkner_defeated not set after battling Falkner');
       }
       await shot('17-zephyr-badge.png');
-    }, log);
+    }, log, { timeoutMs: 240_000, recover: async () => { await clearModalsAndBattles(60); await healAtPokecenter(playCtx, 'violet_city'); } });
 
-    await runFalknerToWhitneyStages({ page, stage, walkTo, waitFor, readDebug, clearModalsAndBattles, talkToNpc, faceAndInteract, shot, log });
+    await runFalknerToWhitneyStages(playCtx);
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';

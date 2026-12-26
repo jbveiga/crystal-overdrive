@@ -81,6 +81,15 @@ declare global {
       isCutsceneLocked: boolean;
       isAnyModalOpen: boolean;
       partyCount: number;
+      party?: Array<{
+        speciesId: string;
+        level: number;
+        hp: number;
+        maxHp: number;
+        isEgg: boolean;
+        totalPp: number;
+        totalMaxPp: number;
+      }>;
       storyFlags: string[];
       npcs: Array<{ id: string; x: number; y: number }>;
     };
@@ -537,6 +546,15 @@ async function bootstrap() {
       isCutsceneLocked,
       isAnyModalOpen: isAnyOverworldModalOpen(),
       partyCount: playerParty.length,
+      party: playerParty.map((p) => ({
+        speciesId: p.speciesId,
+        level: p.level,
+        hp: p.currentHp,
+        maxHp: p.stats.hp,
+        isEgg: !!p.isEgg,
+        totalPp: (p.moves || []).reduce((sum, m) => sum + (m.currentPp || 0), 0),
+        totalMaxPp: (p.moves || []).reduce((sum, m) => sum + (m.maxPp || 0), 0),
+      })),
       storyFlags: Array.from(storyFlags),
       npcs: map
         ? (npcsByMap[map.id] ?? [])
