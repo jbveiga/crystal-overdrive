@@ -55,7 +55,7 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("trainer_house_b1f_receptionist_0",7,1,"DOWN","teacher",D3,[D9]),
   ],
   "route_2": [
-    t("route_2_bug_catcher_0",10,45,"LEFT","bug_catcher","⚔️ ROB",["Rob: That was a great battle!"],"route_2_rob","Bug Catcher Rob",4,["ROB: Let's battle!"],[m("beedrill",32),m("butterfree",32)]),
+    t("route_2_bug_catcher_0",10,45,"LEFT","bug_catcher","⚔️ ROB",["Rob: That was a great battle!"],"route_2_rob","Bug Catcher Rob",5,["ROB: Let's battle!"],[m("beedrill",32),m("butterfree",32)]),
     t("route_2_bug_catcher_1",6,4,"DOWN","bug_catcher","⚔️ ED",["Ed: That was a great battle!"],"route_2_ed","Bug Catcher Ed",3,["ED: Let's battle!"],[m("beedrill",30),m("beedrill",30),m("beedrill",30)]),
     t("route_2_bug_catcher_2",0,40,"RIGHT","bug_catcher","⚔️ DOUG",["Doug: That was a great battle!"],"route_2_doug","Bug Catcher Doug",3,["DOUG: Let's battle!"],[m("ariados",34)]),
   ],
@@ -179,8 +179,8 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("fast_ship_cabins_se_sse_captains_cabin_gentleman_0",2,17,"RIGHT","fat_man","GENTLEMAN",undefined),
     n("fast_ship_cabins_se_sse_captains_cabin_twin_1",3,17,"DOWN","girl","TWIN",undefined),
     n("fast_ship_cabins_se_sse_captains_cabin_twin_2",2,25,"DOWN","girl","TWIN",undefined),
-    t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_3",5,6,"LEFT","fat_man","⚔️ COLIN",["Colin: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_colin","Pokefanm Colin",4,["COLIN: Let's battle!"],[m("delibird",32)]),
-    t("fast_ship_cabins_se_sse_captains_cabin_super_nerd_6",5,5,"LEFT","fat_man","⚔️ RODNEY",["Rodney: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_rodney","Psychic T Rodney",4,["RODNEY: Let's battle!"],[m("drowzee",29),m("hypno",33)]),
+    t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_3",5,6,"LEFT","fat_man","⚔️ COLIN",["Colin: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_colin","Pokefanm Colin",5,["COLIN: Let's battle!"],[m("delibird",32)]),
+    t("fast_ship_cabins_se_sse_captains_cabin_super_nerd_6",5,5,"LEFT","fat_man","⚔️ RODNEY",["Rodney: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_rodney","Psychic T Rodney",5,["RODNEY: Let's battle!"],[m("drowzee",29),m("hypno",33)]),
     t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_7",2,3,"DOWN","fat_man","⚔️ JEREMY",["Jeremy: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_jeremy","Pokefanm Jeremy",3,["JEREMY: Let's battle!"],[m("meowth",28),m("meowth",28),m("meowth",28)]),
     t("fast_ship_cabins_se_sse_captains_cabin_super_nerd_8",1,15,"DOWN","fat_man","⚔️ SHAWN",["Shawn: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_shawn","Super Nerd Shawn",2,["SHAWN: Let's battle!"],[m("magnemite",31),m("muk",33),m("magnemite",31)]),
   ],
@@ -221,7 +221,7 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
   "route_9": [
     t("route_9_youngster_0",23,11,"LEFT","boy","⚔️ DEAN",["Dean: That was a great battle!"],"route_9_dean","Camper Dean",3,["DEAN: Let's battle!"],[m("golduck",33),m("sandslash",31)]),
     t("route_9_lass_1",39,8,"DOWN","girl","⚔️ HEIDI",["Heidi: That was a great battle!"],"route_9_heidi","Picnicker Heidi",3,["HEIDI: Let's battle!"],[m("skiploom",32),m("skiploom",32)]),
-    t("route_9_youngster_2",11,4,"DOWN","boy","⚔️ SID",["Sid: That was a great battle!"],"route_9_sid","Camper Sid",4,["SID: Let's battle!"],[m("dugtrio",32),m("primeape",29),m("poliwrath",29)]),
+    t("route_9_youngster_2",11,4,"DOWN","boy","⚔️ SID",["Sid: That was a great battle!"],"route_9_sid","Camper Sid",5,["SID: Let's battle!"],[m("dugtrio",32),m("primeape",29),m("poliwrath",29)]),
     t("route_9_lass_3",12,15,"UP","girl","⚔️ EDNA",["Edna: That was a great battle!"],"route_9_edna","Picnicker Edna",1,["EDNA: Let's battle!"],[m("nidorina",30),m("raichu",34)]),
     t("route_9_pokefan_m_4",28,3,"RIGHT","fat_man","⚔️ TIM",["Tim: That was a great battle!"],"route_9_tim","Hiker Tim",2,["TIM: Let's battle!"],[m("graveler",31),m("graveler",31),m("graveler",31)]),
     t("route_9_pokefan_m_5",36,15,"RIGHT","fat_man","⚔️ SIDNEY",["Sidney: That was a great battle!"],"route_9_sidney","Hiker Sidney",4,["SIDNEY: Let's battle!"],[m("dugtrio",34),m("onix",32)]),

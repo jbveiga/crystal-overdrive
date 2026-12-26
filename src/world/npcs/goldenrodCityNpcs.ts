@@ -211,13 +211,13 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('lass_carrie', 9, 13, 'DOWN', 'lass', '👧 LASS CARRIE', 
+      makeNpc('lass_carrie', 9, 13, 'RIGHT', 'lass', '👧 LASS CARRIE', 
         ['Don’t underestimate our cute POKéMON!'],
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'lass_carrie',
           trainerName: 'Lass Carrie',
-          visionRange: 3,
+          visionRange: 4,
           challengePages: ['LASS CARRIE: You want to see WHITNEY? You have to get through me first!'],
           trainerPokemon: { speciesId: 'snubbull', level: 18, moves: ['scaryface', 'charm', 'bite', 'lick'] },
           trainerTeam: [
@@ -233,7 +233,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'lass_bridget',
           trainerName: 'Lass Bridget',
-          visionRange: 3,
+          visionRange: 1,
           challengePages: ['LASS BRIDGET: I like cute POKéMON! Do you like cute POKéMON too?'],
           trainerPokemon: { speciesId: 'jigglypuff', level: 15, moves: ['sing', 'pound', 'defensecurl'] },
           trainerTeam: [
@@ -486,7 +486,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'super_nerd_teru',
           trainerName: 'Super Nerd Teru',
-          visionRange: 3,
+          visionRange: 2,
           challengePages: ['SUPER NERD TERU: Do you consider type alignments in battle? Let me show you my electric calculation!'],
           trainerPokemon: { speciesId: 'magnemite', level: 7, moves: ['tackle', 'thundershock'] },
           trainerTeam: [
@@ -497,7 +497,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('pokemaniac_donald', 2, 6, 'UP', 'super_nerd', '🎒 POKÉMANIAC DONALD', 
+      makeNpc('pokemaniac_donald', 2, 6, 'RIGHT', 'super_nerd', '🎒 POKÉMANIAC DONALD', 
         ['SLOWPOKE may be slow, but its psychic power is immense!'],
         {
           action: 'TRAINER_BATTLE',
@@ -518,7 +518,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokemaniac_issac',
           trainerName: 'Pokémaniac Issac',
-          visionRange: 3,
+          visionRange: 2,
           challengePages: ['POKéMANIAC ISSAC: My POKéMON just got a haircut! I’ll show you how strong it is!'],
           trainerPokemon: { speciesId: 'lickitung', level: 12, moves: ['lick', 'supersonic', 'cut'] },
           trainerTeam: [{ speciesId: 'lickitung', level: 12, moves: ['lick', 'supersonic', 'cut'] }],

@@ -205,7 +205,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_wade',
           trainerName: 'Bug Catcher Wade',
-          visionRange: 4,
+          visionRange: 5,
           challengePages: [
             'BUG CATCHER WADE: I caught a bunch of POKéMON. Let me battle with you!',
           ],
@@ -397,7 +397,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_chow',
           trainerName: 'Sage Chow',
-          visionRange: 3,
+          visionRange: 4,
           challengePages: [
             'SAGE CHOW: We stand guard in this tower! Here, we express our gratitude to honor all POKéMON!',
           ],
@@ -423,7 +423,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_nico',
           trainerName: 'Sage Nico',
-          visionRange: 3,
+          visionRange: 4,
           challengePages: [
             'SAGE NICO: However hard we battle, the TOWER will stand strong!',
           ],
@@ -447,7 +447,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_edmond',
           trainerName: 'Sage Edmond',
-          visionRange: 3,
+          visionRange: 5,
           challengePages: [
             'SAGE EDMOND: …Sway like leaves in the wind… Let us battle!',
           ],

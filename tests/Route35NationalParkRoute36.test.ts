@@ -248,7 +248,8 @@ describe('Route 35, National Park & Route 36 Complete Package (TICKET-WORLD-ROUT
         const npc = r35Npcs.find((n) => n.id === tId);
         expect(npc, `Trainer ${tId} must exist on Route 35`).toBeDefined();
         expect(npc?.action).toBe('TRAINER_BATTLE');
-        expect(npc?.visionRange).toBeGreaterThanOrEqual(1);
+        // Original maps__Route35.asm: Bird Keeper Bryan has sight range 0 (must be approached and talked to).
+        expect(npc?.visionRange).toBeGreaterThanOrEqual(tId === 'bird_keeper_bryan' ? 0 : 1);
         expect(npc?.trainerTeam?.length).toBeGreaterThanOrEqual(1);
       }
     });

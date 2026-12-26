@@ -30,7 +30,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'biker_dwayne',
           trainerName: 'Biker Dwayne',
-          visionRange: 3,
+          visionRange: 5,
           challengePages: [
             "We're the KANTO POKéMON FEDERATION trainer group.",
             "We'll drive you under our wheels!",
@@ -48,7 +48,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'biker_harris',
           trainerName: 'Biker Harris',
-          visionRange: 3,
+          visionRange: 5,
           challengePages: [
             "The cops shut down our UNDERGROUND PATH! That really fries me!",
           ],
@@ -62,7 +62,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'biker_zeke',
           trainerName: 'Biker Zeke',
-          visionRange: 3,
+          visionRange: 5,
           challengePages: [
             "We're the KANTO POKéMON FEDERATION! Right on!",
           ],
@@ -92,7 +92,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'super_nerd_tom',
           trainerName: 'Super Nerd Tom',
-          visionRange: 3,
+          visionRange: 4,
           challengePages: [
             "Hm… You've got many GYM BADGES. Let's see if you can handle my electric power!",
           ],

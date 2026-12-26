@@ -23,7 +23,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_blake',
         trainerName: 'Cooltrainer Blake',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['BLAKE: You plan to challenge the POKéMON LEAGUE? Show me what you got!'],
         trainerPokemon: { speciesId: 'magneton', level: 33, moves: ['thunderbolt', 'supersonic', 'swift', 'screech'] },
         trainerTeam: [
@@ -38,7 +38,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_brian',
         trainerName: 'Cooltrainer Brian',
-        visionRange: 2,
+        visionRange: 4,
         challengePages: ['BRIAN: Only elite trainers make it past Tohjo Falls!'],
         trainerPokemon: { speciesId: 'sandslash', level: 35, moves: ['slash', 'poisonsting', 'sandattack', 'swift'] },
         trainerTeam: [
@@ -51,7 +51,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_reena',
         trainerName: 'Cooltrainer Reena',
-        visionRange: 2,
+        visionRange: 4,
         challengePages: ['REENA: You smell like fresh Johto air! Can your team stand against Kanto strength?'],
         trainerPokemon: { speciesId: 'starmie', level: 31, moves: ['watergun', 'rapidspin', 'recover', 'swift'] },
         trainerTeam: [
@@ -81,7 +81,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'psychic_gilbert',
         trainerName: 'Psychic Gilbert',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['GILBERT: I foresee... a battle between two determined souls!'],
         trainerPokemon: { speciesId: 'starmie', level: 30, moves: ['watergun', 'confusion', 'recover', 'swift'] },
         trainerTeam: [
@@ -96,7 +96,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'bird_keeper_jose',
         trainerName: 'Bird Keeper Jose',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['JOSE: Have you seen my prized Farfetch\'d? It can slice through gale winds!'],
         trainerPokemon: { speciesId: 'farfetchd', level: 34, moves: ['slash', 'swordsdance', 'agility', 'furycutter'] },
         trainerTeam: [
@@ -132,7 +132,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_gaven',
         trainerName: 'Cooltrainer Gaven',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['GAVEN: Balanced types make for an ironclad team!'],
         trainerPokemon: { speciesId: 'victreebel', level: 32, moves: ['wrap', 'toxic', 'acid', 'razorleaf'] },
         trainerTeam: [
@@ -147,7 +147,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_joyce',
         trainerName: 'Cooltrainer Joyce',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['JOYCE: My partners are ready to unleash full power!'],
         trainerPokemon: { speciesId: 'pikachu', level: 36, moves: ['quickattack', 'doubleteam', 'thunderbolt', 'thunder'] },
         trainerTeam: [
@@ -161,7 +161,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_beth',
         trainerName: 'Cooltrainer Beth',
-        visionRange: 2,
+        visionRange: 4,
         challengePages: ['BETH: My Rapidash runs faster than lightning on Route 26!'],
         trainerPokemon: { speciesId: 'rapidash', level: 36, moves: ['stomp', 'firespin', 'furyattack', 'agility'] },
         trainerTeam: [
@@ -187,7 +187,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'fisher_scott',
         trainerName: 'Fisher Scott',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['SCOTT: I fish in the sea right next to Route 26! Watch out for my catches!'],
         trainerPokemon: { speciesId: 'qwilfish', level: 30, moves: ['poisonsting', 'watergun', 'pinmissile', 'takedown'] },
         trainerTeam: [

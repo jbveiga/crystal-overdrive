@@ -96,7 +96,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_benny',
           trainerName: 'Bug Catcher Benny',
-          visionRange: 3,
+          visionRange: 2,
           challengePages: ['BUG CATCHER BENNY: Bug POKéMON evolve young. So they get stronger that much faster.'],
           trainerPokemon: { speciesId: 'weedle', level: 7, moves: ['poisonsting', 'stringshot'] },
           trainerTeam: [
@@ -106,7 +106,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('bug_catcher_al', 8, 8, 'LEFT', 'bug_catcher', '🐞 BUG CATCHER AL', 
+      makeNpc('bug_catcher_al', 8, 8, 'DOWN', 'bug_catcher', '🐞 BUG CATCHER AL', 
         ['You proved how tough you are…'],
         {
           action: 'TRAINER_BATTLE',
@@ -121,7 +121,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('bug_catcher_josh', 0, 2, 'RIGHT', 'bug_catcher', '🐞 BUG CATCHER JOSH', 
+      makeNpc('bug_catcher_josh', 0, 2, 'DOWN', 'bug_catcher', '🐞 BUG CATCHER JOSH', 
         ['Urrgggh!'],
         {
           action: 'TRAINER_BATTLE',
@@ -141,7 +141,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'twins_amy',
           trainerName: 'Twin Amy',
-          visionRange: 2,
+          visionRange: 1,
           challengePages: ["TWIN AMY: Hi! You want to see the LEADER? We come first!"],
           trainerPokemon: { speciesId: 'spinarak', level: 10 },
           trainerTeam: [
@@ -156,7 +156,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'twins_may',
           trainerName: 'Twin May',
-          visionRange: 2,
+          visionRange: 1,
           challengePages: ["TWIN MAY: Hi! You want to see the LEADER? We come first!"],
           trainerPokemon: { speciesId: 'ledyba', level: 10 },
           trainerTeam: [
@@ -315,7 +315,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'HEADBUTT_TUTOR_EVENT' }
       ),
-      makeNpc('bug_catcher_wayne', 12, 1, 'DOWN', 'bug_catcher', '🐛 BUG CATCHER WAYNE', 
+      makeNpc('bug_catcher_wayne', 12, 1, 'UP', 'bug_catcher', '🐛 BUG CATCHER WAYNE', 
         [
           "BUG CATCHER WAYNE: I found all kinds of neat bug POKéMON in these woods! Don't step on them!",
         ],
@@ -323,7 +323,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_wayne',
           trainerName: 'Bug Catcher Wayne',
-          visionRange: 2,
+          visionRange: 0,
           challengePages: ["BUG CATCHER WAYNE: Don't sneak up on me in the dark forest!"],
           trainerPokemon: { speciesId: 'ledyba', level: 8, moves: ['tackle', 'supersonic'] },
           trainerTeam: [

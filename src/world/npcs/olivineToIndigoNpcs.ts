@@ -175,7 +175,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'bird_keeper_theo',
         trainerName: 'Bird Keeper Theo',
-        visionRange: 2,
+        visionRange: 3,
         challengePages: ['THEO: The sea breeze from up high is perfect for Flying Pokémon!'],
         trainerPokemon: { speciesId: 'pidgey', level: 17, moves: ['tackle', 'sandattack', 'gust', 'quickattack'] },
         trainerTeam: [
@@ -190,7 +190,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         action: 'TRAINER_BATTLE',
         trainerId: 'sailor_terrell',
         trainerName: 'Sailor Terrell',
-        visionRange: 2,
+        visionRange: 1,
         challengePages: ['TERRELL: Sailor muscles never rest! Prepare yourself!'],
         trainerPokemon: { speciesId: 'poliwhirl', level: 20, moves: ['watergun', 'hypnosis', 'doubleslap'] },
         trainerTeam: [

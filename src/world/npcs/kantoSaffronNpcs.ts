@@ -171,6 +171,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_rebecca',
           trainerName: 'Medium Rebecca',
+          visionRange: 3,
           challengePages: ['The power of the unseen world flows through us!'],
           trainerTeam: [
             { speciesId: 'drowzee', level: 35, moves: ['hypnosis', 'dreameater', 'headbutt'] },
@@ -190,6 +191,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_franklin',
           trainerName: 'Psychic Franklin',
+          visionRange: 3,
           challengePages: ['Psychic power bends reality itself!'],
           trainerTeam: [
             { speciesId: 'kadabra', level: 37, moves: ['psybeam', 'recover', 'disable', 'confusion'] },
@@ -208,6 +210,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_doris',
           trainerName: 'Medium Doris',
+          visionRange: 2,
           challengePages: ['Foresight alone cannot win battles without pure resolve!'],
           trainerTeam: [
             { speciesId: 'slowpoke', level: 34, moves: ['confusion', 'watergun', 'growl', 'yawn'] },
@@ -227,6 +230,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_jared',
           trainerName: 'Psychic Jared',
+          visionRange: 2,
           challengePages: ['Teleporting pads will confuse any untrained challenger!'],
           trainerTeam: [
             { speciesId: 'mrmime', level: 32, moves: ['confusion', 'barrier', 'lightscreen'] },

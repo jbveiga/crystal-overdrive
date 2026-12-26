@@ -993,7 +993,7 @@
       "action": "TRAINER_BATTLE",
       "trainerId": "route_44_allen",
       "trainerName": "Cooltrainerm Allen",
-      "vision": 4,
+      "vision": 5,
       "challenge": [
         "ALLEN: Let's battle!"
       ],
@@ -1023,7 +1023,7 @@
       "action": "TRAINER_BATTLE",
       "trainerId": "route_44_cybil",
       "trainerName": "Cooltrainerf Cybil",
-      "vision": 4,
+      "vision": 5,
       "challenge": [
         "CYBIL: Let's battle!"
       ],
@@ -3740,7 +3740,7 @@
       "action": "TRAINER_BATTLE",
       "trainerId": "route_2_rob",
       "trainerName": "Bug Catcher Rob",
-      "vision": 4,
+      "vision": 5,
       "challenge": [
         "ROB: Let's battle!"
       ],
@@ -5060,7 +5060,7 @@
       "action": "TRAINER_BATTLE",
       "trainerId": "fast_ship_cabins_se_sse_captains_cabin_colin",
       "trainerName": "Pokefanm Colin",
-      "vision": 4,
+      "vision": 5,
       "challenge": [
         "COLIN: Let's battle!"
       ],
@@ -5084,7 +5084,7 @@
       "action": "TRAINER_BATTLE",
       "trainerId": "fast_ship_cabins_se_sse_captains_cabin_rodney",
       "trainerName": "Psychic T Rodney",
-      "vision": 4,
+      "vision": 5,
       "challenge": [
         "RODNEY: Let's battle!"
       ],
@@ -5708,7 +5708,7 @@
       "action": "TRAINER_BATTLE",
       "trainerId": "route_9_sid",
       "trainerName": "Camper Sid",
-      "vision": 4,
+      "vision": 5,
       "challenge": [
         "SID: Let's battle!"
       ],

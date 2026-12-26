@@ -88,6 +88,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
           action: 'VERMILION_GYM_TRAINER',
           trainerId: 'juggler_horton',
           trainerName: 'Juggler Horton',
+          visionRange: 4,
           challengePages: ['I may look like a clown, but my electric POKéMON are terrifyingly fast!'],
           trainerTeam: [
             { speciesId: 'electrode', level: 33, moves: ['screech', 'sonicboom', 'rollout', 'spark'] },
