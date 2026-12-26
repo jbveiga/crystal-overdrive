@@ -7,7 +7,7 @@
 1. **Missing original map events (64 left in baseline, mostly conditional/story):** `tests/world/originalMapEventsBaseline.json` still lists 64 missing entries—most notably Goldenrod Game Corner's 30 machine tiles (served from code instead of the map file), Tin Tower 1F (7), Ilex Forest (4), Elm's Lab starter-ball objects (3), Burned Tower 1F (2), and Whirl Island B1F Strength boulder `(23,26)` (blocked by layout).
 2. **Missing single-player original features & specials:** `BankOfMom`, Daisy's grooming, Bill's Grandfather, Poké Seer, Prof. Oak's PC rating, Diploma, Unown wall words, Shuckie return, room decorations, DST toggle, poison step flash/effect, Magnet Train animated ride, rooftop sale, bargain shop, and Buena's password tuning requirement.
 3. **Radio Tower / Pokégear Radio gaps:** No channel music tracks in `public/assets/audio/`, no encounter-rate effect from Pokémon March / Lullaby / Ruins of Alph radio, no Poké Flute wake from the radio itself, house radios do not play shows, and the Radio Tower quiz still shows invented frequencies.
-4. **World & puzzle blockers / layout differences:** Cianwood Gym boulders `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)` (need test exceptions), Whirl Island B1F boulder `(23,26)`, Cerulean Gym Rocket appearing before Power Plant restoration, S.S. Aqua gangway/arrival scripts, Dance Theater Kimono Girls sight range (2 instead of 0) and spinning, and hop tiles not being standable edge tiles.
+4. **World & puzzle blockers / layout differences:** Whirl Island B1F boulder `(23,26)` (non-blocking), S.S. Aqua gangway/arrival scripts, Dance Theater Kimono Girls sight range (2 instead of 0) and spinning, and hop tiles not being standable edge tiles.
 5. **Prize counters & marts:** Goldenrod TM counter is not the original menu; prize Pokémon lack nickname prompt / Pokédex entry screen; Cianwood Pharmacy and Mt. Moon gramps conditions are not modelled; Buyable Mail/Poké Doll/SlowpokeTail/TinyMushroom have no special use.
 6. **Swarms, trades & Magikarp measuring:** Phone rematches for Anthony/Arnie/Ralph are missing; only Forest's in-game trade lets you pick which Pokémon to trade; Magikarp DV-based length filtering is missing.
 7. **Encounters & animations:** Bug Contest long-grass 40% rate (uses 20%), ice-tile no-encounter check, missing field/battle animations, weather/screen effects, Ho-Oh/Lugia idle frame alternation, and Burned Tower earthquake/fall animation.
@@ -19,26 +19,20 @@
 
 ---
 
-## Blockers (triaged 2026-12-25)
+## Blockers (re-checked 2026-12-26, task 240)
 
-> Moved to the top from sections below (16 items). See [`docs/open-items-triage.md`](docs/open-items-triage.md) for the full 418-item table.
+> Of the 16 lines marked BLOCKER on 2026-12-25, **6 are fixed** (removed) and **10 are open but do not stop a player** (kept below). **Blockers left: 0.** Evidence: "Blocker re-check, task 240" in [`docs/open-items-triage.md`](docs/open-items-triage.md).
 
-- [ ] *(Replay: Hall of Fame to Red, 2026-12-24 (task 223))* Cerulean Gym's Rocket grunt is there before the Power Plant manager is met; the original unlocks him from `maps/PowerPlant.asm` (`clearevent EVENT_CERULEAN_GYM_ROCKET`).
-- [ ] *(Strength boulders, trainers and warehouse items, 2026-12-24)* Cianwood Gym boulders `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)`: they work (Chuck is reachable by pushing), but need a written test exception. `tests/world/cianwoodGymChuck.test.ts:55` pins 6 NPCs (would be 10), its line 72 sprite list has no `boulder`, and `tests/world/playthroughMortyToClair.test.ts:582` (story replay) fails because the replay does not push boulders.
 - [ ] *(Mission log flags audit, 2026-12-24)* Older saves cannot be backfilled for `dark_cave_cleared` (FLASH resets on leaving the cave) or `kurt_crafted_ball` (a collected order leaves no record): use FLASH in Dark Cave / collect another order. A first place in the contest is only recovered from the flag or the saved top-10 records.
 - [ ] *(Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24)* `whirl_island_b1f` is missing the original Strength boulder at `(23,26)` (`maps__WhirlIslandB1F.asm:68`); it sits in the same corridor, so adding it needs a reachability check with Strength.
 - [ ] *(Johto map events pass 3, 2026-12-23)* `fast_ship_1f_sailor_0` is kept at `(24, 2)` (original `FastShip1F.asm:310` has `(25, 2)`) because our engine does not yet run `FastShip1FEnterShipScript` to move the sailor aside on boarding; placing him at `(25, 2)` would softlock the player at warp `(25, 1)` (asserted by `tests/world/ssAquaAndVermilion.test.ts`).
-- [ ] *(Special outcome moves follow-ups, 2026-12-23)* When both sides faint at once, doubles follow `HandleEnemyMonFaint` (the player wins only with a Pokémon left); singles still gives the win to the attacker, and can then ask for a replacement against a fainted foe. Seen in the code, not reproduced.
 - [ ] *(Start menu & BUG button layout, 2026-12-19)* Modals mounted outside `#modal-container` inside `#overworld-hud-container` (`z-index: 10` stacking context, below `#github-report-issue-btn`'s `z-index: 50`) are not covered by the `#modal-container:has(...) ~ #github-report-issue-btn` CSS rule: `#rival-naming-modal` (`NamingModalUI.ts`, `z-index: 1000` trapped in `z-index: 10`), `#pokegear-modal` (`OverworldHUDTemplate.ts`), and `#starter-choice-modal` / `#pokecenter-heal-overlay` / `#field-rest-overlay` / `#pokemon-trade-overlay` (`OverworldCutsceneAndPokegearModals.ts`). (`#kyle-trade-confirm-modal` at `z-index: 95` on `document.body` and `#github-report-modal-card` at `z-index: 99` on `#ui-overlay` already paint above the button.)
 - [ ] *(Bag item visibility, 2026-12-23)* A save made inside a cave before task 090 has no remembered entrance, so the rope is refused until a cave or dungeon is entered again.
 - [ ] *(Corrupt & old save resilience audit, 2026-12-22)* Unwalkable-spawn fallback (known `mapId` where `(initialPlayerX, initialPlayerY)` is blocked) still falls back to `new_bark_town` `(13, 6)` without a dedicated toast message.
 - [ ] *(Kanto-west map events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon), 2026-12-23)* Oak's lab bookshelf 1,7 cannot be read: the assistant at 1,8 stands still here, and paces left and right in the original.
 - [ ] *(Second Johto map events pass, 2026-12-23)* (2026-12-24, confirmed open: `npcStoryVisibility.ts:71`.) `azalea_kurt` (Azalea Town 9,6) is never shown (`npcStoryVisibility` returns false for it); left as it was.
-- [ ] *(Johto map events pass 4, 2026-12-24)* **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified, they could seal corridors); Game Corner card tables; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
+- [ ] *(Johto map events pass 4, 2026-12-24)* (Not blocking: the walk-to-every-warp audit `tests/world/badgeStageWarpReachability.test.ts` treats Strength boulders as solid and still reaches every warp; Blackthorn and Cianwood Gym boulders are fixed.) **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified); Game Corner card tables; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
 - [ ] *(Johto map events pass 5, 2026-12-24 (task 185))* Cannot be walked up to: the three x=22 Electrodes, Raikou and Entei (walled off in our layout; the original layout was not compared); the second Route 30 Pokémon (hemmed in).
-- [ ] *(Cianwood & Blackthorn Gym Boulders (2026-12-24))* `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing and save-load unstuck check inside Cianwood Gym remain to be completed and verified. (Blackthorn Gym 2F boulder push & StoneTable puzzle fixed and verified 2026-12-25.)
-- [ ] *(Playthrough check: Blackthorn to the Hall of Fame, 2026-12-24)* Missing gate: the Underground switches open nothing; the walk to the warehouse never needs one. The original opens and shuts doors with them (`changeblock`s in `maps__GoldenrodUndergroundSwitchRoomEntrances.asm`).
-- [ ] *(Playthrough check: Blackthorn to the Hall of Fame, 2026-12-24)* Missing gate: Tohjo Falls is crossed with SURF alone; the original needs WATERFALL (HM07 and the RISINGBADGE). HM07 can be obtained but the route never asks for it.
 
 ---
 
@@ -952,6 +946,30 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Playthrough stops at "New Bark Town: leave the house by the front door" (screenshot `fail-6.png` in test-results/playthrough). Cause: the script's hard-coded walking (key-hold durations) does not reach the front door mat; no dead end seen in the game. Script weakness; fix by walking from map data or by a step-until-label loop.
 - [ ] Stages not yet scripted: Professor Elm's lab and the starter, Cherrygrove City, Violet City and the first badge, the Elite Four and Red. Nothing has been driven past the house exit yet.
 - [ ] The location label check reads the overworld HUD text; the house stage passed with it, the town stage did not reach it.
+
+## Browser playthrough Route 30 investigation & stages through Zephyr Badge, 2026-12-26 (scripts/browser-playthrough.cjs)
+- **Root cause of Route 30/31 stop:** Not a dead end in the game. Matches original Pokémon Crystal (`scripts/pokecrystal_raw/maps__Route30.asm:424-430`, `maps__Route30.blk` blocks `0x57`/`0x5a` at `y=24..25`, `maps__ElmsLab.asm:345`): before delivering the Mystery Egg (`EVENT_GAVE_MYSTERY_EGG_TO_ELM` / `EVENT_ROUTE_30_BATTLE`), `r30_battle_youngster` `(5,26)` and his two Pokémon `(5,25)`/`(5,24)` block the only non-ledge northbound tile `(5,25)` on the west fork. The east fork to Mr. Pokémon's House `(17,5)` is open (64 steps from `(7,53)`). After returning the Mystery Egg to Elm, the blockers clear and `(7,53) -> y=0` is open (76 steps).
+- **Script fix:** Updated `scripts/browser-playthrough.cjs` to follow the canonical Egg quest order, handle `#rival-naming-modal` (`#rival-confirm-btn`), fix battle key input (`f` -> `1` in `#battle-fight-menu` instead of `f` -> `Enter`), add `talkToNpc()`, and extend stages through Sprout Tower and Violet Gym (Zephyr Badge).
+- **Offline stage/path verification (live browser run not executed here; server start forbidden in this task):**
+  1. `boot` — scripted (unchanged)
+  2. `title: New Game starts the intro` — scripted (unchanged)
+  3. `intro: welcome, Pokémon reveal, gender, name, clock, shrink warp` — scripted (unchanged)
+  4. `bedroom: the overworld is drawn after the intro` — scripted (unchanged)
+  5. `house: walk to the stairs and go down to Player's House` — scripted (unchanged)
+  6. `New Bark Town: leave the house by the front door` — scripted (unchanged)
+  7. `Professor Elm's lab: enter Elm's lab` — scripted (unchanged)
+  8. `starter chosen (Elm's lab): pick Cyndaquil` — scripted (unchanged)
+  9. `Route 29: leave Elm's lab and walk west onto Route 29` — scripted (unchanged)
+  10. `Cherrygrove City: cross Route 29 west into Cherrygrove City` — scripted (unchanged)
+  11. `Route 30: walk north out of Cherrygrove City onto Route 30` — scripted (unchanged)
+  12. `Mr. Pokémon's House: take Route 30 east fork and get the Mystery Egg` — offline BFS PASS (64 steps)
+  13. `Elm's Lab (Egg delivered): return via Cherrygrove rival battle and deliver the Egg` — offline BFS PASS (Route 30 south: 68 steps)
+  14. `Route 31: return north past the cleared Route 30 west fork onto Route 31` — offline BFS PASS (76 steps)
+  15. `Violet City: cross Route 31 west through the gate into Violet City` — offline BFS PASS (Route 31 `(25,17)->(4,6..7)`: 52 steps; gate: 9 steps)
+  16. `Sprout Tower: climb to 3F, battle Elder Li, and return to Violet City` — offline BFS PASS (all floor legs verified: 39 / 13 / 13 / 23 / 15 / 12 steps)
+  17. `Zephyr Badge: enter Violet Gym and defeat Falkner` — offline BFS PASS (Violet City->Gym: 18 steps; Gym->Falkner adj: 19 steps)
+- [ ] Run `node scripts/browser-playthrough.cjs` against a fresh `dist/` build to confirm live browser execution of Stages 12–17 (including trainer battles against the Cherrygrove Rival, Elder Li, and Falkner).
+- [ ] Minor parity note: `youngster_mikey` in `src/world/npcs/newBarkToSproutTowerNpcs.ts:135` has `visionRange: 3`, while `scripts/pokecrystal_raw/maps__Route30.asm:426` has `1` (left unchanged).
 
 ## Shared experience among participants, 2026-12-25
 - [ ] Extras to confirm: an Exp. Share bench member (alive, not sent out against the foe) still gets half the full EXP and is not counted in the split, as before. The original's Exp. Share holders are counted in their own pass (divided by the number of holders). Kept as the game's Exp. Share mode, per the orchestrator's note.

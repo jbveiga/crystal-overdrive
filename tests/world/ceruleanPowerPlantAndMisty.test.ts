@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { MapData } from '../../src/types/game';
 import { createKantoCeruleanNpcs } from '../../src/world/npcs/kantoCeruleanNpcs';
+import { isNpcActiveForStoryFlags } from '../../src/world/npcs/npcStoryVisibility';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import {
   handlePowerPlantManager,
@@ -195,6 +196,15 @@ describe('TICKET-WORLD-POWER-PLANT-CERULEAN-MISTY-01: Cerulean City, Power Plant
   });
 
   describe('2. Power Plant Crisis Questline', () => {
+    it('keeps the Cerulean Gym Rocket away until the manager is met (maps/PowerPlant.asm clearevent EVENT_CERULEAN_GYM_ROCKET)', () => {
+      const npcs = createKantoCeruleanNpcs();
+      const manager = npcs.power_plant.find((n) => n.id === 'power_plant_manager')!;
+      const id = 'cerulean_gym_rocket_grunt';
+      expect(isNpcActiveForStoryFlags(id, mockContext.storyFlags)).toBe(false);
+      handlePowerPlantManager(manager, mockContext);
+      expect(isNpcActiveForStoryFlags(id, mockContext.storyFlags)).toBe(true);
+    });
+
     it('sets EVENT_LEARNED_ABOUT_MACHINE_PART when speaking to Power Plant Manager initially', () => {
       const npcs = createKantoCeruleanNpcs();
       const manager = npcs.power_plant.find((n) => n.id === 'power_plant_manager')!;
