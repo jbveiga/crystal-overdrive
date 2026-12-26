@@ -228,7 +228,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] The live browser check of the fall has not been performed yet.
 
 ## Burned Tower 1F holes & all-map WALL-warp audit, 2026-12-23
-- [ ] (2026-12-24, confirmed open: Goldenrod `(20,1)`, Mahogany `(3,13)` and the Saffron edge warps are still there.) **Remaining walkable warps on original `WALL` tiles (left untouched; existing tests assert them or they are `changeblock` doors):**
+- [ ] (2026-12-26: re-checked, still pinned by the tests named below, left as is.) (2026-12-24, confirmed open: Goldenrod `(20,1)`, Mahogany `(3,13)` and the Saffron edge warps are still there.) **Remaining walkable warps on original `WALL` tiles (left untouched; existing tests assert them or they are `changeblock` doors):**
   - Elite Four / Champion doors (intentional `changeblock` doors in original `.asm`): `wills_room (4..5,2)`, `kogas_room (4..5,2)`, `brunos_room (4..5,2)`, `karens_room (4..5,2)`, `lances_room (4..5,1)`.
   - `goldenrod_city (20,1)` -> `route_35_goldenrod_gate (5,7)` (original only has `(19,1)`; asserted by `tests/world/goldenrodExpansionAndGateFixes.test.ts:45-48`).
   - `mahogany_town (3,13)` -> `mahogany_poke_center (3,7)` (duplicate of `(15,13)`; asserted by `tests/bugfixes/githubIssues67And68.test.ts:61`).
@@ -250,7 +250,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
     - [ ] No live browser check yet.
     - [ ] **Extras to confirm**: counters that used the shared catalog still sell it below their original list (Potion, Super Potion, Antidote, Parlyz Heal, Awakening, Revive, the three Repels and the badge-gated balls, whichever the list lacks; this covers both Cherrygrove lists, Violet, Azalea, Goldenrod 2F, Olivine, Ecruteak, Blackthorn, Viridian, Pewter, Cerulean, Lavender, Vermilion, Celadon 2F–5F, Fuchsia, Saffron and Indigo Plateau); Cherrygrove therefore sells Poké Balls before the egg delivery while the trainer in the shop says they are out; Goldenrod 5F still sells Headbutt and Rock Smash before the gifts; the Celadon Game Corner coin clerk still opens the shared catalog.
     - [ ] Not rebuilt: rooftop sale (`rooftop_sale.asm`), bargain shop and Buena prize differences; the herb merchant keeps their one-item dialogue (same list); vending machines unchanged.
-    - [ ] Original conditions not modelled: the Cianwood pharmacy sells only after the Secret Potion here (the original also sells before Jasmine explains). (Mt. Moon gramps now switch by time of day, 2026-12-26.)
+    - [ ] Original conditions not modelled: the Cianwood pharmacy sells only after the Secret Potion here (the original also sells before Jasmine explains; 2026-12-26: not changed, `tests/world/perTownMarts.test.ts:251` asserts no list before the Secret Potion). (Mt. Moon gramps now switch by time of day, 2026-12-26.)
     - [ ] Mail, Poké Doll, SlowpokeTail and TinyMushroom can be bought but have no special use. The 2F/3F/5F screen titles are unchanged. No live browser check yet.
   - **`dance_theater.json` and `world_maps.json` disagree** (older than this task): the map file has `(1,3)` / `(10,3)` as walkable `0`, the bundle the game loads keeps the original one-way hop `4` (`ledgesMatchOriginalCollision.test.ts` asserts it). Running `scripts/build-world-maps.cjs` copies the `0` into the bundle and fails that test; fix the map file, or restore that entry after a rebuild.
   - **Encounter chance, still not as the original**: Bug Contest long grass is 40% (ours uses the 20% normal-grass value everywhere in National Park; the grid does not mark long grass); ice tiles should give no encounters (not checked). `scripts/build-tin-tower*.cjs` rewrite their maps without `encounterRates`: rerun `sync-encounter-rates.cjs` after them (the dataset test catches it).
@@ -449,7 +449,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Elm's aide Potion and one key per gift, 2026-12-23
 - [ ] Saves made before this keep both keys, so those players still count two. Saves may also hold a Lure or Ultra Ball under `items` (the Bag shows it; it cannot be thrown) or a Master Ball under `balls.master_ball` (not recognised in battle). Nothing was migrated or removed.
 - [ ] (2026-12-24, confirmed open: `OverworldTrainerSightAndTourController.ts:510`, `GoldenrodExpansionInteractions.ts:56`.) Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
-- [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does.
+- [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does. (2026-12-26: not changed; `tests/world/aidePotionAndSingleGifts.test.ts` asserts the aide stands on the player's column straight after the step, so walking it needs a written test exception.)
 - [x] Decided 2026-12-26: Giovanni's Master Ball (Celebi memory) removed. Saves that already got one keep it. (The RAINBOW WING hand-out at the Radio Tower was removed on 2026-12-23; see below.)
 - [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
 - [ ] (2026-12-24, confirmed open: `AzaleaAndRuinsQuestInteractions.ts:32`.) The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
@@ -607,7 +607,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Disruption, Steal, Pursuit & Baton Pass moves (2026-12-23)
 - [ ] (2026-12-26: screen/flag badges, greyed Disable and the singles Baton Pass picker are done.) Still open: in doubles the Baton Pass picker does not open (the double callback carries no target, so the next healthy Pokémon is picked); the picker opens when the move is chosen, whereas the original asks at the moment the move runs (`baton_pass.asm`), so a Baton Pass that fails or is blocked still asks; Spikes show on the foe card as `SPIKES` (an addition to the original's text-only feedback).
-- [ ] Smashed rocks are not saved: smash the square's rock after the dance, save and continue, and the rock is over the stone again. The original keeps it gone until the next map load.
+- [x] Checked 2026-12-26, no change needed: smashed rocks are not saved, and that matches the original. `RockSmashScript` only does `disappear LAST_TALKED` (no event flag), so a rock returns on the next map load, and continuing from a save loads the map. Here `resetBrokenRocksForMap` runs on every map entry (`OverworldWarpAndMapTransitionController.ts:53`); `tests/world/rockSmashInteractions.test.ts` covers the return on re-entry.
 - [ ] Dedicated rock sprite (`boulder.png` is reused) and rock-shatter overworld animation (`rock_smash 10`) are not wired; live browser visual verification has not been performed yet.
 
 ## Ruins of Alph item & word rooms, 2026-12-22
