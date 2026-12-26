@@ -56,6 +56,7 @@ import {
   applyStoryRecoveryFlags, filterInitialMapNpcs,
 } from './world/npcData';
 import { TrackedStoryFlagSet, ActiveNpcCache } from './world/ActiveNpcCache';
+import { setNpcTimeOfDayProvider } from './world/npcs/npcStoryVisibility';
 import { AdjacentMapPrefetcher } from './world/AdjacentMapPrefetcher';
 export { npcsByMap, createNpcsByMap, DAY_SIBLINGS, GUIDE_GENT_TOUR_LEGS, isNpcActiveForStoryFlags, applyMapNpcStoryMutations } from './world/npcData';
 import { syncGitHubIssues } from './sync/githubSync';
@@ -141,7 +142,8 @@ async function bootstrap() {
   applyStoryRecoveryFlags(storyFlags, defeatedTrainers, inventory);
   const stadiumArenaManager = new StadiumArenaManager();
   const lookupMap = (id: string) => mapManager.getMap(id);
-  const getActiveMapNpcs = (mapId: string): GridEntity[] => activeNpcCache.getActiveNpcs(mapId, npcsByMap[mapId], storyFlags, isNpcActiveForStoryFlags);
+  setNpcTimeOfDayProvider(() => gameClock.getTimeOfDay());
+  const getActiveMapNpcs =(mapId: string): GridEntity[] => activeNpcCache.getActiveNpcs(mapId, npcsByMap[mapId], storyFlags, isNpcActiveForStoryFlags);
   const detectChosenStarterSpecies = () => OverworldTrainerSightAndTourController.detectChosenStarterSpecies(storyFlags, playerParty, boxManager.flatten(), seenSpecies);
   const healPlayerParty = (playSound: boolean = true) => OverworldTrainerSightAndTourController.healParty(playerParty, playSound);
   const getCaughtSpeciesSet = () => {

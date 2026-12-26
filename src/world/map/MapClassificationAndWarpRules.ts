@@ -100,12 +100,17 @@ export function isOutdoorMap(mapId: string): boolean {
  * Checks whether a map ID represents a cave, well, tunnel, or subterranean interior.
  */
 export function isCaveMap(mapId: string): boolean {
-  return /cave|well|tunnel|burned_tower_b1f|whirl_island|ice_path|dragons_den|rock_tunnel|digletts_cave|mount_moon|victory_road|silver_cave|tohjo_falls/i.test(
-    mapId
+  if (NOT_CAVE_ENVIRONMENT.has(mapId)) return false;
+  return (
+    mapId === 'ilex_forest' ||
+    mapId.startsWith('mount_mortar') ||
+    /cave|well|tunnel|burned_tower_b1f|whirl_island|ice_path|dragons_den|rock_tunnel|digletts_cave|mount_moon|victory_road|silver_cave|tohjo_falls/i.test(
+      mapId
+    )
   );
 }
 
-// Outdoor, gate and indoor maps whose ids match the cave pattern above
+// Outdoor, gate and indoor maps whose ids match the cave pattern above (not `CAVE` in data/maps/maps.asm)
 const NOT_CAVE_ENVIRONMENT = new Set([
   'silver_cave_outside',
   'silver_cave_poke_center',
@@ -118,8 +123,7 @@ const NOT_CAVE_ENVIRONMENT = new Set([
  * Whether the Dusk Ball counts a map as a cave: `CAVE` environment in data/maps/maps.asm.
  */
 export function isDuskBallCave(mapId: string): boolean {
-  const isCave = isCaveMap(mapId) || mapId.startsWith('mount_mortar') || mapId === 'ilex_forest';
-  return isCave && !NOT_CAVE_ENVIRONMENT.has(mapId);
+  return isCaveMap(mapId);
 }
 
 /**
@@ -232,7 +236,9 @@ export function resolveWarpTransition(
   const targetOutdoor = isOutdoorMap(warp.targetMapId);
   const isEnteringIndoor = currentOutdoor && !targetOutdoor;
   const isExitingToOverworld = !currentOutdoor && targetOutdoor;
-  const isCave = isCaveMap(currentMap.id) || isCaveMap(warp.targetMapId);
+  // Ilex Forest is a CAVE environment but an outdoor map here: its gate warps keep the door landing.
+  const isCave =
+    (isCaveMap(currentMap.id) && !currentOutdoor) || (isCaveMap(warp.targetMapId) && !targetOutdoor);
   const isStairs = !isCave && !isEnteringIndoor && !isExitingToOverworld;
 
   let soundCue: WarpSoundCue = 'DOOR_ENTER';
