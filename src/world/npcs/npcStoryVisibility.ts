@@ -8,6 +8,24 @@
  */
 
 import { isRockBroken } from '../brokenRocks';
+import type { TimeOfDay } from '../../core/GameClock';
+
+// Unset (headless code, tests): time-gated people are not filtered.
+let timeOfDayProvider: (() => TimeOfDay) | null = null;
+
+/** main.ts points this at the game clock; maps re-read it on entry (resetMapNpcsToOrigin). */
+export function setNpcTimeOfDayProvider(provider: (() => TimeOfDay) | null): void {
+  timeOfDayProvider = provider;
+}
+
+// data/maps/maps' object_event time field (MountMoonGiftShop.asm): each person exists in one period only.
+export const NPC_TIME_OF_DAY: Readonly<Record<string, TimeOfDay>> = {
+  mount_moon_gift_shop_gramps_0: 'MORNING',
+  mount_moon_gift_shop_lass_2: 'MORNING',
+  mount_moon_gift_shop_gramps_1: 'DAY',
+  mount_moon_gift_shop_lass_3: 'DAY',
+};
+
 /**
  * Enforces single-presence rules so moving NPCs (e.g., Guide Gent, Kurt) are never
  * present in two locations simultaneously.
@@ -20,6 +38,9 @@ export function isNpcActiveForStoryFlags(
   if (isRockBroken(npcId)) {
     return false;
   }
+
+  const activeTime = NPC_TIME_OF_DAY[npcId];
+  if (activeTime && timeOfDayProvider && activeTime !== timeOfDayProvider()) return false;
 
   // Appears only with that visit's Clefairy dance (MountMoonCutscenes).
   if (npcId === 'mount_moon_square_rock_1') return !storyFlags.has('EVENT_MT_MOON_SQUARE_ROCK');
