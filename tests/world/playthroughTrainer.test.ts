@@ -156,6 +156,29 @@ describe('playthrough-trainer helpers', () => {
     });
   });
 
+  describe('findGrassPair picks the pair nearest to the entrance', () => {
+    // Entrances: where the player arrives from the town the stage trains next to.
+    const ENTRANCES = [
+      { mapId: 'route_30', x: 8, y: 53 },
+      { mapId: 'route_31', x: 4, y: 6 },
+      { mapId: 'route_33', x: 0, y: 8 },
+      { mapId: 'route_34', x: 8, y: 0 },
+    ];
+    it.each(ENTRANCES)('$mapId: pair is at least as close as the reading-order pair and is grass', ({ mapId, x, y }) => {
+      const map = JSON.parse(fs.readFileSync(path.join(ROOT, `public/assets/data/maps/${mapId}.json`), 'utf8'));
+      const near = findGrassPair(map, { x, y })!;
+      const first = findGrassPair(map)!;
+      const d = (p: { x: number; y: number }) => Math.abs(p.x - x) + Math.abs(p.y - y);
+      expect(d(near[0])).toBeLessThanOrEqual(d(first[0]));
+      for (const t of near) expect(map.collisionGrid[t.y * map.width + t.x]).toBe(2);
+    });
+    it('route_30: from the south entrance it avoids the far north-west strip', () => {
+      const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/maps/route_30.json'), 'utf8'));
+      const near = findGrassPair(map, { x: 8, y: 53 })!;
+      expect(near[0].y).toBeGreaterThan(40);
+    });
+  });
+
   describe('blackout detection & executeStageWithBlackoutRetry', () => {
     it('detects respawn towns as blackout maps when unexpected', () => {
       expect(isBlackoutMap('new_bark_town', 'cherrygrove_city', 'route_29')).toBe(true);
