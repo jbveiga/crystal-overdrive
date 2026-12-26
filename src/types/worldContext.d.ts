@@ -93,6 +93,7 @@ export interface OverworldTickerContext {
   player: GridEntity; mapManager: MapManager; overworldItemManager: OverworldItemManager; gameClock: GameClock;
   storyFlags: Set<string>; visitedMaps: Set<string>; roamingManager: RoamingManager; missionManager: MissionManager;
   itemfinderHUD: ItemfinderHUD; overworldHUD: OverworldHUD; audioManager: any; overworldRenderer: any;
+  lookupMap?: (id: string) => MapData | undefined; invalidateNpcCache?: (mapId: string) => void;
   getActiveMapNpcs: (mapId: string) => GridEntity[]; populateWorldNpcs: (map: MapData | null) => GridEntity[];
   handleMapTransition: (entity: GridEntity) => void; executeWarpTransition: (warp: any) => Promise<void>;
   runTrainerSightSequence: (trainer: GridEntity) => Promise<void>; triggerSlowpokeWellGruntIntercept: (grunt: GridEntity) => Promise<void>;

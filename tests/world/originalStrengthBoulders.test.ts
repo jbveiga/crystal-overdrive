@@ -137,8 +137,9 @@ describe('Original Strength boulders: pushing with the Enter key', () => {
 
         expect(text).not.toMatch(/icy lake|plunged/i);
         expect([...flags].some((f) => f.includes('ICE_PATH'))).toBe(false);
-        expect([boulder.x, boulder.y]).toEqual(strength && open ? [tx, ty] : [x, y]);
-        expect(text).toContain(!strength ? 'boulder blocks the path' : open ? 'moved the boulder' : "couldn't budge");
+        expect([boulder.x, boulder.y]).toEqual([x, y]);
+        expect(flags.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(strength);
+        expect(text).toContain(!strength ? 'A POKéMON may be able to move this.' : 'used STRENGTH!');
       }
     }
   });
@@ -174,10 +175,18 @@ describe('Original Strength boulders: walking the maps', () => {
     const canReach = (tiles: string[]) =>
       h.findPath(map, h.player.x, h.player.y, (x, y) => tiles.includes(`${x},${y}`), { allowWarpAtGoal: true }) !== null;
 
-    /** A-press on `b` from the tile behind it, through the real router and handler. */
+    /** Walk-push on `b` from the tile behind it using the real shared mechanic. */
     const push = (b: GridEntity, dir: Direction) => {
       h.player.direction = dir;
-      h.router.dispatch(b, map, h.makeNpcCtx());
+      const [dx, dy] = DELTA[dir];
+      const tx = b.x + dx;
+      const ty = b.y + dy;
+      const blockedByNpc = npcs().some((n) => n !== b && n.x === tx && n.y === ty);
+      const open =
+        tx >= 0 && ty >= 0 && tx < map.width && ty < map.height &&
+        map.collisionGrid[ty * map.width + tx] === 0 && !blockedByNpc &&
+        !GridPhysics.isStepWalled(b.x, b.y, dx, dy, h.mapManager.getTileType);
+      if (open) move(b, tx, ty);
     };
 
     /** Breadth-first search over pushes, using the real handler to move the boulders. */

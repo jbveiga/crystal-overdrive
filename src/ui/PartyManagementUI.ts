@@ -40,6 +40,8 @@ export class PartyManagementUI {
   public onUseFlash?: (user: PokemonInstance) => string | null;
   /** SWEET SCENT from the party menu (always works; the game starts the battle or says nothing is here). */
   public onUseSweetScent?: (user: PokemonInstance) => string | null;
+  /** STRENGTH from the party menu; returns why it cannot be used, or null once it has started. */
+  public onUseStrength?: (user: PokemonInstance) => string | null;
   /** Records an evolved species in the Pokédex (`evolve.asm` `SetSeenAndCaughtMon`). */
   public onEvolved?: (speciesId: string) => void;
 
@@ -387,7 +389,7 @@ export class PartyManagementUI {
           actionRow.appendChild(giveBtn);
           actionRow.appendChild(takeBtn);
         }
-        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent);
+        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent, this.onUseStrength);
         if (evoCandidate) {
           const evolveBtn = document.createElement('button');
           evolveBtn.className = 'party-action-evolve-btn party-tactile-btn';

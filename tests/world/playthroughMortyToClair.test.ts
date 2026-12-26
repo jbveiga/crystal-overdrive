@@ -357,19 +357,22 @@ describe('Playthrough: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Risi
           h.playerParty[0].moves.push({ moveId: 'strength', name: 'Strength', type: 'Normal', category: 'Physical', power: 80, accuracy: 100, pp: 15, maxPp: 15 } as any);
         }
         const cianwoodMap = h.mapManager.getCurrentMap()!;
-        const cianwoodNpcs = h.getActiveMapNpcs('cianwood_gym');
-        const pushBoulder = (id: string, dir: 'UP' | 'DOWN' | 'LEFT' | 'RIGHT') => {
-          const b = cianwoodNpcs.find((n) => n.id === id);
+        const pushBoulder = async (id: string, dir: 'UP' | 'DOWN' | 'LEFT' | 'RIGHT') => {
+          const b = h.getActiveMapNpcs('cianwood_gym').find((n) => n.id === id);
           if (!b) return;
           h.player.direction = dir;
-          h.router.dispatch(b, cianwoodMap, h.makeNpcCtx());
+          if (!h.storyFlags.has('BIKEFLAGS_STRENGTH_ACTIVE')) {
+            h.router.dispatch(b, cianwoodMap, h.makeNpcCtx());
+          }
+          await h.stepDir(dir);
+          h.activeNpcCache.invalidateAll();
         };
         await h.walkTo((x, y) => x === 3 && y === 8, 'boulder2_south');
-        pushBoulder('cianwood_gym_boulder_2', 'UP');
+        await pushBoulder('cianwood_gym_boulder_2', 'UP');
         await h.walkTo((x, y) => x === 5 && y === 8, 'boulder4_south');
-        pushBoulder('cianwood_gym_boulder_4', 'UP');
+        await pushBoulder('cianwood_gym_boulder_4', 'UP');
         await h.walkTo((x, y) => x === 5 && y === 7, 'boulder3_east');
-        pushBoulder('cianwood_gym_boulder_3', 'LEFT');
+        await pushBoulder('cianwood_gym_boulder_3', 'LEFT');
         const chuck = await h.talkToNpc('leader_chuck');
         note(`5b. Chuck battle: ${chuck} badges=${JSON.stringify(h.inventory.badges)}`);
         await h.warpTo('cianwood_city');

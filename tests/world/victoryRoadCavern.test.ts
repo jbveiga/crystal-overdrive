@@ -255,7 +255,7 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
     };
 
     handleVictoryRoadBoulder(b1, vrMap, ctx);
-    expect(openedDialogue[0]).toContain('A giant boulder blocks the path!');
+    expect(openedDialogue[0]).toContain('A POKéMON may be able to move this.');
     expect(b1.x).toBe(4);
     expect(b1.y).toBe(28);
   });
@@ -276,7 +276,7 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
     let toastMsg = '';
 
     const ctx: any = {
-      player: { x: 4, y: 29, direction: 'UP' }, // Player facing UP pushed boulder north: (4, 28) -> (4, 27)
+      player: { x: 4, y: 29, direction: 'UP' }, // Player facing UP activates Strength
       playerParty: [machop],
       inventory: { badges: ['plain'], tms: ['HM04'] },
       storyFlags,
@@ -292,9 +292,9 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
 
     handleVictoryRoadBoulder(b1, vrMap, ctx);
     expect(b1.x).toBe(4);
-    expect(b1.y).toBe(27);
-    expect(storyFlags.has('fixture_boulder_moved')).toBe(true);
-    expect(toastMsg).toContain('(4, 27)');
+    expect(b1.y).toBe(28);
+    expect(storyFlags.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
+    expect(toastMsg).toContain('Boulders may now be moved!');
   });
 
   it('14. handleVictoryRoadBoulder blocks push into impassable wall tiles', () => {
@@ -312,17 +312,17 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
       player: { x: 4, y: 27, direction: 'UP' }, // (4, 27) north is (4, 26) which is wall '#'
       playerParty: [machop],
       inventory: { badges: ['plain'], tms: ['HM04'] },
-      storyFlags: new Set<string>(),
+      storyFlags: new Set<string>(['BIKEFLAGS_STRENGTH_ACTIVE']),
       openDialogue: vi.fn((pages: string[]) => {
         dialogueOpened = pages;
       }),
     };
 
-    // Set boulder at (4, 26) where (4, 25) is wall
+    // Set boulder at (4, 26) where (4, 25) is wall: pressing A only repeats BouldersMoveText
     b1.x = 4;
     b1.y = 26;
     handleVictoryRoadBoulder(b1, vrMap, ctx);
-    expect(dialogueOpened[0]).toContain("couldn't budge the boulder");
+    expect(dialogueOpened[0]).toContain('Boulders may now be moved!');
     expect(b1.x).toBe(4);
     expect(b1.y).toBe(26);
   });

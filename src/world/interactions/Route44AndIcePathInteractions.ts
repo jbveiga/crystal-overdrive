@@ -12,56 +12,13 @@ import type {
   NpcInteractionRegistration,
 } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
-import { ModernHMHandler } from '../ModernHMHandler';
+import { handleStrengthBoulderInteract } from '../strengthBoulders';
 
 /**
  * 1. Ice Path B1F: Strength Boulder Drop Puzzle
- * Pushing a boulder into a cavern hole drops it down to B2F as an ice-sliding stopper.
+ * Delegates to the shared AskStrengthScript handler; boulders fall into their StoneTable holes when walked into.
  */
-export const handleStrengthBoulderDrop: NpcInteractionHandler = (targetNpc, currentMap, ctx) => {
-  const strCheck = ModernHMHandler.canUseStrength(
-    ctx.playerParty,
-    ctx.inventory,
-    ctx.storyFlags
-  );
-
-  const boulderId = targetNpc?.id || 'ice_path_b1f_boulder_1';
-  const numMatch = boulderId.match(/\d+$/);
-  const boulderNum = numMatch ? numMatch[0] : '1';
-  const eventFlag = `EVENT_BOULDER_IN_ICE_PATH_${boulderNum}`;
-
-  if (!strCheck.canUse) {
-    ctx.openDialogue(
-      [
-        'A giant boulder rests beside the cavern abyss!',
-        strCheck.missingReason ||
-          'A POKéMON with STRENGTH and the PLAIN BADGE from Goldenrod Gym could shove it into the hole.',
-      ],
-      '🪨 BOULDER'
-    );
-    return true;
-  }
-
-  const user = strCheck.userPokemon || strCheck.compatiblePokemon || ctx.playerParty[0];
-  const userName = user ? user.nickname || user.speciesId.toUpperCase() : ctx.playerName;
-
-  BattleAudio.playOverworldSound('RUSTLE');
-  ctx.openDialogue(
-    [
-      `${userName}'s STRENGTH moved the boulder!`,
-      'The massive rock plunged through the hole into the icy lake on the floor below!',
-    ],
-    '🪨 BOULDER',
-    () => {
-      ctx.storyFlags.add(eventFlag);
-      BattleAudio.playOverworldSound('KEY_ITEM');
-      ctx.showToast(`🪨 Dropped boulder #${boulderNum} to B2F!`);
-      if (currentMap) ctx.renderMap?.(currentMap);
-      ctx.saveCurrentGame();
-    }
-  );
-  return true;
-};
+export const handleStrengthBoulderDrop: NpcInteractionHandler = handleStrengthBoulderInteract;
 
 /**
  * 2. Ice Path 1F: HM07 Waterfall Discovery

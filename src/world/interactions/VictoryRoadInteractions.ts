@@ -15,13 +15,13 @@
  */
 
 import type { MapData } from '../../types/game';
-import { GridPhysics, type GridEntity } from '../GridPhysics';
+import type { GridEntity } from '../GridPhysics';
 import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import type { NpcInteractionContext } from '../../types/worldContext';
 import type { PokemonInstance } from '../../types/pokemon';
-import { ModernHMHandler } from '../ModernHMHandler';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { getRivalTeamSpecs, resolvePlayerStarter } from '../../battle/RivalTeams';
+import { handleStrengthBoulderInteract } from '../strengthBoulders';
 
 // ============================================================================
 // 1. Types & Dialogue Constants
@@ -133,76 +133,7 @@ export const handleVictoryRoadRival: NpcInteractionHandler = (
 // 4. Strength Boulder Pusher Handler
 // ============================================================================
 
-export const handleVictoryRoadBoulder: NpcInteractionHandler = (
-  targetNpc: GridEntity,
-  currentMap: MapData,
-  ctx: NpcInteractionContext
-) => {
-  const openDialogue = ctx.openDialogue || (ctx as any).overworldHUD?.openDialogue?.bind((ctx as any).overworldHUD);
-  const showToast = ctx.showToast || (ctx as any).overworldHUD?.showToast?.bind((ctx as any).overworldHUD);
-  const strCheck = ModernHMHandler.canUseStrength(ctx.playerParty, ctx.inventory, ctx.storyFlags);
-
-  if (!strCheck.canUse) {
-    openDialogue?.(
-      [
-        'A giant boulder blocks the path!',
-        strCheck.missingReason || 'A POKéMON with STRENGTH could shove it aside with the PLAIN BADGE.',
-      ],
-      '🪨 BOULDER'
-    );
-    return true;
-  }
-
-  const user = strCheck.userPokemon || strCheck.compatiblePokemon || ctx.playerParty[0];
-  const userName = user ? user.nickname || user.speciesId.toUpperCase() : ctx.playerName;
-
-  const playerDir = ctx.player?.direction || 'UP';
-  let dx = 0;
-  let dy = 0;
-  if (playerDir === 'UP') dy = -1;
-  else if (playerDir === 'DOWN') dy = 1;
-  else if (playerDir === 'LEFT') dx = -1;
-  else if (playerDir === 'RIGHT') dx = 1;
-
-  const targetX = targetNpc.x + dx;
-  const targetY = targetNpc.y + dy;
-
-  const isOutOfBounds = targetX < 0 || targetX >= currentMap.width || targetY < 0 || targetY >= currentMap.height;
-  const tileCollision = !isOutOfBounds ? currentMap.collisionGrid[targetY * currentMap.width + targetX] : 1;
-  const isOccupiedByNpc = (ctx.npcsByMap?.[currentMap.id] || []).some(
-    (n) => n.id !== targetNpc.id && n.x === targetX && n.y === targetY
-  );
-
-  const lookup = ctx.mapManager?.getTileType;
-  const isWalled = !!lookup && GridPhysics.isStepWalled(targetNpc.x, targetNpc.y, dx, dy, lookup);
-
-  if (isOutOfBounds || tileCollision !== 0 || isWalled || isOccupiedByNpc) {
-    BattleAudio.playOverworldSound('BUMP');
-    openDialogue?.([`${userName}'s STRENGTH couldn't budge the boulder in that direction!`], '🪨 BOULDER');
-    return true;
-  }
-
-  targetNpc.x = targetX;
-  targetNpc.y = targetY;
-  targetNpc.gridX = targetX;
-  targetNpc.gridY = targetY;
-  targetNpc.targetX = targetX;
-  targetNpc.targetY = targetY;
-  targetNpc.renderX = targetX;
-  targetNpc.renderY = targetY;
-
-  ctx.storyFlags.add(`${targetNpc.id}_moved`);
-
-  BattleAudio.playOverworldSound('RUSTLE');
-  openDialogue?.([`${userName}'s STRENGTH moved the boulder!`], '🪨 BOULDER', () => {
-    BattleAudio.playOverworldSound('KEY_ITEM');
-    showToast?.(`🪨 Moved boulder to (${targetX}, ${targetY})!`);
-    if (currentMap) ctx.renderMap?.(currentMap);
-    ctx.saveCurrentGame?.();
-  });
-
-  return true;
-};
+export const handleVictoryRoadBoulder: NpcInteractionHandler = handleStrengthBoulderInteract;
 
 // ============================================================================
 // 5. Victory Road Delegated Step Interceptor

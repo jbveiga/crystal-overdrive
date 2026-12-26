@@ -118,7 +118,7 @@ describe('Strength boulders: every boulder of the original, pushed with the Ente
     }
   });
 
-  it.each(Object.entries(HOLES))('%s: pushed onto its own hole it falls and its flag is set; one tile short it does not', (id, [hx, hy, flag]) => {
+  it.each(Object.entries(HOLES))('%s: A activates Strength (does not teleport into hole)', (id, [hx, hy, flag]) => {
     const mapId = 'blackthorn_gym_2f';
     const map = loadMap(mapId);
     const dir = DIRS.find((d) => map.collisionGrid[(hy - DELTA[d][1]) * map.width + hx - DELTA[d][0]] === 0)!;
@@ -128,11 +128,12 @@ describe('Strength boulders: every boulder of the original, pushed with the Ente
     Object.assign(boulder, { x: sx, y: sy, gridX: sx, gridY: sy, targetX: sx, targetY: sy, renderX: sx, renderY: sy });
     const flags = new Set<string>();
     press(map, npcs, boulder, dir, true, flags);
-    expect([boulder.x, boulder.y]).toEqual([hx, hy]);
-    expect(flags.has(flag)).toBe(true);
+    expect([boulder.x, boulder.y]).toEqual([sx, sy]);
+    expect(flags.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
+    expect(flags.has(flag)).toBe(false);
   });
 
-  it.each(BOULDERS)('$mapId ($x, $y): refuses without Strength, moves (or falls into its hole) with it, from every side', ({ mapId, x, y }) => {
+  it.each(BOULDERS)('$mapId ($x, $y): A prompts or activates Strength without moving per press, from every side', ({ mapId, x, y }) => {
     const map = loadMap(mapId);
     for (const dir of DIRS) {
       for (const strength of [false, true]) {
@@ -140,23 +141,15 @@ describe('Strength boulders: every boulder of the original, pushed with the Ente
         const boulder = npcs.find((n) => n.x === x && n.y === y && n.spriteType === 'boulder')!;
         expect(boulder, `${mapId} ${x},${y}`).toBeTruthy();
         const flags = new Set<string>();
-        const [dx, dy] = DELTA[dir];
-        const tx = x + dx;
-        const ty = y + dy;
-        const { text, mapManager } = press(map, npcs, boulder, dir, strength, flags);
-        const blockedByNpc = npcs.some((n) => n !== boulder && n.x === tx && n.y === ty);
-        const open =
-          tx >= 0 && ty >= 0 && tx < map.width && ty < map.height &&
-          map.collisionGrid[ty * map.width + tx] === 0 && !blockedByNpc &&
-          !GridPhysics.isStepWalled(x, y, dx, dy, mapManager.getTileType);
-        const hole = HOLES[boulder.id];
-        const falls = !!hole && open && hole[0] === tx && hole[1] === ty;
+        const { text } = press(map, npcs, boulder, dir, strength, flags);
 
         const where = `${mapId} ${x},${y} ${dir} strength=${strength}`;
-        expect([boulder.x, boulder.y], where).toEqual(strength && open ? [tx, ty] : [x, y]);
-        expect(text, where).toContain(!strength ? 'STRENGTH' : open ? 'moved the boulder' : "couldn't budge");
+        expect([boulder.x, boulder.y], where).toEqual([x, y]);
+        expect(flags.has('BIKEFLAGS_STRENGTH_ACTIVE'), where).toBe(strength);
+        expect(text, where).toContain(!strength ? 'A POKéMON may be able to move this.' : 'used STRENGTH!');
         expect(text, where).not.toMatch(/plunged|icy lake/i);
-        if (hole) expect(flags.has(hole[2]), where).toBe(strength && falls);
+        const hole = HOLES[boulder.id];
+        if (hole) expect(flags.has(hole[2]), where).toBe(false);
       }
     }
   });

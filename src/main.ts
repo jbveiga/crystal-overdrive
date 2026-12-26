@@ -9,6 +9,7 @@
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
 import { useFlashFromParty } from './world/caveLighting';
+import { useStrengthFromParty } from './world/strengthBoulders';
 import { useSweetScentFromParty } from './world/sweetScent';
 import { eventBus } from './core/EventBus';
 import { AssetManifestQueue } from './core/AssetManifestQueue';
@@ -284,6 +285,7 @@ async function bootstrap() {
   const partyUI = new PartyManagementUI('modal-container', playerParty, saveCurrentGame, inventory);
   partyUI.onEvolved = bagUI.fieldHooks.onEvolved;
   partyUI.onUseFlash = (u) => useFlashFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
+  partyUI.onUseStrength = (u) => useStrengthFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
   partyUI.onUseSweetScent = (u) => useSweetScentFromParty(u, {
     getCurrentMap: () => mapManager.getCurrentMap(), getPlayerTileType: () => mapManager.getTileType(player.x, player.y),
     getTimeOfDay: () => gameClock.getTimeOfDay(), storyFlags,
@@ -472,6 +474,7 @@ async function bootstrap() {
     isSurfEnabled: () => mapManager.isSurfEnabled(), openDeptElevatorModal,
     dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers,
     buildTrainerTeamInstances, npcsByMap,
+    lookupMap, invalidateNpcCache: (id: string) => activeNpcCache.invalidate(id),
   };
   const getTickerContext = (): typeof cachedTickerContext => {
     cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty; cachedTickerContext.playerName = playerName;
