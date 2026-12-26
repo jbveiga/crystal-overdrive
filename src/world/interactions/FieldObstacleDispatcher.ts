@@ -31,6 +31,7 @@ import {
   type UndergroundSwitchId,
 } from '../undergroundSwitchDoors';
 import { formatLength, magikarpRecord } from '../magikarpLength';
+import { getHouseRadioLines, HOUSE_RADIO_MAPS } from '../radio/radioEffects';
 import { resolveCutReplacementTile, handleOverworldItemsAndHMObstacles } from './FieldCutRockAndWaterDispatcher';
 
 export class FieldObstacleDispatcher {
@@ -616,6 +617,15 @@ export class FieldObstacleDispatcher {
         const record = magikarpRecord(ctx.storyFlags);
         ctx.openDialogue([...bgEvent.pages, 'CURRENT RECORD', `${formatLength(record.inches)} caught by ${record.holder}`], bgEvent.speaker);
         return true;
+      }
+
+      // House radios (`Radio1Script` / `Radio2Script` in `engine/events/std_scripts.asm`).
+      if (HOUSE_RADIO_MAPS[currentMap.id] && bgEvent.speaker?.includes('RADIO') && ctx.getRadioContext) {
+        const showLines = getHouseRadioLines(currentMap.id, ctx.getRadioContext());
+        if (showLines.length > 0) {
+          ctx.openDialogue(showLines, bgEvent.speaker);
+          return true;
+        }
       }
 
       ctx.openDialogue(bgEvent.pages.map((p) => p.replace('{PLAYER}', ctx.playerName)), bgEvent.speaker, () => {

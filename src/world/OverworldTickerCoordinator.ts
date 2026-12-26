@@ -28,6 +28,7 @@ import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcSte
 import { advanceGoldenrodDeptStoreB1FLayout } from './goldenrodDeptStoreB1F';
 import { applyStepFriendship } from '../core/friendship';
 import { getCaveLighting } from './caveLighting';
+import { getRadioEncounterMultiplier } from './radio/radioEffects';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -481,6 +482,14 @@ export class OverworldTickerCoordinator {
             } else {
               const roamer = latestMap ? roamingManager.getActiveRoamerOnRoute(latestMap.id) : undefined;
               const isBugContestActive = Boolean(bugContestManager?.state?.isActive);
+              const activeRadioStation = overworldHUD.getActiveRadioStation?.() ?? null;
+              const radioEncounterMultiplier =
+                activeRadioStation === null
+                  ? 1
+                  : getRadioEncounterMultiplier(
+                      activeRadioStation,
+                      typeof gameClock.getDayOfWeek === 'function' ? gameClock.getDayOfWeek() : new Date().getDay()
+                    );
               const encounter = mapManager.rollWildEncounter(
                 tileType,
                 roamer?.speciesId,
@@ -488,7 +497,8 @@ export class OverworldTickerCoordinator {
                 currentTimeOfDay,
                 isBugContestActive,
                 partyHasCleanseTag(playerParty),
-                storyFlags
+                storyFlags,
+                radioEncounterMultiplier
               );
 
               if (encounter) {

@@ -12,7 +12,7 @@ import { eventBus } from '../core/EventBus';
 import { OverworldTouchAndKeyController } from './hud/OverworldTouchAndKeyController';
 import { OverworldCutsceneAndPokegearModals } from './hud/OverworldCutsceneAndPokegearModals';
 import type { HealMachinePlayer } from './hud/OverworldCutsceneAndPokegearModals';
-import type { RadioContext } from '../world/radio/radioStations';
+import type { RadioContext, StationId } from '../world/radio/radioStations';
 import { OverworldDialogueChoiceController } from './hud/OverworldDialogueChoiceController';
 import { getOverworldHudTemplateHtml, getOverworldHudResponsiveStyles } from './OverworldHUDTemplate';
 import { updateRouteNameBanner } from './OverworldSignpostBanner';
@@ -590,6 +590,10 @@ export class OverworldHUD {
 
   public setRadioContext(context: () => RadioContext): void {
     this.cutsceneModals.setRadioContext(context);
+  }
+
+  public getActiveRadioStation(): StationId | null {
+    return this.cutsceneModals.getActiveRadioStation();
   }
 
   public openPokegear(): void {

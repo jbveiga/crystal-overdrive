@@ -576,7 +576,8 @@ export class MapManager {
     timeOfDay?: 'MORNING' | 'DAY' | 'NIGHT',
     isBugContestActive: boolean = false,
     hasCleanseTag: boolean = false,
-    storyFlags?: ReadonlySet<string>
+    storyFlags?: ReadonlySet<string>,
+    radioEncounterMultiplier: number = 1
   ): WildEncounterResult | null {
     // A swarm replaces the map's whole land table, rate included (engine/overworld/wildmons.asm).
     let currentMap = this.currentMap;
@@ -614,6 +615,7 @@ export class MapManager {
       },
       isBugContestActive,
       hasCleanseTag,
+      radioEncounterMultiplier,
     });
   }
 

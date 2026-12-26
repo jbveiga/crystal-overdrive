@@ -8,7 +8,7 @@
  */
 
 import type { RoamerState } from '../../types/game';
-import type { RadioContext } from '../../world/radio/radioStations';
+import type { RadioContext, StationId } from '../../world/radio/radioStations';
 import { PokegearRadioPanel } from './PokegearRadioPanel';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
@@ -41,6 +41,10 @@ export class OverworldCutsceneAndPokegearModals {
 
   public setRadioContext(context: () => RadioContext): void {
     this.getRadio().setContext(context);
+  }
+
+  public getActiveRadioStation(): StationId | null {
+    return this.radio?.getActiveStationId() ?? null;
   }
 
   private getRadio(): PokegearRadioPanel {

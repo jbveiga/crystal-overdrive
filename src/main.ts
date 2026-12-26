@@ -22,7 +22,8 @@ import { BattleHUD } from './ui/BattleHUD';
 import { StadiumArenaManager } from './battle/StadiumArenaManager';
 import { PokemonFactory } from './battle/PokemonFactory';
 import { BattleSessionController } from './battle/BattleSessionController';
-import { handleFishingRodUse } from './world/interactions';
+import { handleFishingRodUse, handleSleepingSnorlaxAwakening } from './world/interactions';
+import { isNearSleepingSnorlax, isPokeFlutePlaying } from './world/radio/radioEffects';
 import type {
   BattleSessionContext, FieldObstacleContext, NpcInteractionContext,
   TriggerBattleOptions, OverworldTransitionContext, OverworldTrainerSightContext, OverworldTickerContext,
@@ -311,10 +312,20 @@ async function bootstrap() {
     isModalOpen: isAnyOverworldModalOpen,
   });
   overworldHUD = hud.overworldHUD;
-  overworldHUD.setRadioContext(() => ({
+  const getRadioContext = () => ({
     mapId: mapManager.getCurrentMap()?.id ?? initialMapId, hour: gameClock.getSimulatedHour() ?? new Date().getHours(), weekday: gameClock.getDayOfWeek(),
     date: new Date(), flags: storyFlags, badgeCount: inventory.badges.length, caughtSpecies, save: () => void saveCurrentGame(),
-  }));
+    onTune: (stationId: import('./world/radio/radioStations').StationId | null) => {
+      if (!isPokeFlutePlaying(stationId) || storyFlags.has('snorlax_cleared') || storyFlags.has('EVENT_FOUGHT_SNORLAX')) return;
+      const mapId = mapManager.getCurrentMap()?.id ?? '';
+      const snorlax = getActiveMapNpcs(mapId).find((n) => n.id === 'vermilion_city_snorlax');
+      if (snorlax && isNearSleepingSnorlax(mapId, player.x, player.y, snorlax)) {
+        overworldHUD.closePokegear();
+        handleSleepingSnorlaxAwakening(snorlax, getNpcInteractionContext());
+      }
+    },
+  });
+  overworldHUD.setRadioContext(getRadioContext);
   const { flushBootLoadToast } = hud;
   window.updateLoaderProgress?.(40, 'Mounting overworld engine...');
   const canvasContainer = (document.getElementById('canvas-container') || document.getElementById('game-container') || document.body) as HTMLElement;
@@ -476,6 +487,7 @@ async function bootstrap() {
     isItemfinderActive: () => itemfinderHUD.isActive(),
     openDeptElevatorModal,
     executeWarpTransition,
+    getRadioContext,
   });
   const getNpcInteractionContext = (): NpcInteractionContext => ({
     playerName, playerTrainerId, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
