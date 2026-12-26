@@ -519,6 +519,8 @@ async function bootstrap() {
     openRadioTowerQuizModal: (cb) => { radioTowerQuizUI.open({ onComplete: cb.onComplete, onClose: () => {} }); },
     openKurtCraftingModal: (cb) => modalRegistry.openKurtCraftingModal(getApricornCount, deductApricorn, cb),
     openKyleTradeModal: (cb) => modalRegistry.openKyleTradeModal(cb),
+    openDiplomaModal: (opts) => modalRegistry.openDiplomaModal(opts),
+    getPlayTimeSeconds: () => playTimeSeconds,
     shakeScreen,
     mountBugContestHUD: (b, t) => bugContestHUD.mount(b, t), destroyBugContestHUD: () => bugContestHUD.destroy(),
     executeWarpTransition, triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,

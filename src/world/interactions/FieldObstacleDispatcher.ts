@@ -11,6 +11,7 @@ import type { MapData } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { toSpeciesId } from '../../core/speciesId';
+import { getUnownWordForChamber } from '../../core/unownWords';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
@@ -38,12 +39,7 @@ export class FieldObstacleDispatcher {
   /**
    * Helper to resolve the correct walkable ground tile beneath a cut tree.
    */
-  public static resolveCutReplacementTile(
-    map: MapData,
-    tileX: number,
-    tileY: number,
-    currentTile?: string
-  ): string {
+  public static resolveCutReplacementTile(map: MapData, tileX: number, tileY: number, currentTile?: string): string {
     return resolveCutReplacementTile(map, tileX, tileY, currentTile);
   }
 
@@ -54,12 +50,7 @@ export class FieldObstacleDispatcher {
    *
    * @returns true if an interaction was executed, false otherwise.
    */
-  public static handleFieldAndBgInteraction(
-    ctx: FieldObstacleContext,
-    currentMap: MapData,
-    facingX: number,
-    facingY: number
-  ): boolean {
+  public static handleFieldAndBgInteraction(ctx: FieldObstacleContext, currentMap: MapData, facingX: number, facingY: number): boolean {
     // Dept Store Elevator Interaction Trigger
     if (
       ((currentMap.id.startsWith('goldenrod_dept_store_') &&
@@ -435,7 +426,11 @@ export class FieldObstacleDispatcher {
               );
               return true;
             }
-            ctx.openDialogue([...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "E - S - C - A - P - E"', 'The wall seems to be waiting for an item associated with "ESCAPE"…'], '📜 ANCIENT INSCRIPTION');
+            ctx.openDialogue(
+              [...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "E - S - C - A - P - E"', 'The wall seems to be waiting for an item associated with "ESCAPE"…'],
+              '📜 ANCIENT INSCRIPTION',
+              () => { const w = getUnownWordForChamber(currentMap.id); if (w) ctx.openUnownWordsModal?.(w.word); }
+            );
             return true;
           }
 
@@ -463,7 +458,11 @@ export class FieldObstacleDispatcher {
               );
               return true;
             }
-            ctx.openDialogue([...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "W - A - T - E - R"', 'The wall seems to be waiting for a source of ancient "WATER"…'], '📜 ANCIENT INSCRIPTION');
+            ctx.openDialogue(
+              [...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "W - A - T - E - R"', 'The wall seems to be waiting for a source of ancient "WATER"…'],
+              '📜 ANCIENT INSCRIPTION',
+              () => { const w = getUnownWordForChamber(currentMap.id); if (w) ctx.openUnownWordsModal?.(w.word); }
+            );
             return true;
           }
 
@@ -491,7 +490,11 @@ export class FieldObstacleDispatcher {
               );
               return true;
             }
-            ctx.openDialogue([...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "L - I - G - H - T"', 'The wall seems to be waiting for a radiant beam of "LIGHT"…'], '📜 ANCIENT INSCRIPTION');
+            ctx.openDialogue(
+              [...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "L - I - G - H - T"', 'The wall seems to be waiting for a radiant beam of "LIGHT"…'],
+              '📜 ANCIENT INSCRIPTION',
+              () => { const w = getUnownWordForChamber(currentMap.id); if (w) ctx.openUnownWordsModal?.(w.word); }
+            );
             return true;
           }
 
@@ -519,7 +522,11 @@ export class FieldObstacleDispatcher {
               );
               return true;
             }
-            ctx.openDialogue([...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "H - O - - - O - H"', 'The wall seems to be waiting for the majestic presence of "HO-OH"…'], '📜 ANCIENT INSCRIPTION');
+            ctx.openDialogue(
+              [...chamber.inscription, 'Carved beneath the text are mysterious UNOWN glyphs: "H - O - - - O - H"', 'The wall seems to be waiting for the majestic presence of "HO-OH"…'],
+              '📜 ANCIENT INSCRIPTION',
+              () => { const w = getUnownWordForChamber(currentMap.id); if (w) ctx.openUnownWordsModal?.(w.word); }
+            );
             return true;
           }
 

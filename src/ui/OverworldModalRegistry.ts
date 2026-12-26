@@ -16,6 +16,8 @@ import { RadioTowerQuizUI } from './RadioTowerQuizUI';
 import { hasRadioCard } from '../world/radio/radioStations';
 import { SlotMachineUI } from './SlotMachineUI';
 import { CardFlipUI } from './CardFlipUI';
+import { UnownWordsModalUI } from './UnownWordsModalUI';
+import { DiplomaModalUI, type DiplomaModalOptions } from './DiplomaModalUI';
 import { BugContestSpecimenSwapModal } from './BugContestSpecimenSwapModal';
 import { StartMenuUI } from './StartMenuUI';
 import { mountGitHubReportButton } from './BugReportModal';
@@ -86,6 +88,8 @@ export class OverworldModalRegistry {
   public startMenuUI!: StartMenuUI;
   public readonly slotMachineUI: SlotMachineUI;
   public readonly cardFlipUI: CardFlipUI;
+  public readonly unownWordsModalUI: UnownWordsModalUI;
+  public readonly diplomaModalUI: DiplomaModalUI;
 
   public readonly boxManagementUI = {
     isOpen: () => this._boxManagementUI?.isOpen() ?? false,
@@ -127,6 +131,8 @@ export class OverworldModalRegistry {
   constructor(private params: OverworldModalRegistryParams) {
     this.slotMachineUI = new SlotMachineUI(params.containerId || 'modal-container');
     this.cardFlipUI = new CardFlipUI(params.containerId || 'modal-container');
+    this.unownWordsModalUI = new UnownWordsModalUI(params.containerId || 'modal-container');
+    this.diplomaModalUI = new DiplomaModalUI(params.containerId || 'modal-container');
     this.initStartMenu();
   }
 
@@ -134,9 +140,14 @@ export class OverworldModalRegistry {
   public fieldModals() {
     return {
       openRuinsPuzzleModal: (cb: Parameters<RuinsPuzzleModalUI['open']>[0]) => this.ruinsPuzzleModalUI.open(cb),
+      openUnownWordsModal: (word: string, onClose?: () => void) => this.unownWordsModalUI.open(word, onClose),
       openSlotMachine: (lucky: boolean) => this.openSlotMachine(lucky),
       openCardFlip: () => this.openCardFlip(),
     };
+  }
+
+  public openDiplomaModal(options: DiplomaModalOptions): void {
+    this.diplomaModalUI.open(options);
   }
 
   /** The MENU button on a Game Corner game or at Kurt's: true when it was theirs. */

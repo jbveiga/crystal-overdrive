@@ -336,11 +336,11 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           } else if (nextFed === 5) {
             pages.push('MILTANK became quite healthy!');
           }
-          BattleAudio.playCry('miltank');
+          BattleAudio.playSlowCry('miltank');
           ctx.openDialogue(pages, targetNpc.speaker, () => { ctx.saveCurrentGame(); });
           return true;
         }
-        BattleAudio.playCry('miltank');
+        BattleAudio.playSlowCry('miltank');
         ctx.openDialogue(
           [
             'MILTANK: …Moo… (Its cry is weak… It needs sweet BERRIES to recover!)',
@@ -499,6 +499,7 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           return true;
         }
 
+        BattleAudio.playSlowCry('ampharos');
         ctx.openDialogue([
           'JASMINE: …Amphy used to shine so brightly to guide ships across the dark sea…',
           "It is so weak and feverish… I will not leave its side until it gets better.",

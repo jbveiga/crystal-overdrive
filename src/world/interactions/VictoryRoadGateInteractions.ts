@@ -14,6 +14,7 @@ import type {
   NpcInteractionRegistration,
 } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { buildProfOaksPcBootResult, OAK_PC_TEXT } from '../../core/profOaksPc';
 
 export interface VictoryRoadGateStepContext {
   player: GridEntity;
@@ -245,35 +246,45 @@ export function getVictoryRoadGateInteractions(): NpcInteractionRegistration[] {
       npcIds: ['oaks_lab_oak'],
       handler: (targetNpc, _map, ctx) => {
         const speaker = targetNpc.speaker || '🔬 PROF. OAK';
+        const runDexRating = (introPages: string[], afterRating?: () => void) => {
+          const seenCount = ctx.seenSpecies?.size ?? 0;
+          const caughtCount = ctx.caughtSpecies?.size ?? 0;
+          const { pages: ratingPages } = buildProfOaksPcBootResult(seenCount, caughtCount);
+          BattleAudio.playOverworldSound('FANFARE');
+          ctx.openDialogue(
+            [...introPages, OAK_PC_TEXT.labDexCheck, ...ratingPages, OAK_PC_TEXT.labGoodbye],
+            speaker,
+            afterRating
+          );
+        };
         if (ctx.storyFlags.has('mt_silver_cleared')) {
-          ctx.openDialogue(['OAK: You have my full clearance for MT. SILVER. Good luck up there!'], speaker);
+          runDexRating(['OAK: You have my full clearance for MT. SILVER. Good luck up there!']);
           return true;
         }
         if (!ctx.storyFlags.has('champion_defeated')) {
-          ctx.openDialogue(
-            ['OAK: Ah, GOLD! How is your POKéDEX coming along?', 'Become the POKéMON LEAGUE CHAMPION and collect all 16 GYM BADGES, and I may have something special for you.'],
-            speaker
-          );
+          runDexRating([
+            `OAK: Ah, ${ctx.playerName || 'GOLD'}! It's good of you to come all this way to KANTO.`,
+            'Become the POKéMON LEAGUE CHAMPION and collect all 16 GYM BADGES, and I may have something special for you.',
+          ]);
           return true;
         }
         if (!checkHasAllSixteenBadges(ctx.inventory.badges, ctx.storyFlags)) {
           const have = (ctx.inventory.badges || []).length;
-          ctx.openDialogue(
-            ['OAK: Remarkable, you are the CHAMPION! But MT. SILVER is perilous.', `I can only grant clearance to a trainer with all 16 GYM BADGES from JOHTO and KANTO. You have ${Math.min(have, 16)} so far.`],
-            speaker
-          );
+          runDexRating([
+            'OAK: Remarkable, you are the CHAMPION! But MT. SILVER is perilous.',
+            `I can only grant clearance to a trainer with all 16 GYM BADGES from JOHTO and KANTO. You have ${Math.min(have, 16)} so far.`,
+          ]);
           return true;
         }
         ctx.storyFlags.add('mt_silver_cleared');
         BattleAudio.playOverworldSound('KEY_ITEM');
         ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
-        ctx.openDialogue(
+        runDexRating(
           [
             'OAK: Eight badges from JOHTO... and eight from KANTO! Magnificent!',
             'You have proven yourself in both regions. I will notify the guard at ROUTE 28.',
             'MT. SILVER is now open to you. Its wild POKéMON are the strongest in the world. Be careful!',
           ],
-          speaker,
           () => {
             ctx.saveCurrentGame?.();
             ctx.showToast?.('🏔️ Prof. Oak cleared you for Mt. Silver!');

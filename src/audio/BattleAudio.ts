@@ -63,6 +63,19 @@ export class BattleAudio {
    * Plays a synthesized 8-bit/16-bit electronic Pokémon cry deterministic to speciesId
    */
   public static playCry(speciesId: string, isFaint: boolean = false): void {
+    this.playCryInternal(speciesId, isFaint ? 'faint' : 'normal');
+  }
+
+  /**
+   * Plays a slowed, lower-pitched Pokémon cry for weak/sick Pokémon (PlaySlowCry).
+   * Source: scripts/pokecrystal_raw/engine__events__play_slow_cry.asm
+   * (pitch offset -$140, length offset +$60).
+   */
+  public static playSlowCry(speciesId: string): void {
+    this.playCryInternal(speciesId, 'slow');
+  }
+
+  private static playCryInternal(speciesId: string, mode: 'normal' | 'faint' | 'slow'): void {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -72,20 +85,28 @@ export class BattleAudio {
       hash = (hash * 31 + speciesId.charCodeAt(i)) & 0xffff;
     }
 
-    const baseFreq = 260 + (hash % 320);
-    const modFreq = 180 + ((hash >> 4) % 280);
+    const rawBaseFreq = 260 + (hash % 320);
+    const rawModFreq = 180 + ((hash >> 4) % 280);
+    const pitchScale = mode === 'slow' ? 0.65 : 1.0;
+    const baseFreq = rawBaseFreq * pitchScale;
+    const modFreq = rawModFreq * pitchScale;
     const now = ctx.currentTime;
-    const duration = isFaint ? 0.42 : 0.32;
+    const duration = mode === 'faint' ? 0.42 : mode === 'slow' ? 0.54 : 0.32;
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     this.bindAutoDisconnect(osc, gain);
     osc.type = 'square';
 
-    if (isFaint) {
+    if (mode === 'faint') {
       osc.frequency.setValueAtTime(baseFreq, now);
       osc.frequency.linearRampToValueAtTime(baseFreq * 0.65, now + duration * 0.5);
       osc.frequency.linearRampToValueAtTime(baseFreq * 0.35, now + duration);
+    } else if (mode === 'slow') {
+      osc.frequency.setValueAtTime(baseFreq * 0.85, now);
+      osc.frequency.linearRampToValueAtTime(modFreq * 1.1, now + duration * 0.25);
+      osc.frequency.linearRampToValueAtTime(baseFreq * 0.9, now + duration * 0.6);
+      osc.frequency.linearRampToValueAtTime(modFreq * 0.72, now + duration);
     } else {
       osc.frequency.setValueAtTime(baseFreq * 0.85, now);
       osc.frequency.setValueAtTime(modFreq * 1.25, now + 0.06);
