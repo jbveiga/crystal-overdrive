@@ -53,6 +53,7 @@ export interface OverworldModalRegistryParams {
   seenSpecies: Set<string>;
   playerName: string;
   getPlayerName?: () => string;
+  getPlayerTrainerId?: () => number;
   initialMapId: string;
   getCaughtSpeciesSet: () => Set<string>;
   getPlayTimeSeconds: () => number;
@@ -311,7 +312,7 @@ export class OverworldModalRegistry {
       onDeposit: (pkmn) => {
         if (pkmn.isEgg) return false;
         if (playerParty.length <= 1) return false;
-        const slotIdx = dayCareManager.deposit(pkmn);
+        const slotIdx = dayCareManager.deposit(pkmn, this.params.getPlayerTrainerId?.());
         if (slotIdx >= 0) {
           const idx = playerParty.indexOf(pkmn);
           if (idx >= 0) playerParty.splice(idx, 1);

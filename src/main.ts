@@ -297,7 +297,7 @@ async function bootstrap() {
     dayCareManager, kurtCraftingManager, bugContestManager, stadiumArenaManager, audioManager, gameClock, gameOptions,
     displayThemeManager, mapManager, missionManager, roamingManager, overworldItemManager, inventory,
     playerParty, storyFlags, visitedMaps, seenSpecies, playerName, initialMapId, getCaughtSpeciesSet,
-    getPlayerName: () => playerName,
+    getPlayerName: () => playerName, getPlayerTrainerId: () => playerTrainerId,
     getPlayTimeSeconds: () => playTimeSeconds, getOverworldHUD: () => overworldHUD,
     getPartyUI: () => partyUI, getBagUI: () => bagUI, getMissionLogUI: () => missionLogUI,
     getNamingModalUI: () => namingModalUI, saveCurrentGame, saveManager, launchStadiumChallenge,
