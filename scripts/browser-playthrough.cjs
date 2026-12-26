@@ -33,6 +33,7 @@ const {
   formatDiagnostics,
   checkDeadline,
   runWithHardTimeout,
+  collectVisibleOpenUiIds,
 } = require('./playthrough-diagnostics.cjs');
 
 const BOOT_LINE = '100% playable & booted';
@@ -96,15 +97,8 @@ async function reportStageFailure(name, err, started, log) {
   if (currentPage) {
     const dbg = await readDebug(currentPage).catch(() => null);
     if (dbg) {
-      // Ids of visible modal/menu/battle elements: what the game was waiting for
-      dbg.openUi = await currentPage
-        .evaluate(() =>
-          Array.from(document.querySelectorAll('[id]'))
-            .filter((el) => /modal|menu|battle|dialog|evolution/i.test(el.id) && getComputedStyle(el).display !== 'none')
-            .map((el) => el.id)
-            .slice(0, 12)
-        )
-        .catch(() => []);
+      // Ids of actually visible modal/menu/battle elements (skip descendants of display:none ancestors)
+      dbg.openUi = await currentPage.evaluate(collectVisibleOpenUiIds).catch(() => []);
     }
     detail += ` ${formatDiagnostics(dbg, keyTracker.getRecent())}`;
     await currentPage.screenshot({ path: path.join(OUT, `fail-${log.length + 1}.png`) }).catch(() => {});

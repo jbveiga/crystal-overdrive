@@ -10,6 +10,7 @@ import { resolveLocationId } from '../../world/townMapData';
 import type { ExpShareMode, PokemonInstance } from '../../types/game';
 import type { BattleSessionContext } from '../../types/gameContext';
 import { PokemonFactory, type PartyExpAward } from '../PokemonFactory';
+import { BattleSessionDebug } from './BattleSessionDebug';
 
 /**
  * Awards one fainted foe at once, as core.asm UpdateBattleStateAndExperienceAfterEnemyFaint does.
@@ -40,10 +41,13 @@ export async function awardExperienceForFaintedFoe(
   for (const award of awards) {
     if (!award.isActiveBattler && !award.isParticipant) continue;
     const member = award.pokemon;
-    await ctx.battleHUD.showMessage(
-      award.isCapped
-        ? `🧢 ${member.nickname} is at the level cap (Lv. ${award.levelCap})! Received 1 EXP.`
-        : `${member.nickname} gained ${award.expAwarded} EXP. Points!`
+    await BattleSessionDebug.awaitStep(
+      `exp.showMessage:${member.nickname}`,
+      ctx.battleHUD.showMessage(
+        award.isCapped
+          ? `🧢 ${member.nickname} is at the level cap (Lv. ${award.levelCap})! Received 1 EXP.`
+          : `${member.nickname} gained ${award.expAwarded} EXP. Points!`
+      )
     );
     if (!award.isActiveBattler) continue;
     ctx.battleHUD.updateExp(member);
@@ -94,7 +98,10 @@ async function levelUp(
       continue;
     }
     // Prompt to forget an existing move or decline
-    const chosenIdx = await ctx.battleHUD.promptMoveForget(member, newMoveData);
+    const chosenIdx = await BattleSessionDebug.awaitStep(
+      `hud.promptMoveForget:${newMoveData.id}`,
+      ctx.battleHUD.promptMoveForget(member, newMoveData)
+    );
     if (chosenIdx !== null && chosenIdx >= 0 && chosenIdx < 4) {
       const forgottenData = PokemonFactory.getMoveData(member.moves[chosenIdx].moveId);
       member.moves[chosenIdx] = learned;

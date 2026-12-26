@@ -82,6 +82,12 @@ describe('playthrough-diagnostics helpers', () => {
     expect(text).toContain('pos=(10,10)');
     expect(text).toContain('lastKeys=[ArrowUp,Enter]');
     expect(text).toContain('nearestNpcs=[sage_neal@(11,11):d2,sage_troy@(8,8):d4');
+
+    const battleText = diag.formatDiagnostics(
+      { ...dbg, gameState: 'BATTLE', battle: { active: true, turn: 1, awaiting: 'renderer.animateAttack(Normal/Physical)', lastError: null, lastMessages: ['Cyndaquil used Tackle!'] } },
+      ['f', '1', 'Enter']
+    );
+    expect(battleText).toContain('awaiting:renderer.animateAttack(Normal/Physical)');
   });
 
   it('checkDeadline throws only after deadline passes', () => {
