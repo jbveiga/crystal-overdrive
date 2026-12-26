@@ -27,6 +27,7 @@ export interface DayCareState {
   slot2: DayCareSlot | null;
   hasEgg: boolean;
   eggSpeciesId?: string;
+  eggMoves?: string[];
   stepCounter: number;
 }
 
@@ -43,6 +44,7 @@ export class DayCareManager {
   private slot2: DayCareSlot | null = null;
   private hasEgg: boolean = false;
   private eggSpeciesId?: string;
+  private eggMoves?: string[];
   private stepCounter: number = 0;
 
   constructor(initialState?: DayCareState | null) {
@@ -67,9 +69,22 @@ export class DayCareManager {
     return this.eggSpeciesId;
   }
 
-  public setEggReady(ready: boolean, speciesId?: string): void {
+  public setEggReady(ready: boolean, speciesId?: string, eggMoves?: string[]): void {
     this.hasEgg = ready;
     this.eggSpeciesId = speciesId;
+    if (!ready) {
+      this.eggMoves = undefined;
+    } else if (eggMoves) {
+      this.eggMoves = [...eggMoves];
+    } else if (speciesId && this.slot1 && this.slot2) {
+      this.eggMoves = DayCareManager.resolveEggMoveIds(
+        speciesId,
+        this.slot1.pokemon,
+        this.slot2.pokemon
+      );
+    } else {
+      this.eggMoves = undefined;
+    }
   }
 
   /**
@@ -285,6 +300,11 @@ export class DayCareManager {
         if (Math.random() < chance) {
           this.hasEgg = true;
           this.eggSpeciesId = DayCareManager.rollEggSpecies(this.slot1.pokemon, this.slot2.pokemon);
+          this.eggMoves = DayCareManager.resolveEggMoveIds(
+            this.eggSpeciesId,
+            this.slot1.pokemon,
+            this.slot2.pokemon
+          );
         }
       }
     }
@@ -390,9 +410,13 @@ export class DayCareManager {
   public collectEgg(): PokemonInstance | null {
     if (!this.hasEgg) return null;
     const species = this.eggSpeciesId || 'pichu';
+    const savedMoves = this.eggMoves;
     this.hasEgg = false;
     this.eggSpeciesId = undefined;
-    const moveIds = DayCareManager.resolveEggMoveIds(species, this.slot1?.pokemon, this.slot2?.pokemon);
+    this.eggMoves = undefined;
+    const moveIds =
+      savedMoves ??
+      DayCareManager.resolveEggMoveIds(species, this.slot1?.pokemon, this.slot2?.pokemon);
     return {
       ...PokemonFactory.createEgg(species, 256),
       moves: PokemonFactory.create(species, PokemonFactory.EGG_LEVEL, moveIds).moves,
@@ -405,6 +429,7 @@ export class DayCareManager {
       slot2: this.slot2 ? { ...this.slot2, pokemon: { ...this.slot2.pokemon } } : null,
       hasEgg: this.hasEgg,
       eggSpeciesId: this.eggSpeciesId,
+      ...(this.eggMoves ? { eggMoves: [...this.eggMoves] } : {}),
       stepCounter: this.stepCounter,
     };
   }
@@ -415,6 +440,7 @@ export class DayCareManager {
     this.slot2 = state.slot2 ? { ...state.slot2, pokemon: { ...state.slot2.pokemon } } : null;
     this.hasEgg = Boolean(state.hasEgg);
     this.eggSpeciesId = state.eggSpeciesId;
+    this.eggMoves = Array.isArray(state.eggMoves) ? [...state.eggMoves] : undefined;
     this.stepCounter = state.stepCounter || 0;
     for (const slot of [this.slot1, this.slot2]) if (slot) ensureGender(slot.pokemon);
   }

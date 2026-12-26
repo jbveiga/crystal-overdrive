@@ -174,7 +174,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the 14 added signs and 5 fixed hidden items has not been performed yet (verified via Vitest + `FieldObstacleDispatcher` / `OverworldItemManager`).
 
 ## Move Deleter and Move Tutor, 2026-12-24
-- [ ] The tutor reads the weekday from the system clock, not `GameClock`'s simulated day.
 - [ ] The Move Deleter keeps its earlier stand-in sprite and `SUPER NERD` name tag; the original sprite is `SPRITE_SUPER_NERD`.
 - [ ] Not checked in a live browser (tutor walk into the Game Corner, menus with six party members on a small screen). Original sounds `SFX_MOVE_DELETED`, `SFX_WRONG` and `SFX_TRANSACTION` have stand-ins.
 
@@ -503,9 +502,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Egg hatch species name & moves, 2026-12-23
 - [ ] Day Care: `.CheckDVs` (matching Defense and Special DVs block breeding) is not applied, as the game has no DVs.
-- [ ] Day Care: compatibility strength compares the Pokémon `uid` where the original compares Original Trainer IDs. Every pair therefore counts as different trainers: one species reads "very well" instead of "along", and two species never read "don't seem to like each other much".
+- [ ] Day Care: compatibility strength compares the Pokémon `uid` where the original compares Original Trainer IDs (`engine/pokemon/breeding.asm:62-84`). Changing it to `otId` is blocked without a written exception because `tests/Route34DayCare.test.ts:495-511` sets `uid` to test same/different OT and `tests/world/dayCareLifecycle.test.ts:77,82-83` expects two `PokemonFactory.create('pikachu', 10)` (both missing `otId`) to return tier 3 (`'very well'`).
 - [ ] Day Care: an Egg already waiting in a save from before the gender rule is kept, even if that pair could no longer breed.
-- [ ] A parent withdrawn before the Egg is collected leaves it with level-5 moves only (the pending Egg is not cancelled).
 - [ ] Live browser check of the Day Care gender rule has not been performed.
 - [ ] Live browser verification of hatching a Day-Care egg, Togepi egg, and Odd Egg has not been performed yet.
 
