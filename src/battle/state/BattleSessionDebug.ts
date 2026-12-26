@@ -9,25 +9,50 @@ export interface BattleDebugSnapshot {
   turn: number;
   /** Last HUD messages shown (newest last). */
   lastMessages: string[];
+  /** Label of the promise the battle session is currently awaiting (null when idle or waiting for input). */
+  awaiting: string | null;
   /** Why the session was forced back to the overworld, when an error was caught. */
   lastError: string | null;
 }
 
 const MAX_MESSAGES = 8;
-const snapshot: BattleDebugSnapshot = { active: false, turn: 0, lastMessages: [], lastError: null };
+const snapshot: BattleDebugSnapshot = {
+  active: false,
+  turn: 0,
+  lastMessages: [],
+  awaiting: null,
+  lastError: null,
+};
 
 export const BattleSessionDebug = {
   begin(): void {
     snapshot.active = true;
     snapshot.turn = 0;
     snapshot.lastMessages = [];
+    snapshot.awaiting = null;
     snapshot.lastError = null;
   },
   end(): void {
     snapshot.active = false;
+    snapshot.awaiting = null;
   },
   setTurn(turn: number): void {
     snapshot.turn = turn;
+  },
+  setAwaiting(label: string | null): void {
+    snapshot.awaiting = label;
+  },
+  /** Tracks what promise the battle code is awaiting until it settles. */
+  async awaitStep<T>(label: string, promise: Promise<T>): Promise<T> {
+    const prev = snapshot.awaiting;
+    snapshot.awaiting = label;
+    try {
+      return await promise;
+    } finally {
+      if (snapshot.awaiting === label) {
+        snapshot.awaiting = prev;
+      }
+    }
   },
   message(text: string): void {
     snapshot.lastMessages.push(text);

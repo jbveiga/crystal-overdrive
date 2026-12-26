@@ -20,12 +20,12 @@ export async function runTutorialBattle(
   ctx.battleRenderer.setSpeedMultiplier(ctx.gameClock.battleSpeed);
   ctx.battleHUD.updateSpeedDisplay(ctx.gameClock.battleSpeed);
   const demoPlayerPokemon = PokemonFactory.create('rattata', 5);
-  await ctx.battleRenderer.startBattle(demoPlayerPokemon, opponentPokemon);
-  await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
-  await ctx.battleHUD.showMessage('DUDE threw a POKé BALL!');
-  const ballGraphic = await ctx.battleRenderer.animateThrowBall('poke-ball');
-  if (ballGraphic) await ctx.battleRenderer.animateShake(ballGraphic, 3, true);
-  await ctx.battleHUD.showMessage(`Gotcha! ${opponentPokemon.nickname} was caught!`);
+  await BattleSessionDebug.awaitStep('tutorial.startBattle', ctx.battleRenderer.startBattle(demoPlayerPokemon, opponentPokemon));
+  await BattleSessionDebug.awaitStep('tutorial.showMessage(appear)', ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`));
+  await BattleSessionDebug.awaitStep('tutorial.showMessage(throw)', ctx.battleHUD.showMessage('DUDE threw a POKé BALL!'));
+  const ballGraphic = await BattleSessionDebug.awaitStep('tutorial.animateThrowBall', ctx.battleRenderer.animateThrowBall('poke-ball'));
+  if (ballGraphic) await BattleSessionDebug.awaitStep('tutorial.animateShake', ctx.battleRenderer.animateShake(ballGraphic, 3, true));
+  await BattleSessionDebug.awaitStep('tutorial.showMessage(caught)', ctx.battleHUD.showMessage(`Gotcha! ${opponentPokemon.nickname} was caught!`));
   ctx.mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
   ctx.battleRenderer.endBattle();
   ctx.battleHUD.hide();

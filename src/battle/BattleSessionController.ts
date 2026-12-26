@@ -146,37 +146,46 @@ export class BattleSessionController {
       guardBattleCallbacks(callbacks, forceReturnToOverworld);
 
     try {
-    await ctx.battleRenderer.startBattle(activePlayerPokemon, opponentPokemon);
+    await BattleSessionDebug.awaitStep('renderer.startBattle', ctx.battleRenderer.startBattle(activePlayerPokemon, opponentPokemon));
 
     if (options.doubleConfig?.isDoubleBattle) {
       const foePartner = options.doubleConfig.enemyPartner;
       const allyPartner = options.doubleConfig.playerPartner;
-      await ctx.battleHUD.showMessage(
-        `🏟️ ${options.trainerName || 'Stadium Duo'} challenged you to a 2v2 Double Battle!`
+      await BattleSessionDebug.awaitStep(
+        'hud.showMessage(doubleIntro)',
+        ctx.battleHUD.showMessage(
+          `🏟️ ${options.trainerName || 'Stadium Duo'} challenged you to a 2v2 Double Battle!`
+        )
       );
-      await ctx.battleHUD.showMessage(
-        `${options.trainerName || 'Foe'} sent out ${opponentPokemon.nickname}${
-          foePartner ? ` and ${foePartner.nickname}` : ''
-        }!`
+      await BattleSessionDebug.awaitStep(
+        'hud.showMessage(doubleSendOut)',
+        ctx.battleHUD.showMessage(
+          `${options.trainerName || 'Foe'} sent out ${opponentPokemon.nickname}${
+            foePartner ? ` and ${foePartner.nickname}` : ''
+          }!`
+        )
       );
       if (allyPartner) {
-        await ctx.battleHUD.showMessage(
-          `Go! ${activePlayerPokemon.nickname} and ${allyPartner.nickname}!`
+        await BattleSessionDebug.awaitStep(
+          'hud.showMessage(doubleAllyOut)',
+          ctx.battleHUD.showMessage(
+            `Go! ${activePlayerPokemon.nickname} and ${allyPartner.nickname}!`
+          )
         );
       }
     } else if (options.isTrainer) {
-      await ctx.battleHUD.showMessage(`${options.trainerName} would like to battle!`);
-      await ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`);
+      await BattleSessionDebug.awaitStep('hud.showMessage(trainerChallenge)', ctx.battleHUD.showMessage(`${options.trainerName} would like to battle!`));
+      await BattleSessionDebug.awaitStep('hud.showMessage(trainerSendOut)', ctx.battleHUD.showMessage(`${options.trainerName} sent out ${opponentPokemon.nickname}!`));
     } else if (options.isRoamer) {
-      await ctx.battleHUD.showMessage(`⚡ Legendary Beast ${opponentPokemon.nickname} appeared!`);
+      await BattleSessionDebug.awaitStep('hud.showMessage(roamerAppear)', ctx.battleHUD.showMessage(`⚡ Legendary Beast ${opponentPokemon.nickname} appeared!`));
     } else {
-      await ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`);
+      await BattleSessionDebug.awaitStep('hud.showMessage(wildAppear)', ctx.battleHUD.showMessage(`Wild ${opponentPokemon.nickname} appeared!`));
     }
 
     const playSpikeEvents = async (isPlayer: boolean, mon: PokemonInstance, evs: BattleEvent[]) => {
       for (const ev of evs) {
         if (ev.type === 'RESIDUAL_DAMAGE') ctx.battleHUD.updateHp(isPlayer, ev.remainingHp, mon.stats.hp);
-        else if (ev.type === 'MESSAGE') await ctx.battleHUD.showMessage(ev.text);
+        else if (ev.type === 'MESSAGE') await BattleSessionDebug.awaitStep(`hud.showMessage:${ev.text.slice(0, 40)}`, ctx.battleHUD.showMessage(ev.text));
       }
     };
 
@@ -390,7 +399,7 @@ export class BattleSessionController {
         if (options.isGymLeader && !options.doubleConfig?.stadiumRules) {
           applyGymLeaderFriendship(ctx.playerParty);
         }
-        await runPostBattleEvolutions(ctx, leveledUids);
+        await BattleSessionDebug.awaitStep('postBattle.evolutions', runPostBattleEvolutions(ctx, leveledUids));
         convertBerriesToBerryJuice(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
         givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
       }
@@ -434,7 +443,7 @@ export class BattleSessionController {
         ctx.itemfinderHUD.resume();
         ctx.healPlayerParty();
       } else {
-        await ctx.respawnAtLastPokecenter();
+        await BattleSessionDebug.awaitStep('blackout.respawn', ctx.respawnAtLastPokecenter());
       }
       if (options.onBattleEnd) {
         // A mutual knock-out reads as a win until the last Pokémon is gone
@@ -486,20 +495,20 @@ export class BattleSessionController {
       for (const ev of result.events) {
         if (ev.type === 'MESSAGE') {
           BattleSessionDebug.message(ev.text);
-          await ctx.battleHUD.showMessage(ev.text);
+          await BattleSessionDebug.awaitStep(`hud.showMessage:${ev.text.slice(0, 40)}`, ctx.battleHUD.showMessage(ev.text));
         } else if (ev.type === 'SWITCH' && battleSM.isDoubleBattle) {
           // Either slot of either side may have changed: read the leads back from the state machine
           [activePlayerPokemon, opponentPokemon] = [battleSM.playerPokemon, battleSM.enemyPokemon];
           ctx.seenSpecies.add(ev.newPokemon.speciesId);
-          if (ev.newPokemon === activePlayerPokemon) await ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon);
-          if (ev.newPokemon === opponentPokemon) await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
+          if (ev.newPokemon === activePlayerPokemon) await BattleSessionDebug.awaitStep('renderer.animateSwitchPlayerPokemon', ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon));
+          if (ev.newPokemon === opponentPokemon) await BattleSessionDebug.awaitStep('renderer.animateSendOutNextPokemon(enemy)', ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon));
           bindBattleHudForActiveFoe();
         } else if (ev.type === 'SWITCH') {
           const isPlayerSwitch = ctx.playerParty.includes(ev.newPokemon);
           if (isPlayerSwitch) {
             activePlayerPokemon = ev.newPokemon;
             battleParticipantUids.add(ev.newPokemon.uid);
-            await ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon);
+            await BattleSessionDebug.awaitStep('renderer.animateSwitchPlayerPokemon', ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon));
             ctx.battleHUD.setActivePlayerPokemon(activePlayerPokemon);
             ctx.battleHUD.slideInHealthCard(true);
           } else {
@@ -516,28 +525,31 @@ export class BattleSessionController {
             }
             opponentPokemon = ev.newPokemon;
             ctx.seenSpecies.add(opponentPokemon.speciesId);
-            await ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon);
+            await BattleSessionDebug.awaitStep('renderer.animateSendOutNextPokemon(enemy)', ctx.battleRenderer.animateSendOutNextPokemon(false, opponentPokemon));
             bindBattleHudForActiveFoe();
             ctx.battleHUD.slideInHealthCard(false);
           }
         } else if (ev.type === 'THROW_BALL') {
-          ballGraphic = await ctx.battleRenderer.animateThrowBall(ev.ballId);
+          ballGraphic = await BattleSessionDebug.awaitStep(`renderer.animateThrowBall(${ev.ballId})`, ctx.battleRenderer.animateThrowBall(ev.ballId));
         } else if (ev.type === 'SHAKE' && ballGraphic) {
-          await ctx.battleRenderer.animateShake(ballGraphic, ev.shakes, ev.caught);
+          await BattleSessionDebug.awaitStep('renderer.animateShake', ctx.battleRenderer.animateShake(ballGraphic, ev.shakes, ev.caught));
         } else if (ev.type === 'ATTACK') {
           const isAllyAttacker =
             ev.attackerId === activePlayerPokemon.uid ||
             ev.attackerId === battleSM.playerPartner?.uid;
-          await ctx.battleRenderer.animateAttack(
-            isAllyAttacker,
-            ev.moveType,
-            ev.moveCategory
+          await BattleSessionDebug.awaitStep(
+            `renderer.animateAttack(${ev.moveType}/${ev.moveCategory})`,
+            ctx.battleRenderer.animateAttack(
+              isAllyAttacker,
+              ev.moveType,
+              ev.moveCategory
+            )
           );
         } else if (ev.type === 'DAMAGE') {
           const isPlayerTarget =
             ev.targetId === activePlayerPokemon.uid ||
             ev.targetId === battleSM.playerPartner?.uid;
-          await ctx.battleRenderer.animateDamage(isPlayerTarget, ev.effectiveness, ev.isCritical);
+          await BattleSessionDebug.awaitStep('renderer.animateDamage', ctx.battleRenderer.animateDamage(isPlayerTarget, ev.effectiveness, ev.isCritical));
           ctx.battleHUD.updateHpByUid(ev.targetId, ev.remainingHp);
         } else if (ev.type === 'HEAL') {
           BattleAudio.playMenuSound('HEAL');
@@ -548,13 +560,13 @@ export class BattleSessionController {
           const isPlayerTarget =
             ev.targetId === activePlayerPokemon.uid ||
             ev.targetId === battleSM.playerPartner?.uid;
-          await ctx.battleRenderer.animateDamage(isPlayerTarget, 1, false);
+          await BattleSessionDebug.awaitStep('renderer.animateResidualDamage', ctx.battleRenderer.animateDamage(isPlayerTarget, 1, false));
           ctx.battleHUD.updateHpByUid(ev.targetId, ev.remainingHp);
         } else if (ev.type === 'STAT_CHANGE') {
           const isPlayerTarget =
             ev.targetId === activePlayerPokemon.uid ||
             ev.targetId === battleSM.playerPartner?.uid;
-          await ctx.battleRenderer.animateStatChange(isPlayerTarget, ev.stages > 0);
+          await BattleSessionDebug.awaitStep('renderer.animateStatChange', ctx.battleRenderer.animateStatChange(isPlayerTarget, ev.stages > 0));
           ctx.battleHUD.updateStatusBadges();
         } else if (ev.type === 'STATUS') {
           ctx.battleHUD.updateStatusBadges();
@@ -567,7 +579,7 @@ export class BattleSessionController {
             true
           );
           if (ev.targetId === activePlayerPokemon.uid || ev.targetId === opponentPokemon.uid) {
-            await ctx.battleRenderer.animateFaint(ev.targetId === activePlayerPokemon.uid);
+            await BattleSessionDebug.awaitStep('renderer.animateFaint', ctx.battleRenderer.animateFaint(ev.targetId === activePlayerPokemon.uid));
           }
         }
       }

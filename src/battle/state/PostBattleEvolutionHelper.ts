@@ -8,6 +8,7 @@ import type { BattleSessionContext } from '../../types/gameContext';
 import type { MoveData, PokemonInstance } from '../../types/game';
 import { EvolutionManager } from '../../world/EvolutionManager';
 import { PokemonFactory } from '../PokemonFactory';
+import { BattleSessionDebug } from './BattleSessionDebug';
 
 /**
  * Records capture or defeat flags for roaming beasts and single-encounter legendaries.
@@ -71,7 +72,10 @@ export async function runPostBattleEvolutions(
     });
     if (!evoCandidate) continue;
 
-    const evoResult = await ctx.playEvolutionScene(member, evoCandidate.targetSpeciesId);
+    const evoResult = await BattleSessionDebug.awaitStep(
+      `postBattle.playEvolutionScene:${member.speciesId}->${evoCandidate.targetSpeciesId}`,
+      ctx.playEvolutionScene(member, evoCandidate.targetSpeciesId)
+    );
     if (!evoResult.evolved) continue;
 
     const targetSpecies =
@@ -112,7 +116,10 @@ export async function learnEvolutionMoves(
       });
       onMessage?.(`✨ ${member.nickname} learned ${moveData.name}!`);
     } else {
-      const chosenSlot = await openMoveReplacementModal(member, moveData);
+      const chosenSlot = await BattleSessionDebug.awaitStep(
+        `postBattle.moveReplacementModal:${moveData.id}`,
+        openMoveReplacementModal(member, moveData)
+      );
       if (chosenSlot !== null && chosenSlot >= 0 && chosenSlot < 4) {
         const replacedMove = member.moves[chosenSlot];
         let replacedName = replacedMove.moveId.toUpperCase();

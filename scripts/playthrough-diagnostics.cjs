@@ -53,7 +53,7 @@ function formatDiagnostics(dbg, recentKeys = []) {
     if (dbg.battle) {
       const b = dbg.battle;
       parts.push(
-        `battle={active:${b.active},turn:${b.turn},error:${b.lastError ?? 'none'},lastMessages:${JSON.stringify(b.lastMessages)}}`
+        `battle={active:${b.active},turn:${b.turn},awaiting:${b.awaiting ?? 'none'},error:${b.lastError ?? 'none'},lastMessages:${JSON.stringify(b.lastMessages)}}`
       );
     }
     if (Array.isArray(dbg.openUi) && dbg.openUi.length > 0) {
@@ -177,6 +177,21 @@ function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = nul
   return null;
 }
 
+function collectVisibleOpenUiIds() {
+  const isRendered = (el) => {
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      if (getComputedStyle(cur).display === 'none') return false;
+      cur = cur.parentElement;
+    }
+    return true;
+  };
+  return Array.from(document.querySelectorAll('[id]'))
+    .filter((el) => /modal|menu|battle|dialog|evolution/i.test(el.id) && isRendered(el))
+    .map((el) => el.id)
+    .slice(0, 12);
+}
+
 module.exports = {
   STAGE_HARD_TIMEOUT_MS,
   WALK_HARD_TIMEOUT_MS,
@@ -190,4 +205,5 @@ module.exports = {
   formatDiagnostics,
   checkDeadline,
   runWithHardTimeout,
+  collectVisibleOpenUiIds,
 };
