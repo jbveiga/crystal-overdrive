@@ -93,7 +93,7 @@
 ## Summary: what still blocks full fidelity
 
 1. **Missing original map events (64 left in baseline, mostly conditional/story):** `tests/world/originalMapEventsBaseline.json` still lists 64 missing entries—most notably Goldenrod Game Corner's 30 machine tiles (served from code instead of the map file), Tin Tower 1F (7), Ilex Forest (4), Elm's Lab starter-ball objects (3), Burned Tower 1F (2), and Whirl Island B1F Strength boulder `(23,26)` (blocked by layout).
-2. **Missing single-player original features & specials:** `BankOfMom`, Daisy's grooming, Bill's Grandfather, Poké Seer, Prof. Oak's PC rating, Diploma, Unown wall words, Shuckie return, room decorations, DST toggle, poison step flash/effect, Magnet Train animated ride, rooftop sale, bargain shop, and Buena's password tuning requirement.
+2. **Missing single-player original features & specials:** `BankOfMom`, Daisy's grooming, Bill's Grandfather, Poké Seer, Prof. Oak's PC rating, Diploma, Unown wall words, Shuckie return, room decorations, DST toggle, Magnet Train animated ride, rooftop sale, bargain shop, and Buena's password tuning requirement. *(Overworld poison step damage, lavender flash, faint text, cure-on-faint, `HAPPINESS_POISONFAINT`, and whiteout implemented 2026-12-26.)*
 3. **Radio Tower / Pokégear Radio gaps:** No channel music tracks in `public/assets/audio/`, the Radio Tower quiz still shows invented frequencies, and talking to Snorlax with the EXPN Card still wakes him without requiring the Poké Flute channel to be tuned first (kept for 4 existing tests).
 4. **World & puzzle blockers / layout differences:** Whirl Island B1F boulder `(23,26)` (non-blocking), S.S. Aqua gangway/arrival scripts, Dance Theater Kimono Girls sight range (2 instead of 0) and spinning, and hop tiles not being standable edge tiles.
 5. **Prize counters & marts:** Goldenrod TM counter is not the original menu; prize Pokémon lack nickname prompt / Pokédex entry screen; Cianwood Pharmacy and Mt. Moon gramps conditions are not modelled; Buyable Mail/Poké Doll/SlowpokeTail/TinyMushroom have no special use.
@@ -118,7 +118,7 @@
   - `tests/world/goldenrodPhaseAFixes.test.ts:324` (`expect(mockContext.playerParty![0].friendship).toBe(115)` from `100`) and `:351` (`expect(mockContext.playerParty![0].friendship).toBe(110)` from `100`).
 - [ ] **Post-battle evolution check still checks every conscious party member instead of only those that levelled up (`wEvolvableFlags`)** (`src/battle/state/PostBattleEvolutionHelper.ts:66`, original `scripts/pokecrystal_raw/engine__pokemon__evolve.asm:34-41`). Left unchanged because an existing test requires a written test exception:
   - `tests/ui/friendshipLocationsAndTriggers.test.ts:310` (`it('checks every conscious party member for friendship evolution after winning a battle even with no level-up', ...)`).
-- [ ] **Not yet implemented rows from `data__events__happiness_changes.asm`:** `HAPPINESS_USEDXITEM` (+1/+1/+0) and `HAPPINESS_POISONFAINT` (-5/-5/-10).
+- [ ] **Not yet implemented rows from `data__events__happiness_changes.asm`:** `HAPPINESS_USEDXITEM` (+1/+1/+0). *(Done 2026-12-26: `HAPPINESS_POISONFAINT` -5/-5/-10 in `src/core/friendship.ts` / `src/core/overworldPoison.ts`.)*
 
 ## Blockers (re-checked 2026-12-26, task 240)
 
@@ -285,7 +285,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Original feature audit (169 specials / 55 event families), 2026-12-23
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
-  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
+  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `pokepic.asm`.
 - [ ] **Partial specials/families needing parity follow-ups**:
   - `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (all 7 trades exist now; known differences listed under "NPC trades, 2026-12-26").
 
@@ -659,7 +659,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Not tried in the running game.
 
 ## Friendship from level-ups, walking and fainting, 2026-12-23
-- [ ] Not done: the larger level-up gain where the Pokémon was caught (no caught location is stored), Gym Leader battle and learned-move gains, overworld poison fainting (there is no overworld poison).
+- [ ] Not done: the larger level-up gain where the Pokémon was caught (no caught location is stored), Gym Leader battle and learned-move gains. *(Done 2026-12-26: overworld poison fainting and `HAPPINESS_POISONFAINT`.)*
 - [ ] The Goldenrod haircuts (+15/+10) do not use the original's tiered values (vitamins do, 2026-12-24).
 - [ ] After a won battle every conscious party member is checked for evolution, not only those that levelled up. With walking now raising friendship, a Pokémon can reach 220 on foot and evolve after a battle it gained no level in.
 - [ ] One gain per EXP award, even when it covers two or more levels; not checked against the original.

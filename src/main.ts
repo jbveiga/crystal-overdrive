@@ -458,6 +458,7 @@ async function bootstrap() {
     triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
     triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune,
     saveCurrentGame, triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options),
+    respawnAtLastPokecenter: async () => OverworldWarpAndMapTransitionController.respawnAtLastPokecenter(getTransitionContext(), lastVisitedPokecenter, audioManager, itemfinderHUD, healPlayerParty),
     triggerBattle, addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; },
     isSurfEnabled: () => mapManager.isSurfEnabled(), openDeptElevatorModal,
     dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers,

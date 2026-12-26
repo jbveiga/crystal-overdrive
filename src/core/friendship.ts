@@ -1,7 +1,7 @@
 /**
  * @fileoverview Friendship gained and lost by levelling up, walking and fainting, pure logic.
  * @module core/friendship
- * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, gainLearnMoveFriendship, gainGroomingFriendship, gainVitaminFriendship, applyGymLeaderFriendship, applyStepFriendship, applyFaintFriendship
+ * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, gainLearnMoveFriendship, gainGroomingFriendship, gainVitaminFriendship, applyGymLeaderFriendship, applyStepFriendship, applyFaintFriendship, applyPoisonFaintFriendship
  * @layer core
  *
  * Follows Pokémon Crystal's data/events/happiness_changes.asm.
@@ -19,6 +19,7 @@ const GAINED_LEVEL: Change = [5, 3, 2];
 const GAINED_LEVEL_AT_HOME: Change = [10, 6, 4];
 const GYM_BATTLE: Change = [3, 2, 1];
 const FAINTED: Change = [-1, -1, -1];
+const POISON_FAINTED: Change = [-5, -5, -10];
 const BEATEN_BY_STRONG_FOE: Change = [-5, -5, -10];
 const STRONG_FOE_LEVEL_GAP = 30;
 
@@ -83,4 +84,9 @@ export function applyFaintFriendship(party: PokemonInstance[], events: readonly 
     if (!events.some((e) => e.type === 'FAINT' && e.targetId === pokemon.uid)) continue;
     change(pokemon, foeLevel - pokemon.level >= STRONG_FOE_LEVEL_GAP ? BEATEN_BY_STRONG_FOE : FAINTED);
   }
+}
+
+/** HAPPINESS_POISONFAINT: -5, -5, -10 when fainting from overworld poison. */
+export function applyPoisonFaintFriendship(pokemon: PokemonInstance): void {
+  change(pokemon, POISON_FAINTED);
 }
