@@ -18,6 +18,7 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
 import { ModernHMHandler } from '../ModernHMHandler';
+import { applyTradeIdentity, pickTradeMon, tradeLines } from './npcTradeFlow';
 
 /**
  * 1. Blackthorn Gym 1F: Leader Clair Boss Battle & Stubborn Refusal
@@ -447,26 +448,22 @@ export const handleBlackthornEmyTrade: NpcInteractionHandler = (
     return true;
   }
 
-  const executeEmyTrade = () => {
-    const dragonairIdx = ctx.playerParty.findIndex((p) => p.speciesId.toLowerCase() === 'dragonair');
-    if (dragonairIdx === -1) {
-      BattleAudio.playMenuSound('CANCEL');
-      ctx.openDialogue(
-        [
-          "EMY: Oh, you don't have a DRAGONAIR with you!",
-          "You can find wild DRATINI and DRAGONAIR in the DRAGON'S DEN!",
-        ],
-        speaker
-      );
+  const executeEmyTrade = () => pickTradeMon('DORIS', ctx, speaker, (picked) => {
+    if (picked === null) {
+      ctx.openDialogue(tradeLines('DORIS', 'CANCEL'), speaker);
       return;
     }
+    if (picked === 'wrong') {
+      BattleAudio.playMenuSound('CANCEL');
+      // The original asks for DRAGONAIR♀ and turns away a male one or any other species.
+      ctx.openDialogue(tradeLines('DORIS', 'WRONG'), speaker);
+      return;
+    }
+    const dragonairIdx = picked;
 
-    const tradeLevel = Math.max(30, ctx.playerParty[dragonairIdx].level);
-    const dodrio = PokemonFactory.create('dodrio', tradeLevel, ['triattack', 'drillpeck', 'pursuit', 'agility']);
-    dodrio.nickname = 'DORIS';
+    const dodrio = PokemonFactory.create('dodrio', ctx.playerParty[dragonairIdx].level);
     dodrio.gender = npcTradeGender('DORIS');
-    dodrio.heldItem = 'smoke-ball';
-    dodrio.originalTrainer = 'EMY';
+    applyTradeIdentity(dodrio, 'DORIS');
 
     ctx.playerParty[dragonairIdx] = dodrio;
     ctx.storyFlags.add('traded_dodrio_doris');
@@ -502,7 +499,7 @@ export const handleBlackthornEmyTrade: NpcInteractionHandler = (
     } else {
       finishTradeDialogue();
     }
-  };
+  });
 
   if (ctx.openChoiceDialogue) {
     ctx.openChoiceDialogue(

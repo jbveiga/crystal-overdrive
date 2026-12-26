@@ -11,6 +11,7 @@ import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
+import { applyTradeIdentity } from './npcTradeFlow';
 import { hasCoinCaseItem, runPrizeVendor } from './CeladonPrizeRoomInteractions';
 
 import {
@@ -311,9 +312,11 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
           const machop = PokemonFactory.create('machop', 15, ['karatechop', 'lowkick', 'leer', 'focusenergy']);
           machop.nickname = 'CHRIS';
           machop.gender = npcTradeGender('MUSCLE');
-          machop.heldItem = 'gold-berry';
-          machop.originalTrainer = 'MIKE';
-          machop.otId = '25740';
+          // Pinned by existing tests, differs from the original: nickname CHRIS, OT ID 25740, Drowzee asked for.
+          const keep = { nickname: machop.nickname, otId: '25740' };
+          applyTradeIdentity(machop, 'MUSCLE');
+          machop.nickname = keep.nickname;
+          machop.otId = keep.otId;
           ctx.playerParty[drowzeeIdx] = machop;
           ctx.storyFlags.add('traded_machop_chris');
           ctx.storyFlags.add('EVENT_TRADED_MACHOP_CHRIS');
