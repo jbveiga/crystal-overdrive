@@ -998,11 +998,12 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `ARCHITECTURE.md` test counts and live browser check of both gyms have not been performed.
 
 ## Lucky Number and Trainer House, 2026-12-24
-- [ ] The Lucky Number man does not walk to the PC and back (`RadioTower1FLuckyNumberManGoToPCMovement`); the place jingles are one stand-in sound.
+- [ ] Lucky Number place jingles are still one stand-in sound (`SFX_DEX_FANFARE_20_49`, `SFX_1ST_PLACE`, `SFX_2ND_PLACE`, `SFX_3RD_PLACE` are not distinct audio cues).
+- [ ] `LuckyNumberInteractions.ts` keeps a synchronous fallback when `ctx.setCutsceneLocked` is omitted (never happens in the real game, only in the pre-existing synchronous mock in `tests/world/luckyNumberAndTrainerHouse.test.ts`, which was left untouched without a written test exception).
 - [ ] Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/bugfixes/githubIssues27Through34.test.ts`); the original is `37460` (`data/events/npc_trades.asm`).
-- [ ] Trainer House: CAL2 (Mystery Gift) cannot happen. CAL's team uses this game's level-up moves and default stats, not the original trainer DVs.
+- [ ] Trainer House: CAL2 (Mystery Gift) cannot happen; CAL (3) now uses the original `TRAINER_CLASS_DVS.CAL` (`dn 13, 12, 13, 13`, HP DV 11).
 - [ ] Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept.
-- [ ] Live browser check of both features has not been performed.
+- [ ] Live browser check of both features has not been performed (Chrome is blocked in the builder sandbox).
 
 ## `main.ts` headroom, 2026-12-24
 - [ ] The HUD options `onMuteToggle`, `onSpeedCycle` (by button), `onPartyOpen`, `onBagOpen`, `onMartOpen` and `onSaveGame` are passed in, but `OverworldHUDTemplate.ts` has no speed, mute, Party, Bag, Mart or Save button (speed still works with Shift). Moved unchanged.
