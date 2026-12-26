@@ -7,7 +7,7 @@ import path from 'node:path';
 import { getNpcsForMap } from '../../src/world/npcData';
 import { createDefaultNpcInteractionRouter } from '../../src/world/interactions';
 import { FieldObstacleDispatcher } from '../../src/world/interactions/FieldObstacleDispatcher';
-import { magikarpInches } from '../../src/world/magikarpLength';
+import { formatLength, magikarpInches, magikarpLengthOf } from '../../src/world/magikarpLength';
 import { OverworldTrainerSightAndTourController } from '../../src/world/OverworldTrainerSightAndTourController';
 import { MapManager } from '../../src/world/MapManager';
 import { OverworldHUD } from '../../src/ui/OverworldHUD';
@@ -229,13 +229,78 @@ describe('Daisy (blues_house 2,3)', () => {
 });
 
 describe('CalcMagikarpLength, hand-worked from the original', () => {
+  const rawDir = path.resolve(__dirname, '../../scripts/pokecrystal_raw');
+  const parseLengthsTable = (): Array<[number, number]> => {
+    const asm = fs.readFileSync(path.join(rawDir, 'data__events__magikarp_lengths.asm'), 'utf8');
+    return [...asm.matchAll(/^\s*dwb\s+(\d+)\s*,\s*(\d+)/gm)].map((m) => [Number(m[1]), Number(m[2])]);
+  };
+  const rotl = (byte: number, by: number) => ((byte << by) | (byte >> (8 - by))) & 0xff;
+  const rotr = (byte: number, by: number) => ((byte >> by) | (byte << (8 - by))) & 0xff;
+  // Invert bc = rotr(dv, 2) ^ rotr(id, 1) to pick a DV word that yields an exact bc for any trainerId.
+  const dvForBc = (bc: number, id: number) =>
+    (rotl(((bc >> 8) & 0xff) ^ rotr((id >> 8) & 0xff, 1), 2) << 8) |
+    rotl((bc & 0xff) ^ rotr(id & 0xff, 1), 2);
+  const originalInchesFromTable = (bc: number, table: Array<[number, number]>): number => {
+    const b = (bc >> 8) & 0xff;
+    const c = bc & 0xff;
+    let mm: number;
+    if (b === 0 && c < 10) {
+      mm = bc + 190;
+    } else {
+      let i = 0;
+      while (i < table.length && !(b < table[i][0] >> 8)) i++;
+      mm = i >= table.length
+        ? (bc - table[table.length - 1][0] + 1600) & 0xffff
+        : (i + 2) * 100 + (Math.floor(((bc - table[i][0]) & 0xffff) / table[i][1]) & 0xff);
+    }
+    return Math.floor(((mm * 10) & 0xffff) / 254);
+  };
+
   it.each([
     [0x0000, 0, 7], // bc 0: bc + 190
     [0x0028, 0, 15], // bc 10: first table row that matches underflows (original bug)
     [0x0100, 0, 32], // bc 0x4000
     [0xffff, 0, 63], // past the table
+    [0xabcd, 0x1234, originalInchesFromTable(((rotr(0xab, 2) ^ rotr(0x12, 1)) << 8) | (rotr(0xcd, 2) ^ rotr(0x34, 1)), parseLengthsTable())],
+    [0x9666, 50082, originalInchesFromTable(((rotr(0x96, 2) ^ rotr(50082 >> 8, 1)) << 8) | (rotr(0x66, 2) ^ rotr(50082 & 0xff, 1)), parseLengthsTable())],
   ])('dvs %i, id %i gives %i inches', (dvs, id, inches) => {
     expect(magikarpInches(dvs, id)).toBe(inches);
+  });
+
+  it('matches all 14 rows of data__events__magikarp_lengths.asm plus bc<10 and b=255', () => {
+    const table = parseLengthsTable();
+    expect(table).toHaveLength(14);
+    const sampleBcs = [
+      0, 9, 10, 255,
+      ...table.map(([t]) => Math.max(0, ((t >> 8) - 1) << 8)),
+      0xff00, 0xffff,
+    ];
+    for (const id of [0, 0x1234, 50082]) {
+      for (const bc of sampleBcs) {
+        expect(magikarpInches(dvForBc(bc, id), id), `bc=${bc} id=${id}`).toBe(originalInchesFromTable(bc, table));
+      }
+    }
+  });
+
+  it('uses otId over playerTrainerId when present, and hashes uid deterministically when ivs are absent', () => {
+    const traded = Object.assign(mon('magikarp'), {
+      ivs: { attack: 30, defense: 30, speed: 30, spAttack: 30 },
+      otId: '50082',
+    });
+    expect(magikarpLengthOf(traded, 0)).toBe(magikarpInches(0xffff, 50082));
+    expect(magikarpLengthOf(traded, 0)).not.toBe(magikarpInches(0xffff, 0));
+
+    const noIvs = Object.assign(mon('magikarp'), { ivs: undefined, uid: 'karp-fixed-uid' });
+    const first = magikarpLengthOf(noIvs, 12345);
+    expect(magikarpLengthOf(noIvs, 12345)).toBe(first);
+    expect(formatLength(first)).toMatch(/^\d+′\d+″$/);
+  });
+
+  it('vendors engine__events__magikarp.asm with CheckMagikarpLength and MagikarpHouseSign', () => {
+    const asm = fs.readFileSync(path.join(rawDir, 'engine__events__magikarp.asm'), 'utf8');
+    expect(asm).toContain('CheckMagikarpLength:');
+    expect(asm).toContain('CalcMagikarpLength:');
+    expect(asm).toContain('MagikarpHouseSign:');
   });
 });
 

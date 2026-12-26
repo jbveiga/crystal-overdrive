@@ -176,7 +176,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Rest-of-Kanto events, 2026-12-24
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
 - [ ] Story scenes not built as standing people: rival at Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`). (Mt. Moon rival and Clefairy dance built 2026-12-24 as temporary scene people.)
-- [ ] Magikarp measuring: wild Magikarp length filtering in `LoadEnemyMon` is not built. Our Pokémon have no DVs unless set, so the length comes from the Pokémon's `uid`.
+- [ ] Magikarp measuring: `CheckMagikarpLength` and `MagikarpHouseSign` are built and verified against `scripts/pokecrystal_raw/engine__events__magikarp.asm` and `data__events__magikarp_lengths.asm`. Still open: wild Magikarp length filtering in `LoadEnemyMon`, bag-full `EVENT_LAKE_OF_RAGE_ELIXIR_ON_STANDBY` retry (bags have no item cap), and fallback to `uid` hash when a Pokémon has no `ivs`.
 - [ ] The other in-game trades still take the first matching Pokémon; only Forest's lets the player choose.
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites remaining (see above): Bayleef, Psyduck, Nidorino, Trainer House opponent.
@@ -282,7 +282,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
   - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `DaisysGrooming`, `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ProfOaksPCBoot` (`prof_oaks_pc.asm`), `Diploma` (`diploma.asm`), `DisplayUnownWords` (`unown_walls.asm`), `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `PlaySlowCry` (`play_slow_cry.asm`), `poisonstep.asm` / `poisonstep_pals.asm`, `pokepic.asm`.
 - [ ] **Partial specials/families needing parity follow-ups**:
-  - `CheckMagikarpLength` / `magikarp.asm` (static dialogue only; no DV length formula or `MagikarpHouseSign` record), `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
+  - `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (`sweet_scent.asm` TM giver exists; field encounter trigger unverified), `npc_trade.asm` (3 ad-hoc trades vs `data/events/npc_trades.asm`).
 
 ## Move effects audit follow-ups (251 moves / 135 `EFFECT_*`), 2026-12-23
   - `EFFECT_HEAL_BELL` (`healbell`): clears `attackerVolatile.nightmare`, cures user and entire `attackerParty` status, emits `A bell chimed!`.
@@ -497,7 +497,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
     - `bills_house` `BillsGrandpa` (`LEAF_STONE`, `FIRE_STONE`, `THUNDERSTONE`)
     - `dragons_den_b1f` `DragonsDenB1FDragonFangScript` (`DRAGON_FANG`, GS leftover scripted item ball)
     - `goldenrod_poke_center` `GoldenrodPokecenter1FPokefanF` (`EON_MAIL` / `REVIVE` trade)
-    - `lake_of_rage_magikarp_house` `MagikarpLengthRaterScript` (`ELIXER`): built 2026-12-24; its allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale
     - `mahogany_town` `RageCandyBarMerchantScript` (`RAGECANDYBAR`, paid merchant)
     - `vermilion_city` `VermilionGymBadgeGuy` (`HP_UP`, 16-badge reward)
     - `route_25` `TrainerCooltrainermKevin` (`NUGGET`)
