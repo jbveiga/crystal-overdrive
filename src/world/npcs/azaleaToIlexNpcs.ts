@@ -203,7 +203,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'rocket_grunt_1',
           trainerName: 'Rocket Grunt',
-          visionRange: 4,
+          visionRange: 3,
           challengePages: ["ROCKET GRUNT: Darn! I was standing guard up top when some old coot yelled at me. He startled me so much that I fell down here. I think I'll vent my anger by taking it out on you!"],
           trainerPokemon: { speciesId: 'rattata', level: 9, moves: ['tackle', 'quickattack'] },
           trainerTeam: [
@@ -218,7 +218,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'rocket_grunt_2',
           trainerName: 'Rocket Grunt',
-          visionRange: 3,
+          visionRange: 2,
           challengePages: ['ROCKET GRUNT: Quit taking SLOWPOKETAILS? If we obeyed you, TEAM ROCKET\'s rep would be ruined!'],
           trainerPokemon: { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
           trainerTeam: [
@@ -249,7 +249,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           action: 'PROTON_EVENT',
           trainerId: 'executive_proton',
           trainerName: 'Executive Proton',
-          visionRange: 3,
+          visionRange: 1,
           challengePages: [
             "PROTON: What do you want? If you interrupt our work, don't expect any mercy! We're TEAM ROCKET, and we'll do anything for money!",
           ],
