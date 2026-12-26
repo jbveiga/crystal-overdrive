@@ -267,7 +267,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `tests/MapData.test.ts:251`: pins `players_house_2f.bgEvents.length === 4` (original adds poster at `(6,0)` as a 5th).
   - (Note, not an open item.) Chuck, the Mahogany Gym, the Underground merchants and Raikou were moved in pass 4 (2026-12-24).
 - [ ] **Remaining Johto items left open:**
-  - `goldenrod_game_corner`: 30 machine `bg_event`s are not in the map file (the 18 slot machines work from code; the 12 card tables are not built).
+  - `goldenrod_game_corner`: 30 machine `bg_event`s are not in the map file (the 18 slot machines and 12 card tables work from code).
   - 5 Pokémon NPCs whose `NpcSpriteType` is not yet in `GridPhysics.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini, `dance_theater (6,8)` Rhydon, `radio_tower_2f (12,1)` Jigglypuff, `radio_tower_4f (12,7)` Meowth, `violet_nickname_speech_house (5,2)` Pidgey (`STRAWBERRY`).
   - `fast_ship_cabins_se_sse_captains_cabin (4,25)` trash can has no adjacent walkable tile in the current cabin collision grid.
   - `mr_pokemons_house (6,5)` Prof. Oak and `whirl_island_lugia_chamber (9,5)` Lugia target non-walkable tiles (`col=1` and water `col=3`).
@@ -298,7 +298,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Original feature audit (169 specials / 55 event families), 2026-12-23
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
-  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `CardFlip`, `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `pokepic.asm`.
+  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `pokepic.asm`.
+  - *(Completed 2026-12-24, verified in `tests/world/cardFlip.test.ts` + `tests/ui/cardFlipScreen.test.ts`: `CardFlip`. Live browser check still open.)*
   - *(Completed 2026-12-26, verified in `tests/world/originalSpecialsParity.test.ts` + `tests/world/daisyForestMagikarp.test.ts`: `DaisysGrooming`, `DisplayUnownWords`, `Diploma`, `ProfOaksPCBoot`, `PlaySlowCry`. Live browser check still open.)*
 - [ ] **Partial specials/families needing parity follow-ups**:
   - `BuenasPassword` / `buena.asm` (fixed password `CYNDAQUIL`; points, cap 30, daily try, and 9-prize exchange are done and verified against `data__items__buena_prizes.asm` / `maps__RadioTower2F.asm`), `BattleTowerRoomMenu` / `CheckForBattleTowerRules` / `LoadOpponentTrainerAndPokemonWithOTSprite` (simplified 7-trainer pool), `MapRadio` (no live radio broadcast tuner), `MagnetTrain` (no animated ride), `PhotoStudio` (flag/toast only), `SweetScent` (done 2026-12-26: party-menu button starts a wild battle from the map's table, `src/world/sweetScent.ts`; not done: Repel/Cleanse are ignored as in the original, but the Bug Contest branch and ice-tile check are untested live), `npc_trade.asm` (all 7 trades exist now; known differences listed under "NPC trades, 2026-12-26").
