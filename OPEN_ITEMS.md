@@ -2,6 +2,11 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Poké Mart extras deduplication, 2026-12-26
+- Verified via `tests/ui/martNoDuplicates.test.ts` (15 tests): **0 duplicate item ids** across all 33 shop counters × 9 badge counts (0..8), 3 vending machines, fallback `openMart()`, and all story-flag variants (original stock + shared catalog together). `PokeMartRenderer.ts` already filters every shared catalog section with `!listed.has(id)` while rendering original stock first at `data__items__attributes.asm` prices.
+- Fixed empty section headers in `PokeMartRenderer.ts` when `listed` already contains every item in a catalog section (specifically `5F TM CORNER` on `MART_GOLDENROD_5F_4`, plus the Repels and Poké Balls headers).
+- **Still open:** Live browser visual check of the Poké Mart BUY menu (not runnable in the builder sandbox).
+
 ## Browser playthrough (Route 30 → Whitney), 2026-12-26
 - **Route 31 wild battle freeze investigation & pending-promise diagnostics (2026-12-26):**
   - *Live stop:* `hard timeout reached during fightBattleToEnd [state=BATTLE map=route_31 pos=(6,10) dir=LEFT modal=false locked=false party=1 battle={active:true,turn:1,error:none,lastMessages:["Cyndaquil used Tackle!"]}]` with `openUi` listing `top-menu-capsule, start-menu-btn, pokegear-modal-title, dialogue-speaker, dialogue-text, dialogue-prompt, dialogue-choice-yes, ...`.
