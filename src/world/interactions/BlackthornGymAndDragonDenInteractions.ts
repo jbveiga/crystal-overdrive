@@ -208,6 +208,7 @@ export const handleDragonMasterElder: NpcInteractionHandler = (targetNpc: GridEn
       'CLAIR: Wait! ELDER! How could you let an outsider pass so easily?!',
       'ELDER: Silence, CLAIR! This trainer understands the true essence of a dragon master. Give them the BADGE!',
       'CLAIR: ...I understand, ELDER. Trainer, take the RISINGBADGE.',
+      'CLAIR: Here is TM24 as well. It contains DRAGONBREATH!',
     ],
     targetNpc.speaker || '🐉 DRAGON MASTER ELDER',
     () => {
