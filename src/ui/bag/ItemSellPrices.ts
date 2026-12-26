@@ -63,14 +63,19 @@ const UNSTOCKED_BUY_PRICES: Record<string, number> = {
   'up-grade': 2100, 'berserk-gene': 200, 'amulet-coin': 100, charcoal: 9800, 'mystic-water': 100, 'miracle-seed': 100, blackglasses: 100,
   'soft-sand': 100, 'sharp-beak': 100, 'pink-bow': 100, 'black-belt': 100, 'hard-stone': 100,
   'poison-barb': 100, 'spell-tag': 100, magnet: 100, nevermeltice: 100, 'flower-mail': 50,
+  brightpowder: 10, 'lucky-punch': 10, 'metal-powder': 10, 'silver-leaf': 1000, 'gold-leaf': 1000,
+  silverpowder: 100, twistedspoon: 100, stick: 200, 'thick-club': 500, 'lucky-egg': 200,
+  'scope-lens': 200, 'dragon-fang': 100, 'light-ball': 100, 'normal-box': 10, 'gorgeous-box': 10,
+  'polkadot-bow': 100, 'brick-piece': 50,
   // Shop-only goods
   'poke-doll': 1000, slowpoketail: 9800, 'surf-mail': 50, litebluemail: 50, portraitmail: 50, 'lovely-mail': 50,
+  'eon-mail': 50, 'morph-mail': 50, 'bluesky-mail': 50, 'music-mail': 50, 'mirage-mail': 50,
   // Kurt's Apricorn balls
   'level-ball': 150, 'lure-ball': 150, 'moon-ball': 150, 'friend-ball': 150, 'heavy-ball': 150,
   'love-ball': 150,
   // Berries and Apricorns
   berry: 10, 'gold-berry': 10, psncureberry: 10, przcureberry: 10, 'burnt-berry': 10,
-  'ice-berry': 10, 'bitter-berry': 10, 'mint-berry': 10, mysteryberry: 10,
+  'ice-berry': 10, 'bitter-berry': 10, 'mint-berry': 10, mysteryberry: 10, miracleberry: 10, 'berry-juice': 100,
   'red-apricorn': 200, 'blu-apricorn': 200, 'ylw-apricorn': 200, 'grn-apricorn': 200,
   'wht-apricorn': 200, 'blk-apricorn': 200, 'pnk-apricorn': 200,
 };
