@@ -123,6 +123,9 @@ export class BattleSessionController {
       ctx.healPlayerParty();
       activePlayerPokemon = ctx.playerParty.find((p) => !p.isEgg) || ctx.playerParty[0];
     }
+    // Party members sent out in this battle (original: wBattleParticipantsNotFainted). A fainted one
+    // is excluded by its HP at the KO, and an enemy's own switch resets the set to the active battler.
+    const battleParticipantUids = new Set<string>([activePlayerPokemon.uid]);
     const teams = { playerParty: ctx.playerParty, enemyParty: options.isTrainer ? (options.trainerTeam ?? [opponentPokemon]) : undefined };
     if (options.isRoamer) for (const m of opponentPokemon.moves) m.currentPp = m.maxPp; // `roam_struct` keeps no PP
     let battleSM = Object.assign(new BattleStateMachine(activePlayerPokemon, opponentPokemon, options.isRoamer, options.doubleConfig), teams);
@@ -325,7 +328,14 @@ export class BattleSessionController {
     const rewardFaintedFoe = async (foe: PokemonInstance) => {
       if (rewardedFoes.has(foe.uid) || !hasFitMon()) return;
       rewardedFoes.add(foe.uid);
-      await awardExperienceForFaintedFoe(ctx, foe, activePlayerPokemon, Boolean(options.isTrainer), leveledUids);
+      await awardExperienceForFaintedFoe(
+        ctx,
+        foe,
+        activePlayerPokemon,
+        Boolean(options.isTrainer),
+        leveledUids,
+        battleParticipantUids
+      );
     };
 
     // Multi-Pokémon Trainer Team continuation (Ticket 5.5)
@@ -433,6 +443,7 @@ export class BattleSessionController {
         forcedSwitch: true,
         onSelected: async (nextPokemon: PokemonInstance) => {
           activePlayerPokemon = nextPokemon;
+          battleParticipantUids.add(nextPokemon.uid);
           const spikeEvents: BattleEvent[] = [];
           const faintedFromSpikes = battleSM.replaceFaintedPlayer(nextPokemon, spikeEvents);
           await ctx.battleHUD.showMessage(`Go! ${activePlayerPokemon.nickname}!`);
@@ -481,10 +492,14 @@ export class BattleSessionController {
           const isPlayerSwitch = ctx.playerParty.includes(ev.newPokemon);
           if (isPlayerSwitch) {
             activePlayerPokemon = ev.newPokemon;
+            battleParticipantUids.add(ev.newPokemon.uid);
             await ctx.battleRenderer.animateSwitchPlayerPokemon(activePlayerPokemon);
             ctx.battleHUD.setActivePlayerPokemon(activePlayerPokemon);
             ctx.battleHUD.slideInHealthCard(true);
           } else {
+            // Enemy-initiated switch: the original's ResetBattleParticipants keeps only the active battler
+            battleParticipantUids.clear();
+            battleParticipantUids.add(activePlayerPokemon.uid);
             const oldOpponent = opponentPokemon;
             const nextIdx = remainingTrainerParty.indexOf(ev.newPokemon);
             if (nextIdx >= 0) {

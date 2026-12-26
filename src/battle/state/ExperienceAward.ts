@@ -12,6 +12,7 @@ import { PokemonFactory, type PartyExpAward } from '../PokemonFactory';
 
 /**
  * Awards one fainted foe at once, as core.asm UpdateBattleStateAndExperienceAfterEnemyFaint does.
+ * `participantUids` is the battle's participant set (party uids sent out against this foe's side).
  * `leveledUids` collects who levelled up, for the evolution check after the battle (wEvolvableFlags).
  */
 export async function awardExperienceForFaintedFoe(
@@ -19,7 +20,8 @@ export async function awardExperienceForFaintedFoe(
   foe: PokemonInstance,
   activeBattler: PokemonInstance,
   isTrainer: boolean,
-  leveledUids: Set<string>
+  leveledUids: Set<string>,
+  participantUids: ReadonlySet<string>
 ): Promise<void> {
   const expShareMode: ExpShareMode = ctx.gameOptions.expShare || 'CAPPED';
   const awards = PokemonFactory.distributePartyExp(
@@ -29,18 +31,20 @@ export async function awardExperienceForFaintedFoe(
     expShareMode,
     ctx.inventory.badges.length,
     undefined,
-    foe.baseStats
+    foe.baseStats,
+    participantUids
   );
 
-  // 1. Active battler first
+  // 1. Active battler first, then the other participants (each names itself, as the original does)
   for (const award of awards) {
-    if (!award.isActiveBattler) continue;
+    if (!award.isActiveBattler && !award.isParticipant) continue;
     const member = award.pokemon;
     await ctx.battleHUD.showMessage(
       award.isCapped
         ? `🧢 ${member.nickname} is at the level cap (Lv. ${award.levelCap})! Received 1 EXP.`
         : `${member.nickname} gained ${award.expAwarded} EXP. Points!`
     );
+    if (!award.isActiveBattler) continue;
     ctx.battleHUD.updateExp(member);
     ctx.battleHUD.updateHp(true, member.currentHp, member.stats.hp);
     await levelUp(ctx, award, leveledUids);

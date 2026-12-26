@@ -952,3 +952,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Playthrough stops at "New Bark Town: leave the house by the front door" (screenshot `fail-6.png` in test-results/playthrough). Cause: the script's hard-coded walking (key-hold durations) does not reach the front door mat; no dead end seen in the game. Script weakness; fix by walking from map data or by a step-until-label loop.
 - [ ] Stages not yet scripted: Professor Elm's lab and the starter, Cherrygrove City, Violet City and the first badge, the Elite Four and Red. Nothing has been driven past the house exit yet.
 - [ ] The location label check reads the overworld HUD text; the house stage passed with it, the town stage did not reach it.
+
+## Shared experience among participants, 2026-12-25
+- [ ] Extras to confirm: an Exp. Share bench member (alive, not sent out against the foe) still gets half the full EXP and is not counted in the split, as before. The original's Exp. Share holders are counted in their own pass (divided by the number of holders). Kept as the game's Exp. Share mode, per the orchestrator's note.
+- [ ] Behaviour change to confirm: with Exp. Share OFF, party members that took part in the battle now share the EXP (the original does this without Exp. Share); before, only the active battler got EXP.
+- [ ] Double battles: the participant set is recorded for doubles, but the enemy-switch reset (`ResetBattleParticipants`) is only applied to single battles, and no double-battle split test exists yet.
+- [ ] Roar / Whirlwind-style forced enemy switches reset the participant set in the code path for enemy switches only; not covered by a real-battle test.
+- [ ] The EXP amount is the game's own formula (`calculateExpGain`, an extra). The split divides its final value by the participant count; the original divides the species' base EXP before the level multiply, so rounding can differ by about one point.
+- [ ] Stat EXP for a participant is divided by the participant count (as the original does); the Exp. Share bench keeps its divisor of 2.
