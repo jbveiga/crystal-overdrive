@@ -14,6 +14,8 @@ import { OverworldItemManager } from './OverworldItemManager';
 import { applyMapNpcStoryMutations } from './npcData';
 import { resetBrokenRocksForMap } from './npcs/npcShared';
 import { BOX_FULL_FLAG, pickPokegearCall } from './PokegearCalls';
+import { tryMomBuyItem } from '../core/bankOfMom';
+import { BILLS_GRANDPA_FLAGS } from './interactions/BillsGrandpaInteractions';
 import { BattleAudio } from '../audio/BattleAudio';
 import { checkHasAllJohtoBadges } from './interactions/VictoryRoadGateInteractions';
 import { evaluateFastShipWarp } from './interactions/FastShipAndVermilionInteractions';
@@ -486,6 +488,11 @@ export class OverworldWarpAndMapTransitionController {
         setCutsceneLocked(false);
         opts?.onArrive?.();
 
+        // Clear temporary per-map-reload flag for Bill's Grandpa when leaving/re-entering
+        if (previousMapId === 'bills_house' && transitionConfig.targetMapId !== 'bills_house') {
+          storyFlags.delete(BILLS_GRANDPA_FLAGS.justShowedTemp);
+        }
+
         // maps/MountMoon.asm scene 0: the rival battle starts on entry until it is won.
         if (transitionConfig.targetMapId === 'mount_moon' && !storyFlags.has('EVENT_BEAT_RIVAL_IN_MT_MOON') && ctx.triggerMountMoonRival) {
           ctx.triggerMountMoonRival();
@@ -548,6 +555,18 @@ export class OverworldWarpAndMapTransitionController {
             overworldHUD.openDialogue(call.pages, call.speaker, () => {
               saveCurrentGame();
             });
+          } else if (isOutdoors && ctx.inventory) {
+            const momPurchase = tryMomBuyItem(storyFlags, ctx.inventory, ctx.playerName || 'GOLD');
+            if (momPurchase) {
+              BattleAudio.playOverworldSound('PHONE_RING');
+              overworldHUD.openDialogue(
+                ['📻 *BEEP! BEEP! Your POKéGEAR is ringing!*', ...momPurchase.pages],
+                '📻 MOM (POKéGEAR)',
+                () => {
+                  saveCurrentGame();
+                }
+              );
+            }
           }
         }
       });

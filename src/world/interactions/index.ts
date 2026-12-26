@@ -38,6 +38,8 @@ import { getSwarmCallerInteractions } from './SwarmCallerInteractions';
 import { getDaisyAndForestInteractions } from './DaisyAndForestInteractions';
 import { getLuckyNumberInteractions } from './LuckyNumberInteractions';
 import { getCeladonMansion3FInteractions } from './CeladonMansion3FInteractions';
+import { getBillsGrandpaInteractions } from './BillsGrandpaInteractions';
+import { getPokeSeerInteractions } from './PokeSeerInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
@@ -90,6 +92,8 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getGoldenrodExpansionInteractions(),
     ...getBuenaInteractions(),
     ...getLuckyNumberInteractions(),
+    ...getBillsGrandpaInteractions(),
+    ...getPokeSeerInteractions(),
     ...getEastJohtoQuestInteractions(),
     ...createGoldenrodTakeoverInteractions(),
     ...createBattleTowerInteractions(),

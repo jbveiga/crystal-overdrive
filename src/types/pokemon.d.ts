@@ -86,8 +86,10 @@ export interface PokemonInstance {
   isShiny?: boolean;
   gender?: PokemonGender;
   friendship?: number;
-  /** Landmark (or map) id where this Pokémon was caught; used for HAPPINESS_GAINLEVELATHOME. */
+  /** Landmark/map id where caught (HAPPINESS_GAINLEVELATHOME, Poké Seer). */
   caughtLocation?: string;
+  caughtLevel?: number;
+  caughtTime?: 'Morning' | 'Day' | 'Night';
   originalTrainer?: string;
   otId?: string;
   heldItem?: string;
@@ -130,9 +132,7 @@ export interface RoamerState {
   speciesId: 'raikou' | 'entei' | 'suicune';
   currentMapId: string;
   pokemon: PokemonInstance;
-  isAwakened: boolean;
-  isCaught: boolean;
-  isDefeated: boolean;
+  isAwakened: boolean; isCaught: boolean; isDefeated: boolean;
 }
 
 export interface StorageBox {

@@ -6,7 +6,9 @@
 
 import type { PokemonInstance } from '../../types/game';
 import type { BattleSessionContext, TriggerBattleOptions } from '../../types/gameContext';
+import { BattleAudio } from '../../audio/BattleAudio';
 import { MapManager } from '../../world/MapManager';
+import { resolveLocationId } from '../../world/townMapData';
 import { PokemonFactory } from '../PokemonFactory';
 import { BattleSessionDebug } from './BattleSessionDebug';
 
@@ -117,4 +119,35 @@ export function collectCaughtSpeciesIds(ctx: BattleSessionContext): Set<string> 
     }
   }
   return caughtSpeciesIds;
+}
+
+/** Stamps caught metadata (landmark, level, time of day) on a newly caught Pokémon. */
+export function stampCaughtMetadata(ctx: BattleSessionContext, mon: PokemonInstance): void {
+  const caughtLoc = resolveLocationId(ctx.mapManager.getCurrentMap?.()?.id);
+  if (caughtLoc) mon.caughtLocation = caughtLoc;
+  mon.caughtLevel = mon.level;
+  const tod = ctx.gameClock.getTimeOfDay?.();
+  if (tod === 'MORNING') mon.caughtTime = 'Morning';
+  else if (tod === 'NIGHT') mon.caughtTime = 'Night';
+  else if (tod === 'DAY') mon.caughtTime = 'Day';
+}
+
+/** Adds a caught Pokémon to the player's party, or transfers it to Bill's PC if the party is full. */
+export async function storeCaughtPokemon(ctx: BattleSessionContext, mon: PokemonInstance): Promise<void> {
+  if (ctx.playerParty.length < 6) {
+    ctx.playerParty.push(mon);
+    ctx.saveCurrentGame();
+    return;
+  }
+  const depositRes = ctx.boxManager.deposit(mon);
+  ctx.setPlayerBox?.(ctx.boxManager.flatten());
+  const targetBox = ctx.boxManager.getBox(depositRes.boxIndex);
+  const boxName = targetBox ? targetBox.name : `BOX ${depositRes.boxIndex + 1}`;
+  BattleAudio.playOverworldSound('FANFARE');
+  await ctx.battleHUD.showMessage("Bill's PC was accessed.");
+  await ctx.battleHUD.showMessage(`${mon.nickname || mon.speciesId.toUpperCase()} was transferred to ${boxName}!`);
+  if (depositRes.rolledOver) {
+    await ctx.battleHUD.showMessage(`The previous box was full! Automatically stored in ${boxName}!`);
+  }
+  ctx.saveCurrentGame();
 }
