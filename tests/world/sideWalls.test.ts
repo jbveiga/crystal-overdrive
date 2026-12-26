@@ -268,38 +268,10 @@ describe('no trainer sees the player across a wall', () => {
 describe('STRENGTH cannot push a boulder across a wall', () => {
   const npcsByMap = createNpcsByMap();
 
-  // The only walled map whose boulders move: the Ice Path and Mount Mortar ones drop without moving.
-  it('victory_road: every walled edge', () => {
-    const map = byId.get('victory_road')!;
-    const router = createDefaultNpcInteractionRouter();
-    const manager = open(map);
-    const boulder = npcsByMap[map.id].find((n) => n.action === 'STRENGTH_BOULDER')!;
-    let checked = 0;
-    for (const i of Object.keys(map.sideWalls!).map(Number)) {
-      const x = i % map.width;
-      const y = Math.floor(i / map.width);
-      for (const [direction, , dx, dy, edge] of STEPS) {
-        if (!(map.sideWalls![i] & edge) || map.collisionGrid[(y + dy) * map.width + x + dx] !== 0) continue;
-        Object.assign(boulder, { x, y });
-        const said: string[] = [];
-        router.dispatch(boulder, map, {
-          playerName: 'GOLD',
-          playerParty: [PokemonFactory.create('machoke', 30, ['strength'])],
-          inventory: { badges: ['plain'], tms: ['HM04'] },
-          player: { x: x - dx, y: y - dy, direction },
-          storyFlags: new Set<string>(),
-          mapManager: manager,
-          npcsByMap: { [map.id]: [boulder] },
-          getOppositeDirection: () => 'DOWN',
-          openDialogue: (pages: string[]) => said.push(...pages),
-          showToast: () => {},
-          saveCurrentGame: () => {},
-        } as unknown as NpcInteractionContext);
-        expect(said.join(' '), `${x},${y} ${direction}`).toContain("couldn't budge");
-        expect([boulder.x, boulder.y]).toEqual([x, y]);
-        checked++;
-      }
-    }
-    expect(checked).toBeGreaterThan(0);
+  // Victory Road's two extra boulders were removed on 2026-12-26 (the original map has none), so no
+  // boulder on a walled map moves any more: the Ice Path and Mount Mortar ones drop without moving.
+  it('victory_road: has no boulder left to push across a wall', () => {
+    expect(npcsByMap.victory_road.filter((n) => n.action === 'STRENGTH_BOULDER')).toEqual([]);
   });
+
 });

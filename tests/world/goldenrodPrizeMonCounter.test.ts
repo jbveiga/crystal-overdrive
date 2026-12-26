@@ -155,12 +155,14 @@ describe('Goldenrod Game Corner Pokémon prize counter', () => {
     expect(t.ctx.inventory.items.coins).toBe(p.cost);
   });
 
-  it.each(PRIZES)('$name can still be paid with money when coins are short', (p) => {
-    const t = setup({ coins: 0, money: p.cost * 10 });
+  // Decided 2026-12-26: the "pay ¥10 per missing coin" offer was removed; the original takes coins only.
+  it.each(PRIZES)('$name cannot be paid with money when coins are short', (p) => {
+    const t = setup({ coins: p.cost - 1, money: p.cost * 10 });
     t.pick(p.index);
-    t.click('dialogue-choice-yes');
-    expect(t.got()).toEqual([`${p.species}:${p.level}`]);
-    expect(t.ctx.inventory).toMatchObject({ money: 0, items: { coins: 0 } });
+    expect(t.said).toContain('Sorry! You need more coins.');
+    expect(t.said.join(' ')).not.toMatch(/¥|instead/);
+    expect(t.got()).toEqual([]);
+    expect(t.ctx.inventory).toMatchObject({ money: p.cost * 10, items: { coins: p.cost - 1 } });
   });
 
   it('CANCEL takes nothing', () => {

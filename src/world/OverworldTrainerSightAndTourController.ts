@@ -247,10 +247,7 @@ export class OverworldTrainerSightAndTourController {
     // Temporarily provide a rental partner if player only has 1 Pokémon for a 2v2 Double Battle
     const cup = stadiumArenaManager.getCupById(cupId);
     const effectiveParty = [...playerParty];
-    if (
-      (cup?.isDoubleBattle || challengerId !== 'stadium_cal') &&
-      effectiveParty.filter((p) => !p.isEgg && p.currentHp > 0).length < 2
-    ) {
+    if (effectiveParty.filter((p) => !p.isEgg && p.currentHp > 0).length < 2) {
       const rentalPikachu = PokemonFactory.create('pikachu', effectiveParty[0]?.level || 20, [
         'thundershock',
         'quickattack',

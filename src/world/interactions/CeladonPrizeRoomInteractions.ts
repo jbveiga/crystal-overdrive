@@ -117,8 +117,6 @@ export function runPrizeVendor<T extends PrizeMenuEntry>(
     checkRoomBeforeConfirm: boolean;
     grantPrize: (prize: T) => string;
     texts?: typeof CELADON_TEXTS;
-    /** Added feature: a money price offered when the coins are short. */
-    cashPrice?: (prize: T) => number;
   }
 ): boolean {
   const texts = options.texts ?? CELADON_TEXTS;
@@ -164,8 +162,7 @@ export function runPrizeVendor<T extends PrizeMenuEntry>(
 
         if (!ctx.inventory.items) ctx.inventory.items = {};
         const coins = ctx.inventory.items['coins'] || 0;
-        const cash = coins < prize.cost ? options.cashPrice?.(prize) : undefined;
-        if (coins < prize.cost && (cash === undefined || ctx.inventory.money < cash || !ctx.openChoiceDialogue)) {
+        if (coins < prize.cost) {
           ctx.openDialogue([texts.needCoins], speaker);
           return;
         }
@@ -178,7 +175,7 @@ export function runPrizeVendor<T extends PrizeMenuEntry>(
         const completePurchase = (): void => {
           if (!ctx.inventory.items) ctx.inventory.items = {};
           const latestCoins = ctx.inventory.items['coins'] || 0;
-          if (cash === undefined ? latestCoins < prize.cost : ctx.inventory.money < cash) {
+          if (latestCoins < prize.cost) {
             ctx.openDialogue([texts.needCoins], speaker);
             return;
           }
@@ -187,8 +184,7 @@ export function runPrizeVendor<T extends PrizeMenuEntry>(
             return;
           }
 
-          if (cash === undefined) ctx.inventory.items['coins'] = latestCoins - prize.cost;
-          else ctx.inventory.money -= cash;
+          ctx.inventory.items['coins'] = latestCoins - prize.cost;
           const toastMessage = options.grantPrize(prize);
           BattleAudio.playOverworldSound('KEY_ITEM');
 
@@ -200,20 +196,13 @@ export function runPrizeVendor<T extends PrizeMenuEntry>(
         };
 
         if (ctx.openChoiceDialogue) {
-          ctx.openChoiceDialogue(
-            cash === undefined
-              ? [texts.confirm(prize.label)]
-              : [texts.needCoins, `Pay ¥${cash} for ${prize.label} instead?`],
-            speaker,
-            (choice) => {
-              if (choice !== 'YES') {
-                ctx.openDialogue([texts.quit], speaker);
-                return;
-              }
-              completePurchase();
-            },
-            cash === undefined ? undefined : { defaultChoice: 'NO' }
-          );
+          ctx.openChoiceDialogue([texts.confirm(prize.label)], speaker, (choice) => {
+            if (choice !== 'YES') {
+              ctx.openDialogue([texts.quit], speaker);
+              return;
+            }
+            completePurchase();
+          });
         } else {
           completePurchase();
         }

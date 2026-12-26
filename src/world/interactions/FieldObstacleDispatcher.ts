@@ -224,15 +224,10 @@ export class FieldObstacleDispatcher {
                   trainerTeam: giovanniTeam,
                   onVictory: () => {
                     ctx.storyFlags.add('celebi_giovanni_memory_complete');
-                    if (!ctx.inventory.balls) ctx.inventory.balls = {};
-                    ctx.inventory.balls['master-ball'] = (ctx.inventory.balls['master-ball'] || 0) + 1;
-                    BattleAudio.playOverworldSound('KEY_ITEM');
                     ctx.openDialogue(
                       [
                         'GIOVANNI: Truly magnificent... It is not cold cruelty that makes a trainer formidable, but mutual devotion.',
                         'My son Silver sought strength without compassion, but you have shown me what a true champion embodies.',
-                        'Take this MASTER BALL, young trainer. A testament to one who mastered both power and heart.',
-                        `${ctx.playerName} received MASTER BALL from GIOVANNI!`,
                         'Giovanni bowed quietly and vanished into the swirling waterfall mists…',
                       ],
                       '👑 GIOVANNI',

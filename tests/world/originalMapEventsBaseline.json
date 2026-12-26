@@ -591,9 +591,7 @@
   "victory_road": {
     "missing": [],
     "extra": [
-      "obj:npc@13,7",
-      "obj:npc@16,33",
-      "obj:npc@4,28"
+      "obj:npc@13,7"
     ]
   },
   "violet_city": {

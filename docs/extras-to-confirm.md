@@ -3,7 +3,7 @@
 Every item, person, sign, event, or feature that Crystal Overdrive has and the original Pokémon Crystal (`scripts/pokecrystal_raw/` / `.pokecrystal-ref/`) does not at that spot (or does differently).
 
 - All entries were verified against the current code and data on 2026-12-25.
-- **No game code or tests were changed.** Nothing listed here is removed unless you say so.
+- **Decided 2026-12-26 (removed from the game):** rows 1, 2, 5, 6, 125 and 127 below (Game Corner pay-for-coins offer, Goldenrod Director's Poké Flute channel, Stadium "Viridian Trainer House Ace", Giovanni's Master Ball, Victory Road boulders (4,28) and (16,33)). Everything else stays; nothing else is removed unless you say so.
 - Grouped by area. Each row describes **what the player sees** and **where**, in plain language.
 - Where a person or object exists in the original but stands on a different tile here, the **Note** column marks it as *(moved)* so you can tell genuine additions apart from position differences.
 
@@ -179,9 +179,9 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 122 | Route 45 (17, 17) | **Cooltrainer Ryan** trainer. | *(moved)* Original position differs. |
 | 123 | Blackthorn / Day-of-Week House (3, 3) | A readable notebook listing the seven siblings and where they appear. | Extra readable object (original has it as a book/object event). |
 | 124 | Dragon's Shrine (5, 3) | The **Dragon Master Elder** welcoming you for Clair's test. | *(moved)* |
-| 125 | Victory Road (4, 28) | A **Strength Boulder** (not in original Victory Road). | Extra puzzle boulder. |
+| 125 | Victory Road (4, 28) | ~~A **Strength Boulder** (not in original Victory Road).~~ | **REMOVED 2026-12-26.** |
 | 126 | Victory Road (13, 7) | **Rival Silver** waiting at Victory Road. | *(moved)* Original Silver is at (18, 13). |
-| 127 | Victory Road (16, 33) | A **Strength Boulder** (not in original Victory Road). | Extra puzzle boulder. |
+| 127 | Victory Road (16, 33) | ~~A **Strength Boulder** (not in original Victory Road).~~ | **REMOVED 2026-12-26.** |
 | 128 | Indigo Plateau Pokémon Center (14, 4) | A **League Guard** officer beside the Elite Four door. | Extra NPC. |
 | 129 | Hall of Fame (4, 2) | **Champion Lance** greeting you at the induction machine. | Extra NPC. |
 
