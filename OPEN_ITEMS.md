@@ -18,6 +18,13 @@
   - `slowpoke_well_b1f`: `rocket_grunt_3` (`GruntF1`, `(10,4)` facing `RIGHT`, vr=4 matches original) — normal west-bound approach at `(14,4)` stops her at `(13,4)` (open), though approaching from `(12,4)` can place her at `(11,4)`.
   - `ilex_forest`: `bug_catcher_wayne` `(12,1)` (ours `DOWN` vr=2 vs original `UP` vr=0).
   - `goldenrod_gym`: `lass_carrie` `(9,13)` (ours `DOWN` vr=3 vs original `RIGHT` vr=4), `lass_bridget` `(9,6)` (vr=3 vs 1).
+## Whitney → Morty offline route audit, 2026-12-26
+- `tests/world/whitneyToMortyRoutes.test.ts`: BFS over the real map data (Route 34, 35, National Park, Route 36, 37, Ecruteak City/Gym) found **no trap** from any tile where a trainer spots the player; every route is connected forward. Verified against `maps__Route34/35/36/37.asm`, `maps__NationalPark.asm`, `maps__EcruteakCity.asm`, `maps__EcruteakGym.asm`.
+- Fixed: `twins_ann_anne` (both objects, Route 37 `(6,12)`/`(7,12)`) sight 2 → 1 (original `maps__Route37.asm`).
+- Original layout, not a bug: Route 34 Day Care front door `(13,15)` opens only on the fenced yard (unreachable from the road); the Tin Tower grounds in Ecruteak are reached only through the Wise Trio door `(20,2)`.
+- [ ] Left open (no trap, differs from original; listed in `LEFT_OPEN` in the test): `route_35` `bird_keeper_bryan` (ours sight 3, original 0 — never spots), `route_37` `psychic_greg` (ours UP sight 3, original SPINRANDOM sight 1), `ecruteak_gym` `medium_martha`, `sage_jeffrey`, `sage_ping` (ours sight 3, original 1). `burned_tower_1f` Silver stands at `(10,10)`, original object at `(8,9)` (cutscene object, not changed).
+- [ ] Route 38/39 (past Morty) have 9 more sight/facing mismatches (`sailor_eugene`, `pokefan_derek`, `pokefan_ruth` sight 2 vs 5/4/4, etc.) — next playthrough stretch.
+- [ ] Live browser stages for Whitney → Morty are **not** written (not runnable in the builder sandbox); only the offline proof exists.
 - [ ] **Live browser playthrough not yet re-run outside sandbox:** running `node scripts/browser-playthrough.cjs` in the builder sandbox is blocked (Chrome cannot reach the local `vite preview` server). Re-run `npm run build && node scripts/browser-playthrough.cjs` outside the sandbox to verify Stages 14–25 (Route 31 → Violet City → Sprout Tower → Falkner → Route 32 → Union Cave → Azalea Town → Slowpoke Well → Bugsy → Ilex Forest → Route 34 → Goldenrod City → Whitney's Plain Badge).
 - [ ] **Optional follow-up:** `BattleController.runTrainerSightSequence` still does not move defeated trainers back to their origin tile; other narrow corridors with long-sightline trainers could hit the same temporary trap until leaving and re-entering the map.
 
