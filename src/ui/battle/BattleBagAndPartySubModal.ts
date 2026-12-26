@@ -394,6 +394,7 @@ export class BattleBagAndPartySubModal {
         { id: 'moon-ball', name: 'Moon Ball', desc: '4.0x on Moon Stone evolvers', color: '#818cf8' },
         { id: 'ultra-ball', name: 'Ultra Ball', desc: '2.0x high catch rate', color: '#ca8a04' },
         { id: 'great-ball', name: 'Great Ball', desc: '1.5x moderate catch rate', color: '#2563eb' },
+        { id: 'park-ball', name: 'Park Ball', desc: '1.5x Bug Contest ball', color: '#eab308' },
         { id: 'poke-ball', name: 'Poké Ball', desc: '1.0x standard catch rate', color: '#ef4444' },
         { id: 'master-ball', name: 'Master Ball', desc: '100% Guaranteed capture', color: '#9333ea' },
       ];

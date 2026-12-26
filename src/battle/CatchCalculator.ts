@@ -69,6 +69,7 @@ export class CatchCalculator {
         return 2.0;
 
       case 'great-ball':
+      case 'park-ball':
         return 1.5;
 
       case 'quick-ball':
@@ -100,11 +101,15 @@ export class CatchCalculator {
         return target.status === 'SLP' ? 4.0 : 1.0;
 
       case 'level-ball': {
+        // Matches LevelBallMultiplier (engine/items/item_effects.asm:1032):
+        // integer floor shifts (srl c twice) before strict enemy < player/N checks.
         const playerLvl = context.playerLevel ?? context.playerPokemon?.level ?? 1;
         const targetLvl = target.level || 1;
-        if (playerLvl <= targetLvl) return 1.0;
-        if (playerLvl >= 4 * targetLvl) return 8.0;
-        if (playerLvl >= 2 * targetLvl) return 4.0;
+        if (targetLvl >= playerLvl) return 1.0;
+        const pHalf = Math.floor(playerLvl / 2);
+        const pQuarter = Math.floor(pHalf / 2);
+        if (targetLvl < pQuarter) return 8.0;
+        if (targetLvl < pHalf) return 4.0;
         return 2.0;
       }
 

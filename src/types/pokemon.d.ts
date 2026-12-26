@@ -13,8 +13,9 @@ export type StatId = 'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'acc' | 'eva';
 export type StatStages = Record<StatId, number>;
 
 export type PokeballId =
-  | 'poke-ball' | 'great-ball' | 'ultra-ball' | 'master-ball' | 'quick-ball' | 'dusk-ball'
-  | 'net-ball' | 'nest-ball' | 'timer-ball' | 'repeat-ball' | 'fast-ball' | 'dream-ball'
+  | 'poke-ball' | 'great-ball' | 'ultra-ball' | 'master-ball' | 'park-ball'
+  | 'quick-ball' | 'dusk-ball' | 'net-ball' | 'nest-ball' | 'timer-ball'
+  | 'repeat-ball' | 'fast-ball' | 'dream-ball'
   | 'lure-ball' | 'level-ball' | 'heavy-ball' | 'love-ball' | 'friend-ball' | 'moon-ball';
 
 export type MedicineId =
