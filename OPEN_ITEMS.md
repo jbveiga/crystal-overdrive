@@ -108,9 +108,17 @@
 ---
 
 ## Friendship & haircuts (2026-12-26)
-- [ ] **Goldenrod Underground Haircut Brothers still use flat values (+15 older / +10 younger) instead of the original weighted tiers** (`engine/events/haircut.asm`, `data/events/happiness_probabilities.asm`, `data/events/happiness_changes.asm`): Older Brother should roll `76/256` (+1/+1/+1), `128/256` (+3/+3/+1), `52/256` (+5/+5/+2); Younger Brother should roll `154/256` (+1/+1/+1), `76/256` (+3/+3/+1), `26/256` (+10/+10/+4). Left unchanged because two existing tests assert the flat values and require a written test exception:
+- **Already implemented and verified against `scripts/pokecrystal_raw/`** (`tests/core/happinessTableParity.test.ts` + `tests/ui/friendshipLocationsAndTriggers.test.ts`):
+  - Caught-location level-up bonus (`HAPPINESS_GAINLEVELATHOME`: +10/+6/+4 vs +5/+3/+2) via `caughtLocation` landmark stored on capture, battle level-up, and Rare Candy.
+  - Gym Leader battle gain (`HAPPINESS_GYMBATTLE`: +3/+2/+1) for conscious non-egg party members when `options.isGymLeader && !options.doubleConfig?.stadiumRules`.
+  - Learned-move gain (`HAPPINESS_LEARNMOVE`: +1/+1/+0) for TMs (HMs exempt) and move tutor.
+  - Vitamins (+5/+3/+2), Daisy's grooming (+3/+3/+1), fainting (-1/-1/-1) / strong foe (-5/-5/-10), and bitter herbs (-5/-5/-10, -10/-10/-15, -15/-15/-20).
+- [ ] **Goldenrod Underground Haircut Brothers still use flat values (+15 older / +10 younger) instead of the original weighted tiers** (`engine__events__haircut.asm`, `data__events__happiness_probabilities.asm`, `data__events__happiness_changes.asm` — vendored in `scripts/pokecrystal_raw/`): Older Brother should roll `76/256` (+1/+1/+1), `128/256` (+3/+3/+1), `52/256` (+5/+5/+2); Younger Brother should roll `154/256` (+1/+1/+1), `76/256` (+3/+3/+1), `26/256` (+10/+10/+4). Left unchanged because two existing tests assert the flat values and require a written test exception:
   - `tests/world/goldenrodExpansionAndGateFixes.test.ts:423` (`expect(lead.friendship).toBe(85)` from `70`)
   - `tests/world/goldenrodPhaseAFixes.test.ts:324` (`expect(mockContext.playerParty![0].friendship).toBe(115)` from `100`) and `:351` (`expect(mockContext.playerParty![0].friendship).toBe(110)` from `100`).
+- [ ] **Post-battle evolution check still checks every conscious party member instead of only those that levelled up (`wEvolvableFlags`)** (`src/battle/state/PostBattleEvolutionHelper.ts:66`, original `scripts/pokecrystal_raw/engine__pokemon__evolve.asm:34-41`). Left unchanged because an existing test requires a written test exception:
+  - `tests/ui/friendshipLocationsAndTriggers.test.ts:310` (`it('checks every conscious party member for friendship evolution after winning a battle even with no level-up', ...)`).
+- [ ] **Not yet implemented rows from `data__events__happiness_changes.asm`:** `HAPPINESS_USEDXITEM` (+1/+1/+0) and `HAPPINESS_POISONFAINT` (-5/-5/-10).
 
 ## Blockers (re-checked 2026-12-26, task 240)
 
