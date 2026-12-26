@@ -19,7 +19,8 @@
 import type { MoveData, PokemonInstance } from '../../types/game';
 import type { BattleEvent } from '../BattleStateMachine';
 import { PokemonFactory } from '../PokemonFactory';
-import { DamageCalculator } from '../DamageCalculator';
+import { DamageCalculator, CRITICAL_HIT_CHANCES } from '../DamageCalculator';
+export { CRITICAL_HIT_CHANCES };
 import type { VolatileState } from './VolatileStatus';
 
 export type BattleSide = 'player' | 'enemy';
@@ -92,15 +93,6 @@ const LOCK_ON_FLYING_IMMUNE_MOVES: ReadonlySet<string> = new Set([
   'fissure',
   'magnitude',
 ]);
-
-/** Gen 2 critical hit probability by stage, keeping base stage 0 at the game's existing 1/16. */
-export const CRITICAL_HIT_CHANCES: readonly number[] = [
-  1 / 16, // +0 (base)
-  1 / 8,  // +1 (Focus Energy)
-  1 / 4,  // +2
-  1 / 3,  // +3
-  1 / 2,  // +4+
-];
 
 export function isSafeguardActive(screens: SideScreensState | undefined): boolean {
   return Boolean(screens && screens.safeguardTurns > 0);
