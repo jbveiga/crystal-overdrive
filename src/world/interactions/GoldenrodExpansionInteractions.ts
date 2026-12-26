@@ -10,6 +10,7 @@
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { npcTradeGender } from '../../core/fixedDvs';
 import { hasCoinCaseItem, runPrizeVendor } from './CeladonPrizeRoomInteractions';
 
 import {
@@ -312,6 +313,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
 
           const machop = PokemonFactory.create('machop', 15, ['karatechop', 'lowkick', 'leer', 'focusenergy']);
           machop.nickname = 'CHRIS';
+          machop.gender = npcTradeGender('MUSCLE');
           machop.heldItem = 'gold-berry';
           machop.originalTrainer = 'MIKE';
           machop.otId = '25740';

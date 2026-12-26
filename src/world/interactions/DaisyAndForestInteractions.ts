@@ -6,6 +6,7 @@
  */
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { npcTradeGender } from '../../core/fixedDvs';
 import { gainGroomingFriendship } from '../../core/friendship';
 import { Dex } from '@pkmn/dex';
 import type { GridEntity } from '../GridPhysics';
@@ -28,6 +29,7 @@ function createMaggie(level: number) {
   );
   mon.currentHp = mon.stats.hp;
   mon.nickname = 'MAGGIE';
+  mon.gender = npcTradeGender('MAGGIE');
   mon.heldItem = 'metal-coat';
   mon.originalTrainer = 'FOREST';
   mon.otId = '50082';

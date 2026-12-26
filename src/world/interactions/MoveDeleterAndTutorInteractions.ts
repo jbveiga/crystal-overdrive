@@ -43,9 +43,11 @@ export function canLearnTutorMove(speciesId: string, moveId: TutorMoveId): boole
 
 /** GoldenrodCityMoveTutorCallback / GoldenrodGameCornerMoveTutorCallback, run on map entry. */
 export function syncMoveTutorPresence(
-  ctx: Pick<NpcInteractionContext, 'storyFlags' | 'inventory'>
+  ctx: Pick<NpcInteractionContext, 'storyFlags' | 'inventory'> & {
+    gameClock?: { getDayOfWeek?: () => number };
+  }
 ): void {
-  const day = new Date().getDay();
+  const day = ctx.gameClock?.getDayOfWeek ? ctx.gameClock.getDayOfWeek() : new Date().getDay();
   const outside =
     ctx.storyFlags.has('champion_defeated') &&
     hasCoinCaseItem(ctx) &&

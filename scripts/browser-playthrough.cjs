@@ -203,27 +203,90 @@ async function main() {
     const locationLabel = () => page.evaluate(() => document.getElementById('overworld-hud-container')?.textContent || '');
 
     const isUiBlocking = () => page.evaluate(() => {
-      const dlg = document.getElementById('dialogue-box');
-      if (dlg && getComputedStyle(dlg).display !== 'none') return true;
-      const starter = document.getElementById('starter-choice-modal');
-      if (starter && getComputedStyle(starter).display !== 'none') return true;
-      const rival = document.getElementById('rival-naming-modal');
-      if (rival && getComputedStyle(rival).display !== 'none') return true;
+      for (const id of ['dialogue-box', 'starter-choice-modal', 'rival-naming-modal', 'move-learn-modal', 'evolution-scene-modal']) {
+        const el = document.getElementById(id);
+        if (el && getComputedStyle(el).display !== 'none') return true;
+      }
       return false;
     });
 
     const getBattleMenuState = () => page.evaluate(() => {
-      const action = document.getElementById('battle-action-menu');
-      const fight = document.getElementById('battle-fight-menu');
+      const isVisible = (id) => {
+        const el = document.getElementById(id);
+        return !!el && getComputedStyle(el).display !== 'none';
+      };
+      const moveButtons = Array.from(document.querySelectorAll('#battle-fight-menu button'));
+      let bestMoveIdx = 0;
+      for (let i = 0; i < Math.min(4, moveButtons.length); i++) {
+        const txt = moveButtons[i].textContent || '';
+        // Prefer the first move slot that does not clearly show 0/ PP remaining
+        if (!/\b0\s*\//.test(txt)) {
+          bestMoveIdx = i;
+          break;
+        }
+      }
       return {
-        actionOpen: !!action && action.style.display === 'grid',
-        fightOpen: !!fight && fight.style.display === 'grid',
+        actionOpen: isVisible('battle-action-menu'),
+        fightOpen: isVisible('battle-fight-menu'),
+        partyOpen: isVisible('battle-party-menu'),
+        moveLearnOpen: isVisible('move-learn-modal'),
+        evoOpen: isVisible('evolution-scene-modal'),
+        bestMoveKey: String(bestMoveIdx + 1),
       };
     });
 
-    const clearModalsAndBattles = async (maxSteps = 80, { fight = false } = {}) => {
-      let battleTicks = 0;
-      let runAttempts = 0;
+    const handleForcedSwitch = async () => {
+      // Focus the first healthy, non-active, non-egg Pokémon button and press Enter
+      const focused = await page.evaluate(() => {
+        const menu = document.getElementById('battle-party-menu');
+        if (!menu) return false;
+        const buttons = Array.from(menu.querySelectorAll('button'));
+        for (const btn of buttons) {
+          const text = btn.textContent || '';
+          if (text.includes('(OUT)') || text.includes('🥚 EGG') || text.includes('BACK')) continue;
+          if (/HP\s+0\s*\//.test(text)) continue;
+          btn.focus();
+          return true;
+        }
+        return false;
+      });
+      if (focused) {
+        await press('Enter', 400);
+        return true;
+      }
+      return false;
+    };
+
+    const fightBattleToEnd = async (maxSteps = 500) => {
+      for (let i = 0; i < maxSteps; i++) {
+        const s = await readDebug(page);
+        if (!s) return;
+        const menu = await getBattleMenuState();
+        if (menu.moveLearnOpen) {
+          await press('Escape', 400);
+          continue;
+        }
+        if (menu.evoOpen) {
+          await press('Enter', 450);
+          continue;
+        }
+        if (s.gameState !== 'BATTLE' && !menu.actionOpen && !menu.fightOpen && !menu.partyOpen) {
+          return;
+        }
+        if (menu.partyOpen) {
+          const switched = await handleForcedSwitch();
+          if (!switched) await press('Enter', 350);
+        } else if (menu.fightOpen) {
+          await press(menu.bestMoveKey, 450);
+        } else if (menu.actionOpen) {
+          await press('f', 300);
+        } else {
+          await press('Enter', 350);
+        }
+      }
+    };
+
+    const clearModalsAndBattles = async (maxSteps = 120, { maxBattleSteps = 500 } = {}) => {
       for (let i = 0; i < maxSteps; i++) {
         const s = await readDebug(page);
         if (!s) return;
@@ -236,26 +299,22 @@ async function main() {
           await page.waitForTimeout(450);
           continue;
         }
+        const menu = await getBattleMenuState();
+        if (menu.moveLearnOpen) {
+          await press('Escape', 400);
+          continue;
+        }
+        if (menu.evoOpen) {
+          await press('Enter', 450);
+          continue;
+        }
+        if (s.gameState === 'BATTLE') {
+          await fightBattleToEnd(maxBattleSteps);
+          continue;
+        }
         const blocking = await isUiBlocking();
         if (s.gameState === 'OVERWORLD' && !s.isAnyModalOpen && !s.isCutsceneLocked && !s.isMoving && !blocking) return;
-        if (s.gameState === 'BATTLE') {
-          battleTicks += 1;
-          const menu = await getBattleMenuState();
-          if (menu.fightOpen) {
-            await press('1', 450);
-          } else if (menu.actionOpen) {
-            // Try running from wild battles first unless fight mode is requested or running already failed
-            if (!fight && runAttempts < 2) {
-              runAttempts += 1;
-              await press('r', 400);
-            } else {
-              await press('f', 300);
-            }
-          } else {
-            await press('Enter', 350);
-          }
-          if (battleTicks > maxSteps - 2) return;
-        } else if (s.isAnyModalOpen || s.isCutsceneLocked || blocking) {
+        if (s.isAnyModalOpen || s.isCutsceneLocked || blocking) {
           await press('Enter', 350);
         } else {
           await page.waitForTimeout(150);
@@ -341,9 +400,15 @@ async function main() {
         }
         const nextDir = pathDirs[0];
         const moved = await stepDir(nextDir);
+        const postStep = await readDebug(page);
+        if (postStep && (postStep.gameState === 'BATTLE' || postStep.isAnyModalOpen || postStep.isCutsceneLocked)) {
+          await clearModalsAndBattles(120);
+          stuckCount = 0;
+          continue;
+        }
         if (!moved) {
           stuckCount += 1;
-          await clearModalsAndBattles(20);
+          await clearModalsAndBattles(40);
           if (stuckCount >= 6) {
             const after = await readDebug(page);
             throw new Error(`stuck trying to step ${nextDir} on ${mapId} from (${s.x},${s.y}) toward ${label}; now at (${after?.x},${after?.y}) map=${after?.mapId}`);
@@ -371,8 +436,8 @@ async function main() {
       await press('Enter', pauseMs);
     };
 
-    const talkToNpc = async (mapId, npcId, { fight = true, maxBattleSteps = 240 } = {}) => {
-      await clearModalsAndBattles(40, { fight });
+    const talkToNpc = async (mapId, npcId, { maxBattleSteps = 500 } = {}) => {
+      await clearModalsAndBattles(80, { maxBattleSteps });
       const s = await readDebug(page);
       const target = s?.npcs?.find((n) => n.id === npcId);
       if (!target) throw new Error(`NPC "${npcId}" not present on ${mapId}`);
@@ -386,7 +451,7 @@ async function main() {
         at.x > target.x ? 'LEFT' :
         at.y < target.y ? 'DOWN' : 'UP';
       await faceAndInteract(dir, 500);
-      await clearModalsAndBattles(maxBattleSteps, { fight });
+      await clearModalsAndBattles(120, { maxBattleSteps });
     };
 
     // ─── Stage 1: Boot ───────────────────────────────────────────────────────
@@ -564,7 +629,7 @@ async function main() {
       });
       await waitFor(async () => (await readDebug(page))?.mapId === 'mr_pokemons_house', 'mr_pokemons_house', 10000, 200);
       await clearModalsAndBattles(40);
-      await talkToNpc('mr_pokemons_house', 'mr_pokemon_npc', { fight: false });
+      await talkToNpc('mr_pokemons_house', 'mr_pokemon_npc');
       const s = await readDebug(page);
       if (!s || !s.storyFlags.includes('HAS_MYSTERY_EGG')) {
         throw new Error('HAS_MYSTERY_EGG not set after talking to Mr. Pokémon');
@@ -588,14 +653,14 @@ async function main() {
         label: 'Route 30 south edge (y=53)',
       });
       await waitFor(async () => (await readDebug(page))?.mapId === 'cherrygrove_city', 'cherrygrove_city', 10000, 200);
-      await clearModalsAndBattles(40, { fight: true });
+      await clearModalsAndBattles(40);
       await walkTo('cherrygrove_city', (x) => x === 39, {
         targetMapId: 'route_29',
         exitDir: 'RIGHT',
         maxSteps: 220,
         label: 'Cherrygrove east edge (x=39)',
       });
-      await clearModalsAndBattles(200, { fight: true });
+      await clearModalsAndBattles(200);
       await waitFor(async () => (await readDebug(page))?.mapId === 'route_29', 'route_29', 15000, 200);
       await walkTo('route_29', (x) => x === 59, {
         targetMapId: 'new_bark_town',
@@ -614,9 +679,9 @@ async function main() {
       await clearModalsAndBattles(40);
       const before = await readDebug(page);
       if (before?.npcs?.some((n) => n.id === 'lab_police_officer')) {
-        await talkToNpc('elms_lab', 'lab_police_officer', { fight: false });
+        await talkToNpc('elms_lab', 'lab_police_officer');
       }
-      await talkToNpc('elms_lab', 'elm_npc', { fight: false });
+      await talkToNpc('elms_lab', 'elm_npc');
       const after = await readDebug(page);
       if (!after || !after.storyFlags.includes('EVENT_GAVE_MYSTERY_EGG_TO_ELM')) {
         throw new Error('EVENT_GAVE_MYSTERY_EGG_TO_ELM not set after delivering the Mystery Egg to Elm');
@@ -646,7 +711,7 @@ async function main() {
         label: 'Route 30 north edge (y=0)',
       });
       await waitFor(async () => (await readDebug(page))?.mapId === 'route_31', 'route_31', 10000, 200);
-      await clearModalsAndBattles(80, { fight: true });
+      await clearModalsAndBattles(80);
       await shot('14-route-31.png');
     }, log);
 
@@ -683,7 +748,7 @@ async function main() {
       await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_2f', 'sprout_tower_2f', 10000, 200);
       await walkTo('sprout_tower_2f', (x, y) => x === 10 && y === 14, { targetMapId: 'sprout_tower_3f', exitDir: 'DOWN', maxSteps: 120, label: '2F stairs to 3F (10,14)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_3f', 'sprout_tower_3f', 10000, 200);
-      await talkToNpc('sprout_tower_3f', 'elder_li', { fight: true, maxBattleSteps: 300 });
+      await talkToNpc('sprout_tower_3f', 'elder_li', { maxBattleSteps: 300 });
       await shot('16-sprout-tower-3f.png');
       await walkTo('sprout_tower_3f', (x, y) => x === 10 && y === 14, { targetMapId: 'sprout_tower_2f', exitDir: 'DOWN', maxSteps: 120, label: '3F exit (10,14)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_2f', 'sprout_tower_2f', 10000, 200);
@@ -701,7 +766,7 @@ async function main() {
     await stage('Zephyr Badge: enter Violet Gym and defeat Falkner', async () => {
       await walkTo('violet_city', (x, y) => x === 18 && y === 17, { targetMapId: 'violet_gym', exitDir: 'UP', maxSteps: 220, label: 'Violet Gym door (18,17)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'violet_gym', 'violet_gym', 10000, 200);
-      await talkToNpc('violet_gym', 'falkner', { fight: true, maxBattleSteps: 360 });
+      await talkToNpc('violet_gym', 'falkner', { maxBattleSteps: 360 });
       const after = await readDebug(page);
       if (!after || !after.storyFlags.includes('falkner_defeated')) {
         throw new Error('falkner_defeated not set after battling Falkner');

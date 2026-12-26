@@ -2,6 +2,12 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Browser playthrough (Route 30 → Falkner), 2026-12-26
+- `scripts/browser-playthrough.cjs` updated to detect `gameState === 'BATTLE'` at any time (no 40-tick early bailout), fight battles to completion with real keys (`f` -> first move slot with PP > 0), handle forced switches (`#battle-party-menu`), learn-move prompts (`#move-learn-modal` -> `Escape`), and evolution prompts (`#evolution-scene-modal` -> `Enter`), and continue walking afterward through Route 31, Violet City, Sprout Tower (Elder Li), and Violet Gym (Falkner).
+- **Route 30 Mikey bottleneck (real dead-end fix):** In `scripts/pokecrystal_raw/maps__Route30.asm:426`, `TrainerYoungsterMikey` at `(5,23)` has sight range `1`, not `3`. Our `youngster_mikey` had `visionRange: 3`, so spotting the player at `(5,26)` walked him down into `(5,25)`—the only north-going tile between the downward ledges `(2..4,25)` and walls `(6..11,25)`—leaving the player trapped until leaving and re-entering Route 30 (because `BattleController.runTrainerSightSequence` does not move defeated trainers back). Fixed `youngster_mikey`'s `visionRange` from `3` to `1` in `src/world/npcs/newBarkToSproutTowerNpcs.ts`.
+- [ ] **Live browser playthrough not yet re-run outside sandbox:** running `node scripts/browser-playthrough.cjs` in the sandbox stops at Stage 1 (`boot`) because headless Chrome is blocked from reaching the local `vite preview` server (`page.goto: net::ERR_ACCESS_DENIED at http://127.0.0.1:54649/`). Re-run `npm run build && node scripts/browser-playthrough.cjs` outside the sandbox to verify Stages 14–17 (Route 31 → Violet City → Sprout Tower → Falkner's Zephyr Badge).
+- [ ] **Optional follow-up:** `BattleController.runTrainerSightSequence` still does not move defeated trainers back to their origin tile; other narrow corridors with long-sightline trainers could hit the same temporary trap until leaving and re-entering the map.
+
 ## Summary: what still blocks full fidelity
 
 1. **Missing original map events (64 left in baseline, mostly conditional/story):** `tests/world/originalMapEventsBaseline.json` still lists 64 missing entries—most notably Goldenrod Game Corner's 30 machine tiles (served from code instead of the map file), Tin Tower 1F (7), Ilex Forest (4), Elm's Lab starter-ball objects (3), Burned Tower 1F (2), and Whirl Island B1F Strength boulder `(23,26)` (blocked by layout).
@@ -174,7 +180,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the 14 added signs and 5 fixed hidden items has not been performed yet (verified via Vitest + `FieldObstacleDispatcher` / `OverworldItemManager`).
 
 ## Move Deleter and Move Tutor, 2026-12-24
-- [ ] The tutor reads the weekday from the system clock, not `GameClock`'s simulated day.
 - [ ] The Move Deleter keeps its earlier stand-in sprite and `SUPER NERD` name tag; the original sprite is `SPRITE_SUPER_NERD`.
 - [ ] Not checked in a live browser (tutor walk into the Game Corner, menus with six party members on a small screen). Original sounds `SFX_MOVE_DELETED`, `SFX_WRONG` and `SFX_TRANSACTION` have stand-ins.
 
@@ -206,7 +211,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Passive held items follow-ups, 2026-12-23
 - [ ] Everstone egg nature inheritance: Pokémon Crystal (Gen 2) has no natures system, and Crystal Overdrive has no nature generation/breeding inheritance (`nature?: string` is only an optional display field defaulting to `'Hardy'` in `BoxManagementUI.ts`). Everstone currently blocks all evolution triggers per `engine/pokemon/evolve.asm:386`.
-- [ ] (2026-12-24, confirmed open: `BattleStateMachine.ts:178`.) Minor `calculateEscapeSuccess` formula difference vs `engine/battle/core.asm:3755-3790`: `calculateEscapeSuccess` currently computes `floor((ps * 128) / es) + 30 * escapeAttempts >= 255` with `roll < f`, whereas `core.asm` uses `floor((ps * 32) / floor(es / 4)) + 30 * (escapeAttempts - 1) >= 256` with `roll <= f`. Kept as-is because `tests/battle/battleRoundsAndStatus.test.ts:39-46` explicitly asserts the existing formula.
+- [ ] *(2026-12-26: verified against `engine__battle__core.asm:3730-3792`; still awaiting a written test exception.)* Minor `calculateEscapeSuccess` formula difference vs `engine/battle/core.asm:3755-3790`: `calculateEscapeSuccess` currently computes `floor((ps * 128) / es) + 30 * escapeAttempts >= 255` with `roll < f`, whereas `core.asm` uses `floor((ps * 32) / floor(es / 4)) + 30 * (escapeAttempts - 1) >= 256` with `roll <= f` (and escapes immediately if `floor(es / 4) === 0`). Kept as-is because `tests/battle/battleRoundsAndStatus.test.ts:39-46` explicitly asserts the existing formula.
 - [ ] Live browser visual verification of Amulet Coin, Cleanse Tag, Smoke Ball, Lucky Egg, and Everstone has not been performed yet (verified via Vitest only).
 
 ## Force switch & Teleport moves follow-ups, 2026-12-23
@@ -230,7 +235,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Field & support moves follow-ups, 2026-12-23
 - [ ] Reflect and Light Screen halve Physical/Special damage (`defenseStat *= 2`) on both singles and doubles/Stadium (matching Gen 2 Crystal; modern Gen 3+ doubles uses a 2/3 multiplier).
-- [ ] `Focus Energy` raises critical hit probability from the game's existing `1/16` (0.0625) to `1/8` (0.125); base stage 0 in `data/battle/critical_hit_chances.asm` is `1 out_of 15` (`17/256`), and Scope Lens / high-crit moves / Lucky Punch / Stick are not yet modeled in `DamageCalculator.calculate`.
 - [ ] (2026-12-24, confirmed open: no `defenderIdentified` in `src/ui/battle`.) `EffectivenessHelper.evaluate` (Unbound effectiveness pills in the move menu) does not yet receive `defenderIdentified`, so Normal/Fighting moves against an identified Ghost still show `0x IMMUNE` on the pill even though `executeMove` deals `1x`/`0.5x` damage.
 - [ ] Live browser visual verification of all 9 moves has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
@@ -503,9 +507,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Egg hatch species name & moves, 2026-12-23
 - [ ] Day Care: `.CheckDVs` (matching Defense and Special DVs block breeding) is not applied, as the game has no DVs.
-- [ ] Day Care: compatibility strength compares the Pokémon `uid` where the original compares Original Trainer IDs. Every pair therefore counts as different trainers: one species reads "very well" instead of "along", and two species never read "don't seem to like each other much".
+- [ ] Day Care: compatibility strength compares the Pokémon `uid` where the original compares Original Trainer IDs (`engine/pokemon/breeding.asm:62-84`). Changing it to `otId` is blocked without a written exception because `tests/Route34DayCare.test.ts:495-511` sets `uid` to test same/different OT and `tests/world/dayCareLifecycle.test.ts:77,82-83` expects two `PokemonFactory.create('pikachu', 10)` (both missing `otId`) to return tier 3 (`'very well'`).
 - [ ] Day Care: an Egg already waiting in a save from before the gender rule is kept, even if that pair could no longer breed.
-- [ ] A parent withdrawn before the Egg is collected leaves it with level-5 moves only (the pending Egg is not cancelled).
 - [ ] Live browser check of the Day Care gender rule has not been performed.
 - [ ] Live browser verification of hatching a Day-Care egg, Togepi egg, and Odd Egg has not been performed yet.
 
@@ -544,7 +547,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Poké Ball catch context, 2026-12-23
 - [ ] (2026-12-24, now verified: `engine__items__item_effects.asm:977-982` is vendored and boosts the **same** gender; ours boosts the opposite.) From memory, the original Love Ball has a bug and boosts for the **same** gender (`engine/items/item_effects.asm` `LoveBallMultiplier` and `docs/bugs_and_glitches.md` are not vendored in `scripts/pokecrystal_raw/`). Kept opposite gender because `tests/ui/battleBagAllBalls.test.ts:138-150` asserts `M` vs `F` gives `8.0x`; switching to same-gender needs a written exception for that test.
 - [ ] (2026-12-24: `engine__items__item_effects.asm` is vendored now; the formulas can be compared.) Ball formulas were left as they are. The disassembly files that hold the original ball routines (`engine/items/item_effects.asm`) are not vendored, so Level, Lure, Heavy, Love, Fast, Moon and Friend Ball maths is not verified against them.
-- [ ] Heavy Ball weighs species with current `@pkmn/dex` data; the original Pokédex weight entries are not vendored.
+- [ ] *(2026-12-26: verified against all 251 vendored `scripts/pokecrystal_raw/data__pokemon__dex_entries__*.asm` and `engine__items__item_effects.asm:779-878`.)* `CatchCalculator.getHeavyBallModifier` still uses `100 / 200 / 300 kg` without the `+40` tier; original thresholds (`102.4 / 204.8 / 307.2 / 409.6 kg` -> `-20 / 0 / +20 / +30 / +40`) match 251/251 species identically against the vendored `.asm` entries. Updating it contradicts `tests/battle/ballCatchContext.test.ts:261` (`['snorlax', 30]`; Snorlax is `460 kg` / `10140` tenths-lb -> `+40`), so it awaits a written exception for that test. Differing species: `golem` (300 kg: 30 vs 20), `meganium` (100.5 kg: 0 vs -20), `snorlax` (460 kg: 30 vs 40), `tyranitar` (202 kg: 20 vs 0), `venusaur` (100 kg: 0 vs -20).
 - [ ] Dusk, Repeat, Quick, Net, Nest, Timer and Dream Balls are not in Crystal. Dusk counts a `CAVE` map in `maps.asm` (this includes Ilex Forest); Repeat counts a species caught or owned.
 - [ ] (2026-12-24, confirmed: `MapClassificationAndWarpRules.ts:110`.) `isCaveMap` (warp sounds, encounters) still matches `silver_cave_outside`, `silver_cave_poke_center`, `mount_moon_square`, `mount_moon_gift_shop` and `victory_road_gate`, and misses Mount Mortar. Only the Dusk Ball check (`isDuskBallCave`) corrects this.
 - [ ] Not tried in the running game.
@@ -564,8 +567,10 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Pokémon gender, 2026-12-23
 - [ ] Unverified: `GetGender`, the `GENDER_*` values and the base-stats gender ratios are not vendored and could not be downloaded. Ratios come from `@pkmn/dex`; the Attack DV thresholds used by `src/core/gender.ts` are from memory.
-- [ ] The game has no DVs, so gender comes from a hash of the uid. Trainer Pokémon can differ between battles; from memory the original fixes their DVs per trainer class (`data/trainers/dvs.asm`).
-- [ ] Odd Egg hatchlings get a random gender; from memory the original Odd Eggs have fixed DVs (`data/events/odd_eggs.asm`).
+- [ ] Fixed DVs (2026-12-26): only the Attack DV (gender) is applied for trainer classes, Odd Eggs and trades. Stats of those Pokémon still use the game's flat stat formula, not the other DVs (Maggie alone has hand-set IVs).
+- [ ] Trainer class for gender comes from `resolveTrainerClass` (explicit class, else name patterns). A trainer it cannot resolve, and Battle Tower teams, keep a uid-hash gender (Battle Tower mons have their own DVs in the original).
+- [ ] Odd Egg species are picked uniformly; the original weights (`odd_eggs.asm` probabilities: Pichu 9, Cleffa 19, Igglybuff 19, Smoochum 16, Magby 12, Elekid 14, Tyrogue 11 %) are not applied. Odd Egg moves/stats also differ.
+- [ ] Mike's Goldenrod trade gives Machop nicknamed "CHRIS" (original: "MUSCLE", OT MIKE). Paul (Xatu) and Aeroy (Aerodactyl) trades are not built. Not changed here.
 - [ ] In-game trades neither check the gender of the offered Pokémon nor fix the gender of the received one (not checked against `data/events/npc_trades.asm`).
 - [ ] The Legendary Beasts keep the ★ on battle cards (they are genderless).
 - [ ] Not tried in the running game.
@@ -973,3 +978,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Roar / Whirlwind-style forced enemy switches reset the participant set in the code path for enemy switches only; not covered by a real-battle test.
 - [ ] The EXP amount is the game's own formula (`calculateExpGain`, an extra). The split divides its final value by the participant count; the original divides the species' base EXP before the level multiply, so rounding can differ by about one point.
 - [ ] Stat EXP for a participant is divided by the participant count (as the original does); the Exp. Share bench keeps its divisor of 2.
+
+## Shop and gift details check, 2026-12-26
+- [ ] Bargain merchant (`GoldenrodUndergroundInteractions.ts`): Stardust costs 950, original 900 (`data__items__bargain_shop.asm`); the original opens only on Monday morning (`maps__GoldenrodUnderground.asm`), ours on any Monday time. `tests/world/goldenrodPhaseAFixes.test.ts` pins both (950; Monday at `DAY` buys), so they are unchanged; they need a written exception. The one-item-per-visit flow and `resalePrice` are extras to confirm.
+- [ ] Cianwood pharmacist: the original opens the shop before Jasmine explains (`maps__CianwoodPharmacy.asm` `.Mart`); `martForClerk` returns nothing without `has_secret_potion`. `tests/world/perTownMarts.test.ts` (last `it`) pins this; needs an exception. Our Secret Potion is also given without the `EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS` check.
+- [ ] Kurt's Lure Ball: the original gives it when you talk to Kurt at home, with no day delay (`maps__KurtsHouse.asm` `.ClearedSlowpokeWell`). The real path (`OverworldTrainerSightAndTourController`) moves you to his house and gives it in his dialogue (close to the original); the router version (`AzaleaAndRuinsQuestInteractions.ts:30`) still hands it over at the well, pinned by `tests/world/aidePotionAndSingleGifts.test.ts:253`.
+- [ ] Moon Stone selling at $0 and the aide / Route 29 tutorial walking steps: not checked (`engine/items/mart.asm` is not vendored and could not be fetched).

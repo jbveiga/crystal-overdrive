@@ -16,6 +16,7 @@ import { GridPhysics, type GridEntity } from '../GridPhysics';
 import type { MapData } from '../../types/map';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { npcTradeGender } from '../../core/fixedDvs';
 import { ModernHMHandler } from '../ModernHMHandler';
 
 /**
@@ -461,6 +462,7 @@ export const handleBlackthornEmyTrade: NpcInteractionHandler = (
     const tradeLevel = Math.max(30, ctx.playerParty[dragonairIdx].level);
     const dodrio = PokemonFactory.create('dodrio', tradeLevel, ['triattack', 'drillpeck', 'pursuit', 'agility']);
     dodrio.nickname = 'DORIS';
+    dodrio.gender = npcTradeGender('DORIS');
     dodrio.heldItem = 'smoke-ball';
     dodrio.originalTrainer = 'EMY';
 

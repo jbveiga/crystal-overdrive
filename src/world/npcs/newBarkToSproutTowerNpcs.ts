@@ -131,7 +131,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'youngster_mikey',
           trainerName: 'Youngster Mikey',
-          visionRange: 3,
+          visionRange: 1,
           challengePages: [
             "YOUNGSTER MIKEY: You're a POKéMON trainer, right?",
             'Then you have to battle!',

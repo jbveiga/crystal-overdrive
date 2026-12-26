@@ -12,6 +12,7 @@
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { npcTradeGender } from '../../core/fixedDvs';
 import { handlePortSailorGuard } from './FastShipAndVermilionInteractions';
 
 export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegistration[] {
@@ -171,6 +172,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
 
           const voltorb = PokemonFactory.create('voltorb', 20, ['tackle', 'screech', 'sonicboom', 'spark']);
           voltorb.nickname = 'VOLTY';
+          voltorb.gender = npcTradeGender('VOLTY');
           voltorb.heldItem = 'cheri-berry';
           voltorb.originalTrainer = 'TIM';
 

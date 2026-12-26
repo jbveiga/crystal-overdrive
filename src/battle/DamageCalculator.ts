@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Pure battle damage, stat-stage, and Gen 2 critical-hit stage calculator.
+ * @sections Critical Hit Tables, Stat Multipliers, Critical Hit Stage, Damage Calculation
+ */
 import type { MoveData, PokemonInstance } from '../types/game';
 import { EffectivenessHelper } from './EffectivenessHelper';
 import {
@@ -5,7 +9,28 @@ import {
   getMetalPowderMultiplier,
   getSpeciesAttackMultiplier,
   getTypeBoostMultiplier,
+  normalizeHeldItemId,
 } from './state/HeldItemEffects';
+
+/**
+ * Canonical Gen 2 critical hit byte thresholds (out of 256) from data/battle/critical_hit_chances.asm
+ * (`out_of` = `* $100 /`): 1/15 -> 17, 1/8 -> 32, 1/4 -> 64, 1/3 -> 85, 1/2 -> 128 (stages 4-6).
+ */
+export const CRITICAL_HIT_THRESHOLDS: readonly number[] = [17, 32, 64, 85, 128, 128, 128];
+
+/** Critical hit probability by stage (0..6) matching data/battle/critical_hit_chances.asm. */
+export const CRITICAL_HIT_CHANCES: readonly number[] = CRITICAL_HIT_THRESHOLDS.map((t) => t / 256);
+
+/** High-critical-hit moves (+2 stages) from data/moves/critical_hit_moves.asm. */
+export const CRITICAL_HIT_MOVES: ReadonlySet<string> = new Set([
+  'karatechop',
+  'razorwind',
+  'razorleaf',
+  'crabhammer',
+  'slash',
+  'aeroblast',
+  'crosschop',
+]);
 
 export interface DamageResult {
   damage: number;
@@ -29,6 +54,32 @@ export class DamageCalculator {
   public static getAccEvaStageMultiplier(stage: number = 0): number {
     const clamped = Math.max(-6, Math.min(6, stage));
     return clamped >= 0 ? (3 + clamped) / 3 : 3 / (3 - clamped);
+  }
+
+  /**
+   * Computes the Gen 2 critical hit stage (0..6) per BattleCommand_Critical
+   * (engine/battle/effect_commands.asm:1120-1205).
+   * Lucky Punch on Chansey and Stick on Farfetch'd set stage 2 directly and do NOT stack
+   * with Focus Energy (+1), high-crit moves (+2), or Scope Lens (+1).
+   */
+  public static getCriticalHitStage(
+    attacker: PokemonInstance,
+    moveId: string,
+    focusEnergyActive: boolean = false
+  ): number {
+    const species = attacker.speciesId.toLowerCase().replace(/[\s_'-]+/g, '');
+    const item = normalizeHeldItemId(attacker.heldItem);
+    if (
+      (species === 'chansey' && item === 'lucky-punch') ||
+      (species === 'farfetchd' && item === 'stick')
+    ) {
+      return 2;
+    }
+    let stage = 0;
+    if (focusEnergyActive) stage += 1;
+    if (CRITICAL_HIT_MOVES.has(moveId)) stage += 2;
+    if (getCriticalStageBonus(attacker) === 1) stage += 1;
+    return Math.min(CRITICAL_HIT_THRESHOLDS.length - 1, stage);
   }
 
   /**
@@ -80,11 +131,16 @@ export class DamageCalculator {
       };
     }
 
-    // 3. Critical hit check (base 1/16; Focus Energy +1, Scope Lens +1, Lucky Punch/Stick +2)
-    const critLevel = (options?.focusEnergyActive ? 1 : 0) + getCriticalStageBonus(attacker);
-    const critChance =
-      critLevel === 0 ? 0.0625 : critLevel === 1 ? 1 / 8 : critLevel === 2 ? 1 / 4 : critLevel === 3 ? 1 / 3 : 1 / 2;
-    const isCritical = options?.noCritical ? false : (options?.forceCritical ?? rng() < critChance);
+    // 3. Critical hit check (engine/battle/effect_commands.asm:1120-1205)
+    const critLevel = DamageCalculator.getCriticalHitStage(
+      attacker,
+      move.id,
+      Boolean(options?.focusEnergyActive)
+    );
+    const critThreshold = CRITICAL_HIT_THRESHOLDS[critLevel];
+    const isCritical = options?.noCritical
+      ? false
+      : (options?.forceCritical ?? Math.floor(rng() * 256) < critThreshold);
     const criticalMult = isCritical ? 1.5 : 1.0;
 
     // 4. Attack and Defense based on Gen 4+ Split + Stat Stages
