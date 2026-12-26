@@ -600,7 +600,16 @@ export class OverworldWarpAndMapTransitionController {
     const { mapManager, player, overworldRenderer, overworldHUD, playerParty, saveCurrentGame } = ctx;
     ctx.setCutsceneLocked(false);
     const lookupMap = (id: string) => mapManager.getMap(id);
-    const respawnMapId = mapManager.getMap(lastVisitedPokecenter.mapId) ? lastVisitedPokecenter.mapId : 'new_bark_town';
+    let respawnMapId = lastVisitedPokecenter.mapId;
+    if (!mapManager.getMap(respawnMapId) && typeof mapManager.ensureMapLoaded === 'function') {
+      await mapManager.ensureMapLoaded(respawnMapId);
+    }
+    if (!mapManager.getMap(respawnMapId)) {
+      respawnMapId = 'new_bark_town';
+      if (typeof mapManager.ensureMapLoaded === 'function') {
+        await mapManager.ensureMapLoaded(respawnMapId);
+      }
+    }
     const respawnMap = mapManager.setCurrentMap(respawnMapId);
     player.x = player.targetX = player.renderX = lastVisitedPokecenter.x;
     player.y = player.targetY = player.renderY = lastVisitedPokecenter.y;
