@@ -178,7 +178,8 @@ describe('TICKET-WORLD-GOLDENROD-SIGNS-UNDERGROUND-AND-TILES-01: Goldenrod Signs
       expect(donald).toBeDefined();
       expect(donald?.x).toBe(2);
       expect(donald?.y).toBe(6);
-      expect(donald?.direction).toBe('UP');
+      // Original maps__GoldenrodUnderground.asm: SPRITEMOVEDATA_STANDING_RIGHT
+      expect(donald?.direction).toBe('RIGHT');
 
       const issac = npcs.find((n) => n.id === 'pokemaniac_issac');
       expect(issac).toBeDefined();

@@ -119,8 +119,8 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     t("route_44_youngster_2",10,9,"DOWN","boy","⚔️ PHIL",["Phil: That was a great battle!"],"route_44_phil","Psychic T Phil",3,["PHIL: Let's battle!"],[m("natu",24,["leer","nightshade","futuresight","confuseray"]),m("kadabra",26,["disable","psybeam","recover","futuresight"])]),
     t("route_44_super_nerd_3",43,2,"DOWN","fat_man","⚔️ ZACH",["Zach: That was a great battle!"],"route_44_zach","Pokemaniac Zach",3,["ZACH: Let's battle!"],[m("rhyhorn",27)]),
     t("route_44_youngster_4",51,5,"DOWN","boy","⚔️ VANCE",["Vance: That was a great battle!"],"route_44_vance","Bird Keeper Vance",2,["VANCE: Let's battle!"],[m("pidgeotto",25),m("pidgeotto",25)]),
-    t("route_44_cooltrainer_m_5",41,15,"LEFT","boy","⚔️ ALLEN",["Allen: That was a great battle!"],"route_44_allen","Cooltrainerm Allen",4,["ALLEN: Let's battle!"],[m("charmeleon",27,["ember","smokescreen","rage","scaryface"])]),
-    t("route_44_cooltrainer_f_6",31,14,"LEFT","girl","⚔️ CYBIL",["Cybil: That was a great battle!"],"route_44_cybil","Cooltrainerf Cybil",4,["CYBIL: Let's battle!"],[m("butterfree",25,["confusion","sleeppowder","whirlwind","gust"]),m("bellossom",25,["absorb","stunspore","acid","solarbeam"])]),
+    t("route_44_cooltrainer_m_5",41,15,"LEFT","boy","⚔️ ALLEN",["Allen: That was a great battle!"],"route_44_allen","Cooltrainerm Allen",5,["ALLEN: Let's battle!"],[m("charmeleon",27,["ember","smokescreen","rage","scaryface"])]),
+    t("route_44_cooltrainer_f_6",31,14,"LEFT","girl","⚔️ CYBIL",["Cybil: That was a great battle!"],"route_44_cybil","Cooltrainerf Cybil",5,["CYBIL: Let's battle!"],[m("butterfree",25,["confusion","sleeppowder","whirlwind","gust"]),m("bellossom",25,["absorb","stunspore","acid","solarbeam"])]),
   ],
   "blackthorn_city": [
     n("blackthorn_city_super_nerd_0",18,12,"DOWN","fat_man","SUPER NERD",[D6]),

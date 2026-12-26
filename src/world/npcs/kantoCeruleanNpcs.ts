@@ -74,6 +74,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'CERULEAN_GYM_TRAINER',
         trainerId: 'cerulean_gym_diana',
         trainerName: 'Swimmer Diana',
+        visionRange: 3,
         challengePages: ["DIANA: Let's battle in the water!"],
         team: [{ speciesId: 'golduck', level: 37, moves: ['surf', 'disable', 'confusion', 'screech'] }],
       }),
@@ -83,6 +84,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'CERULEAN_GYM_TRAINER',
         trainerId: 'cerulean_gym_briana',
         trainerName: 'Swimmer Briana',
+        visionRange: 1,
         challengePages: ["BRIANA: Don't let my swimming unnerve you!"],
         team: [
           { speciesId: 'seaking', level: 35, moves: ['surf', 'waterfall', 'hornattack', 'flail'] },
@@ -95,6 +97,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'CERULEAN_GYM_TRAINER',
         trainerId: 'cerulean_gym_parker',
         trainerName: 'Swimmer Parker',
+        visionRange: 3,
         challengePages: ["PARKER: Glub! I'm first, come and get me!"],
         team: [
           { speciesId: 'horsea', level: 32, moves: ['surf', 'twister', 'smokescreen', 'leer'] },
@@ -136,6 +139,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_dudley',
         trainerName: 'Schoolboy Dudley',
+        visionRange: 3,
         challengePages: ['Beat the six of us trainers to win a fabulous prize!'],
         team: [{ speciesId: 'oddish', level: 35, moves: ['absorb', 'sweetscent', 'poisonpowder', 'acid'] }],
       }),
@@ -145,6 +149,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_ellen',
         trainerName: 'Lass Ellen',
+        visionRange: 3,
         challengePages: ["I'm second. Now it gets serious!"],
         team: [
           { speciesId: 'wigglytuff', level: 30, moves: ['sing', 'defensecurl', 'doubleslap', 'bodyslam'] },
@@ -157,6 +162,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_joe',
         trainerName: 'Schoolboy Joe',
+        visionRange: 1,
         challengePages: ["Here's No. 3! I won't be easy."],
         team: [
           { speciesId: 'tangela', level: 33, moves: ['vinewhip', 'bind', 'poisonpowder', 'absorb'] },
@@ -169,6 +175,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_laura',
         trainerName: 'Lass Laura',
+        visionRange: 3,
         challengePages: ["I'm number four! Let's do this!"],
         team: [
           { speciesId: 'gloom', level: 28, moves: ['absorb', 'sweetscent', 'poisonpowder', 'acid'] },
@@ -182,6 +189,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_lloyd',
         trainerName: 'Camper Lloyd',
+        visionRange: 2,
         challengePages: ["Here is number five! Don't hold back!"],
         team: [{ speciesId: 'nidoking', level: 34, moves: ['thrash', 'doublekick', 'poisonsting', 'focusenergy'] }],
       }),
@@ -191,6 +199,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_shannon',
         trainerName: 'Lass Shannon',
+        visionRange: 1,
         challengePages: ["I'm the sixth trainer! Last one!"],
         team: [
           { speciesId: 'paras', level: 29, moves: ['scratch', 'stunspore', 'poisonpowder', 'leechlife'] },
@@ -204,6 +213,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_pat',
         trainerName: 'Super Nerd Pat',
+        visionRange: 1,
         challengePages: ['I love rare POKéMON! Have you seen PORYGON?'],
         team: [{ speciesId: 'porygon', level: 36, moves: ['conversion', 'triattack', 'recover', 'psybeam'] }],
       }),

@@ -272,12 +272,13 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         ],
         { action: 'DJ_MARY_EVENT' }
       ),
-      makeNpc('executive_proton_radio_4f', 14, 1, 'DOWN', 'rocket_grunt_m', '⚡ EXECUTIVE PROTON',
+      makeNpc('executive_proton_radio_4f', 14, 1, 'LEFT', 'rocket_grunt_m', '⚡ EXECUTIVE PROTON',
         ['PROTON: You! You took down our team at the SLOWPOKE WELL!', 'I will not lose to you again!'],
         {
           action: 'EXECUTIVE_PROTON_EVENT',
           trainerId: 'proton_radio',
           trainerName: 'Executive Proton',
+          visionRange: 2,
           challengePages: ['PROTON: We are reclaiming JOHTO for GIOVANNI! Out of my way!'],
           trainerPokemon: { speciesId: 'weezing', level: 33, moves: ['sludge', 'smokescreen', 'tackle', 'toxic'] },
           trainerTeam: [{ speciesId: 'weezing', level: 33, moves: ['sludge', 'smokescreen', 'tackle', 'toxic'] }],
@@ -401,7 +402,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           action: 'TRAINER_BATTLE',
           trainerId: 'bird_keeper_bryan',
           trainerName: 'Bird Keeper Bryan',
-          visionRange: 3,
+          visionRange: 0,
           challengePages: ['BIRD KEEPER BRYAN: Check out the wingspan of my trained birds!'],
           trainerPokemon: { speciesId: 'pidgey', level: 12, moves: ['tackle', 'sandattack', 'gust'] },
           trainerTeam: [
