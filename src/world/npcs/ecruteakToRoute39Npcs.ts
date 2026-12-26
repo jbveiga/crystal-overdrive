@@ -19,7 +19,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'twins_ann_anne',
           trainerName: 'Twins Ann & Anne',
-          visionRange: 2,
+          visionRange: 1,
           challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
           trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
           trainerTeam: [
@@ -35,7 +35,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           action: 'TRAINER_BATTLE',
           trainerId: 'twins_ann_anne',
           trainerName: 'Twins Ann & Anne',
-          visionRange: 2,
+          visionRange: 1,
           challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
           trainerPokemon: { speciesId: 'clefairy', level: 16, moves: ['growl', 'encore', 'doubleslap', 'metronome'] },
           trainerTeam: [
