@@ -10,6 +10,7 @@
 import type { NpcInteractionHandler, NpcInteractionRegistration } from '../../types/gameContext';
 import type { PokemonInstance } from '../../types/game';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { checkBattleTowerRules } from '../battleTowerRules';
 
 /** Trainers to beat in a row to earn the prize. */
 export const BATTLE_TOWER_STREAK = 7;
@@ -57,11 +58,14 @@ export function awardBattleTowerPrize(
 
 export const handleBattleTowerReceptionist: NpcInteractionHandler = (targetNpc, _map, ctx) => {
   const alive = ctx.playerParty.filter((p) => p.currentHp > 0);
-  if (ctx.playerParty.length < BATTLE_TOWER_MIN_PARTY || alive.length < BATTLE_TOWER_MIN_PARTY) {
+  const rules = checkBattleTowerRules(ctx.playerParty);
+  if (rules.length > 0 || alive.length < BATTLE_TOWER_MIN_PARTY) {
     ctx.openDialogue(
       [
-        'Welcome to the BATTLE TOWER! Challengers face 7 trainers in a row.',
-        `You need at least ${BATTLE_TOWER_MIN_PARTY} healthy POKéMON to enter. Come back when you're ready!`,
+        "Excuse me. You're not ready.",
+        ...rules,
+        ...(rules.length === 0 ? ['All 3 of your POKéMON must be able to battle.'] : []),
+        "Please return when you're ready.",
       ],
       targetNpc.speaker
     );
