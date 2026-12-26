@@ -443,6 +443,7 @@ export class StoryCutscenes {
     const fallThroughFloor = () => {
       // The flag is set here, not at victory, so the rival stays visible until the player has fallen.
       ctx.storyFlags.add('EVENT_BEAT_BURNED_TOWER_SILVER');
+      ctx.storyFlags.add('EVENT_HOLE_IN_BURNED_TOWER');
       ctx.setCutsceneLocked(false);
       ctx.audioManager.restoreOverworldBgm();
       void ctx.saveCurrentGame();
@@ -484,6 +485,12 @@ export class StoryCutscenes {
               ],
               rSpeaker,
               () => {
+                // The floor gives way: reveal the hole tile (matches changeblock 10, 8, $25 in BurnedTower1F.asm).
+                const bt1f = ctx.mapManager?.getCurrentMap?.();
+                if (bt1f?.id === 'burned_tower_1f' && bt1f.tileMap) {
+                  bt1f.tileMap[9 * bt1f.width + 10] = 'in_tower_5e_5e_01_01';
+                  ctx.overworldRenderer?.renderMap?.(bt1f, (id) => ctx.mapManager?.getMap?.(id));
+                }
                 // The floor gives way: the player drops onto the hole tile; the rival does not move.
                 ScriptedWalk.snapToTile(ctx.player, 10, 9, 'DOWN');
                 void ScriptedWalk.showExclamation(ctx.player, ctx, 450);

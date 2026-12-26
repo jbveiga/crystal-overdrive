@@ -30,6 +30,7 @@ import { applyStepFriendship } from '../core/friendship';
 import { applyPoisonStep, getPoisonFaintText, getPoisonWhiteoutPages } from '../core/overworldPoison';
 import { getCaveLighting } from './caveLighting';
 import { getRadioEncounterMultiplier } from './radio/radioEffects';
+import { isBurnedTower1FWarpActive } from './burnedTower';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -149,6 +150,9 @@ export class OverworldTickerCoordinator {
           // Check Building Door Warps with smooth fade & Safe Warp Interceptor
           const warp = mapManager.checkWarp(coord);
           if (warp) {
+            if (currentMap && !isBurnedTower1FWarpActive(currentMap.id, warp, storyFlags)) {
+              return;
+            }
             const reqDir = currentMap ? MapManager.getRequiredWarpDirection(warp, currentMap) : null;
             if (reqDir && player.direction !== reqDir) {
               return;

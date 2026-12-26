@@ -35,6 +35,7 @@ import {
   applyGoldenrodDeptStoreB1FLayout,
 } from './goldenrodDeptStoreB1F';
 import { hideMountMoonSquareRockAndStone } from './MountMoonCutscenes';
+import { applyBurnedTower1FLayout } from './burnedTower';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
@@ -73,6 +74,7 @@ export class OverworldWarpAndMapTransitionController {
     if (!map) return;
     if (map.id === 'radio_tower_3f' && ctx.storyFlags.has('EVENT_USED_CARD_KEY')) openRadioTowerShutter(map);
     if (map.id === 'blackthorn_gym_1f') applyBlackthornGymBridges(map, ctx.storyFlags);
+    if (map.id === 'burned_tower_1f') applyBurnedTower1FLayout(map, ctx.storyFlags);
     if (map.id === 'goldenrod_dept_store_b1f') {
       ctx.storyFlags.delete(B1F_BLOCKED_OFF_FLAG);
       applyGoldenrodDeptStoreB1FLayout(map, ctx.storyFlags);
