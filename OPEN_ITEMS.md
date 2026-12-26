@@ -221,8 +221,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Special outcome moves follow-ups, 2026-12-23
 - [ ] PP, unlike `doturn`: the menu spends the player's PP even if they then sleep, freeze, flinch, are fully paralysed or faint first. `tests/bugfixes/githubIssues53Through57.test.ts` expects the spend at selection, so changing it needs a written exception. A player Encored mid-turn also pays from the move they picked, not the encored one.
-- [ ] A foe whose only move with PP is disabled Struggles in the original (`ParseEnemyAction`). Ours does so on item, ball, run and switch turns, and when the AI picks an empty slot, but on a FIGHT turn it still picks the disabled move if the AI chose it; `tests/battle/disruptionAndSwitchMoves.test.ts` ("player disables enemy last move") expects a one-move foe to be blocked.
-- [ ] The original prints "has no moves left!" before a forced Struggle; ours does not.
 - [ ] A locked Rollout that runs out of PP ends the lock. In the original the substatus stays set, so the user stays locked with no PP (not reproduced there); decide whether to copy that.
 - [ ] `CheckPlayerHasUsableMoves` has a documented bug (a disabled move with PP Ups can stop Struggle); not copied.
 - [ ] PP and Struggle not checked in a live browser.
@@ -233,13 +231,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Field & support moves follow-ups, 2026-12-23
 - [ ] Reflect and Light Screen halve Physical/Special damage (`defenseStat *= 2`) on both singles and doubles/Stadium (matching Gen 2 Crystal; modern Gen 3+ doubles uses a 2/3 multiplier).
 - [ ] `Focus Energy` raises critical hit probability from the game's existing `1/16` (0.0625) to `1/8` (0.125); base stage 0 in `data/battle/critical_hit_chances.asm` is `1 out_of 15` (`17/256`), and Scope Lens / high-crit moves / Lucky Punch / Stick are not yet modeled in `DamageCalculator.calculate`.
-- [ ] (2026-12-24, confirmed open: nothing in `src/ui/battle` reads the screens.) `BattleHUD` does not yet display side screen badges (Reflect / Light Screen / Safeguard turn counters) or Mist / Focus Energy / Foresight / Lock-On icons.
 - [ ] (2026-12-24, confirmed open: no `defenderIdentified` in `src/ui/battle`.) `EffectivenessHelper.evaluate` (Unbound effectiveness pills in the move menu) does not yet receive `defenderIdentified`, so Normal/Fighting moves against an identified Ghost still show `0x IMMUNE` on the pill even though `executeMove` deals `1x`/`0.5x` damage.
 - [ ] Live browser visual verification of all 9 moves has not been performed yet (verified via Vitest + `MockDomEnv` only).
 
 ## Multi-turn moves follow-ups, 2026-12-23
-- [ ] In singles, item and ball turns pick a random enemy move and ignore the enemy's lock (`BattleBagAndItemTurn.ts`), so a foe that is underground stays there, and the trainer AI can switch or use an item while it must recharge (`CheckEnemyLockedIn` forbids it). Double battles handle both (2026-12-23).
-- [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon.
+- [ ] Double battle menu limits: a POKéMON turn replaces only the first ally, the other ally does not act on a POKéMON or item turn, and a player's Baton Pass picks the next healthy Pokémon (singles now ask; see the Baton Pass item above).
 - [ ] A Stadium partner is a copy sharing the real Pokémon's uid: after the copy faints, the real Pokémon can be sent in again at full strength. The first Stadium ally is the real party member, so level caps and Item Clause do not reach it.
 - [ ] Live browser visual verification of Fly/Dig disappearing animations, Skull Bash charge message, Hyper Beam recharge, rampage confusion, and Rollout scaling has not been performed yet.
 
@@ -356,8 +352,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] (2026-12-24: `data__items__bargain_shop.asm` is vendored now; prices not compared.) Goldenrod bargain merchant prices (`BARGAIN_SHOP_ITEMS`) come from a different original table (`data/items/bargain_shop.asm`, not vendored) and are unchecked.
 - [ ] Net, Nest, Quick, Dusk, Timer, Repeat and Dream Balls and Link Stone are not in the original, so their prices have no source.
 - [ ] Loading a save that owns TM38 (also Blaine's gift here) counts as having used the Game Corner 500-coin discount.
-- [ ] Unreachable TM code, overridden by later router registrations: `kantoLeaderConfigs` entries for leaders with their own handler (at least Misty `TM03` and Sabrina `TM29` never give their TM), and the `DRAGON_ELDER_EVENT` handler in `MidToLateJohtoQuestInteractions.ts`.
-- [ ] No `giveitem TM_*` in the original gym scripts for Brock, Lt. Surge, Blaine or Blue, but ours give one; some dialogue names the wrong move (TM34 as "ROLLOUT"). The Goldenrod Game Corner's ¥5,500 and 500-coin TM purchases are not in the original either.
+- [ ] `DRAGON_ELDER_EVENT` handler in `MidToLateJohtoQuestInteractions.ts` is overridden by the later registration in `BlackthornGymAndDragonDenInteractions.ts`. (Verified 2026-12-26: `kantoLeaderConfigs` is still used by `BROCK_EVENT`, `BLAINE_EVENT`, and `BLUE_EVENT`; Misty and Sabrina do not give TM03/TM29 in Crystal—`TM03` Curse comes from Celadon Mansion Roof House and `TM29` Psychic comes from Mr. Psychic. Dead `MISTY_EVENT` entry in `kantoLeaderConfigs` is pinned by `tests/MapDataEndgameAndDoors.test.ts:134`.)
+- [ ] The Goldenrod Game Corner's ¥5,500 and 500-coin TM purchases are not in the original either.
 - [ ] Unverified (the sell routine is not vendored): the original may show HMs when selling and refuse them; ours does not list them.
 - [ ] Mart selling: `dome_fossil`, `helix_fossil`, `old_amber`, `oran-berry` and `pecha-berry` do not exist in Crystal and have no sell price.
 - [ ] Mart selling: Pearl, Big Pearl and BigMushroom can be sold but nothing in the game gives them yet (TinyMushroom is sold in Mahogany since 2026-12-24).
@@ -490,7 +486,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `scripts/pokecrystal_raw/` omits `data/text/common_*.asm` (`_UseRockSmashText`, `_AskRockSmashText`, `_MaySmashText`).
 
 ## Disruption, Steal, Pursuit & Baton Pass moves (2026-12-23)
-- [ ] **Battle HUD / Switch Menu UI for Baton Pass & Disable:** `BattleHUD` does not yet gray out a disabled move button or open the party switch picker after Baton Pass (`BattleStateMachine` accepts `batonPassTarget` and otherwise auto-picks the next alive party member).
+- [ ] (2026-12-26: screen/flag badges, greyed Disable and the singles Baton Pass picker are done.) Still open: in doubles the Baton Pass picker does not open (the double callback carries no target, so the next healthy Pokémon is picked); the picker opens when the move is chosen, whereas the original asks at the moment the move runs (`baton_pass.asm`), so a Baton Pass that fails or is blocked still asks; Spikes show on the foe card as `SPIKES` (an addition to the original's text-only feedback).
 - [ ] Smashed rocks are not saved: smash the square's rock after the dance, save and continue, and the rock is over the stone again. The original keeps it gone until the next map load.
 - [ ] Dedicated rock sprite (`boulder.png` is reused) and rock-shatter overworld animation (`rock_smash 10`) are not wired; live browser visual verification has not been performed yet.
 
@@ -914,7 +910,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser check of vitamins has not been performed.
 - [ ] Only the Pokémon on the field counts as having fought: the original splits EXP among every Pokémon that faced that foe (`EvenlyDivideExpAmongParticipants`), and they get stat experience even with no Exp. Share.
 - [ ] Double battles (Stadium only) still award when the battle ends, though now for both foes.
-- [ ] A player's Transform, Mimic or Sketch is undone when each trainer Pokémon faints; the original keeps it until the user leaves the field (unchanged).
 - [ ] No EXP rule for Battle Tower battles (the original gives none); nothing sets `inBattleTower` today.
 - [ ] Live browser check of the per-faint awards has not been performed.
 - [ ] Stat experience is not recalculated when a Pokémon leaves the PC box; it counts from the next level-up or evolution.

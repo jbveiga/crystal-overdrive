@@ -454,3 +454,39 @@ export function createBattleHUDTemplateHtml(): string {
     </div>
   `;
 }
+
+/** Side screens and per-Pokémon flags the HUD shows (shapes of the battle's side and volatile state). */
+export interface BattleFieldBadgeSide {
+  reflectTurns: number;
+  lightScreenTurns: number;
+  safeguardTurns: number;
+  spikes: boolean;
+}
+export interface BattleFieldBadgeVolatile {
+  mist: boolean;
+  focusEnergy: boolean;
+  identified: boolean;
+  lockedOn: boolean;
+}
+
+/** Badges for one side's screens (turns left) and Spikes, and a Pokémon's Mist / Focus Energy / Foresight / Lock-On. */
+export function renderFieldBadgesHtml(
+  side?: BattleFieldBadgeSide,
+  volatile?: Partial<BattleFieldBadgeVolatile>
+): string {
+  const badge = (key: string, label: string, color: string, turns?: number) =>
+    `<span class="field-badge" data-field="${key}"${turns !== undefined ? ` data-turns="${turns}"` : ''} style="background: ${color}; color: white; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">${label}${turns !== undefined ? ` ${turns}` : ''}</span>`;
+  let html = '';
+  if (side) {
+    if (side.reflectTurns > 0) html += badge('reflect', 'REFLECT', '#0369a1', side.reflectTurns);
+    if (side.lightScreenTurns > 0) html += badge('lightscreen', 'LIGHT SCREEN', '#a16207', side.lightScreenTurns);
+    if (side.safeguardTurns > 0) html += badge('safeguard', 'SAFEGUARD', '#be185d', side.safeguardTurns);
+    if (side.spikes) html += badge('spikes', 'SPIKES', '#78716c');
+  }
+  if (volatile?.mist) html += badge('mist', 'MIST', '#0e7490');
+  if (volatile?.focusEnergy) html += badge('focusenergy', 'FOCUS ENERGY', '#c2410c');
+  if (volatile?.identified) html += badge('foresight', 'FORESIGHT', '#6d28d9');
+  if (volatile?.lockedOn) html += badge('lockon', 'LOCK-ON', '#b91c1c');
+  return html;
+}
+

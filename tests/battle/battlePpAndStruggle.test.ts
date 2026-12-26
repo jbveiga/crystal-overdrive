@@ -216,7 +216,60 @@ describe.each(KINDS)('PP in a %s battle, through the move menu', (_kind, options
     await fight(0); // Disable lands on Tackle
     messages.length = 0;
     await fight(0);
+    expect(messages).toContain(`${lead.nickname} has no moves left!`);
     expect(messages).toContain(`${lead.nickname} used Struggle!`);
+    expect(messages.indexOf(`${lead.nickname} has no moves left!`)).toBeLessThan(
+      messages.indexOf(`${lead.nickname} used Struggle!`)
+    );
+  });
+
+  it('all moves at 0 PP: FIGHT goes straight to Struggle with no-moves-left message', async () => {
+    const lead = mon('rattata', ['tackle', 'tailwhip']);
+    const foe = mon('magikarp', ['splash'], 50);
+    setPp(lead, 'tackle', 0);
+    setPp(lead, 'tailwhip', 0);
+    await startBattle([lead], foe, options);
+    messages.length = 0;
+    await fight();
+    expect((root.querySelector('#battle-fight-menu') as MockElement).style.display).not.toBe('grid');
+    expect(messages).toContain(`${lead.nickname} has no moves left!`);
+    expect(messages).toContain(`${lead.nickname} used Struggle!`);
+    expect(messages.indexOf(`${lead.nickname} has no moves left!`)).toBeLessThan(
+      messages.indexOf(`${lead.nickname} used Struggle!`)
+    );
+  });
+
+  it.each([
+    ['single move disabled', ['tackle'], []],
+    ['other move at 0 PP, last move with PP disabled', ['tackle', 'tailwhip'], ['tailwhip']],
+  ] as const)('foe with %s Struggles on a FIGHT turn with no-moves-left message', async (_label, foeMoves, emptyMoves) => {
+    const lead = mon('kadabra', ['disable', 'splash'], 50);
+    const foe = mon('rattata', [...foeMoves], 200);
+    for (const m of emptyMoves) setPp(foe, m, 0);
+    vi.mocked(Math.random).mockReturnValue(0.0); // Disable hits and lasts >= 2 turns
+    await startBattle([lead], foe, options);
+    await fight(0); // foe uses tackle, player disables it
+    messages.length = 0;
+    await fight(1); // player uses splash; foe has no usable move and must Struggle
+    expect(messages).toContain(`${foe.nickname} has no moves left!`);
+    expect(messages).toContain(`${foe.nickname} used Struggle!`);
+    expect(messages.indexOf(`${foe.nickname} has no moves left!`)).toBeLessThan(
+      messages.indexOf(`${foe.nickname} used Struggle!`)
+    );
+  });
+
+  it('foe with all moves at 0 PP Struggles on a FIGHT turn with no-moves-left message', async () => {
+    const lead = mon('rattata', ['splash'], 100);
+    const foe = mon('magikarp', ['tackle'], 50);
+    setPp(foe, 'tackle', 0);
+    await startBattle([lead], foe, options);
+    messages.length = 0;
+    await fight(0);
+    expect(messages).toContain(`${foe.nickname} has no moves left!`);
+    expect(messages).toContain(`${foe.nickname} used Struggle!`);
+    expect(messages.indexOf(`${foe.nickname} has no moves left!`)).toBeLessThan(
+      messages.indexOf(`${foe.nickname} used Struggle!`)
+    );
   });
 });
 
@@ -240,6 +293,30 @@ describe('PP on the other turns', () => {
     for (let i = 0; i < 10; i++) await tick();
     expect(before - pp(foe, 'tailwhip')).toBe(1);
     expect(pp(foe, 'tackle')).toBe(0);
+  });
+
+  it.each(['ball', 'item', 'run', 'switch'] as const)('a %s turn: a foe with no usable PP Struggles with no-moves-left message', async (turn) => {
+    const lead = mon('kadabra', ['disable', 'splash'], 10);
+    const bench = mon('pidgey', ['tackle'], 10);
+    const foe = mon('rattata', ['tackle'], 200);
+    setPp(foe, 'tackle', 0);
+    vi.mocked(Math.random).mockReturnValue(0.99);
+    await startBattle([lead, bench], foe);
+    messages.length = 0;
+    const callbacks = (battleHUD as any).callbacks;
+    if (turn === 'ball') await callbacks.onBagSelected('poke-ball');
+    else if (turn === 'item') await callbacks.onItemUsed('potion', lead);
+    else if (turn === 'run') (root.querySelector('#btn-run') as MockElement).click();
+    else {
+      (root.querySelector('#btn-pokemon') as MockElement).click();
+      ((root.querySelector('#battle-party-menu') as MockElement).children[1] as MockElement).click();
+    }
+    for (let i = 0; i < 10; i++) await tick();
+    expect(messages).toContain(`${foe.nickname} has no moves left!`);
+    expect(messages).toContain(`${foe.nickname} used Struggle!`);
+    expect(messages.indexOf(`${foe.nickname} has no moves left!`)).toBeLessThan(
+      messages.indexOf(`${foe.nickname} used Struggle!`)
+    );
   });
 
   it('doubles: all four spend one PP, a spread move once, and a last PP is not Struggle', async () => {

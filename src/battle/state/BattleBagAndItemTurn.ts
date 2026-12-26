@@ -30,8 +30,37 @@ export interface BagAndItemTurnCallbacks {
   ) => void;
   checkFaints: (events: BattleEvent[]) => BattleTurnResult | null;
   applyEndOfTurnResiduals: (events: BattleEvent[]) => void;
-  /** The foe's volatile state, so a disabled move is not picked. */
+  /** The foe's volatile state, so a disabled or locked move is respected. */
   enemyVolatiles?: VolatileState;
+  /** Forced move ID when the foe is locked (charging, rampaging, rollout, bide, recharge, encore). */
+  enemyLockedMoveId?: string | null;
+}
+
+/**
+ * Resolves the enemy's move on a player item, Poké Ball, or failed Run turn.
+ * Matches CheckEnemyLockedIn (engine/battle/core.asm:5945) plus Encore: a locked foe keeps using it.
+ */
+function resolveEnemyMoveIdOnPlayerItemTurn(
+  enemyPokemon: PokemonInstance,
+  enemyVolatiles: VolatileState | undefined,
+  enemyLockedMoveId: string | null | undefined,
+  rng: () => number
+): string {
+  if (enemyLockedMoveId) return enemyLockedMoveId;
+  if (enemyVolatiles) {
+    if (enemyVolatiles.mustRecharge) return 'hyperbeam';
+    if (enemyVolatiles.bideTurns > 0) return 'bide';
+    const multiLock =
+      enemyVolatiles.chargingMoveId ??
+      enemyVolatiles.rampageMoveId ??
+      enemyVolatiles.rolloutMoveId;
+    if (multiLock) return multiLock;
+    if (enemyVolatiles.encoreTurns > 0 && enemyVolatiles.encoreMoveId) {
+      const slot = enemyPokemon.moves.find((m) => m.moveId === enemyVolatiles.encoreMoveId);
+      if (slot && slot.currentPp > 0) return enemyVolatiles.encoreMoveId;
+    }
+  }
+  return pickRandomEnemyMoveId(enemyPokemon, enemyVolatiles, rng);
 }
 
 export interface BagCatchRoundParams extends BagAndItemTurnCallbacks {
@@ -92,8 +121,13 @@ export function executeBagCatchRound(params: BagCatchRoundParams): BattleTurnRes
   ];
   events.push({ type: 'MESSAGE', text: shakeMessages[catchResult.shakes] || shakeMessages[0] });
 
-  // Enemy gets to attack after failed catch
-  const enemyMoveId = pickRandomEnemyMoveId(enemyPokemon, params.enemyVolatiles, Math.random);
+  // Enemy gets to attack after failed catch (respecting move locks)
+  const enemyMoveId = resolveEnemyMoveIdOnPlayerItemTurn(
+    enemyPokemon,
+    params.enemyVolatiles,
+    params.enemyLockedMoveId,
+    Math.random
+  );
   const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
   executeMove(enemyPokemon, playerPokemon, enemyMove, events);
 
@@ -154,8 +188,13 @@ export function executeUseItemRound(params: UseItemRoundParams): BattleTurnResul
   const target = playerAction.targetPokemon || playerPokemon;
   applyBattleItemEffect(playerAction.itemId!, target, events);
 
-  // Enemy acts after player uses an item
-  const enemyMoveId = pickRandomEnemyMoveId(enemyPokemon, params.enemyVolatiles, Math.random);
+  // Enemy acts after player uses an item (respecting move locks)
+  const enemyMoveId = resolveEnemyMoveIdOnPlayerItemTurn(
+    enemyPokemon,
+    params.enemyVolatiles,
+    params.enemyLockedMoveId,
+    Math.random
+  );
   const enemyMove = PokemonFactory.getMoveData(enemyMoveId);
   executeMove(enemyPokemon, playerPokemon, enemyMove, events);
 
@@ -231,7 +270,12 @@ export function executeRunRound(params: RunRoundParams): BattleTurnResult {
   events.push({ type: 'FLEE', runnerId: playerPokemon.uid, success: false });
   events.push({ type: 'MESSAGE', text: "Can't escape!" });
   if (enemyPokemon.moves.length > 0) {
-    const enemyMoveId = pickRandomEnemyMoveId(enemyPokemon, params.enemyVolatiles, rng);
+    const enemyMoveId = resolveEnemyMoveIdOnPlayerItemTurn(
+      enemyPokemon,
+      params.enemyVolatiles,
+      params.enemyLockedMoveId,
+      rng
+    );
     executeMove(enemyPokemon, playerPokemon, PokemonFactory.getMoveData(enemyMoveId), events);
   }
   const faintResult = checkFaints(events);

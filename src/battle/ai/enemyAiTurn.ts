@@ -196,6 +196,19 @@ export function tryEnemySwitchOrItem(
   const attrs = getTrainerClassAttributes(classId);
   const enemyVolatiles = state.volatiles.get(state.enemyPokemon.uid);
 
+  // CheckEnemyLockedIn (engine/battle/ai/items.asm:12 & core.asm:5945):
+  // Never switch or use an item while recharging, charging, rampaging, rolling out, or using Bide.
+  if (
+    enemyVolatiles &&
+    (enemyVolatiles.mustRecharge ||
+      enemyVolatiles.chargingMoveId ||
+      enemyVolatiles.rampageMoveId ||
+      enemyVolatiles.rolloutMoveId ||
+      enemyVolatiles.bideTurns > 0)
+  ) {
+    return { actionTaken: 'NONE' };
+  }
+
   // 1. Check Switch (AI_SwitchOrTryItem -> SwitchOften / SwitchRarely / SwitchSometimes)
   const switchDecision = evaluateEnemySwitch({
     enemy: state.enemyPokemon,

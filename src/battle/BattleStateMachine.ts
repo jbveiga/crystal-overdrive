@@ -147,10 +147,31 @@ export class BattleStateMachine {
   public getLockedMoveId(uid: string): string | null {
     const multi = getLockedMoveId(this.volatiles, uid);
     if (multi) return multi;
-    const pkmn = [this.playerPokemon, this.playerPartner, this.enemyPokemon, this.enemyPartner].find(
-      (p) => p?.uid === uid
-    );
+    const pkmn = this.getActiveCombatants().find((p) => p.uid === uid);
     return pkmn ? getEncoreForcedMoveId(pkmn, this.volatiles.get(uid)) : null;
+  }
+
+  private getEnemyLockedMoveId(): string | null {
+    return this.isMustRecharge(this.enemyPokemon.uid)
+      ? 'hyperbeam'
+      : this.getLockedMoveId(this.enemyPokemon.uid);
+  }
+
+  private getActiveCombatants(): PokemonInstance[] {
+    return [this.playerPokemon, this.playerPartner, this.enemyPokemon, this.enemyPartner]
+      .filter((p): p is PokemonInstance => Boolean(p));
+  }
+
+  private isSideAlive(isPlayer: boolean): boolean {
+    const primary = isPlayer ? this.playerPokemon : this.enemyPokemon;
+    const partner = isPlayer ? this.playerPartner : this.enemyPartner;
+    return primary.currentHp > 0 || Boolean(this.isDoubleBattle && partner && partner.currentHp > 0);
+  }
+
+  private hasRemainingBench(party: PokemonInstance[] | undefined): boolean {
+    if (!party) return false;
+    const active = this.getActiveCombatants();
+    return party.some((p) => !p.isEgg && p.currentHp > 0 && !active.includes(p));
   }
 
   public isMustRecharge(uid: string): boolean {
@@ -242,6 +263,7 @@ export class BattleStateMachine {
         enemyPokemon: this.enemyPokemon,
         playerVolatiles: this.volatiles.get(this.playerPokemon.uid),
         enemyVolatiles: this.volatiles.get(this.enemyPokemon.uid),
+        enemyLockedMoveId: this.getEnemyLockedMoveId(),
         rng: this.rng,
         events,
         calculateEscapeSuccess: (rng) => this.calculateEscapeSuccess(rng),
@@ -286,6 +308,7 @@ export class BattleStateMachine {
         playerPokemon: this.playerPokemon,
         enemyPokemon: this.enemyPokemon,
         enemyVolatiles: this.volatiles.get(this.enemyPokemon.uid),
+        enemyLockedMoveId: this.getEnemyLockedMoveId(),
         playerAction,
         events,
         executeMove: (attacker, defender, move, evts) =>
@@ -307,6 +330,7 @@ export class BattleStateMachine {
         playerPokemon: this.playerPokemon,
         enemyPokemon: this.enemyPokemon,
         enemyVolatiles: this.volatiles.get(this.enemyPokemon.uid),
+        enemyLockedMoveId: this.getEnemyLockedMoveId(),
         playerAction,
         events,
         executeMove: (attacker, defender, move, evts) =>
@@ -330,17 +354,12 @@ export class BattleStateMachine {
         events.push({ type: 'FLEE', runnerId: this.enemyPokemon.uid, success: true });
         this.isBattleOver = true;
         this.restoreAllBackups();
-        return {
-          turnNumber: this.turnCount,
-          events,
-          isBattleOver: true,
-          winner: 'NONE',
-        };
+        return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'NONE' };
       }
     }
 
-    // Pick enemy move (enforce move lock when charging/rampaging/rolling out/encored; Struggle if 0 PP)
-    const enemyLockedMoveId = this.getLockedMoveId(this.enemyPokemon.uid);
+    // Pick enemy move (enforce move lock when recharging/charging/rampaging/rolling out/bide/encored; Struggle if 0 PP)
+    const enemyLockedMoveId = this.getEnemyLockedMoveId();
     let enemyPreAction: 'NONE' | 'SWITCH' | 'ITEM' = 'NONE';
     if (!enemyLockedMoveId && this.enemyParty) {
       const pre = tryEnemySwitchOrItem(createEnemyAiView(this), events, (incoming) => {
@@ -443,12 +462,7 @@ export class BattleStateMachine {
     // Check if wild flee (Roar, Whirlwind, Teleport) ended the battle
     if (this.isBattleOver) {
       this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: 'NONE',
-      };
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'NONE' };
     }
 
     // Check if first defender fainted
@@ -464,13 +478,8 @@ export class BattleStateMachine {
         }
       }
       this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: playerFirst ? 'PLAYER' : 'ENEMY',
-      };
+      this.restoreBackupsIfBattleFinished();
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: playerFirst ? 'PLAYER' : 'ENEMY' };
     }
 
     // Check if first attacker fainted (e.g. confusion self-hit or recoil)
@@ -481,13 +490,8 @@ export class BattleStateMachine {
         events.push({ type: 'MESSAGE', text: `${firstAttacker.nickname} fainted!` });
       }
       this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: playerFirst ? 'ENEMY' : 'PLAYER',
-      };
+      this.restoreBackupsIfBattleFinished();
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: playerFirst ? 'ENEMY' : 'PLAYER' };
     }
 
     // Execute Second Attack (re-read target in case Baton Pass switched out; overwrite move if Encore hit)
@@ -506,12 +510,7 @@ export class BattleStateMachine {
     // Check if wild flee (Roar, Whirlwind, Teleport) ended the battle
     if (this.isBattleOver) {
       this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: 'NONE',
-      };
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'NONE' };
     }
 
     if (activeSecondDefender.currentHp <= 0) {
@@ -526,13 +525,8 @@ export class BattleStateMachine {
         }
       }
       this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: playerFirst ? 'ENEMY' : 'PLAYER',
-      };
+      this.restoreBackupsIfBattleFinished();
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: playerFirst ? 'ENEMY' : 'PLAYER' };
     }
 
     if (secondAttacker.currentHp <= 0) {
@@ -542,13 +536,8 @@ export class BattleStateMachine {
         events.push({ type: 'MESSAGE', text: `${secondAttacker.nickname} fainted!` });
       }
       this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: playerFirst ? 'PLAYER' : 'ENEMY',
-      };
+      this.restoreBackupsIfBattleFinished();
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: playerFirst ? 'PLAYER' : 'ENEMY' };
     }
 
     // Check if Spikes KO'd a dragged-out Pokémon
@@ -605,14 +594,14 @@ export class BattleStateMachine {
     return res;
   }
 
-  private restoreAllBackups(): void {
-    const combatants = [
-      this.playerPokemon,
-      this.playerPartner,
-      this.enemyPokemon,
-      this.enemyPartner,
-    ].filter((p): p is PokemonInstance => Boolean(p));
-    for (const c of combatants) {
+  private restoreBackupsIfBattleFinished(): void {
+    if (!this.isSideAlive(false) && this.hasRemainingBench(this.enemyParty)) return;
+    if (!this.isSideAlive(true) && this.hasRemainingBench(this.playerParty)) return;
+    this.restoreAllBackups();
+  }
+
+  public restoreAllBackups(): void {
+    for (const c of this.getActiveCombatants()) {
       restoreVolatileBackups(c, this.volatiles.get(c.uid));
     }
   }
@@ -626,37 +615,21 @@ export class BattleStateMachine {
   }
 
   private checkFaints(events: BattleEvent[]): BattleTurnResult | null {
-    const enemyAlive =
-      this.enemyPokemon.currentHp > 0 ||
-      Boolean(this.isDoubleBattle && this.enemyPartner && this.enemyPartner.currentHp > 0);
-    if (!enemyAlive) {
+    if (!this.isSideAlive(false)) {
       this.enemyPokemon.currentHp = 0;
       events.push({ type: 'FAINT', targetId: this.enemyPokemon.uid });
       events.push({ type: 'MESSAGE', text: `${this.enemyPokemon.nickname} fainted!` });
       this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: 'PLAYER',
-      };
+      this.restoreBackupsIfBattleFinished();
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'PLAYER' };
     }
-    const playerAlive =
-      this.playerPokemon.currentHp > 0 ||
-      Boolean(this.isDoubleBattle && this.playerPartner && this.playerPartner.currentHp > 0);
-    if (!playerAlive) {
+    if (!this.isSideAlive(true)) {
       this.playerPokemon.currentHp = 0;
       events.push({ type: 'FAINT', targetId: this.playerPokemon.uid });
       events.push({ type: 'MESSAGE', text: `${this.playerPokemon.nickname} fainted!` });
       this.isBattleOver = true;
-      this.restoreAllBackups();
-      return {
-        turnNumber: this.turnCount,
-        events,
-        isBattleOver: true,
-        winner: 'ENEMY',
-      };
+      this.restoreBackupsIfBattleFinished();
+      return { turnNumber: this.turnCount, events, isBattleOver: true, winner: 'ENEMY' };
     }
     return null;
   }
@@ -687,12 +660,7 @@ export class BattleStateMachine {
       attacker === this.playerPokemon || attacker === this.playerPartner;
     const isDefenderPlayerSide =
       defender === this.playerPokemon || defender === this.playerPartner;
-    const allCombatants = [
-      this.playerPokemon,
-      this.playerPartner,
-      this.enemyPokemon,
-      this.enemyPartner,
-    ].filter((p): p is PokemonInstance => Boolean(p));
+    const allCombatants = this.getActiveCombatants();
 
     // Doubles: Roar, Whirlwind and Baton Pass cannot bring in a Pokémon already in the other slot
     const onField = new Set(allCombatants.map((p) => p.uid));

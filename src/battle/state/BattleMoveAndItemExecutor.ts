@@ -225,6 +225,13 @@ export function executeMove({
 
   // 3. Announce Attack (Bide unleash already emitted "<USER> unleashed energy!" in storeenergy)
   if (bideUnleashDamage === null) {
+    // Match BattleText_MonHasNoMovesLeft (data/text/battle.asm:332, core.asm:5780)
+    if (!skipPreTurnChecks && move.id === 'struggle') {
+      events.push({
+        type: 'MESSAGE',
+        text: `${attacker.nickname} has no moves left!`,
+      });
+    }
     events.push({
       type: 'ATTACK',
       attackerId: attacker.uid,

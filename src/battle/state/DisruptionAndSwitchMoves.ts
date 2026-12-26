@@ -459,7 +459,9 @@ export function executePlayerSwitchRound({
     };
   }
   // Pick enemy's move before switching so Pursuit can intercept the outgoing Pokémon (core.asm:4157)
-  const enemyLocked = state.getLockedMoveId(state.enemyPokemon.uid);
+  const enemyLocked = state.isMustRecharge(state.enemyPokemon.uid)
+    ? 'hyperbeam'
+    : state.getLockedMoveId(state.enemyPokemon.uid);
   const enemyMoveId =
     enemyLocked ??
     pickRandomEnemyMoveId(state.enemyPokemon, state.volatiles.get(state.enemyPokemon.uid), Math.random);
@@ -508,6 +510,7 @@ export function replaceFaintedEnemyOnBattle(
   events: BattleEvent[] = []
 ): boolean {
   const prevEnemyUid = state.enemyPokemon.uid;
+  restoreVolatileBackups(state.enemyPokemon, state.volatiles.get(prevEnemyUid));
   resetVolatile(state.volatiles, prevEnemyUid);
   resetVolatile(state.volatiles, incoming.uid);
   state.furyCutterStreaks.delete(prevEnemyUid);
@@ -546,6 +549,7 @@ export function replaceFaintedPlayerOnBattle(
   events: BattleEvent[] = []
 ): boolean {
   const prevPlayerUid = state.playerPokemon.uid;
+  restoreVolatileBackups(state.playerPokemon, state.volatiles.get(prevPlayerUid));
   resetVolatile(state.volatiles, prevPlayerUid);
   resetVolatile(state.volatiles, incoming.uid);
   state.furyCutterStreaks.delete(prevPlayerUid);

@@ -196,8 +196,8 @@ export class BattleSessionController {
         activePlayerPokemon,
         opponentPokemon,
         {
-          onMoveSelected: async (moveId: string) => {
-            const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true });
+          onMoveSelected: async (moveId: string, batonPassTarget?: PokemonInstance) => {
+            const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true, batonPassTarget });
             await playTurnEventsAndFinishCheck(result);
           },
           onDoubleMovesSelected: async (
@@ -271,6 +271,8 @@ export class BattleSessionController {
           },
           getForcedMove: (uid: string) =>
             getBattleForcedMove(battleSM, uid),
+          getDisabledMoveId: (uid: string) => battleSM.volatiles.get(uid)?.disabledMoveId ?? null,
+          getFieldState: () => ({ sides: battleSM.sides, volatiles: battleSM.volatiles }),
           onRunSelected: async () => {
             if (options.isTrainer) {
               await ctx.battleHUD.showMessage("No! There's no running from a Trainer battle!");
@@ -384,6 +386,7 @@ export class BattleSessionController {
     };
 
     const leaveBattle = async (result: BattleTurnResult) => {
+      battleSM.restoreAllBackups();
       if (options.isRoamer) {
         ctx.eventBus.emit('roamer:updated', { roamers: ctx.roamingManager.getAllRoamers() });
       }
@@ -412,6 +415,7 @@ export class BattleSessionController {
     };
 
     const runBlackout = async (result: BattleTurnResult) => {
+      battleSM.restoreAllBackups();
       const fine = Math.min(ctx.inventory.money, Math.max(20, Math.floor(ctx.inventory.money * 0.1)));
       ctx.inventory.money = Math.max(0, ctx.inventory.money - fine);
       await ctx.battleHUD.showMessage(`${ctx.playerName} is out of usable POKéMON!`);

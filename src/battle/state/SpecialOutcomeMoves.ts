@@ -290,16 +290,15 @@ export function hasNoUsableMoves(pkmn: PokemonInstance, volatile?: VolatileState
 }
 
 /**
- * Returns 'struggle' when no move has PP, or when the chosen move is empty and the only PP left is
- * on the disabled move. Otherwise the given moveId.
+ * Returns 'struggle' when no move both has PP and is not disabled (matches CheckPlayerHasUsableMoves
+ * at core.asm:5741 and ParseEnemyAction at core.asm:5933). Otherwise the given moveId.
  */
 export function resolveMoveIdOrStruggle(
   pkmn: PokemonInstance,
   moveId: string,
   volatile?: VolatileState
 ): string {
-  const chosenIsEmpty = pkmn.moves.some((m) => m.moveId === moveId && m.currentPp <= 0);
-  return hasNoUsableMoves(pkmn) || (chosenIsEmpty && hasNoUsableMoves(pkmn, volatile)) ? 'struggle' : moveId;
+  return hasNoUsableMoves(pkmn, volatile) ? 'struggle' : moveId;
 }
 
 /** A foe's random pick for item, ball, run and switch turns: only a move with PP, else Struggle. */

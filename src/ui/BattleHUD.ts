@@ -23,6 +23,7 @@ import {
   type BattleBagTab,
   type BattleUsableItemMeta,
 } from './battle/BattleItemCatalogAndStyles';
+import { renderFieldBadgesHtml } from './styles/battleHudStyles';
 import {
   BattleBagAndPartySubModal,
   type BattleHUDCallbacks,
@@ -476,15 +477,18 @@ export class BattleHUD {
   }
 
   public updateStatusBadges(): void {
-    const renderBadges = (pkmn: PokemonInstance, containerId: string) => {
+    const field = this.callbacks?.getFieldState?.();
+    const renderBadges = (pkmn: PokemonInstance, containerId: string, side?: 'player' | 'enemy') => {
       const el = this.rootElement.querySelector(containerId) as HTMLElement;
       if (el && pkmn) {
-        el.innerHTML = renderStatusBadgesHtml(pkmn);
+        el.innerHTML =
+          renderStatusBadgesHtml(pkmn) +
+          renderFieldBadgesHtml(side ? field?.sides[side] : undefined, field?.volatiles.get(pkmn.uid));
       }
     };
 
-    renderBadges(this.playerPokemon, '#player-status-badges');
-    renderBadges(this.enemyPokemon, '#enemy-status-badges');
+    renderBadges(this.playerPokemon, '#player-status-badges', 'player');
+    renderBadges(this.enemyPokemon, '#enemy-status-badges', 'enemy');
     if (this.playerPartner) {
       renderBadges(this.playerPartner, '#player-partner-status-badges');
     }
@@ -584,6 +588,10 @@ export class BattleHUD {
       get callbacks() { return h.callbacks; },
       showActionMenu: () => h.showActionMenu(),
       showFightMenu: () => h.showFightMenu(),
+      pickBatonPassTarget: (onSelected) => h.showPartyMenu({ onSelected }),
+      get batonPassCandidates() {
+        return h.playerParty.filter((p) => p.uid !== h.playerPokemon.uid && !p.isEgg && p.currentHp > 0);
+      },
     };
   }
 

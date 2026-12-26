@@ -122,9 +122,11 @@ describe('Disable', () => {
     expect(ev.disabledMoveId).toBe('tackle');
     expect(ev.disableTurns).toBe(2);
 
-    // Turn 2: enemy disableTurns ticks 2 -> 1, still disabled so tackle is blocked
+    // Turn 2: enemy disableTurns ticks 2 -> 1. Its only move is disabled, so in the original
+    // (ParseEnemyAction, core.asm:5933) it never selects it and Struggles instead.
     const t2 = bsm.executeRound({ type: 'FIGHT', moveId: 'tackle' });
-    expect(t2.events.some((e) => e.type === 'MESSAGE' && e.text.includes('is DISABLED!'))).toBe(true);
+    expect(t2.events.some((e) => e.type === 'MESSAGE' && e.text === `${enemy.nickname} has no moves left!`)).toBe(true);
+    expect(t2.events.some((e) => e.type === 'MESSAGE' && e.text.includes('is DISABLED!'))).toBe(false);
     expect(ev.disableTurns).toBe(1);
 
     // Turn 3: enemy disableTurns ticks 1 -> 0, prints disabled no more and can attack
