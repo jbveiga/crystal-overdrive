@@ -186,15 +186,17 @@ export class PokeMartRenderer {
     }
 
     if (martId === 'goldenrod_dept_store_5f') {
+      if (!inventory.tms) inventory.tms = [];
+      const extraTms = DEPT_STORE_5F_TM_CATALOG.filter((t) => !listed.has(t.id));
+      if (extraTms.length === 0) return;
+
       const header = document.createElement('div');
       header.style.cssText =
         "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 4px; letter-spacing: 0.5px;";
       header.innerText = '💿 5F TM CORNER (INFINITE USE)';
       container.appendChild(header);
 
-      if (!inventory.tms) inventory.tms = [];
-
-      for (const tm of DEPT_STORE_5F_TM_CATALOG.filter((t) => !listed.has(t.id))) {
+      for (const tm of extraTms) {
         const isOwned = inventory.tms.includes(tm.id);
         const card = document.createElement('div');
         card.style.cssText = CARD_STYLE;
@@ -279,13 +281,16 @@ export class PokeMartRenderer {
     );
 
     // Field Repels Section Header
-    const repelHeader = document.createElement('div');
-    repelHeader.style.cssText =
-      "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 8px; letter-spacing: 0.5px;";
-    repelHeader.innerText = '🛡️ FIELD REPELS (WARD OFF WILD POKÉMON)';
-    container.appendChild(repelHeader);
+    const extraRepels = MART_REPEL_CATALOG.filter((r) => !listed.has(r.id));
+    if (extraRepels.length > 0) {
+      const repelHeader = document.createElement('div');
+      repelHeader.style.cssText =
+        "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 8px; letter-spacing: 0.5px;";
+      repelHeader.innerText = '🛡️ FIELD REPELS (WARD OFF WILD POKÉMON)';
+      container.appendChild(repelHeader);
+    }
 
-    for (const repel of MART_REPEL_CATALOG.filter((r) => !listed.has(r.id))) {
+    for (const repel of extraRepels) {
       const ownedCount = inventory.items[repel.id] ?? 0;
       const card = document.createElement('div');
       card.style.cssText = CARD_STYLE;
@@ -333,15 +338,16 @@ export class PokeMartRenderer {
       container.appendChild(card);
     }
 
-    // Pokéball Section Header
-    const ballHeader = document.createElement('div');
-    ballHeader.style.cssText =
-      "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 8px; letter-spacing: 0.5px;";
-    ballHeader.innerText = '🔴 SPECIALTY & STANDARD POKÉ BALLS';
-    container.appendChild(ballHeader);
-
     // Only render available balls unlocked by badge count (completely hide locked items)
     const availableBalls = MART_POKEBALL_CATALOG.filter((item) => currentBadges >= item.requiredBadges && !listed.has(item.id));
+    if (availableBalls.length > 0) {
+      // Pokéball Section Header
+      const ballHeader = document.createElement('div');
+      ballHeader.style.cssText =
+        "font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38BDF8; margin-top: 8px; letter-spacing: 0.5px;";
+      ballHeader.innerText = '🔴 SPECIALTY & STANDARD POKÉ BALLS';
+      container.appendChild(ballHeader);
+    }
 
     for (const item of availableBalls) {
       const ownedCount = inventory.balls[item.id] ?? 0;
