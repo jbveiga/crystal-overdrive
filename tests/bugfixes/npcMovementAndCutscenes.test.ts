@@ -79,8 +79,8 @@ describe('Gen 2 NPC Movement, Ilex Forest Farfetchd Pathing, Burned Tower Cutsce
       );
       expect(ambientMovers.length).toBeGreaterThan(0);
 
-      const route29Npcs = npcsByMap.route_29 || [];
-      const joey = route29Npcs.find((n) => n.id === 'youngster_joey');
+      const route30Npcs = npcsByMap.route_30 || [];
+      const joey = route30Npcs.find((n) => n.id === 'youngster_joey');
       expect(joey?.movementType).toBe('STILL');
     });
 

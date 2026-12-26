@@ -34,34 +34,6 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         "POKéMON hide in the grass. Who knows when they'll pop out…",
         'If you weaken them first, POKéMON are much easier to catch!',
       ]),
-      makeNpc('youngster_joey', 28, 6, 'DOWN', 'boy', '👦 YOUNGSTER JOEY', 
-        [
-          'Yo! My RATTATA is in the top percentage of all RATTATA!',
-          'If your POKéMON are weak and not ready for battle, keep out of the grass!',
-        ],
-        {
-          action: 'TRAINER_BATTLE',
-          trainerId: 'youngster_joey',
-          trainerName: 'Youngster Joey',
-          visionRange: 3,
-          challengePages: [
-            "YOUNGSTER JOEY: I just lost, so I'm trying to find more POKéMON!",
-            "Wait! You look weak! Come on, let's battle!",
-          ],
-          trainerPokemon: {
-            speciesId: 'rattata',
-            level: 4,
-            moves: ['tackle', 'tailwhip', 'quickattack'],
-          },
-          trainerTeam: [
-            {
-              speciesId: 'rattata',
-              level: 4,
-              moves: ['tackle', 'tailwhip', 'quickattack'],
-            },
-          ],
-        }
-      ),
       makeNpc('r29_teacher', 15, 11, 'RIGHT', 'teacher', '👩‍🏫 TEACHER', 
         [
           "See those ledges? It's scary to jump off them.",
@@ -115,6 +87,34 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
       ]),
     ],
     route_30: [
+      makeNpc('youngster_joey', 2, 28, 'RIGHT', 'youngster', '👦 YOUNGSTER JOEY',
+        [
+          'Yo! My RATTATA is in the top percentage of all RATTATA!',
+          'If your POKéMON are weak and not ready for battle, keep out of the grass!',
+        ],
+        {
+          action: 'TRAINER_BATTLE',
+          trainerId: 'youngster_joey',
+          trainerName: 'Youngster Joey',
+          visionRange: 3,
+          challengePages: [
+            "YOUNGSTER JOEY: I just lost, so I'm trying to find more POKéMON!",
+            "Wait! You look weak! Come on, let's battle!",
+          ],
+          trainerPokemon: {
+            speciesId: 'rattata',
+            level: 4,
+            moves: ['tackle', 'tailwhip', 'quickattack'],
+          },
+          trainerTeam: [
+            {
+              speciesId: 'rattata',
+              level: 4,
+              moves: ['tackle', 'tailwhip', 'quickattack'],
+            },
+          ],
+        }
+      ),
       makeNpc('r30_battle_youngster', 5, 26, 'UP', 'youngster', 'YOUNGSTER',
         [
           'Go, RATTATA! TACKLE!',

@@ -220,10 +220,11 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Rocket Grunt',
           visionRange: 2,
           challengePages: ['ROCKET GRUNT: Quit taking SLOWPOKETAILS? If we obeyed you, TEAM ROCKET\'s rep would be ruined!'],
-          trainerPokemon: { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
+          trainerPokemon: { speciesId: 'rattata', level: 7, moves: ['tackle', 'quickattack'] },
           trainerTeam: [
+            { speciesId: 'rattata', level: 7, moves: ['tackle', 'quickattack'] },
             { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
-            { speciesId: 'ekans', level: 11, moves: ['wrap', 'leer', 'poisonsting'] },
+            { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
           ],
         }
       ),
@@ -235,11 +236,10 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Rocket Grunt',
           visionRange: 4,
           challengePages: ["ROCKET GRUNT: Stop taking TAILS? Yeah, just try to defeat all of us!"],
-          trainerPokemon: { speciesId: 'rattata', level: 7, moves: ['tackle', 'quickattack'] },
+          trainerPokemon: { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
           trainerTeam: [
-            { speciesId: 'rattata', level: 7, moves: ['tackle', 'quickattack'] },
             { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
-            { speciesId: 'zubat', level: 9, moves: ['leechlife', 'bite'] },
+            { speciesId: 'ekans', level: 11, moves: ['wrap', 'leer', 'poisonsting'] },
           ],
         }
       ),

@@ -415,14 +415,11 @@
     "missing": [],
     "extra": [
       "bg:bg@12,2",
-      "obj:npc@26,2",
-      "obj:npc@28,6"
+      "obj:npc@26,2"
     ]
   },
   "route_30": {
-    "missing": [
-      "obj:npc@2,28"
-    ],
+    "missing": [],
     "extra": [
       "bg:bg@11,5",
       "bg:bg@5,39",
@@ -579,9 +576,7 @@
   "vermilion_gym": {
     "missing": [],
     "extra": [
-      "obj:npc@2,16",
-      "obj:npc@2,8",
-      "obj:npc@5,12"
+      "obj:npc@2,16"
     ]
   },
   "vermilion_port": {

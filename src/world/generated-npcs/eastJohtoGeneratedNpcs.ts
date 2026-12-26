@@ -93,7 +93,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     t("route_43_super_nerd_1",13,20,"DOWN","fat_man","⚔️ BRENT",["Brent: That was a great battle!"],"route_43_brent","Pokemaniac Brent",3,["BRENT: Let's battle!"],[m("lickitung",19)]),
     t("route_43_super_nerd_2",14,7,"DOWN","fat_man","⚔️ RON",["Ron: That was a great battle!"],"route_43_ron","Pokemaniac Ron",2,["RON: Let's battle!"],[m("nidoking",19)]),
     t("route_43_fisher_3",4,16,"RIGHT","fisherman","⚔️ MARVIN",["Marvin: That was a great battle!"],"route_43_marvin","Fisher Marvin",4,["MARVIN: Let's battle!"],[m("magikarp",10),m("gyarados",10),m("magikarp",15),m("gyarados",15)]),
-    t("route_43_lass_4",9,25,"DOWN","girl","⚔️ TIFFANY",["Tiffany: That was a great battle!"],"route_43_tiffany","Picnicker Tiffany",2,["TIFFANY: Let's battle!"],[m("clefairy",31,["encore","sing","doubleslap","minimize"])]),
+    t("route_43_lass_4",9,25,"DOWN","girl","⚔️ TIFFANY",["Tiffany: That was a great battle!"],"route_43_tiffany","Picnicker Tiffany",2,["TIFFANY: Let's battle!"],[m("clefairy",20,["encore","sing","doubleslap","minimize"])]),
     t("route_43_youngster_5",13,40,"DOWN","boy","⚔️ SPENCER",["Spencer: That was a great battle!"],"route_43_spencer","Camper Spencer",3,["SPENCER: Let's battle!"],[m("sandshrew",17),m("sandslash",17),m("zubat",19)]),
   ],
   "route_43_mahogany_gate": [
