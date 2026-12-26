@@ -221,8 +221,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Special outcome moves follow-ups, 2026-12-23
 - [ ] PP, unlike `doturn`: the menu spends the player's PP even if they then sleep, freeze, flinch, are fully paralysed or faint first. `tests/bugfixes/githubIssues53Through57.test.ts` expects the spend at selection, so changing it needs a written exception. A player Encored mid-turn also pays from the move they picked, not the encored one.
-- [ ] A foe whose only move with PP is disabled Struggles in the original (`ParseEnemyAction`). Ours does so on item, ball, run and switch turns, and when the AI picks an empty slot, but on a FIGHT turn it still picks the disabled move if the AI chose it; `tests/battle/disruptionAndSwitchMoves.test.ts` ("player disables enemy last move") expects a one-move foe to be blocked.
-- [ ] The original prints "has no moves left!" before a forced Struggle; ours does not.
 - [ ] A locked Rollout that runs out of PP ends the lock. In the original the substatus stays set, so the user stays locked with no PP (not reproduced there); decide whether to copy that.
 - [ ] `CheckPlayerHasUsableMoves` has a documented bug (a disabled move with PP Ups can stop Struggle); not copied.
 - [ ] PP and Struggle not checked in a live browser.

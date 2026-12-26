@@ -122,9 +122,9 @@ export function getBattleForcedMove(
   const volatile = battle.volatiles.get(uid);
   const forced = getForcedFightMove(volatile, battle.getLockedMoveId(uid));
   if (forced) return forced;
-  // PP left only on the disabled move: FIGHT is Struggle (CheckPlayerHasUsableMoves)
+  // No usable move (all 0 PP, or PP left only on the disabled move): FIGHT is Struggle (CheckPlayerHasUsableMoves)
   const pkmn = [battle.playerPokemon, battle.playerPartner].find((p) => p?.uid === uid);
-  return pkmn && hasNoUsableMoves(pkmn, volatile) && !hasNoUsableMoves(pkmn)
+  return pkmn && hasNoUsableMoves(pkmn, volatile)
     ? { moveId: 'struggle', spendsPp: false }
     : null;
 }
