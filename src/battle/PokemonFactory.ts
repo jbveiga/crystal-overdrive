@@ -20,6 +20,7 @@ import type {
 } from '../types/game';
 
 import { genderFromSeed } from '../core/gender';
+import { oddEggGender } from '../core/fixedDvs';
 import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
 import {
   type PartyExpAward,
@@ -626,6 +627,8 @@ export class PokemonFactory {
       ...egg,
       isOddEgg: true,
       isShiny,
+      // data/events/odd_eggs.asm: plain eggs have 0/0/0/0 DVs, shiny ones 2/10/10/10.
+      gender: oddEggGender(speciesId, isShiny) ?? egg.gender,
     };
   }
 

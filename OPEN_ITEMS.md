@@ -562,8 +562,10 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Pokémon gender, 2026-12-23
 - [ ] Unverified: `GetGender`, the `GENDER_*` values and the base-stats gender ratios are not vendored and could not be downloaded. Ratios come from `@pkmn/dex`; the Attack DV thresholds used by `src/core/gender.ts` are from memory.
-- [ ] The game has no DVs, so gender comes from a hash of the uid. Trainer Pokémon can differ between battles; from memory the original fixes their DVs per trainer class (`data/trainers/dvs.asm`).
-- [ ] Odd Egg hatchlings get a random gender; from memory the original Odd Eggs have fixed DVs (`data/events/odd_eggs.asm`).
+- [ ] Fixed DVs (2026-12-26): only the Attack DV (gender) is applied for trainer classes, Odd Eggs and trades. Stats of those Pokémon still use the game's flat stat formula, not the other DVs (Maggie alone has hand-set IVs).
+- [ ] Trainer class for gender comes from `resolveTrainerClass` (explicit class, else name patterns). A trainer it cannot resolve, and Battle Tower teams, keep a uid-hash gender (Battle Tower mons have their own DVs in the original).
+- [ ] Odd Egg species are picked uniformly; the original weights (`odd_eggs.asm` probabilities: Pichu 9, Cleffa 19, Igglybuff 19, Smoochum 16, Magby 12, Elekid 14, Tyrogue 11 %) are not applied. Odd Egg moves/stats also differ.
+- [ ] Mike's Goldenrod trade gives Machop nicknamed "CHRIS" (original: "MUSCLE", OT MIKE). Paul (Xatu) and Aeroy (Aerodactyl) trades are not built. Not changed here.
 - [ ] In-game trades neither check the gender of the offered Pokémon nor fix the gender of the received one (not checked against `data/events/npc_trades.asm`).
 - [ ] The Legendary Beasts keep the ★ on battle cards (they are genderless).
 - [ ] Not tried in the running game.

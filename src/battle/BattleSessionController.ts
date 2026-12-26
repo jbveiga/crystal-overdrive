@@ -28,6 +28,7 @@ import {
   runPostBattleEvolutions,
 } from './state/PostBattleEvolutionHelper';
 import { getBattleForcedMove, isBattleMenuSkipped } from './state/MultiTurnMoves';
+import { applyTrainerClassGenders } from './TrainerFixedGenders';
 
 export class BattleSessionController {
   /**
@@ -48,6 +49,14 @@ export class BattleSessionController {
     }
     if (normalizedTrainerTeam && !options.trainerTeam) {
       options.trainerTeam = normalizedTrainerTeam;
+    }
+
+    if (options.isTrainer) {
+      // The original fixes DVs per trainer class, so a trainer's Pokémon never change gender between battles.
+      applyTrainerClassGenders(
+        [opponentPokemon, ...(options.trainerTeam ?? []), options.doubleConfig?.enemyPartner],
+        options
+      );
     }
 
     const remainingTrainerParty: PokemonInstance[] =
