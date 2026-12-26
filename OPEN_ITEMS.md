@@ -29,6 +29,13 @@
 ## Whitney → Morty offline route audit, 2026-12-26
 - `tests/world/whitneyToMortyRoutes.test.ts`: BFS over the real map data (Route 34, 35, National Park, Route 36, 37, Ecruteak City/Gym) found **no trap** from any tile where a trainer spots the player; every route is connected forward. Verified against `maps__Route34/35/36/37.asm`, `maps__NationalPark.asm`, `maps__EcruteakCity.asm`, `maps__EcruteakGym.asm`.
 
+## Victory Road → Kanto (League, Elite Four, New Bark to Kanto) offline route audit, 2026-12-26
+- `tests/world/victoryRoadToKantoRoutes.test.ts` (76 tests): trainer parity (position, sight, facing) and trap check on 30 maps (Route 22, Victory Road Gate/Cave, Indigo Plateau Center, Will/Koga/Bruno/Karen/Lance rooms, Hall of Fame, Vermilion + Gym, Route 6, Saffron + Gym, Route 5, Cerulean + Gym, Bill's House, Routes 24/25/9/10, Rock Tunnel 1F/B1F, Lavender, Route 8, Celadon + Gym) found **no trap and no trainer difference**. Forward routes are connected (Vermilion Gym door behind the Cut tree object, Saffron gates, Rock Tunnel through its stairs).
+- Method notes: Route 6 trainers have sight 0 in the original (the test reads a missing `visionRange` as 0); Misty's Gym trainers only exist after `EVENT_MET_MISTY_AT_CERULEAN_CAPE` (same as the original's event flag), so the test sets it.
+- Not covered by this audit (builder sandbox has no Chrome; orchestrator to check live): Victory Road boulder puzzles (covered elsewhere by `victoryRoadCavern.test.ts` and `playthroughBlackthornToHallOfFame.test.ts`), the S.S. Aqua ship maps and Vermilion Port, and the Elite Four room door locks.
+- Still open (already listed above): Saffron gate warps at `(0,18..19)`, `(39,18..19)` and `(16..17,0)` differ from the original `(0,24..25)`, `(39,22..23)`, `(18,3)`; the audit uses the gate warp `(18,3)` for the north exit.
+- Decision left open: Vermilion Gym's Cut tree is an NPC object (`vermilion_city_cut_tree`) at `(10,20)`; I did not check how the original builds that tree (it is not an object event in `maps__VermilionCity.asm`, so probably a map block). Not changed; the audit treats the tree as cut.
+
 ## Morty → Clair offline route audit, 2026-12-26
 - `tests/world/mortyToClairRoutes.test.ts` (109 tests): offline BFS + trainer parity audit across all 36 maps from Ecruteak Gym through Blackthorn Gym and Dragon's Den / Dragon Shrine, verified against `scripts/pokecrystal_raw/maps__<Map>.asm`:
   - **Trainers:** 36/36 maps match original position, sight range, and facing. (`team_rocket_base_b3f` password grunts at `(21,7)` and `(5,14)` are present at original coords with matching sight/facing, implemented via custom actions `ROCKET_BASE_PASSWORD_GRUNT_F`/`M` instead of `trainerId`.)
