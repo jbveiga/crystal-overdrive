@@ -38,9 +38,6 @@ const PRIZE_MON_TEXTS = {
   confirm: (label: string): string => `${label}.\nIs that right?`,
 };
 
-/** ¥ per coin when paying money instead (added feature, not in the original). */
-const PRIZE_YEN_PER_COIN = 10;
-
 /**
  * GoldenrodExpansionInteractions — Gatehouse quests, Department store trades & services,
  * Game Corner coin & prizes, Underground haircut brothers, and Underground specialty merchants.
@@ -535,7 +532,6 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
         const catalog = GOLDENROD_PRIZE_MONS.map((p) => ({ ...p, value: p.speciesId }));
         return runPrizeVendor(targetNpc.speaker || '🎁 POKéMON PRIZE CLERK', ctx, catalog, {
           texts: PRIZE_MON_TEXTS,
-          cashPrice: (prize) => prize.cost * PRIZE_YEN_PER_COIN,
           // Added feature: with a full party the prize goes to the PC instead of being refused.
           hasRoom: () => ctx.playerParty.length < 6 || !!ctx.boxManager || !!ctx.playerBox,
           checkRoomBeforeConfirm: true,

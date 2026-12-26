@@ -54,19 +54,6 @@ export const STADIUM_CUPS: StadiumRuleSet[] = [
 
 export const STADIUM_CHALLENGERS: StadiumChallengerSpec[] = [
   {
-    id: 'stadium_cal',
-    name: 'TRAINER CAL',
-    title: 'Viridian Trainer House Ace',
-    cupId: 'poke_cup',
-    rewardMoney: 1500,
-    rules: STADIUM_CUPS[0],
-    team: [
-      { speciesId: 'meganium', level: 30, moves: ['razorleaf', 'reflect', 'synthesis', 'bodyslam'] },
-      { speciesId: 'typhlosion', level: 30, moves: ['flamewheel', 'swift', 'smokescreen', 'quickattack'] },
-      { speciesId: 'feraligatr', level: 30, moves: ['surf', 'bite', 'icepunches', 'slash'] },
-    ],
-  },
-  {
     id: 'stadium_duo_kai_maya',
     name: 'ACE DUO KAI & MAYA',
     title: 'Prime Cup Tag Specialists',

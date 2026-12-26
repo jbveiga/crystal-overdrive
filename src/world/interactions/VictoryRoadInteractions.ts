@@ -191,13 +191,7 @@ export const handleVictoryRoadBoulder: NpcInteractionHandler = (
   targetNpc.renderX = targetX;
   targetNpc.renderY = targetY;
 
-  const flag =
-    targetNpc.id === 'victory_road_boulder_1'
-      ? 'EVENT_VICTORY_ROAD_BOULDER_1_MOVED'
-      : targetNpc.id === 'victory_road_boulder_2'
-      ? 'EVENT_VICTORY_ROAD_BOULDER_2_MOVED'
-      : `${targetNpc.id}_moved`;
-  ctx.storyFlags.add(flag);
+  ctx.storyFlags.add(`${targetNpc.id}_moved`);
 
   BattleAudio.playOverworldSound('RUSTLE');
   openDialogue?.([`${userName}'s STRENGTH moved the boulder!`], '🪨 BOULDER', () => {
@@ -271,8 +265,6 @@ export function getVictoryRoadInteractions(): NpcInteractionRegistration[] {
     },
     {
       npcIds: [
-        'victory_road_boulder_1',
-        'victory_road_boulder_2',
         'cianwood_gym_boulder_1',
         'cianwood_gym_boulder_2',
         'cianwood_gym_boulder_3',

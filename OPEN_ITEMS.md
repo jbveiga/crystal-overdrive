@@ -131,7 +131,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `PlayersHouse2F` / `PlayersNeighborsHouse` initial radio message before getting a starter (`EVENT_LISTENED_TO_INITIAL_RADIO`) is not gated; house radios play the live `MAPRADIO_POKEMON_CHANNEL` show whenever interacted with.
 - [ ] Buena answers without the player having listened that day; the original says to tune in first (and is away before 18:00). Adding it contradicts `tests/world/buenaPointExchange.test.ts`, which answers without tuning, so it needs a written exception.
 - [ ] The Radio Tower quiz screen still lists invented frequencies (e.g. `105.7 MHz [PASSWORD]`).
-- [ ] Extras to confirm: the Director's line about a "POKé FLUTE channel at frequency 20.0" handed over at the Radio Tower (`GoldenrodTakeoverInteractions.ts`); in the original that station only needs the EXPN Card, in Kanto. The Pokégear Roamer Radar is kept under the radio.
+- [x] Decided 2026-12-26 (`tests/world/extrasDecisions20261226.test.ts`): the Goldenrod Director's "POKé FLUTE channel at frequency 20.0" line, its flag and toast are removed; the channel comes only from the Lavender Director's EXPN Card. The Pokégear Roamer Radar is kept under the radio.
 
 ## Replay: Hall of Fame to Red, 2026-12-24 (task 223)
 `tests/world/playthroughHallOfFameToRed.test.ts` walks it with no teleports. Fixed: the S.S. Aqua B1F stairs `(30,14)` and Victory Road ladder `(1,35)` did nothing on the step (they asked for a press out of a wall); leaving the Seafoam Gym dropped the player behind the building at `(38,6)` with no way on; walking off the S.S. Aqua on a sailing day put the player back aboard. Battles are forced wins; live browser check not run.
@@ -416,7 +416,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Saves made before this keep both keys, so those players still count two. Saves may also hold a Lure or Ultra Ball under `items` (the Bag shows it; it cannot be thrown) or a Master Ball under `balls.master_ball` (not recognised in battle). Nothing was migrated or removed.
 - [ ] (2026-12-24, confirmed open: `OverworldTrainerSightAndTourController.ts:510`, `GoldenrodExpansionInteractions.ts:56`.) Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
 - [ ] The aide appears beside the player and back without walking the steps (`AideWalksRight1/2`), as the Route 29 catching tutorial does.
-- [ ] Extras to confirm: Giovanni's Master Ball (Celebi memory). (The RAINBOW WING hand-out at the Radio Tower was removed on 2026-12-23; see below.)
+- [x] Decided 2026-12-26: Giovanni's Master Ball (Celebi memory) removed. Saves that already got one keep it. (The RAINBOW WING hand-out at the Radio Tower was removed on 2026-12-23; see below.)
 - [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
 - [ ] (2026-12-24, confirmed open: `AzaleaAndRuinsQuestInteractions.ts:32`.) The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
 
@@ -1019,7 +1019,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `LuckyNumberInteractions.ts` keeps a synchronous fallback when `ctx.setCutsceneLocked` is omitted (never happens in the real game, only in the pre-existing synchronous mock in `tests/world/luckyNumberAndTrainerHouse.test.ts`, which was left untouched without a written test exception).
 - [ ] Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/bugfixes/githubIssues27Through34.test.ts`); the original is `37460` (`data/events/npc_trades.asm`).
 - [ ] Trainer House: CAL2 (Mystery Gift) cannot happen; CAL (3) now uses the original `TRAINER_CLASS_DVS.CAL` (`dn 13, 12, 13, 13`, HP DV 11).
-- [ ] Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept.
+- [x] Decided 2026-12-26: the Stadium's "Viridian Trainer House Ace" (`stadium_cal`) is removed; the POKé CUP rule set stays but has no challenger.
+- [x] Decided 2026-12-26: the two extra Victory Road Strength boulders (4,28) and (16,33) and the Game Corner "pay ¥10 per missing coin" offer are removed (the original Victory Road has no boulders at all; PC delivery of prize Pokémon stays).
+- [ ] Open: `LavRadioTower1F` is vendored as `scripts/pokecrystal_raw/radio__LavRadioTower1F.asm` (not `maps__`, because `originalMapCoverage`/`originalMapEventsParity` count every `maps__*.asm` and have no alias for our `lavender_radio_tower_1f`); the Lavender Director's text still differs in places from `LavRadioTower1FGentlemanText*` (only the closing line was aligned).
 - [ ] Live browser check of both features has not been performed (Chrome is blocked in the builder sandbox).
 
 ## `main.ts` headroom, 2026-12-24

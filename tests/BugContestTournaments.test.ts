@@ -258,7 +258,7 @@ describe('Bug Catching Contest Tournaments & Leaderboards', () => {
 
     // Launch a 2v2 Stadium Double Battle challenger from the modal
     const stadiumBtns = modal?.querySelectorAll('[data-stadium-challenger]') || [];
-    expect(stadiumBtns.length).toBeGreaterThanOrEqual(4);
+    expect(stadiumBtns.length).toBeGreaterThanOrEqual(3); // was 4 before the "Viridian Trainer House Ace" was removed (2026-12-26)
     const duoBtn = stadiumBtns.find(
       (b) => b.getAttribute('data-stadium-challenger') === 'stadium_duo_kai_maya'
     );

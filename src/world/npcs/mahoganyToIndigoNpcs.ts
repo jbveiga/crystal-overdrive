@@ -276,14 +276,6 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
           { speciesId: 'feraligatr', level: 38, moves: ['rage', 'watergun', 'scaryface', 'slash'] },
         ],
       }),
-
-      // Strength Boulders on 2F
-      makeNpc('victory_road_boulder_1', 4, 28, 'DOWN', 'boulder', '🪨 BOULDER', [
-        'A giant boulder! It can be moved with STRENGTH.',
-      ], { action: 'STRENGTH_BOULDER' }),
-      makeNpc('victory_road_boulder_2', 16, 33, 'DOWN', 'boulder', '🪨 BOULDER', [
-        'A giant boulder! It can be moved with STRENGTH.',
-      ], { action: 'STRENGTH_BOULDER' }),
     ],
 
     oaks_lab: [

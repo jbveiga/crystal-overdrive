@@ -480,20 +480,17 @@ export const handleLiberatedDirectorRewards: NpcInteractionHandler = (targetNpc,
   }
 
   ctx.storyFlags.add('has_clear_bell');
-  ctx.storyFlags.add('poke_flute_channel_unlocked');
   if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
   if (!ctx.inventory.keyItems.includes('CLEAR BELL')) ctx.inventory.keyItems.push('CLEAR BELL');
 
   ctx.openDialogue(
     [
       `DIRECTOR: Hello, ${ctx.playerName}! Because of you, our broadcasts reach all corners of Johto and Kanto!`,
-      "I've programmed your POKéGEAR Radio Card with the POKé FLUTE channel at frequency 20.0!",
       'Keep traveling and spreading the joy of POKéMON across our region!',
     ],
     targetNpc.speaker,
     () => {
       ctx.saveCurrentGame();
-      ctx.showToast('📻 POKé FLUTE station unlocked on Pokégear!');
     }
   );
   return true;

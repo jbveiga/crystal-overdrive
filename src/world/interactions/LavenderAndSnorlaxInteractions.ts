@@ -52,7 +52,7 @@ export function handleLavenderRadioTowerDirector(
         'You played a major role in restoring the Power Plant? That is magnificent!',
         'As the Director of the KANTO RADIO TOWER, please accept this EXPN CARD!',
         `${ctx.playerName || 'Gold'} received the EXPN CARD!`,
-        'With this EXPN CARD installed into your POKéGEAR, you can tune into all KANTO radio channels, including the # FLUTE channel!',
+        'With that thing, you can tune into the radio programs here in KANTO.',
       ],
       '📻 DIRECTOR',
       () => {

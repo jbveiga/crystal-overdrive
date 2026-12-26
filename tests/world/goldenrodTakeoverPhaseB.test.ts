@@ -311,7 +311,7 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
   });
 
   describe('6. Post-Liberation Rewards (Liberated Director & DJ Mary)', () => {
-    it('asserts Liberated Director in 5F office awards Clear Bell and unlocks Poké Flute channel', () => {
+    it('asserts Liberated Director in 5F office awards Clear Bell and does not unlock a Poké Flute channel', () => {
       mockContext.storyFlags!.add('radio_tower_liberated');
 
       let toast = '';
@@ -323,9 +323,9 @@ describe('TICKET-STORY-TEAM-ROCKET-GOLDENROD-TAKEOVER-01: Phase B Verification S
       handleLiberatedDirectorRewards(dirNpc, {} as any, mockContext as NpcInteractionContext);
 
       expect(mockContext.storyFlags!.has('has_clear_bell')).toBe(true);
-      expect(mockContext.storyFlags!.has('poke_flute_channel_unlocked')).toBe(true);
+      expect(mockContext.storyFlags!.has('poke_flute_channel_unlocked')).toBe(false);
       expect(mockContext.inventory!.keyItems).toContain('CLEAR BELL');
-      expect(toast).toContain('POKé FLUTE');
+      expect(toast).not.toContain('POKé FLUTE');
     });
 
     it('asserts DJ Mary on 4F only thanks the player and never gives a Pink Bow (Tuscany is the single source)', () => {

@@ -20,6 +20,8 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
   const vrPath = path.join(root, 'public/assets/data/maps/victory_road.json');
   const vrMap: MapData = JSON.parse(fs.readFileSync(vrPath, 'utf8'));
   const npcs = createNpcsByMap();
+  /** Fixture for the shared boulder handler (still used by the Cianwood Gym boulders). */
+  const fixtureBoulder = (): any => ({ id: 'fixture_boulder', x: 4, y: 28, direction: 'DOWN', spriteType: 'boulder', action: 'STRENGTH_BOULDER' });
 
   it('1. victory_road.json has authentic 20x72 dimensions and 1,440 tiles', () => {
     expect(vrMap.width).toBe(20);
@@ -76,7 +78,7 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
 
   it('3. 100% of victory_road NPCs stand on walkable tile 0', () => {
     const vrNpcs = npcs.victory_road;
-    expect(vrNpcs.length).toBe(3);
+    expect(vrNpcs.length).toBe(1);
 
     for (const npc of vrNpcs) {
       const tileCol = vrMap.collisionGrid[npc.y * vrMap.width + npc.x];
@@ -95,21 +97,10 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
     expect(silver?.trainerId).toBe('rival_victory_road');
   });
 
-  it('5. Strength boulders exist at (4, 28) and (16, 33) with STRENGTH_BOULDER action', () => {
-    const b1 = npcs.victory_road.find((n) => n.id === 'victory_road_boulder_1');
-    const b2 = npcs.victory_road.find((n) => n.id === 'victory_road_boulder_2');
-
-    expect(b1).toBeDefined();
-    expect(b1?.x).toBe(4);
-    expect(b1?.y).toBe(28);
-    expect(b1?.spriteType).toBe('boulder');
-    expect(b1?.action).toBe('STRENGTH_BOULDER');
-
-    expect(b2).toBeDefined();
-    expect(b2?.x).toBe(16);
-    expect(b2?.y).toBe(33);
-    expect(b2?.spriteType).toBe('boulder');
-    expect(b2?.action).toBe('STRENGTH_BOULDER');
+  it('5. Victory Road has no Strength boulders (the original map has none; user decision 2026-12-26)', () => {
+    const raw = fs.readFileSync(path.join(root, 'scripts/pokecrystal_raw/maps__VictoryRoad.asm'), 'utf8');
+    expect(raw).not.toMatch(/SPRITE_BOULDER|STRENGTH_BOULDER/);
+    expect(npcs.victory_road.filter((n) => n.spriteType === 'boulder' || n.action === 'STRENGTH_BOULDER')).toEqual([]);
   });
 
   it('6. dynamic starter resolver provides correct starter advantage for Rival Silver team', () => {
@@ -250,7 +241,7 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
   });
 
   it('12. handleVictoryRoadBoulder prevents push if player lacks STRENGTH or Plain Badge', () => {
-    const b1 = { ...npcs.victory_road.find((n) => n.id === 'victory_road_boulder_1')! };
+    const b1 = fixtureBoulder();
     let openedDialogue: string[] = [];
 
     const ctx: any = {
@@ -270,7 +261,7 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
   });
 
   it('13. handleVictoryRoadBoulder moves boulder 1 tile into walkable space when STRENGTH active', () => {
-    const b1 = { ...npcs.victory_road.find((n) => n.id === 'victory_road_boulder_1')! };
+    const b1 = fixtureBoulder();
     const machop: PokemonInstance = {
       id: 'p1',
       speciesId: 'machop',
@@ -302,12 +293,12 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
     handleVictoryRoadBoulder(b1, vrMap, ctx);
     expect(b1.x).toBe(4);
     expect(b1.y).toBe(27);
-    expect(storyFlags.has('EVENT_VICTORY_ROAD_BOULDER_1_MOVED')).toBe(true);
+    expect(storyFlags.has('fixture_boulder_moved')).toBe(true);
     expect(toastMsg).toContain('(4, 27)');
   });
 
   it('14. handleVictoryRoadBoulder blocks push into impassable wall tiles', () => {
-    const b1 = { ...npcs.victory_road.find((n) => n.id === 'victory_road_boulder_1')! };
+    const b1 = fixtureBoulder();
     const machop: PokemonInstance = {
       id: 'p1',
       speciesId: 'machop',
@@ -373,8 +364,9 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
     expect(rivalReg).toBeDefined();
     expect(rivalReg?.npcIds).toContain('victory_road_rival');
 
-    const boulderReg = regs.find((r) => r.npcIds?.includes('victory_road_boulder_1'));
+    const boulderReg = regs.find((r) => r.npcIds?.includes('cianwood_gym_boulder_1'));
     expect(boulderReg).toBeDefined();
-    expect(boulderReg?.npcIds).toContain('victory_road_boulder_2');
+    expect(boulderReg?.npcIds).not.toContain('victory_road_boulder_1');
+    expect(boulderReg?.npcIds).not.toContain('victory_road_boulder_2');
   });
 });
