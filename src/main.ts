@@ -9,6 +9,7 @@
 import { GameClock } from './core/GameClock';
 import { prepareEscapeRope } from './world/escapeRope';
 import { useFlashFromParty } from './world/caveLighting';
+import { useSweetScentFromParty } from './world/sweetScent';
 import { eventBus } from './core/EventBus';
 import { AssetManifestQueue } from './core/AssetManifestQueue';
 import { MapManager } from './world/MapManager';
@@ -283,6 +284,14 @@ async function bootstrap() {
   const partyUI = new PartyManagementUI('modal-container', playerParty, saveCurrentGame, inventory);
   partyUI.onEvolved = bagUI.fieldHooks.onEvolved;
   partyUI.onUseFlash = (u) => useFlashFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
+  partyUI.onUseSweetScent = (u) => useSweetScentFromParty(u, {
+    getCurrentMap: () => mapManager.getCurrentMap(), getPlayerTileType: () => mapManager.getTileType(player.x, player.y),
+    getTimeOfDay: () => gameClock.getTimeOfDay(), storyFlags,
+    getRoamer: () => { const id = mapManager.getCurrentMap()?.id; return id ? roamingManager.getActiveRoamerOnRoute(id) : undefined; },
+    isBugContestActive: () => Boolean(bugContestManager.state?.isActive),
+    openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), startWildBattle: triggerBattle,
+    createWild: (id, lv) => PokemonFactory.create(id, lv),
+  }, () => modalRegistry.startMenuUI.closeAll());
   const missionLogUI = new MissionLogUI('modal-container', missionManager);
   itemfinderHUD = new ItemfinderHUD('overworld-hud-container');
   const namingModalUI = new NamingModalUI('overworld-hud-container');
@@ -297,7 +306,7 @@ async function bootstrap() {
     dayCareManager, kurtCraftingManager, bugContestManager, stadiumArenaManager, audioManager, gameClock, gameOptions,
     displayThemeManager, mapManager, missionManager, roamingManager, overworldItemManager, inventory,
     playerParty, storyFlags, visitedMaps, seenSpecies, playerName, initialMapId, getCaughtSpeciesSet,
-    getPlayerName: () => playerName,
+    getPlayerName: () => playerName, getPlayerTrainerId: () => playerTrainerId,
     getPlayTimeSeconds: () => playTimeSeconds, getOverworldHUD: () => overworldHUD,
     getPartyUI: () => partyUI, getBagUI: () => bagUI, getMissionLogUI: () => missionLogUI,
     getNamingModalUI: () => namingModalUI, saveCurrentGame, saveManager, launchStadiumChallenge,
@@ -458,6 +467,7 @@ async function bootstrap() {
     triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
     triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune,
     saveCurrentGame, triggerWildEncounter: async (wildPkmn, options) => triggerBattle(wildPkmn, options),
+    respawnAtLastPokecenter: async () => OverworldWarpAndMapTransitionController.respawnAtLastPokecenter(getTransitionContext(), lastVisitedPokecenter, audioManager, itemfinderHUD, healPlayerParty),
     triggerBattle, addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; },
     isSurfEnabled: () => mapManager.isSurfEnabled(), openDeptElevatorModal,
     dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers,
@@ -518,6 +528,8 @@ async function bootstrap() {
     openRadioTowerQuizModal: (cb) => { radioTowerQuizUI.open({ onComplete: cb.onComplete, onClose: () => {} }); },
     openKurtCraftingModal: (cb) => modalRegistry.openKurtCraftingModal(getApricornCount, deductApricorn, cb),
     openKyleTradeModal: (cb) => modalRegistry.openKyleTradeModal(cb),
+    openDiplomaModal: (opts) => modalRegistry.openDiplomaModal(opts),
+    getPlayTimeSeconds: () => playTimeSeconds,
     shakeScreen,
     mountBugContestHUD: (b, t) => bugContestHUD.mount(b, t), destroyBugContestHUD: () => bugContestHUD.destroy(),
     executeWarpTransition, triggerBattle, buildTrainerTeamInstances, handleTrainerDefeatRewards,

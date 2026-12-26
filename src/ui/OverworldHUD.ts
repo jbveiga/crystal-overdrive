@@ -307,6 +307,10 @@ export class OverworldHUD {
     this.cutsceneModals.playFieldRestAnimation(onComplete);
   }
 
+  public playPoisonFlash(): void {
+    this.cutsceneModals.playPoisonFlash();
+  }
+
   public setHealMachinePlayer(player: HealMachinePlayer): void {
     this.cutsceneModals.setHealMachinePlayer(player);
   }

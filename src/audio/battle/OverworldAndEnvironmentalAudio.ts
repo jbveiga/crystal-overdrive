@@ -26,7 +26,8 @@ export type OverworldSoundCue =
   | 'ITEM_FOUND'
   | 'LEVEL_UP'
   | 'STADIUM_APPLAUSE'
-  | 'FANFARE';
+  | 'FANFARE'
+  | 'POISON';
 
 export interface AudioHelperContext {
   getContext: () => AudioContext | null;
@@ -378,6 +379,20 @@ export function playOverworldSound(type: OverworldSoundCue, helper: AudioHelperC
       osc.start(now + n.t);
       osc.stop(now + n.t + n.d);
     });
+  } else if (type === 'POISON') {
+    // Brief low buzzing pulse echoing Crystal's SFX_POISON
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    helper.bindAutoDisconnect(osc, gain);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(165, now);
+    osc.frequency.setValueAtTime(138, now + 0.04);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
   }
 }
 

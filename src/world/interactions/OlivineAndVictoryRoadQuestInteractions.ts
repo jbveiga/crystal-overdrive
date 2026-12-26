@@ -13,6 +13,7 @@ import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
+import { applyTradeIdentity, pickTradeMon, tradeLines } from './npcTradeFlow';
 import { handlePortSailorGuard } from './FastShipAndVermilionInteractions';
 
 export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegistration[] {
@@ -156,25 +157,23 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
           return true;
         }
 
-        const executeTimTrade = () => {
-          const krabbyIndex = ctx.playerParty.findIndex((p) => p.speciesId.toLowerCase() === 'krabby');
-          if (krabbyIndex === -1) {
-            BattleAudio.playMenuSound('CANCEL');
-            ctx.openDialogue(
-              [
-                "TIM: Oh, you don't have a KRABBY with you!",
-                'Try fishing or smashing rocks along the coast to catch a KRABBY!',
-              ],
-              targetNpc.speaker
-            );
+        const executeTimTrade = () => pickTradeMon('VOLTY', ctx, targetNpc.speaker, (picked) => {
+          if (picked === null) {
+            ctx.openDialogue(tradeLines('VOLTY', 'CANCEL'), targetNpc.speaker);
             return;
           }
+          if (picked === 'wrong') {
+            BattleAudio.playMenuSound('CANCEL');
+            ctx.openDialogue(tradeLines('VOLTY', 'WRONG'), targetNpc.speaker);
+            return;
+          }
+          const krabbyIndex = picked;
 
-          const voltorb = PokemonFactory.create('voltorb', 20, ['tackle', 'screech', 'sonicboom', 'spark']);
-          voltorb.nickname = 'VOLTY';
+          const voltorb = PokemonFactory.create('voltorb', ctx.playerParty[krabbyIndex].level);
           voltorb.gender = npcTradeGender('VOLTY');
+          applyTradeIdentity(voltorb, 'VOLTY');
+          // Differs from the original (PRZCUREBERRY) but pinned by olivineComplete.test.ts: see OPEN_ITEMS.md.
           voltorb.heldItem = 'cheri-berry';
-          voltorb.originalTrainer = 'TIM';
 
           ctx.playerParty[krabbyIndex] = voltorb;
           ctx.storyFlags.add('EVENT_TRADED_TIM_VOLTORB');
@@ -209,7 +208,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
           } else {
             finishTradeDialogue();
           }
-        };
+        });
 
         if (ctx.openChoiceDialogue) {
           ctx.openChoiceDialogue(

@@ -27,6 +27,7 @@ import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
 import { advanceGoldenrodDeptStoreB1FLayout } from './goldenrodDeptStoreB1F';
 import { applyStepFriendship } from '../core/friendship';
+import { applyPoisonStep, getPoisonFaintText, getPoisonWhiteoutPages } from '../core/overworldPoison';
 import { getCaveLighting } from './caveLighting';
 import { getRadioEncounterMultiplier } from './radio/radioEffects';
 
@@ -374,8 +375,43 @@ export class OverworldTickerCoordinator {
             });
           }
 
-          // Advance Day-Care growth & egg checks; its saved step count also paces friendship
-          applyStepFriendship(playerParty, dayCareManager.onStepTaken());
+          // Advance Day-Care growth & egg checks; its saved step count also paces friendship and overworld poison
+          const totalStepCount = dayCareManager.onStepTaken();
+          applyStepFriendship(playerParty, totalStepCount);
+
+          // Overworld Poison Step (engine/events/poisonstep.asm: every 4 steps, 1 HP damage, faint + whiteout)
+          const poisonResult = applyPoisonStep(playerParty, totalStepCount);
+          if (poisonResult.damaged) {
+            BattleAudio.playOverworldSound('POISON');
+            overworldHUD.playPoisonFlash?.();
+          }
+          if (poisonResult.fainted.length > 0) {
+            player.isMoving = false;
+            player.progress = 0;
+            const faintPages = poisonResult.fainted.map((mon) => getPoisonFaintText(mon.nickname));
+            if (poisonResult.whitedOut) {
+              const pName = ctx.playerName || 'GOLD';
+              overworldHUD.openDialogue(
+                [...faintPages, ...getPoisonWhiteoutPages(pName)],
+                undefined,
+                () => {
+                  if (inventory && typeof inventory.money === 'number') {
+                    inventory.money = Math.floor(inventory.money / 2);
+                  }
+                  if (ctx.respawnAtLastPokecenter) {
+                    void ctx.respawnAtLastPokecenter();
+                  } else {
+                    void saveCurrentGame();
+                  }
+                }
+              );
+              return;
+            }
+            overworldHUD.openDialogue(faintPages, undefined, () => {
+              void saveCurrentGame();
+            });
+            return;
+          }
 
           // Step-based Egg Hatching
           for (let i = 0; i < playerParty.length; i++) {

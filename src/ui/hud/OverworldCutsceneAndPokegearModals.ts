@@ -262,6 +262,44 @@ export class OverworldCutsceneAndPokegearModals {
     }, 1120);
   }
 
+  private poisonFlashTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Flashes the lavender poison palette tint from Crystal's LoadPoisonBGPals (palred 28, palgreen 21, palblue 31). */
+  public playPoisonFlash(): void {
+    let overlay = this.ctx.rootElement.querySelector('#poison-step-flash-overlay') as HTMLDivElement | null;
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'poison-step-flash-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(224, 168, 248, 0.52);
+        z-index: 55;
+        opacity: 0;
+        pointer-events: none;
+        display: none;
+      `;
+      this.ctx.rootElement.appendChild(overlay);
+    }
+    if (this.poisonFlashTimer !== null) {
+      clearTimeout(this.poisonFlashTimer);
+      this.poisonFlashTimer = null;
+    }
+    overlay.style.display = 'block';
+    overlay.style.opacity = '1';
+    this.poisonFlashTimer = setTimeout(() => {
+      this.poisonFlashTimer = null;
+      if (overlay) {
+        overlay.style.opacity = '0';
+        overlay.style.display = 'none';
+      }
+    }, 120);
+  }
+
   /** Draws the healing machine on the map; returns false when this map has none. */
   private healMachine: HealMachinePlayer | null = null;
 

@@ -91,9 +91,11 @@ export class DayCareManager {
    * Deposits a Pokémon into the first available slot.
    * Returns slot index (0 or 1), or -1 if full or invalid (e.g. Eggs cannot be deposited).
    */
-  public deposit(pokemon: PokemonInstance): number {
+  public deposit(pokemon: PokemonInstance, playerTrainerId?: number): number {
     if (pokemon.isEgg) return -1;
     ensureGender(pokemon);
+    // A Pokémon with no recorded OT ID was made by the player (caught, hatched, starter).
+    if (!pokemon.otId && playerTrainerId !== undefined) pokemon.otId = String(playerTrainerId);
     const slot: DayCareSlot = {
       pokemon,
       depositLevel: pokemon.level,
@@ -232,8 +234,9 @@ export class DayCareManager {
 
     // Same species check
     const isSameSpecies = s1.id === s2.id;
-    // Check OT ID / uid to detect different trainers
-    const isDifferentTrainer = p1.uid !== p2.uid;
+    // The original compares the two Original Trainer IDs (CheckBreedmonCompatibility). A
+    // Pokémon with no recorded OT ID (not yet stamped by deposit) falls back to its uid.
+    const isDifferentTrainer = p1.otId && p2.otId ? p1.otId !== p2.otId : p1.uid !== p2.uid;
 
     if (isSameSpecies && isDifferentTrainer) {
       return {

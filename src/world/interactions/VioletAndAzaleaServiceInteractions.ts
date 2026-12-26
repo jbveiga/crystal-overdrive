@@ -13,6 +13,7 @@ import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
+import { applyTradeIdentity } from './npcTradeFlow';
 
 // Canon text from maps__Route32Pokecenter1F.asm. Kept here (not imported from `../npcs/`)
 // to preserve bundle init order. Verified against asm by `tests/world/fishingRods.test.ts`.
@@ -202,9 +203,8 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           const tradeLevel =
             partyIdx !== -1 ? Math.max(5, ctx.playerParty[partyIdx].level) : Math.max(5, boxFound!.level);
           const rockyOnix = PokemonFactory.create('onix', tradeLevel);
-          rockyOnix.nickname = 'ROCKY';
           rockyOnix.gender = npcTradeGender('ROCKY');
-          rockyOnix.heldItem = 'persim-berry';
+          applyTradeIdentity(rockyOnix, 'ROCKY');
 
           if (partyIdx !== -1) {
             ctx.playerParty[partyIdx] = rockyOnix;

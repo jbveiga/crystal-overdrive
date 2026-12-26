@@ -140,7 +140,6 @@ const ALLOW_LIST: Record<string, string> = {
   'dragons_den_b1f:DragonsDenB1FDragonFangScript:DRAGON_FANG': 'GS leftover scripted item ball (OPEN_ITEMS.md)',
   'goldenrod_poke_center:GoldenrodPokecenter1FPokefanF:EON_MAIL': 'Eon Mail trade script (OPEN_ITEMS.md)',
   'goldenrod_poke_center:GoldenrodPokecenter1FPokefanF:REVIVE': 'Eon Mail trade reward (OPEN_ITEMS.md)',
-  'lake_of_rage_magikarp_house:MagikarpLengthRaterScript:ELIXER': 'Magikarp length record reward (OPEN_ITEMS.md)',
   'mahogany_town:RageCandyBarMerchantScript:RAGECANDYBAR': 'Paid merchant script (OPEN_ITEMS.md)',
   'mr_pokemons_house:MrPokemonsHouseMrPokemonEventScript:MYSTERY_EGG': 'Handled via Mr. Pokémon cutscene flag',
   'radio_tower_1f:RadioTower1FLuckyNumberManScript:PP_UP': 'Lucky Number lottery reward (OPEN_ITEMS.md)',

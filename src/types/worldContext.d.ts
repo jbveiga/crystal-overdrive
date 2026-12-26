@@ -19,7 +19,6 @@ import type { StadiumArenaManager } from '../battle/StadiumArenaManager'; import
 import type { StoryCutsceneContext } from '../world/StoryCutscenes'; import type { AdjacentMapPrefetcher } from '../world/AdjacentMapPrefetcher';
 import type { OverworldHUD } from '../ui/OverworldHUD'; import type { ItemfinderHUD } from '../ui/ItemfinderHUD';
 import type { EventBus } from '../core/EventBus'; import type { AudioManager } from '../audio/AudioManager';
-
 export interface FieldObstacleContext {
   playerName: string; playerTrainerId?: number; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>; seenSpecies?: Set<string>; caughtSpecies?: Set<string>;
   player: { x: number; y: number; direction: Direction };
@@ -30,7 +29,7 @@ export interface FieldObstacleContext {
   openChoiceDialogue?: (pages: string[], speaker: string | undefined, onSelect: (choice: 'YES' | 'NO') => void, options?: { yesLabel?: string; noLabel?: string; defaultChoice?: 'YES' | 'NO' }) => void; openMenuDialogue?: (pages: string[], speaker: string | undefined, options: Array<{ label: string; value: string }>, onSelect: (value: string | null) => void) => void;
   showToast: (msg: string) => void; openPcStorage: () => void;
   openTownMap: (mapId: string, visited: Set<string>, roamers: any) => void;
-  openRuinsPuzzleModal: (callbacks: { onSolve: (puzzleId: string) => void; onClose: () => void }) => void;
+  openRuinsPuzzleModal: (callbacks: { onSolve: (puzzleId: string) => void; onClose: () => void }) => void; openUnownWordsModal?: (word: string, onClose?: () => void) => void;
   handleRuinsPuzzleSolve: (puzzleId: string) => void; openMart: (martId?: string, stock?: import('../core/martStock').MartId) => void; healPlayerParty: (playAnim?: boolean) => void;
   playHealingAnimation: (partyCount: number) => void; playFieldRestAnimation: () => void;
   playFlashEffect: () => void; playCutSlashEffect: (x: number, y: number) => void;
@@ -99,7 +98,7 @@ export interface OverworldTickerContext {
   runTrainerSightSequence: (trainer: GridEntity) => Promise<void>; triggerSlowpokeWellGruntIntercept: (grunt: GridEntity) => Promise<void>;
   triggerBeastsAwakeningCutscene: () => void; triggerBurnedTowerRivalBattle: () => void; triggerCherrygroveRivalAmbush: () => void; triggerAzaleaRivalAmbush: () => void;
   saveCurrentGame: () => void | Promise<void>; triggerWildEncounter: (encounter: any, options?: any) => Promise<void>;
-  addPlayTimeDelta: (dtSec: number) => void; isSurfEnabled: () => boolean; openDeptElevatorModal?: (currentMapId: string, onSelectFloor: (targetMapId: string) => void) => void;
+  respawnAtLastPokecenter?: () => Promise<void>; addPlayTimeDelta: (dtSec: number) => void; isSurfEnabled: () => boolean; openDeptElevatorModal?: (currentMapId: string, onSelectFloor: (targetMapId: string) => void) => void;
   triggerOlivineRivalConfrontation?: () => void; triggerCianwoodSuicuneAndEusine?: () => void; triggerRoute42Suicune?: () => void; triggerRoute36Suicune?: () => void; triggerVermilionPortSuicune?: () => void; triggerBattle?: (opponentPokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>; inventory?: BagInventory;
   buildTrainerTeamInstances?: (entity: GridEntity) => PokemonInstance[]; npcsByMap?: Record<string, GridEntity[]>; setCutsceneLocked?: (locked: boolean) => void;
   playerParty?: PokemonInstance[]; defeatedTrainers?: Set<string>; rivalName?: string; playerName?: string;
@@ -107,10 +106,7 @@ export interface OverworldTickerContext {
 }
 
 export type NpcInteractionHandler = (targetNpc: GridEntity, currentMap: MapData, ctx: NpcInteractionContext) => boolean | void | Promise<boolean | void>;
-
-export interface NpcInteractionRegistration {
-  actions?: string[]; npcIds?: string[]; idPrefixes?: string[]; handler: NpcInteractionHandler;
-}
+export interface NpcInteractionRegistration { actions?: string[]; npcIds?: string[]; idPrefixes?: string[]; handler: NpcInteractionHandler; }
 
 export interface NpcInteractionContext {
   playerName: string; playerTrainerId?: number; seenSpecies?: Set<string>; caughtSpecies?: Set<string>; playerBox?: PokemonInstance[]; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
@@ -137,6 +133,7 @@ export interface NpcInteractionContext {
   openDeptElevatorModal: (currentMapId: string, onSelectFloor: (targetMapId: string) => void) => void;
   openRadioTowerQuizModal: (callbacks: { onComplete: () => void }) => void; openKurtCraftingModal: (callbacks: { onOrderPlaced: () => void }) => void;
   openKyleTradeModal: (callbacks: { bellsproutIndex: number; onConfirm: () => void; onCancel: () => void }) => void; shakeScreen: (durationMs?: number) => void;
+  openDiplomaModal?: (options: { playerName: string; playTimeSeconds?: number; showPage2?: boolean; onClose?: () => void }) => void; getPlayTimeSeconds?: () => number;
   mountBugContestHUD?: (balls: number, timeSec: number) => void; destroyBugContestHUD?: () => void;
   executeWarpTransition?: (warp: { x: number; y: number; targetMapId: string; targetX: number; targetY: number; direction?: Direction }) => void;
   triggerBattle: (pokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>;

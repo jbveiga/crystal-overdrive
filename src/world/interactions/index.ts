@@ -37,6 +37,7 @@ import { getPhoneCallerInteractions } from './PhoneCallerInteractions';
 import { getSwarmCallerInteractions } from './SwarmCallerInteractions';
 import { getDaisyAndForestInteractions } from './DaisyAndForestInteractions';
 import { getLuckyNumberInteractions } from './LuckyNumberInteractions';
+import { getCeladonMansion3FInteractions } from './CeladonMansion3FInteractions';
 
 export * from './NpcInteractionRouter';
 export * from './FieldObstacleDispatcher';
@@ -118,5 +119,6 @@ export function createDefaultNpcInteractionRouter(): NpcInteractionRouter {
     ...getPhoneCallerInteractions(),
     ...getSwarmCallerInteractions(),
     ...getDaisyAndForestInteractions(),
+    ...getCeladonMansion3FInteractions(),
   ]);
 }
