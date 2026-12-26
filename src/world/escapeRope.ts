@@ -35,6 +35,11 @@ export function prepareEscapeRope(ctx: OverworldTransitionContext): (() => void)
   if (!map || !dig || !isDigEnvironment(map.id) || ctx.isCutsceneLocked()) return null;
 
   return () => {
+    // Original engine/events/overworld.asm (.escaperope) calls SpecialKabutoChamber
+    if (map.id === 'ruins_of_alph_kabuto_chamber') {
+      ctx.storyFlags.add('EVENT_WALL_OPENED_IN_KABUTO_CHAMBER');
+      ctx.storyFlags.add('ruins_kabuto_vault_opened');
+    }
     ctx.overworldHUD.showToast(`${ctx.playerName} used an ESCAPE ROPE!`);
     void OverworldWarpAndMapTransitionController.executeWarpTransition(
       ctx,

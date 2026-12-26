@@ -136,6 +136,8 @@ export const handleClairInteraction: NpcInteractionHandler = (targetNpc: GridEnt
  * 2. Dragon Shrine: Master Elder 5-Question Quiz & Clair Concession
  */
 export const handleDragonMasterElder: NpcInteractionHandler = (targetNpc: GridEntity, _map: MapData, ctx: NpcInteractionContext) => {
+  // Mission M10 step 3: speaking to the Elder means the player reached the shrine.
+  ctx.storyFlags.add('reached_dragon_shrine');
   if (!ctx.storyFlags.has('clair_defeated')) {
     ctx.openDialogue(
       [

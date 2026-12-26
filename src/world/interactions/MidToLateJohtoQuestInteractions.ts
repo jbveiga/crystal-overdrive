@@ -87,8 +87,10 @@ export function getMidToLateJohtoQuestInteractions(): NpcInteractionRegistration
           '⚡ ELECTRODE',
           () => {
             const electrodePkmn = PokemonFactory.create('electrode', 23, ['spark', 'sonicboom', 'screech', 'selfdestruct']);
+            ctx.seenSpecies?.add('electrode');
             ctx.triggerBattle(electrodePkmn, {
               onBattleEnd: (result) => {
+                if (result.caught) ctx.caughtSpecies?.add('electrode');
                 if (result.winner === 'PLAYER' || result.caught) {
                   ctx.storyFlags.add(targetNpc.id + '_cleared');
                   const clearedCount = [1, 2, 3, 4, 5, 6].filter((i) =>
@@ -316,70 +318,7 @@ export function getMidToLateJohtoQuestInteractions(): NpcInteractionRegistration
       },
     },
 
-    // 14. Dragon's Den: Dragon Elder Quiz & Rising Badge Grant
-    {
-      actions: ['DRAGON_ELDER_EVENT'],
-      npcIds: ['dragon_elder'],
-      handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('dragon_elder_quiz_passed')) {
-          ctx.openDialogue(
-            [
-              'ELDER: You possess the soul and empathy of a true master. May dragons watch over your path to the LEAGUE!',
-            ],
-            targetNpc.speaker
-          );
-          return true;
-        }
-        ctx.openDialogue(
-          [
-            "ELDER: Hm! You have traversed the perilous DRAGON'S DEN to reach our sacred shrine.",
-            'Before granting our blessing, I must test your true philosophy toward POKéMON.',
-            'Question 1: What are POKéMON to you? ...A partner and friend.',
-            'Question 2: What helps you triumph in battles? ...Training, strategy, and mutual trust.',
-            'Question 3: What kind of trainer do you wish to battle? ...Tough opponents to grow together.',
-            'Question 4: What is the most important thing for raising POKéMON? ...Love, knowledge, and compassion.',
-            'Question 5: Strong POKéMON or weak POKéMON? ...Both are precious! True skill brings out the best in all!',
-            'ELDER: Magnificent! You hold POKéMON in the highest esteem. Your answers are exemplary!',
-            'CLAIR burst into the shrine chamber, gasping for breath!',
-            "CLAIR: ELDER! Did this trainer truly pass the Dragon Clan's trial?!",
-            "ELDER: They did, CLAIR. You must learn from this trainer's humility and deep devotion.",
-            'CLAIR: ...I understand. I lost. You truly deserve this BADGE!',
-            `${ctx.playerName} received the RISINGBADGE and TM24 DRAGONBREATH!`,
-          ],
-          targetNpc.speaker,
-          () => {
-            ctx.storyFlags.add('dragon_elder_quiz_passed');
-            ctx.storyFlags.add('reached_dragon_shrine');
-            ctx.storyFlags.add('clair_conceded');
-            ctx.storyFlags.add('clair_defeated');
-            if (!ctx.inventory.badges.includes('rising')) ctx.inventory.badges.push('rising');
-            if (!ctx.inventory.tms.includes('TM24')) ctx.inventory.tms.push('TM24');
-            ctx.addOverworldItemToInventory('master-ball');
-            const dratini = PokemonFactory.create('dratini', 15, ['extremespeed', 'thunderwave', 'twister', 'dragonrage']);
-            dratini.nickname = 'DRATINI';
-            if (ctx.playerParty.length < 6) {
-              ctx.playerParty.push(dratini);
-            } else if (ctx.boxManager) {
-              ctx.boxManager.deposit(dratini);
-            } else if (ctx.playerBox) {
-              ctx.playerBox.push(dratini);
-            }
-            ctx.seenSpecies?.add('dratini');
-            ctx.caughtSpecies?.add('dratini');
-            ctx.storyFlags.add('received_shrine_dratini');
-            ctx.storyFlags.add('gift_dratini_extremespeed');
-            ctx.storyFlags.add('EVENT_GOT_DRATINI');
-            ctx.missionManager.checkStoryFlags(ctx.storyFlags);
-            ctx.missionManager.completeMission('M10');
-            ctx.audioManager.playSfx?.('sfx_badge_get');
-            BattleAudio.playOverworldSound('KEY_ITEM');
-            ctx.saveCurrentGame();
-            ctx.showToast('🐉 Earned RISING BADGE, TM24, & Dratini from Dragon Shrine!');
-          }
-        );
-        return true;
-      },
-    },
+    // 14. Dragon's Den: Dragon Elder Quiz & Rising Badge Grant is registered once in BlackthornGymAndDragonDenInteractions.ts
 
     // 13, 15, 21, 23-25. Tin Tower Suicune, Victory Road Rival, Olivine & Cianwood Quests
     ...getOlivineAndVictoryRoadQuestInteractions(),
