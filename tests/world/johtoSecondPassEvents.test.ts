@@ -54,7 +54,7 @@ union_cave_b2f ace_trainer_nick 13,8 15,19
 union_cave_b2f ace_trainer_gwen 5,21 5,13
 ecruteak_gym morty 4,3 5,1
 ecruteak_gym ecruteak_gym_guide 2,16 7,15
-ecruteak_gym medium_grace 2,12 3,13
+ecruteak_gym medium_grace 2,12 7,9
 goldenrod_gym whitney 10,3 8,3
 goldenrod_gym beauty_victoria 13,8 0,2
 goldenrod_gym beauty_samantha 5,9 19,5

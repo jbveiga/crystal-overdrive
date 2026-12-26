@@ -78,9 +78,9 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
       ),
       makeNpc(
         'vermilion_gym_juggler_horton',
-        8,
-        8,
-        'LEFT',
+        0,
+        10,
+        'RIGHT',
         'juggler',
         '🤹 JUGGLER HORTON',
         ['Shocking! My balls dropped completely out of rhythm!'],
@@ -100,9 +100,9 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
       ),
       makeNpc(
         'vermilion_gym_gentleman_gregory',
-        2,
         8,
-        'RIGHT',
+        8,
+        'LEFT',
         'gentleman',
         '🎩 GENTLEMAN GREGORY',
         ['Most splendid! A truly dazzling demonstration of skill!'],
@@ -110,6 +110,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
           action: 'VERMILION_GYM_TRAINER',
           trainerId: 'gentleman_gregory',
           trainerName: 'Gentleman Gregory',
+          visionRange: 4,
           challengePages: ['You stepped right into our electric domain, young traveler!'],
           trainerTeam: [
             { speciesId: 'pikachu', level: 37, moves: ['thunderbolt', 'quickattack', 'thunderwave', 'slam'] },
@@ -119,9 +120,9 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
       ),
       makeNpc(
         'vermilion_gym_guitarist_vincent',
-        5,
-        12,
-        'UP',
+        4,
+        7,
+        'DOWN',
         'super_nerd',
         '🎸 GUITARIST VINCENT',
         ['Burned out... My amp blew a master fuse!'],
@@ -129,6 +130,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
           action: 'VERMILION_GYM_TRAINER',
           trainerId: 'guitarist_vincent',
           trainerName: 'Guitarist Vincent',
+          visionRange: 3,
           challengePages: ['Listen to the screaming electric riffs of my rock-and-roll team!'],
           trainerTeam: [
             { speciesId: 'magnemite', level: 27, moves: ['thundershock', 'tackle', 'sonicboom', 'supersonic'] },

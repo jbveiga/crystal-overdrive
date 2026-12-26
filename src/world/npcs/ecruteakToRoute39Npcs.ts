@@ -133,7 +133,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('medium_martha', 2, 7, 'RIGHT', 'girl', '🔮 MEDIUM MARTHA',
+      makeNpc('medium_martha', 7, 5, 'LEFT', 'girl', '🔮 MEDIUM MARTHA',
         ['I communicate with wandering spirits in the mist!'],
         {
           action: 'TRAINER_BATTLE',
@@ -150,13 +150,13 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('sage_ping', 7, 9, 'LEFT', 'sage', '🙏 SAGE PING',
+      makeNpc('sage_ping', 3, 13, 'RIGHT', 'sage', '🙏 SAGE PING',
         ['Our gym floor hides an abyss beneath invisible glass tiles!'],
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_ping',
           trainerName: 'Sage Ping',
-          visionRange: 1,
+          visionRange: 3,
           challengePages: ['SAGE PING: Step carefully, challenger! Fear makes the spirit falter!'],
           defeatPages: ['SAGE PING: Ah! Your spirit remained unclouded!'],
           trainerPokemon: { speciesId: 'gastly', level: 16, moves: ['nightshade', 'curse', 'hypnosis'] },
@@ -169,13 +169,13 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('medium_grace', 3, 13, 'RIGHT', 'girl', '🔮 MEDIUM GRACE',
+      makeNpc('medium_grace', 7, 9, 'LEFT', 'girl', '🔮 MEDIUM GRACE',
         ['The spirits illuminate only those who tread with steady resolve.'],
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'medium_grace',
           trainerName: 'Medium Grace',
-          visionRange: 3,
+          visionRange: 1,
           challengePages: ['MEDIUM GRACE: You shall vanish into the shadow realm!'],
           defeatPages: ['MEDIUM GRACE: What an extraordinary spiritual bond!'],
           trainerPokemon: { speciesId: 'haunter', level: 20, moves: ['hypnosis', 'lick', 'dreameater'] },
@@ -185,7 +185,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('sage_jeffrey', 7, 5, 'LEFT', 'sage', '🙏 SAGE JEFFREY',
+      makeNpc('sage_jeffrey', 2, 7, 'RIGHT', 'sage', '🙏 SAGE JEFFREY',
         ['Beyond this misty bridge awaits LEADER MORTY himself!'],
         {
           action: 'TRAINER_BATTLE',

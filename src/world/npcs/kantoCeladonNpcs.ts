@@ -193,8 +193,8 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           challengePages: ["We're going to protect ERIKA!"],
           defeatPages: ["We couldn't win…"],
           trainerTeam: [
-            { speciesId: 'victreebel', level: 35, moves: ['vinewhip', 'acid', 'razorleaf', 'sweetscent'] },
             { speciesId: 'vileplume', level: 35, moves: ['petaldance', 'toxic', 'megadrain', 'sleeppowder'] },
+            { speciesId: 'victreebel', level: 35, moves: ['vinewhip', 'acid', 'razorleaf', 'sweetscent'] },
           ],
         }
       ),
