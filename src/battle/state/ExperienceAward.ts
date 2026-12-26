@@ -6,6 +6,7 @@
 
 import { BattleAudio } from '../../audio/BattleAudio';
 import { gainLevelFriendship } from '../../core/friendship';
+import { resolveLocationId } from '../../world/townMapData';
 import type { ExpShareMode, PokemonInstance } from '../../types/game';
 import type { BattleSessionContext } from '../../types/gameContext';
 import { PokemonFactory, type PartyExpAward } from '../PokemonFactory';
@@ -68,7 +69,7 @@ async function levelUp(
   if (!award.leveledUp) return;
   const member = award.pokemon;
   leveledUids.add(member.uid);
-  gainLevelFriendship(member);
+  gainLevelFriendship(member, resolveLocationId(ctx.mapManager.getCurrentMap?.()?.id));
   BattleAudio.playBallEvent('LEVEL_UP');
   await ctx.battleHUD.showMessage(`🎉 ${member.nickname} grew to Lv. ${award.newLevel}!`);
 

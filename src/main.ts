@@ -258,7 +258,7 @@ async function bootstrap() {
     mapManager.setRepelSteps(steps);
     if (overworldHUD) overworldHUD.showToast(`🛡️ ${itemName} active! Wild encounters warded off for ${steps} steps.`);
   });
-  bagUI.fieldHooks = { getTimeOfDay: () => gameClock.getTimeOfDay(), onUseEscapeRope: () => prepareEscapeRope(getTransitionContext()), onEvolved: (id) => { seenSpecies.add(id); caughtSpecies.add(id); } };
+  bagUI.fieldHooks = { getTimeOfDay: () => gameClock.getTimeOfDay(), getCurrentMapId: () => mapManager.getCurrentMap()?.id, onUseEscapeRope: () => prepareEscapeRope(getTransitionContext()), onEvolved: (id) => { seenSpecies.add(id); caughtSpecies.add(id); } };
   bagUI.setOnUseFishingRod((rod) => handleFishingRodUse(rod, {
     player, currentMap: mapManager.getCurrentMap(), isSurfEnabled: () => mapManager.isSurfEnabled(), storyFlags,
     getTimeOfDay: () => gameClock.getTimeOfDay(), getSpeedMultiplier: () => gameClock.playerSpeed,

@@ -19,7 +19,8 @@ import { awardExperienceForFaintedFoe } from './state/ExperienceAward';
 import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
 import { REACHED_GOLDENROD_FLAG, givePokerusAfterBattle } from '../core/pokerus';
-import { applyFaintFriendship } from '../core/friendship';
+import { applyFaintFriendship, applyGymLeaderFriendship } from '../core/friendship';
+import { resolveLocationId } from '../world/townMapData';
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
@@ -409,6 +410,9 @@ export class BattleSessionController {
 
       // Check and run post-battle Level-Up Evolution sequences for any eligible party Pokémon
       if (result.winner === 'PLAYER') {
+        if (options.isGymLeader && !options.doubleConfig?.stadiumRules) {
+          applyGymLeaderFriendship(ctx.playerParty);
+        }
         await runPostBattleEvolutions(ctx, leveledUids);
         givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
       }
@@ -607,6 +611,10 @@ export class BattleSessionController {
           );
 
         if (result.caught) {
+          const caughtLoc = resolveLocationId(ctx.mapManager.getCurrentMap?.()?.id);
+          if (caughtLoc) {
+            opponentPokemon.caughtLocation = caughtLoc;
+          }
           if (ctx.bugContestManager.state.isActive) {
             await ctx.promptBugContestSpecimenSwap(opponentPokemon);
           }

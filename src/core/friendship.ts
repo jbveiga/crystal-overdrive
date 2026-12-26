@@ -1,7 +1,7 @@
 /**
  * @fileoverview Friendship gained and lost by levelling up, walking and fainting, pure logic.
  * @module core/friendship
- * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, gainVitaminFriendship, applyStepFriendship, applyFaintFriendship
+ * @exports FRIENDSHIP_STEP_INTERVAL, gainLevelFriendship, gainLearnMoveFriendship, gainGroomingFriendship, gainVitaminFriendship, applyGymLeaderFriendship, applyStepFriendship, applyFaintFriendship
  * @layer core
  *
  * Follows Pokémon Crystal's data/events/happiness_changes.asm.
@@ -16,6 +16,8 @@ type FaintEvent = { type: string; targetId?: string };
 type Change = readonly [number, number, number];
 
 const GAINED_LEVEL: Change = [5, 3, 2];
+const GAINED_LEVEL_AT_HOME: Change = [10, 6, 4];
+const GYM_BATTLE: Change = [3, 2, 1];
 const FAINTED: Change = [-1, -1, -1];
 const BEATEN_BY_STRONG_FOE: Change = [-5, -5, -10];
 const STRONG_FOE_LEVEL_GAP = 30;
@@ -45,9 +47,24 @@ export function gainVitaminFriendship(pokemon: PokemonInstance): void {
   change(pokemon, [5, 3, 2]);
 }
 
-/** Once per EXP award that raised the level. */
-export function gainLevelFriendship(pokemon: PokemonInstance): void {
-  change(pokemon, GAINED_LEVEL);
+/** HAPPINESS_GYMBATTLE: +3, +2, +1 to every conscious non-egg party member. */
+export function applyGymLeaderFriendship(party: PokemonInstance[]): void {
+  for (const pokemon of party) {
+    if (pokemon.isEgg || pokemon.currentHp <= 0) continue;
+    change(pokemon, GYM_BATTLE);
+  }
+}
+
+/**
+ * Once per EXP award that raised the level (or Rare Candy).
+ * Uses HAPPINESS_GAINLEVELATHOME (+10, +6, +4) when levelled up in the caught location.
+ */
+export function gainLevelFriendship(pokemon: PokemonInstance, currentLocation?: string): void {
+  const atHome =
+    Boolean(currentLocation) &&
+    Boolean(pokemon.caughtLocation) &&
+    pokemon.caughtLocation === currentLocation;
+  change(pokemon, atHome ? GAINED_LEVEL_AT_HOME : GAINED_LEVEL);
 }
 
 /** Call with the running step count after each step; allocates nothing. */
