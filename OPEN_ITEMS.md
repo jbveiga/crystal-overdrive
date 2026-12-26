@@ -2,6 +2,13 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Burned Tower 1F invisible holes / callback parity, 2026-12-26
+- Audited `public/assets/data/maps/burned_tower_1f.json` against `scripts/pokecrystal_raw/maps__BurnedTower1F.asm`, `maps__BurnedTower1F.blk`, `data__tilesets__tower_metatiles.bin`, and `data__tilesets__tower_collision.asm`.
+- **Root cause:** `burned_tower_1f.json` was baked with post-story `.blk` tiles (`(10,9)` = hole `in_tower_5e_5e_01_01`, `(7,15)` = ladder `in_tower_44_45_54_55`), `BurnedTower1FHoleAndLadderCallback` was not implemented in `applyMapStoryMutations`, `EVENT_HOLE_IN_BURNED_TOWER` was never set by the rival cutscene, and the `(7,15)` warp fired even while `EVENT_RELEASED_THE_BEASTS` was unset (plain floor).
+- **Fixed:** Added `src/world/burnedTower.ts` (`applyBurnedTower1FLayout`, `isBurnedTower1FWarpActive`), wired into `OverworldWarpAndMapTransitionController.applyMapStoryMutations` and `OverworldTickerCoordinator`, updated `StoryCutscenes.triggerBurnedTowerRivalBattle` to set `EVENT_HOLE_IN_BURNED_TOWER` and draw the hole tile on collapse, and reset fresh-save tiles `(10,9)` and `(7,15)` in `burned_tower_1f.json` to `in_tower_02_02_02_02`.
+- **Verified offline:** `tests/world/burnedTower1FHoleAndLadder.test.ts` (4 tests) walks every walkable 1F tile via held-direction steps in all 3 phases (before rival: 0 drops, both floor; after rival: only `(10,9)` drops and draws hole; after beasts: only `(10,9)` hole and `(7,15)` ladder warp to B1F).
+- **Still open:** Live browser visual check of the Burned Tower 1F hole and ladder tiles (Chrome is not runnable in the builder sandbox). Also, `BurnedTowerB1FLadderCallback` (hiding the B1F `(7,15)` ladder tile until beasts are released) is not yet wired into `applyMapStoryMutations`.
+
 ## Poké Ball catch formulas vs `engine__items__item_effects.asm`, 2026-12-26
 - Audited all 11 original Crystal balls (`poke-ball`, `great-ball`, `ultra-ball`, `level-ball`, `lure-ball`, `fast-ball`, `friend-ball`, `moon-ball`, `love-ball`, `heavy-ball`, `park-ball`) against `scripts/pokecrystal_raw/engine__items__item_effects.asm`, `data__wild__flee_mons.asm`, `data__pokemon__evos_attacks.asm`, `constants__pokemon_data_constants.asm`, and all 251 `data__pokemon__dex_entries__*.asm` (`tests/battle/ballCatchFormulasParity.test.ts`, 7 tests, all driven via real Battle Bag UI clicks).
 - **Fixed:**
