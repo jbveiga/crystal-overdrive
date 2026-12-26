@@ -7,14 +7,16 @@
 
 | Category | Count | Meaning |
 | :--- | ---: | :--- |
-| **BLOCKER** | 16 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story |
-| **MISSING** | 138 | Original content or mechanic absent (non-blocking) |
-| **COSMETIC** | 234 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene |
+| **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240): 6 of the 16 were fixed, 10 do not block (now MISSING/COSMETIC). See "Blocker re-check" at the end |
+| **MISSING** | 146 | Original content or mechanic absent (non-blocking) |
+| **COSMETIC** | 236 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene |
 | **EXTRA** | 17 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 13 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` |
+| **ALREADY FIXED** | 19 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` |
 | **Total** | 418 | |
 
 ## Counts by Area
+
+> Per-area columns are as of 2026-12-25; the totals above are current (task 240 moved all 16 BLOCKERs out, see the end of this file).
 
 | Area | BLOCKER | MISSING | COSMETIC | EXTRA | ALREADY FIXED | Total |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -472,3 +474,28 @@
 | **ALREADY FIXED** | Lucky Number and Trainer House, 2026-12-24 | The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale. | Feature already implemented (2026-12-24); only stale allow-list entry in test remains |
 | **EXTRA** | Lucky Number and Trainer House, 2026-12-24 | Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept. | Deliberate extra / awaiting confirmation in docs/extras-to-confirm.md |
 | **COSMETIC** | Lucky Number and Trainer House, 2026-12-24 | Live browser check of both features has not been performed. | Verification pending (live browser / visual / a11y check) |
+
+## Blocker re-check (task 240, 2026-12-26)
+
+Result: 16 BLOCKER lines → 6 fixed, 10 open but not blocking, **0 blockers**. Rows above still carry their old BLOCKER tag; this table overrides them (the BLOCKER column in "Counts by Area" is from 2026-12-25).
+
+| # | Line | Verdict | Evidence |
+| ---: | :--- | :--- | :--- |
+| 1 | Cerulean Gym Rocket before the Power Plant manager | Fixed | `npcStoryVisibility.ts:492` shows him only after `EVENT_LEARNED_ABOUT_MACHINE_PART`, which the manager talk sets (`CeruleanPowerPlantAndMistyInteractions.ts:96`); original `PowerPlant.asm:147`. New test in `tests/world/ceruleanPowerPlantAndMisty.test.ts` (hidden before, shown after) |
+| 2 | Cianwood Gym boulders need a test exception | Fixed | Task 205: `cianwoodGymChuck.test.ts` passes with the boulders |
+| 3 | Mission log backfill (`dark_cave_cleared`, `kurt_crafted_ball`) | Open, no block | Only a mission-log tick on old saves; story not gated (`missionFlagBackfill.ts:7`) |
+| 4 | Whirl Island B1F boulder `(23,26)` missing | Open, no block | Absent boulder only opens a corridor; original `WhirlIslandB1F.asm:68` |
+| 5 | Fast Ship sailor at `(24,2)` | Open, no block | Deliberate workaround that prevents the softlock; asserted by `ssAquaAndVermilion.test.ts` |
+| 6 | Both sides faint in singles | Fixed | `BattleSessionController.ts` (~l.577) applies `HandlePlayerMonFaint` order; `trainerExpPerFoe.test.ts` "when both sides go down at once" |
+| 7 | BUG button over six HUD modals | Open, cosmetic | Overlap in the top-right corner only; modals stay usable |
+| 8 | Pre-task-090 cave saves and Escape Rope | Open, no block | The player can walk out; fixed by entering any cave |
+| 9 | Unwalkable spawn falls back with no toast | Open, no block | Fallback works, only the message is missing |
+| 10 | Oak's lab bookshelf `(1,7)` | Open, cosmetic | Assistant stands on the reading tile; `(0,7)` and `(2,7)` readable; original paces (`OaksLab.asm:286`) |
+| 11 | `azalea_kurt` never shown | Open, no block | Cutscene-only outside Kurt in the original (`AzaleaTown.asm:156-179`); Kurt is in his house or the well |
+| 12 | Johto pass 4 unreachable objects | Open, no block | Decorative NPCs; `badgeStageWarpReachability.test.ts` still reaches every warp with boulders solid |
+| 13 | Johto pass 5 Electrodes, Raikou, Entei, Route 30 Pokémon | Open, no block | Optional/decorative; pinned by `johtoFifthPassEvents.test.ts` |
+| 14 | Cianwood boulder replay failing | Fixed | Task 205/231: `playthroughMortyToClair.test.ts` passes |
+| 15 | Underground switches open nothing | Fixed | Task 227: `undergroundSwitchDoors.ts`, applied in `OverworldWarpAndMapTransitionController.ts:79`; `goldenrodSignsAndUnderground.test.ts` passes |
+| 16 | Tohjo Falls without WATERFALL | Fixed | Task 227: `route27AndTohjoFalls.test.ts` (HM07 + RISINGBADGE) and `playthroughBlackthornToHallOfFame.test.ts` pass |
+
+Moves: 6 → ALREADY FIXED (13 → 19), 8 → MISSING (138 → 146), 2 → COSMETIC (234 → 236).
