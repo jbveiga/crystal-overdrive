@@ -101,6 +101,9 @@ export function executeBagCatchRound(params: BagCatchRoundParams): BattleTurnRes
   events.push({ type: 'SHAKE', shakes: catchResult.shakes, caught: catchResult.caught });
 
   if (catchResult.caught) {
+    if (catchResult.baseFriendship !== undefined) {
+      enemyPokemon.friendship = catchResult.baseFriendship;
+    }
     events.push({ type: 'CAUGHT', targetId: enemyPokemon.uid });
     events.push({ type: 'MESSAGE', text: `Gotcha! ${enemyPokemon.nickname} was caught!` });
     onBattleEnd();

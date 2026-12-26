@@ -343,6 +343,7 @@ export class EffectivenessHelper {
     const table: Record<string, { topColor: number; accentColor: number; bottomColor: number }> = {
       'poke-ball': { topColor: 0xdc2626, accentColor: 0xef4444, bottomColor: 0xf8fafc },
       'great-ball': { topColor: 0x2563eb, accentColor: 0xef4444, bottomColor: 0xf8fafc },
+      'park-ball': { topColor: 0xfacc15, accentColor: 0x3b82f6, bottomColor: 0xf8fafc },
       'ultra-ball': { topColor: 0x1e293b, accentColor: 0xfacc15, bottomColor: 0xf8fafc },
       'master-ball': { topColor: 0x7e22ce, accentColor: 0xec4899, bottomColor: 0xf8fafc },
       'quick-ball': { topColor: 0x0284c7, accentColor: 0xfacc15, bottomColor: 0x0284c7 },

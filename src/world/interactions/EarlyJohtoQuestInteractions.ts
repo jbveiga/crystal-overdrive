@@ -16,6 +16,7 @@ import {
   completeSlowpokeWellProtonVictory,
   getAzaleaAndRuinsQuestInteractions,
 } from './AzaleaAndRuinsQuestInteractions';
+import { runBankOfMom } from './BankOfMomInteractions';
 
 export { completeSlowpokeWellProtonVictory };
 
@@ -522,41 +523,35 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
       },
     },
 
-    // 9. Mom: New Bark Town Home Base
+    // 9. Mom: New Bark Town Home Base (BankOfMom after Mystery Egg delivery)
     {
       npcIds: ['mom_npc'],
       handler: (_targetNpc, _map, ctx) => {
-        let momPages: string[];
         const hasStarter = ctx.storyFlags.has('starter_chosen') || ctx.playerParty.length > 0;
         const hasEgg = ctx.storyFlags.has('HAS_MYSTERY_EGG');
         const deliveredEgg = ctx.storyFlags.has('EVENT_GAVE_MYSTERY_EGG_TO_ELM');
-        const badgeCount = ctx.inventory.badges.length;
 
+        if (deliveredEgg) {
+          runBankOfMom(ctx, '🏠 MOM');
+          return true;
+        }
+
+        let momPages: string[];
         if (!hasStarter) {
           momPages = [
             `Oh, ${ctx.playerName}…! Your POKéMON GEAR is back from the repair shop.`,
             "PROF. ELM was looking for you. He said he had a favor to ask. You will go over to the LAB right now, won't you?",
           ];
-        } else if (hasEgg && !deliveredEgg) {
+        } else if (hasEgg) {
           momPages = [
             `Oh, ${ctx.playerName}! Did you hear? Someone broke into PROF. ELM's LAB!`,
             'PROF. ELM is waiting for you! Go see him right away, dear!',
           ];
-        } else if (!deliveredEgg) {
+        } else {
           momPages = [
             'So, PROF. ELM gave you a POKéMON! How cute!',
             'Mr. POKéMON lives just north of CHERRYGROVE CITY. Take care on your errand!',
             'Rest up for a moment, sweetheart! Your POKéMON are looking fit and energized!',
-          ];
-        } else {
-          const badgeLine =
-            badgeCount > 0
-              ? `Wow, look at your TRAINER CARD! You have already earned ${badgeCount} GYM ${badgeCount === 1 ? 'BADGE' : 'BADGES'}! I am so proud of you, sweetheart!`
-              : 'Taking on the JOHTO GYM LEADERS sounds like such a grand journey! I am cheering for you!';
-          momPages = [
-            `Hi, ${ctx.playerName}! Welcome home! You are trying very hard, I see.`,
-            badgeLine,
-            'Rest up for a moment, darling! A good rest will do you and your POKéMON a world of good!',
           ];
         }
 

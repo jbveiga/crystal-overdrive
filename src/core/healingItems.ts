@@ -5,8 +5,8 @@
  * @layer core
  *
  * Values follow Pokémon Crystal's data/items/heal_hp.asm, heal_status.asm and
- * data/events/happiness_changes.asm. Those files are not vendored in scripts/pokecrystal_raw/,
- * so they are written from memory (see OPEN_ITEMS.md).
+ * data/events/happiness_changes.asm (vendored in scripts/pokecrystal_raw/ and checked item by
+ * item in tests/core/healingItemsParity.test.ts).
  */
 
 import type { PokemonInstance, StatusCondition } from '../types/game';
@@ -146,9 +146,19 @@ export function applyHealingItem(target: PokemonInstance, def: HealingItemDef): 
   return { ok: true, message };
 }
 
+/**
+ * Sacred Ash: only usable while a non-egg party member has fainted, then runs the original
+ * HealParty (engine/events/sacred_ash.asm, engine/pokemon/health.asm) on every non-egg member:
+ * full HP, no status, all PP restored.
+ */
 export function applySacredAsh(party: PokemonInstance[]): HealingResult {
-  const fainted = party.filter((p) => !p.isEgg && p.currentHp <= 0);
-  if (fainted.length === 0) return { ok: false, message: "It won't have any effect!" };
-  for (const p of fainted) applyHealingItem(p, { revive: 1 });
-  return { ok: true, message: '✨ All fainted Pokémon were revived!' };
+  if (!party.some((p) => !p.isEgg && p.currentHp <= 0)) return { ok: false, message: "It won't have any effect!" };
+  for (const p of party) {
+    if (p.isEgg) continue;
+    p.currentHp = p.stats.hp;
+    p.status = 'NONE';
+    p.sleepTurns = 0;
+    for (const m of p.moves) m.currentPp = m.maxPp;
+  }
+  return { ok: true, message: '✨ Your party was fully restored!' };
 }

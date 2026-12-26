@@ -20,7 +20,7 @@ import { BattleAudio } from '../audio/BattleAudio';
 import { toSpeciesId } from '../core/speciesId';
 import { REACHED_GOLDENROD_FLAG, convertBerriesToBerryJuice, givePokerusAfterBattle } from '../core/pokerus';
 import { applyFaintFriendship, applyGymLeaderFriendship } from '../core/friendship';
-import { resolveLocationId } from '../world/townMapData';
+import { MOM_TEXTS, getMomMoney, setMomMoney, splitBattleRewardForMom } from '../core/bankOfMom';
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
@@ -37,6 +37,8 @@ import {
   guardBattleCallbacks,
   resolveBattleBgmTrack,
   runTutorialBattle,
+  stampCaughtMetadata,
+  storeCaughtPokemon,
 } from './state/BattleSessionLifecycle';
 
 export class BattleSessionController {
@@ -366,8 +368,15 @@ export class BattleSessionController {
         if (!options.inBattleTower) {
           const basePrize = BattleStateMachine.calculateTrainerPayout(options.trainerTeam || [opponentPokemon]);
           const prizeMoney = basePrize * (battleSM.amuletCoinActive ? 2 : 1);
-          ctx.inventory.money += prizeMoney;
-          await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+          const split = splitBattleRewardForMom(prizeMoney, ctx.storyFlags);
+          if (split.sentToMom) {
+            setMomMoney(ctx.storyFlags, getMomMoney(ctx.storyFlags) + split.toMom);
+            ctx.inventory.money += split.toWallet;
+            await ctx.battleHUD.showMessage(MOM_TEXTS.sentToMom);
+          } else {
+            ctx.inventory.money += prizeMoney;
+            await ctx.battleHUD.showMessage(`You got $${prizeMoney} for winning!`);
+          }
         }
       }
 
@@ -612,34 +621,12 @@ export class BattleSessionController {
           );
 
         if (result.caught) {
-          const caughtLoc = resolveLocationId(ctx.mapManager.getCurrentMap?.()?.id);
-          if (caughtLoc) {
-            opponentPokemon.caughtLocation = caughtLoc;
-          }
+          stampCaughtMetadata(ctx, opponentPokemon);
           if (ctx.bugContestManager.state.isActive) {
             await ctx.promptBugContestSpecimenSwap(opponentPokemon);
           }
           recordSingleEncounterLegendaryResolution(true);
-          if (ctx.playerParty.length < 6) {
-            ctx.playerParty.push(opponentPokemon);
-            ctx.saveCurrentGame();
-          } else {
-            const depositRes = ctx.boxManager.deposit(opponentPokemon);
-            ctx.setPlayerBox?.(ctx.boxManager.flatten());
-            const targetBox = ctx.boxManager.getBox(depositRes.boxIndex);
-            const boxName = targetBox ? targetBox.name : `BOX ${depositRes.boxIndex + 1}`;
-            BattleAudio.playOverworldSound('FANFARE');
-            await ctx.battleHUD.showMessage("Bill's PC was accessed.");
-            await ctx.battleHUD.showMessage(
-              `${opponentPokemon.nickname || opponentPokemon.speciesId.toUpperCase()} was transferred to ${boxName}!`
-            );
-            if (depositRes.rolledOver) {
-              await ctx.battleHUD.showMessage(
-                `The previous box was full! Automatically stored in ${boxName}!`
-              );
-            }
-            ctx.saveCurrentGame();
-          }
+          await storeCaughtPokemon(ctx, opponentPokemon);
         } else if (result.winner === 'PLAYER') {
           if (!options.isTrainer) {
             recordSingleEncounterLegendaryResolution(false);
