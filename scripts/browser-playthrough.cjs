@@ -13,6 +13,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { chromium } = require('playwright-core');
+const { runFalknerToWhitneyStages } = require('./playthrough-falkner-to-whitney.cjs');
 
 const BOOT_LINE = '100% playable & booted';
 const BOOT_TIMEOUT_MS = 60000;
@@ -773,6 +774,8 @@ async function main() {
       }
       await shot('17-zephyr-badge.png');
     }, log);
+
+    await runFalknerToWhitneyStages({ page, stage, walkTo, waitFor, readDebug, clearModalsAndBattles, talkToNpc, faceAndInteract, shot, log });
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';
