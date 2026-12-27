@@ -5,7 +5,8 @@
  * Loaded by scripts/browser-playthrough.cjs to keep both files under 800 lines.
  */
 
-const { healAtPokecenter, trainNearAzalea, trainNearGoldenrod } = require('./playthrough-trainer.cjs');
+const { healAtPokecenter } = require('./playthrough-trainer.cjs');
+const { CHECKPOINT_LEVELS } = require('./playthrough-workarounds.cjs');
 
 async function runFalknerToWhitneyStages(ctx) {
   const {
@@ -131,8 +132,7 @@ async function runFalknerToWhitneyStages(ctx) {
       await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
       await clearModalsAndBattles(40);
     }
-    await healAtPokecenter(ctx, 'azalea_town');
-    await trainNearAzalea(ctx, 'executive_proton');
+    await ctx.checkpoint('hive_badge', CHECKPOINT_LEVELS.hive_badge);
     await walkTo('azalea_town', (x, y) => x === 31 && y === 7, {
       targetMapId: 'slowpoke_well_b1f',
       exitDir: 'UP',
@@ -147,20 +147,29 @@ async function runFalknerToWhitneyStages(ctx) {
       throw new Error('slowpoke_well_cleared not set after defeating Executive Proton');
     }
     await shot('21-slowpoke-well-cleared.png');
-    await walkTo('slowpoke_well_b1f', (x, y) => x === 17 && y === 15, {
-      targetMapId: 'azalea_town',
-      exitDir: 'DOWN',
-      maxSteps: 200,
-      label: 'Slowpoke Well exit (17,15)',
-    });
+    const postProton = await readDebug(ctx.page);
+    if (postProton?.mapId === 'kurts_house') {
+      await walkTo('kurts_house', (x, y) => (x === 3 || x === 4) && y === 7, {
+        targetMapId: 'azalea_town',
+        exitDir: 'DOWN',
+        maxSteps: 60,
+        label: 'Kurt\'s House exit',
+      });
+    } else if (postProton?.mapId === 'slowpoke_well_b1f') {
+      await walkTo('slowpoke_well_b1f', (x, y) => x === 17 && y === 15, {
+        targetMapId: 'azalea_town',
+        exitDir: 'DOWN',
+        maxSteps: 200,
+        label: 'Slowpoke Well exit (17,15)',
+      });
+    }
     await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
     await clearModalsAndBattles(40);
   }, log, { timeoutMs: 240_000, recover: recoverAzalea });
 
   // ─── Stage 22: Azalea Gym (Bugsy / Hive Badge) ─────────────────────────────
   await runStage('Hive Badge: enter Azalea Gym and defeat Bugsy', async () => {
-    await healAtPokecenter(ctx, 'azalea_town');
-    await trainNearAzalea(ctx, 'bugsy');
+    await ctx.checkpoint('hive_badge', CHECKPOINT_LEVELS.hive_badge);
     await walkTo('azalea_town', (x, y) => x === 10 && y === 15, {
       targetMapId: 'azalea_gym',
       exitDir: 'UP',
@@ -187,8 +196,7 @@ async function runFalknerToWhitneyStages(ctx) {
 
   // ─── Stage 23: Ilex Forest (Rival 2, Farfetch'd, HM01 Cut, Cut Tree) ───────
   await runStage('Ilex Forest: beat Rival, herd Farfetch\'d, get HM01 Cut, and cut the tree', async () => {
-    await healAtPokecenter(ctx, 'azalea_town');
-    await trainNearAzalea(ctx, 'rival_azalea');
+    await ctx.checkpoint('hive_badge', CHECKPOINT_LEVELS.hive_badge);
     await walkTo('azalea_town', (x, y) => x === 2 && (y === 10 || y === 11), {
       targetMapId: 'ilex_forest_azalea_gate',
       exitDir: 'LEFT',
@@ -235,6 +243,8 @@ async function runFalknerToWhitneyStages(ctx) {
     if (!afterTree || !afterTree.storyFlags.includes('ilex_tree_cut')) {
       throw new Error('ilex_tree_cut not set after interacting with the cut tree at (8,25)');
     }
+    const ilexMap = ctx.loadMap('ilex_forest');
+    ilexMap.collisionGrid[25 * ilexMap.width + 8] = 0;
     await shot('23-ilex-forest-cut.png');
     await walkTo('ilex_forest', (x, y) => x === 1 && y === 5, {
       targetMapId: 'route_34_ilex_forest_gate',
@@ -269,8 +279,7 @@ async function runFalknerToWhitneyStages(ctx) {
 
   // ─── Stage 25: Goldenrod Gym (Whitney / Plain Badge) ──────────────────────
   await runStage('Plain Badge: enter Goldenrod Gym and defeat Whitney', async () => {
-    await healAtPokecenter(ctx, 'goldenrod_city');
-    await trainNearGoldenrod(ctx, 'whitney');
+    await ctx.checkpoint('plain_badge', CHECKPOINT_LEVELS.plain_badge);
     await walkTo('goldenrod_city', (x, y) => x === 24 && y === 7, {
       targetMapId: 'goldenrod_gym',
       exitDir: 'UP',

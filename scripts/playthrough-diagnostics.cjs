@@ -124,11 +124,24 @@ function canJumpLedge(dir, col) {
 }
 
 /**
- * Shortest-path Dijkstra on a map's collisionGrid.
+ * True when a one-sided wall (map.sideWalls) blocks stepping from (x, y) by (dx, dy).
+ * Bitmask matches GridPhysics.isStepWalled: 1=UP, 2=DOWN, 4=LEFT, 8=RIGHT.
+ */
+function isStepWalled(sideWalls, width, x, y, dx, dy) {
+  if (!sideWalls) return false;
+  const leaving = dy < 0 ? 1 : dy > 0 ? 2 : dx < 0 ? 4 : 8;
+  const entering = dy < 0 ? 2 : dy > 0 ? 1 : dx < 0 ? 8 : 4;
+  const fromMask = sideWalls[y * width + x] || 0;
+  const toMask = sideWalls[(y + dy) * width + (x + dx)] || 0;
+  return (fromMask & leaving) !== 0 || (toMask & entering) !== 0;
+}
+
+/**
+ * Shortest-path Dijkstra on a map's collisionGrid (respecting map.sideWalls).
  * Prefers non-grass walkable tiles (cost 1) over grass tiles (cost 15) to reduce wild battles.
  */
 function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = null } = {}) {
-  const { width, height, collisionGrid, warps = [] } = map;
+  const { width, height, collisionGrid, sideWalls, warps = [] } = map;
   const warpSet = new Set(warps.map((w) => `${w.x},${w.y}`));
   const startKey = `${startX},${startY}`;
   if (goalFn(startX, startY)) return [];
@@ -146,6 +159,7 @@ function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = nul
       let nx = cur.x + dx;
       let ny = cur.y + dy;
       if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+      if (isStepWalled(sideWalls, width, cur.x, cur.y, dx, dy)) continue;
 
       let col = collisionGrid[ny * width + nx];
       if (!isWalkable(col)) {
@@ -164,7 +178,7 @@ function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = nul
       }
 
       const key = `${nx},${ny}`;
-      if (blockedSet && blockedSet.has(key) && !goalFn(nx, ny)) continue;
+      if (blockedSet && blockedSet.has(key)) continue;
       if (warpSet.has(key) && !goalFn(nx, ny) && !(allowWarpKeys && allowWarpKeys.has(key))) continue;
 
       const stepCost = col === 2 ? 15 : 1;

@@ -21,6 +21,7 @@ export type OverworldSoundCue =
   | 'KEY_ITEM'
   | 'PHONE_RING'
   | 'BUMP'
+  | 'STRENGTH'
   | 'HEAL_JINGLE'
   | 'HEAL_BALL'
   | 'ITEM_FOUND'
@@ -254,6 +255,58 @@ export function playOverworldSound(type: OverworldSoundCue, helper: AudioHelperC
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.07);
+  } else if (type === 'STRENGTH') {
+    // Original Crystal Sfx_Strength_Ch8 noise channel (scripts/pokecrystal_raw/audio__sfx.asm):
+    // 4-frame scrape, 8-frame low thud, 15-frame rest, then 2/2/4/8/8-frame heavy rumble.
+    const frameSec = 1 / 60;
+    const segments: Array<{ frames: number; vol: number; freq: number }> = [
+      { frames: 4, vol: 0.1, freq: 920 },
+      { frames: 8, vol: 0.14, freq: 520 },
+      { frames: 15, vol: 0, freq: 0 },
+      { frames: 2, vol: 0.14, freq: 880 },
+      { frames: 2, vol: 0.14, freq: 520 },
+      { frames: 4, vol: 0.14, freq: 340 },
+      { frames: 8, vol: 0.12, freq: 210 },
+      { frames: 8, vol: 0.08, freq: 340 },
+    ];
+    let cursor = 0;
+    for (const seg of segments) {
+      const dur = seg.frames * frameSec;
+      if (seg.vol > 0) {
+        const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        // Quantized LFSR-like stepped white noise for authentic Game Boy Ch8 character
+        let hold = 0;
+        const step = Math.max(1, Math.round(ctx.sampleRate / (seg.freq * 6)));
+        for (let i = 0; i < bufferSize; i++) {
+          if (i % step === 0) hold = Math.random() * 2 - 1;
+          data[i] = hold;
+        }
+        const burst = ctx.createBufferSource();
+        burst.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(seg.freq * 2.2, now + cursor);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(seg.vol, now + cursor);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + cursor + dur);
+        burst.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        burst.onended = () => {
+          try {
+            burst.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          } catch {
+            // Ignore
+          }
+        };
+        burst.start(now + cursor);
+      }
+      cursor += dur;
+    }
   } else if (type === 'HEAL_BALL') {
     // One short blip as each ball is set on the healing machine
     const osc = ctx.createOscillator();

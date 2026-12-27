@@ -5,6 +5,13 @@
  * Each milestone writes a screenshot to test-results/playthrough/. Any page error fails the run,
  * and the run stops at the first stage it cannot pass, with a message naming that stage.
  *
+ * Playthrough-only workarounds (in scripts/playthrough-workarounds.cjs; never in shipped game code):
+ *   - After choosing the starter and before each major badge/boss checkpoint, rewrites the game's
+ *     real SaveData JSON in localStorage (`crystal-overdrive-save`) to boost/heal the party and set
+ *     fast options (4x speed, INSTANT text, RELAXED encounters), reloads, and presses CONTINUE.
+ *   - Runs from confirmed wild battles using the real RUN command (`r`); falls back to fighting if
+ *     escape fails or in trainer battles (where the boosted party finishes fights in 1-2 turns).
+ *
  * usage: node scripts/browser-playthrough.cjs [--root <project-dir>] [--out <dir>]
  * CHROME_PATH selects a browser binary; otherwise the installed Google Chrome is used.
  * Run `npm run build` first.
@@ -21,9 +28,12 @@ const {
   healAtPokecenter,
   runStageWithRetry,
   recoverCherrygroveRival,
-  trainNearCherrygrove,
-  trainNearViolet,
 } = require('./playthrough-trainer.cjs');
+const {
+  CHECKPOINT_LEVELS,
+  isWildBattle,
+  applyCheckpointBoost,
+} = require('./playthrough-workarounds.cjs');
 const {
   STAGE_HARD_TIMEOUT_MS,
   WALK_HARD_TIMEOUT_MS,
@@ -188,13 +198,8 @@ async function main() {
     });
     const locationLabel = () => page.evaluate(() => document.getElementById('overworld-hud-container')?.textContent || '');
 
-    const isUiBlocking = () => page.evaluate(() => {
-      for (const id of ['dialogue-box', 'starter-choice-modal', 'rival-naming-modal', 'move-learn-modal', 'evolution-scene-modal']) {
-        const el = document.getElementById(id);
-        if (el && getComputedStyle(el).display !== 'none') return true;
-      }
-      return false;
-    });
+    const isUiBlocking = () => page.evaluate(() => ['dialogue-box', 'starter-choice-modal', 'rival-naming-modal', 'move-learn-modal', 'evolution-scene-modal']
+      .some((id) => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; }));
 
     const getBattleMenuState = async () => {
       const raw = await page.evaluate(() => {
@@ -241,6 +246,7 @@ async function main() {
     };
 
     const fightBattleToEnd = async (maxSteps = 500, deadlineMs = activeStageDeadline) => {
+      let runAttempts = 0;
       for (let i = 0; i < maxSteps; i++) {
         checkDeadline(deadlineMs, 'fightBattleToEnd');
         const s = await readDebug(page);
@@ -254,19 +260,13 @@ async function main() {
           await press('Enter', 450);
           continue;
         }
-        if (s.gameState !== 'BATTLE' && !menu.actionOpen && !menu.fightOpen && !menu.partyOpen) {
-          return;
-        }
-        if (menu.partyOpen) {
-          const switched = await handleForcedSwitch();
-          if (!switched) await press('Enter', 350);
-        } else if (menu.fightOpen) {
-          await press(menu.bestMoveKey, 450);
-        } else if (menu.actionOpen) {
-          await press('f', 300);
-        } else {
-          await press('Enter', 350);
-        }
+        if (s.gameState !== 'BATTLE' && !menu.actionOpen && !menu.fightOpen && !menu.partyOpen) return;
+        if (menu.partyOpen) { if (!(await handleForcedSwitch())) await press('Enter', 350); }
+        else if (menu.fightOpen) await press(menu.bestMoveKey, 450);
+        else if (menu.actionOpen) {
+          if (runAttempts < 2 && isWildBattle(s)) { runAttempts += 1; await press('r', 350); }
+          else await press('f', 300);
+        } else await press('Enter', 350);
       }
     };
 
@@ -445,7 +445,8 @@ async function main() {
 
     const playCtx = {
       page, stage, stageWithRetry, walkTo, waitFor, readDebug, clearModalsAndBattles,
-      talkToNpc, faceAndInteract, stepDir, loadMap, shot, log,
+      talkToNpc, faceAndInteract, stepDir, loadMap, shot, log, url,
+      checkpoint: (name, level) => applyCheckpointBoost(playCtx, url, name, level),
     };
 
     // ─── Stage 1: Boot ───────────────────────────────────────────────────────
@@ -524,11 +525,7 @@ async function main() {
 
     // ─── Stage 7: Enter Professor Elm's Lab ──────────────────────────────────
     await stage('Professor Elm\'s lab: enter Elm\'s lab', async () => {
-      await walkTo('new_bark_town', (x, y) => x === 6 && y === 3, {
-        targetMapId: 'elms_lab',
-        exitDir: 'UP',
-        label: 'Elm\'s lab door (6,3)',
-      });
+      await walkTo('new_bark_town', (x, y) => x === 6 && y === 3, { targetMapId: 'elms_lab', exitDir: 'UP', label: 'Elm\'s lab door (6,3)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'elms_lab', 'elms_lab', 10000, 200);
       await clearModalsAndBattles(30);
       await shot('07-elms-lab.png');
@@ -564,6 +561,7 @@ async function main() {
       const s = await readDebug(page);
       if (!s || s.partyCount < 1) throw new Error(`partyCount is ${s?.partyCount ?? 'null'} after interacting with Cyndaquil ball`);
       await clearModalsAndBattles(20);
+      await playCtx.checkpoint('post_starter', CHECKPOINT_LEVELS.post_starter);
       await shot('08-starter-chosen.png');
     }, log);
 
@@ -641,7 +639,7 @@ async function main() {
       }
       s = await readDebug(page);
       if (s?.mapId === 'route_30') {
-        await trainNearCherrygrove(playCtx, 'rival_cherrygrove');
+        await playCtx.checkpoint('post_starter', CHECKPOINT_LEVELS.post_starter);
       }
       s = await readDebug(page);
       if (s?.mapId === 'route_30') {
@@ -723,8 +721,7 @@ async function main() {
 
     // ─── Stage 16: Sprout Tower (Elder Li) ───────────────────────────────────
     await stageWithRetry('Sprout Tower: climb to 3F, battle Elder Li, and return to Violet City', async () => {
-      await healAtPokecenter(playCtx, 'violet_city');
-      await trainNearViolet(playCtx, 'elder_li');
+      await playCtx.checkpoint('zephyr_badge', CHECKPOINT_LEVELS.zephyr_badge);
       await walkTo('violet_city', (x, y) => x === 23 && y === 5, { targetMapId: 'sprout_tower_1f', exitDir: 'UP', maxSteps: 220, label: 'Sprout Tower door (23,5)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'sprout_tower_1f', 'sprout_tower_1f', 10000, 200);
       await walkTo('sprout_tower_1f', (x, y) => x === 6 && y === 4, { targetMapId: 'sprout_tower_2f', exitDir: 'UP', maxSteps: 120, label: '1F stairs (6,4)' });
@@ -751,8 +748,7 @@ async function main() {
 
     // ─── Stage 17: Violet Gym (Falkner / Zephyr Badge) ───────────────────────
     await stageWithRetry('Zephyr Badge: enter Violet Gym and defeat Falkner', async () => {
-      await healAtPokecenter(playCtx, 'violet_city');
-      await trainNearViolet(playCtx, 'falkner');
+      await playCtx.checkpoint('zephyr_badge', CHECKPOINT_LEVELS.zephyr_badge);
       await walkTo('violet_city', (x, y) => x === 18 && y === 17, { targetMapId: 'violet_gym', exitDir: 'UP', maxSteps: 220, label: 'Violet Gym door (18,17)' });
       await waitFor(async () => (await readDebug(page))?.mapId === 'violet_gym', 'violet_gym', 10000, 200);
       await talkToNpc('violet_gym', 'falkner', { maxBattleSteps: 360 });

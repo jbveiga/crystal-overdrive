@@ -353,11 +353,11 @@ describe('Authentic Pokémon Crystal Strength mechanic', () => {
       if (open) {
         expect(boulder.isMoving, `${mapId} ${dir} mid-step`).toBe(true);
         expect(boulder.renderX !== x || boulder.renderY !== y, `${mapId} ${dir} interpolated`).toBe(true);
-        // Finish step
+        // Finish the boulder's slow slide (original: 16 frames; the player holds still, .no_bump)
         heldDirRef.dir = null;
-        OverworldTickerCoordinator.updateOverworldTick(0.2, ctx as any);
+        OverworldTickerCoordinator.updateOverworldTick(0.5, ctx as any);
         expect([boulder.x, boulder.y], `${mapId} ${dir}`).toEqual([tx, ty]);
-        expect([player.x, player.y], `${mapId} ${dir}`).toEqual([x, y]);
+        expect([player.x, player.y], `${mapId} ${dir}`).toEqual([standX, standY]);
         // Only StoneTable hole fall opens a dialogue
         const hole = STONE_TABLE[mapId]?.[boulder.id];
         const fell = !!hole && hole.x === tx && hole.y === ty;
@@ -379,10 +379,12 @@ describe('Authentic Pokémon Crystal Strength mechanic', () => {
     const cache = new ActiveNpcCache();
     const { ctx } = makeTickerCtx(map, player, npcs, flags, heldDirRef, hud, cache);
 
-    // Push 2 consecutive tiles left (7,10 -> 6,10 -> 5,10)
-    OverworldTickerCoordinator.updateOverworldTick(0.25, ctx as any);
+    // Push 2 consecutive tiles left (7,10 -> 6,10 -> 5,10): the boulder slides first, the player then
+    // walks into the vacated tile, and the next push starts from there (original player_movement.asm).
+    OverworldTickerCoordinator.updateOverworldTick(0.5, ctx as any);
     expect([boulder.x, boulder.y]).toEqual([6, 10]);
     OverworldTickerCoordinator.updateOverworldTick(0.25, ctx as any);
+    OverworldTickerCoordinator.updateOverworldTick(0.5, ctx as any);
     expect([boulder.x, boulder.y]).toEqual([5, 10]);
     expect(ctx.getDialogueCount()).toBe(0);
 
@@ -412,7 +414,7 @@ describe('Authentic Pokémon Crystal Strength mechanic', () => {
     const cache = new ActiveNpcCache();
     const { ctx } = makeTickerCtx(map, player, npcs, flags, heldDirRef, hud, cache);
 
-    OverworldTickerCoordinator.updateOverworldTick(0.25, ctx as any);
+    OverworldTickerCoordinator.updateOverworldTick(0.5, ctx as any);
     expect([boulder.x, boulder.y]).toEqual([x, y]);
     expect(flags.has(flag)).toBe(true);
     expect(ctx.getDialogueCount()).toBe(1);
