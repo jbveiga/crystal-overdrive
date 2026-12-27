@@ -152,6 +152,69 @@ describe('Critical hit chances & high-crit moves (pokecrystal parity)', () => {
       vi.restoreAllMocks();
     }
   });
+
+  it('multi-hit moves respect Focus Energy crit stage (+1), Reflect, and Foresight', () => {
+    const multiHitCases = ['doublekick', 'bonemerang', 'twineedle', 'furyswipes'];
+    for (const moveId of multiHitCases) {
+      // Without Focus Energy, roll 31/256 >= 17 (stage 0) does NOT crit
+      const atk1 = PokemonFactory.create('machamp', 50, [moveId]);
+      const def1 = PokemonFactory.create('snorlax', 50, ['splash']);
+      def1.stats.hp = 999;
+      def1.currentHp = 999;
+      const bsm1 = new BattleStateMachine(atk1, def1);
+      vi.spyOn(Math, 'random').mockReturnValue(31 / 256);
+      const resNoFocus = bsm1.executeRound({ type: 'FIGHT', moveId });
+      const dmgsNoFocus = resNoFocus.events.filter((e) => e.type === 'DAMAGE' && e.targetId === def1.uid);
+      expect(dmgsNoFocus.length, moveId).toBeGreaterThanOrEqual(2);
+      expect(dmgsNoFocus.every((d) => d.type === 'DAMAGE' && !d.isCritical), `${moveId} no Focus Energy`).toBe(true);
+      vi.restoreAllMocks();
+
+      // With Focus Energy, roll 31/256 < 32 (stage +1) DOES crit
+      const atk2 = PokemonFactory.create('machamp', 50, ['focusenergy', moveId]);
+      const def2 = PokemonFactory.create('snorlax', 50, ['splash']);
+      def2.stats.hp = 999;
+      def2.currentHp = 999;
+      const bsm2 = new BattleStateMachine(atk2, def2);
+      bsm2.executeRound({ type: 'FIGHT', moveId: 'focusenergy' });
+      vi.spyOn(Math, 'random').mockReturnValue(31 / 256);
+      const resFocus = bsm2.executeRound({ type: 'FIGHT', moveId });
+      const dmgsFocus = resFocus.events.filter((e) => e.type === 'DAMAGE' && e.targetId === def2.uid);
+      expect(dmgsFocus.length, moveId).toBeGreaterThanOrEqual(2);
+      expect(dmgsFocus.every((d) => d.type === 'DAMAGE' && d.isCritical), `${moveId} with Focus Energy`).toBe(true);
+      vi.restoreAllMocks();
+    }
+
+    // Reflect halves multi-hit Physical damage when not critting
+    const makePair = (useReflect: boolean) => {
+      const atk = PokemonFactory.create('machamp', 50, ['doublekick']);
+      const def = PokemonFactory.create('snorlax', 50, ['reflect', 'splash']);
+      def.stats.hp = 999;
+      def.currentHp = 999;
+      const bsm = new BattleStateMachine(atk, def);
+      if (useReflect) bsm.sides.enemy.reflectTurns = 5;
+      vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      const res = bsm.executeRound({ type: 'FIGHT', moveId: 'doublekick' });
+      vi.restoreAllMocks();
+      const dmg = res.events.find((e) => e.type === 'DAMAGE' && e.targetId === def.uid);
+      return dmg && dmg.type === 'DAMAGE' ? dmg.damage : 0;
+    };
+    expect(makePair(true)).toBeLessThan(makePair(false));
+
+    // Foresight removes Ghost immunity for multi-hit Fighting moves
+    const atkG = PokemonFactory.create('machamp', 50, ['foresight', 'doublekick']);
+    const defG = PokemonFactory.create('gengar', 50, ['splash']);
+    defG.stats.hp = 999;
+    defG.currentHp = 999;
+    const bsmG = new BattleStateMachine(atkG, defG);
+    bsmG.executeRound({ type: 'FIGHT', moveId: 'foresight' });
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const resG = bsmG.executeRound({ type: 'FIGHT', moveId: 'doublekick' });
+    const dmgsG = resG.events.filter((e) => e.type === 'DAMAGE' && e.targetId === defG.uid);
+    expect(dmgsG.length).toBe(2);
+    // Gengar is Ghost/Poison, so Foresight removes Ghost immunity and Fighting hits at 0.5x (vs Poison)
+    expect(dmgsG.every((d) => d.type === 'DAMAGE' && d.damage > 0 && d.effectiveness === 0.5)).toBe(true);
+    vi.restoreAllMocks();
+  });
 });
 
 describe('Heavy Ball dataset-wide comparison vs data/pokemon/dex_entries/*.asm', () => {
