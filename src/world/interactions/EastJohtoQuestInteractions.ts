@@ -218,7 +218,8 @@ export function createEastJohtoQuestInteractions(): NpcInteractionRegistration[]
         'mount_mortar_b1f_boulder',
         'union_cave_b1f_boulder',
         'burned_tower_b1f_boulder',
-        'slowpoke_well_b1f_boulder',      ],
+        'slowpoke_well_b1f_boulder',
+      ],
       handler: handleVictoryRoadBoulder,
     },
   ];

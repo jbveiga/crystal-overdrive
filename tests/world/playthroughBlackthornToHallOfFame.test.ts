@@ -214,7 +214,7 @@ async function talk(h: Harness, id: string) {
   h.activeNpcCache.invalidateAll();
 }
 
-/** Push a boulder 1 tile at a time by standing behind it and pressing A. */
+/** Push a boulder by activating STRENGTH with A once (if inactive), then walking into it tile by tile. */
 async function pushBoulder(h: Harness, id: string, ...dirs: Direction[]) {
   for (const dir of dirs) {
     const m = h.mapManager.getCurrentMap()!;
@@ -225,7 +225,11 @@ async function pushBoulder(h: Harness, id: string, ...dirs: Direction[]) {
     expect(path, `cannot get behind ${id}@(${npc!.x},${npc!.y}) to push ${dir}; ${why(h)}`).not.toBeNull();
     await follow(h, path!);
     h.player.direction = dir;
-    expect(h.router.dispatch(npc!, m, realItems(h.makeNpcCtx())), `${id} did not move`).toBe(true);
+    if (!h.storyFlags.has('BIKEFLAGS_STRENGTH_ACTIVE')) {
+      expect(h.router.dispatch(npc!, m, realItems(h.makeNpcCtx())), `${id} did not activate STRENGTH`).toBe(true);
+    }
+    const pushed = await h.stepDir(dir);
+    expect(pushed, `${id} did not move ${dir}`).toBe(true);
     h.activeNpcCache.invalidateAll();
   }
 }

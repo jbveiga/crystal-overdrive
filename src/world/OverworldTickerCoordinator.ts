@@ -31,6 +31,7 @@ import { applyPoisonStep, getPoisonFaintText, getPoisonWhiteoutPages } from '../
 import { getCaveLighting } from './caveLighting';
 import { getRadioEncounterMultiplier } from './radio/radioEffects';
 import { isBurnedTower1FWarpActive } from './burnedTower';
+import { isStrengthBoulder, stepMovingBoulders, tryStartBoulderPush } from './strengthBoulders';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -558,8 +559,33 @@ export class OverworldTickerCoordinator {
         },
         () => {
           this.handlePlayerBump();
-        }
+        },
+        currentMap
+          ? (_entity, nextX, nextY, dx, dy) =>
+              tryStartBoulderPush(
+                nextX,
+                nextY,
+                dx,
+                dy,
+                player.direction,
+                currentMap,
+                activeNpcs,
+                storyFlags,
+                mapManager.getTileType,
+                (x, y) => this.isTileWalkableForPlayer(x, y, mapManager, overworldItemManager, storyFlags)
+              ) !== null
+          : undefined
       );
+
+      // Advance smoothly-sliding Strength boulders at player speed (zero allocations when idle)
+      stepMovingBoulders(activeNpcs, dtPlayer, currentMap, {
+        storyFlags,
+        openDialogue: overworldHUD.openDialogue?.bind(overworldHUD),
+        showToast: overworldHUD.showToast?.bind(overworldHUD),
+        renderMap: (m) => overworldRenderer?.renderMap?.(m, (ctx as any).lookupMap),
+        saveCurrentGame,
+        invalidateNpcCache: (id) => (ctx as any).invalidateNpcCache?.(id) ?? (ctx as any).activeNpcCache?.invalidate?.(id),
+      });
 
       // Refresh Itemfinder Radar if player rotated in place without stepping
       if (!wasPlayerMoving && !player.isMoving && player.direction !== prevPlayerDir && itemfinderHUD.isActive()) {
@@ -600,6 +626,7 @@ export class OverworldTickerCoordinator {
         let anyNpcRotatedOrStepped = false;
         for (let i = 0; i < activeNpcs.length; i++) {
           const npcEntity = activeNpcs[i];
+          if (isStrengthBoulder(npcEntity)) continue;
           const moveType = npcEntity.movementType ?? (npcEntity.wanders ? 'WANDER' : 'STILL');
           if (moveType === 'STILL' && !npcEntity.isMoving) continue;
 

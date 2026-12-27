@@ -2,6 +2,18 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Authentic Strength boulder mechanic, 2026-12-26
+- Replaced the per-map one-tile-per-A handlers (`VictoryRoadInteractions.ts`, `Route44AndIcePathInteractions.ts`, `BlackthornGymAndDragonDenInteractions.ts`) with one shared pure module (`src/world/strengthBoulders.ts`) verified against `scripts/pokecrystal_raw/`:
+  - A-button facing a boulder follows `AskStrengthScript` / `TryStrengthOW` (`_BouldersMayMoveText`, `_AskStrengthText` YES/NO -> `_UseStrengthText` + `_MoveBoulderText`, `_BouldersMoveText`).
+  - Party menu `STRENGTH` button (`src/ui/partyFlashButton.ts`, `src/ui/PartyManagementUI.ts`, `src/main.ts`) activates `BIKEFLAGS_STRENGTH_ACTIVE` after Plain Badge check (`StrengthFunction`).
+  - Walking into a boulder while `BIKEFLAGS_STRENGTH_ACTIVE` is set smoothly pushes it tile-after-tile with zero dialogue per push (`GridPhysics.updateEntity` `onTryStepBlocked` + `OverworldTickerCoordinator` + `stepMovingBoulders`).
+  - `BIKEFLAGS_STRENGTH_ACTIVE` resets on every map transition/warp (`OverworldWarpAndMapTransitionController`, matching `HandleNewMap -> ResetBikeFlags`).
+  - Ice Path B1F (4 boulders) and Blackthorn Gym 2F (3 boulders) now use the exact `StoneTable` hole coordinates and original drop texts (`The boulder fell through.` / `The boulder fell through!`).
+- **Still open:**
+  - Live browser visual verification of smooth boulder sliding and boulder dust sprite animation (`EMOTE_BOULDER_DUST` / `OBJECT_ACTION_BOULDER_DUST` is not yet drawn in PixiJS).
+  - Whirl Island B1F boulder `(23,26)` remains absent in map data (layout blocks reachability; see entry below).
+  - Saving mid-puzzle preserves `BIKEFLAGS_STRENGTH_ACTIVE` and fallen `EVENT_BOULDER_IN_*` flags; unfallen boulders reset to origin on map leave/re-enter (matching Crystal's `wMapObjects`).
+
 ## Burned Tower 1F invisible holes / callback parity, 2026-12-26
 - Audited `public/assets/data/maps/burned_tower_1f.json` against `scripts/pokecrystal_raw/maps__BurnedTower1F.asm`, `maps__BurnedTower1F.blk`, `data__tilesets__tower_metatiles.bin`, and `data__tilesets__tower_collision.asm`.
 - **Root cause:** `burned_tower_1f.json` was baked with post-story `.blk` tiles (`(10,9)` = hole `in_tower_5e_5e_01_01`, `(7,15)` = ladder `in_tower_44_45_54_55`), `BurnedTower1FHoleAndLadderCallback` was not implemented in `applyMapStoryMutations`, `EVENT_HOLE_IN_BURNED_TOWER` was never set by the rival cutscene, and the `(7,15)` warp fired even while `EVENT_RELEASED_THE_BEASTS` was unset (plain floor).
@@ -1120,3 +1132,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Battle blank screen, 2026-12-26
 - [ ] Root cause of the live Route 30 blank screen (state BATTLE, no battle scene) was not reproduced in tests: every normal ending returns to the overworld. A catch-all now forces the return on any exception (`BattleSessionController.ts` `forceReturnToOverworld`) and the playthrough dump shows `battle={turn,lastMessages,error}` and `openUi=[...]`. The orchestrator should re-run the live Route 30 training; if it still sticks, the dump names what the battle was waiting for.
+
+## Strength boulders, 2026-12-26 (urgent user report: "Strength does not work with boulders as it used to")
+- [ ] Not reproduced: through the real `Enter` press (`tests/world/strengthBouldersEveryMap.test.ts`) every boulder on 7 original maps (Union Cave B1F, Burned Tower B1F, Slowpoke Well B1F, Mt. Mortar 1F Inside and B1F, Cianwood Gym ×4, Blackthorn Gym 2F ×6) moves or refuses correctly from all 4 sides. Likely causes still to check in the live game: (a) the original pushes by *walking into* the boulder after using Strength; ours only reacts to the A button (no walk-into push exists in `GridPhysics`/ticker), (b) `ModernHMFieldChecks.checkStrength` requires a party member that *knows* STRENGTH, although `BagTMCatalog` promises "no move slot needed" and Cut/Surf use Auto-HM species rules.
+- [ ] Ice Path B1F boulders (4): one A press from any side drops the boulder through the hole (`handleStrengthBoulderDrop`). Original (`maps__IcePathB1F.asm` StoneTable): normal one-tile push; boulder 1..4 falls only onto its own hole tile (11,2), (4,7), (5,12), (12,13). A ready fix (reuse `handleBlackthornGymBoulderDrop` with four more StoneTable rows) breaks `tests/world/mountMortarBoulders.test.ts` ("still drops to B2F", 4 cases) and `tests/world/route44AndIcePath.test.ts:518`; needs a written exception for those tests.
+- [ ] Whirl Island B1F boulder (23,26) is missing; adding it breaks `badgeStageWarpReachability.test.ts` (36 warp pairs read as blocked at stages 0/1 because the corridor needs Strength); needs a written exception naming that test.

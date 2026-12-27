@@ -12,12 +12,12 @@ import type {
   NpcInteractionRegistration,
   NpcInteractionContext,
 } from '../../types/gameContext';
-import { GridPhysics, type GridEntity } from '../GridPhysics';
+import type { GridEntity } from '../GridPhysics';
 import type { MapData } from '../../types/map';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
-import { ModernHMHandler } from '../ModernHMHandler';
+import { handleStrengthBoulderInteract } from '../strengthBoulders';
 import { applyTradeIdentity, pickTradeMon, tradeLines } from './npcTradeFlow';
 
 /**
@@ -250,99 +250,11 @@ export const handleDragonMasterElder: NpcInteractionHandler = (targetNpc: GridEn
   return true;
 };
 
-/** Original StoneTable in `maps__BlackthornGym2F.asm`: only boulders 1..3 fall into their specific holes. */
-const BLACKTHORN_GYM_STONE_TABLE: Readonly<Record<string, { x: number; y: number; flag: string }>> = {
-  blackthorn_gym_2f_boulder_1: { x: 8, y: 3, flag: 'EVENT_BOULDER_IN_BLACKTHORN_GYM_1' },
-  blackthorn_gym_2f_boulder_2: { x: 2, y: 5, flag: 'EVENT_BOULDER_IN_BLACKTHORN_GYM_2' },
-  blackthorn_gym_2f_boulder_3: { x: 8, y: 7, flag: 'EVENT_BOULDER_IN_BLACKTHORN_GYM_3' },
-};
-
 /**
  * 3. Blackthorn Gym 2F: Strength Boulder Push & Hole-Drop Puzzle
+ * Delegates to the shared AskStrengthScript handler; boulders fall into their StoneTable holes when walked into.
  */
-export const handleBlackthornGymBoulderDrop: NpcInteractionHandler = (targetNpc: GridEntity, currentMap: MapData, ctx: NpcInteractionContext) => {
-  const strCheck = ModernHMHandler.canUseStrength(ctx.playerParty, ctx.inventory, ctx.storyFlags);
-
-  if (!strCheck.canUse) {
-    ctx.openDialogue(
-      [
-        'A massive boulder rests beside the lava trench hole!',
-        strCheck.missingReason ||
-          'A POKéMON with STRENGTH and the PLAIN BADGE could shove it into the hole below.',
-      ],
-      '🪨 BOULDER'
-    );
-    return true;
-  }
-
-  if (!currentMap) return false;
-
-  const user = strCheck.userPokemon || strCheck.compatiblePokemon || ctx.playerParty[0];
-  const userName = user ? user.nickname || user.speciesId.toUpperCase() : ctx.playerName;
-
-  const playerDir = ctx.player?.direction || 'UP';
-  let dx = 0;
-  let dy = 0;
-  if (playerDir === 'UP') dy = -1;
-  else if (playerDir === 'DOWN') dy = 1;
-  else if (playerDir === 'LEFT') dx = -1;
-  else if (playerDir === 'RIGHT') dx = 1;
-
-  const targetX = targetNpc.x + dx;
-  const targetY = targetNpc.y + dy;
-
-  const isOutOfBounds = targetX < 0 || targetX >= currentMap.width || targetY < 0 || targetY >= currentMap.height;
-  const tileCollision = !isOutOfBounds ? currentMap.collisionGrid[targetY * currentMap.width + targetX] : 1;
-  const isOccupiedByNpc = (ctx.npcsByMap?.[currentMap.id] || []).some(
-    (n) => {
-      if (n.id === targetNpc.id || n.x !== targetX || n.y !== targetY) return false;
-      const fallenFlag = BLACKTHORN_GYM_STONE_TABLE[n.id]?.flag;
-      return !fallenFlag || !ctx.storyFlags.has(fallenFlag);
-    }
-  );
-  const lookup = ctx.mapManager?.getTileType;
-  const isWalled = !!lookup && GridPhysics.isStepWalled(targetNpc.x, targetNpc.y, dx, dy, lookup);
-
-  if (isOutOfBounds || tileCollision !== 0 || isWalled || isOccupiedByNpc) {
-    BattleAudio.playOverworldSound('BUMP');
-    ctx.openDialogue([`${userName}'s STRENGTH couldn't budge the boulder in that direction!`], '🪨 BOULDER');
-    return true;
-  }
-
-  targetNpc.x = targetX;
-  targetNpc.y = targetY;
-  targetNpc.gridX = targetX;
-  targetNpc.gridY = targetY;
-  targetNpc.targetX = targetX;
-  targetNpc.targetY = targetY;
-  targetNpc.renderX = targetX;
-  targetNpc.renderY = targetY;
-
-  const hole = BLACKTHORN_GYM_STONE_TABLE[targetNpc.id];
-  if (hole && targetX === hole.x && targetY === hole.y) {
-    ctx.storyFlags.add(hole.flag);
-    ctx.renderMap?.(currentMap);
-    BattleAudio.playOverworldSound('RUSTLE');
-    ctx.openDialogue(
-      [`${userName}'s STRENGTH moved the boulder!`, 'The boulder fell through!'],
-      '🪨 BOULDER',
-      () => {
-        BattleAudio.playOverworldSound('KEY_ITEM');
-        ctx.showToast?.('🪨 The boulder fell through!');
-        ctx.saveCurrentGame?.();
-      }
-    );
-    return true;
-  }
-
-  BattleAudio.playOverworldSound('RUSTLE');
-  ctx.openDialogue([`${userName}'s STRENGTH moved the boulder!`], '🪨 BOULDER', () => {
-    BattleAudio.playOverworldSound('KEY_ITEM');
-    ctx.renderMap?.(currentMap);
-    ctx.saveCurrentGame?.();
-  });
-  return true;
-};
+export const handleBlackthornGymBoulderDrop: NpcInteractionHandler = handleStrengthBoulderInteract;
 
 /**
  * 4. Blackthorn City: Dragon's Den Guard

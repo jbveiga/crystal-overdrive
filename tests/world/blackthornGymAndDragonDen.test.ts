@@ -357,17 +357,16 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
       const boulderNpc = { id: 'blackthorn_gym_2f_boulder_2', x: 2, y: 3 } as any;
 
       expect(handleBlackthornGymBoulderDrop(boulderNpc, gym2f, mockContext as NpcInteractionContext)).toBe(true);
-      expect([boulderNpc.x, boulderNpc.y]).toEqual([2, 4]);
+      expect([boulderNpc.x, boulderNpc.y]).toEqual([2, 3]);
+      expect(mockContext.storyFlags?.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
       expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_BLACKTHORN_GYM_2')).toBe(false);
-      expect(lastDialoguePages[0]).toContain('STRENGTH moved the boulder!');
-
-      mockContext.player = { x: 2, y: 3, direction: 'DOWN' } as any;
-      expect(handleBlackthornGymBoulderDrop(boulderNpc, gym2f, mockContext as NpcInteractionContext)).toBe(true);
-      expect([boulderNpc.x, boulderNpc.y]).toEqual([2, 5]);
-      expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_BLACKTHORN_GYM_2')).toBe(true);
+      expect(lastDialoguePages[0]).toContain('used STRENGTH!');
       expect(savedGameCalled).toBe(true);
-      expect(lastToastMessage).toBe('🪨 The boulder fell through!');
-      expect(lastDialoguePages[1]).toContain('The boulder fell through!');
+      expect(lastToastMessage).toBe('🪨 Boulders may now be moved!');
+
+      // Pressing A again once active shows BouldersMoveText
+      expect(handleBlackthornGymBoulderDrop(boulderNpc, gym2f, mockContext as NpcInteractionContext)).toBe(true);
+      expect(lastDialoguePages[0]).toBe('Boulders may now be moved!');
     });
 
     it('isNpcActiveForStoryFlags despawns only boulders 1..3 when dropped and never spawns 1F boulder objects', () => {

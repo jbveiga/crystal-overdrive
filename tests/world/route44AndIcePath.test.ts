@@ -441,7 +441,7 @@ describe('TICKET-WORLD-ROUTE44-AND-ICE-PATH-01: Route 44, 7 Trainers, 5-Floor Ic
       const res = handleStrengthBoulderDrop(boulderNpc, null as any, mockContext as NpcInteractionContext);
       expect(res).toBe(true);
       expect(lastSpeaker).toBe('🪨 BOULDER');
-      expect(lastDialoguePages[1]).toContain('PLAIN BADGE');
+      expect(lastDialoguePages[0]).toBe('A POKéMON may be able to move this.');
       expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_ICE_PATH_1')).toBe(false);
     });
 
@@ -453,11 +453,12 @@ describe('TICKET-WORLD-ROUTE44-AND-ICE-PATH-01: Route 44, 7 Trainers, 5-Floor Ic
 
       const res = handleStrengthBoulderDrop(boulderNpc, null as any, mockContext as NpcInteractionContext);
       expect(res).toBe(true);
-      expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_ICE_PATH_3')).toBe(true);
+      expect(mockContext.storyFlags?.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
+      expect(mockContext.storyFlags?.has('EVENT_BOULDER_IN_ICE_PATH_3')).toBe(false);
       expect(savedGameCalled).toBe(true);
-      expect(lastToastMessage).toBe('🪨 Dropped boulder #3 to B2F!');
-      expect(lastDialoguePages[0]).toContain('STRENGTH moved the boulder!');
-      expect(lastDialoguePages[1]).toContain('plunged through the hole into the icy lake');
+      expect(lastToastMessage).toBe('🪨 Boulders may now be moved!');
+      expect(lastDialoguePages[0]).toContain('used STRENGTH!');
+      expect(lastDialoguePages[1]).toContain('can move boulders.');
     });
 
     it('isNpcActiveForStoryFlags correctly despawns boulder from B1F and activates on B2F', () => {

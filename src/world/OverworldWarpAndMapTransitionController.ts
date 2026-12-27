@@ -36,6 +36,7 @@ import {
 } from './goldenrodDeptStoreB1F';
 import { hideMountMoonSquareRockAndStone } from './MountMoonCutscenes';
 import { applyBurnedTower1FLayout } from './burnedTower';
+import { resetStrengthActive } from './strengthBoulders';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
@@ -335,6 +336,7 @@ export class OverworldWarpAndMapTransitionController {
     }
 
     if (nextMapId) {
+      resetStrengthActive(storyFlags);
       visitedMaps.add(nextMapId);
       const landmark = resolveCurrentLandmark(nextMapId);
       if (landmark) visitedMaps.add(landmark.id);
@@ -453,6 +455,7 @@ export class OverworldWarpAndMapTransitionController {
       .playDoorwayFade(async () => {
         await this.ensureMapAndNeighborsLoaded(ctx, transitionConfig.targetMapId);
         const targetMap = mapManager.setCurrentMap(transitionConfig.targetMapId);
+        resetStrengthActive(storyFlags);
         visitedMaps.add(targetMap.id);
         const landmark = resolveCurrentLandmark(targetMap.id);
         if (landmark) visitedMaps.add(landmark.id);

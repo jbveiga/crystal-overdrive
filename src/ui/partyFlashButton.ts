@@ -34,7 +34,7 @@ export function createPartyFlashButton(
   return button;
 }
 
-/** Appends FLASH and/or SWEET SCENT buttons for a non-egg party member that knows them. */
+/** Appends FLASH, SWEET SCENT, and/or STRENGTH buttons for a non-egg party member that knows them. */
 export function appendPartyFieldMoveButtons(
   actionRow: HTMLElement,
   pkmn: PokemonInstance,
@@ -42,7 +42,8 @@ export function appendPartyFieldMoveButtons(
   banner: HTMLElement,
   close: () => void,
   onUseFlash?: (user: PokemonInstance) => string | null,
-  onUseSweetScent?: (user: PokemonInstance) => string | null
+  onUseSweetScent?: (user: PokemonInstance) => string | null,
+  onUseStrength?: (user: PokemonInstance) => string | null
 ): void {
   if (pkmn.isEgg) return;
   if (pkmn.moves.some((m) => m.moveId === 'flash')) {
@@ -53,6 +54,14 @@ export function appendPartyFieldMoveButtons(
       createPartyFlashButton(cssText, () => onUseSweetScent?.(pkmn), banner, close, {
         className: 'party-action-sweetscent-btn',
         label: '🌸 SWEET SCENT',
+      })
+    );
+  }
+  if (pkmn.moves.some((m) => m.moveId === 'strength')) {
+    actionRow.appendChild(
+      createPartyFlashButton(cssText, () => onUseStrength?.(pkmn), banner, close, {
+        className: 'party-action-strength-btn',
+        label: '🪨 STRENGTH',
       })
     );
   }

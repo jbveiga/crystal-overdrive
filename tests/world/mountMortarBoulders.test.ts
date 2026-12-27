@@ -220,12 +220,12 @@ describe('Mount Mortar Strength boulders vs Ice Path B1F', () => {
         });
 
         expect(text).not.toMatch(/icy lake|hole/i);
-        expect(text).toMatch(/STRENGTH|PLAIN BADGE/i);
+        expect(text).toContain('A POKéMON may be able to move this.');
         expect([boulder.x, boulder.y]).toEqual([entry.x, entry.y]);
         expect(flags.size).toBe(0);
       });
 
-      it('pushes 1 tile in every open direction and stops at walls without falling into an icy lake', () => {
+      it('activates Strength via A without teleporting the boulder or falling into an icy lake', () => {
         const dirs: Array<[Direction, number, number]> = [
           ['UP', 0, -1],
           ['DOWN', 0, 1],
@@ -233,7 +233,6 @@ describe('Mount Mortar Strength boulders vs Ice Path B1F', () => {
           ['RIGHT', 1, 0],
         ];
         const map = loadMap(entry.mapId);
-        const manager = createRealMapManager(map);
 
         for (const [direction, dx, dy] of dirs) {
           const npcs = createNpcsByMap()[entry.mapId];
@@ -241,13 +240,6 @@ describe('Mount Mortar Strength boulders vs Ice Path B1F', () => {
           const flags = new Set<string>();
           savedCount = 0;
           renderedCount = 0;
-
-          const destX = entry.x + dx;
-          const destY = entry.y + dy;
-          const canMove =
-            map.collisionGrid[destY * map.width + destX] === 0 &&
-            !GridPhysics.isStepWalled(entry.x, entry.y, dx, dy, manager.getTileType) &&
-            !npcs.some((n) => n.id !== boulder.id && n.x === destX && n.y === destY);
 
           const text = pressInteractAndCollectAllPages(
             map,
@@ -259,34 +251,21 @@ describe('Mount Mortar Strength boulders vs Ice Path B1F', () => {
 
           expect(text).not.toMatch(/icy lake|plunged through/i);
           expect([...flags].some((f) => f.startsWith('EVENT_BOULDER_IN_ICE_PATH_'))).toBe(false);
-
-          if (canMove) {
-            expect(text).toContain('STRENGTH moved the boulder!');
-            expect([boulder.x, boulder.y]).toEqual([destX, destY]);
-            expect([boulder.gridX, boulder.gridY]).toEqual([destX, destY]);
-            expect([boulder.targetX, boulder.targetY]).toEqual([destX, destY]);
-            expect([boulder.renderX, boulder.renderY]).toEqual([destX, destY]);
-            expect(flags.has(`${boulder.id}_moved`)).toBe(true);
-            expect(savedCount).toBe(1);
-            expect(renderedCount).toBe(1);
-          } else {
-            expect(text).toContain("couldn't budge");
-            expect([boulder.x, boulder.y]).toEqual([entry.x, entry.y]);
-            expect(flags.size).toBe(0);
-            expect(savedCount).toBe(0);
-          }
+          expect(text).toContain('used STRENGTH!');
+          expect(flags.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
+          expect([boulder.x, boulder.y]).toEqual([entry.x, entry.y]);
+          expect(savedCount).toBe(1);
         }
       });
     }
   );
 
-  it('mount_mortar_b1f boulder cannot be pushed south across the UP_WALL at (9, 12)', () => {
+  it('mount_mortar_b1f boulder A press repeats BouldersMayMove / BouldersMove without bypassing walls', () => {
     const map = loadMap('mount_mortar_b1f');
     const npcs = createNpcsByMap().mount_mortar_b1f;
     const boulder = npcs.find((n) => n.id === 'mount_mortar_b1f_boulder')!;
     const flags = new Set<string>();
 
-    // First push south from (9, 10) to (9, 11) (open floor)
     const first = pressInteractAndCollectAllPages(
       map,
       npcs,
@@ -294,25 +273,25 @@ describe('Mount Mortar Strength boulders vs Ice Path B1F', () => {
       flags,
       { withStrength: true }
     );
-    expect(first).toContain('STRENGTH moved the boulder!');
-    expect([boulder.x, boulder.y]).toEqual([9, 11]);
+    expect(first).toContain('used STRENGTH!');
+    expect(flags.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
+    expect([boulder.x, boulder.y]).toEqual([9, 10]);
 
-    // Second push south from (9, 11) into (9, 12) crosses UP_WALL on (9, 12)
     const second = pressInteractAndCollectAllPages(
       map,
       npcs,
-      { x: 9, y: 10, direction: 'DOWN' },
+      { x: 9, y: 9, direction: 'DOWN' },
       flags,
       { withStrength: true }
     );
-    expect(second).toContain("couldn't budge");
-    expect([boulder.x, boulder.y]).toEqual([9, 11]);
+    expect(second).toContain('Boulders may now be moved!');
+    expect([boulder.x, boulder.y]).toEqual([9, 10]);
   });
 
   describe.each(ICE_PATH_B1F_BOULDERS)(
-    'Ice Path B1F boulder $mapId ($x, $y) still drops to B2F',
+    'Ice Path B1F boulder $mapId ($x, $y) activates Strength without instant hole-drop',
     (entry) => {
-      it('sets EVENT_BOULDER_IN_ICE_PATH_<n> with icy-lake dialogue', () => {
+      it('sets BIKEFLAGS_STRENGTH_ACTIVE and waits for player to walk it into its hole', () => {
         const map = loadMap(entry.mapId);
         const npcs = createNpcsByMap()[entry.mapId];
         const boulder = npcs.find((n) => n.x === entry.x && n.y === entry.y)!;
@@ -327,12 +306,10 @@ describe('Mount Mortar Strength boulders vs Ice Path B1F', () => {
           flags,
           { withStrength: true }
         );
-        expect(text).toContain('STRENGTH moved the boulder!');
-        expect(text).toContain('plunged through the hole into the icy lake');
-
-        expect(flags.has(`EVENT_BOULDER_IN_ICE_PATH_${num}`)).toBe(true);
+        expect(text).toContain('used STRENGTH!');
+        expect(flags.has('BIKEFLAGS_STRENGTH_ACTIVE')).toBe(true);
+        expect(flags.has(`EVENT_BOULDER_IN_ICE_PATH_${num}`)).toBe(false);
         expect(savedCount).toBe(1);
-        expect(renderedCount).toBe(1);
       });
     }
   );
