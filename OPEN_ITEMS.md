@@ -2,6 +2,20 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Live browser playthrough with workarounds (Stage 22 Hive Badge reached; Stage 23 game blocker found), 2026-12-27
+- Added playthrough-only workarounds strictly in `scripts/` (zero shipped game code changes):
+  - `scripts/playthrough-workarounds.cjs`: save-write party/level boost via the real Start Menu `SAVE` → `#confirm-save-yes-btn` flow followed by `localStorage` (`crystal-overdrive-save`) mutation + reload + real `CONTINUE` keypresses; per-badge `CHECKPOINT_LEVELS` (`post_starter` Lv.20, `zephyr_badge` Lv.25, `hive_badge` Lv.32, `plain_badge` Lv.38, up to `red` Lv.100); `isWildBattle(dbg)` detection so wild encounters use the real RUN command (`r`). Base stats for Cyndaquil/Quilava/Typhlosion verified against `scripts/pokecrystal_raw/data__pokemon__base_stats__{cyndaquil,quilava,typhlosion}.asm`.
+  - Fixed `scripts/playthrough-diagnostics.cjs`: `findPath()` now enforces `map.sideWalls` (`isStepWalled` matching `GridPhysics.isStepWalled`, fixing the `union_cave_1f` `(16,3)→(16,4)` cliff block) and never walks onto occupied NPC tiles in `blockedSet` (fixing the `slowpoke_well_b1f` `(6,3)→(6,2)` Slowpoke block).
+  - Fixed `scripts/playthrough-falkner-to-whitney.cjs`: handles the canonical post-Proton auto-warp into `kurts_house` and marks `ilex_forest` `(8,25)` walkable in the cached map copy after cutting the Ilex tree.
+  - Added `tests/world/playthroughWorkarounds.test.ts` (8 tests, all passing).
+- **Live Chrome playthrough results (5 runs, `vite preview` + headless Chrome, 0 page errors):**
+  - **Furthest stage passed:** **Stage 22 (`Hive Badge: enter Azalea Gym and defeat Bugsy`, 33.1 s)** — screenshots `01-title.png` through `22-hive-badge.png` (including `17-zephyr-badge.png`, `21-slowpoke-well-cleared.png`, `22-hive-badge.png`).
+  - **Real game bug found (blocker for Stage 23+):** On `azalea_town` at `(4,11)` (`fail-23.png`), **defeating Rival 2 (Silver) permanently cutscene-locks the player** (`gameState=OVERWORLD`, `map=azalea_town`, `pos=(4,11)`, `dir=LEFT`, `isAnyModalOpen=false`, `isCutsceneLocked=true`, `battle.active=false`). Both `azalea_rival_defeated` and `EVENT_BEAT_RIVAL_IN_AZALEA` are already set, yet `azalea_rival_cutscene` remains stuck at `(3,11)`. Suspect in `src/world/StoryCutscenes.ts:218-231`: `exitSteps: ['LEFT', 'LEFT', 'LEFT']` hits `ilex_forest_azalea_gate` at `(2,11)` / never invokes `onComplete` to call `setCutsceneLocked(false)`.
+  - **Visual note (`fail-23.png`):** Bright pink/red patterned strip appears at the `ilex_forest_azalea_gate` doorway area `(2,10)`–`(2,11)` in `azalea_town`; verify against original gate tiles.
+- **Still open:**
+  - Fix the `azalea_town` Rival 2 post-battle cutscene lock in `src/world/StoryCutscenes.ts` (deliberately untouched here per script-only mandate).
+  - Stages 23–25 (`ilex_forest` → `route_34` → `goldenrod_city` → `whitney`) are already scripted; stages beyond Goldenrod (Ecruteak → Elite Four → Red) are not yet scripted until the Stage 23 lock is fixed.
+
 ## Whirlpool parity (Route 41, Dragon's Den B1F, Route 27), 2026-12-27
 - Verified against `scripts/pokecrystal_raw/data__tilesets__johto_collision.asm` (`tilecoll WHIRLPOOL, BUOY, WATER, BUOY ; 07`) and all raw `maps__*.blk`:
   - Exactly 3 maps contain `WHIRLPOOL` metatiles (and `cave_collision.asm` has none; `BattleTowerOutside` uses none of its unused `0x34`/`0x35` metatiles):
