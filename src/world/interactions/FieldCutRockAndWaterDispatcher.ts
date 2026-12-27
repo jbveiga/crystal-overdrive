@@ -14,6 +14,7 @@ import type { FieldObstacleContext } from '../../types/gameContext';
 import { ModernHMHandler } from '../ModernHMHandler';
 import { isTohjoWaterfallTile } from '../tohjoFalls';
 import { isCuttableTree } from '../cutTrees';
+import { getWhirlpoolFlag, isWhirlpoolCleared, isWhirlpoolTileName } from '../whirlpools';
 import { OverworldItemManager } from '../OverworldItemManager';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { handleHeadbuttTreeInteraction } from './HeadbuttInteractions';
@@ -244,17 +245,9 @@ export function handleOverworldItemsAndHMObstacles(
     }
 
     // 3b. Check Ocean Whirlpools (HM06 Whirlpool interaction)
-    const isRoute41Whirlpool =
-      currentMap.id === 'route_41' &&
-      ((facingX === 12 && facingY === 17) ||
-        (facingX === 36 && facingY === 19) ||
-        (facingX === 12 && facingY === 37) ||
-        (facingX === 36 && facingY === 45));
-
     const isWhirlpool =
-      facingTileName.includes('whirlpool') ||
-      (isRoute41Whirlpool &&
-        !ctx.storyFlags.has(`whirlpool_cleared_${facingX}_${facingY}`));
+      isWhirlpoolTileName(facingTileName) &&
+      !isWhirlpoolCleared(currentMap.id, facingX, facingY, ctx.storyFlags);
 
     if (isWhirlpool) {
       const isAutoHm = (ctx as any).getAutoHm ? (ctx as any).getAutoHm() : (ctx as any).autoHm ?? false;
@@ -283,7 +276,7 @@ export function handleOverworldItemsAndHMObstacles(
           '🌀 WHIRLPOOL',
           () => {
             currentMap.collisionGrid[tileIdx] = 3;
-            ctx.storyFlags.add(`whirlpool_cleared_${facingX}_${facingY}`);
+            ctx.storyFlags.add(getWhirlpoolFlag(facingX, facingY));
             ctx.renderMap(currentMap);
             ctx.saveCurrentGame();
             ctx.showToast('🌀 The whirlpool subsided!');

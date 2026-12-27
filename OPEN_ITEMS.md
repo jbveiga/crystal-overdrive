@@ -2,6 +2,19 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Whirlpool parity (Route 41, Dragon's Den B1F, Route 27), 2026-12-27
+- Verified against `scripts/pokecrystal_raw/data__tilesets__johto_collision.asm` (`tilecoll WHIRLPOOL, BUOY, WATER, BUOY ; 07`) and all raw `maps__*.blk`:
+  - Exactly 3 maps contain `WHIRLPOOL` metatiles (and `cave_collision.asm` has none; `BattleTowerOutside` uses none of its unused `0x34`/`0x35` metatiles):
+    - `route_41`: `(22,12)`, `(42,24)`, `(6,30)`, `(28,48)` (blocks `(11,6)`, `(21,12)`, `(3,15)`, `(14,24)`)
+    - `dragons_den_b1f`: `(10,20)` (block `(5,10)`)
+    - `route_27`: `(66,14)` (block `(33,7)`)
+- **Fixed:** Added shared pure helper `src/world/whirlpools.ts` (`isWhirlpoolTileName`, `getWhirlpoolFlag`, `isWhirlpoolCleared`, `LEGACY_ROUTE_41_WHIRLPOOL_FLAG_BY_COORD`), removed all hardcoded Route 41 cave-door coordinates from `OverworldWarpAndMapTransitionController.ts`, `OverworldTileLayerRenderer.ts`, and `FieldCutRockAndWaterDispatcher.ts`, updated `WhirlIslandsInteractions.ts` to use `getWhirlpoolFlag`, set `collisionGrid=1` for all 6 `jt_32_33_42_43` tiles in `route_41.json`, `dragons_den_b1f.json`, `route_27.json`, and rebuilt `world_maps.json`. Added `tests/world/whirlpoolsMatchOriginal.test.ts` (5 tests, all passing).
+- **Legacy saves:** Old flags `whirlpool_cleared_{12_17,36_19,12_37,36_45}` map transparently to `route_41` `(22,12)`, `(42,24)`, `(6,30)`, `(28,48)`.
+- **Still open:**
+  - Live browser swimming check & screenshot on Route 41 (implementer is prohibited from starting servers).
+  - Two tests that encoded the wrong behaviour were corrected after the full run failed (Dragon's Den and Route 27 whirlpools are now solid until HM06 is used, as in the original): `whirlIslandsCaverns.test.ts` (real whirlpool `(42,24)` instead of cave door `(36,19)`), `mortyToClairRoutes.test.ts` (generic whirlpool rule in `canStep`; stale `ROUTE_41_WHIRLPOOLS` removed). The two playthrough walkers (`playthroughSteps.ts`, `playthroughBlackthornToHallOfFame.test.ts`) now calm whirlpools with the real A press, and the seeded Togepi knows Whirlpool (the original requires it).
+  - Two tests still carry stale hardcoded Route 41 whirlpool coords (pass because they use local arrays): `tests/bugfixes/githubIssues65And66.test.ts:44-48`, `tests/world/crystalSpiritAudit.test.ts:114-135`.
+
 ## Authentic Strength boulder mechanic, 2026-12-26
 - Replaced the per-map one-tile-per-A handlers (`VictoryRoadInteractions.ts`, `Route44AndIcePathInteractions.ts`, `BlackthornGymAndDragonDenInteractions.ts`) with one shared pure module (`src/world/strengthBoulders.ts`) verified against `scripts/pokecrystal_raw/`:
   - A-button facing a boulder follows `AskStrengthScript` / `TryStrengthOW` (`_BouldersMayMoveText`, `_AskStrengthText` YES/NO -> `_UseStrengthText` + `_MoveBoulderText`, `_BouldersMoveText`).

@@ -228,14 +228,17 @@ describe('TICKET-WORLD-WHIRL-ISLANDS-CAVERNS-01: Caverns, Whirlpools & Silver Wi
 
     it('applies map story mutations to dynamically persist cleared whirlpools on Route 41 as water (3)', () => {
       const mockRoute41: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'route_41.json'), 'utf8'));
-      mockContext.storyFlags!.add('whirlpool_cleared_36_19');
+      // Original whirlpool metatiles of Route 41 (maps__Route41.blk, metatile $07): NE one is at tile (42,24).
+      mockContext.storyFlags!.add('whirlpool_cleared_42_24');
 
       OverworldWarpAndMapTransitionController.applyMapStoryMutations(mockContext as any, mockRoute41);
 
-      const clearedIdx = 19 * mockRoute41.width + 36;
-      const unclearedIdx = 17 * mockRoute41.width + 12;
+      const clearedIdx = 24 * mockRoute41.width + 42;
+      const unclearedIdx = 12 * mockRoute41.width + 22;
+      const caveDoorIdx = 19 * mockRoute41.width + 36;
       expect(mockRoute41.collisionGrid[clearedIdx]).toBe(3);
       expect(mockRoute41.collisionGrid[unclearedIdx]).toBe(1);
+      expect(mockRoute41.collisionGrid[caveDoorIdx]).not.toBe(3);
     });
   });
 

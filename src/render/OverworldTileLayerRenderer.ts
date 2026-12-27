@@ -9,6 +9,7 @@
 
 import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import type { MapData } from '../types/game';
+import { isWhirlpoolTileName } from '../world/whirlpools';
 
 export const BASELINE_TILES = [
   'grass', 'tall_grass', 'tree_tall_0', 'tree_short_0', 'path', 'water',
@@ -132,13 +133,7 @@ export class OverworldTileLayerRenderer {
 
         // Active Moving Whirlpool Vortex Overlay (Ticket 7: Animated churning whirlpools)
         const isWhirlpoolTile =
-          map.collisionGrid[index] === 1 &&
-          (tileName.includes('whirlpool') ||
-            (map.id === 'route_41' &&
-              ((x === 12 && y === 17) ||
-                (x === 36 && y === 19) ||
-                (x === 12 && y === 37) ||
-                (x === 36 && y === 45))));
+          map.collisionGrid[index] === 1 && isWhirlpoolTileName(tileName);
 
         if (isWhirlpoolTile) {
           const wpContainer = new Container();
