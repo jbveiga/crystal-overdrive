@@ -15,7 +15,6 @@ import type {
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { handleMagikarpLengthGuru } from './MagikarpGuruInteractions';
-import { teleportActorThen, walkActorThen, type ActorExitContext } from '../cutsceneActorExit';
 
 /**
  * 1. Lake of Rage: Shiny Red Gyarados Boss Encounter
@@ -71,7 +70,7 @@ export const handleRedGyarados: NpcInteractionHandler = (_targetNpc, _map, ctx) 
 /**
  * 2. Lake of Rage Shoreline: Champion Lance Briefing
  */
-export const handleLakeLance: NpcInteractionHandler = (targetNpc, _map, ctx) => {
+export const handleLakeLance: NpcInteractionHandler = (_targetNpc, _map, ctx) => {
   const isGyaradosQuelled =
     ctx.storyFlags.has('red_gyarados_subdued') || ctx.storyFlags.has('EVENT_LAKE_OF_RAGE_RED_GYARADOS');
 
@@ -94,23 +93,16 @@ export const handleLakeLance: NpcInteractionHandler = (targetNpc, _map, ctx) => 
     ],
     '🏆 LANCE',
     () => {
-      // maps__LakeOfRage.asm: SFX_WARP_TO + LakeOfRageLanceTeleportIntoSkyMovement (teleport_from), THEN disappear.
-      // Lance stays on the map while he spins away; the flags that hide him are set afterwards.
-      const finish = () => {
-        ctx.storyFlags.add('lance_lake_talked');
-        ctx.storyFlags.add('EVENT_DECIDED_TO_HELP_LANCE');
-        ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
-        const curMap = ctx.mapManager.getCurrentMap();
-        if (curMap) {
-          ctx.renderMap?.(curMap);
-          ctx.syncMapOverworldItems?.(curMap);
-        }
-        ctx.setCutsceneLocked?.(false);
-        ctx.saveCurrentGame();
-        ctx.showToast('Rendezvous with Lance at the Mahogany Souvenir Shop!');
-      };
-      ctx.setCutsceneLocked?.(true);
-      teleportActorThen(ctx as unknown as ActorExitContext, targetNpc, finish);
+      ctx.storyFlags.add('lance_lake_talked');
+      ctx.storyFlags.add('EVENT_DECIDED_TO_HELP_LANCE');
+      ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
+      const curMap = ctx.mapManager.getCurrentMap();
+      if (curMap) {
+        ctx.renderMap?.(curMap);
+        ctx.syncMapOverworldItems?.(curMap);
+      }
+      ctx.saveCurrentGame();
+      ctx.showToast('Rendezvous with Lance at the Mahogany Souvenir Shop!');
     }
   );
   return true;
@@ -133,10 +125,7 @@ export const handleMahoganyGymBlocker: NpcInteractionHandler = (_targetNpc, _map
 /**
  * 4. Mahogany Mart 1F: Lance Secret Staircase Reveal
  */
-/** Original Lance movements in order: ApproachPlayer (LEFT), ApproachPharmacist (RIGHT, UP, UP), ApproachHiddenStairs (UP, RIGHT, RIGHT), GoDownStairs (RIGHT). */
-export const LANCE_MART_EXIT_STEPS = ['LEFT', 'RIGHT', 'UP', 'UP', 'UP', 'RIGHT', 'RIGHT', 'RIGHT'] as const;
-
-export const handleLanceMartReveal: NpcInteractionHandler = (targetNpc, _map, ctx) => {
+export const handleLanceMartReveal: NpcInteractionHandler = (_targetNpc, _map, ctx) => {
   ctx.openDialogue(
     [
       'LANCE: You made it! The transmitter signal is emanating directly from beneath this floor.',
@@ -146,30 +135,21 @@ export const handleLanceMartReveal: NpcInteractionHandler = (targetNpc, _map, ct
     ],
     '🏆 LANCE',
     () => {
-      // maps__MahoganyMart1F.asm MahoganyMart1FLanceUncoversStaircaseScript: the stairs appear, then Lance walks
-      // (ApproachPlayer, ApproachPharmacist, ApproachHiddenStairs, GoDownStairs) and only then disappears.
-      const finish = () => {
-        ctx.storyFlags.add('lance_lake_talked');
-        ctx.storyFlags.add('EVENT_DECIDED_TO_HELP_LANCE');
-        ctx.storyFlags.add('lance_hideout_briefed');
-        ctx.storyFlags.add('EVENT_UNCOVERED_STAIRCASE_IN_MAHOGANY_MART');
-        ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
-        const curMap = ctx.mapManager?.getCurrentMap?.();
-        if (curMap) {
-          ctx.syncMapOverworldItems?.(curMap);
-          ctx.renderMap?.(curMap);
-        }
-        ctx.setCutsceneLocked?.(false);
-        ctx.saveCurrentGame();
-        ctx.showToast('Infiltrate Team Rocket Hideout B1F via secret stairs!');
-      };
+      ctx.storyFlags.add('lance_lake_talked');
+      ctx.storyFlags.add('EVENT_DECIDED_TO_HELP_LANCE');
+      ctx.storyFlags.add('lance_hideout_briefed');
+      ctx.storyFlags.add('EVENT_UNCOVERED_STAIRCASE_IN_MAHOGANY_MART');
+      ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
       const curMap = ctx.mapManager?.getCurrentMap?.();
-      if (curMap?.id === 'mahogany_mart' && curMap.tileMap) {
-        curMap.tileMap[3 * curMap.width + 7] = 'in_traditional_house_4c_4d_5c_5d';
+      if (curMap) {
+        if (curMap.id === 'mahogany_mart' && curMap.tileMap) {
+          curMap.tileMap[3 * curMap.width + 7] = 'in_traditional_house_4c_4d_5c_5d';
+        }
+        ctx.syncMapOverworldItems?.(curMap);
         ctx.renderMap?.(curMap);
       }
-      ctx.setCutsceneLocked?.(true);
-      walkActorThen(ctx as unknown as ActorExitContext, targetNpc, LANCE_MART_EXIT_STEPS, finish, true);
+      ctx.saveCurrentGame();
+      ctx.showToast('Infiltrate Team Rocket Hideout B1F via secret stairs!');
     }
   );
   return true;
