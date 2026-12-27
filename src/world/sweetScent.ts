@@ -86,7 +86,7 @@ export function useSweetScentFromParty(user: PokemonInstance, ctx: UseSweetScent
       ctx.openDialogue(["Looks like there's nothing here…"], speaker, () => {});
       return;
     }
-    void ctx.startWildBattle(encounter.isRoamer && roamer ? roamer.pokemon : ctx.createWild(encounter.speciesId, encounter.level), { isRoamer: encounter.isRoamer });
+    void ctx.startWildBattle(encounter.isRoamer && roamer ? roamer.pokemon : ctx.createWild(encounter.speciesId, encounter.level), { isRoamer: Boolean(encounter.isRoamer) });
   });
   return null;
 }

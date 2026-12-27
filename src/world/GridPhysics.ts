@@ -329,6 +329,7 @@ export interface GridEntity {
     | 'GOLDENROD_HAPPINESS_RATER';
   trainerId?: string;
   trainerName?: string;
+  trainerClass?: string;
   visionRange?: number;
   challengePages?: string[];
   defeatPages?: string[];

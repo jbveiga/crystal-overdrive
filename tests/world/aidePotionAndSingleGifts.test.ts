@@ -117,26 +117,36 @@ describe("Elm's aide gives the POTION (maps__ElmsLab.asm AideScript_GivePotion)"
     expect(read('src/main.ts')).toMatch(/const getTickerContext[\s\S]{0,300}cachedTickerContext\.playerName = playerName/);
   });
 
-  it.each([4, 5])('walking onto (%i, 8) with a starter gives one POTION, once', (x) => {
-    const rig = labRig(['starter_chosen'], x);
-    rig.stepDown();
-    expect([rig.player.x, rig.player.y]).toEqual([x, 8]);
-    expect([rig.aide.x, rig.aide.y, rig.aide.direction]).toEqual([x, 9, 'UP']);
-    expect(rig.inventory.items).toEqual({ potion: 1 });
-    expect(rig.storyFlags.has(ELMS_AIDE_POTION_FLAG)).toBe(true);
-    const spoken = rig.readDialogue();
-    expect(spoken).toContain('GOLD, I want you to have this for your errand.');
-    expect(spoken).toContain("There are only two of us, so we're always busy.");
-    expect(rig.hud.isDialogueOpen()).toBe(false);
-    expect([rig.aide.x, rig.aide.y]).toEqual([2, 9]);
-    expect(rig.saveCurrentGame).toHaveBeenCalled();
+  it.each([4, 5])('walking onto (%i, 8) with a starter gives one POTION, once', async (x) => {
+    vi.useFakeTimers();
+    try {
+      const rig = labRig(['starter_chosen'], x);
+      rig.stepDown();
+      expect([rig.player.x, rig.player.y]).toEqual([x, 8]);
+      // Aide begins walking from (2, 9) instead of teleporting straight to (x, 9).
+      expect(rig.aide.x).toBeLessThan(x);
+      await vi.advanceTimersByTimeAsync((x - 2) * 250);
+      expect([rig.aide.x, rig.aide.y, rig.aide.direction]).toEqual([x, 9, 'UP']);
+      expect(rig.inventory.items).toEqual({ potion: 1 });
+      expect(rig.storyFlags.has(ELMS_AIDE_POTION_FLAG)).toBe(true);
+      const spoken = rig.readDialogue();
+      expect(spoken).toContain('GOLD, I want you to have this for your errand.');
+      expect(spoken).toContain("There are only two of us, so we're always busy.");
+      expect(rig.hud.isDialogueOpen()).toBe(false);
+      await vi.advanceTimersByTimeAsync((x - 2) * 250);
+      expect([rig.aide.x, rig.aide.y]).toEqual([2, 9]);
+      expect(rig.saveCurrentGame).toHaveBeenCalled();
 
-    // Back up and down again
-    Object.assign(rig.player, { y: 7, gridY: 7, targetY: 7, renderY: 7 });
-    rig.stepDown();
-    expect(rig.player.y).toBe(8);
-    expect(rig.inventory.items).toEqual({ potion: 1 });
-    expect(rig.hud.isDialogueOpen()).toBe(false);
+      // Back up and down again
+      Object.assign(rig.player, { y: 7, gridY: 7, targetY: 7, renderY: 7 });
+      rig.stepDown();
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(rig.player.y).toBe(8);
+      expect(rig.inventory.items).toEqual({ potion: 1 });
+      expect(rig.hud.isDialogueOpen()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([

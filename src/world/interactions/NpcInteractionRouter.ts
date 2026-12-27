@@ -119,6 +119,8 @@ export class NpcInteractionRouter {
         if (team.length === 0) return;
         ctx.triggerBattle(team[0], {
           isTrainer: true,
+          trainerId: targetNpc.trainerId,
+          trainerClass: targetNpc.trainerClass,
           trainerName: targetNpc.trainerName || targetNpc.speaker || 'Trainer',
           trainerTeam: team,
           onVictory: () => {

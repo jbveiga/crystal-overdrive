@@ -36,6 +36,13 @@ export function rollMultiHitCount(kind: MultiHitKind, rng: () => number = Math.r
   return Math.floor(rng() * 4) + 2;
 }
 
+export interface MultiHitDamageOptions {
+  reflectActive?: boolean;
+  lightScreenActive?: boolean;
+  focusEnergyActive?: boolean;
+  defenderIdentified?: boolean;
+}
+
 /**
  * Executes a multi-hit move loop, emitting per-hit DAMAGE events, critical messages,
  * a single effectiveness message on the first hit (matching BattleCommand_SuperEffectiveLoopText),
@@ -47,7 +54,8 @@ export function executeMultiHitMove(
   effectiveMove: MoveData,
   kind: MultiHitKind,
   events: BattleEvent[],
-  defenderVolatile?: VolatileState
+  defenderVolatile?: VolatileState,
+  damageOptions?: MultiHitDamageOptions
 ): DamageResult {
   const plannedHits = rollMultiHitCount(kind);
   let hitsLanded = 0;
@@ -66,7 +74,7 @@ export function executeMultiHitMove(
         ? { ...effectiveMove, power: effectiveMove.power * (hitIndex + 1) }
         : effectiveMove;
 
-    const result = DamageCalculator.calculate(attacker, defender, hitMove);
+    const result = DamageCalculator.calculate(attacker, defender, hitMove, damageOptions);
     const dmgOutcome = applyDamageWithSubstituteAndEndure(
       defender,
       defenderVolatile,

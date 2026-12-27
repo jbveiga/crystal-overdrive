@@ -104,6 +104,7 @@ export function createNpcsByMap(): Record<string, GridEntity[]> {
           action: (n.action || (n.team ? 'TRAINER_BATTLE' : undefined)) as GridEntity['action'],
           trainerId: n.trainerId || (n.team ? generatedId : undefined),
           trainerName: n.trainerName,
+          trainerClass: n.trainerClass,
           visionRange: n.vision,
           challengePages: n.challenge || (n.team ? [`${n.speaker || 'TRAINER'}: Let's battle!`] : undefined),
           trainerPokemon: n.team?.[0],

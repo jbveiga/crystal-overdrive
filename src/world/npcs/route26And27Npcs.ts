@@ -50,6 +50,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_reena',
+        trainerClass: 'COOLTRAINERF',
         trainerName: 'Cooltrainer Reena',
         visionRange: 4,
         challengePages: ['REENA: You smell like fresh Johto air! Can your team stand against Kanto strength?'],
@@ -65,6 +66,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_megan',
+        trainerClass: 'COOLTRAINERF',
         trainerName: 'Cooltrainer Megan',
         visionRange: 2,
         challengePages: ['MEGAN: I raised the grass starters with all my heart!'],
@@ -146,6 +148,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_joyce',
+        trainerClass: 'COOLTRAINERF',
         trainerName: 'Cooltrainer Joyce',
         visionRange: 3,
         challengePages: ['JOYCE: My partners are ready to unleash full power!'],
@@ -160,6 +163,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_f_beth',
+        trainerClass: 'COOLTRAINERF',
         trainerName: 'Cooltrainer Beth',
         visionRange: 4,
         challengePages: ['BETH: My Rapidash runs faster than lightning on Route 26!'],

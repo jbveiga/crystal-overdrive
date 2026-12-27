@@ -668,6 +668,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokefan_ruth',
+          trainerClass: 'POKEFANF',
           trainerName: 'Pokéfan Ruth',
           visionRange: 4,
           challengePages: ["POKéFAN RUTH: Such darling POKéMON. Let's show our POKéMON together at the same time."],

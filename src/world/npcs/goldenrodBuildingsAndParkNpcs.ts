@@ -529,6 +529,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokefan_f_beverly',
+          trainerClass: 'POKEFANF',
           trainerName: 'Pokéfan Beverly',
           visionRange: 2,
           challengePages: ['POKéFAN BEVERLY: My darling POKéMON loves greeting new trainers!'],

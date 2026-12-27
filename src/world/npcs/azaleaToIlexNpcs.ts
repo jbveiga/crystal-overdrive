@@ -140,6 +140,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'twins_amy',
+          trainerClass: 'TWINS',
           trainerName: 'Twin Amy',
           visionRange: 1,
           challengePages: ["TWIN AMY: Hi! You want to see the LEADER? We come first!"],
@@ -155,6 +156,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'twins_may',
+          trainerClass: 'TWINS',
           trainerName: 'Twin May',
           visionRange: 1,
           challengePages: ["TWIN MAY: Hi! You want to see the LEADER? We come first!"],
@@ -233,6 +235,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'rocket_grunt_3',
+          trainerClass: 'GRUNTF',
           trainerName: 'Rocket Grunt',
           visionRange: 4,
           challengePages: ["ROCKET GRUNT: Stop taking TAILS? Yeah, just try to defeat all of us!"],

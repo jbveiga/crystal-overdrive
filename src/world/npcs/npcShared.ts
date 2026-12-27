@@ -238,6 +238,7 @@ export const makeNpc = (
     action?: GridEntity['action'];
     trainerId?: string;
     trainerName?: string;
+    trainerClass?: string;
     visionRange?: number;
     challengePages?: string[];
     defeatPages?: string[];
@@ -256,7 +257,7 @@ export const makeNpc = (
     movementType: movement.movementType,
     wanderRadius: movement.wanderRadius,
     talkAcrossCounter: opts.talkAcrossCounter ?? false,
-    action: opts.action, trainerId: opts.trainerId, trainerName: opts.trainerName,
+    action: opts.action, trainerId: opts.trainerId, trainerName: opts.trainerName, trainerClass: opts.trainerClass,
     visionRange: opts.visionRange, challengePages: opts.challengePages, defeatPages: opts.defeatPages,
     trainerPokemon: opts.trainerPokemon, trainerTeam: opts.trainerTeam || opts.team,
     team: opts.team || opts.trainerTeam,

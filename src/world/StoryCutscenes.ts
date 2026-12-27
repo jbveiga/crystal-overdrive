@@ -50,6 +50,8 @@ export interface StoryCutsceneContext {
       isRoamer?: boolean;
       isTrainer?: boolean;
       isGymLeader?: boolean;
+      trainerId?: string;
+      trainerClass?: string;
       trainerName?: string;
       trainerTeam?: PokemonInstance[];
       onVictory?: () => Promise<void> | void;

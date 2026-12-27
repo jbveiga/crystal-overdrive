@@ -108,6 +108,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'cooltrainer_irene',
+          trainerClass: 'COOLTRAINERF',
           trainerName: 'Cooltrainer Irene',
           visionRange: 5,
           challengePages: ['COOLTRAINER IRENE: Kyaaah! Someone entered our swimming lagoon!'],
@@ -123,6 +124,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'cooltrainer_jenn',
+          trainerClass: 'COOLTRAINERF',
           trainerName: 'Cooltrainer Jenn',
           visionRange: 3,
           challengePages: ["COOLTRAINER JENN: You can't defeat the three of us!"],
@@ -138,6 +140,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'cooltrainer_kate',
+          trainerClass: 'COOLTRAINERF',
           trainerName: 'Cooltrainer Kate',
           visionRange: 2,
           challengePages: ["COOLTRAINER KATE: I'm the strongest sister! Let's see what you've got!"],

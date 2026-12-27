@@ -83,6 +83,8 @@ export class BattleController {
         if (team.length === 0) return;
         ctx.triggerBattle(team[0], {
           isTrainer: true,
+          trainerId: trainer.trainerId,
+          trainerClass: trainer.trainerClass,
           trainerName: trainer.trainerName || trainer.speaker || 'Trainer',
           trainerTeam: team,
           onVictory: () => {

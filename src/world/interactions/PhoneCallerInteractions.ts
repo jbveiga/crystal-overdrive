@@ -41,7 +41,7 @@ export const handlePhoneCallerGiftNpc: NpcInteractionHandler = (targetNpc, _map,
   // 1. Deliver pending gift item
   if (ctx.storyFlags.has(caller.hasItemFlag)) {
     const gift = resolvePendingCallerGiftItem(caller, ctx.storyFlags);
-    const pocket =
+    const pocket: Record<string, number | undefined> =
       gift.pocket === 'balls'
         ? (ctx.inventory.balls ??= {})
         : (ctx.inventory.items ??= {});

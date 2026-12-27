@@ -527,6 +527,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'ace_trainer_gwen',
+          trainerClass: 'COOLTRAINERF',
           trainerName: 'Ace Trainer Gwen',
           visionRange: 1,
           challengePages: ["ACE TRAINER GWEN: I'm training with my partner POKéMON in these secluded caverns! Let's see your strength!"],
@@ -556,6 +557,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'ace_trainer_emma',
+          trainerClass: 'COOLTRAINERF',
           trainerName: 'Ace Trainer Emma',
           visionRange: 3,
           challengePages: ["If the POKéMON I liked were there, I'd go anywhere.", "That's what a real trainer does."],

@@ -634,7 +634,12 @@ export function executeMove({
   let hitSubstitute = false;
 
   if (move.multiHit) {
-    result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events, defenderVolatile);
+    result = executeMultiHitMove(attacker, defender, effectiveMove, move.multiHit, events, defenderVolatile, {
+      reflectActive: Boolean(defenderScreens && defenderScreens.reflectTurns > 0),
+      lightScreenActive: Boolean(defenderScreens && defenderScreens.lightScreenTurns > 0),
+      focusEnergyActive: Boolean(attackerVolatile?.focusEnergy),
+      defenderIdentified: Boolean(defenderVolatile?.identified),
+    });
   } else {
     // Flail and Reversal have no `critical` or `damagevariation` in data/moves/effects.asm (Reversal).
     const isFlailReversal = move.id === 'flail' || move.id === 'reversal';
@@ -715,7 +720,7 @@ export function executeMove({
       attacker, defender, move, events,
       appliedDamage: dmgOutcome.appliedDamage,
       endured: dmgOutcome.endured,
-      focusBandTriggered: dmgOutcome.focusBandTriggered,
+      focusBandTriggered: dmgOutcome.focusBandTriggered === true,
       isCritical: result.isCritical,
       effectiveness: result.effectiveness,
       attackerVolatile, defenderVolatile, onPayDay,

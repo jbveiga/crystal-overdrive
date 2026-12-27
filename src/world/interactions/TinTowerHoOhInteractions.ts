@@ -506,7 +506,7 @@ export const handleWiseTriosRoomSage: NpcInteractionHandler = (targetNpc, map, c
       );
       return true;
     }
-    ctx.openDialogue(targetNpc.pages, targetNpc.speaker || '🏮 SAGE');
+    ctx.openDialogue(targetNpc.pages ?? [], targetNpc.speaker || '🏮 SAGE');
     return true;
   }
 
@@ -539,7 +539,7 @@ export const handleWiseTriosRoomSage: NpcInteractionHandler = (targetNpc, map, c
           );
           return;
         }
-        ctx.openDialogue(targetNpc.pages, targetNpc.speaker || '🏮 SAGE', () => {
+        ctx.openDialogue(targetNpc.pages ?? [], targetNpc.speaker || '🏮 SAGE', () => {
           ctx.saveCurrentGame?.();
           if (map) ctx.renderMap?.(map);
         });

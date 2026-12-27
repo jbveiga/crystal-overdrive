@@ -69,6 +69,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_elaine',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Elaine',
         visionRange: 4,
         challengePages: ['ELAINE: Are you going to CIANWOOD? How about a quick battle first?'],
@@ -82,6 +83,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_paula',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Paula',
         visionRange: 3,
         challengePages: ["PAULA: No inner tube for me. I'm hanging on to a sea POKéMON!"],
@@ -206,6 +208,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_kaylee',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Kaylee',
         visionRange: 3,
         challengePages: ["KAYLEE: I'm on my way to WHIRL ISLANDS. I'm going exploring with friends."],
@@ -221,6 +224,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_susie',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Susie',
         visionRange: 3,
         challengePages: ['SUSIE: You look so elegant, riding your POKéMON.'],
@@ -235,6 +239,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_denise',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Denise',
         visionRange: 3,
         challengePages: ['DENISE: The weather is so beautiful, I am in a daze!'],
@@ -248,6 +253,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_kara',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Kara',
         visionRange: 4,
         challengePages: ['KARA: If you need to rest, just tread water. You will get your wind back!'],
@@ -262,6 +268,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerf_wendy',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Wendy',
         visionRange: 2,
         challengePages: ["WENDY: At night, STARYU gather near the water's surface."],
