@@ -214,31 +214,14 @@ export class OverworldRenderer {
     this.foregroundContainer.addChild(this.playerGrassMask);
   }
 
-  public getTimeOfDayTint(): { period: 'MORNING' | 'DAY' | 'NIGHT'; tint: number } {
-    return this.particlePoolAndVfx.getTimeOfDayTint();
-  }
-
-  public spawnGrassRustle(tileX: number, tileY: number): void {
-    this.particlePoolAndVfx.spawnGrassRustle(tileX, tileY);
-  }
-
-  public playCutSlashEffect(tileX: number, tileY: number): void {
-    this.particlePoolAndVfx.playCutSlashEffect(tileX, tileY);
-  }
-
-  public getParticlePoolStats(): { active: number; available: number; total: number } {
-    return this.particlePoolAndVfx.getParticlePoolStats();
-  }
-
+  public getTimeOfDayTint(): { period: 'MORNING' | 'DAY' | 'NIGHT'; tint: number } { return this.particlePoolAndVfx.getTimeOfDayTint(); }
+  public spawnGrassRustle(tileX: number, tileY: number): void { this.particlePoolAndVfx.spawnGrassRustle(tileX, tileY); }
+  public playCutSlashEffect(tileX: number, tileY: number): void { this.particlePoolAndVfx.playCutSlashEffect(tileX, tileY); }
+  public spawnBoulderDust(boulder: GridEntity, direction: Direction): void { this.particlePoolAndVfx.spawnBoulderDust(boulder, direction); }
+  public getParticlePoolStats(): { active: number; available: number; total: number } { return this.particlePoolAndVfx.getParticlePoolStats(); }
   public attachHealMachine(...to: HealMachineTargets): void { attachHealMachine(this.foregroundContainer, ...to); }
-
-  public playFlashEffect(durationMs: number = 380): Promise<void> {
-    return this.particlePoolAndVfx.playFlashEffect(durationMs);
-  }
-
-  public showExclamationBubble(npc: GridEntity, durationMs: number = 600): Promise<void> {
-    return this.particlePoolAndVfx.showEmotionBubble(npc, '!', durationMs);
-  }
+  public playFlashEffect(durationMs: number = 380): Promise<void> { return this.particlePoolAndVfx.playFlashEffect(durationMs); }
+  public showExclamationBubble(npc: GridEntity, durationMs: number = 600): Promise<void> { return this.particlePoolAndVfx.showEmotionBubble(npc, '!', durationMs); }
 
   public showEmotionBubble(
     npc: GridEntity,

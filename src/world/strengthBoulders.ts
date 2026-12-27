@@ -23,6 +23,31 @@ import { ModernHMHandler } from './ModernHMHandler';
 /** The original's BIKEFLAGS_STRENGTH_ACTIVE_F bit. Kept in storyFlags so it is saved with the game. */
 export const STRENGTH_ACTIVE_FLAG = 'BIKEFLAGS_STRENGTH_ACTIVE';
 
+/**
+ * Original pokecrystal timing & dust constants:
+ * - MovementFunction_Strength calls InitStep with `or 0` (slow step vector: 16 frames @ 1 px/frame,
+ *   vs normal walk: 8 frames @ 2 px/frame).
+ * - MovementFunction_BoulderDust sets duration = (boulderDuration + 1) * 2 = 34 frames.
+ * - SetFacingBoulderDust toggles FACING_BOULDER_DUST_1 / FACING_BOULDER_DUST_2 every 2 frames (`and 2`).
+ */
+export const STRENGTH_BOULDER_STEP_FRAMES = 16;
+export const STRENGTH_DUST_FRAMES = 2 * (STRENGTH_BOULDER_STEP_FRAMES + 1);
+export const STRENGTH_DUST_ANIM_INTERVAL_FRAMES = 2;
+export const STRENGTH_BOULDER_SLIDE_TIME = GridPhysics.BASE_TRAVERSAL_TIME * 2;
+export const STRENGTH_DUST_LIFETIME =
+  STRENGTH_BOULDER_SLIDE_TIME * (STRENGTH_DUST_FRAMES / STRENGTH_BOULDER_STEP_FRAMES);
+
+/** Original MovementFunction_BoulderDust .dust_coords in GB pixels (16 px per tile). */
+export const STRENGTH_DUST_OFFSETS: Readonly<Record<Direction, { x: number; y: number }>> = {
+  DOWN: { x: 0, y: -4 },
+  UP: { x: 0, y: 8 },
+  LEFT: { x: 6, y: 2 },
+  RIGHT: { x: -6, y: 2 },
+};
+
+export type BoulderPushResult = 'PUSHED' | 'WAITING' | 'BLOCKED' | 'NOT_BOULDER';
+export type BoulderDustSpawnCallback = (boulder: GridEntity, direction: Direction) => void;
+
 export const ASK_STRENGTH_TEXT = [
   'A POKéMON may be able to move this.',
   'Want to use STRENGTH?',
@@ -189,6 +214,68 @@ export function useStrengthFromParty(
 
 /**
  * Attempts to start pushing a standing Strength boulder when the player walks into (nextX, nextY).
+ * Matches MovementFunction_Strength: plays SFX_STRENGTH and spawns boulder dust only if movable.
+ * Zero allocations when Strength is inactive or no boulder is at (nextX, nextY).
+ */
+export function resolveBoulderPushStep(
+  nextX: number,
+  nextY: number,
+  dx: number,
+  dy: number,
+  direction: Direction,
+  currentMap: MapData,
+  activeNpcs: readonly GridEntity[],
+  storyFlags: ReadonlySet<string>,
+  getTileType: TileTypeLookup,
+  isWalkable: (x: number, y: number) => boolean,
+  onDustSpawn?: BoulderDustSpawnCallback
+): { result: BoulderPushResult; boulder: GridEntity | null } {
+  if (!isStrengthActive(storyFlags)) return { result: 'NOT_BOULDER', boulder: null };
+
+  let boulder: GridEntity | null = null;
+  for (let i = 0; i < activeNpcs.length; i++) {
+    const npc = activeNpcs[i];
+    if (npc.x === nextX && npc.y === nextY && isStrengthBoulder(npc)) {
+      boulder = npc;
+      break;
+    }
+  }
+  if (!boulder) return { result: 'NOT_BOULDER', boulder: null };
+  if (boulder.isMoving) return { result: 'WAITING', boulder };
+
+  const destX = boulder.x + dx;
+  const destY = boulder.y + dy;
+  if (destX < 0 || destY < 0 || destX >= currentMap.width || destY >= currentMap.height) {
+    return { result: 'BLOCKED', boulder };
+  }
+  if (!isWalkable(destX, destY)) return { result: 'BLOCKED', boulder };
+  if (GridPhysics.isStepWalled(boulder.x, boulder.y, dx, dy, getTileType)) {
+    return { result: 'BLOCKED', boulder };
+  }
+
+  for (let i = 0; i < activeNpcs.length; i++) {
+    const other = activeNpcs[i];
+    if (other === boulder || other.id === boulder.id) continue;
+    const ox = other.isMoving ? other.targetX : other.x;
+    const oy = other.isMoving ? other.targetY : other.y;
+    if ((other.x === destX && other.y === destY) || (ox === destX && oy === destY)) {
+      return { result: 'BLOCKED', boulder };
+    }
+  }
+
+  boulder.direction = direction;
+  boulder.isMoving = true;
+  boulder.isJumping = false;
+  boulder.targetX = destX;
+  boulder.targetY = destY;
+  boulder.progress = 0;
+  BattleAudio.playOverworldSound('STRENGTH');
+  onDustSpawn?.(boulder, direction);
+  return { result: 'PUSHED', boulder };
+}
+
+/**
+ * Attempts to start pushing a standing Strength boulder when the player walks into (nextX, nextY).
  * Zero allocations when Strength is inactive or no boulder is at (nextX, nextY).
  */
 export function tryStartBoulderPush(
@@ -201,46 +288,23 @@ export function tryStartBoulderPush(
   activeNpcs: readonly GridEntity[],
   storyFlags: ReadonlySet<string>,
   getTileType: TileTypeLookup,
-  isWalkable: (x: number, y: number) => boolean
+  isWalkable: (x: number, y: number) => boolean,
+  onDustSpawn?: BoulderDustSpawnCallback
 ): GridEntity | null {
-  if (!isStrengthActive(storyFlags)) return null;
-
-  let boulder: GridEntity | null = null;
-  for (let i = 0; i < activeNpcs.length; i++) {
-    const npc = activeNpcs[i];
-    if (npc.x === nextX && npc.y === nextY && isStrengthBoulder(npc)) {
-      boulder = npc;
-      break;
-    }
-  }
-  if (!boulder || boulder.isMoving) return null;
-
-  const destX = boulder.x + dx;
-  const destY = boulder.y + dy;
-  if (destX < 0 || destY < 0 || destX >= currentMap.width || destY >= currentMap.height) {
-    return null;
-  }
-  if (!isWalkable(destX, destY)) return null;
-  if (GridPhysics.isStepWalled(boulder.x, boulder.y, dx, dy, getTileType)) return null;
-
-  for (let i = 0; i < activeNpcs.length; i++) {
-    const other = activeNpcs[i];
-    if (other === boulder || other.id === boulder.id) continue;
-    const ox = other.isMoving ? other.targetX : other.x;
-    const oy = other.isMoving ? other.targetY : other.y;
-    if ((other.x === destX && other.y === destY) || (ox === destX && oy === destY)) {
-      return null;
-    }
-  }
-
-  boulder.direction = direction;
-  boulder.isMoving = true;
-  boulder.isJumping = false;
-  boulder.targetX = destX;
-  boulder.targetY = destY;
-  boulder.progress = 0;
-  BattleAudio.playOverworldSound('RUSTLE');
-  return boulder;
+  const { result, boulder } = resolveBoulderPushStep(
+    nextX,
+    nextY,
+    dx,
+    dy,
+    direction,
+    currentMap,
+    activeNpcs,
+    storyFlags,
+    getTileType,
+    isWalkable,
+    onDustSpawn
+  );
+  return result === 'PUSHED' ? boulder : null;
 }
 
 export interface BoulderStepContext {
@@ -268,7 +332,7 @@ export function stepMovingBoulders(
     const npc = activeNpcs[i];
     if (!npc.isMoving || !isStrengthBoulder(npc)) continue;
 
-    npc.progress += dt / GridPhysics.BASE_TRAVERSAL_TIME;
+    npc.progress += dt / STRENGTH_BOULDER_SLIDE_TIME;
     if (npc.progress >= 1.0) {
       npc.x = npc.targetX;
       npc.y = npc.targetY;

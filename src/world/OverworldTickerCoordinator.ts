@@ -31,7 +31,7 @@ import { applyPoisonStep, getPoisonFaintText, getPoisonWhiteoutPages } from '../
 import { getCaveLighting } from './caveLighting';
 import { getRadioEncounterMultiplier } from './radio/radioEffects';
 import { isBurnedTower1FWarpActive } from './burnedTower';
-import { isStrengthBoulder, stepMovingBoulders, tryStartBoulderPush } from './strengthBoulders';
+import { isStrengthBoulder, resolveBoulderPushStep, stepMovingBoulders } from './strengthBoulders';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -561,8 +561,8 @@ export class OverworldTickerCoordinator {
           this.handlePlayerBump();
         },
         currentMap
-          ? (_entity, nextX, nextY, dx, dy) =>
-              tryStartBoulderPush(
+          ? (_entity, nextX, nextY, dx, dy) => {
+              const { result } = resolveBoulderPushStep(
                 nextX,
                 nextY,
                 dx,
@@ -572,8 +572,11 @@ export class OverworldTickerCoordinator {
                 activeNpcs,
                 storyFlags,
                 mapManager.getTileType,
-                (x, y) => this.isTileWalkableForPlayer(x, y, mapManager, overworldItemManager, storyFlags)
-              ) !== null
+                (x, y) => this.isTileWalkableForPlayer(x, y, mapManager, overworldItemManager, storyFlags),
+                (boulder, dir) => overworldRenderer?.spawnBoulderDust?.(boulder, dir)
+              );
+              return result === 'NOT_BOULDER' ? false : 'WAIT';
+            }
           : undefined
       );
 

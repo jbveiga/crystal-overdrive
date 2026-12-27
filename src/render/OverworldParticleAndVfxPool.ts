@@ -8,7 +8,14 @@
  */
 
 import { Application, Container, Graphics, Text, TextStyle, Sprite, Texture } from 'pixi.js';
+import type { Direction } from '../types/game';
 import type { GridEntity } from '../world/GridPhysics';
+import {
+  STRENGTH_DUST_ANIM_INTERVAL_FRAMES,
+  STRENGTH_DUST_FRAMES,
+  STRENGTH_DUST_LIFETIME,
+  STRENGTH_DUST_OFFSETS,
+} from '../world/strengthBoulders';
 import { GraphicParticlePool } from './GraphicParticlePool';
 
 export interface GrassParticle {
@@ -19,6 +26,16 @@ export interface GrassParticle {
   maxLife: number;
 }
 
+interface BoulderDustEffect {
+  graphic: Graphics;
+  boulder: GridEntity;
+  offsetX: number;
+  offsetY: number;
+  life: number;
+  maxLife: number;
+  frame: number;
+}
+
 export class OverworldParticleAndVfxPool {
   private app!: Application;
   private foregroundContainer!: Container;
@@ -26,6 +43,7 @@ export class OverworldParticleAndVfxPool {
   private fadeOverlay!: Graphics;
   private exclamationContainer: Container | null = null;
   private grassParticles: GrassParticle[] = [];
+  private boulderDustEffects: BoulderDustEffect[] = [];
   private particlePool: GraphicParticlePool = new GraphicParticlePool(24);
   private tileSize: number;
 
@@ -274,6 +292,64 @@ export class OverworldParticleAndVfxPool {
     }
   }
 
+  /**
+   * Draws one frame of the 2-frame Strength boulder dust puff (emote palette, 4 corners).
+   * Frame 0: compact billowing puffs; Frame 1: slightly expanded dispersing puffs.
+   */
+  private drawBoulderDustFrame(g: Graphics, frame: number): void {
+    g.clear();
+    const s = this.tileSize / 16; // 4px per GB pixel at tileSize=64
+    const fillOuter = frame === 0 ? 0xf8fafc : 0xe2e8f0;
+    const fillInner = frame === 0 ? 0xcbd5e1 : 0x94a3b8;
+    const spread = frame === 0 ? 4 * s : 5.2 * s;
+    const r = frame === 0 ? 2.4 * s : 2.1 * s;
+    const corners: ReadonlyArray<[number, number]> = [
+      [-spread, -spread * 0.85],
+      [spread, -spread * 0.85],
+      [-spread, spread * 0.85],
+      [spread, spread * 0.85],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const [cx, cy] = corners[i];
+      g.circle(cx, cy, r + 1.5).fill({ color: 0x334155, alpha: frame === 0 ? 0.55 : 0.35 });
+      g.circle(cx, cy, r).fill({ color: fillOuter });
+      g.circle(cx - r * 0.2, cy + r * 0.15, r * 0.55).fill({ color: fillInner });
+    }
+  }
+
+  /**
+   * Spawns an animated Strength boulder dust puff tracking the pushed boulder.
+   * Mirrors SpawnStrengthBoulderDust + MovementFunction_BoulderDust + StepFunction_TrackingObject.
+   */
+  public spawnBoulderDust(boulder: GridEntity, direction: Direction): void {
+    if (!this.foregroundContainer) return;
+    const gbOffset = STRENGTH_DUST_OFFSETS[direction];
+    const scale = this.tileSize / 16;
+    const offsetX = gbOffset.x * scale;
+    const offsetY = gbOffset.y * scale;
+
+    const graphic = new Graphics();
+    this.drawBoulderDustFrame(graphic, 0);
+    const wx = (boulder.renderX + (boulder.worldOffsetX || 0) + 0.5) * this.tileSize + offsetX;
+    const wy = (boulder.renderY + (boulder.worldOffsetY || 0) + 0.5) * this.tileSize + offsetY;
+    graphic.position.set(wx, wy);
+    this.foregroundContainer.addChild(graphic);
+
+    this.boulderDustEffects.push({
+      graphic,
+      boulder,
+      offsetX,
+      offsetY,
+      life: 0,
+      maxLife: STRENGTH_DUST_LIFETIME,
+      frame: 0,
+    });
+  }
+
+  public getActiveBoulderDustCount(): number {
+    return this.boulderDustEffects.length;
+  }
+
   public updateParticles(dt: number): void {
     // Update active grass flutter & cut slash particles using pre-allocated pool (zero GC churn)
     for (let i = this.grassParticles.length - 1; i >= 0; i--) {
@@ -291,6 +367,31 @@ export class OverworldParticleAndVfxPool {
         this.particlePool.release(p.graphic);
         this.grassParticles.splice(i, 1);
       }
+    }
+
+    // Update active Strength boulder dust puffs (tracking boulder sprite, 2-frame toggle every 2 GB frames)
+    for (let i = this.boulderDustEffects.length - 1; i >= 0; i--) {
+      const d = this.boulderDustEffects[i];
+      d.life += dt;
+      if (d.life >= d.maxLife) {
+        if (d.graphic.parent) {
+          d.graphic.parent.removeChild(d.graphic);
+        }
+        d.graphic.destroy();
+        this.boulderDustEffects.splice(i, 1);
+        continue;
+      }
+      const wx = (d.boulder.renderX + (d.boulder.worldOffsetX || 0) + 0.5) * this.tileSize + d.offsetX;
+      const wy = (d.boulder.renderY + (d.boulder.worldOffsetY || 0) + 0.5) * this.tileSize + d.offsetY;
+      d.graphic.position.set(wx, wy);
+
+      const gbFrame = Math.floor((d.life / d.maxLife) * STRENGTH_DUST_FRAMES);
+      const nextFrame = (gbFrame & STRENGTH_DUST_ANIM_INTERVAL_FRAMES) === 0 ? 0 : 1;
+      if (nextFrame !== d.frame) {
+        d.frame = nextFrame;
+        this.drawBoulderDustFrame(d.graphic, nextFrame);
+      }
+      d.graphic.alpha = d.life > d.maxLife * 0.7 ? Math.max(0, (d.maxLife - d.life) / (d.maxLife * 0.3)) : 1;
     }
   }
 

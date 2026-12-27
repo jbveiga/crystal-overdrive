@@ -2,6 +2,19 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Strength push animation, SFX & dust parity, 2026-12-27
+- Verified against vendored `scripts/pokecrystal_raw/` (`engine__overworld__player_movement.asm`, `engine__overworld__map_objects.asm`, `engine__overworld__map_object_action.asm`, `data__sprites__facings.asm`, `audio__sfx.asm` — last three copied from `.pokecrystal-ref/`).
+- **Fixed:**
+  - Added `'STRENGTH'` overworld SFX cue in `src/audio/battle/OverworldAndEnvironmentalAudio.ts` synthesized from `Sfx_Strength_Ch8` noise channel segments.
+  - Added authentic timing & dust offset constants in `src/world/strengthBoulders.ts`: `STRENGTH_BOULDER_STEP_FRAMES = 16` (`2 * BASE_TRAVERSAL_TIME = 0.48s` slow slide vs normal 8-frame walk), `STRENGTH_DUST_FRAMES = 34` (`2 * (16 + 1)`), `STRENGTH_DUST_ANIM_INTERVAL_FRAMES = 2`, `STRENGTH_DUST_OFFSETS` (`DOWN:(0,-4), UP:(0,8), LEFT:(6,2), RIGHT:(-6,2)` GB px).
+  - Updated `resolveBoulderPushStep` / `tryStartBoulderPush` to play `'STRENGTH'` (not `'RUSTLE'`) and invoke `onDustSpawn` only when movable; silent with no dust when blocked.
+  - Updated `src/world/GridPhysics.ts` (`StepBlockedCallback` now returns `boolean | 'WAIT'`) and removed the early-entry moving-boulder bypass so the player waits silently while the boulder slides and walks into the vacated tile only after the boulder stops.
+  - Added animated 2-frame boulder dust puff effect (`spawnBoulderDust`) in `src/render/OverworldParticleAndVfxPool.ts` and exposed it via `src/render/OverworldRenderer.ts`.
+  - Added `tests/world/strengthPushAnimation.test.ts` (21 tests, all passing).
+- **Still open:**
+  - (Resolved) `tests/world/strengthMechanicAuthentic.test.ts` assumed boulder and player move together in 0.24 s. The original (`MovementFunction_Strength` slow step vector, `.CheckStrengthBoulder` `.no_bump`) slides 16 frames while the player holds still, so 3 timing spots were updated to match.
+  - **Live browser screenshot sequence:** Not captured in this run (implementer is prohibited from starting servers).
+
 ## Live browser playthrough with workarounds (Stage 22 Hive Badge reached; Stage 23 game blocker found), 2026-12-27
 - Added playthrough-only workarounds strictly in `scripts/` (zero shipped game code changes):
   - `scripts/playthrough-workarounds.cjs`: save-write party/level boost via the real Start Menu `SAVE` → `#confirm-save-yes-btn` flow followed by `localStorage` (`crystal-overdrive-save`) mutation + reload + real `CONTINUE` keypresses; per-badge `CHECKPOINT_LEVELS` (`post_starter` Lv.20, `zephyr_badge` Lv.25, `hive_badge` Lv.32, `plain_badge` Lv.38, up to `red` Lv.100); `isWildBattle(dbg)` detection so wild encounters use the real RUN command (`r`). Base stats for Cyndaquil/Quilava/Typhlosion verified against `scripts/pokecrystal_raw/data__pokemon__base_stats__{cyndaquil,quilava,typhlosion}.asm`.

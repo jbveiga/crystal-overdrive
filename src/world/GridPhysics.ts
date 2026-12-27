@@ -346,7 +346,13 @@ export type TileTypeLookup = ((x: number, y: number) => number) & {
 export type TileEnteredCallback = (entity: GridEntity, coord: TileCoord, tileType: number) => void;
 export type LedgeJumpCallback = (entity: GridEntity) => void;
 export type CollisionBumpCallback = (entity: GridEntity) => void;
-export type StepBlockedCallback = (entity: GridEntity, nextX: number, nextY: number, dx: number, dy: number) => boolean;
+export type StepBlockedCallback = (
+  entity: GridEntity,
+  nextX: number,
+  nextY: number,
+  dx: number,
+  dy: number
+) => boolean | 'WAIT';
 
 export class GridPhysics {
   public static readonly BASE_TRAVERSAL_TIME: number = 0.24; // 0.24 seconds per tile at 1x speed
@@ -389,10 +395,7 @@ export class GridPhysics {
     for (let i = 0; i < obstacles.length; i++) {
       const other = obstacles[i];
       if (other === self || other.id === self.id) continue;
-      if (other.x === x && other.y === y) {
-        if (self.isPlayer && other.isMoving && other.spriteType === 'boulder') continue;
-        return true;
-      }
+      if (other.x === x && other.y === y) return true;
       if (other.isMoving && other.targetX === x && other.targetY === y) return true;
     }
     return false;
@@ -540,12 +543,19 @@ export class GridPhysics {
           isWalkable(nextX, nextY) &&
           !this.isStepWalled(entity.x, entity.y, delta.dx, delta.dy, getTileType);
         const occupied = tileClear && this.isTileOccupiedByEntities(nextX, nextY, entity, obstacles);
-        if (tileClear && (!occupied || (entity.isPlayer && onTryStepBlocked?.(entity, nextX, nextY, delta.dx, delta.dy)))) {
+        const blockedRes =
+          tileClear && occupied && entity.isPlayer
+            ? onTryStepBlocked?.(entity, nextX, nextY, delta.dx, delta.dy)
+            : false;
+        if (tileClear && (!occupied || blockedRes === true)) {
           entity.isMoving = true;
           entity.isJumping = false;
           entity.targetX = nextX;
           entity.targetY = nextY;
           entity.progress = 0.0;
+        } else if (blockedRes === 'WAIT') {
+          // Silent wait (e.g. player pushing or waiting for a Strength boulder to stop sliding)
+          return;
         } else if (entity.isPlayer) {
           const hopDist = this.resolveLedgeHopDistance(
             entity,
@@ -609,11 +619,21 @@ export class GridPhysics {
             isWalkable(nextX, nextY) &&
             !this.isStepWalled(entity.x, entity.y, delta.dx, delta.dy, getTileType);
           const contOccupied = contClear && this.isTileOccupiedByEntities(nextX, nextY, entity, obstacles);
-          if (contClear && (!contOccupied || (entity.isPlayer && onTryStepBlocked?.(entity, nextX, nextY, delta.dx, delta.dy)))) {
+          const contBlockedRes =
+            contClear && contOccupied && entity.isPlayer
+              ? onTryStepBlocked?.(entity, nextX, nextY, delta.dx, delta.dy)
+              : false;
+          if (contClear && (!contOccupied || contBlockedRes === true)) {
             entity.targetX = nextX;
             entity.targetY = nextY;
             entity.isJumping = false;
             entity.progress = overflow;
+          } else if (contBlockedRes === 'WAIT') {
+            // Silent wait (e.g. Strength boulder started sliding or is still moving)
+            entity.isMoving = false;
+            entity.isJumping = false;
+            entity.progress = 0.0;
+            break;
           } else if (entity.isPlayer) {
             const hopDist = this.resolveLedgeHopDistance(
               entity,
