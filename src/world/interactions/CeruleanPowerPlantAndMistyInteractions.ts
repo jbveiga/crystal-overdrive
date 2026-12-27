@@ -12,6 +12,8 @@
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import type { GridEntity } from '../GridPhysics';
+import { mistyWalksAway } from '../Route25MistyDate';
+import { walkOffThenRemove } from '../CutsceneWalkOff';
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/worldContext';
 
 function resolveTrainerInstances(npc: GridEntity, ctx: NpcInteractionContext, fallback: any[]): any[] {
@@ -196,12 +198,11 @@ export function handleCeruleanGymGrunt(
     '🚀 ROCKET GRUNT',
     () => {
       ctx.storyFlags.add('EVENT_MET_ROCKET_GRUNT_AT_CERULEAN_GYM');
-      if (ctx.npcsByMap.cerulean_gym) {
-        ctx.npcsByMap.cerulean_gym = ctx.npcsByMap.cerulean_gym.filter((n) => n.id !== gruntNpc.id);
-      }
-      const currentMap = ctx.mapManager.getCurrentMap();
-      if (currentMap) {
-        ctx.renderMap?.(currentMap);
+      // CeruleanGymGruntRunsOutMovement: big_step RIGHT, big_step DOWN, then `disappear`.
+      if (ctx.npcsByMap?.cerulean_gym) {
+        void walkOffThenRemove(ctx, 'cerulean_gym', [{ npc: gruntNpc, steps: ['RIGHT', 'DOWN'] }]).then(() =>
+          BattleAudio.playOverworldSound('DOOR_EXIT'),
+        );
       }
       BattleAudio.playOverworldSound('FANFARE');
       ctx.showToast('🚀 Shady Rocket Grunt fled Cerulean Gym north towards Route 24!');
@@ -308,14 +309,9 @@ export function handleCeruleanCapeMistyDate(
       ctx.storyFlags.add('EVENT_MET_MISTY_AT_CERULEAN_CAPE');
       ctx.storyFlags.add('misty_returned_to_gym');
 
-      if (ctx.npcsByMap.route_25) {
-        ctx.npcsByMap.route_25 = ctx.npcsByMap.route_25.filter(
-          (n) => n.id !== 'route_25_misty' && n.id !== 'route_25_misty_date'
-        );
-      }
-      const mapNow = ctx.mapManager.getCurrentMap();
-      if (mapNow) {
-        ctx.renderMap?.(mapNow);
+      // The original walks Misty away (LEFT x5) before `disappear`; the boyfriend runs off too.
+      if (ctx.npcsByMap?.route_25) {
+        void mistyWalksAway(ctx, _mistyNpc, { x: ctx.player.x, y: ctx.player.y });
       }
       BattleAudio.playOverworldSound('FANFARE');
       ctx.showToast('💧 Gym Leader Misty returned to Cerulean Gym!');
