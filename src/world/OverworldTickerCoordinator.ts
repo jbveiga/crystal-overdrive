@@ -437,7 +437,7 @@ export class OverworldTickerCoordinator {
                 const isOdd = Boolean(p.isOddEgg);
                 const hatchSpecies = p.speciesId || (isOdd ? 'pichu' : 'togepi');
                 const existingMoves = Array.isArray(p.moves)
-                  ? p.moves.map((m) => m.moveId).filter((id): id is string => Boolean(id))
+                  ? p.moves.map((m: { moveId?: string }) => m.moveId).filter((id: string | undefined): id is string => Boolean(id))
                   : [];
                 const movesToSet =
                   existingMoves.length > 0

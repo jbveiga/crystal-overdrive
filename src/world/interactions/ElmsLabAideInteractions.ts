@@ -43,8 +43,10 @@ function finishAideGivePotion(
   schedule?: ScriptedWalkScheduler
 ): void {
   const { inventory } = ctx;
-  if (!inventory.items) inventory.items = {};
-  inventory.items['potion'] = (inventory.items['potion'] || 0) + 1;
+  if (inventory) {
+    if (!inventory.items) inventory.items = {};
+    inventory.items['potion'] = (inventory.items['potion'] || 0) + 1;
+  }
   BattleAudio.playOverworldSound('KEY_ITEM');
   ctx.player.direction = 'DOWN';
 

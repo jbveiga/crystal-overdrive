@@ -40,7 +40,7 @@ export function prepareEscapeRope(ctx: OverworldTransitionContext): (() => void)
       ctx.storyFlags.add('EVENT_WALL_OPENED_IN_KABUTO_CHAMBER');
       ctx.storyFlags.add('ruins_kabuto_vault_opened');
     }
-    ctx.overworldHUD.showToast(`${ctx.playerName} used an ESCAPE ROPE!`);
+    ctx.overworldHUD.showToast?.(`${ctx.playerName} used an ESCAPE ROPE!`);
     void OverworldWarpAndMapTransitionController.executeWarpTransition(
       ctx,
       {

@@ -364,7 +364,7 @@ export class PokedexModalRenderer {
     });
 
     // Delegated Arrow/Home/End keyboard navigation across visible roster rows
-    const rosterList = this.pokedexModal.querySelector('#dex-roster-list');
+    const rosterList = this.pokedexModal.querySelector<HTMLElement>('#dex-roster-list');
     rosterList?.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       const key = e.key || e.code;

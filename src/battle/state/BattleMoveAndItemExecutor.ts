@@ -720,7 +720,7 @@ export function executeMove({
       attacker, defender, move, events,
       appliedDamage: dmgOutcome.appliedDamage,
       endured: dmgOutcome.endured,
-      focusBandTriggered: dmgOutcome.focusBandTriggered,
+      focusBandTriggered: dmgOutcome.focusBandTriggered === true,
       isCritical: result.isCritical,
       effectiveness: result.effectiveness,
       attackerVolatile, defenderVolatile, onPayDay,
