@@ -15,6 +15,7 @@ export interface GeneratedNpc {
   counter?: boolean;
   trainerId?: string;
   trainerName?: string;
+  trainerClass?: string;
   vision?: number;
   challenge?: string[];
   team?: { speciesId: string; level: number; moves?: string[] }[];

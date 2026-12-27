@@ -37,6 +37,7 @@ function swimmer(
       movementType,
       action: 'TRAINER_BATTLE',
       trainerId: id,
+      trainerClass: gender === 'm' ? 'SWIMMERM' : 'SWIMMERF',
       trainerName: `Swimmer ${name}`,
       visionRange,
       challengePages: seen,

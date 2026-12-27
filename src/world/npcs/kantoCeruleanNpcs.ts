@@ -73,6 +73,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'CERULEAN_GYM_TRAINER',
         trainerId: 'cerulean_gym_diana',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Diana',
         visionRange: 3,
         challengePages: ["DIANA: Let's battle in the water!"],
@@ -83,6 +84,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'CERULEAN_GYM_TRAINER',
         trainerId: 'cerulean_gym_briana',
+        trainerClass: 'SWIMMERF',
         trainerName: 'Swimmer Briana',
         visionRange: 1,
         challengePages: ["BRIANA: Don't let my swimming unnerve you!"],
@@ -96,6 +98,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'CERULEAN_GYM_TRAINER',
         trainerId: 'cerulean_gym_parker',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Parker',
         visionRange: 3,
         challengePages: ["PARKER: Glub! I'm first, come and get me!"],

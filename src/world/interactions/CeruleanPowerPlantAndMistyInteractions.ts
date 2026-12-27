@@ -419,6 +419,8 @@ export function handleCeruleanGymTrainer(
       if (instances.length === 0) return;
       ctx.triggerBattle(instances[0], {
         isTrainer: true,
+        trainerId: trainerNpc.trainerId,
+        trainerClass: trainerNpc.trainerClass,
         trainerName: trainerNpc.trainerName || trainerNpc.speaker,
         trainerTeam: instances,
         onBattleEnd: (res?: any) => {
