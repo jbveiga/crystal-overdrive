@@ -261,8 +261,15 @@ export function resolveWarpTransition(
   } else if (isCave) {
     landingFacing = 'DOWN';
   } else if (isExitingToOverworld) {
-    // Cardinal Doorstep Landings for Gatehouses & Buildings:
-    if (warp.y <= 1) {
+    // Fast Ship LeaveShipScript (`maps__VermilionPort.asm`, `maps__OlivinePort.asm`)
+    // spawns on the ship door (`(7,17)` / `(7,23)`) and animates 1 step UP onto the pier.
+    const isFastShipDisembark =
+      currentMap.id === 'fast_ship_1f' &&
+      (warp.targetMapId === 'vermilion_port' || warp.targetMapId === 'olivine_port');
+    if (isFastShipDisembark) {
+      landingFacing = 'UP';
+    } else if (warp.y <= 1) {
+      // Cardinal Doorstep Landings for Gatehouses & Buildings:
       landingFacing = 'UP';
       const isDoorTile = targetMap
         ? targetMap.warps?.some((w) => w.x === warp.targetX && w.y === warp.targetY) ?? true

@@ -2,7 +2,7 @@
  * @fileoverview FastShipAndVermilionInteractions domain module implementation.
  * @module world/interactions/FastShipAndVermilionInteractions
  * @role S.S. Aqua Fast Ship & Vermilion City Interactions Component
- * @exports getFastShipAndVermilionInteractions, handlePortSailorGuard, handleFastShipSailorExit, handleFastShipCabinRest, handleFastShipGrandpa, handleFastShipGranddaughter, handleFastShipCaptain, handleVermilionPortSailor, handleSleepingSnorlax, evaluateFastShipWarp
+ * @exports getFastShipAndVermilionInteractions, handlePortSailorGuard, handleFastShipSailorExit, handleFastShipCabinRest, handleFastShipGrandpa, handleFastShipGranddaughter, handleFastShipCaptain, handleVermilionPortSailor, handleSleepingSnorlax, evaluateFastShipWarp, runPortLeaveShipScript, PORT_LEAVE_SHIP_FLAGS
  * @layer world
  * @sections L1-35: Micro-Header & Imports | L36-95: Port Guard & Sailor Exit | L96-180: Cabin Rest & Grandpa Quest | L181-255: Vermilion Lore & Snorlax | L256-340: Dynamic Warp Gate Evaluator & Registrations
  */
@@ -11,6 +11,8 @@ import type {
   NpcInteractionHandler,
   NpcInteractionRegistration,
 } from '../../types/gameContext';
+import type { GridEntity } from '../GridPhysics';
+import { ScriptedWalk, type ScriptedWalkScheduler } from '../ScriptedWalk';
 import { BattleAudio } from '../../audio/BattleAudio';
 
 /**
@@ -371,18 +373,20 @@ export function evaluateFastShipWarp(
       };
     }
 
-    // Set destination and flip state for next voyage
+    // Set destination and flip state for next voyage.
+    // Land on the ship door (`maps__FastShip1F.asm:73,86`); the port's LeaveShipScript
+    // walks the player one step UP onto the pier (`(7, 16)` / `(7, 22)`).
     if (boundToOlivine) {
       warp.targetMapId = 'olivine_port';
       warp.targetX = 7;
-      warp.targetY = 22;
+      warp.targetY = 23;
       storyFlags.delete('fast_ship_arrived_olivine');
       storyFlags.delete('ship_bound_olivine');
       storyFlags.add('ship_bound_vermilion');
     } else {
       warp.targetMapId = 'vermilion_port';
       warp.targetX = 7;
-      warp.targetY = 16;
+      warp.targetY = 17;
       storyFlags.delete('fast_ship_arrived_vermilion');
       storyFlags.delete('EVENT_FAST_SHIP_ARRIVED_VERMILION');
       storyFlags.delete('ship_bound_vermilion');
@@ -423,6 +427,64 @@ export function evaluateFastShipWarp(
   }
 
   return { blocked: false };
+}
+
+export const PORT_LEAVE_SHIP_FLAGS = {
+  vermilion: [
+    'EVENT_FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN_TWIN_1',
+    'EVENT_FAST_SHIP_CABINS_SE_SSE_GENTLEMAN',
+    'EVENT_FAST_SHIP_PASSENGERS_FIRST_TRIP',
+    'EVENT_FAST_SHIP_FIRST_TIME',
+    'EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1',
+  ],
+  olivine: [
+    'EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1',
+  ],
+} as const;
+
+/**
+ * Runs `VermilionPortLeaveShipScript` (`maps__VermilionPort.asm`) or
+ * `OlivinePortLeaveShipScript` (`maps__OlivinePort.asm`):
+ * walks the player one step UP from the ship door (`(7,17)` / `(7,23)`)
+ * onto the pier (`(7,16)` / `(7,22)`) and applies the canonical arrival flags.
+ */
+export function runPortLeaveShipScript(
+  targetMapId: string,
+  ctx: {
+    player: GridEntity;
+    mapManager: { isWalkableInBounds?: (x: number, y: number) => boolean; isWalkable?: (x: number, y: number) => boolean };
+    storyFlags: Set<string>;
+    setCutsceneLocked?: (locked: boolean) => void;
+    gameClock?: { playerSpeed?: number };
+    saveCurrentGame?: () => void | Promise<void>;
+  },
+  options?: { schedule?: ScriptedWalkScheduler }
+): Promise<boolean> | null {
+  if (targetMapId !== 'vermilion_port' && targetMapId !== 'olivine_port') return null;
+  const isVermilion = targetMapId === 'vermilion_port';
+  const flagsToAdd = isVermilion ? PORT_LEAVE_SHIP_FLAGS.vermilion : PORT_LEAVE_SHIP_FLAGS.olivine;
+  const isWalkable = ScriptedWalk.createWalkabilityCheck(ctx.mapManager);
+
+  return ScriptedWalk.withCutsceneLock(
+    (locked) => ctx.setCutsceneLocked?.(locked),
+    ctx.player,
+    async () => {
+      const walked = await ScriptedWalk.walkPath(ctx.player, ['UP'], {
+        speed: ctx.gameClock?.playerSpeed,
+        isWalkable,
+        endDirection: 'UP',
+        schedule: options?.schedule,
+      });
+      for (const flag of flagsToAdd) {
+        ctx.storyFlags.add(flag);
+      }
+      if (isVermilion) {
+        ctx.storyFlags.delete('EVENT_OLIVINE_PORT_PASSAGE_POKEFAN_M');
+      }
+      void ctx.saveCurrentGame?.();
+      return walked;
+    }
+  );
 }
 
 /**

@@ -18,7 +18,7 @@ import { tryMomBuyItem } from '../core/bankOfMom';
 import { BILLS_GRANDPA_FLAGS } from './interactions/BillsGrandpaInteractions';
 import { BattleAudio } from '../audio/BattleAudio';
 import { checkHasAllJohtoBadges } from './interactions/VictoryRoadGateInteractions';
-import { evaluateFastShipWarp } from './interactions/FastShipAndVermilionInteractions';
+import { evaluateFastShipWarp, runPortLeaveShipScript } from './interactions/FastShipAndVermilionInteractions';
 import type { OverworldTransitionContext } from '../types/gameContext';
 import { evaluateWarpProgressionGuards } from './OverworldWarpProgressionGuards';
 import { TwoPointWarpLinkRegistry } from './map/TwoPointWarpLinkRegistry';
@@ -496,6 +496,23 @@ export class OverworldWarpAndMapTransitionController {
         // Clear temporary per-map-reload flag for Bill's Grandpa when leaving/re-entering
         if (previousMapId === 'bills_house' && transitionConfig.targetMapId !== 'bills_house') {
           storyFlags.delete(BILLS_GRANDPA_FLAGS.justShowedTemp);
+        }
+        // Clear temporary per-map-reload flag for ports when leaving/re-entering
+        if (
+          (previousMapId === 'vermilion_port' || previousMapId === 'olivine_port') &&
+          transitionConfig.targetMapId !== previousMapId
+        ) {
+          storyFlags.delete('EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1');
+        }
+
+        // maps/VermilionPort.asm & maps/OlivinePort.asm LeaveShipScript:
+        // disembarking from fast_ship_1f lands on the door and walks 1 step UP onto the pier.
+        if (
+          previousMapId === 'fast_ship_1f' &&
+          (transitionConfig.targetMapId === 'vermilion_port' || transitionConfig.targetMapId === 'olivine_port')
+        ) {
+          void runPortLeaveShipScript(transitionConfig.targetMapId, ctx);
+          return;
         }
 
         // maps/MountMoon.asm scene 0: the rival battle starts on entry until it is won.
