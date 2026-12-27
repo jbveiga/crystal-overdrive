@@ -2,6 +2,22 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Cutscene actor visibility & walk-away parity (scoped maps), 2026-12-27
+- Audited all 47 `scripts/pokecrystal_raw/maps__*.asm` files for New Bark Town, Cherrygrove, Elm's Lab, Violet City, Sprout Tower, Ilex Forest, Kurt's House, Routes 29–36, Goldenrod City/Underground, Radio Tower, and Team Rocket Base.
+- **Fixed:**
+  - `elms_lab` Police Officer (`EarlyJohtoQuestInteractions.ts`, `maps__ElmsLab.asm` `CopScript`): stays visible during closing dialogue, then walks `DOWN × 5` (`OfficerLeavesMovement`) via `ScriptedWalk.walkPath` before setting `EVENT_RIVAL_NAMED` and removing the entity.
+  - `kurts_house` Kurt (`VioletAndAzaleaServiceInteractions.ts`, `maps__KurtsHouse.asm` `Kurt1`): stays visible during dialogue, then walks `DOWN × 5` (`KurtsHouseKurtExitHouseMovement`) or `RIGHT, DOWN × 5` (`KurtsHouseKurtGoAroundPlayerThenExitHouseMovement`) onto the doorway warp tile before setting `EVENT_KURT_LEFT_FOR_WELL`.
+  - `cherrygrove_city` Rival (`StoryCutscenes.ts`, `maps__CherrygroveCity.asm`): spawns at `Math.min(39, player.x + 6)` (approaches `LEFT × 5` matching `CherrygroveCity_RivalWalksToYou`) and exits with the 8-step `LEFT×4, UP×2, LEFT×2` path (`CherrygroveCity_RivalExitsStageLeft`).
+  - `route_36` Suicune (`SuicuneAndBeastsCutscenes.ts`): clears static `route_36_suicune` when spawning `route36_suicune_cutscene` to eliminate duplicate sprites during the jump animation.
+  - Added `tests/world/cutsceneActorSequences.test.ts` (14 tests, reading `scripts/pokecrystal_raw/` directly with real map JSON collision grids and real `OverworldHUD` DOM clicks).
+  - Updated `tests/world/playthroughHarness.ts` `makeNpcCtx()` to include `schedule` matching `cutsceneCtx`.
+- **Existing tests contradicting original `.asm` (left unmodified, need written exception):**
+  - `tests/world/route36SuicuneAndPokemonIvs.test.ts:206-208` asserts Route 36 Suicune hops NORTH (`y=5`, `y=3`), contradicting `maps__Route36.asm` `Route36SuicuneMovement` (`fast_jump_step DOWN×3, RIGHT×3` from `(21,6)` to `(24,9)`). Kept old hop coordinates in `SuicuneAndBeastsCutscenes.ts` until that test exception is granted.
+  - `tests/world/route29CatchingTutorial.test.ts:257-258` asserts `r29_dude` teleports synchronously to `(52, y)` immediately on trigger (and back to `(50, 12)` on decline), contradicting `maps__Route29.asm` `DudeMovementData1a/2a` (`UP×4/3, RIGHT×2`) and `DudeMovementData1b/2b` (`LEFT×2, DOWN×4/3`). Left `Route29TutorialInteractions.ts` unchanged until that test exception is granted.
+- **Unscripted cutscenes in scoped maps (still dialogue/flag-only, not yet animated with `ScriptedWalk`):**
+  - `violet_city` Earl (`VioletCityEarlScript`), `sprout_tower_3f` Rival (`SproutTower3FRivalScene`), `route_34` Day-Care Man (`DayCareManScript_Outside`), `route_36` Floria (`Route36FloriaScript`), `ilex_forest` Celebi shrine Kurt (`IlexForestShrineScript`), `radio_tower_5f` Director walk-in/walk-out (`RadioTower5FRocketBossScript`), `team_rocket_base_b2f/b3f` Lance/Ariana/Petrel/Rival sequences, `goldenrod_city` Move Tutor, `goldenrod_gym` Whitney cry lass (`BridgetWalksUpMovement`/`Away`), `goldenrod_pokecenter_1f` GS Ball receptionist, `goldenrod_underground_switch_room_entrances` Rival.
+- **Still open:** Live browser screenshot verification of the 3 fixed cutscenes (implementer is prohibited from starting servers).
+
 ## Strength push animation, SFX & dust parity, 2026-12-27
 - Verified against vendored `scripts/pokecrystal_raw/` (`engine__overworld__player_movement.asm`, `engine__overworld__map_objects.asm`, `engine__overworld__map_object_action.asm`, `data__sprites__facings.asm`, `audio__sfx.asm` — last three copied from `.pokecrystal-ref/`).
 - **Fixed:**
