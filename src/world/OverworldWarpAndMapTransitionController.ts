@@ -28,6 +28,7 @@ import { applyBlackthornGymBridges } from './blackthornGymBridges';
 import { openRadioTowerShutter } from './radioTowerShutter';
 import { applyTohjoFallsWaterfallGate } from './tohjoFalls';
 import { applyUndergroundSwitchDoors } from './undergroundSwitchDoors';
+import { isWhirlpoolCleared, isWhirlpoolTileName } from './whirlpools';
 import { ModernHMHandler } from './ModernHMHandler';
 import { syncMoveTutorPresence } from './interactions/MoveDeleterAndTutorInteractions';
 import {
@@ -117,10 +118,13 @@ export class OverworldWarpAndMapTransitionController {
       map.collisionGrid[12 * map.width + 14] = 0; map.collisionGrid[12 * map.width + 15] = 0;
       if (map.tileMap) { map.tileMap[12 * map.width + 14] = 'in_facility_01_26_26_01'; map.tileMap[12 * map.width + 15] = 'in_facility_01_26_26_01'; }
     }
-    if (map.id === 'route_41') {
-      const whirlpoolCoords = [[12, 17], [36, 19], [12, 37], [36, 45]];
-      for (const [wx, wy] of whirlpoolCoords) {
-        map.collisionGrid[wy * map.width + wx] = ctx.storyFlags.has(`whirlpool_cleared_${wx}_${wy}`) ? 3 : 1;
+    if (map.tileMap) {
+      for (let i = 0; i < map.tileMap.length; i++) {
+        if (isWhirlpoolTileName(map.tileMap[i])) {
+          const wx = i % map.width;
+          const wy = Math.floor(i / map.width);
+          map.collisionGrid[i] = isWhirlpoolCleared(map.id, wx, wy, ctx.storyFlags) ? 3 : 1;
+        }
       }
     }
     if (map.id === 'vermilion_gym') {

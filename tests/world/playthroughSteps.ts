@@ -6,6 +6,7 @@ import { expect } from 'vitest';
 import type { Direction } from '../../src/types/game';
 import { GridPhysics } from '../../src/world/GridPhysics';
 import { isCuttableTree } from '../../src/world/cutTrees';
+import { isWhirlpoolTileName } from '../../src/world/whirlpools';
 import { MapManager } from '../../src/world/MapManager';
 import { OverworldTickerCoordinator } from '../../src/world/OverworldTickerCoordinator';
 import { OverworldTrainerSightAndTourController } from '../../src/world/OverworldTrainerSightAndTourController';
@@ -22,6 +23,9 @@ export function place(h: Harness, mapId: string, x: number, y: number) {
   Object.assign(h.player, { x, y, gridX: x, gridY: y, targetX: x, targetY: y, renderX: x, renderY: y, direction: 'DOWN' });
   h.activeNpcCache.invalidateAll();
 }
+
+const isWhirlpool = (m: { width: number; tileMap?: string[] }, x: number, y: number) =>
+  isWhirlpoolTileName(m.tileMap?.[y * m.width + x]);
 
 /** BFS over land and water. Every trainer and item ball in the way stays solid. */
 export function findPath(h: Harness, isGoal: (x: number, y: number) => boolean): Direction[] | null {
@@ -41,7 +45,8 @@ export function findPath(h: Harness, isGoal: (x: number, y: number) => boolean):
       if (GridPhysics.isStepWalled(cur.x, cur.y, dx, dy, h.mapManager.getTileType)) continue;
       const tile = h.mapManager.getTileType(x, y);
       // Cut trees are part of the way: `follow` cuts them with the A press.
-      if (tile !== 0 && tile !== 2 && tile !== 3 && !isCuttableTree(m, x, y)) {
+      // Whirlpools are part of the way too: `follow` calms them with the A press (HM06).
+      if (tile !== 0 && tile !== 2 && tile !== 3 && !isCuttableTree(m, x, y) && !isWhirlpool(m, x, y)) {
         if (!GridPhysics.canJumpLedge(dir, tile)) continue;
         const hop = GridPhysics.resolveLedgeHopDistance(
           { ...h.player, x: cur.x, y: cur.y }, dir, dx, dy,
@@ -79,6 +84,11 @@ export async function follow(h: Harness, path: Direction[]) {
       h.player.direction = d;
       expect(FieldObstacleDispatcher.handleFieldAndBgInteraction(realItems(h.makeFieldCtx()), start, tx, ty), why(h)).toBe(true);
       expect(h.mapManager.isWalkable(tx, ty), `tree (${tx},${ty}) stands after CUT; ${why(h)}`).toBe(true);
+    }
+    if (!h.mapManager.isWalkable(tx, ty) && isWhirlpool(start, tx, ty)) {
+      h.player.direction = d;
+      expect(FieldObstacleDispatcher.handleFieldAndBgInteraction(realItems(h.makeFieldCtx()), start, tx, ty), why(h)).toBe(true);
+      expect(h.mapManager.isWalkable(tx, ty), `whirlpool (${tx},${ty}) stays after WHIRLPOOL; ${why(h)}`).toBe(true);
     }
     const [bx, by] = [h.player.x, h.player.y];
     await h.stepDir(d);

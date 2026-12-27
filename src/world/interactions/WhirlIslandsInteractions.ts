@@ -15,6 +15,7 @@ import type {
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { ModernHMHandler } from '../ModernHMHandler';
+import { getWhirlpoolFlag } from '../whirlpools';
 
 /**
  * 1. Whirl Islands Lugia Chamber: Sacred Basin & Silver Wing Awakening
@@ -136,7 +137,7 @@ export const handleWhirlpoolObstacle: NpcInteractionHandler = (
       ],
       '🌀 WHIRLPOOL',
       () => {
-        ctx.storyFlags.add(`whirlpool_cleared_${targetX}_${targetY}`);
+        ctx.storyFlags.add(getWhirlpoolFlag(targetX, targetY));
         if (currentMap?.collisionGrid) {
           currentMap.collisionGrid[targetY * currentMap.width + targetX] = 3;
         }

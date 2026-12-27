@@ -21,6 +21,7 @@ import { type Harness } from './playthroughSteps';
 import { DELTA, DIRS } from './playthroughNavigator';
 import { GridPhysics, type GridEntity } from '../../src/world/GridPhysics';
 import { isCuttableTree } from '../../src/world/cutTrees';
+import { isWhirlpoolTileName } from '../../src/world/whirlpools';
 import { isEcruteakGymSafeTile } from '../../src/world/ecruteakGymMaze';
 import { OverworldTickerCoordinator } from '../../src/world/OverworldTickerCoordinator';
 
@@ -71,14 +72,6 @@ const MAPS: Record<string, string> = {
  */
 const LEFT_OPEN: Record<string, string> = {};
 
-/** Route 41 whirlpool tiles as defined in OverworldWarpAndMapTransitionController. */
-const ROUTE_41_WHIRLPOOLS = new Set<string>([
-  '12,17',
-  '25,17',
-  '14,35',
-  '37,35',
-]);
-
 interface OrigTrainer { x: number; y: number; move: string; sight: number; label: string }
 
 function originalTrainers(file: string): OrigTrainer[] {
@@ -121,9 +114,12 @@ function canStep(
   if (GridPhysics.isStepWalled(cx, cy, dx, dy, h.mapManager.getTileType)) return null;
 
   const tile = h.mapManager.getTileType(nx, ny);
-  if (tile === 3) {
+  // A real whirlpool tile (original metatile $07) is solid until Whirlpool is used on it.
+  const whirlpool = tile === 1 && isWhirlpoolTileName(m.tileMap?.[ny * m.width + nx]);
+  if (whirlpool) {
+    if (!opts.allowSurf || !opts.allowWhirlpool) return null;
+  } else if (tile === 3) {
     if (!opts.allowSurf) return null;
-    if (mapId === 'route_41' && !opts.allowWhirlpool && ROUTE_41_WHIRLPOOLS.has(`${nx},${ny}`)) return null;
   } else if (tile !== 0 && tile !== 2) {
     if (opts.allowCut && isCuttableTree(m, nx, ny)) {
       // passable after Cut

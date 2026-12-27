@@ -17,6 +17,7 @@ import { BattleAudio } from '../../src/audio/BattleAudio';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import { GridPhysics } from '../../src/world/GridPhysics';
 import { MapManager } from '../../src/world/MapManager';
+import { isWhirlpoolTileName } from '../../src/world/whirlpools';
 import { OverworldTrainerSightAndTourController } from '../../src/world/OverworldTrainerSightAndTourController';
 import { FieldObstacleDispatcher } from '../../src/world/interactions/FieldObstacleDispatcher';
 import { createHarness } from './playthroughHarness';
@@ -79,10 +80,13 @@ function seedEndOfPreviousReplay(h: Harness) {
   h.inventory.keyItems = ['POKéDEX', 'SQUIRTBOTTLE'];
   h.inventory.money = 3000;
   const totodile = PokemonFactory.create('totodile', 5, ['scratch', 'leer', 'surf', 'strength']);
-  const togepi = PokemonFactory.create('togepi', 5, ['growl', 'charm']);
+  const togepi = PokemonFactory.create('togepi', 5, ['growl', 'charm', 'whirlpool']);
   h.playerParty.push(totodile as PokemonInstance, togepi as PokemonInstance);
   place(h, 'blackthorn_city', 36, 10);
 }
+
+const isWhirlpool = (m: { width: number; tileMap?: string[] }, x: number, y: number) =>
+  isWhirlpoolTileName(m.tileMap?.[y * m.width + x]);
 
 /** BFS over land and water. Every trainer and item ball in the way stays solid. */
 function findPath(h: Harness, isGoal: (x: number, y: number) => boolean): Direction[] | null {
@@ -100,7 +104,8 @@ function findPath(h: Harness, isGoal: (x: number, y: number) => boolean): Direct
       if (x < 0 || y < 0 || x >= m.width || y >= m.height) continue;
       if (GridPhysics.isStepWalled(cur.x, cur.y, dx, dy, h.mapManager.getTileType)) continue;
       const tile = h.mapManager.getTileType(x, y);
-      if (tile !== 0 && tile !== 2 && tile !== 3) {
+      // Whirlpools are part of the way: `follow` calms them with the A press (HM06).
+      if (tile !== 0 && tile !== 2 && tile !== 3 && !isWhirlpool(m, x, y)) {
         if (!GridPhysics.canJumpLedge(dir, tile)) continue;
         const hop = GridPhysics.resolveLedgeHopDistance(
           { ...h.player, x: cur.x, y: cur.y }, dir, dx, dy,
@@ -130,6 +135,12 @@ async function follow(h: Harness, path: Direction[]) {
         { ...h.makeFieldCtx(), setSurfEnabled: (v: boolean) => h.mapManager.setSurfEnabled(v) },
         start, h.player.x + dx, h.player.y + dy
       );
+    }
+    const [wx, wy] = [h.player.x + dx, h.player.y + dy];
+    if (!h.mapManager.isWalkable(wx, wy) && isWhirlpool(start, wx, wy)) {
+      h.player.direction = d;
+      expect(FieldObstacleDispatcher.handleFieldAndBgInteraction(realItems(h.makeFieldCtx()), start, wx, wy), why(h)).toBe(true);
+      expect(h.mapManager.isWalkable(wx, wy), `whirlpool (${wx},${wy}) stays after WHIRLPOOL; ${why(h)}`).toBe(true);
     }
     await h.stepDir(d);
     if (h.mapManager.getCurrentMap()!.id !== start.id) return;
