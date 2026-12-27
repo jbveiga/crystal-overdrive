@@ -209,6 +209,8 @@ export function isNpcActiveForStoryFlags(
   }
   if (npcId === 'mahogany_mart_lance') return (
       (isRedGyaradosSubdued || storyFlags.has('lance_lake_talked') || storyFlags.has('EVENT_DECIDED_TO_HELP_LANCE')) &&
+      // He walks down the uncovered stairs (maps__MahoganyMart1F.asm) and is gone for good.
+      !storyFlags.has('EVENT_UNCOVERED_STAIRCASE_IN_MAHOGANY_MART') &&
       !storyFlags.has('rocket_base_generator_cleared') &&
       !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')
     );
