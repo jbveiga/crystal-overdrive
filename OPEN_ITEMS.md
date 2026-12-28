@@ -2,6 +2,15 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Rare Candy (`RareCandyEffect`, `engine__items__item_effects.asm:1277`), 2026-12-28
+- **Fixed:**
+  - `src/ui/bag/BagFieldItems.ts` (`useRareCandy`): now raises level strictly by `+1`, sets `exp = level^3` / `nextLevelExp = (level + 1)^3`, recalculates stats via `recalculateMonStats(target)`, adds exact `newMaxHp - oldMaxHp` to `currentHp` (no `Math.max(1, ...)` clamp; fainted Pokémon are allowed and revived when gain > 0, staying at 0 HP if gain is 0, status untouched), shows all 6 recalculated stats in feedback, and uses the exact original refusal texts (`"That can't be used on an EGG."` and `"It won't have any effect."` at level 100).
+  - Added `tests/ui/bagRareCandy.test.ts` (9 tests, 166 ms) covering all cases through real `BagAndMartUI` clicks.
+- **Still open:**
+  - `EvolutionManager.executeEvolution` still uses proportional HP scaling (`Math.floor(currentRatio * newStats.hp)`) instead of Crystal's `newMaxHp - oldMaxHp` delta (`engine__pokemon__evolve.asm:272-289`); left unchanged because `tests/EvolutionManager.test.ts:240-241` explicitly asserts proportional HP.
+  - `useRareCandy` shows level-up stats in the feedback banner rather than a blocking stat-box prompt requiring A/B press (so existing non-interactive Bag tests do not hang).
+  - Live browser check of Rare Candy in the Bag was not run here (no servers/smoke allowed).
+
 ## Cianwood Pharmacy SecretPotion Order (`maps__CianwoodPharmacy.asm`), 2026-12-28
 - **Fixed:**
   - `src/world/interactions/JohtoTownServiceInteractions.ts`: `AMPHY_EVENT` now sets `EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS` when talking to `lighthouse_jasmine` (not `lighthouse_amphy`), matching `scripts/pokecrystal_raw/maps__OlivineLighthouse6F.asm:16-20`. `PHARMACY_SECRET_POTION_EVENT` now follows `scripts/pokecrystal_raw/maps__CianwoodPharmacy.asm:13-25`: opens `MART_CIANWOOD` before Jasmine explains and after `EVENT_GOT_SECRETPOTION_FROM_PHARMACY` / `has_secret_potion` / `amphy_cured`, and gives `SecretPotion` (setting both `has_secret_potion` and `EVENT_GOT_SECRETPOTION_FROM_PHARMACY`) only in between.

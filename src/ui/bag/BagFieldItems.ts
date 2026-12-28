@@ -3,6 +3,7 @@
  * @module ui/bag/BagFieldItems
  * @exports BagFieldItems, FieldItemContext
  * @layer ui
+ * @sections L1-30: Header, Imports & Context | L31-end: Rare Candy, PP items, Escape Rope
  */
 
 import type { PokemonInstance } from '../../types/game';
@@ -14,6 +15,7 @@ import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import { MoveReplacementModalUI } from '../MoveReplacementModalUI';
 import { applyPpItem, getPpItem } from '../../core/ppItems';
 import { gainLevelFriendship } from '../../core/friendship';
+import { recalculateMonStats } from '../../core/stats';
 import { resolveLocationId } from '../../world/townMapData';
 
 export interface FieldItemContext {
@@ -129,22 +131,33 @@ export class BagFieldItems {
     ctx.onInventoryChanged?.();
   }
 
-  /** One level up, then new moves and evolution as after a battle level-up. */
+  /** One level up, then new moves and evolution as in RareCandyEffect (engine/items/item_effects.asm). */
   public static async useRareCandy(itemId: string, ctx: FieldItemContext): Promise<void> {
     const { target } = ctx;
     if (!target || (ctx.bucket[itemId] ?? 0) <= 0) return;
-    if (target.isEgg || target.level >= 100) {
-      this.fail(ctx, `It won't have any effect on ${target.isEgg ? 'an EGG' : target.nickname}!`);
+    if (target.isEgg) {
+      this.fail(ctx, "That can't be used on an EGG.");
+      return;
+    }
+    if (target.level >= 100) {
+      this.fail(ctx, "It won't have any effect.");
       return;
     }
 
     this.consume(itemId, ctx);
-    const next = target.nextLevelExp ?? Math.pow(target.level + 1, 3);
-    const exp = target.exp ?? Math.pow(target.level, 3);
-    PokemonFactory.gainExp(target, Math.max(0, next - exp));
+    const oldMaxHp = target.stats.hp;
+    target.level += 1;
+    target.exp = target.level * target.level * target.level;
+    target.nextLevelExp = (target.level + 1) * (target.level + 1) * (target.level + 1);
+    target.stats = recalculateMonStats(target);
+    const hpGain = target.stats.hp - oldMaxHp;
+    target.currentHp = Math.max(0, Math.min(target.stats.hp, target.currentHp + hpGain));
     gainLevelFriendship(target, resolveLocationId(ctx.getCurrentMapId?.()));
     BattleAudio.playBallEvent('LEVEL_UP');
-    ctx.showFeedback(`🎉 ${target.nickname} grew to Lv. ${target.level}!`);
+    const s = target.stats;
+    ctx.showFeedback(
+      `🎉 ${target.nickname} grew to Lv. ${target.level}! HP ${s.hp} · ATK ${s.attack} · DEF ${s.defense} · SPA ${s.spAttack} · SPD ${s.spDefense} · SPE ${s.speed}`
+    );
     ctx.reRender();
     ctx.onInventoryChanged?.();
 
