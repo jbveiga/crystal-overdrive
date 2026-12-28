@@ -5,7 +5,7 @@
  * Loaded by scripts/browser-playthrough.cjs to keep both files under 800 lines.
  */
 
-const { healAtPokecenter } = require('./playthrough-trainer.cjs');
+const { healAtPokecenter, BlackoutError } = require('./playthrough-trainer.cjs');
 const { CHECKPOINT_LEVELS } = require('./playthrough-workarounds.cjs');
 
 async function runFalknerToWhitneyStages(ctx) {
@@ -290,6 +290,10 @@ async function runFalknerToWhitneyStages(ctx) {
     await clearModalsAndBattles(40);
     await talkToNpc('goldenrod_gym', 'whitney', { maxBattleSteps: 500 });
     const afterWin = await readDebug(ctx.page);
+    if (afterWin && !afterWin.storyFlags.includes('whitney_defeated') && afterWin.mapId !== 'goldenrod_gym') {
+      // Lost to Miltank: the game sent the player back to Goldenrod; heal and retry the stage.
+      throw new BlackoutError(`lost to Whitney and ended on "${afterWin.mapId}" at (${afterWin.x},${afterWin.y})`);
+    }
     if (!afterWin || !afterWin.storyFlags.includes('whitney_defeated')) {
       throw new Error('whitney_defeated not set after battling Whitney');
     }
