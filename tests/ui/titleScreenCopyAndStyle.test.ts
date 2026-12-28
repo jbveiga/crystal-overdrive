@@ -67,21 +67,17 @@ describe('Title screen copy and styling cleanup', () => {
     // Sky gradient background preserved
     expect(root.style.background).toContain('linear-gradient');
 
-    // Logo is solid white CRYSTAL and solid #38bdf8 OVERDRIVE with no gradient/transparent text fill
+    // Logo has the vertical gradient fill (clipped to text) and the shimmer glow
     const logoHeader = doc.getElementById('title-logo-header')!;
     expect(logoHeader).not.toBeNull();
-    expect(logoHeader.innerHTML).toContain('color: #ffffff;');
-    expect(logoHeader.innerHTML).toContain('CRYSTAL');
-    expect(logoHeader.innerHTML).toContain('color: #38bdf8;');
-    expect(logoHeader.innerHTML).toContain('OVERDRIVE');
-    expect(logoHeader.innerHTML).not.toContain('linear-gradient');
-    expect(logoHeader.innerHTML).not.toContain('-webkit-text-fill-color');
-    expect(logoHeader.innerHTML).not.toContain('-webkit-background-clip');
+    expect(logoHeader.innerHTML).toContain('CRYSTAL OVERDRIVE');
+    expect(logoHeader.innerHTML).toContain('linear-gradient(180deg, #ffffff 0%, #bae6fd 38%, #38bdf8 70%, #c084fc 100%)');
+    expect(logoHeader.innerHTML).toContain('-webkit-text-fill-color: transparent');
+    expect(logoHeader.innerHTML).toContain('-webkit-background-clip: text');
 
-    // No glow keyframes or drop-shadow on logo header
     const styleText = doc.getElementById('crystal-title-screen-styles')?.textContent ?? '';
-    expect(styleText).not.toContain('crystalLogoShimmer');
-    expect(styleText).not.toContain('drop-shadow(');
+    expect(styleText).toContain('crystalLogoShimmer');
+    expect(styleText).toContain('drop-shadow(');
 
     ui.destroy();
   });

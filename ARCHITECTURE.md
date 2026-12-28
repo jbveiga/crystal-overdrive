@@ -236,7 +236,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Box Styles & Release Modal** | Box CSS tokens, release confirm modal, detail inspector, slot renderers | `src/ui/box/BoxStylesAndReleaseModal.ts` | < 500 lines |
 | **Mission Log UI** | Quests (Main & Side), rewards, dossier inspection, objective checklist | `src/ui/MissionLogUI.ts` | < 600 lines |
 | **Title Screen UI Facade** | Crystalline Title Screen, Audio Unlock Gate, SavePreview Card | `src/ui/TitleScreenUI.ts` | < 700 lines |
-| **Title Screen DOM Setup** | Static title screen DOM scaffolding, particle layer, logo, gate, and accessible dialog backdrops | `src/ui/title/TitleScreenDomSetup.ts` | < 300 lines |
+| **Title Screen DOM Setup** | Static title screen DOM scaffolding, particle layer, gradient logo (white-to-violet text fill with shimmer glow, glow off under reduced motion), gate, and accessible dialog backdrops | `src/ui/title/TitleScreenDomSetup.ts` | < 300 lines |
 | **Title Screen Modals & Styles** | Main-menu buttons (a11y state), Overwrite Confirmation, Options & Save Data modals (re-exports `injectTitleScreenStyles`) | `src/ui/title/TitleScreenModalsAndStyles.ts` | < 700 lines |
 | **Title Screen Styles** | Title keyframes, focus ring, `prefers-reduced-motion` rule, 44 px touch targets and hidden keyboard footer on `pointer: coarse` | `src/ui/title/TitleScreenStyles.ts` | < 120 lines |
 | **Intro Sequence UI Facade** | Prof. Oak introduction 6-stage machine, boy/girl selection, character creation | `src/ui/IntroSequenceUI.ts` | < 750 lines |

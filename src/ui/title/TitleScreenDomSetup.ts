@@ -152,8 +152,11 @@ export function createTitleScreenDom(
       font-weight: 900;
       letter-spacing: 2px;
       line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 38%, #38bdf8 70%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       text-transform: uppercase;
-    "><span style="color: #ffffff;">CRYSTAL</span> <span style="color: #38bdf8;">OVERDRIVE</span></h1>
+    ">CRYSTAL OVERDRIVE</h1>
   `;
   centerWrapper.appendChild(headerBlock);
 
