@@ -320,7 +320,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
     // 25. Olivine Port Sailor Ticket Guard (Cross-compatibility registration)
     {
       actions: ['PORT_SAILOR_GUARD'],
-      npcIds: ['port_sailor_guard', 'olivine_port_sailor_0'],
+      npcIds: ['port_sailor_guard'],
       handler: handlePortSailorGuard,
     },
   ];

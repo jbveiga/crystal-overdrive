@@ -521,12 +521,13 @@ export class OverworldWarpAndMapTransitionController {
         if (previousMapId === 'bills_house' && transitionConfig.targetMapId !== 'bills_house') {
           storyFlags.delete(BILLS_GRANDPA_FLAGS.justShowedTemp);
         }
-        // Clear temporary per-map-reload flag for ports when leaving/re-entering
+        // Clear temporary per-map-reload flags for ports when leaving/re-entering
         if (
           (previousMapId === 'vermilion_port' || previousMapId === 'olivine_port') &&
           transitionConfig.targetMapId !== previousMapId
         ) {
           storyFlags.delete('EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1');
+          storyFlags.delete('EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2');
         }
 
         // maps/VermilionPort.asm & maps/OlivinePort.asm LeaveShipScript:

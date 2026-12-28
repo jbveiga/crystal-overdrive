@@ -2,6 +2,13 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Olivine & Vermilion Port boarding scenes (original parity), 2026-12-28
+- **Done:** Extracted `src/world/interactions/PortBoardingInteractions.ts` and wired Olivine Port (`maps__OlivinePort.asm`) and Vermilion Port (`maps__VermilionPort.asm`) sailor placement, before/after Hall of Fame visibility (`npcStoryVisibility.ts`), gangway hide flags (`EVENT_OLIVINE_PORT_SAILOR_AT_GANGWAY`, `EVENT_VERMILION_PORT_SAILOR_AT_GANGWAY`), `(7,15)` / `(7,11)` `coord_event` boarding scenes in `OverworldTickerCoordinator.ts`, temp flag clearing (`EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2`) in `OverworldWarpAndMapTransitionController.ts`, Hall of Fame sprite-swap flags in `EliteFourAndChampionInteractions.ts`, and `scripts/playthrough-kanto-part1.cjs` stage 2 to walk onto `(7,15)`.
+- **Existing tests that contradict the original (left unchanged per rule):**
+  - `tests/world/ssAquaAndVermilion.test.ts` test 3 asserts no NPC stands on a warp tile on `olivine_port` / `vermilion_port`, contradicting `maps__OlivinePort.asm:399` (`object_event 7, 23`) and `maps__VermilionPort.asm:313` (`object_event 7, 17`).
+  - `tests/world/badgeStageWarpReachability.test.ts` test 2 flags `vermilion_port (7,17)` as unexpectedly NPC-blocked (it already has `olivine_port` in `DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS` for the same gangway sailor reason).
+- **Still open:** Live browser playthrough (`--resume test-results/playthrough/after-hall-of-fame.save.json` through Vermilion arrival) was **not** run in this session because starting servers is disallowed here.
+
 ## BLOCKER — S.S. Aqua cabin bed drops `onComplete` callback (Kanto part 1 Stage 2), 2026-12-28
 - **Real game bug (NOT modified here — script-only task):**
   - **Map / tile:** `fast_ship_cabins_sw_ssw_nw`, player at `(6,1)` facing `RIGHT` into cabin bed bgEvent `(7,1)` (`action: 'FAST_SHIP_CABIN_REST'`).

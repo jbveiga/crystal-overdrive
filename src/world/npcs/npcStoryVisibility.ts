@@ -480,6 +480,23 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'champion_lance') return true;
 
   // Fast Ship S.S. Aqua & Copycat lifecycle
+  // Olivine Port & Vermilion Port visibility (maps__OlivinePort.asm:399-405, maps__VermilionPort.asm:313-315)
+  const olivineAfterHOF =
+    storyFlags.has('EVENT_OLIVINE_PORT_SPRITES_BEFORE_HALL_OF_FAME') ||
+    storyFlags.has('hall_of_fame_inducted');
+  if (npcId === 'olivine_port_sailor_0') return !storyFlags.has('EVENT_OLIVINE_PORT_SAILOR_AT_GANGWAY');
+  if (npcId === 'port_sailor_guard' || npcId === 'port_fisher_1' || npcId === 'port_fisher_2') {
+    return !olivineAfterHOF;
+  }
+  if (
+    npcId === 'olivine_port_sailor_2' ||
+    npcId === 'olivine_port_youngster_5' ||
+    npcId === 'olivine_port_cooltrainer_f_6'
+  ) {
+    return olivineAfterHOF;
+  }
+  if (npcId === 'vermilion_port_sailor_0') return !storyFlags.has('EVENT_VERMILION_PORT_SAILOR_AT_GANGWAY');
+
   // Fast Ship B1F corridor guard pair (maps__FastShipB1F.asm:464-465):
   // Only one of the two sailors is ever visible; default leaves (30,6) open
   // so the corridor between (5,11) and (31,13) is never permanently sealed.

@@ -14,6 +14,10 @@ import type {
 import type { GridEntity } from '../GridPhysics';
 import { ScriptedWalk, type ScriptedWalkScheduler } from '../ScriptedWalk';
 import { BattleAudio } from '../../audio/BattleAudio';
+import {
+  handleOlivinePortSailorAfterHOF,
+  handlePortSailorAtGangway,
+} from './PortBoardingInteractions';
 
 /**
  * Checks whether the player holds a valid S.S. Ticket in keyItems, items, or story flags.
@@ -529,8 +533,18 @@ export function getFastShipAndVermilionInteractions(): NpcInteractionRegistratio
     },
     {
       actions: ['VERMILION_PORT_SAILOR'],
-      npcIds: ['vermilion_port_sailor', 'vermilion_port_sailor_0'],
+      npcIds: ['vermilion_port_sailor', 'vermilion_port_sailor_1'],
       handler: handleVermilionPortSailor,
+    },
+    {
+      actions: ['OLIVINE_PORT_SAILOR_AFTER_HOF'],
+      npcIds: ['olivine_port_sailor_2'],
+      handler: handleOlivinePortSailorAfterHOF,
+    },
+    {
+      actions: ['PORT_SAILOR_GANGWAY'],
+      npcIds: ['olivine_port_sailor_0', 'vermilion_port_sailor_0'],
+      handler: handlePortSailorAtGangway,
     },
     {
       actions: ['SNORLAX_OBSTACLE'],

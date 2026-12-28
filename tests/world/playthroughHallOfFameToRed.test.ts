@@ -125,9 +125,14 @@ describe('Playthrough: Hall of Fame to Red', () => {
 
       // 2. S.S. Aqua: find the granddaughter, which brings the ship in
       await go(h, 'olivine_port_passage', 'olivine_port_passage@15,4','olivine_port');
-      // Before boarding opens, the gangway sailor stands on the way to the ship.
-      await talk(h, 'port_sailor_guard');
-      await go(h, 'fast_ship_1f');
+      // After the Hall of Fame, stepping onto (7,15) runs OlivinePortWalkUpToShipScript and boards.
+      const toBoarding = findPath(h, (x, y) => x === 7 && y === 15);
+      expect(toBoarding, `no path to olivine_port (7,15); ${why(h)}`).not.toBeNull();
+      await follow(h, toBoarding!);
+      for (let i = 0; i < 20 && h.mapManager.getCurrentMap()?.id !== 'fast_ship_1f'; i++) {
+        await Promise.resolve();
+      }
+      expect(h.mapManager.getCurrentMap()?.id, why(h)).toBe('fast_ship_1f');
       await talk(h, 'fast_ship_1f_gentleman_3');
       // The captain's cabin is at the far end of the deck, reached through B1F.
       await go(h, 'fast_ship_b1f@30,14', 'fast_ship_1f@5,11', 'fast_ship_cabins_se_sse_captains_cabin@3,13');
@@ -312,14 +317,16 @@ describe('Playthrough: Hall of Fame to Red', () => {
 describe('S.S. Aqua gangways', () => {
   // Wednesday: a Vermilion sailing day. Monday: an Olivine one.
   it.each([
-    ['vermilion_port', 18, 7],
-    ['olivine_port', 24, 5],
-  ])('%s: walking off on a sailing day stays ashore; walking down boards', async (port, y, date) => {
+    ['vermilion_port', 18, 7, 'EVENT_VERMILION_PORT_SAILOR_AT_GANGWAY'],
+    ['olivine_port', 24, 5, 'EVENT_OLIVINE_PORT_SAILOR_AT_GANGWAY'],
+  ])('%s: walking off on a sailing day stays ashore; walking down boards', async (port, y, date, gangwayFlag) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 0, date, 12, 0, 0));
     try {
       const h = createHarness();
       seedAfterHallOfFame(h);
+      // Gangway sailor disappears during boarding/disembark in maps__OlivinePort.asm / maps__VermilionPort.asm.
+      h.storyFlags.add(gangwayFlag);
       place(h, port, 7, y);
       await h.stepDir('UP');
       await h.stepDir('UP');

@@ -353,8 +353,13 @@ describe('NPC Path and Sprite Audit', () => {
         checkedNpcs++;
 
         // 1. Warp overlap check (for human/pokemon NPCs, excluding puzzle boulders that bridge holes
-        // and canonical pokecrystal doorway blockers such as wise_trio_room_sage_3 at (7,5) per maps__WiseTriosRoom.asm)
-        const CANONICAL_WARP_BLOCKERS = new Set(['wise_trio_room_sage_3']);
+        // and canonical pokecrystal doorway blockers such as wise_trio_room_sage_3 at (7,5) per maps__WiseTriosRoom.asm,
+        // olivine_port_sailor_0 at (7,23) per maps__OlivinePort.asm:402, and vermilion_port_sailor_0 at (7,17) per maps__VermilionPort.asm:313)
+        const CANONICAL_WARP_BLOCKERS = new Set([
+          'wise_trio_room_sage_3',
+          'olivine_port_sailor_0',
+          'vermilion_port_sailor_0',
+        ]);
         if (
           mapData.warps &&
           mapData.warps.length > 0 &&

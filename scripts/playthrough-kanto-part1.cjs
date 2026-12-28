@@ -171,12 +171,16 @@ async function runKantoPart1Stages(ctx) {
     await page.evaluate(installSailingDay, sailingDay);
     try {
       if ((await here()) === 'olivine_port') {
-        await talkToNpc('olivine_port', 'port_sailor_guard');
-        await clearModalsAndBattles(40);
-        if (!(await flag('port_barrier_cleared'))) {
-          throw new Error(`port sailor did not clear the barrier (ship sails Mon/Fri from Olivine; forced weekday ${sailingDay})`);
+        // After Hall of Fame, stepping onto (7,15) triggers OlivinePortWalkUpToShipScript (maps__OlivinePort.asm:74).
+        await walkTo('olivine_port', 7, 15);
+        for (let i = 0; i < 60 && (await here()) === 'olivine_port'; i++) {
+          await clearModalsAndBattles(20);
+          if ((await here()) !== 'olivine_port') break;
+          await page.waitForTimeout(250);
         }
-        await hop('fast_ship_1f', { at: [7, 23] });
+        if ((await here()) !== 'fast_ship_1f') {
+          throw new Error(`olivine_port boarding scene did not warp to fast_ship_1f (still at ${await here()}; forced weekday ${sailingDay})`);
+        }
         await shot('k1b-ship-deck.png');
       }
       if ((await here()) === 'fast_ship_1f' && !(await flag('fast_ship_arrived_vermilion'))) {

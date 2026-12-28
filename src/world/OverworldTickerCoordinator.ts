@@ -23,6 +23,7 @@ import { handleRoute25MistyDateStep } from './Route25MistyDate';
 import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteractions';
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
+import { handlePortWalkUpToShipStep } from './interactions/PortBoardingInteractions';
 import { handleTrainerHouseStep } from './interactions/TrainerHouseInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
@@ -350,6 +351,10 @@ export class OverworldTickerCoordinator {
 
 
           if (handleElmsAidePotionStep(coord, currentMap, ctx)) {
+            return;
+          }
+
+          if (handlePortWalkUpToShipStep(coord, currentMap, ctx)) {
             return;
           }
 
