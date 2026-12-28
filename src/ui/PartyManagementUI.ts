@@ -18,6 +18,7 @@ import { appendPartyFieldMoveButtons } from './partyFlashButton';
 import { TYPE_COLORS, STATUS_COLORS, ensureNeoKantoPartyStyles, renderPartyMemberSummaryHtml } from './styles/partyStylesAndSummary';
 import { renderPartyItemPicker, createPartyHeldItemButtons } from './party/PartyItemPicker';
 import { formatBagItemName, type BagInventory } from './bag/BagItemCatalogs';
+import { isMenuBackKey, bindMenuBackKeyListener } from './menuBackKeys';
 
 export { TYPE_COLORS, STATUS_COLORS };
 
@@ -35,7 +36,8 @@ export class PartyManagementUI {
   private statusMessage: { text: string; isError?: boolean } | null = null;
   private speedMultiplier: SpeedMultiplier = 1;
   private onPartyChanged?: () => void;
-  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private onCloseReturn: (() => void) | null = null;
+  private detachBackKey: (() => void) | null = null;
   /** FLASH from the party menu; returns why it cannot be used, or null once it has started. */
   public onUseFlash?: (user: PokemonInstance) => string | null;
   /** SWEET SCENT from the party menu (always works; the game starts the battle or says nothing is here). */
@@ -79,51 +81,41 @@ export class PartyManagementUI {
   public isOpen(): boolean {
     return this.modal?.style.display === 'flex';
   }
-  public open(): void {
+  public open(options?: { onClose?: () => void }): void {
     BattleAudio.playMenuSound('CONFIRM');
-    this.selectedIndex = null;
-    this.switchSourceIndex = null;
-    this.summaryIndex = null;
-    this.giveItemIndex = null;
+    this.onCloseReturn = options?.onClose ?? null;
+    this.selectedIndex = this.switchSourceIndex = this.summaryIndex = this.giveItemIndex = null;
     this.statusMessage = null;
+    this.updateCloseButtonLabel();
     this.modal.style.display = 'flex';
     this.render();
-    this.attachKeyHandler();
+    this.detachBackKey?.();
+    this.detachBackKey = bindMenuBackKeyListener((e: KeyboardEvent) => {
+      if (!this.isOpen() || !isMenuBackKey(e)) return;
+      e.preventDefault();
+      if (this.giveItemIndex !== null) { BattleAudio.playMenuSound('CANCEL'); this.giveItemIndex = null; this.render(); return; }
+      if (this.summaryIndex !== null) { BattleAudio.playMenuSound('CANCEL'); this.summaryIndex = null; this.render(); return; }
+      this.close();
+    });
+  }
+  /** Closes via user back action and invokes the caller's return callback (e.g. reopen Start Menu). */
+  public close(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    const cb = this.onCloseReturn;
+    this.hide();
+    cb?.();
   }
   public hide(): void {
-    this.detachKeyHandler();
+    this.detachBackKey?.();
+    this.detachBackKey = null;
+    this.onCloseReturn = null;
     this.modal.style.display = 'none';
-    this.selectedIndex = null;
-    this.switchSourceIndex = null;
-    this.summaryIndex = null;
-    this.giveItemIndex = null;
+    this.selectedIndex = this.switchSourceIndex = this.summaryIndex = this.giveItemIndex = null;
     this.statusMessage = null;
   }
-  private attachKeyHandler(): void {
-    this.detachKeyHandler();
-    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
-    this.boundKeyHandler = (e: KeyboardEvent) => {
-      if (!this.isOpen() || (e.key !== 'Escape' && e.code !== 'Escape')) return;
-      e.preventDefault();
-      BattleAudio.playMenuSound('CANCEL');
-      if (this.giveItemIndex !== null) {
-        this.giveItemIndex = null;
-        this.render();
-        return;
-      }
-      if (this.summaryIndex !== null) {
-        this.summaryIndex = null;
-        this.render();
-        return;
-      }
-      this.hide();
-    };
-    window.addEventListener('keydown', this.boundKeyHandler);
-  }
-  private detachKeyHandler(): void {
-    if (!this.boundKeyHandler || typeof window === 'undefined' || typeof window.removeEventListener !== 'function') return;
-    window.removeEventListener('keydown', this.boundKeyHandler);
-    this.boundKeyHandler = null;
+  private updateCloseButtonLabel(): void {
+    const closeBtn = this.modal.querySelector('#close-party-modal-btn') as HTMLElement | null;
+    if (closeBtn) closeBtn.textContent = this.onCloseReturn ? '← BACK TO MENU' : '✕ CLOSE';
   }
   private createUI(): void {
     const modal = document.createElement('div');
@@ -151,7 +143,7 @@ export class PartyManagementUI {
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <span id="party-count-badge" style="background: #141E33; border: 1.5px solid #48C774; color: #4ADE80; padding: 5px 12px; border-radius: 6px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; box-shadow: 0 2px 0 0 #070B14;">1 / 6</span>
-          <button id="close-party-modal-btn" class="party-tactile-btn" style="background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 12px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 0 #070B14;">← BACK TO MENU</button>
+          <button id="close-party-modal-btn" class="party-tactile-btn" style="background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 12px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 0 #070B14;">✕ CLOSE</button>
         </div>
       </div>
       <!-- Prompt / Status Banner -->
@@ -165,8 +157,7 @@ export class PartyManagementUI {
     this.bannerEl = modal.querySelector('#party-prompt-banner') as HTMLDivElement;
 
     modal.querySelector('#close-party-modal-btn')!.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CANCEL');
-      this.hide();
+      this.close();
     });
   }
 

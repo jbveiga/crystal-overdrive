@@ -8,6 +8,7 @@
  */
 
 import type { Direction, TouchControlStyle, SpeedMultiplier } from '../../types/game';
+import { isMenuBackKey } from '../menuBackKeys';
 
 export interface TouchAndKeyControllerOptions {
   rootElement: HTMLElement;
@@ -403,7 +404,7 @@ export class OverworldTouchAndKeyController {
         }
       }
 
-      if (e.code === 'Escape' && !e.repeat && this.opts.isVisible() && !this.opts.isDialogueOpen()) {
+      if (isMenuBackKey(e) && !e.repeat && this.opts.isVisible() && !this.opts.isDialogueOpen()) {
         if (this.opts.isPokegearOpen?.()) {
           e.preventDefault();
           if (this.opts.closePokegear) {

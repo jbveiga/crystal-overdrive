@@ -2,6 +2,16 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Start Menu back navigation parity (`start_menu.asm`), 2026-12-28
+- Verified against `.pokecrystal-ref/engine/menus/start_menu.asm`: `StartMenu_Pokedex`, `StartMenu_Pokemon` (cancel/B), `StartMenu_Pack` (no item used), `StartMenu_Pokegear`, `StartMenu_Status`, `StartMenu_Save` (cancel), and `StartMenu_Option` all return to `.Reopen`/`.ReturnRedraw` restoring `wMenuCursorPosition` from `wBattleMenuCursorPosition`.
+- **Fixed:**
+  - Added shared `isMenuBackKey(e)` helper (`src/ui/menuBackKeys.ts`) recognizing `Escape`, `X`, and `Backspace` (B in the original).
+  - Added `StartMenuUI.reopenMenu()` preserving `cursorIndex` and updated all sub-modal key checks in `StartMenuUI.handleKeyDown` (`Escape`, `X`, `Backspace`; while preserving `Backspace`/`X` typing inside Pokédex search `<input>`).
+  - Added optional `{ onClose }` return route and dynamic button labels (`← BACK TO MENU` when opened from Start Menu, `✕ CLOSE` when opened elsewhere) to `PartyManagementUI`, `BagAndMartUI`, `MissionLogUI`, `TownMapUI`, and `#pokegear-modal` (`OverworldHUD` / `OverworldCutsceneAndPokegearModals`).
+  - Updated `OverworldTouchAndKeyController` so `#pokegear-modal` closes on `Escape`, `X`, and `Backspace` (not only `Escape`), and updated `overworldHudBoot.ts` `onMenuToggle` to call `.close()` instead of `.hide()` on `MissionLogUI`, `PartyManagementUI`, and `BagAndMartUI`.
+  - Added `tests/StartMenuBackNavigation.test.ts` (40 tests covering every real `StartMenuUI.getMenuItemIds()` entry + Radio-only Pokégear via `Escape`, `X`, `Backspace`, and visible back button).
+- **Still open:** Live browser screenshot verification with real keypresses (implementer is prohibited from starting servers).
+
 ## Cutscene actor visibility & walk-away parity (scoped maps), 2026-12-27
 - Audited all 47 `scripts/pokecrystal_raw/maps__*.asm` files for New Bark Town, Cherrygrove, Elm's Lab, Violet City, Sprout Tower, Ilex Forest, Kurt's House, Routes 29–36, Goldenrod City/Underground, Radio Tower, and Team Rocket Base.
 - **Fixed:**

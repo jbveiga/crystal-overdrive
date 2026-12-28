@@ -102,9 +102,9 @@ export function getOverworldHudTemplateHtml(): string {
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
       pointer-events: auto;
     ">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px;">
         <h3 id="pokegear-modal-title" style="margin: 0; font-size: 17px; font-weight: 800; color: #2dd4bf;">📻 POKÉGEAR ROAMER RADAR</h3>
-        <button id="close-pokegear-btn" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
+        <button id="close-pokegear-btn" type="button" style="background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 12px; min-height: 36px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;">✕ CLOSE</button>
       </div>
       <div id="pokegear-radio" style="display: none; margin-bottom: 16px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(45, 212, 191, 0.4); border-radius: 8px; padding: 10px;">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">

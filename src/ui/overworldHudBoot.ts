@@ -68,9 +68,9 @@ export function mountOverworldHud(deps: OverworldHudDeps) {
       if (deptStoreElevatorUI.isOpen()) return deptStoreElevatorUI.close();
       if (radioTowerQuizUI.isOpen()) return radioTowerQuizUI.close();
       if (modalRegistry.closeStationModal()) return;
-      if (missionLogUI.isOpen()) return missionLogUI.hide();
-      if (partyUI.isOpen()) return partyUI.hide();
-      if (bagUI.isOpen()) return bagUI.hide();
+      if (missionLogUI.isOpen()) return missionLogUI.close();
+      if (partyUI.isOpen()) return partyUI.close();
+      if (bagUI.isOpen()) return bagUI.close();
       startMenuUI.toggle();
     },
     onPartyOpen: () => { startMenuUI.closeAll(); bagUI.hide(); partyUI.open(); },

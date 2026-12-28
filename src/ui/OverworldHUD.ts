@@ -600,8 +600,8 @@ export class OverworldHUD {
     return this.cutsceneModals.getActiveRadioStation();
   }
 
-  public openPokegear(): void {
-    this.cutsceneModals.openPokegear();
+  public openPokegear(options?: { onClose?: () => void }): void {
+    this.cutsceneModals.openPokegear(options);
   }
 
   public closePokegear(): void {

@@ -33,6 +33,7 @@ import {
   createStartMenuModalElements,
   buildStartMenuDrawerShellHtml,
 } from './start-menu/StartMenuDomSetup';
+import { isMenuBackKey } from './menuBackKeys';
 // Re-export for 100% backward compatibility
 export { JOHTO_DEX_SPECIES, type DexSpeciesData };
 export { JOHTO_BADGES };
@@ -275,6 +276,23 @@ export class StartMenuUI {
     }
   }
 
+  /** Reopens the Start Menu drawer with the previously selected cursor entry highlighted. */
+  public reopenMenu(): void {
+    this.closeModalsOnly();
+    this.renderMenuDrawer();
+    this.menuPanel.style.display = 'flex';
+  }
+
+  /** Returns the real list of start menu item IDs for tests and routing. */
+  public getMenuItemIds(): string[] {
+    return this.menuItems.map((item) => item.id);
+  }
+
+  /** Returns the currently selected cursor index. */
+  public getCursorIndex(): number {
+    return this.cursorIndex;
+  }
+
   private closeModalsOnly(): void {
     if (this.pokedexModal) this.pokedexModal.style.display = 'none';
     if (this.trainerCardModal) this.trainerCardModal.style.display = 'none';
@@ -307,7 +325,7 @@ export class StartMenuUI {
 
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.isOpen()) return false;
-    const isEsc = e.code === 'Escape' || e.key === 'Escape';
+    const isBack = isMenuBackKey(e);
 
     if (this.pokedexModal.style.display === 'flex') {
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
@@ -315,7 +333,7 @@ export class StartMenuUI {
       if (isInput && e.code !== 'Escape') {
         if (e.key !== 'Escape') return false;
       }
-      if (isEsc || e.code === 'KeyZ') {
+      if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.pokedexModal.style.display = 'none';
@@ -326,7 +344,7 @@ export class StartMenuUI {
     }
 
     if (this.trainerCardModal.style.display === 'flex') {
-      if (isEsc || e.code === 'KeyZ') {
+      if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.trainerCardModal.style.display = 'none';
@@ -344,7 +362,7 @@ export class StartMenuUI {
     }
 
     if (this.contestLeaderboardModal.style.display === 'flex') {
-      if (isEsc || e.code === 'KeyZ') {
+      if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
         this.trainerCardAndSaveRenderer.closeBugContestLeaderboard();
         return true;
@@ -353,7 +371,7 @@ export class StartMenuUI {
     }
 
     if (this.saveConfirmModal.style.display === 'flex') {
-      if (isEsc) {
+      if (isBack) {
         e.preventDefault();
         this.trainerCardAndSaveRenderer.closeSaveConfirm();
         return true;
@@ -362,7 +380,7 @@ export class StartMenuUI {
     }
 
     if (this.settingsModal.style.display === 'flex') {
-      if (isEsc || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
+      if (isBack || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.settingsModal.style.display = 'none';
@@ -396,7 +414,7 @@ export class StartMenuUI {
       if (chosen) chosen.action();
       return true;
     }
-    if (isEsc) {
+    if (isBack) {
       e.preventDefault();
       BattleAudio.playMenuSound('CANCEL');
       this.closeAll();

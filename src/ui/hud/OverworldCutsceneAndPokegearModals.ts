@@ -29,6 +29,7 @@ export class OverworldCutsceneAndPokegearModals {
   private toastTimeout?: ReturnType<typeof setTimeout>;
   private starterFocusTrap: DialogFocusTrap | null = null;
   private pokegearFocusTrap: DialogFocusTrap | null = null;
+  private pokegearOnClose: (() => void) | null = null;
   private healFocusTrap: DialogFocusTrap | null = null;
   private fieldRestFocusTrap: DialogFocusTrap | null = null;
   private tradeFocusTrap: DialogFocusTrap | null = null;
@@ -587,9 +588,14 @@ export class OverworldCutsceneAndPokegearModals {
     }
   }
 
-  public openPokegear(): void {
+  public openPokegear(options?: { onClose?: () => void }): void {
     const pokegearModal = this.ctx.rootElement.querySelector('#pokegear-modal') as HTMLDivElement;
     if (pokegearModal) {
+      this.pokegearOnClose = options?.onClose ?? null;
+      const closeBtn = this.ctx.rootElement.querySelector('#close-pokegear-btn') as HTMLButtonElement | null;
+      if (closeBtn) {
+        closeBtn.textContent = this.pokegearOnClose ? '← BACK TO MENU' : '✕ CLOSE';
+      }
       pokegearModal.style.display = 'block';
       this.pokegearFocusTrap?.release({ restoreFocus: false });
       this.pokegearFocusTrap = trapDialogFocus(pokegearModal);
@@ -605,6 +611,9 @@ export class OverworldCutsceneAndPokegearModals {
     }
     this.pokegearFocusTrap?.release();
     this.pokegearFocusTrap = null;
+    const cb = this.pokegearOnClose;
+    this.pokegearOnClose = null;
+    cb?.();
   }
 
   public isPokegearOpen(): boolean {

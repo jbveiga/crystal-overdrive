@@ -10,6 +10,7 @@
 import type { Mission, MissionFilter } from '../types/game';
 import type { MissionManager } from '../world/MissionManager';
 import { BattleAudio } from '../audio/BattleAudio';
+import { isMenuBackKey } from './menuBackKeys';
 
 const FILTER_TABS: MissionFilter[] = ['ALL', 'MAIN', 'SIDE', 'COMPLETED'];
 
@@ -22,6 +23,7 @@ export class MissionLogUI {
   private tabsBar!: HTMLDivElement;
   private activeFilter: MissionFilter = 'ALL';
   private selectedMissionId: string | null = 'M01';
+  private onCloseReturn: (() => void) | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(containerId: string, missionManager: MissionManager) {
@@ -176,8 +178,7 @@ export class MissionLogUI {
     const closeBtn = this.modalElement.querySelector('#close-mission-log-btn') as HTMLButtonElement;
     closeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      BattleAudio.playMenuSound('CANCEL');
-      this.hide();
+      this.close();
     });
   }
 
@@ -185,8 +186,10 @@ export class MissionLogUI {
     return this.modalElement.style.display === 'flex';
   }
 
-  public open(filter: MissionFilter = this.activeFilter): void {
+  public open(filter: MissionFilter = this.activeFilter, options?: { onClose?: () => void }): void {
     this.activeFilter = filter;
+    this.onCloseReturn = options?.onClose ?? null;
+    this.updateCloseButtonLabel();
     this.modalElement.style.display = 'flex';
     this.ensureValidSelection();
     this.render();
@@ -201,12 +204,30 @@ export class MissionLogUI {
     }
   }
 
+  /** Closes via user back action and invokes the caller's return callback (e.g. reopen Start Menu). */
+  public close(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    const cb = this.onCloseReturn;
+    this.hide();
+    cb?.();
+  }
+
   public hide(): void {
     if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }
+    this.onCloseReturn = null;
     this.modalElement.style.display = 'none';
+  }
+
+  private updateCloseButtonLabel(): void {
+    const closeBtn = this.modalElement.querySelector('#close-mission-log-btn') as HTMLButtonElement | null;
+    if (closeBtn) {
+      closeBtn.innerHTML = this.onCloseReturn
+        ? '← BACK TO MENU <span class="keyboard-hint">[ESC]</span>'
+        : '✕ CLOSE <span class="keyboard-hint">[ESC]</span>';
+    }
   }
 
   public toggle(): void {
@@ -243,10 +264,9 @@ export class MissionLogUI {
   public handleKeyDown(e: KeyboardEvent): void {
     if (!this.isOpen()) return;
 
-    if (e.code === 'Escape' || e.key === 'Escape' || e.code === 'KeyM' || e.code === 'KeyX') {
+    if (isMenuBackKey(e) || e.code === 'KeyM') {
       e.preventDefault();
-      BattleAudio.playMenuSound('CANCEL');
-      this.hide();
+      this.close();
       return;
     }
 

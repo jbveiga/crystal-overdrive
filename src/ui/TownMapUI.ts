@@ -20,6 +20,7 @@ import {
   renderTacticalNodes,
   renderInspectorCard,
 } from './town-map/TownMapStylesAndInspectorRenderer';
+import { isMenuBackKey } from './menuBackKeys';
 
 export interface TownMapResponsiveMetrics {
   viewportWidth: number;
@@ -39,7 +40,7 @@ export interface TownMapUIOptions {
   onFly?: (landmark: TownMapLandmark) => void;
   /** Whether the Pokégear has its Radio Card, and the way to the radio. */
   hasRadio?: () => boolean;
-  onOpenRadio?: () => void;
+  onOpenRadio?: (onClose?: () => void) => void;
 }
 
 /**
@@ -59,6 +60,7 @@ export class TownMapUI {
   private activeRoamers: RoamerState[] = [];
   private activeFilter: TownMapFilter = 'ALL';
   private options: TownMapUIOptions;
+  private onCloseReturn: (() => void) | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(options: TownMapUIOptions = {}) {
@@ -99,8 +101,10 @@ export class TownMapUI {
     currentMapId: string = 'new_bark_town',
     visitedLandmarks: Iterable<string> = [],
     activeRoamers: RoamerState[] = [],
-    focusLandmarkId?: string
+    focusLandmarkId?: string,
+    openOptions?: { onClose?: () => void }
   ): void {
+    this.onCloseReturn = openOptions?.onClose ?? null;
     this.currentMapId = currentMapId;
     this.visitedLandmarkIds = new Set();
     for (const rawId of visitedLandmarks) {
@@ -135,20 +139,24 @@ export class TownMapUI {
 
   public close(): void {
     if (!this.active) return;
-    this.active = false;
+    const returnCb = this.onCloseReturn;
+    this.onCloseReturn = null;
+    this.teardown();
+    BattleAudio.playMenuSound('CANCEL');
+    if (returnCb) returnCb();
+    else this.options.onClose?.();
+  }
 
+  private teardown(): void {
+    this.active = false;
     if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }
-
     if (this.rootElement) {
       this.rootElement.remove();
       this.rootElement = null;
     }
-
-    BattleAudio.playMenuSound('CANCEL');
-    this.options.onClose?.();
   }
 
   public selectLandmark(landmarkId: string): void {
@@ -161,14 +169,16 @@ export class TownMapUI {
   }
 
   private openRadio(): void {
-    this.close();
-    this.options.onOpenRadio?.();
+    const returnCb = this.onCloseReturn;
+    this.onCloseReturn = null;
+    this.teardown();
+    this.options.onOpenRadio?.(returnCb ?? undefined);
   }
 
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.active) return false;
 
-    if (e.key === 'Escape' || e.code === 'Escape') {
+    if (isMenuBackKey(e)) {
       e.preventDefault();
       this.close();
       return true;
@@ -387,7 +397,7 @@ export class TownMapUI {
           cursor: pointer;
           flex-shrink: 0;
         ">
-          ✕ CLOSE [ESC]
+          ${this.onCloseReturn ? '← BACK TO MENU [ESC]' : '✕ CLOSE [ESC]'}
         </button>
       </div>
 

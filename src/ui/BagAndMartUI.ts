@@ -36,6 +36,7 @@ import type { MartId } from '../core/martStock';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
 import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
 import { appendBagGiveButton, createBagGiveButton, resolveStoneGiveKey, type BagGiveContext } from './bag/BagHeldItemActions';
+import { isMenuBackKey, bindMenuBackKeyListener } from './menuBackKeys';
 
 // Re-export catalogs and types for 100% backward compatibility
 export type {
@@ -75,7 +76,8 @@ export class BagAndMartUI {
   private onUseRepel?: (steps: number, itemName: string) => void;
   private onUseFishingRod?: (rod: FishingRod) => void;
   public fieldHooks: FieldHooks = {};
-  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private onCloseReturn: (() => void) | null = null;
+  private detachBackKey: (() => void) | null = null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -250,8 +252,7 @@ export class BagAndMartUI {
     this.feedbackBanner = modal.querySelector('#bag-feedback-banner') as HTMLDivElement;
 
     modal.querySelector('#close-bag-modal-btn')!.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CANCEL');
-      this.hide();
+      this.close();
     });
 
     const tabItems = modal.querySelector('#tab-items') as HTMLButtonElement;
@@ -297,8 +298,10 @@ export class BagAndMartUI {
     else this.renderMartTab();
   }
 
-  public open(initialTab: BagTabId = 'ITEMS'): void {
+  public open(initialTab: BagTabId = 'ITEMS', options?: { onClose?: () => void }): void {
     BattleAudio.playMenuSound('CONFIRM');
+    this.onCloseReturn = options?.onClose ?? null;
+    this.updateCloseButtonLabel();
     this.bagModal.style.display = 'flex';
     this.feedbackBanner.style.display = 'none';
 
@@ -322,6 +325,8 @@ export class BagAndMartUI {
   public openMart(martId?: string, stock?: MartId): void {
     this.activeMartId = martId;
     this.activeStock = stock;
+    this.onCloseReturn = null;
+    this.updateCloseButtonLabel();
     BattleAudio.playMenuSound('CONFIRM');
     this.bagModal.style.display = 'flex';
     this.feedbackBanner.style.display = 'none';
@@ -343,30 +348,31 @@ export class BagAndMartUI {
     this.attachKeyHandler();
   }
 
+  /** Closes via user back action and invokes the caller's return callback (e.g. reopen Start Menu). */
+  public close(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    const cb = this.onCloseReturn;
+    this.hide();
+    cb?.();
+  }
+
   public hide(): void {
-    this.detachKeyHandler();
+    this.detachBackKey?.();
+    this.detachBackKey = null;
+    this.onCloseReturn = null;
     this.bagModal.style.display = 'none';
   }
 
-  private attachKeyHandler(): void {
-    this.detachKeyHandler();
-    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
-    this.boundKeyHandler = (e: KeyboardEvent) => {
-      if (!this.isOpen()) return;
-      if (e.key === 'Escape' || e.code === 'Escape') {
-        e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.hide();
-      }
-    };
-    window.addEventListener('keydown', this.boundKeyHandler);
+  private updateCloseButtonLabel(): void {
+    const closeBtn = this.bagModal.querySelector('#close-bag-modal-btn') as HTMLElement | null;
+    if (closeBtn) closeBtn.textContent = this.onCloseReturn ? '← BACK TO MENU' : '✕ CLOSE';
   }
 
-  private detachKeyHandler(): void {
-    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-      window.removeEventListener('keydown', this.boundKeyHandler);
-      this.boundKeyHandler = null;
-    }
+  private attachKeyHandler(): void {
+    this.detachBackKey?.();
+    this.detachBackKey = bindMenuBackKeyListener((e: KeyboardEvent) => {
+      if (this.isOpen() && isMenuBackKey(e)) { e.preventDefault(); this.close(); }
+    });
   }
 
   private showFeedback(message: string, isError: boolean = false): void {

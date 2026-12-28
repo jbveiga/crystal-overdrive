@@ -192,7 +192,7 @@ export class OverworldModalRegistry {
         containerId: this.params.containerId || 'modal-container',
         onFly: (landmark) => this.handleTownMapFly(landmark),
         hasRadio: () => hasRadioCard(this.params.storyFlags),
-        onOpenRadio: () => this.params.getOverworldHUD().openPokegear(),
+        onOpenRadio: (onClose) => this.params.getOverworldHUD().openPokegear(onClose ? { onClose } : undefined),
       });
     }
     return this._townMapUI;
@@ -538,24 +538,31 @@ export class OverworldModalRegistry {
       {
         onOpenParty: () => {
           getBagUI().hide();
-          getPartyUI().open();
+          getPartyUI().open({ onClose: () => this.startMenuUI.reopenMenu() });
         },
         onOpenBag: () => {
           getPartyUI().hide();
-          getBagUI().open('ITEMS');
+          getBagUI().open('ITEMS', { onClose: () => this.startMenuUI.reopenMenu() });
         },
         onOpenPokegear: () => {
           getPartyUI().hide();
           getBagUI().hide();
           getMissionLogUI().hide();
+          const returnToMenu = () => this.startMenuUI.reopenMenu();
           if (!storyFlags.has('has_map_card')) {
-            if (hasRadioCard(storyFlags)) return getOverworldHUD().openPokegear();
+            if (hasRadioCard(storyFlags)) return getOverworldHUD().openPokegear({ onClose: returnToMenu });
             getOverworldHUD().showToast(
               "⚠️ Your POKéGEAR doesn't have a MAP CARD installed yet! Talk to the GUIDE GENT in CHERRYGROVE CITY."
             );
             return;
           }
-          this.getTownMapUI().open(mapManager.getCurrentMap()?.id || initialMapId, visitedMaps, roamingManager.getAllRoamers());
+          this.getTownMapUI().open(
+            mapManager.getCurrentMap()?.id || initialMapId,
+            visitedMaps,
+            roamingManager.getAllRoamers(),
+            undefined,
+            { onClose: returnToMenu }
+          );
         },
         onOpenTownMapAtLandmark: (landmarkId: string) => {
           getPartyUI().hide();
@@ -565,14 +572,15 @@ export class OverworldModalRegistry {
             mapManager.getCurrentMap()?.id || initialMapId,
             visitedMaps,
             roamingManager.getAllRoamers(),
-            landmarkId
+            landmarkId,
+            { onClose: () => this.startMenuUI.reopenMenu() }
           );
         },
         onOpenMissions: () => {
           getPartyUI().hide();
           getBagUI().hide();
           missionManager.checkStoryFlags(storyFlags);
-          getMissionLogUI().open();
+          getMissionLogUI().open(undefined, { onClose: () => this.startMenuUI.reopenMenu() });
         },
         onLaunchStadiumBattle: (challengerId: string, cupId: string) => {
           launchStadiumChallenge(challengerId, cupId);
