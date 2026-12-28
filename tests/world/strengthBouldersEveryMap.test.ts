@@ -33,14 +33,9 @@ const asmBoulders = (asm: string): Array<[number, number]> =>
     .matchAll(/object_event\s+(\d+),\s*(\d+),\s*SPRITE_BOULDER,\s*SPRITEMOVEDATA_STRENGTH_BOULDER/g)]
     .map((m) => [Number(m[1]), Number(m[2])]);
 
-/**
- * Ice Path B1F: ours drops a boulder into the hole from any side on one press; the original pushes it like the
- * others and it falls only into its own hole (StoneTable in IcePathB1F.asm). Existing tests
- * (mountMortarBoulders, route44AndIcePath) pin our behaviour, so it is listed in OPEN_ITEMS.md, not fixed here.
- */
-const KNOWN_DEVIATION = new Set(['ice_path_b1f', 'whirl_island_b1f']);
-/** Whirl Island B1F (23,26): boulder missing in our data; badgeStageWarpReachability treats it as a wall at stage 0. */
-const MISSING_IN_OUR_DATA = new Set(['whirl_island_b1f']);
+/** Every original Strength boulder map now matches pokecrystal (including Ice Path B1F and Whirl Island B1F). */
+const KNOWN_DEVIATION = new Set<string>();
+const MISSING_IN_OUR_DATA = new Set<string>();
 
 const BOULDERS = ORIGINAL.filter(([, m]) => !KNOWN_DEVIATION.has(m)).flatMap(([asm, mapId]) =>
   asmBoulders(asm).map(([x, y]) => ({ mapId, x, y }))

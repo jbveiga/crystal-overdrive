@@ -304,6 +304,16 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
         ['EXPLORER: These sea caverns are a treacherous labyrinth beneath Route 41.'],
         { action: 'WHIRL_ISLAND_LORE_EVENT' }
       ),
+      makeNpc(
+        'whirl_island_b1f_boulder',
+        23,
+        26,
+        'DOWN',
+        'boulder',
+        '🪨 BOULDER',
+        ['A large boulder blocks the path.', 'A Pokémon with STRENGTH could shove it aside!'],
+        { action: 'STRENGTH_BOULDER' }
+      ),
     ],
   };
 }

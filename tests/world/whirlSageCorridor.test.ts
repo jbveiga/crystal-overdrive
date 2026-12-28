@@ -51,8 +51,8 @@ function route(x: number, y: number, tx: number, ty: number, obstacles = npcs): 
 }
 
 /** Walks from (x, y) with one arrow key press per tile on the real HUD; true when (tx, ty) is reached. */
-function reaches(x: number, y: number, tx: number, ty: number): boolean {
-  const keys = route(x, y, tx, ty);
+function reaches(x: number, y: number, tx: number, ty: number, obstacles = npcs): boolean {
+  const keys = route(x, y, tx, ty, obstacles);
   if (!keys) return false;
   const hero = walker(x, y, 'DOWN');
   const { doc, keyListeners } = installMockDomGlobals();
@@ -67,14 +67,16 @@ function reaches(x: number, y: number, tx: number, ty: number): boolean {
     const code = `Arrow${direction[0]}${direction.slice(1).toLowerCase()}`;
     hero.direction = direction;
     fire(keyListeners, code);
-    GridPhysics.updateEntity(hero, 0.001, hud.getHeldDirection(), canStep, manager.getTileType, undefined, npcs);
+    GridPhysics.updateEntity(hero, 0.001, hud.getHeldDirection(), canStep, manager.getTileType, undefined, obstacles);
     fire(keyUp, code);
-    GridPhysics.updateEntity(hero, 1, hud.getHeldDirection(), canStep, manager.getTileType, undefined, npcs);
+    GridPhysics.updateEntity(hero, 1, hud.getHeldDirection(), canStep, manager.getTileType, undefined, obstacles);
   }
   return hero.x === tx && hero.y === ty;
 }
 
 describe('Whirl Island B1F: the cave explorer leaves the corridor open', () => {
+  const withoutBoulder = npcs.filter((n) => n.id !== 'whirl_island_b1f_boulder');
+
   it('stands in the dead-end alcove at (21,27) and can be walked up to', () => {
     expect([sage.x, sage.y]).toEqual([21, 27]);
     expect(route(22, 27, 21, 27)).toBeNull();
@@ -85,8 +87,9 @@ describe('Whirl Island B1F: the cave explorer leaves the corridor open', () => {
     { to: [23, 31] },
     { to: [31, 29] },
   ])('warp $to is walked to from across the corridor and from the alcove cell', ({ to }) => {
-    expect(reaches(9, 31, to[0], to[1])).toBe(true);
-    expect(reaches(to[0], to[1], 9, 31)).toBe(true);
+    // Crossing (23,26) requires pushing the original Strength boulder (maps__WhirlIslandB1F.asm:68).
+    expect(reaches(9, 31, to[0], to[1], withoutBoulder)).toBe(true);
+    expect(reaches(to[0], to[1], 9, 31, withoutBoulder)).toBe(true);
     expect(reaches(21, 27, to[0], to[1])).toBe(true);
   });
 
