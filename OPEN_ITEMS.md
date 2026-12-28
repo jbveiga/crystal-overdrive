@@ -1534,3 +1534,5 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] The S.S. Aqua only sails from Olivine on Mon/Fri (game rule, real clock): the ship stage fails with a clear message on other days.
 
 - Kanto playthrough (part 1/2): the S.S. Aqua 1F stage was fixed in the walker only and has NOT been re-run in a browser (the implementer may not start servers). Re-run `--resume test-results/playthrough/after-hall-of-fame.save.json` and fix part 1 and part 2 stage by stage; per-stage timings are still unknown.
+
+- [x] Checked 2026-12-28 (orchestrator): Saffron City's map-edge connections to Routes 5/6/7/8 match the original (`data/maps/attributes.asm`: Route6 north SaffronCity -5, SaffronCity south Route6 5, etc.; the `maps__*.asm` files never hold connections). Saffron's own walls stop the player at those edges, so the way in is the gate buildings; the playthrough now uses them. No change needed.
