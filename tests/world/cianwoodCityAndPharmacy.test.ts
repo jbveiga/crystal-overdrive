@@ -165,7 +165,8 @@ describe('TICKET-WORLD-CIANWOOD-CITY-AND-PHARMACY-01: Cianwood City Overworld & 
       const pharmacyEntry = interactions.find(i => i.actions?.includes('PHARMACY_SECRET_POTION_EVENT'));
       expect(pharmacyEntry).toBeDefined();
 
-      const storyFlags = new Set<string>();
+      // maps__CianwoodPharmacy.asm: the potion is given only after Jasmine explained Amphy's sickness.
+      const storyFlags = new Set<string>(['EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS']);
       const inventory = { keyItems: [] as string[] };
       let dialogueOpened = false;
 
