@@ -2,6 +2,10 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Wild Battle Run Escape Formula Parity (`TryToRunAwayFromBattle`), 2026-12-28
+- **Fixed:** `BattleStateMachine.calculateEscapeSuccess` in `src/battle/BattleStateMachine.ts` now matches `scripts/pokecrystal_raw/engine__battle__core.asm` (`TryToRunAwayFromBattle`, lines 3680–3784) for the speed formula `(playerSpeed * 32) & 0xFFFF` divided by `(enemySpeed >>> 2) & 0xFF`, divisor-0 and quotient-≥256 shortcuts, `+30` attempt bonus only on attempts *after* the first (carry `> 255` escapes), and `Math.floor(rng() * 256) <= chance` (`cp b; jr nc`). Smoke Ball and faster-or-equal shortcuts are kept. Added `tests/battle/runEscapeFormulaParity.test.ts` (23 tests, incl. asm line checks and real `#btn-run` DOM clicks).
+- **Existing test changed (it contradicted the original):** `tests/battle/battleRoundsAndStatus.test.ts` "escape formula" asserted the old formula (`+30` on attempt 1, `<`). Now uses the original formula with the same strictness (attempt-1 and attempt-2 boundaries). Old: `f1 = floor(ps*128/es)+30`, roll `f1-1` escapes. New: `f1 = floor((ps*32&0xFFFF)/((es>>2)&0xFF))`, roll `f1` escapes, `f1+1` fails; attempt 2: `f1+30` escapes, `f1+31` fails.
+
 ## Party Summary and Move-Forget screens review & fixes, 2026-12-28
 - **Fixed:**
   - `src/ui/PartyManagementUI.ts`: moves focus to `#summary-back-btn` when opening Summary, and restores focus to the same `.party-slot-card` (keeping `selectedIndex` unchanged) when returning via `#summary-back-btn`, `Escape`, `X`, or `Backspace` (via new `focusPartyCard` / `returnFromSummary`).

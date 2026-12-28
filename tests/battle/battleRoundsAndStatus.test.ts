@@ -36,11 +36,17 @@ describe('BattleStateMachine rounds: run, switch, ball, item', () => {
     const ps = slow.getEffectiveSpeed(slow.playerPokemon);
     const es = slow.getEffectiveSpeed(slow.enemyPokemon);
     expect(ps).toBeLessThan(es);
-    const f1 = Math.floor((ps * 128) / es) + 30;
-    expect(f1).toBeLessThan(255);
+    // TryToRunAwayFromBattle: (ps*32 & 0xFFFF) / ((es>>2) & 0xFF); +30 only after the first attempt; escape when roll <= chance
+    const f1 = Math.floor(((ps * 32) & 0xffff) / ((es >>> 2) & 0xff));
+    expect(f1).toBeLessThan(225);
     expect(slow.calculateEscapeSuccess(() => (f1 + 1) / 256)).toBe(false);
     slow.escapeAttempts = 0;
-    expect(slow.calculateEscapeSuccess(() => (f1 - 1) / 256)).toBe(true);
+    expect(slow.calculateEscapeSuccess(() => f1 / 256)).toBe(true);
+    // second attempt gains +30
+    slow.escapeAttempts = 1;
+    expect(slow.calculateEscapeSuccess(() => (f1 + 31) / 256)).toBe(false);
+    slow.escapeAttempts = 1;
+    expect(slow.calculateEscapeSuccess(() => (f1 + 30) / 256)).toBe(true);
     // enough attempts guarantee the escape whatever the roll
     slow.escapeAttempts = 9;
     expect(slow.calculateEscapeSuccess(() => 0.999)).toBe(true);
