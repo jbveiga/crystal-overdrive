@@ -26,6 +26,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bird_keeper_abe',
+          trainerClass: 'BIRD_KEEPER',
           trainerName: 'Bird Keeper Abe',
           visionRange: 3,
           challengePages: [
@@ -48,6 +49,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bird_keeper_rod',
+          trainerClass: 'BIRD_KEEPER',
           trainerName: 'Bird Keeper Rod',
           visionRange: 3,
           challengePages: [
@@ -72,6 +74,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'FALKNER_EVENT',
           trainerId: 'falkner',
+          trainerClass: 'FALKNER',
           trainerName: 'Leader Falkner',
           challengePages: [
             "FALKNER: I'm FALKNER, the VIOLET CITY POKéMON GYM leader! People say you can clip flying-type wings with a jolt of electricity… I won't allow such insults to bird POKéMON! I'll show you the real power of the magnificent bird POKéMON!",
@@ -207,6 +210,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'youngster_albert',
+          trainerClass: 'YOUNGSTER',
           trainerName: 'Youngster Albert',
           visionRange: 3,
           challengePages: ["YOUNGSTER ALBERT: I haven't seen you around before! Let's see how good you are!"],
@@ -222,6 +226,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'picnicker_liz',
+          trainerClass: 'PICNICKER',
           trainerName: 'Picnicker Liz',
           visionRange: 1,
           challengePages: ['PICNICKER LIZ: Uh-oh, a trainer! My NIDORAN wants to play!'],
@@ -236,6 +241,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'camper_roland',
+          trainerClass: 'CAMPER',
           trainerName: 'Camper Roland',
           visionRange: 3,
           challengePages: ["CAMPER ROLAND: Hey! Don't sneak up on my campsite! Let's battle!"],
@@ -250,6 +256,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'fisher_justin',
+          trainerClass: 'FISHER',
           trainerName: 'Fisher Justin',
           visionRange: 1,
           challengePages: ['FISHER JUSTIN: Whoa! You startled the fish! You owe me a battle!'],
@@ -267,6 +274,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'fisher_ralph',
+          trainerClass: 'FISHER',
           trainerName: 'Fisher Ralph',
           visionRange: 3,
           challengePages: ["FISHER RALPH: I'm not just good at fishing, I'm good at battling too!"],
@@ -369,6 +377,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'hiker_daniel',
+          trainerClass: 'HIKER',
           trainerName: 'Hiker Daniel',
           visionRange: 2,
           challengePages: ['HIKER DANIEL: Whoa! A traveler! My rock POKéMON love tough challenges!'],
@@ -383,6 +392,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokemaniac_larry',
+          trainerClass: 'POKEMANIAC',
           trainerName: 'Pokemaniac Larry',
           visionRange: 3,
           challengePages: ['POKÉMANIAC LARRY: I scour dark caves to find the rarest monsters! Check mine out!'],
@@ -397,6 +407,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'firebreather_ray',
+          trainerClass: 'FIREBREATHER',
           trainerName: 'Firebreather Ray',
           visionRange: 4,
           challengePages: ['FIREBREATHER RAY: In dark caves, a blazing flame keeps away the cold! Taste this heat!'],
@@ -411,6 +422,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'hiker_russell',
+          trainerClass: 'HIKER',
           trainerName: 'Hiker Russell',
           visionRange: 1,
           challengePages: ["You're headed to AZALEA, are you?", 'Let my POKéMON see if you are good enough to battle.'],
@@ -428,6 +440,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'firebreather_bill',
+          trainerClass: 'FIREBREATHER',
           trainerName: 'Firebreather Bill',
           visionRange: 4,
           challengePages: ["ZUBAT's SUPERSONIC keeps confusing my POKéMON.", "I'm seriously upset about that!"],
@@ -447,6 +460,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'hiker_phillip',
+          trainerClass: 'HIKER',
           trainerName: 'Hiker Phillip',
           visionRange: 3,
           challengePages: ['HIKER PHILLIP: The lower you go, the tougher the rocks! Are you ready?!'],
@@ -463,6 +477,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokemaniac_andrew',
+          trainerClass: 'POKEMANIAC',
           trainerName: 'Pokemaniac Andrew',
           visionRange: 3,
           challengePages: ['POKÉMANIAC ANDREW: Look at my adorable round water buddy! Go MARILL!'],
@@ -478,6 +493,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'hiker_leonard',
+          trainerClass: 'HIKER',
           trainerName: 'Hiker Leonard',
           visionRange: 3,
           challengePages: ['What do you know! A visitor!'],
@@ -494,6 +510,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokemaniac_calvin',
+          trainerClass: 'POKEMANIAC',
           trainerName: 'Pokemaniac Calvin',
           visionRange: 3,
           challengePages: ['I came all the way here to conduct my POKéMON research.', 'Let me demonstrate my findings in a real battle!'],
@@ -511,6 +528,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'ace_trainer_nick',
+          trainerClass: 'COOLTRAINERM',
           trainerName: 'Ace Trainer Nick',
           visionRange: 3,
           challengePages: ['ACE TRAINER NICK: Only elite trainers explore the deepest cavern waters! Battle with me!'],
@@ -575,6 +593,7 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'hiker_anthony',
+          trainerClass: 'HIKER',
           trainerName: 'Hiker Anthony',
           visionRange: 2,
           challengePages: ['HIKER ANTHONY: Route 33 is known for sudden rainstorms! Let\'s strike like lightning!'],

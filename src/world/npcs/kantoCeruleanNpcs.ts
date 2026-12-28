@@ -60,6 +60,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'MISTY_EVENT',
         trainerId: 'misty',
+        trainerClass: 'MISTY',
         trainerName: 'Leader Misty',
         team: [
           { speciesId: 'golduck', level: 42, moves: ['surf', 'disable', 'psychup', 'psychic'] },
@@ -121,6 +122,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_24_ROCKET_GRUNT',
         trainerId: 'route_24_rocket_grunt',
+        trainerClass: 'GRUNTM',
         trainerName: 'Rocket Grunt',
         challengePages: ['Hey, kid! Battle begin we do!'],
         team: [{ speciesId: 'golbat', level: 30, moves: ['wingattack', 'confuseray', 'bite', 'leechlife'] }],
@@ -141,6 +143,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_dudley',
+        trainerClass: 'SCHOOLBOY',
         trainerName: 'Schoolboy Dudley',
         visionRange: 3,
         challengePages: ['Beat the six of us trainers to win a fabulous prize!'],
@@ -151,6 +154,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_ellen',
+        trainerClass: 'LASS',
         trainerName: 'Lass Ellen',
         visionRange: 3,
         challengePages: ["I'm second. Now it gets serious!"],
@@ -164,6 +168,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_joe',
+        trainerClass: 'SCHOOLBOY',
         trainerName: 'Schoolboy Joe',
         visionRange: 1,
         challengePages: ["Here's No. 3! I won't be easy."],
@@ -177,6 +182,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_laura',
+        trainerClass: 'LASS',
         trainerName: 'Lass Laura',
         visionRange: 3,
         challengePages: ["I'm number four! Let's do this!"],
@@ -191,6 +197,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_lloyd',
+        trainerClass: 'CAMPER',
         trainerName: 'Camper Lloyd',
         visionRange: 2,
         challengePages: ["Here is number five! Don't hold back!"],
@@ -201,6 +208,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_shannon',
+        trainerClass: 'LASS',
         trainerName: 'Lass Shannon',
         visionRange: 1,
         challengePages: ["I'm the sixth trainer! Last one!"],
@@ -215,6 +223,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'ROUTE_25_TRAINER',
         trainerId: 'route_25_pat',
+        trainerClass: 'SUPER_NERD',
         trainerName: 'Super Nerd Pat',
         visionRange: 1,
         challengePages: ['I love rare POKéMON! Have you seen PORYGON?'],

@@ -277,6 +277,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'EXECUTIVE_PROTON_EVENT',
           trainerId: 'proton_radio',
+          trainerClass: 'EXECUTIVEM',
           trainerName: 'Executive Proton',
           visionRange: 2,
           challengePages: ['PROTON: We are reclaiming JOHTO for GIOVANNI! Out of my way!'],
@@ -342,6 +343,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'camper_ivan',
+          trainerClass: 'CAMPER',
           trainerName: 'Camper Ivan',
           visionRange: 2,
           challengePages: ['CAMPER IVAN: I’ve been practicing ground maneuvers in the grass!'],
@@ -358,6 +360,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'camper_elliot',
+          trainerClass: 'CAMPER',
           trainerName: 'Camper Elliot',
           visionRange: 3,
           challengePages: ["CAMPER ELLIOT: I'm off to the Bug-Catching Contest! Let's warm up!"],
@@ -373,6 +376,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'picnicker_brooke',
+          trainerClass: 'PICNICKER',
           trainerName: 'Picnicker Brooke',
           visionRange: 3,
           challengePages: ['PICNICKER BROOKE: My Pikachu is the cutest in all Johto!'],
@@ -387,6 +391,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'picnicker_kim',
+          trainerClass: 'PICNICKER',
           trainerName: 'Picnicker Kim',
           visionRange: 1,
           challengePages: ['PICNICKER KIM: Are you heading to the NATIONAL PARK? Let’s battle first!'],
@@ -401,6 +406,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bird_keeper_bryan',
+          trainerClass: 'BIRD_KEEPER',
           trainerName: 'Bird Keeper Bryan',
           visionRange: 0,
           challengePages: ['BIRD KEEPER BRYAN: Check out the wingspan of my trained birds!'],
@@ -416,6 +422,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'firebreather_walt',
+          trainerClass: 'FIREBREATHER',
           trainerName: 'Firebreather Walt',
           visionRange: 2,
           challengePages: ['FIREBREATHER WALT: Breathe deep and ignite the flame!'],
@@ -431,6 +438,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_arnie',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Arnie',
           visionRange: 3,
           challengePages: ["BUG CATCHER ARNIE: I'll show you my prized bug Pokémon!"],
@@ -445,6 +453,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'juggler_irwin',
+          trainerClass: 'JUGGLER',
           trainerName: 'Juggler Irwin',
           visionRange: 2,
           challengePages: ['JUGGLER IRWIN: Behold my incredible juggling act!'],
@@ -462,6 +471,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'officer_dirk',
+          trainerClass: 'OFFICER',
           trainerName: 'Officer Dirk',
           visionRange: 2,
           challengePages: ['OFFICER DIRK: Halt! Who goes there after dark?'],
@@ -500,6 +510,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'schoolboy_jack',
+          trainerClass: 'SCHOOLBOY',
           trainerName: 'Schoolboy Jack',
           visionRange: 3,
           challengePages: ['SCHOOLBOY JACK: The Bug-Catching Contest is thrilling, but regular battles are great too!'],
@@ -515,6 +526,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokefan_m_william',
+          trainerClass: 'POKEFANM',
           trainerName: 'Pokéfan William',
           visionRange: 2,
           challengePages: ['POKéFAN WILLIAM: We take great pride in our beloved companions!'],
@@ -544,6 +556,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'lass_krise',
+          trainerClass: 'LASS',
           trainerName: 'Lass Krise',
           visionRange: 3,
           challengePages: ['LASS KRISE: Have you seen the cute Bug Pokémon in the grass?'],
@@ -597,6 +610,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'psychic_mark',
+          trainerClass: 'PSYCHIC_T',
           trainerName: 'Psychic Mark',
           visionRange: 3,
           challengePages: ['PSYCHIC MARK: Can you outthink the power of telekinesis?'],
@@ -613,6 +627,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'schoolboy_alan',
+          trainerClass: 'SCHOOLBOY',
           trainerName: 'Schoolboy Alan',
           visionRange: 5,
           challengePages: ['SCHOOLBOY ALAN: My grass POKéMON loves sunny days on Route 36!'],

@@ -22,7 +22,7 @@ export function createOriginalKantoWestNpcs(): Record<string, GridEntity[]> {
     ],
     route_4: [
       makeNpc('route_4_picnicker_sharon_21_6', 21, 6, 'RIGHT', 'picnicker', 'PICNICKER', ["……I'll go train some more…"], {
-        movementType: 'STILL', action: 'TRAINER_BATTLE', trainerId: 'route_4_picnicker_sharon', trainerName: 'Picnicker Sharon', visionRange: 4,
+        movementType: 'STILL', action: 'TRAINER_BATTLE', trainerId: 'route_4_picnicker_sharon', trainerClass: 'PICNICKER', trainerName: 'Picnicker Sharon', visionRange: 4,
         challengePages: ['Um… I…'], defeatPages: ['…'],
         trainerPokemon: { speciesId: 'furret', level: 31 },
         trainerTeam: [{ speciesId: 'furret', level: 31 }, { speciesId: 'rapidash', level: 33 }],

@@ -6,7 +6,7 @@
       "y": 10,
       "dir": "LEFT",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f TULLY",
+      "speaker": "⚔️ TULLY",
       "pages": [
         "Tully: That was a great battle!"
       ],
@@ -30,7 +30,7 @@
       "y": 9,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f BENJAMIN",
+      "speaker": "⚔️ BENJAMIN",
       "pages": [
         "Benjamin: That was a great battle!"
       ],
@@ -62,7 +62,7 @@
       "y": 8,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f SHANE",
+      "speaker": "⚔️ SHANE",
       "pages": [
         "Shane: That was a great battle!"
       ],
@@ -94,7 +94,7 @@
       "id": "route_42_ecruteak_gate_officer_0",
       "speaker": "OFFICER",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -105,7 +105,7 @@
       "y": 43,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f MILLER",
+      "speaker": "⚔️ MILLER",
       "pages": [
         "Miller: That was a great battle!"
       ],
@@ -133,7 +133,7 @@
       "y": 28,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f MARKUS",
+      "speaker": "⚔️ MARKUS",
       "pages": [
         "Markus: That was a great battle!"
       ],
@@ -165,7 +165,7 @@
       "y": 26,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f HUGH",
+      "speaker": "⚔️ HUGH",
       "pages": [
         "Hugh: That was a great battle!"
       ],
@@ -199,7 +199,7 @@
       "id": "mount_mortar_b1f_black_belt_0",
       "speaker": "BLACK BELT",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -212,7 +212,7 @@
       "id": "mahogany_town_pokefan_m_0",
       "speaker": "POKEFAN M",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -245,7 +245,7 @@
       "id": "mahogany_town_lass_3",
       "speaker": "LASS",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -258,7 +258,7 @@
       "id": "mahogany_mart_pharmacist_0",
       "speaker": "PHARMACIST",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -269,7 +269,7 @@
       "id": "mahogany_mart_black_belt_1",
       "speaker": "BLACK BELT",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     },
     {
@@ -280,7 +280,7 @@
       "id": "mahogany_mart_granny_2",
       "speaker": "GRANNY",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -291,9 +291,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "mahogany_gym_pryce_0",
-      "speaker": "\ud83c\udfc6 LEADER PRYCE",
+      "speaker": "🏆 LEADER PRYCE",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ],
       "action": "PRYCE_EVENT",
       "trainerId": "pryce",
@@ -329,7 +329,8 @@
             "blizzard"
           ]
         }
-      ]
+      ],
+      "trainerClass": "PRYCE"
     },
     {
       "id": "mahogany_gym_beauty_1",
@@ -337,7 +338,7 @@
       "y": 6,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f ROXANNE",
+      "speaker": "⚔️ ROXANNE",
       "pages": [
         "Roxanne: That was a great battle!"
       ],
@@ -353,7 +354,8 @@
           "speciesId": "jynx",
           "level": 28
         }
-      ]
+      ],
+      "trainerClass": "SKIER"
     },
     {
       "id": "mahogany_gym_rocker_2",
@@ -361,7 +363,7 @@
       "y": 17,
       "dir": "UP",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f RONALD",
+      "speaker": "⚔️ RONALD",
       "pages": [
         "Ronald: That was a great battle!"
       ],
@@ -385,7 +387,8 @@
           "speciesId": "seel",
           "level": 24
         }
-      ]
+      ],
+      "trainerClass": "BOARDER"
     },
     {
       "id": "mahogany_gym_beauty_3",
@@ -393,7 +396,7 @@
       "y": 17,
       "dir": "UP",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f CLARISSA",
+      "speaker": "⚔️ CLARISSA",
       "pages": [
         "Clarissa: That was a great battle!"
       ],
@@ -409,7 +412,8 @@
           "speciesId": "dewgong",
           "level": 28
         }
-      ]
+      ],
+      "trainerClass": "SKIER"
     },
     {
       "id": "mahogany_gym_rocker_4",
@@ -417,7 +421,7 @@
       "y": 9,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f BRAD",
+      "speaker": "⚔️ BRAD",
       "pages": [
         "Brad: That was a great battle!"
       ],
@@ -437,7 +441,8 @@
           "speciesId": "swinub",
           "level": 26
         }
-      ]
+      ],
+      "trainerClass": "BOARDER"
     },
     {
       "id": "mahogany_gym_rocker_5",
@@ -445,7 +450,7 @@
       "y": 4,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f DOUGLAS",
+      "speaker": "⚔️ DOUGLAS",
       "pages": [
         "Douglas: That was a great battle!"
       ],
@@ -469,7 +474,8 @@
           "speciesId": "shellder",
           "level": 24
         }
-      ]
+      ],
+      "trainerClass": "BOARDER"
     },
     {
       "x": 7,
@@ -477,7 +483,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "mahogany_gym_gym_guide_6",
-      "speaker": "\ud83c\udfc6 GYM GUIDE",
+      "speaker": "🏆 GYM GUIDE",
       "pages": [
         "Training every day is the secret to a strong team!"
       ]
@@ -490,10 +496,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "mahogany_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -517,7 +523,7 @@
       "id": "mahogany_poke_center_youngster_2",
       "speaker": "YOUNGSTER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -528,7 +534,7 @@
       "id": "mahogany_poke_center_cooltrainer_f_3",
       "speaker": "COOLTRAINER F",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -541,7 +547,7 @@
       "id": "mahogany_red_gyarados_speech_house_black_belt_0",
       "speaker": "BLACK BELT",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     },
     {
@@ -552,7 +558,7 @@
       "id": "mahogany_red_gyarados_speech_house_teacher_1",
       "speaker": "TEACHER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -563,7 +569,7 @@
       "y": 5,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f BEN",
+      "speaker": "⚔️ BEN",
       "pages": [
         "Ben: That was a great battle!"
       ],
@@ -579,7 +585,8 @@
           "speciesId": "slowbro",
           "level": 19
         }
-      ]
+      ],
+      "trainerClass": "POKEMANIAC"
     },
     {
       "id": "route_43_super_nerd_1",
@@ -587,7 +594,7 @@
       "y": 20,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f BRENT",
+      "speaker": "⚔️ BRENT",
       "pages": [
         "Brent: That was a great battle!"
       ],
@@ -603,7 +610,8 @@
           "speciesId": "lickitung",
           "level": 19
         }
-      ]
+      ],
+      "trainerClass": "POKEMANIAC"
     },
     {
       "id": "route_43_super_nerd_2",
@@ -611,7 +619,7 @@
       "y": 7,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f RON",
+      "speaker": "⚔️ RON",
       "pages": [
         "Ron: That was a great battle!"
       ],
@@ -627,7 +635,8 @@
           "speciesId": "nidoking",
           "level": 19
         }
-      ]
+      ],
+      "trainerClass": "POKEMANIAC"
     },
     {
       "id": "route_43_fisher_3",
@@ -635,7 +644,7 @@
       "y": 16,
       "dir": "RIGHT",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f MARVIN",
+      "speaker": "⚔️ MARVIN",
       "pages": [
         "Marvin: That was a great battle!"
       ],
@@ -663,7 +672,8 @@
           "speciesId": "gyarados",
           "level": 15
         }
-      ]
+      ],
+      "trainerClass": "FISHER"
     },
     {
       "id": "route_43_lass_4",
@@ -671,7 +681,7 @@
       "y": 25,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f TIFFANY",
+      "speaker": "⚔️ TIFFANY",
       "pages": [
         "Tiffany: That was a great battle!"
       ],
@@ -693,7 +703,8 @@
             "minimize"
           ]
         }
-      ]
+      ],
+      "trainerClass": "PICNICKER"
     },
     {
       "id": "route_43_youngster_5",
@@ -701,7 +712,7 @@
       "y": 40,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f SPENCER",
+      "speaker": "⚔️ SPENCER",
       "pages": [
         "Spencer: That was a great battle!"
       ],
@@ -725,7 +736,8 @@
           "speciesId": "zubat",
           "level": 19
         }
-      ]
+      ],
+      "trainerClass": "CAMPER"
     }
   ],
   "route_43_mahogany_gate": [
@@ -761,7 +773,7 @@
       "id": "route_43_gate_rocket_1",
       "speaker": "ROCKET",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -772,7 +784,7 @@
       "id": "route_43_gate_rocket_2",
       "speaker": "ROCKET",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -785,7 +797,7 @@
       "id": "lake_of_rage_cooltrainer_f_1",
       "speaker": "COOLTRAINER F",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -798,7 +810,7 @@
       "id": "lake_of_rage_hidden_power_house_fisher_0",
       "speaker": "FISHER",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -811,7 +823,7 @@
       "id": "lake_of_rage_magikarp_house_fishing_guru_0",
       "speaker": "FISHING GURU",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -822,7 +834,7 @@
       "y": 3,
       "dir": "DOWN",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f WILTON",
+      "speaker": "⚔️ WILTON",
       "pages": [
         "Wilton: That was a great battle!"
       ],
@@ -846,7 +858,8 @@
           "speciesId": "seaking",
           "level": 25
         }
-      ]
+      ],
+      "trainerClass": "FISHER"
     },
     {
       "id": "route_44_fisher_1",
@@ -854,7 +867,7 @@
       "y": 13,
       "dir": "RIGHT",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f EDGAR",
+      "speaker": "⚔️ EDGAR",
       "pages": [
         "Edgar: That was a great battle!"
       ],
@@ -886,7 +899,8 @@
             "bubblebeam"
           ]
         }
-      ]
+      ],
+      "trainerClass": "FISHER"
     },
     {
       "id": "route_44_youngster_2",
@@ -894,7 +908,7 @@
       "y": 9,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f PHIL",
+      "speaker": "⚔️ PHIL",
       "pages": [
         "Phil: That was a great battle!"
       ],
@@ -926,7 +940,8 @@
             "futuresight"
           ]
         }
-      ]
+      ],
+      "trainerClass": "PSYCHIC_T"
     },
     {
       "id": "route_44_super_nerd_3",
@@ -934,7 +949,7 @@
       "y": 2,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f ZACH",
+      "speaker": "⚔️ ZACH",
       "pages": [
         "Zach: That was a great battle!"
       ],
@@ -950,7 +965,8 @@
           "speciesId": "rhyhorn",
           "level": 27
         }
-      ]
+      ],
+      "trainerClass": "POKEMANIAC"
     },
     {
       "id": "route_44_youngster_4",
@@ -958,7 +974,7 @@
       "y": 5,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f VANCE",
+      "speaker": "⚔️ VANCE",
       "pages": [
         "Vance: That was a great battle!"
       ],
@@ -978,7 +994,8 @@
           "speciesId": "pidgeotto",
           "level": 25
         }
-      ]
+      ],
+      "trainerClass": "BIRD_KEEPER"
     },
     {
       "id": "route_44_cooltrainer_m_5",
@@ -986,7 +1003,7 @@
       "y": 15,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f ALLEN",
+      "speaker": "⚔️ ALLEN",
       "pages": [
         "Allen: That was a great battle!"
       ],
@@ -1008,7 +1025,8 @@
             "scaryface"
           ]
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERM"
     },
     {
       "id": "route_44_cooltrainer_f_6",
@@ -1016,7 +1034,7 @@
       "y": 14,
       "dir": "LEFT",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f CYBIL",
+      "speaker": "⚔️ CYBIL",
       "pages": [
         "Cybil: That was a great battle!"
       ],
@@ -1048,7 +1066,8 @@
             "solarbeam"
           ]
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERF"
     }
   ],
   "blackthorn_city": [
@@ -1060,7 +1079,7 @@
       "id": "blackthorn_city_super_nerd_0",
       "speaker": "SUPER NERD",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -1071,7 +1090,7 @@
       "id": "blackthorn_city_super_nerd_1",
       "speaker": "SUPER NERD",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     },
     {
@@ -1082,7 +1101,7 @@
       "id": "blackthorn_city_gramps_2",
       "speaker": "GRAMPS",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -1093,7 +1112,7 @@
       "id": "blackthorn_city_gramps_3",
       "speaker": "GRAMPS",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     },
     {
@@ -1104,7 +1123,7 @@
       "id": "blackthorn_city_black_belt_4",
       "speaker": "BLACK BELT",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     },
     {
@@ -1115,7 +1134,7 @@
       "id": "blackthorn_city_cooltrainer_f_5",
       "speaker": "COOLTRAINER F",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -1126,7 +1145,7 @@
       "id": "blackthorn_city_cooltrainer_f_6",
       "speaker": "COOLTRAINER F",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -1137,9 +1156,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "blackthorn_gym_1f_clair_0",
-      "speaker": "\ud83c\udfc6 LEADER CLAIR",
+      "speaker": "🏆 LEADER CLAIR",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ],
       "action": "CLAIR_EVENT",
       "trainerId": "clair",
@@ -1185,7 +1204,8 @@
             "dragonbreath"
           ]
         }
-      ]
+      ],
+      "trainerClass": "CLAIR"
     },
     {
       "id": "blackthorn_gym_1f_cooltrainer_m_1",
@@ -1193,7 +1213,7 @@
       "y": 6,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f MIKE",
+      "speaker": "⚔️ MIKE",
       "pages": [
         "Mike: That was a great battle!"
       ],
@@ -1209,7 +1229,8 @@
           "speciesId": "dragonair",
           "level": 37
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERM"
     },
     {
       "id": "blackthorn_gym_1f_cooltrainer_m_2",
@@ -1217,7 +1238,7 @@
       "y": 14,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f PAUL",
+      "speaker": "⚔️ PAUL",
       "pages": [
         "Paul: That was a great battle!"
       ],
@@ -1241,7 +1262,8 @@
           "speciesId": "dratini",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERM"
     },
     {
       "id": "blackthorn_gym_1f_cooltrainer_f_3",
@@ -1249,7 +1271,7 @@
       "y": 2,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f LOLA",
+      "speaker": "⚔️ LOLA",
       "pages": [
         "Lola: That was a great battle!"
       ],
@@ -1269,7 +1291,8 @@
           "speciesId": "dragonair",
           "level": 36
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERF"
     },
     {
       "x": 7,
@@ -1277,9 +1300,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "blackthorn_gym_1f_gym_guide_4",
-      "speaker": "\ud83c\udfc6 GYM GUIDE",
+      "speaker": "🏆 GYM GUIDE",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -1290,7 +1313,7 @@
       "y": 1,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f CODY",
+      "speaker": "⚔️ CODY",
       "pages": [
         "Cody: That was a great battle!"
       ],
@@ -1310,7 +1333,8 @@
           "speciesId": "seadra",
           "level": 36
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERM"
     },
     {
       "id": "blackthorn_gym_2f_cooltrainer_f_1",
@@ -1318,7 +1342,7 @@
       "y": 11,
       "dir": "LEFT",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f FRAN",
+      "speaker": "⚔️ FRAN",
       "pages": [
         "Fran: That was a great battle!"
       ],
@@ -1334,7 +1358,8 @@
           "speciesId": "seadra",
           "level": 37
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERF"
     }
   ],
   "blackthorn_dragon_speech_house": [
@@ -1346,7 +1371,7 @@
       "id": "blackthorn_dragon_speech_house_granny_0",
       "speaker": "GRANNY",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -1357,7 +1382,7 @@
       "dir": "DOWN",
       "sprite": "girl",
       "id": "blackthorn_emys_house_lass_0",
-      "speaker": "\ud83d\udc67 EMY",
+      "speaker": "👧 EMY",
       "pages": [
         "EMY: I really want a DRAGONAIR! Would you trade one for my DODRIO?"
       ],
@@ -1371,7 +1396,7 @@
       "dir": "RIGHT",
       "sprite": "boy",
       "id": "blackthorn_mart_clerk_0",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -1386,7 +1411,7 @@
       "id": "blackthorn_mart_cooltrainer_m_1",
       "speaker": "COOLTRAINER M",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     },
     {
@@ -1397,7 +1422,7 @@
       "id": "blackthorn_mart_black_belt_2",
       "speaker": "BLACK BELT",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     }
   ],
@@ -1408,10 +1433,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "blackthorn_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -1424,7 +1449,7 @@
       "id": "blackthorn_poke_center_gentleman_1",
       "speaker": "GENTLEMAN",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -1435,7 +1460,7 @@
       "id": "blackthorn_poke_center_twin_2",
       "speaker": "TWIN",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -1459,7 +1484,7 @@
       "id": "move_deleters_house_super_nerd_0",
       "speaker": "SUPER NERD",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -1470,9 +1495,9 @@
       "dir": "UP",
       "sprite": "boy",
       "id": "dragons_den_b1f_clair_0",
-      "speaker": "\ud83c\udfc6 LEADER CLAIR",
+      "speaker": "🏆 LEADER CLAIR",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ],
       "action": "CLAIR_EVENT",
       "trainerId": "clair",
@@ -1526,7 +1551,7 @@
       "y": 8,
       "dir": "UP",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f DARIN",
+      "speaker": "⚔️ DARIN",
       "pages": [
         "Darin: That was a great battle!"
       ],
@@ -1548,7 +1573,8 @@
             "slam"
           ]
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERM"
     },
     {
       "id": "dragons_den_b1f_cooltrainer_f_2",
@@ -1556,7 +1582,7 @@
       "y": 8,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f CARA",
+      "speaker": "⚔️ CARA",
       "pages": [
         "Cara: That was a great battle!"
       ],
@@ -1598,7 +1624,8 @@
             "twister"
           ]
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERF"
     }
   ],
   "dragon_shrine": [
@@ -1610,7 +1637,7 @@
       "id": "dragon_shrine_elder_0",
       "speaker": "ELDER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -1621,7 +1648,7 @@
       "id": "dragon_shrine_elder_1",
       "speaker": "ELDER",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -1632,7 +1659,7 @@
       "id": "dragon_shrine_elder_2",
       "speaker": "ELDER",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -1641,9 +1668,9 @@
       "dir": "UP",
       "sprite": "boy",
       "id": "dragon_shrine_clair_3",
-      "speaker": "\ud83c\udfc6 LEADER CLAIR",
+      "speaker": "🏆 LEADER CLAIR",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ],
       "action": "CLAIR_EVENT",
       "trainerId": "clair",
@@ -1699,7 +1726,7 @@
       "y": 15,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f ERIK",
+      "speaker": "⚔️ ERIK",
       "pages": [
         "Erik: That was a great battle!"
       ],
@@ -1731,7 +1758,7 @@
       "y": 65,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f MICHAEL",
+      "speaker": "⚔️ MICHAEL",
       "pages": [
         "Michael: That was a great battle!"
       ],
@@ -1763,7 +1790,7 @@
       "y": 27,
       "dir": "UP",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f PARRY",
+      "speaker": "⚔️ PARRY",
       "pages": [
         "Parry: That was a great battle!"
       ],
@@ -1791,7 +1818,7 @@
       "y": 65,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f TIMOTHY",
+      "speaker": "⚔️ TIMOTHY",
       "pages": [
         "Timothy: That was a great battle!"
       ],
@@ -1831,7 +1858,7 @@
       "y": 50,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f KENJI",
+      "speaker": "⚔️ KENJI",
       "pages": [
         "Kenji: That was a great battle!"
       ],
@@ -1867,7 +1894,7 @@
       "y": 17,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f RYAN",
+      "speaker": "⚔️ RYAN",
       "pages": [
         "Ryan: That was a great battle!"
       ],
@@ -1907,7 +1934,7 @@
       "y": 36,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f KELLY",
+      "speaker": "⚔️ KELLY",
       "pages": [
         "Kelly: That was a great battle!"
       ],
@@ -1941,7 +1968,7 @@
       "id": "route_45_youngster_7",
       "speaker": "YOUNGSTER",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     }
   ],
@@ -1952,7 +1979,7 @@
       "y": 19,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f BAILEY",
+      "speaker": "⚔️ BAILEY",
       "pages": [
         "Bailey: That was a great battle!"
       ],
@@ -1992,7 +2019,7 @@
       "y": 14,
       "dir": "UP",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f TED",
+      "speaker": "⚔️ TED",
       "pages": [
         "Ted: That was a great battle!"
       ],
@@ -2016,7 +2043,7 @@
       "y": 13,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f ERIN",
+      "speaker": "⚔️ ERIN",
       "pages": [
         "Erin: That was a great battle!"
       ],
@@ -2046,7 +2073,7 @@
       "dir": "DOWN",
       "sprite": "rocket_grunt_m",
       "id": "team_rocket_base_b1f_rocket_0",
-      "speaker": "\u26a1 ROCKET GRUNT",
+      "speaker": "⚡ ROCKET GRUNT",
       "pages": [
         "ROCKET GRUNT: Heh! Our surveillance statues will spot any intruder!"
       ]
@@ -2057,7 +2084,7 @@
       "y": 12,
       "dir": "LEFT",
       "sprite": "super_nerd",
-      "speaker": "\ud83d\udd2c SCIENTIST JED",
+      "speaker": "🔬 SCIENTIST JED",
       "pages": [
         "JED: All right. I'll divulge a secret about our hideout. That thing at the end of the desk is the security camera switch!"
       ],
@@ -2081,7 +2108,8 @@
           "speciesId": "magnemite",
           "level": 20
         }
-      ]
+      ],
+      "trainerClass": "SCIENTIST"
     }
   ],
   "team_rocket_base_b2f": [
@@ -2091,7 +2119,7 @@
       "dir": "UP",
       "sprite": "rocket_grunt_m",
       "id": "team_rocket_base_b2f_rocket_0",
-      "speaker": "\u26a1 ROCKET GRUNT",
+      "speaker": "⚡ ROCKET GRUNT",
       "pages": [
         "ROCKET GRUNT: The door won't open? Only the boss on B3F knows the voice password for the transmitter room!"
       ]
@@ -2104,9 +2132,9 @@
       "y": 11,
       "dir": "UP",
       "sprite": "super_nerd",
-      "speaker": "\ud83d\udd2c SCIENTIST ROSS",
+      "speaker": "🔬 SCIENTIST ROSS",
       "pages": [
-        "ROSS: A radio signal that drives Pok\u00e9mon mad... My experiment is a complete success."
+        "ROSS: A radio signal that drives Pokémon mad... My experiment is a complete success."
       ],
       "action": "TRAINER_BATTLE",
       "trainerId": "team_rocket_base_b3f_ross",
@@ -2132,7 +2160,7 @@
       "y": 15,
       "dir": "RIGHT",
       "sprite": "super_nerd",
-      "speaker": "\ud83d\udd2c SCIENTIST MITCH",
+      "speaker": "🔬 SCIENTIST MITCH",
       "pages": [
         "MITCH: Thinking is my strong suit, not battling."
       ],
@@ -2141,7 +2169,7 @@
       "trainerName": "Scientist Mitch",
       "vision": 3,
       "challenge": [
-        "MITCH: I don't care that Pok\u00e9mon are hurt by our experiment!"
+        "MITCH: I don't care that Pokémon are hurt by our experiment!"
       ],
       "team": [
         {
@@ -2156,7 +2184,7 @@
       "dir": "DOWN",
       "sprite": "rocket_grunt_m",
       "id": "team_rocket_base_b3f_rocket_5",
-      "speaker": "\u26a1 ROCKET GRUNT",
+      "speaker": "⚡ ROCKET GRUNT",
       "pages": [
         "ROCKET GRUNT: Urrggh... It takes two passwords to get into the boss's quarters. Only a couple of Rockets on this floor know them!"
       ]
@@ -2169,7 +2197,7 @@
       "y": 7,
       "dir": "UP",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f BLAKE",
+      "speaker": "⚔️ BLAKE",
       "pages": [
         "Blake: That was a great battle!"
       ],
@@ -2219,7 +2247,7 @@
       "y": 6,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f BRIAN",
+      "speaker": "⚔️ BRIAN",
       "pages": [
         "Brian: That was a great battle!"
       ],
@@ -2249,7 +2277,7 @@
       "y": 10,
       "dir": "UP",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f REENA",
+      "speaker": "⚔️ REENA",
       "pages": [
         "Reena: That was a great battle!"
       ],
@@ -2281,7 +2309,7 @@
       "y": 6,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f MEGAN",
+      "speaker": "⚔️ MEGAN",
       "pages": [
         "Megan: That was a great battle!"
       ],
@@ -2331,7 +2359,7 @@
       "y": 7,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f GILBERT",
+      "speaker": "⚔️ GILBERT",
       "pages": [
         "Gilbert: That was a great battle!"
       ],
@@ -2363,7 +2391,7 @@
       "y": 13,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f JOSE",
+      "speaker": "⚔️ JOSE",
       "pages": [
         "Jose: That was a great battle!"
       ],
@@ -2389,7 +2417,7 @@
       "id": "route_27_fisher_6",
       "speaker": "FISHER",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -2402,7 +2430,7 @@
       "id": "route_27_sandstorm_house_granny_0",
       "speaker": "GRANNY",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -2413,7 +2441,7 @@
       "y": 24,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f JAKE",
+      "speaker": "⚔️ JAKE",
       "pages": [
         "Jake: That was a great battle!"
       ],
@@ -2453,7 +2481,7 @@
       "y": 38,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f GAVEN",
+      "speaker": "⚔️ GAVEN",
       "pages": [
         "Gaven: That was a great battle!"
       ],
@@ -2503,7 +2531,7 @@
       "y": 56,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f JOYCE",
+      "speaker": "⚔️ JOYCE",
       "pages": [
         "Joyce: That was a great battle!"
       ],
@@ -2543,7 +2571,7 @@
       "y": 8,
       "dir": "RIGHT",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f BETH",
+      "speaker": "⚔️ BETH",
       "pages": [
         "Beth: That was a great battle!"
       ],
@@ -2573,7 +2601,7 @@
       "y": 79,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f RICHARD",
+      "speaker": "⚔️ RICHARD",
       "pages": [
         "Richard: That was a great battle!"
       ],
@@ -2597,7 +2625,7 @@
       "y": 92,
       "dir": "DOWN",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f SCOTT",
+      "speaker": "⚔️ SCOTT",
       "pages": [
         "Scott: That was a great battle!"
       ],
@@ -2633,7 +2661,7 @@
       "id": "route_26_heal_house_teacher_0",
       "speaker": "TEACHER",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -2646,7 +2674,7 @@
       "id": "victory_road_gate_officer_0",
       "speaker": "OFFICER",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -2657,7 +2685,7 @@
       "id": "victory_road_gate_black_belt_1",
       "speaker": "BLACK BELT",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -2668,7 +2696,7 @@
       "id": "victory_road_gate_black_belt_2",
       "speaker": "BLACK BELT",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -2679,10 +2707,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "indigo_plateau_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -2693,7 +2721,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "indigo_plateau_poke_center_clerk_1",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -2708,7 +2736,7 @@
       "id": "indigo_plateau_poke_center_cooltrainer_m_2",
       "speaker": "COOLTRAINER M",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -2719,7 +2747,7 @@
       "id": "indigo_plateau_poke_center_gramps_3",
       "speaker": "GRAMPS",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -2730,7 +2758,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "wills_room_will_0",
-      "speaker": "\ud83c\udfc6 WILL",
+      "speaker": "🏆 WILL",
       "pages": [
         "WILL: You are truly strong. Go on!"
       ],
@@ -2801,7 +2829,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "kogas_room_koga_0",
-      "speaker": "\ud83c\udfc6 KOGA",
+      "speaker": "🏆 KOGA",
       "pages": [
         "KOGA: You are truly strong. Go on!"
       ],
@@ -2872,7 +2900,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "brunos_room_bruno_0",
-      "speaker": "\ud83c\udfc6 BRUNO",
+      "speaker": "🏆 BRUNO",
       "pages": [
         "BRUNO: You are truly strong. Go on!"
       ],
@@ -2943,7 +2971,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "karens_room_karen_0",
-      "speaker": "\ud83c\udfc6 KAREN",
+      "speaker": "🏆 KAREN",
       "pages": [
         "KAREN: You are truly strong. Go on!"
       ],
@@ -3014,7 +3042,7 @@
       "dir": "DOWN",
       "sprite": "lance",
       "id": "lances_room_lance_0",
-      "speaker": "\ud83c\udfc6 LANCE",
+      "speaker": "🏆 LANCE",
       "pages": [
         "LANCE: You are truly strong. Go on!"
       ],
@@ -3095,7 +3123,7 @@
       "id": "lances_room_teacher_1",
       "speaker": "TEACHER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -3106,7 +3134,7 @@
       "dir": "UP",
       "sprite": "lance",
       "id": "hall_of_fame_lance_0",
-      "speaker": "\ud83c\udfc6 LANCE",
+      "speaker": "🏆 LANCE",
       "pages": [
         "LANCE: You are truly strong. Go on!"
       ],
@@ -3189,7 +3217,7 @@
       "id": "route_28_steel_wing_house_cooltrainer_f_0",
       "speaker": "COOLTRAINER F",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     }
   ],
@@ -3200,10 +3228,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "silver_cave_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -3216,7 +3244,7 @@
       "id": "silver_cave_poke_center_granny_1",
       "speaker": "GRANNY",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -3227,7 +3255,7 @@
       "dir": "UP",
       "sprite": "silver",
       "id": "silver_cave_room_3_red_0",
-      "speaker": "\ud83c\udfc6 RED",
+      "speaker": "🏆 RED",
       "pages": [
         "..."
       ],
@@ -3298,7 +3326,8 @@
       ],
       "challenge": [
         "..."
-      ]
+      ],
+      "trainerClass": "RED"
     }
   ],
   "pallet_town": [
@@ -3310,7 +3339,7 @@
       "id": "pallet_town_teacher_0",
       "speaker": "TEACHER",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     },
     {
@@ -3321,7 +3350,7 @@
       "id": "pallet_town_fisher_1",
       "speaker": "FISHER",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     }
   ],
@@ -3334,7 +3363,7 @@
       "id": "oaks_lab_scientist_0",
       "speaker": "SCIENTIST",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -3345,7 +3374,7 @@
       "id": "oaks_lab_scientist_1",
       "speaker": "SCIENTIST",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -3356,7 +3385,7 @@
       "id": "oaks_lab_scientist_2",
       "speaker": "SCIENTIST",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -3367,7 +3396,7 @@
       "y": 12,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f DANNY",
+      "speaker": "⚔️ DANNY",
       "pages": [
         "Danny: That was a great battle!"
       ],
@@ -3391,7 +3420,8 @@
           "speciesId": "magmar",
           "level": 31
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     },
     {
       "id": "route_1_cooltrainer_f_1",
@@ -3399,7 +3429,7 @@
       "y": 25,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f QUINN",
+      "speaker": "⚔️ QUINN",
       "pages": [
         "Quinn: That was a great battle!"
       ],
@@ -3419,7 +3449,8 @@
           "speciesId": "starmie",
           "level": 38
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERF"
     }
   ],
   "viridian_city": [
@@ -3431,7 +3462,7 @@
       "id": "viridian_city_gramps_0",
       "speaker": "GRAMPS",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     },
     {
@@ -3442,7 +3473,7 @@
       "id": "viridian_city_fisher_1",
       "speaker": "FISHER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -3464,9 +3495,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "viridian_gym_blue_0",
-      "speaker": "\ud83c\udfc6 LEADER BLUE",
+      "speaker": "🏆 LEADER BLUE",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ],
       "action": "BLUE_EVENT",
       "trainerId": "blue",
@@ -3532,7 +3563,8 @@
             "extremespeed"
           ]
         }
-      ]
+      ],
+      "trainerClass": "BLUE"
     },
     {
       "x": 7,
@@ -3540,9 +3572,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "viridian_gym_gym_guide_1",
-      "speaker": "\ud83c\udfc6 GYM GUIDE",
+      "speaker": "🏆 GYM GUIDE",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     }
   ],
@@ -3553,10 +3585,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "viridian_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -3569,7 +3601,7 @@
       "id": "viridian_poke_center_cooltrainer_m_1",
       "speaker": "COOLTRAINER M",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -3602,7 +3634,7 @@
       "dir": "RIGHT",
       "sprite": "boy",
       "id": "viridian_mart_clerk_0",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -3628,7 +3660,7 @@
       "id": "viridian_mart_cooltrainer_m_2",
       "speaker": "COOLTRAINER M",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     }
   ],
@@ -3641,7 +3673,7 @@
       "id": "viridian_nickname_house_pokefan_m_0",
       "speaker": "POKEFAN M",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -3665,7 +3697,7 @@
       "id": "trainer_house_1f_receptionist_0",
       "speaker": "RECEPTIONIST",
       "pages": [
-        "The weather has been fierce lately, but the POK\u00e9MON here are tough!"
+        "The weather has been fierce lately, but the POKéMON here are tough!"
       ]
     },
     {
@@ -3676,7 +3708,7 @@
       "id": "trainer_house_1f_cooltrainer_m_1",
       "speaker": "COOLTRAINER M",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -3698,7 +3730,7 @@
       "id": "trainer_house_1f_youngster_3",
       "speaker": "YOUNGSTER",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -3722,7 +3754,7 @@
       "id": "trainer_house_b1f_receptionist_0",
       "speaker": "RECEPTIONIST",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -3733,7 +3765,7 @@
       "y": 45,
       "dir": "LEFT",
       "sprite": "bug_catcher",
-      "speaker": "\u2694\ufe0f ROB",
+      "speaker": "⚔️ ROB",
       "pages": [
         "Rob: That was a great battle!"
       ],
@@ -3753,7 +3785,8 @@
           "speciesId": "butterfree",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "BUG_CATCHER"
     },
     {
       "id": "route_2_bug_catcher_1",
@@ -3761,7 +3794,7 @@
       "y": 4,
       "dir": "DOWN",
       "sprite": "bug_catcher",
-      "speaker": "\u2694\ufe0f ED",
+      "speaker": "⚔️ ED",
       "pages": [
         "Ed: That was a great battle!"
       ],
@@ -3785,7 +3818,8 @@
           "speciesId": "beedrill",
           "level": 30
         }
-      ]
+      ],
+      "trainerClass": "BUG_CATCHER"
     },
     {
       "id": "route_2_bug_catcher_2",
@@ -3793,7 +3827,7 @@
       "y": 40,
       "dir": "RIGHT",
       "sprite": "bug_catcher",
-      "speaker": "\u2694\ufe0f DOUG",
+      "speaker": "⚔️ DOUG",
       "pages": [
         "Doug: That was a great battle!"
       ],
@@ -3809,7 +3843,8 @@
           "speciesId": "ariados",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "BUG_CATCHER"
     }
   ],
   "route_2_gate": [
@@ -3834,7 +3869,7 @@
       "id": "route_2_nugget_house_fisher_0",
       "speaker": "FISHER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -3847,7 +3882,7 @@
       "id": "pewter_city_cooltrainer_f_0",
       "speaker": "COOLTRAINER F",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -3858,7 +3893,7 @@
       "id": "pewter_city_bug_catcher_1",
       "speaker": "BUG CATCHER",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     },
     {
@@ -3869,7 +3904,7 @@
       "id": "pewter_city_gramps_2",
       "speaker": "GRAMPS",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -3880,9 +3915,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "pewter_gym_brock_0",
-      "speaker": "\ud83c\udfc6 LEADER BROCK",
+      "speaker": "🏆 LEADER BROCK",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ],
       "action": "BROCK_EVENT",
       "trainerId": "brock",
@@ -3938,7 +3973,8 @@
             "gigadrain"
           ]
         }
-      ]
+      ],
+      "trainerClass": "BROCK"
     },
     {
       "id": "pewter_gym_youngster_1",
@@ -3946,7 +3982,7 @@
       "y": 5,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f JERRY",
+      "speaker": "⚔️ JERRY",
       "pages": [
         "Jerry: That was a great battle!"
       ],
@@ -3962,7 +3998,8 @@
           "speciesId": "sandslash",
           "level": 37
         }
-      ]
+      ],
+      "trainerClass": "CAMPER"
     },
     {
       "x": 6,
@@ -3970,9 +4007,9 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "pewter_gym_gym_guide_2",
-      "speaker": "\ud83c\udfc6 GYM GUIDE",
+      "speaker": "🏆 GYM GUIDE",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     }
   ],
@@ -3983,10 +4020,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "pewter_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -3999,7 +4036,7 @@
       "id": "pewter_poke_center_teacher_1",
       "speaker": "TEACHER",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -4010,7 +4047,7 @@
       "id": "pewter_poke_center_bug_catcher_2",
       "speaker": "BUG CATCHER",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -4021,7 +4058,7 @@
       "id": "pewter_poke_center_pokefan_m_3",
       "speaker": "POKEFAN M",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -4032,7 +4069,7 @@
       "dir": "RIGHT",
       "sprite": "boy",
       "id": "pewter_mart_clerk_0",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -4047,7 +4084,7 @@
       "id": "pewter_mart_youngster_1",
       "speaker": "YOUNGSTER",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -4058,7 +4095,7 @@
       "id": "pewter_mart_super_nerd_2",
       "speaker": "SUPER NERD",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -4071,7 +4108,7 @@
       "id": "pewter_nidoran_house_super_nerd_0",
       "speaker": "SUPER NERD",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -4084,7 +4121,7 @@
       "id": "pewter_snooze_house_gramps_0",
       "speaker": "GRAMPS",
       "pages": [
-        "I heard strange rumors about a legendary POK\u00e9MON in this region\u2026"
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     }
   ],
@@ -4095,7 +4132,7 @@
       "y": 12,
       "dir": "UP",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f OTIS",
+      "speaker": "⚔️ OTIS",
       "pages": [
         "Otis: That was a great battle!"
       ],
@@ -4119,7 +4156,8 @@
           "speciesId": "magmar",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "FIREBREATHER"
     },
     {
       "id": "route_3_youngster_1",
@@ -4127,7 +4165,7 @@
       "y": 7,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f WARREN",
+      "speaker": "⚔️ WARREN",
       "pages": [
         "Warren: That was a great battle!"
       ],
@@ -4143,7 +4181,8 @@
           "speciesId": "fearow",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "YOUNGSTER"
     },
     {
       "id": "route_3_youngster_2",
@@ -4151,7 +4190,7 @@
       "y": 3,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f JIMMY",
+      "speaker": "⚔️ JIMMY",
       "pages": [
         "Jimmy: That was a great battle!"
       ],
@@ -4171,7 +4210,8 @@
           "speciesId": "arbok",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "YOUNGSTER"
     },
     {
       "id": "route_3_fisher_3",
@@ -4179,7 +4219,7 @@
       "y": 5,
       "dir": "DOWN",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f BURT",
+      "speaker": "⚔️ BURT",
       "pages": [
         "Burt: That was a great battle!"
       ],
@@ -4199,7 +4239,8 @@
           "speciesId": "slugma",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "FIREBREATHER"
     }
   ],
   "mount_moon_gift_shop": [
@@ -4211,7 +4252,7 @@
       "id": "mount_moon_gift_shop_gramps_0",
       "speaker": "GRAMPS",
       "pages": [
-        "If your POK\u00e9MON gets hurt, head to the nearest POK\u00e9MON CENTER."
+        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
       ]
     },
     {
@@ -4233,7 +4274,7 @@
       "id": "mount_moon_gift_shop_lass_2",
       "speaker": "LASS",
       "pages": [
-        "Have you filled your POK\u00e9DEX yet? Keep exploring!"
+        "Have you filled your POKéDEX yet? Keep exploring!"
       ]
     },
     {
@@ -4244,7 +4285,7 @@
       "id": "mount_moon_gift_shop_lass_3",
       "speaker": "LASS",
       "pages": [
-        "Trainers from all over pass through here on their way to the POK\u00e9MON LEAGUE."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     }
   ],
@@ -4255,7 +4296,7 @@
       "y": 9,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f HANK",
+      "speaker": "⚔️ HANK",
       "pages": [
         "Hank: That was a great battle!"
       ],
@@ -4275,7 +4316,8 @@
           "speciesId": "pidgeot",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "BIRD_KEEPER"
     },
     {
       "id": "route_4_lass_1",
@@ -4283,7 +4325,7 @@
       "y": 8,
       "dir": "LEFT",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f HOPE",
+      "speaker": "⚔️ HOPE",
       "pages": [
         "Hope: That was a great battle!"
       ],
@@ -4299,7 +4341,8 @@
           "speciesId": "flaaffy",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "PICNICKER"
     }
   ],
   "route_6": [
@@ -4317,7 +4360,7 @@
       "y": 12,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f REX",
+      "speaker": "⚔️ REX",
       "pages": [
         "Rex: That was a great battle!"
       ],
@@ -4341,7 +4384,7 @@
       "y": 12,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f ALLAN",
+      "speaker": "⚔️ ALLAN",
       "pages": [
         "Allan: That was a great battle!"
       ],
@@ -4401,7 +4444,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "vermilion_gym_surge_0",
-      "speaker": "\ud83c\udfc6 LEADER SURGE",
+      "speaker": "🏆 LEADER SURGE",
       "action": "SURGE_EVENT",
       "trainerId": "surge",
       "trainerName": "Leader Surge",
@@ -4464,7 +4507,7 @@
       "y": 8,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f GREGORY",
+      "speaker": "⚔️ GREGORY",
       "pages": [
         "Gregory: That was a great battle!"
       ],
@@ -4492,7 +4535,7 @@
       "y": 7,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f VINCENT",
+      "speaker": "⚔️ VINCENT",
       "pages": [
         "Vincent: That was a great battle!"
       ],
@@ -4528,7 +4571,7 @@
       "y": 10,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f HORTON",
+      "speaker": "⚔️ HORTON",
       "pages": [
         "Horton: That was a great battle!"
       ],
@@ -4564,7 +4607,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "vermilion_gym_gym_guide_4",
-      "speaker": "\ud83c\udfc6 GYM GUIDE"
+      "speaker": "🏆 GYM GUIDE"
     }
   ],
   "vermilion_poke_center": [
@@ -4574,10 +4617,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "vermilion_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -4614,7 +4657,7 @@
       "dir": "RIGHT",
       "sprite": "boy",
       "id": "vermilion_mart_clerk_0",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -4753,7 +4796,7 @@
       "y": 3,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f SEAN",
+      "speaker": "⚔️ SEAN",
       "pages": [
         "Sean: That was a great battle!"
       ],
@@ -4777,7 +4820,8 @@
           "speciesId": "tauros",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERM"
     },
     {
       "id": "fast_ship_cabins_nnw_nne_ne_cooltrainer_f_1",
@@ -4785,7 +4829,7 @@
       "y": 5,
       "dir": "UP",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f CAROL",
+      "speaker": "⚔️ CAROL",
       "pages": [
         "Carol: That was a great battle!"
       ],
@@ -4809,7 +4853,8 @@
           "speciesId": "ninetales",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "COOLTRAINERF"
     },
     {
       "id": "fast_ship_cabins_nnw_nne_ne_pokefan_m_2",
@@ -4817,7 +4862,7 @@
       "y": 17,
       "dir": "UP",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f NOLAND",
+      "speaker": "⚔️ NOLAND",
       "pages": [
         "Noland: That was a great battle!"
       ],
@@ -4837,7 +4882,8 @@
           "speciesId": "golem",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "HIKER"
     },
     {
       "x": 4,
@@ -4853,7 +4899,7 @@
       "y": 30,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f EDWARD",
+      "speaker": "⚔️ EDWARD",
       "pages": [
         "Edward: That was a great battle!"
       ],
@@ -4869,7 +4915,8 @@
           "speciesId": "persian",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "GENTLEMAN"
     },
     {
       "id": "fast_ship_cabins_nnw_nne_ne_pharmacist_5",
@@ -4877,7 +4924,7 @@
       "y": 30,
       "dir": "UP",
       "sprite": "teacher",
-      "speaker": "\u2694\ufe0f COREY",
+      "speaker": "⚔️ COREY",
       "pages": [
         "Corey: That was a great battle!"
       ],
@@ -4905,7 +4952,8 @@
           "speciesId": "koffing",
           "level": 30
         }
-      ]
+      ],
+      "trainerClass": "BURGLAR"
     }
   ],
   "fast_ship_cabins_sw_ssw_nw": [
@@ -4915,7 +4963,7 @@
       "y": 15,
       "dir": "DOWN",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f LYLE",
+      "speaker": "⚔️ LYLE",
       "pages": [
         "Lyle: That was a great battle!"
       ],
@@ -4939,7 +4987,8 @@
           "speciesId": "koffing",
           "level": 28
         }
-      ]
+      ],
+      "trainerClass": "FIREBREATHER"
     },
     {
       "id": "fast_ship_cabins_sw_ssw_nw_bug_catcher_1",
@@ -4947,7 +4996,7 @@
       "y": 15,
       "dir": "DOWN",
       "sprite": "bug_catcher",
-      "speaker": "\u2694\ufe0f KEN",
+      "speaker": "⚔️ KEN",
       "pages": [
         "Ken: That was a great battle!"
       ],
@@ -4967,7 +5016,8 @@
           "speciesId": "pinsir",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "BUG_CATCHER"
     },
     {
       "id": "fast_ship_cabins_sw_ssw_nw_beauty_2",
@@ -4975,7 +5025,7 @@
       "y": 26,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f CASSIE",
+      "speaker": "⚔️ CASSIE",
       "pages": [
         "Cassie: That was a great battle!"
       ],
@@ -4995,7 +5045,8 @@
           "speciesId": "butterfree",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "BEAUTY"
     },
     {
       "id": "fast_ship_cabins_sw_ssw_nw_rocker_3",
@@ -5003,7 +5054,7 @@
       "y": 28,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f CLYDE",
+      "speaker": "⚔️ CLYDE",
       "pages": [
         "Clyde: That was a great battle!"
       ],
@@ -5019,7 +5070,8 @@
           "speciesId": "electabuzz",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "GUITARIST"
     }
   ],
   "fast_ship_cabins_se_sse_captains_cabin": [
@@ -5053,7 +5105,7 @@
       "y": 6,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f COLIN",
+      "speaker": "⚔️ COLIN",
       "pages": [
         "Colin: That was a great battle!"
       ],
@@ -5069,7 +5121,8 @@
           "speciesId": "delibird",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     },
     {
       "id": "fast_ship_cabins_se_sse_captains_cabin_super_nerd_6",
@@ -5077,7 +5130,7 @@
       "y": 5,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f RODNEY",
+      "speaker": "⚔️ RODNEY",
       "pages": [
         "Rodney: That was a great battle!"
       ],
@@ -5097,7 +5150,8 @@
           "speciesId": "hypno",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "PSYCHIC_T"
     },
     {
       "id": "fast_ship_cabins_se_sse_captains_cabin_pokefan_m_7",
@@ -5105,7 +5159,7 @@
       "y": 3,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f JEREMY",
+      "speaker": "⚔️ JEREMY",
       "pages": [
         "Jeremy: That was a great battle!"
       ],
@@ -5129,7 +5183,8 @@
           "speciesId": "meowth",
           "level": 28
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     },
     {
       "id": "fast_ship_cabins_se_sse_captains_cabin_super_nerd_8",
@@ -5137,7 +5192,7 @@
       "y": 15,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f SHAWN",
+      "speaker": "⚔️ SHAWN",
       "pages": [
         "Shawn: That was a great battle!"
       ],
@@ -5161,7 +5216,8 @@
           "speciesId": "magnemite",
           "level": 31
         }
-      ]
+      ],
+      "trainerClass": "SUPER_NERD"
     }
   ],
   "fast_ship_b1f": [
@@ -5187,7 +5243,7 @@
       "y": 11,
       "dir": "UP",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f JEFF",
+      "speaker": "⚔️ JEFF",
       "pages": [
         "Jeff: That was a great battle!"
       ],
@@ -5207,7 +5263,8 @@
           "speciesId": "raticate",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "SAILOR"
     },
     {
       "id": "fast_ship_b1f_lass_3",
@@ -5215,7 +5272,7 @@
       "y": 4,
       "dir": "UP",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f DEBRA",
+      "speaker": "⚔️ DEBRA",
       "pages": [
         "Debra: That was a great battle!"
       ],
@@ -5231,7 +5288,8 @@
           "speciesId": "seaking",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "PICNICKER"
     },
     {
       "id": "fast_ship_b1f_super_nerd_4",
@@ -5239,7 +5297,7 @@
       "y": 9,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f FRITZ",
+      "speaker": "⚔️ FRITZ",
       "pages": [
         "Fritz: That was a great battle!"
       ],
@@ -5263,7 +5321,8 @@
           "speciesId": "machoke",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "JUGGLER"
     },
     {
       "id": "fast_ship_b1f_sailor_5",
@@ -5271,7 +5330,7 @@
       "y": 4,
       "dir": "RIGHT",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f GARRETT",
+      "speaker": "⚔️ GARRETT",
       "pages": [
         "Garrett: That was a great battle!"
       ],
@@ -5287,7 +5346,8 @@
           "speciesId": "kingler",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "SAILOR"
     },
     {
       "id": "fast_ship_b1f_fisher_6",
@@ -5295,7 +5355,7 @@
       "y": 8,
       "dir": "UP",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f JONAH",
+      "speaker": "⚔️ JONAH",
       "pages": [
         "Jonah: That was a great battle!"
       ],
@@ -5323,7 +5383,8 @@
           "speciesId": "cloyster",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "FISHER"
     },
     {
       "id": "fast_ship_b1f_black_belt_7",
@@ -5331,7 +5392,7 @@
       "y": 11,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f WAI",
+      "speaker": "⚔️ WAI",
       "pages": [
         "Wai: That was a great battle!"
       ],
@@ -5355,7 +5416,8 @@
           "speciesId": "machoke",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "BLACKBELT_T"
     },
     {
       "id": "fast_ship_b1f_sailor_8",
@@ -5363,7 +5425,7 @@
       "y": 4,
       "dir": "RIGHT",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f KENNETH",
+      "speaker": "⚔️ KENNETH",
       "pages": [
         "Kenneth: That was a great battle!"
       ],
@@ -5391,7 +5453,8 @@
           "speciesId": "machop",
           "level": 28
         }
-      ]
+      ],
+      "trainerClass": "SAILOR"
     },
     {
       "id": "fast_ship_b1f_youngster_9",
@@ -5399,7 +5462,7 @@
       "y": 9,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f NATE",
+      "speaker": "⚔️ NATE",
       "pages": [
         "Nate: That was a great battle!"
       ],
@@ -5419,7 +5482,8 @@
           "speciesId": "exeggutor",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     },
     {
       "id": "fast_ship_b1f_youngster_10",
@@ -5427,7 +5491,7 @@
       "y": 11,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f RICKY",
+      "speaker": "⚔️ RICKY",
       "pages": [
         "Ricky: That was a great battle!"
       ],
@@ -5447,7 +5511,8 @@
           "speciesId": "ditto",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     }
   ],
   "olivine_port_passage": [
@@ -5525,7 +5590,7 @@
       "y": 14,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f OWEN",
+      "speaker": "⚔️ OWEN",
       "pages": [
         "Owen: That was a great battle!"
       ],
@@ -5541,7 +5606,8 @@
           "speciesId": "growlithe",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "YOUNGSTER"
     },
     {
       "id": "route_11_youngster_1",
@@ -5549,7 +5615,7 @@
       "y": 4,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f JASON",
+      "speaker": "⚔️ JASON",
       "pages": [
         "Jason: That was a great battle!"
       ],
@@ -5569,7 +5635,8 @@
           "speciesId": "crobat",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "YOUNGSTER"
     },
     {
       "id": "route_11_youngster_2",
@@ -5577,7 +5644,7 @@
       "y": 7,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f HERMAN",
+      "speaker": "⚔️ HERMAN",
       "pages": [
         "Herman: That was a great battle!"
       ],
@@ -5601,7 +5668,8 @@
           "speciesId": "exeggutor",
           "level": 30
         }
-      ]
+      ],
+      "trainerClass": "PSYCHIC_T"
     },
     {
       "id": "route_11_youngster_3",
@@ -5609,7 +5677,7 @@
       "y": 6,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f FIDEL",
+      "speaker": "⚔️ FIDEL",
       "pages": [
         "Fidel: That was a great battle!"
       ],
@@ -5625,7 +5693,8 @@
           "speciesId": "xatu",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "PSYCHIC_T"
     }
   ],
   "digletts_cave": [
@@ -5645,7 +5714,7 @@
       "y": 11,
       "dir": "LEFT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f DEAN",
+      "speaker": "⚔️ DEAN",
       "pages": [
         "Dean: That was a great battle!"
       ],
@@ -5665,7 +5734,8 @@
           "speciesId": "sandslash",
           "level": 31
         }
-      ]
+      ],
+      "trainerClass": "CAMPER"
     },
     {
       "id": "route_9_lass_1",
@@ -5673,7 +5743,7 @@
       "y": 8,
       "dir": "DOWN",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f HEIDI",
+      "speaker": "⚔️ HEIDI",
       "pages": [
         "Heidi: That was a great battle!"
       ],
@@ -5693,7 +5763,8 @@
           "speciesId": "skiploom",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "PICNICKER"
     },
     {
       "id": "route_9_youngster_2",
@@ -5701,7 +5772,7 @@
       "y": 4,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f SID",
+      "speaker": "⚔️ SID",
       "pages": [
         "Sid: That was a great battle!"
       ],
@@ -5725,7 +5796,8 @@
           "speciesId": "poliwrath",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "CAMPER"
     },
     {
       "id": "route_9_lass_3",
@@ -5733,7 +5805,7 @@
       "y": 15,
       "dir": "UP",
       "sprite": "girl",
-      "speaker": "\u2694\ufe0f EDNA",
+      "speaker": "⚔️ EDNA",
       "pages": [
         "Edna: That was a great battle!"
       ],
@@ -5753,7 +5825,8 @@
           "speciesId": "raichu",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "PICNICKER"
     },
     {
       "id": "route_9_pokefan_m_4",
@@ -5761,7 +5834,7 @@
       "y": 3,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f TIM",
+      "speaker": "⚔️ TIM",
       "pages": [
         "Tim: That was a great battle!"
       ],
@@ -5785,7 +5858,8 @@
           "speciesId": "graveler",
           "level": 31
         }
-      ]
+      ],
+      "trainerClass": "HIKER"
     },
     {
       "id": "route_9_pokefan_m_5",
@@ -5793,7 +5867,7 @@
       "y": 15,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f SIDNEY",
+      "speaker": "⚔️ SIDNEY",
       "pages": [
         "Sidney: That was a great battle!"
       ],
@@ -5813,7 +5887,8 @@
           "speciesId": "onix",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "HIKER"
     }
   ],
   "route_10_south": [
@@ -5823,7 +5898,7 @@
       "y": 3,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f JIM",
+      "speaker": "⚔️ JIM",
       "pages": [
         "Jim: That was a great battle!"
       ],
@@ -5839,7 +5914,8 @@
           "speciesId": "machamp",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "HIKER"
     },
     {
       "id": "route_10_south_pokefan_m_1",
@@ -5847,7 +5923,7 @@
       "y": 10,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f ROBERT",
+      "speaker": "⚔️ ROBERT",
       "pages": [
         "Robert: That was a great battle!"
       ],
@@ -5863,7 +5939,8 @@
           "speciesId": "quagsire",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     }
   ],
   "route_10_poke_center": [
@@ -5873,10 +5950,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "route_10_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -5895,7 +5972,7 @@
       "dir": "DOWN",
       "sprite": "boy",
       "id": "route_10_poke_center_gym_guide_2",
-      "speaker": "\ud83c\udfc6 GYM GUIDE"
+      "speaker": "🏆 GYM GUIDE"
     },
     {
       "x": 1,
@@ -5947,10 +6024,10 @@
       "dir": "DOWN",
       "sprite": "nurse",
       "id": "lavender_poke_center_nurse_0",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -5987,7 +6064,7 @@
       "dir": "RIGHT",
       "sprite": "boy",
       "id": "lavender_mart_clerk_0",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -6071,10 +6148,10 @@
       "y": 1,
       "dir": "DOWN",
       "sprite": "nurse",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true
@@ -6104,7 +6181,7 @@
       "y": 3,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\ud83c\udfea CLERK",
+      "speaker": "🏪 CLERK",
       "pages": [
         "Welcome! How may I help you?"
       ],
@@ -6162,7 +6239,7 @@
       "y": 13,
       "dir": "DOWN",
       "sprite": "fisherman",
-      "speaker": "\u2694\ufe0f MARTIN",
+      "speaker": "⚔️ MARTIN",
       "trainerName": "Fisher Martin",
       "vision": 1,
       "team": [
@@ -6174,7 +6251,8 @@
           "speciesId": "remoraid",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "FISHER"
     }
   ],
   "route_12_super_rod_house": [
@@ -6191,7 +6269,7 @@
       "y": 6,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f PERRY",
+      "speaker": "⚔️ PERRY",
       "trainerName": "Bird Keeper Perry",
       "vision": 2,
       "team": [
@@ -6199,14 +6277,15 @@
           "speciesId": "farfetchd",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "BIRD_KEEPER"
     },
     {
       "x": 43,
       "y": 6,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f BRET",
+      "speaker": "⚔️ BRET",
       "trainerName": "Bird Keeper Bret",
       "vision": 2,
       "team": [
@@ -6218,14 +6297,15 @@
           "speciesId": "fearow",
           "level": 32
         }
-      ]
+      ],
+      "trainerClass": "BIRD_KEEPER"
     },
     {
       "x": 32,
       "y": 8,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f JOSHUA",
+      "speaker": "⚔️ JOSHUA",
       "trainerName": "Pokefanm Joshua",
       "vision": 3,
       "team": [
@@ -6253,14 +6333,15 @@
           "speciesId": "pikachu",
           "level": 23
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     },
     {
       "x": 14,
       "y": 10,
       "dir": "LEFT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f KENNY",
+      "speaker": "⚔️ KENNY",
       "trainerName": "Hiker Kenny",
       "vision": 4,
       "team": [
@@ -6280,14 +6361,15 @@
           "speciesId": "graveler",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "HIKER"
     },
     {
       "x": 25,
       "y": 6,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f ALEX",
+      "speaker": "⚔️ ALEX",
       "trainerName": "Pokefanm Alex",
       "vision": 4,
       "team": [
@@ -6303,7 +6385,8 @@
           "speciesId": "seaking",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     }
   ],
   "route_14": [
@@ -6312,7 +6395,7 @@
       "y": 15,
       "dir": "RIGHT",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f CARTER",
+      "speaker": "⚔️ CARTER",
       "trainerName": "Pokefanm Carter",
       "vision": 3,
       "team": [
@@ -6328,14 +6411,15 @@
           "speciesId": "squirtle",
           "level": 29
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     },
     {
       "x": 11,
       "y": 27,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f ROY",
+      "speaker": "⚔️ ROY",
       "trainerName": "Bird Keeper Roy",
       "vision": 3,
       "team": [
@@ -6347,14 +6431,15 @@
           "speciesId": "fearow",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "BIRD_KEEPER"
     },
     {
       "x": 6,
       "y": 11,
       "dir": "DOWN",
       "sprite": "fat_man",
-      "speaker": "\u2694\ufe0f TREVOR",
+      "speaker": "⚔️ TREVOR",
       "trainerName": "Pokefanm Trevor",
       "vision": 3,
       "team": [
@@ -6362,7 +6447,8 @@
           "speciesId": "psyduck",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "POKEFANM"
     },
     {
       "x": 7,
@@ -6377,7 +6463,7 @@
       "y": 10,
       "dir": "RIGHT",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f KIPP",
+      "speaker": "⚔️ KIPP",
       "trainerName": "Schoolboy Kipp",
       "vision": 4,
       "team": [
@@ -6397,14 +6483,15 @@
           "speciesId": "magneton",
           "level": 31
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     },
     {
       "x": 15,
       "y": 13,
       "dir": "UP",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f TOMMY",
+      "speaker": "⚔️ TOMMY",
       "trainerName": "Schoolboy Tommy",
       "vision": 3,
       "team": [
@@ -6416,14 +6503,15 @@
           "speciesId": "alakazam",
           "level": 34
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     },
     {
       "x": 33,
       "y": 10,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f JOHNNY",
+      "speaker": "⚔️ JOHNNY",
       "trainerName": "Schoolboy Johnny",
       "vision": 3,
       "team": [
@@ -6439,14 +6527,15 @@
           "speciesId": "victreebel",
           "level": 33
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     },
     {
       "x": 27,
       "y": 10,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\u2694\ufe0f BILLY",
+      "speaker": "⚔️ BILLY",
       "trainerName": "Schoolboy Billy",
       "vision": 3,
       "team": [
@@ -6466,14 +6555,15 @@
           "speciesId": "ditto",
           "level": 35
         }
-      ]
+      ],
+      "trainerClass": "SCHOOLBOY"
     },
     {
       "x": 30,
       "y": 12,
       "dir": "UP",
       "sprite": "teacher",
-      "speaker": "\u2694\ufe0f COLETTE",
+      "speaker": "⚔️ COLETTE",
       "trainerName": "Teacher Colette",
       "vision": 4,
       "team": [
@@ -6481,14 +6571,15 @@
           "speciesId": "clefairy",
           "level": 36
         }
-      ]
+      ],
+      "trainerClass": "TEACHER"
     },
     {
       "x": 20,
       "y": 10,
       "dir": "DOWN",
       "sprite": "teacher",
-      "speaker": "\u2694\ufe0f HILLARY",
+      "speaker": "⚔️ HILLARY",
       "trainerName": "Teacher Hillary",
       "vision": 3,
       "team": [
@@ -6500,7 +6591,8 @@
           "speciesId": "cubone",
           "level": 36
         }
-      ]
+      ],
+      "trainerClass": "TEACHER"
     }
   ],
   "route_19": [
@@ -6523,7 +6615,7 @@
       "y": 2,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\ud83c\udfc6 LEADER BLAINE",
+      "speaker": "🏆 LEADER BLAINE",
       "action": "BLAINE_EVENT",
       "trainerId": "blaine",
       "trainerName": "Leader Blaine",
@@ -6558,14 +6650,15 @@
             "fireblast"
           ]
         }
-      ]
+      ],
+      "trainerClass": "BLAINE"
     },
     {
       "x": 6,
       "y": 5,
       "dir": "UP",
       "sprite": "boy",
-      "speaker": "\ud83c\udfc6 GYM GUIDE"
+      "speaker": "🏆 GYM GUIDE"
     }
   ],
   "cinnabar_island": [
@@ -6574,11 +6667,11 @@
       "y": 6,
       "dir": "DOWN",
       "sprite": "boy",
-      "speaker": "\ud83c\udfc6 LEADER BLUE",
+      "speaker": "🏆 LEADER BLUE",
       "action": "BLUE_CINNABAR_MEET",
       "id": "cinnabar_island_blue",
       "pages": [
-        "BLUE: \u2026Hmph. So you're the one who beat the League.",
+        "BLUE: …Hmph. So you're the one who beat the League.",
         "The GYM in VIRIDIAN? I only left it empty for a while. Fine. I'll head back. Come challenge me there."
       ]
     }
@@ -6589,10 +6682,10 @@
       "y": 1,
       "dir": "DOWN",
       "sprite": "nurse",
-      "speaker": "\ud83d\udc69\u200d\u2695\ufe0f NURSE JOY",
+      "speaker": "👩‍⚕️ NURSE JOY",
       "pages": [
-        "Welcome to our POK\u00e9MON CENTER!",
-        "We can heal your POK\u00e9MON to full health."
+        "Welcome to our POKéMON CENTER!",
+        "We can heal your POKéMON to full health."
       ],
       "action": "HEAL_AND_SAVE",
       "counter": true

@@ -29,6 +29,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'JANINE_EVENT',
           trainerId: 'janine',
+          trainerClass: 'JANINE',
           trainerName: 'Leader Janine',
           team: [
             { speciesId: 'crobat', level: 36, moves: ['screech', 'supersonic', 'confuseray', 'wingattack'] },
@@ -50,6 +51,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'FUCHSIA_GYM_DECOY',
           trainerId: 'fuchsia_gym_alice',
+          trainerClass: 'LASS',
           trainerName: 'Lass Alice',
           defeatPages: ['Aww, you saw right through my illusion! The real JANINE is much stealthier!'],
           team: [
@@ -70,6 +72,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'FUCHSIA_GYM_DECOY',
           trainerId: 'fuchsia_gym_linda',
+          trainerClass: 'LASS',
           trainerName: 'Lass Linda',
           defeatPages: ['Well done! Can you find the real JANINE in this maze?'],
           team: [
@@ -90,6 +93,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'FUCHSIA_GYM_DECOY',
           trainerId: 'fuchsia_gym_cindy',
+          trainerClass: 'PICNICKER',
           trainerName: 'Picnicker Cindy',
           defeatPages: ['My poison power was not enough! The real JANINE is somewhere deeper!'],
           team: [
@@ -108,6 +112,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'FUCHSIA_GYM_DECOY',
           trainerId: 'fuchsia_gym_barry',
+          trainerClass: 'CAMPER',
           trainerName: 'Camper Barry',
           defeatPages: ['Drat! Disguising as a girl ninja is harder than it looks!'],
           team: [
@@ -174,6 +179,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BIKER_TRAINER',
           trainerId: 'route_17_biker_riley',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Riley',
           visionRange: 4,
           defeatPages: ['Whoa, you blew past me like a gust of wind!'],
@@ -191,6 +197,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BIKER_TRAINER',
           trainerId: 'route_17_biker_glenn',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Glenn',
           visionRange: 3,
           defeatPages: ['My engine sputtered out... Good race, kid!'],
@@ -212,6 +219,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BIKER_TRAINER',
           trainerId: 'route_17_biker_joel',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Joel',
           visionRange: 1,
           defeatPages: ["Burnt out completely! You're something else!"],
@@ -232,6 +240,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BIKER_TRAINER',
           trainerId: 'route_17_biker_charles',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Charles',
           visionRange: 4,
           defeatPages: ['Crash and burn! Your skills are top notch!'],
@@ -256,6 +265,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BIRD_KEEPER_TRAINER',
           trainerId: 'route_18_bird_keeper_boris',
+          trainerClass: 'BIRD_KEEPER',
           trainerName: 'Bird Keeper Boris',
           visionRange: 3,
           defeatPages: ['My flock took a nosedive!'],
@@ -277,6 +287,7 @@ export function createKantoFuchsiaNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BIRD_KEEPER_TRAINER',
           trainerId: 'route_18_bird_keeper_bob',
+          trainerClass: 'BIRD_KEEPER',
           trainerName: 'Bird Keeper Bob',
           visionRange: 3,
           defeatPages: ['Grounded by superior tactics!'],

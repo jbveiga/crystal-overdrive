@@ -95,6 +95,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'youngster_joey',
+          trainerClass: 'YOUNGSTER',
           trainerName: 'Youngster Joey',
           visionRange: 3,
           challengePages: [
@@ -130,6 +131,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'youngster_mikey',
+          trainerClass: 'YOUNGSTER',
           trainerName: 'Youngster Mikey',
           visionRange: 1,
           challengePages: [
@@ -163,6 +165,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_don',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Don',
           visionRange: 3,
           challengePages: [
@@ -204,6 +207,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_wade',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Wade',
           visionRange: 5,
           challengePages: [
@@ -396,6 +400,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_chow',
+          trainerClass: 'SAGE',
           trainerName: 'Sage Chow',
           visionRange: 4,
           challengePages: [
@@ -422,6 +427,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_nico',
+          trainerClass: 'SAGE',
           trainerName: 'Sage Nico',
           visionRange: 4,
           challengePages: [
@@ -446,6 +452,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_edmond',
+          trainerClass: 'SAGE',
           trainerName: 'Sage Edmond',
           visionRange: 5,
           challengePages: [
@@ -472,6 +479,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_jin',
+          trainerClass: 'SAGE',
           trainerName: 'Sage Jin',
           visionRange: 3,
           challengePages: [
@@ -498,6 +506,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_neal',
+          trainerClass: 'SAGE',
           trainerName: 'Sage Neal',
           visionRange: 3,
           challengePages: [
@@ -524,6 +533,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'sage_troy',
+          trainerClass: 'SAGE',
           trainerName: 'Sage Troy',
           visionRange: 2,
           challengePages: [
@@ -548,6 +558,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         {
           action: 'ELDER_LI_EVENT',
           trainerId: 'elder_li',
+          trainerClass: 'SAGE',
           trainerName: 'Elder Li',
           challengePages: [
             'ELDER LI: So, you have come seeking enlightenment with your POKéMON. As the ELDER of SPROUT TOWER, I shall test the bond between you and your partners!',

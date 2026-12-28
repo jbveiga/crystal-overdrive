@@ -15,19 +15,19 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
   return {
     route_42: [
       makeNpc('route_42_fisher_tully', 40, 10, 'LEFT', 'fisherman', '🎣 FISHER TULLY', ["Let's see if the fish are biting!"], {
-        action: 'TRAINER_BATTLE', trainerId: 'fisher_tully', trainerName: 'Fisher Tully', visionRange: 1,
+        action: 'TRAINER_BATTLE', trainerId: 'fisher_tully', trainerClass: 'FISHER', trainerName: 'Fisher Tully', visionRange: 1,
         challengePages: ["TULLY: Let's see if the fish are biting!"],
         trainerPokemon: { speciesId: 'qwilfish', level: 18, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] },
         trainerTeam: [{ speciesId: 'qwilfish', level: 18, moves: ['tackle', 'poisonsting', 'watergun', 'harden'] }],
       }),
       makeNpc('route_42_hiker_benjamin', 51, 9, 'DOWN', 'fat_man', '🥾 HIKER BENJAMIN', ["The mountain trails keep my legs strong!"], {
-        action: 'TRAINER_BATTLE', trainerId: 'hiker_benjamin', trainerName: 'Hiker Benjamin', wanders: true, visionRange: 3,
+        action: 'TRAINER_BATTLE', trainerId: 'hiker_benjamin', trainerClass: 'HIKER', trainerName: 'Hiker Benjamin', wanders: true, visionRange: 3,
         challengePages: ["BENJAMIN: The mountain trails keep my legs strong! Let's battle!"],
         trainerPokemon: { speciesId: 'diglett', level: 14, moves: ['scratch', 'growl', 'magnitude'] },
         trainerTeam: [{ speciesId: 'diglett', level: 14, moves: ['scratch', 'growl', 'magnitude'] }, { speciesId: 'geodude', level: 14, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'dugtrio', level: 16, moves: ['scratch', 'growl', 'magnitude', 'dig'] }],
       }),
       makeNpc('route_42_pokemaniac_shane', 47, 8, 'DOWN', 'super_nerd', '🎒 POKéMANIAC SHANE', ["I'm looking for rare Pokémon inside Mt. Mortar!"], {
-        action: 'TRAINER_BATTLE', trainerId: 'pokemaniac_shane', trainerName: 'Pokémaniac Shane', visionRange: 3,
+        action: 'TRAINER_BATTLE', trainerId: 'pokemaniac_shane', trainerClass: 'POKEMANIAC', trainerName: 'Pokémaniac Shane', visionRange: 3,
         challengePages: ["SHANE: I'm looking for rare Pokémon inside Mt. Mortar! Are you tough enough?"],
         trainerPokemon: { speciesId: 'nidorina', level: 16, moves: ['growl', 'tackle', 'scratch', 'poisonsting'] },
         trainerTeam: [{ speciesId: 'nidorina', level: 16, moves: ['growl', 'tackle', 'scratch', 'poisonsting'] }, { speciesId: 'nidorino', level: 16, moves: ['leer', 'tackle', 'hornattack', 'poisonsting'] }],
@@ -44,7 +44,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     mount_mortar_1f_inside: [
       makeNpc('mount_mortar_1f_inside_miller', 33, 43, 'LEFT', 'super_nerd', '🎒 POKéMANIAC MILLER', ['I love rare horned Pokémon!'], {
-        action: 'TRAINER_BATTLE', trainerId: 'pokemaniac_miller', trainerName: 'Pokémaniac Miller', visionRange: 3,
+        action: 'TRAINER_BATTLE', trainerId: 'pokemaniac_miller', trainerClass: 'POKEMANIAC', trainerName: 'Pokémaniac Miller', visionRange: 3,
         challengePages: ["MILLER: My horned beasts rule this cavern! Let's see your team!"],
         trainerPokemon: { speciesId: 'nidoking', level: 17, moves: ['tackle', 'hornattack', 'poisonsting', 'focusenergy'] },
         trainerTeam: [
@@ -55,7 +55,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       makeNpc('mount_mortar_1f_inside_markus', 24, 28, 'DOWN', 'super_nerd', '🤓 SUPER NERD MARKUS', [
         'I came in here exploring with my research partner HUGH, but we got separated in the darkness!',
       ], {
-        action: 'TRAINER_BATTLE', trainerId: 'super_nerd_markus', trainerName: 'Super Nerd Markus', visionRange: 3,
+        action: 'TRAINER_BATTLE', trainerId: 'super_nerd_markus', trainerClass: 'SUPER_NERD', trainerName: 'Super Nerd Markus', visionRange: 3,
         challengePages: ["MARKUS: Hey! Did you see my partner HUGH? No? Then let's battle while I search!"],
         trainerPokemon: { speciesId: 'slowpoke', level: 19, moves: ['curse', 'watergun', 'growl', 'strength'] },
         trainerTeam: [{ speciesId: 'slowpoke', level: 19, moves: ['curse', 'watergun', 'growl', 'strength'] }],
@@ -65,7 +65,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     mount_mortar_2f_inside: [
       makeNpc('mount_mortar_2f_inside_hugh', 13, 26, 'DOWN', 'super_nerd', '🤓 SUPER NERD HUGH', ["I'm looking for my buddy MARKUS. He's probably lost on the lower levels…"], {
-        action: 'TRAINER_BATTLE', trainerId: 'super_nerd_hugh', trainerName: 'Super Nerd Hugh', visionRange: 2,
+        action: 'TRAINER_BATTLE', trainerId: 'super_nerd_hugh', trainerClass: 'SUPER_NERD', trainerName: 'Super Nerd Hugh', visionRange: 2,
         challengePages: ["HUGH: Yo! I've been training up here on the high cliffs of Mt. Mortar!"],
         trainerPokemon: { speciesId: 'seadra', level: 39, moves: ['smokescreen', 'twister', 'surf', 'waterfall'] },
         trainerTeam: [{ speciesId: 'seadra', level: 39, moves: ['smokescreen', 'twister', 'surf', 'waterfall'] }],
@@ -74,7 +74,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     mount_mortar_b1f: [
       makeNpc('mount_mortar_b1f_kiyo', 16, 4, 'DOWN', 'black_belt', '🥋 KARATE KING KIYO', ['KIYO: Hey! I am the KARATE KING! I train alone here in the dark depths of Mt. Mortar!'], {
-        action: 'KIYO_EVENT', trainerId: 'blackbelt_kiyo', trainerName: 'Karate King Kiyo',
+        action: 'KIYO_EVENT', trainerId: 'blackbelt_kiyo', trainerClass: 'BLACKBELT_T', trainerName: 'Karate King Kiyo',
         challengePages: ['KIYO: Hey! I am the KARATE KING!', 'I train alone here in the dark! You want to challenge me? Prepare yourself!'],
         trainerPokemon: { speciesId: 'hitmonlee', level: 34, moves: ['doublekick', 'meditate', 'jumpkick', 'focusenergy'] },
         trainerTeam: [
@@ -96,6 +96,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'fisher_andre',
+        trainerClass: 'FISHER',
         trainerName: 'Fisher Andre',
         visionRange: 1,
         challengePages: ["ANDRE: I'm the best fisherman at the lake! Let's battle!"],
@@ -107,6 +108,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'fisher_raymond',
+        trainerClass: 'FISHER',
         trainerName: 'Fisher Raymond',
         visionRange: 1,
         challengePages: ["RAYMOND: Even with the lake churned up, I'll never give up fishing!"],
@@ -123,6 +125,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_aaron',
+        trainerClass: 'COOLTRAINERM',
         trainerName: 'Cooltrainer Aaron',
         visionRange: 1,
         challengePages: ["AARON: You found your way through the maze! Now face me!"],
@@ -138,6 +141,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'lake_of_rage_lois',
+        trainerClass: 'COOLTRAINERF',
         trainerName: 'Cooltrainerf Lois',
         visionRange: 0,
         challengePages: ["LOIS: Did you come to see the red Gyarados? Let's battle!"],
@@ -224,10 +228,10 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       ], { action: 'ROCKET_BASE_MURKROW_EVENT' }),
       makeNpc('team_rocket_base_b3f_scientist_3', 23, 11, 'UP', 'super_nerd', '🔬 SCIENTIST ROSS', [
         "ROSS: A radio signal that drives Pokémon mad... My experiment is a complete success.",
-      ], { action: 'TRAINER_BATTLE', trainerId: 'team_rocket_base_b3f_ross', trainerName: 'Scientist Ross', visionRange: 0, challengePages: ["ROSS: I used to work for SILPH, but now I run research for TEAM ROCKET!"], team: [{ speciesId: 'koffing', level: 22, moves: ['tackle', 'smog', 'sludge'] }, { speciesId: 'koffing', level: 22, moves: ['tackle', 'smog', 'sludge'] }] }),
+      ], { action: 'TRAINER_BATTLE', trainerId: 'team_rocket_base_b3f_ross', trainerClass: 'SCIENTIST', trainerName: 'Scientist Ross', visionRange: 0, challengePages: ["ROSS: I used to work for SILPH, but now I run research for TEAM ROCKET!"], team: [{ speciesId: 'koffing', level: 22, moves: ['tackle', 'smog', 'sludge'] }, { speciesId: 'koffing', level: 22, moves: ['tackle', 'smog', 'sludge'] }] }),
       makeNpc('team_rocket_base_b3f_scientist_4', 11, 15, 'RIGHT', 'super_nerd', '🔬 SCIENTIST MITCH', [
         "MITCH: Thinking is my strong suit, not battling.",
-      ], { action: 'TRAINER_BATTLE', trainerId: 'team_rocket_base_b3f_mitch', trainerName: 'Scientist Mitch', visionRange: 3, challengePages: ["MITCH: I don't care that Pokémon are hurt by our experiment!"], team: [{ speciesId: 'ditto', level: 24, moves: ['transform'] }] }),
+      ], { action: 'TRAINER_BATTLE', trainerId: 'team_rocket_base_b3f_mitch', trainerClass: 'SCIENTIST', trainerName: 'Scientist Mitch', visionRange: 3, challengePages: ["MITCH: I don't care that Pokémon are hurt by our experiment!"], team: [{ speciesId: 'ditto', level: 24, moves: ['transform'] }] }),
       makeNpc('team_rocket_base_b3f_rocket_5', 24, 14, 'DOWN', 'rocket_grunt_m', '⚡ ROCKET GRUNT', [
         "ROCKET GRUNT: Urrggh... It takes two passwords to get into the boss's quarters. Only a couple of Rockets on this floor know them!",
       ]),
@@ -287,7 +291,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     wills_room: [
       makeNpc('e4_will', 5, 7, 'DOWN', 'psychic', '🎭 ELITE FOUR WILL', ["WILL: Welcome to the POKéMON LEAGUE! I am WILL, master of psychic power!"], {
-        action: 'E4_EVENT', trainerId: 'will', trainerName: 'Elite Four Will',
+        action: 'E4_EVENT', trainerId: 'will', trainerClass: 'WILL', trainerName: 'Elite Four Will',
         challengePages: ["WILL: I have trained all over the world to hone my psychic powers. Even if you defeated all 8 GYM LEADERS, you cannot break through my mind!"],
         trainerPokemon: { speciesId: 'xatu', level: 40, moves: ['quickattack', 'futuresight', 'confuseray', 'psychic'] },
         trainerTeam: [{ speciesId: 'xatu', level: 40, moves: ['quickattack', 'futuresight', 'confuseray', 'psychic'] }, { speciesId: 'jynx', level: 41, moves: ['doubleslap', 'lovelykiss', 'icepunch', 'psychic'] }, { speciesId: 'exeggutor', level: 41, moves: ['reflect', 'leechseed', 'eggbomb', 'psychic'] }, { speciesId: 'slowbro', level: 41, moves: ['curse', 'amnesia', 'bodyslam', 'psychic'] }, { speciesId: 'xatu', level: 42, moves: ['quickattack', 'futuresight', 'confuseray', 'psychic'] }],
@@ -296,7 +300,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     kogas_room: [
       makeNpc('e4_koga', 5, 7, 'DOWN', 'super_nerd', '🥷 ELITE FOUR KOGA', ["KOGA: Fwahahaha! A mere child reached me?! I am KOGA of the ELITE FOUR!"], {
-        action: 'E4_EVENT', trainerId: 'koga', trainerName: 'Elite Four Koga',
+        action: 'E4_EVENT', trainerId: 'koga', trainerClass: 'KOGA', trainerName: 'Elite Four Koga',
         challengePages: ["KOGA: I have mastered ancient ninja techniques and toxic poisons! Feel the creeping dread of darkness!"],
         trainerPokemon: { speciesId: 'ariados', level: 40, moves: ['doubleteam', 'spiderweb', 'batonpass', 'gigadrain'] },
         trainerTeam: [{ speciesId: 'ariados', level: 40, moves: ['doubleteam', 'spiderweb', 'batonpass', 'gigadrain'] }, { speciesId: 'venomoth', level: 41, moves: ['supersonic', 'gust', 'psychic', 'toxic'] }, { speciesId: 'forretress', level: 43, moves: ['protect', 'swift', 'explosion', 'spikes'] }, { speciesId: 'muk', level: 42, moves: ['minimize', 'acidarmor', 'sludgebomb', 'toxic'] }, { speciesId: 'crobat', level: 44, moves: ['doubleteam', 'quickattack', 'wingattack', 'toxic'] }],
@@ -305,7 +309,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     brunos_room: [
       makeNpc('e4_bruno', 5, 7, 'DOWN', 'blackbelt', '🥋 ELITE FOUR BRUNO', ["BRUNO: I am BRUNO of the ELITE FOUR! Through rigorous training, humans and POKéMON become one!"], {
-        action: 'E4_EVENT', trainerId: 'bruno', trainerName: 'Elite Four Bruno',
+        action: 'E4_EVENT', trainerId: 'bruno', trainerClass: 'BRUNO', trainerName: 'Elite Four Bruno',
         challengePages: ["BRUNO: We have lived and trained together in the deepest mountains! Feel our iron fists!"],
         trainerPokemon: { speciesId: 'hitmontop', level: 42, moves: ['pursuit', 'quickattack', 'dig', 'detect'] },
         trainerTeam: [{ speciesId: 'hitmontop', level: 42, moves: ['pursuit', 'quickattack', 'dig', 'detect'] }, { speciesId: 'hitmonlee', level: 42, moves: ['swagger', 'doublekick', 'highjumpkick', 'foresight'] }, { speciesId: 'hitmonchan', level: 42, moves: ['thunderpunch', 'icepunch', 'firepunch', 'machpunch'] }, { speciesId: 'onix', level: 43, moves: ['bind', 'earthquake', 'sandstorm', 'rockslide'] }, { speciesId: 'machamp', level: 46, moves: ['rockslide', 'foresight', 'vitalthrow', 'crosschop'] }],
@@ -314,7 +318,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     karens_room: [
       makeNpc('e4_karen', 5, 7, 'DOWN', 'cooltrainer_f', '🌙 ELITE FOUR KAREN', ["KAREN: I am KAREN of the ELITE FOUR. Strong POKéMON. Weak POKéMON. That is only the selfish perception of people."], {
-        action: 'E4_EVENT', trainerId: 'karen', trainerName: 'Elite Four Karen',
+        action: 'E4_EVENT', trainerId: 'karen', trainerClass: 'KAREN', trainerName: 'Elite Four Karen',
         challengePages: ["KAREN: Truly skilled trainers should try to win with their favorites. Let me show you what real bond means!"],
         trainerPokemon: { speciesId: 'umbreon', level: 42, moves: ['sandattack', 'confuseray', 'feintattack', 'meanlook'] },
         trainerTeam: [{ speciesId: 'umbreon', level: 42, moves: ['sandattack', 'confuseray', 'feintattack', 'meanlook'] }, { speciesId: 'vileplume', level: 42, moves: ['stunspore', 'acid', 'moonlight', 'petaldance'] }, { speciesId: 'gengar', level: 45, moves: ['lick', 'spite', 'curse', 'destinybond'] }, { speciesId: 'murkrow', level: 44, moves: ['quickattack', 'whirlwind', 'pursuit', 'feintattack'] }, { speciesId: 'houndoom', level: 47, moves: ['roar', 'pursuit', 'flamethrower', 'crunch'] }],
@@ -323,7 +327,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
 
     lances_room: [
       makeNpc('champion_lance', 5, 3, 'DOWN', 'lance', '👑 CHAMPION LANCE', ["LANCE: I have been waiting for you, trainer. I knew that you, with your valor and bond, would reach me."], {
-        action: 'E4_EVENT', trainerId: 'lance', trainerName: 'Champion Lance',
+        action: 'E4_EVENT', trainerId: 'lance', trainerClass: 'CHAMPION', trainerName: 'Champion Lance',
         challengePages: ["LANCE: As the POKéMON LEAGUE CHAMPION, I accept your challenge! Dragon-types are invincible! Let's begin!"],
         trainerPokemon: { speciesId: 'gyarados', level: 44, moves: ['flail', 'raindance', 'surf', 'hyperbeam'] },
         trainerTeam: [{ speciesId: 'gyarados', level: 44, moves: ['flail', 'raindance', 'surf', 'hyperbeam'] }, { speciesId: 'dragonite', level: 47, moves: ['thunderwave', 'twister', 'thunder', 'hyperbeam'] }, { speciesId: 'dragonite', level: 47, moves: ['thunderwave', 'twister', 'blizzard', 'hyperbeam'] }, { speciesId: 'aerodactyl', level: 46, moves: ['wingattack', 'ancientpower', 'rockslide', 'hyperbeam'] }, { speciesId: 'charizard', level: 46, moves: ['flamethrower', 'wingattack', 'slash', 'hyperbeam'] }, { speciesId: 'dragonite', level: 50, moves: ['fireblast', 'safeguard', 'outrage', 'hyperbeam'] }],
@@ -358,20 +362,20 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     route_45: [
-      makeNpc('route_45_hiker_erik', 10, 16, 'RIGHT', 'fat_man', '⛰️ HIKER ERIK', ['ERIK: Whew! Beaten by an energetic youngster!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_erik', trainerName: 'Hiker Erik', visionRange: 1, challengePages: ['ERIK: My legs are built on these mountain trails! Be ready!'], trainerPokemon: { speciesId: 'machop', level: 24, moves: ['lowkick', 'karatechop', 'leer'] }, trainerTeam: [{ speciesId: 'machop', level: 24, moves: ['lowkick', 'karatechop', 'leer'] }, { speciesId: 'graveler', level: 27, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, { speciesId: 'machop', level: 27, moves: ['lowkick', 'karatechop', 'seismictoss'] }] }),
-      makeNpc('route_45_hiker_michael', 15, 65, 'RIGHT', 'fat_man', '⛰️ HIKER MICHAEL', ['MICHAEL: My rocks crumbled against your skill!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_michael', trainerName: 'Hiker Michael', visionRange: 2, challengePages: ['MICHAEL: No matter how tough the path, rock POKéMON can climb it!'], trainerPokemon: { speciesId: 'geodude', level: 25, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, trainerTeam: [{ speciesId: 'geodude', level: 25, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, { speciesId: 'graveler', level: 25, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, { speciesId: 'golem', level: 25, moves: ['rockthrow', 'magnitude', 'rollout'] }] }),
-      makeNpc('route_45_hiker_parry', 5, 28, 'UP', 'fat_man', '⛰️ HIKER PARRY', ['PARRY: Even iron will break against true power!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_parry', trainerName: 'Hiker Parry', visionRange: 2, challengePages: ['PARRY: My team can smash through any boulder!'], trainerPokemon: { speciesId: 'onix', level: 29, moves: ['slam', 'rockthrow', 'screech', 'rage'] }, trainerTeam: [{ speciesId: 'onix', level: 29, moves: ['slam', 'rockthrow', 'screech', 'rage'] }] }),
-      makeNpc('route_45_hiker_timothy', 9, 65, 'LEFT', 'fat_man', '⛰️ HIKER TIMOTHY', ['TIMOTHY: You dug right through my defenses!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_timothy', trainerName: 'Hiker Timothy', visionRange: 1, challengePages: ['TIMOTHY: The best treasures are buried in the mountain soil!'], trainerPokemon: { speciesId: 'diglett', level: 27, moves: ['magnitude', 'dig', 'sandattack', 'slash'] }, trainerTeam: [{ speciesId: 'diglett', level: 27, moves: ['magnitude', 'dig', 'sandattack', 'slash'] }, { speciesId: 'dugtrio', level: 27, moves: ['magnitude', 'dig', 'sandattack', 'slash'] }] }),
-      makeNpc('route_45_blackbelt_kenji', 11, 50, 'DOWN', 'blackbelt', '🥋 BLACKBELT KENJI', ['KENJI: My training still has a long way to go!'], { action: 'TRAINER_BATTLE', trainerId: 'blackbelt_kenji', trainerName: 'Blackbelt Kenji', visionRange: 2, challengePages: ['KENJI: I train my body day and night under roaring mountain waterfalls!'], trainerPokemon: { speciesId: 'machoke', level: 28, moves: ['karatechop', 'lowkick', 'focusenergy'] }, trainerTeam: [{ speciesId: 'machoke', level: 28, moves: ['karatechop', 'lowkick', 'focusenergy'] }] }),
-      makeNpc('route_45_cooltrainer_m_ryan', 17, 18, 'LEFT', 'cooltrainer_m', '⚡ COOLTRAINER♂ RYAN', ['RYAN: Impressive! You have genuine speed and skill!'], { action: 'TRAINER_BATTLE', trainerId: 'cooltrainer_m_ryan', trainerName: 'Cooltrainer Ryan', visionRange: 1, challengePages: ["RYAN: I've conquered every peak in Johto! Can you withstand my speed?"], trainerPokemon: { speciesId: 'pidgeot', level: 25, moves: ['sandattack', 'quickattack', 'whirlwind', 'wingattack'] }, trainerTeam: [{ speciesId: 'pidgeot', level: 25, moves: ['sandattack', 'quickattack', 'whirlwind', 'wingattack'] }, { speciesId: 'electabuzz', level: 27, moves: ['thunderpunch', 'lightscreen', 'swift', 'screech'] }] }),
+      makeNpc('route_45_hiker_erik', 10, 16, 'RIGHT', 'fat_man', '⛰️ HIKER ERIK', ['ERIK: Whew! Beaten by an energetic youngster!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_erik', trainerClass: 'HIKER', trainerName: 'Hiker Erik', visionRange: 1, challengePages: ['ERIK: My legs are built on these mountain trails! Be ready!'], trainerPokemon: { speciesId: 'machop', level: 24, moves: ['lowkick', 'karatechop', 'leer'] }, trainerTeam: [{ speciesId: 'machop', level: 24, moves: ['lowkick', 'karatechop', 'leer'] }, { speciesId: 'graveler', level: 27, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, { speciesId: 'machop', level: 27, moves: ['lowkick', 'karatechop', 'seismictoss'] }] }),
+      makeNpc('route_45_hiker_michael', 15, 65, 'RIGHT', 'fat_man', '⛰️ HIKER MICHAEL', ['MICHAEL: My rocks crumbled against your skill!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_michael', trainerClass: 'HIKER', trainerName: 'Hiker Michael', visionRange: 2, challengePages: ['MICHAEL: No matter how tough the path, rock POKéMON can climb it!'], trainerPokemon: { speciesId: 'geodude', level: 25, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, trainerTeam: [{ speciesId: 'geodude', level: 25, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, { speciesId: 'graveler', level: 25, moves: ['rockthrow', 'defensecurl', 'magnitude'] }, { speciesId: 'golem', level: 25, moves: ['rockthrow', 'magnitude', 'rollout'] }] }),
+      makeNpc('route_45_hiker_parry', 5, 28, 'UP', 'fat_man', '⛰️ HIKER PARRY', ['PARRY: Even iron will break against true power!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_parry', trainerClass: 'HIKER', trainerName: 'Hiker Parry', visionRange: 2, challengePages: ['PARRY: My team can smash through any boulder!'], trainerPokemon: { speciesId: 'onix', level: 29, moves: ['slam', 'rockthrow', 'screech', 'rage'] }, trainerTeam: [{ speciesId: 'onix', level: 29, moves: ['slam', 'rockthrow', 'screech', 'rage'] }] }),
+      makeNpc('route_45_hiker_timothy', 9, 65, 'LEFT', 'fat_man', '⛰️ HIKER TIMOTHY', ['TIMOTHY: You dug right through my defenses!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_timothy', trainerClass: 'HIKER', trainerName: 'Hiker Timothy', visionRange: 1, challengePages: ['TIMOTHY: The best treasures are buried in the mountain soil!'], trainerPokemon: { speciesId: 'diglett', level: 27, moves: ['magnitude', 'dig', 'sandattack', 'slash'] }, trainerTeam: [{ speciesId: 'diglett', level: 27, moves: ['magnitude', 'dig', 'sandattack', 'slash'] }, { speciesId: 'dugtrio', level: 27, moves: ['magnitude', 'dig', 'sandattack', 'slash'] }] }),
+      makeNpc('route_45_blackbelt_kenji', 11, 50, 'DOWN', 'blackbelt', '🥋 BLACKBELT KENJI', ['KENJI: My training still has a long way to go!'], { action: 'TRAINER_BATTLE', trainerId: 'blackbelt_kenji', trainerClass: 'BLACKBELT_T', trainerName: 'Blackbelt Kenji', visionRange: 2, challengePages: ['KENJI: I train my body day and night under roaring mountain waterfalls!'], trainerPokemon: { speciesId: 'machoke', level: 28, moves: ['karatechop', 'lowkick', 'focusenergy'] }, trainerTeam: [{ speciesId: 'machoke', level: 28, moves: ['karatechop', 'lowkick', 'focusenergy'] }] }),
+      makeNpc('route_45_cooltrainer_m_ryan', 17, 18, 'LEFT', 'cooltrainer_m', '⚡ COOLTRAINER♂ RYAN', ['RYAN: Impressive! You have genuine speed and skill!'], { action: 'TRAINER_BATTLE', trainerId: 'cooltrainer_m_ryan', trainerClass: 'COOLTRAINERM', trainerName: 'Cooltrainer Ryan', visionRange: 1, challengePages: ["RYAN: I've conquered every peak in Johto! Can you withstand my speed?"], trainerPokemon: { speciesId: 'pidgeot', level: 25, moves: ['sandattack', 'quickattack', 'whirlwind', 'wingattack'] }, trainerTeam: [{ speciesId: 'pidgeot', level: 25, moves: ['sandattack', 'quickattack', 'whirlwind', 'wingattack'] }, { speciesId: 'electabuzz', level: 27, moves: ['thunderpunch', 'lightscreen', 'swift', 'screech'] }] }),
       makeNpc('route_45_cooltrainer_f_kelly', 5, 36, 'DOWN', 'cooltrainer_f', '🌺 COOLTRAINER♀ KELLY', ['KELLY: You battle with extraordinary composure!'], { action: 'TRAINER_BATTLE', trainerId: 'cooltrainer_f_kelly', trainerClass: 'COOLTRAINERF', trainerName: 'Cooltrainer Kelly', visionRange: 3, challengePages: ["KELLY: Battling in the high altitude sharpens our senses! Let's go!"], trainerPokemon: { speciesId: 'marill', level: 27, moves: ['bubblebeam', 'rollout', 'defensecurl', 'tailwhip'] }, trainerTeam: [{ speciesId: 'marill', level: 27, moves: ['bubblebeam', 'rollout', 'defensecurl', 'tailwhip'] }, { speciesId: 'wartortle', level: 24, moves: ['watergun', 'bite', 'withdraw', 'rapidspin'] }, { speciesId: 'wartortle', level: 24, moves: ['watergun', 'bite', 'withdraw', 'rapidspin'] }] }),
-      makeNpc('route_45_camper_quentin', 4, 70, 'DOWN', 'camper', '⛺ CAMPER QUENTIN', ['QUENTIN: Even wild instincts weren\'t enough!'], { action: 'TRAINER_BATTLE', trainerId: 'camper_quentin', trainerName: 'Camper Quentin', visionRange: 2, challengePages: ['QUENTIN: Camping up here teaches you pure wilderness survival!'], trainerPokemon: { speciesId: 'fearow', level: 30, moves: ['drillpeck', 'furyattack', 'leer', 'pursuit'] }, trainerTeam: [{ speciesId: 'fearow', level: 30, moves: ['drillpeck', 'furyattack', 'leer', 'pursuit'] }, { speciesId: 'primeape', level: 30, moves: ['karatechop', 'rage', 'seismictoss'] }, { speciesId: 'tauros', level: 30, moves: ['hornattack', 'tailwhip', 'rage', 'pursuit'] }] }),
+      makeNpc('route_45_camper_quentin', 4, 70, 'DOWN', 'camper', '⛺ CAMPER QUENTIN', ['QUENTIN: Even wild instincts weren\'t enough!'], { action: 'TRAINER_BATTLE', trainerId: 'camper_quentin', trainerClass: 'CAMPER', trainerName: 'Camper Quentin', visionRange: 2, challengePages: ['QUENTIN: Camping up here teaches you pure wilderness survival!'], trainerPokemon: { speciesId: 'fearow', level: 30, moves: ['drillpeck', 'furyattack', 'leer', 'pursuit'] }, trainerTeam: [{ speciesId: 'fearow', level: 30, moves: ['drillpeck', 'furyattack', 'leer', 'pursuit'] }, { speciesId: 'primeape', level: 30, moves: ['karatechop', 'rage', 'seismictoss'] }, { speciesId: 'tauros', level: 30, moves: ['hornattack', 'tailwhip', 'rage', 'pursuit'] }] }),
     ],
 
     route_46: [
-      makeNpc('route_46_hiker_bailey', 12, 19, 'LEFT', 'fat_man', '⛰️ HIKER BAILEY', ['BAILEY: All five of my Geodude... tumbled down!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_bailey', trainerName: 'Hiker Bailey', visionRange: 2, challengePages: ["BAILEY: You'll never get through my unbreakable wall of Geodude!"], trainerPokemon: { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, trainerTeam: [{ speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }] }),
-      makeNpc('route_46_camper_ted', 4, 14, 'UP', 'camper', '⛺ CAMPER TED', ['TED: Mankey lost its temper!'], { action: 'TRAINER_BATTLE', trainerId: 'camper_ted', trainerName: 'Camper Ted', visionRange: 2, challengePages: ['TED: Mankey and I are practicing our mountain sprint!'], trainerPokemon: { speciesId: 'mankey', level: 17, moves: ['scratch', 'lowkick', 'karatechop', 'furyswipes'] }, trainerTeam: [{ speciesId: 'mankey', level: 17, moves: ['scratch', 'lowkick', 'karatechop', 'furyswipes'] }] }),
-      makeNpc('route_46_picnicker_erin', 2, 13, 'DOWN', 'picnicker', '🧺 PICNICKER ERIN', ['ERIN: Oh no, my Ponyta was outpaced!'], { action: 'TRAINER_BATTLE', trainerId: 'picnicker_erin', trainerName: 'Picnicker Erin', visionRange: 2, challengePages: ['ERIN: My Ponyta can leap right over these mountain ledges!'], trainerPokemon: { speciesId: 'ponyta', level: 16, moves: ['tackle', 'ember', 'growl', 'tailwhip'] }, trainerTeam: [{ speciesId: 'ponyta', level: 16, moves: ['tackle', 'ember', 'growl', 'tailwhip'] }, { speciesId: 'ponyta', level: 16, moves: ['tackle', 'ember', 'growl', 'tailwhip'] }] }),
+      makeNpc('route_46_hiker_bailey', 12, 19, 'LEFT', 'fat_man', '⛰️ HIKER BAILEY', ['BAILEY: All five of my Geodude... tumbled down!'], { action: 'TRAINER_BATTLE', trainerId: 'hiker_bailey', trainerClass: 'HIKER', trainerName: 'Hiker Bailey', visionRange: 2, challengePages: ["BAILEY: You'll never get through my unbreakable wall of Geodude!"], trainerPokemon: { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, trainerTeam: [{ speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }, { speciesId: 'geodude', level: 13, moves: ['tackle', 'defensecurl', 'rockthrow'] }] }),
+      makeNpc('route_46_camper_ted', 4, 14, 'UP', 'camper', '⛺ CAMPER TED', ['TED: Mankey lost its temper!'], { action: 'TRAINER_BATTLE', trainerId: 'camper_ted', trainerClass: 'CAMPER', trainerName: 'Camper Ted', visionRange: 2, challengePages: ['TED: Mankey and I are practicing our mountain sprint!'], trainerPokemon: { speciesId: 'mankey', level: 17, moves: ['scratch', 'lowkick', 'karatechop', 'furyswipes'] }, trainerTeam: [{ speciesId: 'mankey', level: 17, moves: ['scratch', 'lowkick', 'karatechop', 'furyswipes'] }] }),
+      makeNpc('route_46_picnicker_erin', 2, 13, 'DOWN', 'picnicker', '🧺 PICNICKER ERIN', ['ERIN: Oh no, my Ponyta was outpaced!'], { action: 'TRAINER_BATTLE', trainerId: 'picnicker_erin', trainerClass: 'PICNICKER', trainerName: 'Picnicker Erin', visionRange: 2, challengePages: ['ERIN: My Ponyta can leap right over these mountain ledges!'], trainerPokemon: { speciesId: 'ponyta', level: 16, moves: ['tackle', 'ember', 'growl', 'tailwhip'] }, trainerTeam: [{ speciesId: 'ponyta', level: 16, moves: ['tackle', 'ember', 'growl', 'tailwhip'] }, { speciesId: 'ponyta', level: 16, moves: ['tackle', 'ember', 'growl', 'tailwhip'] }] }),
     ],
 
     route_29_route_46_gate: [

@@ -17,7 +17,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['We train together every single afternoon!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'twins_ann_anne',
+          trainerId: 'twins_ann_anne', trainerClass: 'TWINS',
           trainerName: 'Twins Ann & Anne',
           visionRange: 1,
           challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
@@ -33,7 +33,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['We train together every single afternoon!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'twins_ann_anne',
+          trainerId: 'twins_ann_anne', trainerClass: 'TWINS',
           trainerName: 'Twins Ann & Anne',
           visionRange: 1,
           challengePages: ['TWINS ANN & ANNE: Double the cuteness, double the battle power!'],
@@ -55,7 +55,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['POKéMON can’t do a thing if they are asleep!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'psychic_greg',
+          trainerId: 'psychic_greg', trainerClass: 'PSYCHIC_T',
           trainerName: 'Psychic Greg',
           visionRange: 1,
           challengePages: [
@@ -119,7 +119,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         {
           action: 'MORTY_EVENT',
-          trainerId: 'morty',
+          trainerId: 'morty', trainerClass: 'MORTY',
           trainerName: 'Leader Morty',
           challengePages: [
             "MORTY: Where is the legendary rainbow bird? I have meditated with ghost POKéMON in solitude waiting for its arrival. I see a shadow of greatness within you… Let us test your spirit!",
@@ -137,7 +137,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['I communicate with wandering spirits in the mist!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'medium_martha',
+          trainerId: 'medium_martha', trainerClass: 'MEDIUM',
           trainerName: 'Medium Martha',
           visionRange: 1,
           challengePages: ['MEDIUM MARTHA: Can you find the invisible path through our gym?'],
@@ -154,7 +154,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['Our gym floor hides an abyss beneath invisible glass tiles!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'sage_ping',
+          trainerId: 'sage_ping', trainerClass: 'SAGE',
           trainerName: 'Sage Ping',
           visionRange: 3,
           challengePages: ['SAGE PING: Step carefully, challenger! Fear makes the spirit falter!'],
@@ -173,7 +173,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['The spirits illuminate only those who tread with steady resolve.'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'medium_grace',
+          trainerId: 'medium_grace', trainerClass: 'MEDIUM',
           trainerName: 'Medium Grace',
           visionRange: 1,
           challengePages: ['MEDIUM GRACE: You shall vanish into the shadow realm!'],
@@ -189,7 +189,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['Beyond this misty bridge awaits LEADER MORTY himself!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'sage_jeffrey',
+          trainerId: 'sage_jeffrey', trainerClass: 'SAGE',
           trainerName: 'Sage Jeffrey',
           visionRange: 1,
           challengePages: ['SAGE JEFFREY: Prove that your heart does not harbor fear!'],
@@ -213,7 +213,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['My FLAREON’s flame burns bright!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'kimono_naoko',
+          trainerId: 'kimono_naoko', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Naoko',
           visionRange: 0,
           challengePages: ['KIMONO NAOKO: Welcome to our stage! Watch our traditional dance of fire!'],
@@ -227,7 +227,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['My ESPEON sees the dance of the sun!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'kimono_sayo',
+          trainerId: 'kimono_sayo', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Sayo',
           visionRange: 0,
           challengePages: ['KIMONO SAYO: Psychic power and graceful steps flow together!'],
@@ -241,7 +241,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['My UMBREON dances beneath the moon!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'kimono_zuki',
+          trainerId: 'kimono_zuki', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Zuki',
           visionRange: 0,
           challengePages: ['KIMONO ZUKI: Moonlight reveals the true bond of friendship!'],
@@ -255,7 +255,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['My VAPOREON melts into pure water!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'kimono_kuni',
+          trainerId: 'kimono_kuni', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Kuni',
           visionRange: 0,
           challengePages: ['KIMONO KUNI: Flow gracefully like a sparkling stream!'],
@@ -269,7 +269,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['My JOLTEON strikes like a crack of lightning!'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'kimono_miki',
+          trainerId: 'kimono_miki', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Miki',
           visionRange: 0,
           challengePages: ['KIMONO MIKI: Feel the electric pulse of our sacred dance!'],
@@ -437,7 +437,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         {
           action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
-          trainerId: 'wise_trio_gaku',
+          trainerId: 'wise_trio_gaku', trainerClass: 'SAGE',
           trainerName: 'Sage Gaku',
           visionRange: 2,
           challengePages: [
@@ -460,7 +460,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         {
           action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
-          trainerId: 'wise_trio_masa',
+          trainerId: 'wise_trio_masa', trainerClass: 'SAGE',
           trainerName: 'Sage Masa',
           visionRange: 2,
           challengePages: ['Can you be trusted with the truth? I must ascertain your worthiness.'],
@@ -478,7 +478,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         {
           action: 'WISE_TRIOS_ROOM_SAGE_EVENT',
-          trainerId: 'wise_trio_koji',
+          trainerId: 'wise_trio_koji', trainerClass: 'SAGE',
           trainerName: 'Sage Koji',
           visionRange: 2,
           challengePages: ['Let me see your power!'],
@@ -561,7 +561,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
     route_38: [
       makeNpc('schoolboy_chad', 4, 1, 'RIGHT', 'boy', '🎒 SCHOOLBOY CHAD', ['Mr. Mime creates invisible walls!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'schoolboy_chad',
+        trainerId: 'schoolboy_chad', trainerClass: 'SCHOOLBOY',
         trainerName: 'Schoolboy Chad',
         visionRange: 1,
         challengePages: ['CHAD: I study Pokémon battle theory every single day! Let me show you!'],
@@ -570,7 +570,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('lass_dana', 15, 3, 'DOWN', 'girl', '🎀 LASS DANA', ['Flaaffy’s wool is so soft and warm!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'lass_dana',
+        trainerId: 'lass_dana', trainerClass: 'LASS',
         trainerName: 'Lass Dana',
         visionRange: 2,
         challengePages: ['DANA: My Flaaffy is cute and shockingly strong!'],
@@ -582,7 +582,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('beauty_valerie', 19, 9, 'DOWN', 'girl', '💄 BEAUTY VALERIE', ['Dandelion Pokémon drift on the breeze.'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'beauty_valerie',
+        trainerId: 'beauty_valerie', trainerClass: 'BEAUTY',
         trainerName: 'Beauty Valerie',
         visionRange: 1,
         challengePages: ['VALERIE: Hi there! Care for a lovely battle along Route 38?'],
@@ -594,7 +594,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('sailor_harry', 24, 5, 'LEFT', 'fisherman', '⚓ SAILOR HARRY', ['Wooper loves damp marshes!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'sailor_harry',
+        trainerId: 'sailor_harry', trainerClass: 'SAILOR',
         trainerName: 'Sailor Harry',
         visionRange: 2,
         challengePages: ['HARRY: Ahoy! A sailor never shies away from a brisk battle!'],
@@ -605,7 +605,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['I plan to train in CIANWOOD CITY to teach my POKéMON how to FLY.'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'bird_keeper_toby',
+          trainerId: 'bird_keeper_toby', trainerClass: 'BIRD_KEEPER',
           trainerName: 'Bird Keeper Toby',
           visionRange: 1,
           challengePages: ['BIRD KEEPER TOBY: Fly high into the sky, my beloved bird POKéMON!'],
@@ -621,7 +621,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['MOOMOO MILK is good for beauty and health, but inconveniently, they only sell a bottle at a time.'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'beauty_olivia',
+          trainerId: 'beauty_olivia', trainerClass: 'BEAUTY',
           trainerName: 'Beauty Olivia',
           visionRange: 1,
           challengePages: ["BEAUTY OLIVIA: Don't you think my POKéMON and I are beautiful?"],
@@ -642,7 +642,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['My POKéMON were caught and raised overseas. They are my companions on long voyages.'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'sailor_eugene',
+          trainerId: 'sailor_eugene', trainerClass: 'SAILOR',
           trainerName: 'Sailor Eugene',
           visionRange: 5,
           challengePages: ['EUGENE: I just got back to OLIVINE! So how about a POKéMON battle?'],
@@ -656,7 +656,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
       ),
       makeNpc('pokefan_derek', 10, 22, 'UP', 'fat_man', '🧢 POKéFAN DEREK', ['Pikachu’s cheeks spark with joy!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'pokefan_derek',
+        trainerId: 'pokefan_derek', trainerClass: 'POKEFANM',
         trainerName: 'Pokéfan Derek',
         visionRange: 4,
         challengePages: ['DEREK: Look at my adorable partner Pikachu! Isn’t it the greatest?'],
@@ -667,8 +667,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ["Do you know about baby POKéMON? I bet they're just adorable!"],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'pokefan_ruth',
-          trainerClass: 'POKEFANF',
+          trainerId: 'pokefan_ruth', trainerClass: 'POKEFANF',
           trainerName: 'Pokéfan Ruth',
           visionRange: 4,
           challengePages: ["POKéFAN RUTH: Such darling POKéMON. Let's show our POKéMON together at the same time."],
@@ -680,7 +679,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['You know how POKéMON have different abilities? People are like that too. Everyone has different potential.'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'psychic_norman',
+          trainerId: 'psychic_norman', trainerClass: 'PSYCHIC_T',
           trainerName: 'Psychic Norman',
           visionRange: 1,
           challengePages: ['PSYCHIC NORMAN: Let me see what your POKéMON are capable of.'],
@@ -695,7 +694,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ['I met my MEOWTH at night, right here on ROUTE 39. It seems to become friendlier by training here than anywhere else.'],
         {
           action: 'TRAINER_BATTLE',
-          trainerId: 'pokefan_jaime',
+          trainerId: 'pokefan_jaime', trainerClass: 'POKEFANF',
           trainerName: 'Pokéfan Jaime',
           visionRange: 2,
           challengePages: ["POKéFAN JAIME: You came at just the right time. Let's battle."],

@@ -70,12 +70,12 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("mahogany_mart_granny_2",1,3,"RIGHT","teacher","GRANNY",[D6]),
   ],
   "mahogany_gym": [
-    n("mahogany_gym_pryce_0",5,3,"DOWN","boy","🏆 LEADER PRYCE",[D3], {"action":"PRYCE_EVENT","trainerId":"pryce","trainerName":"Leader Pryce","team":[{"speciesId":"seel","level":27,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"dewgong","level":29,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"piloswine","level":31,"moves":["icywind","furyattack","mist","blizzard"]}]}),
-    t("mahogany_gym_beauty_1",4,6,"DOWN","girl","⚔️ ROXANNE",["Roxanne: That was a great battle!"],"mahogany_gym_roxanne","Skier Roxanne",1,["ROXANNE: Let's battle!"],[m("jynx",28)]),
-    t("mahogany_gym_rocker_2",0,17,"UP","boy","⚔️ RONALD",["Ronald: That was a great battle!"],"mahogany_gym_ronald","Boarder Ronald",1,["RONALD: Let's battle!"],[m("seel",24),m("dewgong",25),m("seel",24)]),
-    t("mahogany_gym_beauty_3",9,17,"UP","girl","⚔️ CLARISSA",["Clarissa: That was a great battle!"],"mahogany_gym_clarissa","Skier Clarissa",1,["CLARISSA: Let's battle!"],[m("dewgong",28)]),
-    t("mahogany_gym_rocker_4",5,9,"DOWN","boy","⚔️ BRAD",["Brad: That was a great battle!"],"mahogany_gym_brad","Boarder Brad",1,["BRAD: Let's battle!"],[m("swinub",26),m("swinub",26)]),
-    t("mahogany_gym_rocker_5",2,4,"DOWN","boy","⚔️ DOUGLAS",["Douglas: That was a great battle!"],"mahogany_gym_douglas","Boarder Douglas",1,["DOUGLAS: Let's battle!"],[m("shellder",24),m("cloyster",25),m("shellder",24)]),
+    n("mahogany_gym_pryce_0",5,3,"DOWN","boy","🏆 LEADER PRYCE",[D3], {"action":"PRYCE_EVENT","trainerId":"pryce","trainerClass":"PRYCE","trainerName":"Leader Pryce","team":[{"speciesId":"seel","level":27,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"dewgong","level":29,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"piloswine","level":31,"moves":["icywind","furyattack","mist","blizzard"]}]}),
+    t("mahogany_gym_beauty_1",4,6,"DOWN","girl","⚔️ ROXANNE",["Roxanne: That was a great battle!"],"mahogany_gym_roxanne","Skier Roxanne",1,["ROXANNE: Let's battle!"],[m("jynx",28)], { trainerClass: "SKIER" }),
+    t("mahogany_gym_rocker_2",0,17,"UP","boy","⚔️ RONALD",["Ronald: That was a great battle!"],"mahogany_gym_ronald","Boarder Ronald",1,["RONALD: Let's battle!"],[m("seel",24),m("dewgong",25),m("seel",24)], { trainerClass: "BOARDER" }),
+    t("mahogany_gym_beauty_3",9,17,"UP","girl","⚔️ CLARISSA",["Clarissa: That was a great battle!"],"mahogany_gym_clarissa","Skier Clarissa",1,["CLARISSA: Let's battle!"],[m("dewgong",28)], { trainerClass: "SKIER" }),
+    t("mahogany_gym_rocker_4",5,9,"DOWN","boy","⚔️ BRAD",["Brad: That was a great battle!"],"mahogany_gym_brad","Boarder Brad",1,["BRAD: Let's battle!"],[m("swinub",26),m("swinub",26)], { trainerClass: "BOARDER" }),
+    t("mahogany_gym_rocker_5",2,4,"DOWN","boy","⚔️ DOUGLAS",["Douglas: That was a great battle!"],"mahogany_gym_douglas","Boarder Douglas",1,["DOUGLAS: Let's battle!"],[m("shellder",24),m("cloyster",25),m("shellder",24)], { trainerClass: "BOARDER" }),
     n("mahogany_gym_gym_guide_6",7,15,"DOWN","boy",D7,[D4]),
   ],
   "mahogany_poke_center": [
@@ -89,12 +89,12 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("mahogany_red_gyarados_speech_house_teacher_1",6,5,"UP","teacher","TEACHER",[D6]),
   ],
   "route_43": [
-    t("route_43_super_nerd_0",13,5,"LEFT","fat_man","⚔️ BEN",["Ben: That was a great battle!"],"route_43_ben","Pokemaniac Ben",2,["BEN: Let's battle!"],[m("slowbro",19)]),
-    t("route_43_super_nerd_1",13,20,"DOWN","fat_man","⚔️ BRENT",["Brent: That was a great battle!"],"route_43_brent","Pokemaniac Brent",3,["BRENT: Let's battle!"],[m("lickitung",19)]),
-    t("route_43_super_nerd_2",14,7,"DOWN","fat_man","⚔️ RON",["Ron: That was a great battle!"],"route_43_ron","Pokemaniac Ron",2,["RON: Let's battle!"],[m("nidoking",19)]),
-    t("route_43_fisher_3",4,16,"RIGHT","fisherman","⚔️ MARVIN",["Marvin: That was a great battle!"],"route_43_marvin","Fisher Marvin",4,["MARVIN: Let's battle!"],[m("magikarp",10),m("gyarados",10),m("magikarp",15),m("gyarados",15)]),
-    t("route_43_lass_4",9,25,"DOWN","girl","⚔️ TIFFANY",["Tiffany: That was a great battle!"],"route_43_tiffany","Picnicker Tiffany",2,["TIFFANY: Let's battle!"],[m("clefairy",20,["encore","sing","doubleslap","minimize"])]),
-    t("route_43_youngster_5",13,40,"DOWN","boy","⚔️ SPENCER",["Spencer: That was a great battle!"],"route_43_spencer","Camper Spencer",3,["SPENCER: Let's battle!"],[m("sandshrew",17),m("sandslash",17),m("zubat",19)]),
+    t("route_43_super_nerd_0",13,5,"LEFT","fat_man","⚔️ BEN",["Ben: That was a great battle!"],"route_43_ben","Pokemaniac Ben",2,["BEN: Let's battle!"],[m("slowbro",19)], { trainerClass: "POKEMANIAC" }),
+    t("route_43_super_nerd_1",13,20,"DOWN","fat_man","⚔️ BRENT",["Brent: That was a great battle!"],"route_43_brent","Pokemaniac Brent",3,["BRENT: Let's battle!"],[m("lickitung",19)], { trainerClass: "POKEMANIAC" }),
+    t("route_43_super_nerd_2",14,7,"DOWN","fat_man","⚔️ RON",["Ron: That was a great battle!"],"route_43_ron","Pokemaniac Ron",2,["RON: Let's battle!"],[m("nidoking",19)], { trainerClass: "POKEMANIAC" }),
+    t("route_43_fisher_3",4,16,"RIGHT","fisherman","⚔️ MARVIN",["Marvin: That was a great battle!"],"route_43_marvin","Fisher Marvin",4,["MARVIN: Let's battle!"],[m("magikarp",10),m("gyarados",10),m("magikarp",15),m("gyarados",15)], { trainerClass: "FISHER" }),
+    t("route_43_lass_4",9,25,"DOWN","girl","⚔️ TIFFANY",["Tiffany: That was a great battle!"],"route_43_tiffany","Picnicker Tiffany",2,["TIFFANY: Let's battle!"],[m("clefairy",20,["encore","sing","doubleslap","minimize"])], { trainerClass: "PICNICKER" }),
+    t("route_43_youngster_5",13,40,"DOWN","boy","⚔️ SPENCER",["Spencer: That was a great battle!"],"route_43_spencer","Camper Spencer",3,["SPENCER: Let's battle!"],[m("sandshrew",17),m("sandslash",17),m("zubat",19)], { trainerClass: "CAMPER" }),
   ],
   "route_43_mahogany_gate": [
     n("route_43_mahogany_gate_officer_0",0,4,"RIGHT","fat_man","OFFICER",[D4]),
@@ -114,13 +114,13 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("lake_of_rage_magikarp_house_fishing_guru_0",2,3,"DOWN","fisherman","FISHING GURU",[D5]),
   ],
   "route_44": [
-    t("route_44_fisher_0",35,3,"DOWN","fisherman","⚔️ WILTON",["Wilton: That was a great battle!"],"route_44_wilton","Fisher Wilton",1,["WILTON: Let's battle!"],[m("goldeen",23),m("goldeen",23),m("seaking",25)]),
-    t("route_44_fisher_1",19,13,"RIGHT","fisherman","⚔️ EDGAR",["Edgar: That was a great battle!"],"route_44_edgar","Fisher Edgar",1,["EDGAR: Let's battle!"],[m("remoraid",25,["lockon","psybeam","aurorabeam","bubblebeam"]),m("remoraid",25,["lockon","psybeam","aurorabeam","bubblebeam"])]),
-    t("route_44_youngster_2",10,9,"DOWN","boy","⚔️ PHIL",["Phil: That was a great battle!"],"route_44_phil","Psychic T Phil",3,["PHIL: Let's battle!"],[m("natu",24,["leer","nightshade","futuresight","confuseray"]),m("kadabra",26,["disable","psybeam","recover","futuresight"])]),
-    t("route_44_super_nerd_3",43,2,"DOWN","fat_man","⚔️ ZACH",["Zach: That was a great battle!"],"route_44_zach","Pokemaniac Zach",3,["ZACH: Let's battle!"],[m("rhyhorn",27)]),
-    t("route_44_youngster_4",51,5,"DOWN","boy","⚔️ VANCE",["Vance: That was a great battle!"],"route_44_vance","Bird Keeper Vance",2,["VANCE: Let's battle!"],[m("pidgeotto",25),m("pidgeotto",25)]),
-    t("route_44_cooltrainer_m_5",41,15,"LEFT","boy","⚔️ ALLEN",["Allen: That was a great battle!"],"route_44_allen","Cooltrainerm Allen",5,["ALLEN: Let's battle!"],[m("charmeleon",27,["ember","smokescreen","rage","scaryface"])]),
-    t("route_44_cooltrainer_f_6",31,14,"LEFT","girl","⚔️ CYBIL",["Cybil: That was a great battle!"],"route_44_cybil","Cooltrainerf Cybil",5,["CYBIL: Let's battle!"],[m("butterfree",25,["confusion","sleeppowder","whirlwind","gust"]),m("bellossom",25,["absorb","stunspore","acid","solarbeam"])]),
+    t("route_44_fisher_0",35,3,"DOWN","fisherman","⚔️ WILTON",["Wilton: That was a great battle!"],"route_44_wilton","Fisher Wilton",1,["WILTON: Let's battle!"],[m("goldeen",23),m("goldeen",23),m("seaking",25)], { trainerClass: "FISHER" }),
+    t("route_44_fisher_1",19,13,"RIGHT","fisherman","⚔️ EDGAR",["Edgar: That was a great battle!"],"route_44_edgar","Fisher Edgar",1,["EDGAR: Let's battle!"],[m("remoraid",25,["lockon","psybeam","aurorabeam","bubblebeam"]),m("remoraid",25,["lockon","psybeam","aurorabeam","bubblebeam"])], { trainerClass: "FISHER" }),
+    t("route_44_youngster_2",10,9,"DOWN","boy","⚔️ PHIL",["Phil: That was a great battle!"],"route_44_phil","Psychic T Phil",3,["PHIL: Let's battle!"],[m("natu",24,["leer","nightshade","futuresight","confuseray"]),m("kadabra",26,["disable","psybeam","recover","futuresight"])], { trainerClass: "PSYCHIC_T" }),
+    t("route_44_super_nerd_3",43,2,"DOWN","fat_man","⚔️ ZACH",["Zach: That was a great battle!"],"route_44_zach","Pokemaniac Zach",3,["ZACH: Let's battle!"],[m("rhyhorn",27)], { trainerClass: "POKEMANIAC" }),
+    t("route_44_youngster_4",51,5,"DOWN","boy","⚔️ VANCE",["Vance: That was a great battle!"],"route_44_vance","Bird Keeper Vance",2,["VANCE: Let's battle!"],[m("pidgeotto",25),m("pidgeotto",25)], { trainerClass: "BIRD_KEEPER" }),
+    t("route_44_cooltrainer_m_5",41,15,"LEFT","boy","⚔️ ALLEN",["Allen: That was a great battle!"],"route_44_allen","Cooltrainerm Allen",5,["ALLEN: Let's battle!"],[m("charmeleon",27,["ember","smokescreen","rage","scaryface"])], { trainerClass: "COOLTRAINERM" }),
+    t("route_44_cooltrainer_f_6",31,14,"LEFT","girl","⚔️ CYBIL",["Cybil: That was a great battle!"],"route_44_cybil","Cooltrainerf Cybil",5,["CYBIL: Let's battle!"],[m("butterfree",25,["confusion","sleeppowder","whirlwind","gust"]),m("bellossom",25,["absorb","stunspore","acid","solarbeam"])], { trainerClass: "COOLTRAINERF" }),
   ],
   "blackthorn_city": [
     n("blackthorn_city_super_nerd_0",18,12,"DOWN","fat_man","SUPER NERD",[D6]),
@@ -132,15 +132,15 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("blackthorn_city_cooltrainer_f_6",35,19,"UP","girl",D11,[D6]),
   ],
   "blackthorn_gym_1f": [
-    n("blackthorn_gym_1f_clair_0",5,3,"DOWN","boy",D12,[D2], {"action":"CLAIR_EVENT","trainerId":"clair","trainerName":"Leader Clair","team":[{"speciesId":"dragonair","level":37,"moves":["thunderwave","surf","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","thunderbolt","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","icebeam","slam","dragonbreath"]},{"speciesId":"kingdra","level":40,"moves":["smokescreen","surf","hyperbeam","dragonbreath"]}]}),
-    t("blackthorn_gym_1f_cooltrainer_m_1",6,6,"DOWN","boy","⚔️ MIKE",["Mike: That was a great battle!"],"blackthorn_gym_1f_mike","Cooltrainerm Mike",3,["MIKE: Let's battle!"],[m("dragonair",37)]),
-    t("blackthorn_gym_1f_cooltrainer_m_2",1,14,"DOWN","boy","⚔️ PAUL",["Paul: That was a great battle!"],"blackthorn_gym_1f_paul","Cooltrainerm Paul",3,["PAUL: Let's battle!"],[m("dratini",34),m("dratini",34),m("dratini",34)]),
-    t("blackthorn_gym_1f_cooltrainer_f_3",9,2,"DOWN","girl","⚔️ LOLA",["Lola: That was a great battle!"],"blackthorn_gym_1f_lola","Cooltrainerf Lola",1,["LOLA: Let's battle!"],[m("dratini",34),m("dragonair",36)]),
+    n("blackthorn_gym_1f_clair_0",5,3,"DOWN","boy",D12,[D2], {"action":"CLAIR_EVENT","trainerId":"clair","trainerClass":"CLAIR","trainerName":"Leader Clair","team":[{"speciesId":"dragonair","level":37,"moves":["thunderwave","surf","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","thunderbolt","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","icebeam","slam","dragonbreath"]},{"speciesId":"kingdra","level":40,"moves":["smokescreen","surf","hyperbeam","dragonbreath"]}]}),
+    t("blackthorn_gym_1f_cooltrainer_m_1",6,6,"DOWN","boy","⚔️ MIKE",["Mike: That was a great battle!"],"blackthorn_gym_1f_mike","Cooltrainerm Mike",3,["MIKE: Let's battle!"],[m("dragonair",37)], { trainerClass: "COOLTRAINERM" }),
+    t("blackthorn_gym_1f_cooltrainer_m_2",1,14,"DOWN","boy","⚔️ PAUL",["Paul: That was a great battle!"],"blackthorn_gym_1f_paul","Cooltrainerm Paul",3,["PAUL: Let's battle!"],[m("dratini",34),m("dratini",34),m("dratini",34)], { trainerClass: "COOLTRAINERM" }),
+    t("blackthorn_gym_1f_cooltrainer_f_3",9,2,"DOWN","girl","⚔️ LOLA",["Lola: That was a great battle!"],"blackthorn_gym_1f_lola","Cooltrainerf Lola",1,["LOLA: Let's battle!"],[m("dratini",34),m("dragonair",36)], { trainerClass: "COOLTRAINERF" }),
     n("blackthorn_gym_1f_gym_guide_4",7,15,"DOWN","boy",D7,[D2]),
   ],
   "blackthorn_gym_2f": [
-    t("blackthorn_gym_2f_cooltrainer_m_0",4,1,"RIGHT","boy","⚔️ CODY",["Cody: That was a great battle!"],"blackthorn_gym_2f_cody","Cooltrainerm Cody",1,["CODY: Let's battle!"],[m("horsea",34),m("seadra",36)]),
-    t("blackthorn_gym_2f_cooltrainer_f_1",4,11,"LEFT","girl","⚔️ FRAN",["Fran: That was a great battle!"],"blackthorn_gym_2f_fran","Cooltrainerf Fran",1,["FRAN: Let's battle!"],[m("seadra",37)]),
+    t("blackthorn_gym_2f_cooltrainer_m_0",4,1,"RIGHT","boy","⚔️ CODY",["Cody: That was a great battle!"],"blackthorn_gym_2f_cody","Cooltrainerm Cody",1,["CODY: Let's battle!"],[m("horsea",34),m("seadra",36)], { trainerClass: "COOLTRAINERM" }),
+    t("blackthorn_gym_2f_cooltrainer_f_1",4,11,"LEFT","girl","⚔️ FRAN",["Fran: That was a great battle!"],"blackthorn_gym_2f_fran","Cooltrainerf Fran",1,["FRAN: Let's battle!"],[m("seadra",37)], { trainerClass: "COOLTRAINERF" }),
   ],
   "blackthorn_dragon_speech_house": [
     n("blackthorn_dragon_speech_house_granny_0",2,3,"DOWN","teacher","GRANNY",[D5]),
@@ -164,8 +164,8 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
   ],
   "dragons_den_b1f": [
     n("dragons_den_b1f_clair_0",14,30,"UP","boy",D12,[D2], {"action":"CLAIR_EVENT","trainerId":"clair","trainerName":"Leader Clair","team":[{"speciesId":"dragonair","level":37,"moves":["thunderwave","surf","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","thunderbolt","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","icebeam","slam","dragonbreath"]},{"speciesId":"kingdra","level":40,"moves":["smokescreen","surf","hyperbeam","dragonbreath"]}]}),
-    t("dragons_den_b1f_cooltrainer_m_1",20,8,"UP","boy","⚔️ DARIN",["Darin: That was a great battle!"],"dragons_den_b1f_darin","Cooltrainerm Darin",4,["DARIN: Let's battle!"],[m("dragonair",37,["wrap","surf","dragonrage","slam"])]),
-    t("dragons_den_b1f_cooltrainer_f_2",8,8,"DOWN","girl","⚔️ CARA",["Cara: That was a great battle!"],"dragons_den_b1f_cara","Cooltrainerf Cara",3,["CARA: Let's battle!"],[m("horsea",33,["smokescreen","leer","whirlpool","twister"]),m("horsea",33,["smokescreen","leer","whirlpool","twister"]),m("seadra",35,["swift","leer","waterfall","twister"])]),
+    t("dragons_den_b1f_cooltrainer_m_1",20,8,"UP","boy","⚔️ DARIN",["Darin: That was a great battle!"],"dragons_den_b1f_darin","Cooltrainerm Darin",4,["DARIN: Let's battle!"],[m("dragonair",37,["wrap","surf","dragonrage","slam"])], { trainerClass: "COOLTRAINERM" }),
+    t("dragons_den_b1f_cooltrainer_f_2",8,8,"DOWN","girl","⚔️ CARA",["Cara: That was a great battle!"],"dragons_den_b1f_cara","Cooltrainerf Cara",3,["CARA: Let's battle!"],[m("horsea",33,["smokescreen","leer","whirlpool","twister"]),m("horsea",33,["smokescreen","leer","whirlpool","twister"]),m("seadra",35,["swift","leer","waterfall","twister"])], { trainerClass: "COOLTRAINERF" }),
   ],
   "dragon_shrine": [
     n("dragon_shrine_elder_0",5,1,"DOWN","boy","ELDER",[D6]),
@@ -190,7 +190,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
   ],
   "team_rocket_base_b1f": [
     n("team_rocket_base_b1f_rocket_0",2,2,"DOWN","rocket_grunt_m","⚡ ROCKET GRUNT",["ROCKET GRUNT: Heh! Our surveillance statues will spot any intruder!"]),
-    t("team_rocket_base_b1f_scientist_2",18,12,"LEFT","super_nerd","🔬 SCIENTIST JED",["JED: All right. I'll divulge a secret about our hideout. That thing at the end of the desk is the security camera switch!"],"team_rocket_base_b1f_jed","Scientist Jed",3,["JED: This was once a ninja hideout. There are traps to confound intruders like you!"],[m("magnemite",20),m("magnemite",20),m("magnemite",20)]),
+    t("team_rocket_base_b1f_scientist_2",18,12,"LEFT","super_nerd","🔬 SCIENTIST JED",["JED: All right. I'll divulge a secret about our hideout. That thing at the end of the desk is the security camera switch!"],"team_rocket_base_b1f_jed","Scientist Jed",3,["JED: This was once a ninja hideout. There are traps to confound intruders like you!"],[m("magnemite",20),m("magnemite",20),m("magnemite",20)], { trainerClass: "SCIENTIST" }),
   ],
   "team_rocket_base_b2f": [
     n("team_rocket_base_b2f_rocket_0",20,16,"UP","rocket_grunt_m","⚡ ROCKET GRUNT",["ROCKET GRUNT: The door won't open? Only the boss on B3F knows the voice password for the transmitter room!"]),
@@ -261,7 +261,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("silver_cave_poke_center_granny_1",1,5,"LEFT","teacher","GRANNY",[D1]),
   ],
   "silver_cave_room_3": [
-    n("silver_cave_room_3_red_0",9,10,"UP","silver","🏆 RED",["..."], {"action":"RED_EVENT","trainerId":"red","trainerName":"Trainer Red","team":[{"speciesId":"pikachu","level":81,"moves":["charm","quickattack","thunderbolt","thunder"]},{"speciesId":"espeon","level":73,"moves":["mudslap","reflect","swift","psychic"]},{"speciesId":"snorlax","level":75,"moves":["amnesia","snore","rest","bodyslam"]},{"speciesId":"venusaur","level":77,"moves":["sunnyday","gigadrain","synthesis","solarbeam"]},{"speciesId":"charizard","level":77,"moves":["flamethrower","wingattack","slash","firespin"]},{"speciesId":"blastoise","level":77,"moves":["raindance","surf","blizzard","whirlpool"]}],"challenge":["..."]}),
+    n("silver_cave_room_3_red_0",9,10,"UP","silver","🏆 RED",["..."], {"action":"RED_EVENT","trainerId":"red","trainerClass":"RED","trainerName":"Trainer Red","team":[{"speciesId":"pikachu","level":81,"moves":["charm","quickattack","thunderbolt","thunder"]},{"speciesId":"espeon","level":73,"moves":["mudslap","reflect","swift","psychic"]},{"speciesId":"snorlax","level":75,"moves":["amnesia","snore","rest","bodyslam"]},{"speciesId":"venusaur","level":77,"moves":["sunnyday","gigadrain","synthesis","solarbeam"]},{"speciesId":"charizard","level":77,"moves":["flamethrower","wingattack","slash","firespin"]},{"speciesId":"blastoise","level":77,"moves":["raindance","surf","blizzard","whirlpool"]}],"challenge":["..."]}),
   ],
   "pallet_town": [
     n("pallet_town_teacher_0",3,8,"DOWN","teacher","TEACHER",[D5]),
@@ -273,8 +273,8 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("oaks_lab_scientist_2",1,4,"DOWN","boy","SCIENTIST",[D1]),
   ],
   "route_1": [
-    t("route_1_youngster_0",4,12,"RIGHT","boy","⚔️ DANNY",["Danny: That was a great battle!"],"route_1_danny","Schoolboy Danny",4,["DANNY: Let's battle!"],[m("jynx",31),m("electabuzz",31),m("magmar",31)]),
-    t("route_1_cooltrainer_f_1",9,25,"DOWN","girl","⚔️ QUINN",["Quinn: That was a great battle!"],"route_1_quinn","Cooltrainerf Quinn",2,["QUINN: Let's battle!"],[m("ivysaur",38),m("starmie",38)]),
+    t("route_1_youngster_0",4,12,"RIGHT","boy","⚔️ DANNY",["Danny: That was a great battle!"],"route_1_danny","Schoolboy Danny",4,["DANNY: Let's battle!"],[m("jynx",31),m("electabuzz",31),m("magmar",31)], { trainerClass: "SCHOOLBOY" }),
+    t("route_1_cooltrainer_f_1",9,25,"DOWN","girl","⚔️ QUINN",["Quinn: That was a great battle!"],"route_1_quinn","Cooltrainerf Quinn",2,["QUINN: Let's battle!"],[m("ivysaur",38),m("starmie",38)], { trainerClass: "COOLTRAINERF" }),
   ],
   "viridian_city": [
     n("viridian_city_gramps_0",18,5,"DOWN","fat_man","GRAMPS",[D5]),
@@ -282,7 +282,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("viridian_city_youngster_2",17,21,"DOWN","boy","YOUNGSTER",[D4]),
   ],
   "viridian_gym": [
-    n("viridian_gym_blue_0",5,3,"DOWN","boy","🏆 LEADER BLUE",[D2], {"action":"BLUE_EVENT","trainerId":"blue","trainerName":"Leader Blue","team":[{"speciesId":"pidgeot","level":56,"moves":["quickattack","whirlwind","wingattack","mirrormove"]},{"speciesId":"alakazam","level":54,"moves":["disable","recover","psychic","reflect"]},{"speciesId":"rhydon","level":56,"moves":["furyattack","sandstorm","rockslide","earthquake"]},{"speciesId":"gyarados","level":58,"moves":["twister","hydropump","raindance","hyperbeam"]},{"speciesId":"exeggutor","level":58,"moves":["sunnyday","leechseed","eggbomb","solarbeam"]},{"speciesId":"arcanine","level":58,"moves":["roar","swift","flamethrower","extremespeed"]}]}),
+    n("viridian_gym_blue_0",5,3,"DOWN","boy","🏆 LEADER BLUE",[D2], {"action":"BLUE_EVENT","trainerId":"blue","trainerClass":"BLUE","trainerName":"Leader Blue","team":[{"speciesId":"pidgeot","level":56,"moves":["quickattack","whirlwind","wingattack","mirrormove"]},{"speciesId":"alakazam","level":54,"moves":["disable","recover","psychic","reflect"]},{"speciesId":"rhydon","level":56,"moves":["furyattack","sandstorm","rockslide","earthquake"]},{"speciesId":"gyarados","level":58,"moves":["twister","hydropump","raindance","hyperbeam"]},{"speciesId":"exeggutor","level":58,"moves":["sunnyday","leechseed","eggbomb","solarbeam"]},{"speciesId":"arcanine","level":58,"moves":["roar","swift","flamethrower","extremespeed"]}]}),
     n("viridian_gym_gym_guide_1",7,13,"DOWN","boy",D7,[D3]),
   ],
   "viridian_poke_center": [

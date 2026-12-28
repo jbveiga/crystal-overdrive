@@ -22,6 +22,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_blake',
+        trainerClass: 'COOLTRAINERM',
         trainerName: 'Cooltrainer Blake',
         visionRange: 3,
         challengePages: ['BLAKE: You plan to challenge the POKéMON LEAGUE? Show me what you got!'],
@@ -37,6 +38,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_brian',
+        trainerClass: 'COOLTRAINERM',
         trainerName: 'Cooltrainer Brian',
         visionRange: 4,
         challengePages: ['BRIAN: Only elite trainers make it past Tohjo Falls!'],
@@ -82,6 +84,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'psychic_gilbert',
+        trainerClass: 'PSYCHIC_T',
         trainerName: 'Psychic Gilbert',
         visionRange: 3,
         challengePages: ['GILBERT: I foresee... a battle between two determined souls!'],
@@ -97,6 +100,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'bird_keeper_jose',
+        trainerClass: 'BIRD_KEEPER',
         trainerName: 'Bird Keeper Jose',
         visionRange: 3,
         challengePages: ['JOSE: Have you seen my prized Farfetch\'d? It can slice through gale winds!'],
@@ -119,6 +123,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_jake',
+        trainerClass: 'COOLTRAINERM',
         trainerName: 'Cooltrainer Jake',
         visionRange: 2,
         challengePages: ['JAKE: Route 26 is the final test before the Pokémon League Gate!'],
@@ -133,6 +138,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'cooltrainer_m_gaven',
+        trainerClass: 'COOLTRAINERM',
         trainerName: 'Cooltrainer Gaven',
         visionRange: 3,
         challengePages: ['GAVEN: Balanced types make for an ironclad team!'],
@@ -177,6 +183,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'psychic_richard',
+        trainerClass: 'PSYCHIC_T',
         trainerName: 'Psychic Richard',
         visionRange: 2,
         challengePages: ['RICHARD: Psychic power transcends distance and borders!'],
@@ -190,6 +197,7 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'fisher_scott',
+        trainerClass: 'FISHER',
         trainerName: 'Fisher Scott',
         visionRange: 3,
         challengePages: ['SCOTT: I fish in the sea right next to Route 26! Watch out for my catches!'],

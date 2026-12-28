@@ -53,7 +53,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         ],
         {
           action: 'JASMINE_EVENT',
-          trainerId: 'jasmine',
+          trainerId: 'jasmine', trainerClass: 'JASMINE',
           trainerName: 'Leader Jasmine',
           challengePages: [
             'JASMINE: …Thank you for your help at the LIGHTHOUSE. But as a GYM LEADER, I will use my full power!',
@@ -145,7 +145,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'Men of the sea are always spoiling for a good fight!'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'sailor_huey',
+        trainerId: 'sailor_huey', trainerClass: 'SAILOR',
         trainerName: 'Sailor Huey',
         visionRange: 3,
         challengePages: ['HUEY: Men of the sea are always spoiling for a good fight!'],
@@ -159,7 +159,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'Up top is a POKéMON that keeps the LIGHTHOUSE lit. But I hear that it is sick now and cannot be cured by ordinary medicine.'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'gentleman_alfred',
+        trainerId: 'gentleman_alfred', trainerClass: 'GENTLEMAN',
         trainerName: 'Gentleman Alfred',
         visionRange: 3,
         challengePages: ['ALFRED: Hm? This is no place for playing.'],
@@ -173,7 +173,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
     olivine_lighthouse_3f: [
       makeNpc('bird_keeper_theo', 3, 9, 'UP', 'bird_keeper', '🦅 BIRD KEEPER THEO', ['Fearow soars above the sea.'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'bird_keeper_theo',
+        trainerId: 'bird_keeper_theo', trainerClass: 'BIRD_KEEPER',
         trainerName: 'Bird Keeper Theo',
         visionRange: 3,
         challengePages: ['THEO: The sea breeze from up high is perfect for Flying Pokémon!'],
@@ -188,7 +188,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('sailor_terrell', 9, 2, 'DOWN', 'fisherman', '⚓ SAILOR TERRELL', ['Anchors away!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'sailor_terrell',
+        trainerId: 'sailor_terrell', trainerClass: 'SAILOR',
         trainerName: 'Sailor Terrell',
         visionRange: 1,
         challengePages: ['TERRELL: Sailor muscles never rest! Prepare yourself!'],
@@ -201,7 +201,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'JASMINE used to use rock POKéMON like ONIX.'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'gentleman_preston',
+        trainerId: 'gentleman_preston', trainerClass: 'GENTLEMAN',
         trainerName: 'Gentleman Preston',
         visionRange: 4,
         challengePages: ['PRESTON: I travel the world to train my POKéMON. I wish to battle with you.'],
@@ -218,7 +218,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'Right. Anybody would be worried if his or her own POKéMON were hurt. I will pray for the POKéMON here, so JASMINE can come back to the GYM.'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'lass_connie',
+        trainerId: 'lass_connie', trainerClass: 'LASS',
         trainerName: 'Lass Connie',
         visionRange: 1,
         challengePages: ['CONNIE: JASMINE is this city’s GYM LEADER. I mean to bring her back with me. Nobody had better get in my way!'],
@@ -229,7 +229,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'Speaking of sick, I have heard there is a good PHARMACY in CIANWOOD across the sea.'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'sailor_kent',
+        trainerId: 'sailor_kent', trainerClass: 'SAILOR',
         trainerName: 'Sailor Kent',
         visionRange: 3,
         challengePages: ['KENT: JASMINE must be worried sick about the POKéMON here. She will not even smile these days.'],
@@ -246,7 +246,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'A GYM LEADER is not just about being strong. A LEADER also needs to be compassionate.'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'sailor_ernest',
+        trainerId: 'sailor_ernest', trainerClass: 'SAILOR',
         trainerName: 'Sailor Ernest',
         visionRange: 3,
         challengePages: ['ERNEST: I wanted to battle JASMINE, but she is not up to it now. So, how about you?'],
@@ -261,7 +261,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         'My POKéMON learned how to use FLY in CIANWOOD. Well, since I lost, I will FLY across the sea…'
       ], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'bird_keeper_denis',
+        trainerId: 'bird_keeper_denis', trainerClass: 'BIRD_KEEPER',
         trainerName: 'Bird Keeper Denis',
         visionRange: 4,
         challengePages: ['DENIS: We are pretty high up here. My bird POKéMON are in prime form!'],
@@ -346,7 +346,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
         ],
         {
           action: 'CHUCK_EVENT',
-          trainerId: 'chuck',
+          trainerId: 'chuck', trainerClass: 'CHUCK',
           trainerName: 'Leader Chuck',
           challengePages: [
             'CHUCK: WAHAHA! So you’ve come this far! Let me tell you, I’m tough!',
@@ -371,7 +371,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
       ),
       makeNpc('blackbelt_yoshi', 2, 12, 'RIGHT', 'boy', '🥋 BLACKBELT YOSHI', ['Our bond will never be broken!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'blackbelt_yoshi',
+        trainerId: 'blackbelt_yoshi', trainerClass: 'BLACKBELT_T',
         trainerName: 'Blackbelt Yoshi',
         visionRange: 3,
         challengePages: ['YOSHI: My POKéMON and I are bound together by friendship. Our bond will never be broken!'],
@@ -380,7 +380,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('blackbelt_lao', 7, 12, 'LEFT', 'boy', '🥋 BLACKBELT LAO', ['Fighting POKéMON are afraid of psychics…'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'blackbelt_lao',
+        trainerId: 'blackbelt_lao', trainerClass: 'BLACKBELT_T',
         trainerName: 'Blackbelt Lao',
         visionRange: 3,
         challengePages: ['LAO: We martial artists fear nothing!'],
@@ -389,7 +389,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('blackbelt_nob', 3, 9, 'RIGHT', 'boy', '🥋 BLACKBELT NOB', ['I lost! I am speechless!'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'blackbelt_nob',
+        trainerId: 'blackbelt_nob', trainerClass: 'BLACKBELT_T',
         trainerName: 'Blackbelt Nob',
         visionRange: 2,
         challengePages: ['NOB: Words are useless. Let your fists do the talking!'],
@@ -401,7 +401,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
       }),
       makeNpc('blackbelt_lung', 5, 5, 'LEFT', 'boy', '🥋 BLACKBELT LUNG', ['My POKéMON lost… My pride is shattered…'], {
         action: 'TRAINER_BATTLE',
-        trainerId: 'blackbelt_lung',
+        trainerId: 'blackbelt_lung', trainerClass: 'BLACKBELT_T',
         trainerName: 'Blackbelt Lung',
         visionRange: 1,
         challengePages: ['LUNG: My raging fists will shatter your POKéMON!'],

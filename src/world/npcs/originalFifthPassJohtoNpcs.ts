@@ -25,6 +25,7 @@ function twin(id: string, x: number, seen: string[], after: string[], lead: 'ted
   return makeNpc(id, x, 4, 'DOWN', 'girl', '👭 TWINS MEG & PEG', after, {
     action: 'TRAINER_BATTLE',
     trainerId: 'twins_meg_peg',
+    trainerClass: 'TWINS',
     trainerName: 'Twins Meg & Peg',
     visionRange: 1,
     challengePages: seen,

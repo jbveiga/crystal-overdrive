@@ -28,6 +28,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'ROUTE_6_TRAINER',
           trainerId: 'route_6_rex',
+          trainerClass: 'POKEFANM',
           trainerName: 'Pokéfan Rex',
           challengePages: ['REX: My PHANPY is the cutest and toughest POKéMON in KANTO!'],
           trainerTeam: [
@@ -46,6 +47,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'ROUTE_6_TRAINER',
           trainerId: 'route_6_allan',
+          trainerClass: 'POKEFANM',
           trainerName: 'Pokéfan Allan',
           challengePages: ["ALLAN: My TEDDIURSA's crescent mark brings me endless good fortune!"],
           trainerTeam: [
@@ -170,6 +172,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_rebecca',
+          trainerClass: 'MEDIUM',
           trainerName: 'Medium Rebecca',
           visionRange: 3,
           challengePages: ['The power of the unseen world flows through us!'],
@@ -190,6 +193,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_franklin',
+          trainerClass: 'PSYCHIC_T',
           trainerName: 'Psychic Franklin',
           visionRange: 3,
           challengePages: ['Psychic power bends reality itself!'],
@@ -209,6 +213,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_doris',
+          trainerClass: 'MEDIUM',
           trainerName: 'Medium Doris',
           visionRange: 2,
           challengePages: ['Foresight alone cannot win battles without pure resolve!'],
@@ -229,6 +234,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'SAFFRON_GYM_TRAINER',
           trainerId: 'saffron_gym_jared',
+          trainerClass: 'PSYCHIC_T',
           trainerName: 'Psychic Jared',
           visionRange: 2,
           challengePages: ['Teleporting pads will confuse any untrained challenger!'],
@@ -252,6 +258,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         {
           action: 'SABRINA_EVENT',
           trainerId: 'sabrina',
+          trainerClass: 'SABRINA',
           trainerName: 'Leader Sabrina',
           challengePages: [
             "I had a vision of your arrival! I have had psychic powers since I was a child. It started when a spoon I carelessly threw didn't fall to the floor! You desire the MARSHBADGE? I do not like to fight, but it is my duty as a GYM LEADER to confer BADGES on anyone who has proven themselves worthy!",
