@@ -2,6 +2,16 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Title screen start prompt button & restyle, 2026-12-28
+- **Fixed:**
+  - `src/ui/title/TitleScreenDomSetup.ts`: converted `#title-unlock-gate` from a `<div>` to a real `<button type="button">`, removed emoji (`⚡`), glowing `box-shadow`, border, and pill rounding (`border-radius: 999px` → `4px`, `background: transparent`, `border: none`, `box-shadow: none`), set plain text `"PRESS START"` (fine pointer / keyboard) or `"TAP TO START"` (`pointer: coarse` touch device), `min-height: 44px` / `min-width: 44px`, `padding: 12px 24px`, `width: fit-content`, `display: inline-flex`, centered below the logo with `max-width: calc(100% - 16px)` for 390 px viewports.
+  - `src/ui/title/TitleScreenStyles.ts`: added `#title-unlock-gate:focus-visible` with yellow focus ring (`outline: 2px solid #FFD028; outline-offset: 2px`), changed `crystalBlinkPrompt` to a slow blink between `opacity: 1` and `opacity: 0.6` with no scale jitter (`2.2s infinite ease-in-out`, maintaining >= 6.30:1 WCAG contrast on `#1e1b4b`, the lightest gradient stop), stopped under `@media (prefers-reduced-motion: reduce)`.
+  - `src/ui/TitleScreenUI.ts`: updated `gateElement` type to `HTMLButtonElement | null`, `syncDOM()` display to `'inline-flex'` when locked, and allowed `Tab` and `Shift` to pass through `handleKeyDown` while locked so keyboard focus reaches `#title-unlock-gate` instead of unlocking early.
+  - Added 4 tests in `tests/ui/titleScreenAccessibility.test.ts` (now 18 tests) covering both pointer variants, `Tab` focus reachability + `#FFD028` focus ring CSS, unlock + `onUnlockAudio` across Enter/Space/any key/button click/backdrop click, and WCAG contrast >= 4.5:1 at every gradient stop and blink opacity.
+  - Updated 2 contradicting existing assertions (`tests/NeoKantoBattleAndModals.test.ts` old pill styling and `tests/ui/reducedMotionStyles.test.ts` old `"PRESS ANY KEY OR CLICK TO START"` text).
+- **Still open:**
+  - Before/after browser screenshots at `1280x800` and `390x844` and a live Tab-key walk could not be captured here because this run is prohibited from starting servers or running `npm run smoke`.
+
 ## Title screen copy and styling cleanup, 2026-12-28
 - **Fixed:**
   - `src/ui/title/TitleScreenDomSetup.ts`: removed `"60FPS PIXI v8 ENGINE"` and `"A HIGH-PERFORMANCE 2D REIMAGINATION"`; kept `"JOHTO GEN II REIMAGINED"` without the `💎` emoji; changed logo `<h1>` from gradient/transparent fill to solid `#ffffff` (`CRYSTAL`) and `#38bdf8` (`OVERDRIVE`) while keeping the sky gradient background.

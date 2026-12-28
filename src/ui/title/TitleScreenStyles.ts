@@ -24,7 +24,7 @@ export function injectTitleScreenStyles(): void {
     }
     @keyframes crystalBlinkPrompt {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.28; transform: scale(0.98); }
+      50% { opacity: 0.6; transform: scale(1); }
     }
     .crystal-particle {
       position: absolute; pointer-events: none;
@@ -38,7 +38,11 @@ export function injectTitleScreenStyles(): void {
       filter: none;
     }
     #title-unlock-gate {
-      animation: crystalBlinkPrompt 1.4s infinite ease-in-out;
+      animation: crystalBlinkPrompt 2.2s infinite ease-in-out;
+    }
+    #title-unlock-gate:focus-visible {
+      outline: 2px solid #FFD028;
+      outline-offset: 2px;
     }
     #title-main-menu button {
       font-family: inherit;

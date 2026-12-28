@@ -421,13 +421,14 @@ describe('Neo-Kanto Google Stitch Overhaul — Sprint 16 Slice 2 UI Modules', ()
     expect(root).toBeDefined();
     expect(root?.style.fontFamily).toContain('Plus Jakarta Sans');
 
-    // Audio Unlock Gate
+    // Audio Unlock Gate (plain text button, no pill/glow/border)
     const gate = doc.getElementById('title-unlock-gate');
     expect(gate).toBeDefined();
-    expect(gate?.style.background).toBe('rgba(15, 23, 42, 0.78)');
-    expect(gate?.style.border).toBe('2px solid rgba(56, 189, 248, 0.65)');
-    expect(gate?.style.boxShadow).toBe('0 0 24px rgba(56, 189, 248, 0.35)');
-    expect(gate?.style.borderRadius).toBe('999px');
+    expect(gate?.tagName.toUpperCase()).toBe('BUTTON');
+    expect(gate?.style.background).toBe('transparent');
+    expect(gate?.style.border).toBe('none');
+    expect(gate?.style.boxShadow).toBe('none');
+    expect(gate?.style.borderRadius).toBe('4px');
     expect(gate?.style.fontFamily).toContain('Space Mono');
 
     // Unlock Gate to reveal main menu

@@ -11,7 +11,7 @@ import { getBuildId } from '../buildId';
 
 export interface TitleScreenDomElements {
   rootElement: HTMLDivElement;
-  gateElement: HTMLDivElement;
+  gateElement: HTMLButtonElement;
   menuElement: HTMLDivElement;
   overwriteModalElement: HTMLDivElement;
   optionsModalElement: HTMLDivElement;
@@ -157,30 +157,40 @@ export function createTitleScreenDom(
   `;
   centerWrapper.appendChild(headerBlock);
 
-  // Audio Unlock Gate ("PRESS ANY KEY OR CLICK TO START")
-  const gateElement = document.createElement('div');
+  // Audio Unlock Gate ("PRESS START" / "TAP TO START")
+  const gateElement = document.createElement('button');
   gateElement.id = 'title-unlock-gate';
+  gateElement.type = 'button';
   gateElement.style.cssText = `
     margin-top: 24px;
-    max-width: 92vw;
+    max-width: calc(100% - 16px);
     width: fit-content;
+    min-height: 44px;
+    min-width: 44px;
     box-sizing: border-box;
-    padding: 12px clamp(14px, 4vw, 28px);
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.78);
-    border: 2px solid rgba(56, 189, 248, 0.65);
-    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: none;
     color: #f8fafc;
-    font-size: clamp(11px, 3.2vw, 15px);
+    font-size: clamp(14px, 3.8vw, 18px);
     font-weight: 800;
-    letter-spacing: clamp(0.6px, 0.35vw, 1.8px);
+    letter-spacing: clamp(1px, 0.4vw, 2px);
     line-height: 1.35;
-    white-space: normal;
+    white-space: nowrap;
     cursor: pointer;
     text-align: center;
     font-family: 'Space Mono', monospace;
   `;
-  gateElement.textContent = '⚡ PRESS ANY KEY OR CLICK TO START ⚡';
+  const isCoarsePointer =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  gateElement.textContent = isCoarsePointer ? 'TAP TO START' : 'PRESS START';
   gateElement.addEventListener('click', (e) => {
     e.stopPropagation();
     onUnlockGate();

@@ -389,7 +389,7 @@ describe('Global prefers-reduced-motion CSS & visibility invariants', () => {
     expect(unexpected).toEqual([]);
   });
 
-  it('keeps the title screen "PRESS ANY KEY OR CLICK TO START" prompt visible and functional under reduced motion (click & key)', async () => {
+  it('keeps the title screen "PRESS START" prompt visible and functional under reduced motion (click & key)', async () => {
     ensureGlobalNeoKantoStyles();
     createMockContainer('modal-container', doc);
 
@@ -400,7 +400,7 @@ describe('Global prefers-reduced-motion CSS & visibility invariants', () => {
     const gateEl = doc.getElementById('title-unlock-gate');
     const menuEl = doc.getElementById('title-main-menu');
     expect(gateEl).not.toBeNull();
-    expect(gateEl!.textContent).toContain('PRESS ANY KEY OR CLICK TO START');
+    expect(gateEl!.textContent).toContain('PRESS START');
     expect(gateEl!.style.display).not.toBe('none');
     expect(gateEl!.style.opacity).not.toBe('0');
     expect(titleClick.isGateUnlocked()).toBe(false);

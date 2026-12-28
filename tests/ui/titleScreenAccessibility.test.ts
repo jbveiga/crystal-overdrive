@@ -434,4 +434,180 @@ describe('Title screen accessibility, focus traps, reduced motion & coarse point
 
     ui.destroy();
   });
+
+  it('renders the start prompt as a plain, accessible button for both keyboard and touch pointers', async () => {
+    const win = globalThis.window as { matchMedia?: (q: string) => { matches: boolean } };
+    const origMatchMedia = win.matchMedia;
+    const container = env.doc.getElementById('modal-container')!;
+
+    try {
+      const variants = [
+        { coarse: false, expectedLabel: 'PRESS START' },
+        { coarse: true, expectedLabel: 'TAP TO START' },
+      ];
+
+      for (const { coarse, expectedLabel } of variants) {
+        container.children.length = 0;
+        win.matchMedia = (query: string) => ({
+          matches: query.includes('pointer: coarse') ? coarse : false,
+        });
+
+        const ui = new TitleScreenUI('modal-container', null);
+        const gate = container.querySelector('#title-unlock-gate') as FocusableMockElement | null;
+        expect(gate).not.toBeNull();
+        expect(gate!.tagName.toUpperCase()).toBe('BUTTON');
+        expect(gate!.type).toBe('button');
+        expect(gate!.textContent).toBe(expectedLabel);
+        expect(gate!.textContent).not.toMatch(/⚡/);
+        expect(gate!.style.background).toBe('transparent');
+        expect(gate!.style.border).toBe('none');
+        expect(gate!.style.boxShadow).toBe('none');
+        expect(gate!.style.minHeight).toBe('44px');
+        expect(gate!.style.width).toBe('fit-content');
+        expect(gate!.style.display).toBe('inline-flex');
+        ui.destroy();
+      }
+    } finally {
+      win.matchMedia = origMatchMedia;
+    }
+  });
+
+  it('allows Tab to reach the start prompt button without unlocking early, and shows yellow focus ring CSS', () => {
+    const container = env.doc.getElementById('modal-container')!;
+    const onUnlockAudio = vi.fn();
+    const ui = new TitleScreenUI('modal-container', null, undefined, {
+      onUnlockAudio,
+      onContinue: vi.fn(),
+      onNewGame: vi.fn(),
+    });
+    const root = container.querySelector('#title-screen-root') as FocusableMockElement | null;
+    const gate = container.querySelector('#title-unlock-gate') as FocusableMockElement | null;
+    expect(root).not.toBeNull();
+    expect(gate).not.toBeNull();
+
+    // Shift alone must pass through without unlocking
+    const shiftEvt = env.dispatchWindowKey('Shift', { code: 'ShiftLeft' });
+    expect(shiftEvt.defaultPrevented).toBe(false);
+    expect(ui.isGateUnlocked()).toBe(false);
+
+    // Tab moves focus onto the real button without unlocking early
+    const tabEvt = env.simulateTab(root!);
+    expect(tabEvt.defaultPrevented).toBe(false);
+    expect(ui.isGateUnlocked()).toBe(false);
+    expect(onUnlockAudio).not.toHaveBeenCalled();
+    expect(env.doc.activeElement).toBe(gate);
+
+    const styleText = env.doc.getElementById('crystal-title-screen-styles')?.textContent ?? '';
+    expect(styleText).toContain('#title-unlock-gate:focus-visible');
+    expect(styleText).toContain('outline: 2px solid #FFD028');
+    expect(styleText).toContain('opacity: 0.6');
+    expect(styleText).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(styleText).toContain('animation: none;');
+
+    ui.destroy();
+  });
+
+  it('starts the game and unlocks audio on Enter, Space, any key, button click, and backdrop click', async () => {
+    const container = env.doc.getElementById('modal-container')!;
+    const triggers: Array<{ name: string; run: (root: FocusableMockElement, gate: FocusableMockElement) => void }> = [
+      {
+        name: 'Enter on focused button',
+        run: (_root, gate) => {
+          gate.focus();
+          env.dispatchWindowKey('Enter', { code: 'Enter', target: gate });
+        },
+      },
+      {
+        name: 'Space on focused button',
+        run: (_root, gate) => {
+          gate.focus();
+          env.dispatchWindowKey(' ', { code: 'Space', target: gate });
+        },
+      },
+      {
+        name: 'Any key (KeyA)',
+        run: () => {
+          env.dispatchWindowKey('a', { code: 'KeyA' });
+        },
+      },
+      {
+        name: 'Click on prompt button',
+        run: (_root, gate) => {
+          gate.click();
+        },
+      },
+      {
+        name: 'Click/tap anywhere on title screen root',
+        run: (root) => {
+          root.click();
+        },
+      },
+    ];
+
+    for (const trigger of triggers) {
+      container.children.length = 0;
+      const onUnlockAudio = vi.fn();
+      const ui = new TitleScreenUI('modal-container', null, undefined, {
+        onUnlockAudio,
+        onContinue: vi.fn(),
+        onNewGame: vi.fn(),
+      });
+      const root = container.querySelector('#title-screen-root') as FocusableMockElement | null;
+      const gate = container.querySelector('#title-unlock-gate') as FocusableMockElement | null;
+      expect(root).not.toBeNull();
+      expect(gate).not.toBeNull();
+
+      trigger.run(root!, gate!);
+      await Promise.resolve();
+
+      expect(ui.isGateUnlocked(), trigger.name).toBe(true);
+      expect(onUnlockAudio, trigger.name).toHaveBeenCalledTimes(1);
+      expect(gate!.style.display, trigger.name).toBe('none');
+      ui.destroy();
+    }
+  });
+
+  it('maintains at least 4.5:1 WCAG contrast for the prompt text at every gradient stop and blink opacity', () => {
+    const styleText = env.doc.getElementById('crystal-title-screen-styles')?.textContent
+      ?? (() => {
+        const ui = new TitleScreenUI('modal-container', null);
+        const css = env.doc.getElementById('crystal-title-screen-styles')?.textContent ?? '';
+        ui.destroy();
+        return css;
+      })();
+
+    const blinkMatch = styleText.match(/@keyframes\s+crystalBlinkPrompt\s*\{([\s\S]*?)\n\s*\}/);
+    expect(blinkMatch).not.toBeNull();
+    const opacities = [...blinkMatch![1].matchAll(/opacity:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+    expect(opacities.length).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...opacities)).toBeGreaterThanOrEqual(0.6);
+
+    const srgb = (c: number) => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const lum = (rgb: [number, number, number]) => 0.2126 * srgb(rgb[0]) + 0.7152 * srgb(rgb[1]) + 0.0722 * srgb(rgb[2]);
+    const contrast = (a: [number, number, number], b: [number, number, number]) => {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const blend = (fg: [number, number, number], bg: [number, number, number], alpha: number): [number, number, number] => [
+      Math.round(fg[0] * alpha + bg[0] * (1 - alpha)),
+      Math.round(fg[1] * alpha + bg[1] * (1 - alpha)),
+      Math.round(fg[2] * alpha + bg[2] * (1 - alpha)),
+    ];
+
+    const fg: [number, number, number] = [248, 250, 252]; // #f8fafc
+    const stops: Array<[string, [number, number, number]]> = [
+      ['#090d16', [9, 13, 22]],
+      ['#0f172a', [15, 23, 42]],
+      ['#1e1b4b', [30, 27, 75]],
+    ];
+    for (const [name, bg] of stops) {
+      for (const opacity of opacities) {
+        expect(contrast(blend(fg, bg, opacity), bg), `${name} @ opacity ${opacity}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 });
