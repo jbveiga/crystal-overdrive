@@ -341,6 +341,9 @@ export const handleHallOfFameEvent: NpcInteractionHandler = (
     }
     ctx.storyFlags.add('has_ss_ticket');
     ctx.storyFlags.add('hall_of_fame_inducted');
+    // maps__HallOfFame.asm:37-38: swap Olivine Port sprites after Hall of Fame
+    ctx.storyFlags.add('EVENT_OLIVINE_PORT_SPRITES_BEFORE_HALL_OF_FAME');
+    ctx.storyFlags.delete('EVENT_OLIVINE_PORT_SPRITES_AFTER_HALL_OF_FAME');
 
     ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
     ctx.missionManager?.completeMission?.('M12');

@@ -162,11 +162,14 @@ const EXPECTED_STORY_GATED_MAPS: Record<string, string> = {
 };
 
 // Documented exceptions that remain blocked even at 10_postgame:
-// - olivine_port: `port_sailor_guard` at (7,15) temporarily disappears on boarding in
+// - olivine_port: `olivine_port_sailor_0` at (7,23) temporarily disappears on boarding in
 //   maps__OlivinePort.asm (OlivinePortSailorAtGangwayScript).
+// - vermilion_port: `vermilion_port_sailor_0` at (7,17) temporarily disappears on boarding in
+//   maps__VermilionPort.asm (VermilionPortSailorAtGangwayScript).
 // - dark_cave_violet_entrance / ice_path_b1f / mount_mortar_b1f / whirl_island_b1f: breakable rocks / Strength boulders.
 const DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS = new Set([
   'olivine_port',
+  'vermilion_port',
   'dark_cave_violet_entrance',
   'ice_path_b1f',
   'mount_mortar_b1f',

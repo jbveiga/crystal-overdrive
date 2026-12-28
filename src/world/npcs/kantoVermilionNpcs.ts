@@ -272,10 +272,10 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
 
     vermilion_port: [
       makeNpc(
-        'vermilion_port_sailor',
-        8,
+        'vermilion_port_sailor_1',
+        6,
         11,
-        'LEFT',
+        'RIGHT',
         'fisherman',
         '⚓ SAILOR',
         [
@@ -285,9 +285,6 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'VERMILION_PORT_SAILOR' }
       ),
-      makeNpc('vermilion_port_sailor_1', 6, 11, 'RIGHT', 'fisherman', '⚓ SAILOR', [
-        'The sea air in Kanto feels wonderfully refreshing after a long voyage.',
-      ]),
       makeNpc('vermilion_port_super_nerd_2', 11, 11, 'LEFT', 'super_nerd', '👓 TOURIST', [
         'I came all the way from Goldenrod City on the S.S. AQUA! What an exquisite luxury cruise!',
       ]),

@@ -146,10 +146,14 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
     expect(blockingNpc).toBeUndefined();
   });
 
-  // Assertion 3: Sailor never on a warp tile in either port or ship
+  // Assertion 3: No unexpected sailor or NPC on a warp tile in either port or ship
+  // (Per maps__OlivinePort.asm:402 and maps__VermilionPort.asm:313, the gangway sailors
+  // olivine_port_sailor_0 at (7,23) and vermilion_port_sailor_0 at (7,17) canonically stand
+  // on the ship warp and disappear temporarily during boarding.)
   it('3. should verify no sailor or NPC stands on a warp tile across all port and ship maps', () => {
     const npcsByMap = createNpcsByMap();
     const mapNames = ['olivine_port', 'vermilion_port', 'fast_ship_1f'];
+    const canonicalGangwaySailors = new Set(['olivine_port_sailor_0', 'vermilion_port_sailor_0']);
 
     for (const mapName of mapNames) {
       const mapPath = path.join(mapsDir, `${mapName}.json`);
@@ -157,7 +161,9 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
       const npcs = npcsByMap[mapName] || [];
 
       for (const warp of mapData.warps) {
-        const npcOnWarp = npcs.find((n) => n.x === warp.x && n.y === warp.y);
+        const npcOnWarp = npcs.find(
+          (n) => n.x === warp.x && n.y === warp.y && !canonicalGangwaySailors.has(n.id)
+        );
         expect(npcOnWarp, `Map ${mapName} has NPC ${npcOnWarp?.id} on warp (${warp.x}, ${warp.y})`).toBeUndefined();
       }
     }

@@ -4731,9 +4731,9 @@
   ],
   "vermilion_port": [
     {
-      "x": 8,
-      "y": 11,
-      "dir": "LEFT",
+      "x": 7,
+      "y": 17,
+      "dir": "UP",
       "sprite": "fisherman",
       "id": "vermilion_port_sailor_0",
       "speaker": "SAILOR"
@@ -5527,9 +5527,9 @@
   ],
   "olivine_port": [
     {
-      "x": 6,
-      "y": 14,
-      "dir": "DOWN",
+      "x": 7,
+      "y": 23,
+      "dir": "UP",
       "sprite": "fisherman",
       "id": "olivine_port_sailor_0",
       "speaker": "SAILOR"

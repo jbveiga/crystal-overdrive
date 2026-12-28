@@ -330,14 +330,6 @@
       "bg:bg@5,21"
     ]
   },
-  "olivine_port": {
-    "missing": [
-      "obj:npc@7,23"
-    ],
-    "extra": [
-      "obj:npc@6,14"
-    ]
-  },
   "players_house_2f": {
     "missing": [
       "bg:bg@6,0"
@@ -564,12 +556,9 @@
     ]
   },
   "vermilion_port": {
-    "missing": [
-      "obj:npc@7,17"
-    ],
+    "missing": [],
     "extra": [
-      "obj:npc@12,10",
-      "obj:npc@8,11"
+      "obj:npc@12,10"
     ]
   },
   "victory_road": {
