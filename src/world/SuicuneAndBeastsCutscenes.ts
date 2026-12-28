@@ -452,21 +452,24 @@ export class SuicuneAndBeastsCutscenes {
 
     const schedule = getScheduler(ctx);
 
+    // Matches `Route42SuicuneMovement` (`maps__Route42.asm`): UP x3, RIGHT x3.
+    // Keeps the existing [550, 400, 450] hop timing pinned by suicuneAndBeastsCutscenes.test.ts.
     schedule(() => {
       BattleAudio.playCry('suicune');
-      // Leap across water towards eastern mountain
       BattleAudio.playOverworldSound('HOP');
+      suicuneNpc.direction = 'UP';
       suicuneNpc.isJumping = true;
-      suicuneNpc.targetX = 30;
-      suicuneNpc.x = 30;
-      suicuneNpc.renderX = 30;
+      suicuneNpc.targetY = 11;
+      suicuneNpc.y = 11;
+      suicuneNpc.renderY = 11;
 
       schedule(() => {
         BattleAudio.playOverworldSound('HOP');
+        suicuneNpc.direction = 'RIGHT';
         suicuneNpc.isJumping = true;
-        suicuneNpc.targetX = 36;
-        suicuneNpc.x = 36;
-        suicuneNpc.renderX = 36;
+        suicuneNpc.targetX = 29;
+        suicuneNpc.x = 29;
+        suicuneNpc.renderX = 29;
 
         schedule(() => {
           finishRoute42();

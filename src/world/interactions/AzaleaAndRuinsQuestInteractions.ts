@@ -11,16 +11,24 @@
 
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { spawnCutsceneCopy, CUTSCENE_SUFFIX } from '../CutsceneWalkOff';
 import { getIlexForestInteractions } from './IlexForestInteractions';
 
 export function completeSlowpokeWellProtonVictory(ctx: NpcInteractionContext): void {
   ctx.defeatedTrainers.add('executive_proton');
   ctx.storyFlags.add('slowpoke_well_proton_defeated');
   ctx.storyFlags.add('slowpoke_well_cleared');
-  if (ctx.npcsByMap.slowpoke_well_b1f) {
-    ctx.npcsByMap.slowpoke_well_b1f = ctx.npcsByMap.slowpoke_well_b1f.filter(
+  const wellNpcs = ctx.npcsByMap.slowpoke_well_b1f;
+  const kurt = wellNpcs?.find((n) => n.id === 'well_kurt');
+  // Keep Kurt visible on the map while he delivers his victory speech (maps__SlowpokeWellB1F.asm:
+  // rockets disappear first, then Kurt appears and talks before the whiteout warp).
+  if (wellNpcs) {
+    ctx.npcsByMap.slowpoke_well_b1f = wellNpcs.filter(
       (n) => n.id !== 'executive_proton' && n.id !== 'well_kurt'
     );
+    if (kurt) {
+      spawnCutsceneCopy(ctx as any, 'slowpoke_well_b1f', kurt);
+    }
   }
   if (ctx.npcsByMap.azalea_town) {
     ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter(
@@ -43,6 +51,12 @@ export function completeSlowpokeWellProtonVictory(ctx: NpcInteractionContext): v
     ],
     '👴 KURT',
     () => {
+      if (ctx.npcsByMap.slowpoke_well_b1f) {
+        const kurtCopyId = `well_kurt${CUTSCENE_SUFFIX}`;
+        ctx.npcsByMap.slowpoke_well_b1f = ctx.npcsByMap.slowpoke_well_b1f.filter(
+          (n) => n.id !== kurtCopyId && n.id !== 'well_kurt'
+        );
+      }
       ctx.saveCurrentGame();
       ctx.showToast('🐢 Slowpoke Well cleared! Team Rocket fled Azalea Town!');
     }

@@ -2,6 +2,22 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Mid-to-late Johto cutscene actor visibility & walk-away parity (Mahogany, Lake of Rage, Rocket Base, Routes 42–46, Ice Path, Blackthorn, Dragon's Den, Whirl Islands, Slowpoke Well), 2026-12-28
+- Audited all `maps__(Mahogany|LakeOfRage|Route4[2-6]|IcePath|Blackthorn|DragonsDen|WhirlIsland|SlowpokeWell|TeamRocketBase)*.asm` files in `scripts/pokecrystal_raw/`.
+- **Fixed:**
+  - `slowpoke_well_b1f` Kurt (`src/world/interactions/AzaleaAndRuinsQuestInteractions.ts`, `completeSlowpokeWellProtonVictory`): Kurt was removed from the map *before* opening his victory speech; now a `spawnCutsceneCopy` of `well_kurt` stays visible during dialogue and is removed on close (rockets still disappear immediately as in `maps__SlowpokeWellB1F.asm`).
+  - `mahogany_mart` Lance (`src/world/interactions/MahoganyTownAndLakeInteractions.ts`, `handleLanceMartReveal`): added `MAHOGANY_MART_LANCE_LEAVES_STEPS = ['RIGHT']` (`MahoganyMart1FLanceGoDownStairsMovement`, `maps__MahoganyMart1F.asm`) and `walkOffThenRemove` on dialogue close.
+  - `team_rocket_base_b2f` Lance (`src/world/interactions/MahoganyRocketHideoutInteractions.ts`, `handleGeneratorElectrode`): keeps a `spawnCutsceneCopy` of Lance visible during his HM06 Whirlpool speech, then walks `LANCE_BASE_B2F_LEAVES_STEPS` (`RocketBaseLanceLeavesBaseMovement`, `DOWN x2, LEFT x6`) before removal.
+  - `team_rocket_base_b3f` Executive Petrel (`src/world/interactions/MahoganyRocketHideoutInteractions.ts`, `handleExecutivePetrel`): walks `PETREL_LEAVES_STEPS` (`RocketBaseBossHitsTableMovement` + `RocketBaseBossLeavesMovement`, 26 steps) before removal.
+  - `dragon_shrine` Clair (`src/world/interactions/BlackthornGymAndDragonDenInteractions.ts`, `handleDragonMasterElder` & `handleClairInteraction`): ensures Clair (`dragon_shrine_clair_3`) is visible on the map via `spawnCutsceneCopy` during the Elder quiz lines where she speaks, then walks `CLAIR_DRAGON_DEN_LEAVES_STEPS` (`MovementDragonsDen_ClairWalksAway`, `LEFT x4`) before removal.
+  - `route_42` Suicune (`src/world/SuicuneAndBeastsCutscenes.ts`, `triggerRoute42Suicune`): fixed leap path to match `Route42SuicuneMovement` (`UP x3`, `RIGHT x3`: `(26,14) -> (26,11) -> (29,11)`) while preserving the `[550, 400, 450]` timing pinned by `tests/world/suicuneAndBeastsCutscenes.test.ts`.
+  - Added `tests/world/midJohtoCutsceneWalkOffs.test.ts` (10 tests, 9 ms).
+- **Still open:**
+  - `mahogany_mart_lance` visibility in `npcStoryVisibility.ts` still stays `true` until `rocket_base_generator_cleared` (pinned by `tests/world/mahoganyTownAndLakeOfRage.test.ts:373`), so Lance can reappear on map reload after the staircase reveal.
+  - `lake_of_rage_lance` uses `teleport_from` (0 walk tiles) in `maps__LakeOfRage.asm`; `team_rocket_base_b2f_ariana` uses `FadeOutToBlack` + `disappear` (no walk-off in original).
+  - `team_rocket_base_b3f` `hideout_b3f_lance` (`LanceGetPasswordScript`) and `mahogany_town` RageCandyBar merchant step-block / `route_43_gate` Rocket shakedown remain static NPCs (no disappear bug).
+  - Live browser screenshot verification with real keypresses (implementer is prohibited from starting servers).
+
 ## Mid-Johto cutscene actor visibility & walk-away parity (Ecruteak, Burned/Tin Tower, Olivine, Cianwood, Routes 37–41), 2026-12-28
 - Audited all `maps__(Ecruteak|BurnedTower|TinTower|Olivine|Cianwood|Route(37|38|39|40|41))*.asm` files in `scripts/pokecrystal_raw/`.
 - **Fixed:**

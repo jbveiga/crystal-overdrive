@@ -12,9 +12,14 @@ import type {
   NpcInteractionHandler,
   NpcInteractionRegistration,
 } from '../../types/gameContext';
+import type { Direction } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { walkOffThenRemove } from '../CutsceneWalkOff';
 import { handleMagikarpLengthGuru } from './MagikarpGuruInteractions';
+
+/** Original `MahoganyMart1FLanceGoDownStairsMovement` (`maps__MahoganyMart1F.asm`). */
+export const MAHOGANY_MART_LANCE_LEAVES_STEPS: readonly Direction[] = ['RIGHT'];
 
 /**
  * 1. Lake of Rage: Shiny Red Gyarados Boss Encounter
@@ -147,6 +152,12 @@ export const handleLanceMartReveal: NpcInteractionHandler = (_targetNpc, _map, c
         }
         ctx.syncMapOverworldItems?.(curMap);
         ctx.renderMap?.(curMap);
+      }
+      const lanceNpc = ctx.npcsByMap?.mahogany_mart?.find((n) => n.id === 'mahogany_mart_lance') ?? _targetNpc;
+      if (ctx.npcsByMap && lanceNpc) {
+        void walkOffThenRemove(ctx as any, 'mahogany_mart', [
+          { npc: lanceNpc, steps: MAHOGANY_MART_LANCE_LEAVES_STEPS },
+        ]);
       }
       ctx.saveCurrentGame();
       ctx.showToast('Infiltrate Team Rocket Hideout B1F via secret stairs!');

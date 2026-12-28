@@ -12,8 +12,26 @@ import type {
   NpcInteractionHandler,
   NpcInteractionRegistration,
 } from '../../types/gameContext';
+import type { Direction } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { spawnCutsceneCopy, walkOffThenRemove } from '../CutsceneWalkOff';
+
+/** Original `RocketBaseBossHitsTableMovement` + `RocketBaseBossLeavesMovement` (`maps__TeamRocketBaseB3F.asm`). */
+export const PETREL_LEAVES_STEPS: readonly Direction[] = [
+  'RIGHT', 'RIGHT',
+  'LEFT', 'RIGHT',
+  'DOWN', 'DOWN', 'DOWN', 'RIGHT',
+  'DOWN', 'DOWN', 'DOWN',
+  'LEFT', 'LEFT', 'LEFT', 'LEFT', 'LEFT',
+  'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP', 'UP',
+  'LEFT', 'LEFT',
+];
+
+/** Original `RocketBaseLanceLeavesBaseMovement` (`maps__TeamRocketBaseB2F.asm`). */
+export const LANCE_BASE_B2F_LEAVES_STEPS: readonly Direction[] = [
+  'DOWN', 'DOWN', 'LEFT', 'LEFT', 'LEFT', 'LEFT', 'LEFT', 'LEFT',
+];
 
 /**
  * 1. Hideout B1F: Security Terminal Switch (Deactivates Persian camera alarms)
@@ -280,6 +298,12 @@ export const handleExecutivePetrel: NpcInteractionHandler = (_targetNpc, current
               ],
               '⚡ EXECUTIVE PETREL',
               () => {
+                const petrelNpc = ctx.npcsByMap?.team_rocket_base_b3f?.find((n) => n.id === 'team_rocket_base_b3f_petrel') ?? _targetNpc;
+                if (ctx.npcsByMap && petrelNpc) {
+                  void walkOffThenRemove(ctx as any, 'team_rocket_base_b3f', [
+                    { npc: petrelNpc, steps: PETREL_LEAVES_STEPS },
+                  ]);
+                }
                 ctx.saveCurrentGame();
                 ctx.renderMap?.(currentMap);
                 ctx.showToast('⚡ Executive Petrel fled! Talk to Murkrow.');
@@ -491,6 +515,13 @@ export const handleGeneratorElectrode: NpcInteractionHandler = (targetNpc, curre
               ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
               BattleAudio.playOverworldSound('FANFARE');
 
+              const lanceNpc = ctx.npcsByMap?.team_rocket_base_b2f?.find((n) => n.id === 'team_rocket_base_b2f_lance');
+              // Keep Lance visible on the map while he delivers his HM06 speech (maps__TeamRocketBaseB2F.asm:
+              // Lance speaks, then walks RocketBaseLanceLeavesBaseMovement before disappearing).
+              const lanceCopy = lanceNpc && ctx.npcsByMap
+                ? spawnCutsceneCopy(ctx as any, 'team_rocket_base_b2f', lanceNpc)
+                : undefined;
+
               ctx.openDialogue(
                 [
                   '⚡ The final ELECTRODE was calmed and freed from the dynamo!',
@@ -504,6 +535,11 @@ export const handleGeneratorElectrode: NpcInteractionHandler = (targetNpc, curre
                 ],
                 '🏆 CHAMPION LANCE',
                 () => {
+                  if (lanceCopy && ctx.npcsByMap) {
+                    void walkOffThenRemove(ctx as any, 'team_rocket_base_b2f', [
+                      { npc: lanceCopy, steps: LANCE_BASE_B2F_LEAVES_STEPS },
+                    ]);
+                  }
                   ctx.saveCurrentGame();
                   ctx.renderMap?.(currentMap);
                   ctx.showToast('🌊 Obtained HM06 WHIRLPOOL! Generator stopped.');

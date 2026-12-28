@@ -12,13 +12,18 @@ import type {
   NpcInteractionRegistration,
   NpcInteractionContext,
 } from '../../types/gameContext';
+import type { Direction } from '../../types/game';
 import type { GridEntity } from '../GridPhysics';
 import type { MapData } from '../../types/map';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { npcTradeGender } from '../../core/fixedDvs';
 import { handleStrengthBoulderInteract } from '../strengthBoulders';
+import { spawnCutsceneCopy, walkOffThenRemove } from '../CutsceneWalkOff';
 import { applyTradeIdentity, pickTradeMon, tradeLines } from './npcTradeFlow';
+
+/** Original `MovementDragonsDen_ClairWalksAway` (`maps__DragonsDenB1F.asm`). */
+export const CLAIR_DRAGON_DEN_LEAVES_STEPS: readonly Direction[] = ['LEFT', 'LEFT', 'LEFT', 'LEFT'];
 
 /**
  * 1. Blackthorn Gym 1F: Leader Clair Boss Battle & Stubborn Refusal
@@ -50,6 +55,11 @@ export const handleClairInteraction: NpcInteractionHandler = (targetNpc: GridEnt
         ],
         targetNpc.speaker || '🏆 LEADER CLAIR',
         () => {
+          if (ctx.npcsByMap?.dragon_shrine && targetNpc) {
+            void walkOffThenRemove(ctx as any, 'dragon_shrine', [
+              { npc: targetNpc, steps: CLAIR_DRAGON_DEN_LEAVES_STEPS },
+            ]);
+          }
           ctx.showToast('📀 Obtained TM24 DragonBreath!');
           ctx.saveCurrentGame();
         }
@@ -199,6 +209,29 @@ export const handleDragonMasterElder: NpcInteractionHandler = (targetNpc: GridEn
     return true;
   }
 
+  // Ensure Clair is visible on the Dragon Shrine map before her spoken lines appear
+  // (maps__DragonsDenB1F.asm: `appear DRAGONSDENB1F_CLAIR` before text, then `MovementDragonsDen_ClairWalksAway`).
+  const shrineClairBase: GridEntity | undefined = ctx.npcsByMap?.dragon_shrine
+    ? (ctx.npcsByMap.dragon_shrine.find((n) => n.id === 'dragon_shrine_clair_3') ?? {
+        id: 'dragon_shrine_clair_3',
+        x: 5,
+        y: 4,
+        gridX: 5,
+        gridY: 4,
+        targetX: 5,
+        targetY: 4,
+        renderX: 5,
+        renderY: 4,
+        direction: 'UP',
+        spriteType: 'clair',
+        isMoving: false,
+        progress: 0,
+      })
+    : undefined;
+  const clairCopy = shrineClairBase && ctx.npcsByMap?.dragon_shrine
+    ? spawnCutsceneCopy(ctx as any, 'dragon_shrine', shrineClairBase)
+    : undefined;
+
   // Administer the 5 canonical questions
   ctx.openDialogue(
     [
@@ -216,6 +249,11 @@ export const handleDragonMasterElder: NpcInteractionHandler = (targetNpc: GridEn
     ],
     targetNpc.speaker || '🐉 DRAGON MASTER ELDER',
     () => {
+      if (clairCopy && ctx.npcsByMap?.dragon_shrine) {
+        void walkOffThenRemove(ctx as any, 'dragon_shrine', [
+          { npc: clairCopy, steps: CLAIR_DRAGON_DEN_LEAVES_STEPS },
+        ]);
+      }
       ctx.storyFlags.add('dragon_elder_quiz_passed');
       ctx.storyFlags.add('clair_conceded');
       ctx.storyFlags.add('has_rising_badge');
