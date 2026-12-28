@@ -11,6 +11,20 @@
 const { CHECKPOINT_LEVELS } = require('./playthrough-workarounds.cjs');
 const { findPath, loadRadioQuizQuestions, resolveRadioQuizChoice } = require('./playthrough-diagnostics.cjs');
 
+/** Safe tiles of the invisible floor (src/world/ecruteakGymMaze.ts); any other tile drops the player back. */
+const ECRUTEAK_GYM_SAFE_TILES = new Set([
+  '4,14', '5,14', '4,13', '3,13', '3,12', '2,12', '4,12', '5,12', '6,12', '7,12', '6,11', '7,11',
+  '6,10', '7,10', '7,9', '6,9', '5,9', '4,9', '3,9', '2,9', '3,8', '2,8', '2,7', '3,7', '4,7', '5,7',
+  '6,7', '6,6', '7,5', '6,5', '5,5', '4,5', '4,4', '5,4',
+]);
+
+/** Mirror the invisible floor in the walker's collision copy so paths stay on the real safe tiles. */
+function blockEcruteakGymUnsafeTiles(gym) {
+  for (let y = 4; y <= 14; y++) {
+    for (let x = 1; x <= 8; x++) if (!ECRUTEAK_GYM_SAFE_TILES.has(`${x},${y}`)) gym.collisionGrid[y * gym.width + x] = 1;
+  }
+}
+
 async function runWhitneyToMortyStages(ctx) {
   const {
     page, stage, stageWithRetry, walkTo, waitFor, readDebug, clearModalsAndBattles,
@@ -136,14 +150,7 @@ async function runWhitneyToMortyStages(ctx) {
     // The invisible floor drops the player back to the entrance; mirror it in the walker's
     // collision copy so the path stays on the real safe tiles (src/world/ecruteakGymMaze.ts).
     const gym = loadMap('ecruteak_gym');
-    const safe = new Set([
-      '4,14', '5,14', '4,13', '3,13', '3,12', '2,12', '4,12', '5,12', '6,12', '7,12', '6,11', '7,11',
-      '6,10', '7,10', '7,9', '6,9', '5,9', '4,9', '3,9', '2,9', '3,8', '2,8', '2,7', '3,7', '4,7', '5,7',
-      '6,7', '6,6', '7,5', '6,5', '5,5', '4,5', '4,4', '5,4',
-    ]);
-    for (let y = 4; y <= 14; y++) {
-      for (let x = 1; x <= 8; x++) if (!safe.has(`${x},${y}`)) gym.collisionGrid[y * gym.width + x] = 1;
-    }
+    blockEcruteakGymUnsafeTiles(gym);
     await through('ecruteak_city', (x, y) => x === 6 && y === 27, 'ecruteak_gym', 'UP', 'Ecruteak Gym door (6,27)', 260);
     await talkToNpc('ecruteak_gym', 'morty', { maxBattleSteps: 600 });
     await needFlag('morty_defeated', 'after battling Morty');
@@ -156,4 +163,4 @@ async function runWhitneyToMortyStages(ctx) {
   }, log, { timeoutMs: 240_000, recover });
 }
 
-module.exports = { runWhitneyToMortyStages };
+module.exports = { runWhitneyToMortyStages, blockEcruteakGymUnsafeTiles };
