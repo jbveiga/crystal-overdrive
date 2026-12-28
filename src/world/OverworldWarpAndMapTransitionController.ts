@@ -504,7 +504,12 @@ export class OverworldWarpAndMapTransitionController {
         void ctx.adjacentMapPrefetcher?.prefetchAroundMap(targetMap.id);
       }, transitionConfig.fadeDurationMs)
       .then(() => {
-        setCutsceneLocked(false);
+        const isFastShipDisembark =
+          previousMapId === 'fast_ship_1f' &&
+          (transitionConfig.targetMapId === 'vermilion_port' || transitionConfig.targetMapId === 'olivine_port');
+        if (!isFastShipDisembark) {
+          setCutsceneLocked(false);
+        }
         opts?.onArrive?.();
 
         // Clear temporary per-map-reload flag for Bill's Grandpa when leaving/re-entering
@@ -521,10 +526,7 @@ export class OverworldWarpAndMapTransitionController {
 
         // maps/VermilionPort.asm & maps/OlivinePort.asm LeaveShipScript:
         // disembarking from fast_ship_1f lands on the door and walks 1 step UP onto the pier.
-        if (
-          previousMapId === 'fast_ship_1f' &&
-          (transitionConfig.targetMapId === 'vermilion_port' || transitionConfig.targetMapId === 'olivine_port')
-        ) {
+        if (isFastShipDisembark) {
           void runPortLeaveShipScript(transitionConfig.targetMapId, ctx);
           return;
         }

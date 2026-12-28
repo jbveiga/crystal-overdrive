@@ -402,4 +402,143 @@ describe('S.S. Aqua arrival LeaveShipScript (maps__VermilionPort.asm & maps__Oli
       globals.requestAnimationFrame = previousRaf;
     }
   });
+
+  it('keeps static fast_ship_1f exit warp aligned with maps__FastShip1F.asm and has no gangway sailor walk', () => {
+    const exitWarp = (FAST_SHIP_1F_MAP.warps ?? []).find((w) => w.x === 25 && w.y === 1);
+    expect(exitWarp).toEqual({ x: 25, y: 1, targetMapId: 'vermilion_port', targetX: 7, targetY: 17 });
+    // Original port scripts only call `appear` on the gangway sailor after the player steps UP; no applymovement.
+    expect(VERMILION_PORT_ASM).toContain('appear VERMILIONPORT_SAILOR1');
+    expect(VERMILION_PORT_ASM).not.toContain('applymovement VERMILIONPORT_SAILOR1');
+    expect(OLIVINE_PORT_ASM).toContain('appear OLIVINEPORT_SAILOR1');
+    expect(OLIVINE_PORT_ASM).not.toContain('applymovement OLIVINEPORT_SAILOR1');
+  });
+
+  it.each([
+    {
+      portId: 'vermilion_port',
+      portMap: VERMILION_PORT_MAP,
+      boundFlag: 'ship_bound_vermilion',
+      arrivedFlag: 'fast_ship_arrived_vermilion',
+      doorY: 17,
+      pierY: 16,
+      expectedFlags: PORT_LEAVE_SHIP_FLAGS.vermilion,
+      clearedFlag: 'EVENT_OLIVINE_PORT_PASSAGE_POKEFAN_M',
+    },
+    {
+      portId: 'olivine_port',
+      portMap: OLIVINE_PORT_MAP,
+      boundFlag: 'ship_bound_olivine',
+      arrivedFlag: 'fast_ship_arrived_olivine',
+      doorY: 23,
+      pierY: 22,
+      expectedFlags: PORT_LEAVE_SHIP_FLAGS.olivine,
+      clearedFlag: null,
+    },
+  ])('$portId: keeps input locked continuously across fade and step, and unlocks on blocked step', async (variant) => {
+    const globals = globalThis as any;
+    const previousRaf = globals.requestAnimationFrame;
+    globals.requestAnimationFrame = undefined;
+
+    const runScenario = async (blockPierTile: boolean) => {
+      const mapCopy: MapData = {
+        ...variant.portMap,
+        collisionGrid: [...variant.portMap.collisionGrid],
+      };
+      if (blockPierTile) {
+        mapCopy.collisionGrid[variant.pierY * mapCopy.width + 7] = 1;
+      }
+
+      const mapManager = new MapManager();
+      mapManager.registerMap(FAST_SHIP_1F_MAP);
+      mapManager.registerMap(mapCopy);
+      mapManager.setCurrentMap('fast_ship_1f');
+
+      const storyFlags = new Set<string>([variant.boundFlag, variant.arrivedFlag]);
+      if (variant.clearedFlag) storyFlags.add(variant.clearedFlag);
+      const lockHistory: boolean[] = [];
+      let cutsceneLocked = false;
+      const player = {
+        id: 'player',
+        x: 25,
+        y: 1,
+        gridX: 25,
+        gridY: 1,
+        renderX: 25,
+        renderY: 1,
+        targetX: 25,
+        targetY: 1,
+        direction: 'UP' as const,
+        isMoving: false,
+        progress: 0,
+        speed: 4,
+        spriteType: 'boy' as const,
+        isPlayer: true,
+      };
+      const npcsByMap = createNpcsByMap();
+      const noop = () => {};
+      const ctx = {
+        mapManager,
+        storyFlags,
+        player,
+        inventory: emptyBag(),
+        playerParty: [],
+        playerName: 'GOLD',
+        gameClock: { playerSpeed: 1 },
+        visitedMaps: new Set<string>(),
+        defeatedTrainers: new Set<string>(),
+        npcsByMap,
+        activeNpcCache: { invalidate: noop, evictMapsNotIn: noop, getActiveNpcs: () => [] },
+        overworldItemManager: { getActiveItemBalls: () => [], getFruitTreesForMap: () => [], getHarvestedTreeIds: () => [] },
+        detectChosenStarterSpecies: () => null,
+        lookupMap: (id: string) => mapManager.getMap(id),
+        missionManager: { registerMapEntry: noop },
+        audioManager: { playMapBgm: noop },
+        overworldHUD: { updateRouteName: noop, showRoamerAlert: noop, hideRoamerAlert: noop, openDialogue: noop, showToast: noop },
+        overworldRenderer: {
+          playDoorwayFade: async (cb: () => Promise<void>) => {
+            await cb();
+          },
+          ensureMapTilesLoaded: async () => {},
+          renderMap: noop,
+          evictDistantTileTextures: noop,
+          renderOverworldItems: noop,
+        },
+        getActiveMapNpcs: (id: string) => npcsByMap[id] ?? [],
+        setCutsceneLocked: (v: boolean) => {
+          cutsceneLocked = v;
+          lockHistory.push(v);
+        },
+        setLastVisitedPokecenter: noop,
+        saveCurrentGame: vi.fn(),
+        triggerAzaleaRivalAmbush: noop,
+      };
+
+      await OverworldWarpAndMapTransitionController.executeWarpTransition(
+        ctx as any,
+        { x: 25, y: 1, targetMapId: variant.portId, targetX: 7, targetY: variant.doorY }
+      );
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+      if (!blockPierTile) {
+        expect(lockHistory).not.toContain(false);
+        expect(cutsceneLocked).toBe(true);
+        await vi.advanceTimersByTimeAsync(ScriptedWalk.getStepDurationMs(1));
+        expect([player.x, player.y, player.direction]).toEqual([7, variant.pierY, 'UP']);
+      } else {
+        expect([player.x, player.y, player.direction]).toEqual([7, variant.doorY, 'UP']);
+      }
+      expect(cutsceneLocked).toBe(false);
+      expect(lockHistory[lockHistory.length - 1]).toBe(false);
+      expect(lockHistory.slice(0, -1).every((v) => v === true)).toBe(true);
+      for (const flag of variant.expectedFlags) {
+        expect(storyFlags.has(flag)).toBe(true);
+      }
+    };
+
+    try {
+      await runScenario(false);
+      await runScenario(true);
+    } finally {
+      globals.requestAnimationFrame = previousRaf;
+    }
+  });
 });
