@@ -108,6 +108,31 @@ async function runKantoPart1Stages(ctx) {
     const m = loadMap(mapId);
     m.collisionGrid[y * m.width + x] = 0;
   };
+  /** Temporarily treat water (3) as walkable in the walker's local copy while Surfing on a map. */
+  const surfInMap = async (mapId, shoreX, shoreY, faceDir, destX, destY, label) => {
+    const m = loadMap(mapId);
+    const saved = m.collisionGrid.slice();
+    try {
+      await walkTo(mapId, (x, y) => x === shoreX && y === shoreY, { maxSteps: 200, label: `${label} shore` });
+      await faceAndInteract(faceDir, 600);
+      await page.waitForTimeout(200);
+      const dlg = await dialogueText();
+      await clearModalsAndBattles(40);
+      const before = await readDebug(page);
+      await ctx.stepDir(faceDir, 1200);
+      const after = await readDebug(page);
+      if (!after || (after.x === before.x && after.y === before.y)) {
+        throw new Error(`surf did not start on ${mapId} at (${before.x},${before.y}) facing ${faceDir} (dialogue=${JSON.stringify(dlg)})`);
+      }
+      for (let i = 0; i < m.collisionGrid.length; i++) {
+        if (m.collisionGrid[i] === 3) m.collisionGrid[i] = 0;
+      }
+      await walkTo(mapId, (x, y) => x === destX && y === destY, { maxSteps: 200, label });
+      await clearModalsAndBattles(60);
+    } finally {
+      m.collisionGrid = saved;
+    }
+  };
   const battleAndWin = async (room, npcId, defeatedFlag, label, maxBattleSteps = 900) => {
     await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
     await talkToNpc(room, npcId, { maxBattleSteps });
@@ -172,7 +197,17 @@ async function runKantoPart1Stages(ctx) {
     try {
       if ((await here()) === 'olivine_port') {
         // After Hall of Fame, stepping onto (7,15) triggers OlivinePortWalkUpToShipScript (maps__OlivinePort.asm:74).
-        await walkTo('olivine_port', 7, 15);
+        // olivine_port_sailor_2 may step onto (7,15) while we approach; stop adjacent first, then talk or step on.
+        await walkTo('olivine_port', (x, y) => Math.abs(x - 7) + Math.abs(y - 15) <= 1, { maxSteps: 120, label: 'olivine_port approach (7,15)' });
+        if ((await here()) === 'olivine_port') {
+          const dbgPort = await readDebug(page);
+          const blocker = dbgPort.npcs.find((n) => n.x === 7 && n.y === 15);
+          if (blocker) {
+            await talkToNpc('olivine_port', blocker.id);
+          } else {
+            await walkTo('olivine_port', (x, y) => x === 7 && y === 15, { maxSteps: 30, label: 'olivine_port boarding tile (7,15)' });
+          }
+        }
         for (let i = 0; i < 60 && (await here()) === 'olivine_port'; i++) {
           await clearModalsAndBattles(20);
           if ((await here()) !== 'olivine_port') break;
@@ -184,15 +219,26 @@ async function runKantoPart1Stages(ctx) {
         await shot('k1b-ship-deck.png');
       }
       // First trip (EVENT_FAST_SHIP_FIRST_TIME unset): the bed does not bring the ship in until the lost
-      // granddaughter is found (maps__FastShipCabins_SW_SSW_NW.asm:82-87); the grandpa then gives the
-      // Metal Coat and the ship docks (maps__FastShipCabins_SE_SSE_CaptainsCabin.asm:100-113).
+      // granddaughter is found (maps__FastShipCabins_SW_SSW_NW.asm:82-87); the west area with the captain's
+      // cabin door (3,13) is walled off from the main deck (maps__FastShip1F.asm), so go down the stairs
+      // at (30,14) to B1F, across B1F (maps__FastShipB1F.asm), up (5,11) to 1F (6,12), into (3,13), and
+      // back the same way to the grandpa in cabin SE (23,15) who gives the Metal Coat and docks the ship
+      // (maps__FastShipCabins_SE_SSE_CaptainsCabin.asm:100-113).
       if ((await here()) === 'fast_ship_1f' && !(await flag('fast_ship_arrived_vermilion')) && !(await flag('EVENT_FAST_SHIP_FIRST_TIME'))) {
         const cabin = 'fast_ship_cabins_se_sse_captains_cabin';
-        await talkToNpc('fast_ship_1f', 'fast_ship_1f_gentleman_3');
-        await hop(cabin, { at: [3, 13] });
-        await talkToNpc(cabin, `${cabin}_twin_2`);
-        await needFlag('granddaughter_found', 'after talking to the girl in the captain\'s cabin');
-        await hop('fast_ship_1f', { at: [3, 33] });
+        if (!(await flag('granddaughter_found'))) {
+          await talkToNpc('fast_ship_1f', 'fast_ship_1f_gentleman_3');
+          await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
+          await hop('fast_ship_b1f', { at: [30, 14] });
+          await hop('fast_ship_1f', { at: [5, 11] });
+          await hop(cabin, { at: [3, 13] });
+          await talkToNpc(cabin, `${cabin}_twin_2`);
+          await needFlag('granddaughter_found', 'after talking to the girl in the captain\'s cabin');
+          await hop('fast_ship_1f', { at: [3, 33] });
+          if ((await readDebug(page)).x === 3 && (await readDebug(page)).y === 13) await ctx.stepDir('DOWN', 1200);
+        }
+        await hop('fast_ship_b1f', { at: [6, 12] });
+        await hop('fast_ship_1f', { at: [31, 13] });
         await hop(cabin, { at: [23, 15] });
         await talkToNpc(cabin, `${cabin}_gentleman_cabin`);
         await clearModalsAndBattles(40);
@@ -208,6 +254,18 @@ async function runKantoPart1Stages(ctx) {
         await hop('fast_ship_1f', { at: [2, 0] });
       }
       if ((await here()) === 'fast_ship_1f') {
+        // Cabin SE/SW exits land on y=15 where y >= height-3 triggers the BFS doorway guard; step DOWN onto y=16.
+        if ((await readDebug(page)).y === 15) {
+          await ctx.stepDir('DOWN', 1200);
+          await clearModalsAndBattles(40);
+        }
+        // If stepDir somehow re-entered cabin SE, exit it once more before heading to the east corridor.
+        if ((await here()) === 'fast_ship_cabins_se_sse_captains_cabin') {
+          await hop('fast_ship_1f', { at: [2, 7] });
+          if ((await readDebug(page)).y === 15) await ctx.stepDir('DOWN', 1200);
+        }
+        // Walk to (31,6) so the BFS path stays clear of the B1F stairs warp at (30,14).
+        await walkTo('fast_ship_1f', (x, y) => x === 31 && y === 6, { maxSteps: 80, label: 'fast_ship_1f east corridor to deck' });
         await hop('vermilion_port', { at: [25, 1] });
       }
       if ((await here()) === 'vermilion_port') {
@@ -226,6 +284,11 @@ async function runKantoPart1Stages(ctx) {
   await runStage('Vermilion Gym: Cut tree, trash-can switches, Lt. Surge', async () => {
     if ((await badges()).includes('thunder')) return;
     if ((await here()) === 'vermilion_city') {
+      // vermilion_city.json has (13,18)=1 and (12,19)=1, so the Gym courtyard is reached by Surfing across the harbor.
+      const s = await readDebug(page);
+      if (s.y >= 24 || s.x >= 14) {
+        await surfInMap('vermilion_city', 19, 24, 'UP', 13, 21, 'Surf across Vermilion harbor to Gym');
+      }
       await cutTree('vermilion_city', 10, 20);
       await hop('vermilion_gym', { at: [10, 19] });
     }
@@ -270,6 +333,15 @@ async function runKantoPart1Stages(ctx) {
   await runStage('Saffron Gym: warp pads and Sabrina', async () => {
     if ((await badges()).includes('marsh')) return;
     if ((await here()) !== 'saffron_gym') {
+      if ((await here()) === 'vermilion_gym') {
+        await hop('vermilion_city', { at: [4, 17] });
+      }
+      if ((await here()) === 'vermilion_city') {
+        const s = await readDebug(page);
+        if (s.x <= 13 && s.y >= 19) {
+          await surfInMap('vermilion_city', 13, 21, 'RIGHT', 19, 24, 'Surf back across Vermilion harbor');
+        }
+      }
       await goTo('saffron_city');
       await hop('saffron_gym');
     }
