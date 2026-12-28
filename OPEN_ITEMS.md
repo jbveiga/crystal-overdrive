@@ -778,7 +778,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Headbutt tree interactions, 2026-12-22
 - [ ] `GetFacingTileCoord` is not present in `scripts/pokecrystal_raw/` (it lives in `home/map.asm` in full `pokecrystal`); `HeadbuttInteractions.ts` uses this game's direct 0-indexed facing map coordinates `(facingX, facingY)` rather than an unverified `+4` border offset.
-- [ ] (2026-12-24, confirmed open: no headbutt tree tiles in either file.) `route_45.json` and `route_46.json` are mapped to `set: "canyon"` in `public/assets/data/headbutt.json`, but currently contain `0` placed `HEADBUTT_TREE` tiles (`jt_1e_1f_3e_3f`, `jt_m_1e_1f_3e_3f`, or `in_forest_26_27_36_37`).
+- [x] (2026-12-28, resolved as not a bug) `route_45.json` and `route_46.json` have no Headbutt trees, and neither do the original maps: `maps__Route45.blk` / `maps__Route46.blk` contain no metatile with a `HEADBUTT_TREE` quadrant in `data__tilesets__johto_collision.asm` (Route 44 has 9 such blocks, Route 29 has 27). Their `canyon` set is listed in `TreeMonMaps` but unreachable in the original too. Guarded by `tests/world/treemonMapsTrees.test.ts`.
 - [ ] `scripts/pokecrystal_raw/` omits `data/text/common_*.asm` (`_AskHeadbuttText`, `_UseHeadbuttText`, `_HeadbuttNothingText`); exact tree-shake visual animation (`ShakeHeadbuttTree`) is not wired yet. (Rock Smash boulder encounters are now wired in `src/world/interactions/RockSmashInteractions.ts`.)
 - [ ] Headbutt tree interactions and Trainer ID persistence were verified via Vitest tests (`tests/world/headbuttInteractions.test.ts`, `tests/core/trainerId.test.ts`), not yet in a live browser session.
 
