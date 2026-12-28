@@ -254,6 +254,7 @@ async function runJasmineToPryceStages(ctx) {
 
   // ─── Stage 50: Hideout B3F passwords ───────────────────────────────────────
   await runStage('Rocket Hideout B3F: get the two passwords from the grunts', async () => {
+    if ((await flag('EVENT_LEARNED_SLOWPOKETAIL')) && (await flag('EVENT_LEARNED_RATICATETAIL'))) return;
     if ((await here()) === 'team_rocket_base_b2f') await hop('team_rocket_base_b3f', { at: [27, 14] });
     for (const id of ['team_rocket_base_b3f_grunt_f', 'team_rocket_base_b3f_grunt_m']) {
       await talkToNpc('team_rocket_base_b3f', id, { maxBattleSteps: 600 });
@@ -267,6 +268,8 @@ async function runJasmineToPryceStages(ctx) {
 
   // ─── Stage 51: Office door, Petrel, Murkrow ────────────────────────────────
   await runStage('Rocket Hideout B3F: open the office door, beat Petrel, hear the Murkrow', async () => {
+    if (await flag('EVENT_OPENED_DOOR_TO_GIOVANNIS_OFFICE')) openDoorTiles('team_rocket_base_b3f', [[10, 8], [11, 8], [10, 9], [11, 9]]);
+    if (await flag('EVENT_LEARNED_HAIL_GIOVANNI')) return;
     // The office corridor (row 10) is only reachable from the west column, which joins B2F's top corridor.
     if (!(await flag('EVENT_OPENED_DOOR_TO_GIOVANNIS_OFFICE'))) {
       await hop('team_rocket_base_b2f', { at: [27, 2] });
@@ -288,7 +291,13 @@ async function runJasmineToPryceStages(ctx) {
   // ─── Stage 52: Transmitter door, Ariana, Electrodes ────────────────────────
   await runStage('Rocket Hideout B2F: open the transmitter door and beat Ariana', async () => {
     await ctx.checkpoint('glacier_badge', CHECKPOINT_LEVELS.glacier_badge);
-    await follow(['team_rocket_base_b3f', 'team_rocket_base_b2f']);
+    // The office side of B3F only reaches the (3,2) and (3,6) stairs; (3,6) lands in a closed B2F side room,
+    // (3,2) in the top corridor that leads to the transmitter door.
+    // The door's south side (rows 13-16) is only reachable from B3F's (27,14) stairs, so go round: B2F top
+    // corridor -> B3F east half (27,2) -> its (27,14) stairs.
+    if ((await here()) === 'team_rocket_base_b3f' && (await readDebug(page)).x < 16) await hop('team_rocket_base_b2f', { at: [3, 2] });
+    if ((await here()) === 'team_rocket_base_b2f' && (await readDebug(page)).y <= 3) await hop('team_rocket_base_b3f', { at: [27, 2] });
+    if ((await here()) === 'team_rocket_base_b3f') await hop('team_rocket_base_b2f', { at: [27, 14] });
     await useTile('team_rocket_base_b2f', 14, 12, 'transmitter door (14,12)');
     await needFlag('EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER', 'after the voice door');
     openDoorTiles('team_rocket_base_b2f', [[14, 12], [15, 12]]);
@@ -309,6 +318,30 @@ async function runJasmineToPryceStages(ctx) {
     await shot('53-hideout-cleared.png');
     await ctx.saveProgress('after-jasmine-wip-hideout.save.json');
   }, log, { timeoutMs: 240_000, recover });
+
+  // ─── Stage 54: Mahogany Gym, Pryce, Glacier Badge ──────────────────────────
+  await runStage('Mahogany Gym: cross the ice floor and beat Pryce for the Glacier Badge', async () => {
+    if ((await savedBadges()).includes('glacier')) return;
+    await ctx.checkpoint('glacier_badge', CHECKPOINT_LEVELS.glacier_badge);
+    // Out of the hideout: B2F -> B1F -> Mart -> town (the gym guard moves away once the hideout is cleared).
+    if (/^team_rocket_base_/.test(await here()) || (await here()) === 'mahogany_mart') {
+      await follow(['team_rocket_base_b2f', 'team_rocket_base_b1f', 'mahogany_mart', 'mahogany_town']);
+    }
+    if ((await here()) === 'mahogany_town') await hop('mahogany_gym');
+    await shot('54a-mahogany-gym.png');
+    // The floor is plain walkable ice in this game (tests/world/mahoganyGymPryce.test.ts); the walker
+    // meets the gym trainers on the way and fights them through clearModalsAndBattles.
+    await talkToNpc('mahogany_gym', 'mahogany_gym_pryce_0', { maxBattleSteps: 800 });
+    await clearModalsAndBattles(160, { maxBattleSteps: 800 });
+    await needFlag('pryce_defeated', 'after Pryce');
+    await needFlag('has_glacier_badge', 'after Pryce');
+    if (!(await savedBadges()).includes('glacier')) {
+      await clearModalsAndBattles(60);
+      if (!(await savedBadges()).includes('glacier')) throw new Error('Glacier Badge missing from the save after Pryce');
+    }
+    await shot('54b-glacier-badge.png');
+    await ctx.saveProgress('after-pryce.save.json');
+  }, log, { timeoutMs: 600_000, recover });
 
   void findPath;
 }

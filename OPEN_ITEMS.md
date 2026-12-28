@@ -6,6 +6,11 @@
 - **Done (scripts only, no game code):** new stage gets HM04 from the Olivine Café sailor (`cafe_sailor`) and teaches Strength by save rewrite (as for Surf); the Cianwood Gym stage is split into the boulder puzzle (A-button YES at boulder (3,7), then real key pushes: (3,7) up, (5,7) up, (4,7) left) and the Chuck fight. The run writes `after-jasmine.save.json`. Resume from the Morty save: all 14 stages pass (450.7 s). Full run from a new game: all 45 stages pass, 1236.2 s, no page errors.
 - **Still open:** nothing found; no game bug in this range. Later stages (Glacier Badge onward) are not scripted.
 
+## Browser playthrough (Jasmine → Pryce, Rocket Hideout + Glacier Badge), 2026-12-28
+- **Done (scripts only, no game code):** the walker (`scripts/browser-playthrough.cjs`) now routes around uncollected item balls (from `overworld_items.json` minus the save's `collectedItems`) and fruit trees, and remembers any tile a real step bounced off twice, then re-plans. Stage 52 reaches the transmitter door through B3F (27,2) and (27,14) (the south side of B2F has no other way in), stage 50/51 can be resumed from a wip save, and a new Mahogany Gym stage beats Pryce and writes `after-pryce.save.json`. Original checked: `maps__TeamRocketBaseB3F.asm` (item ball (17,2)), `maps__TeamRocketBaseB2F.asm` (warps, door coord event (14,12)).
+- **Results:** resume from `after-jasmine.save.json`: all 13 stages pass (348.8 s; one earlier attempt failed at the B1F stairs because two runs shared the machine, and passed on re-run). Full new-game run: all stages pass, 1448.4 s, no page errors.
+- **Note:** the Mahogany Gym floor is plain walkable ground in this game (no sliding), so the "ice floor" is only crossed, not slid on.
+
 ## Heavy Ball weight table & `HeavyBallMultiplier` parity (`engine__items__item_effects.asm`), 2026-12-28
 - **Fixed:**
   - Added `scripts/build-dex-weights.cjs` and generated `src/battle/dexWeights.generated.ts` (`DEX_WEIGHT_TENTHS_LB`, all 251 Gen 1–2 species in tenths of a pound from `scripts/pokecrystal_raw/data__pokemon__dex_entries__*.asm`).
