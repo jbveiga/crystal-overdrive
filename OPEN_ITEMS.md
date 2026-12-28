@@ -2,6 +2,15 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Rare Candy (`RareCandyEffect`, `engine__items__item_effects.asm:1277`), 2026-12-28
+- **Fixed:**
+  - `src/ui/bag/BagFieldItems.ts` (`useRareCandy`): now raises level strictly by `+1`, sets `exp = level^3` / `nextLevelExp = (level + 1)^3`, recalculates stats via `recalculateMonStats(target)`, adds exact `newMaxHp - oldMaxHp` to `currentHp` (no `Math.max(1, ...)` clamp; fainted Pokémon are allowed and revived when gain > 0, staying at 0 HP if gain is 0, status untouched), shows all 6 recalculated stats in feedback, and uses the exact original refusal texts (`"That can't be used on an EGG."` and `"It won't have any effect."` at level 100).
+  - Added `tests/ui/bagRareCandy.test.ts` (9 tests, 166 ms) covering all cases through real `BagAndMartUI` clicks.
+- **Still open:**
+  - `EvolutionManager.executeEvolution` still uses proportional HP scaling (`Math.floor(currentRatio * newStats.hp)`) instead of Crystal's `newMaxHp - oldMaxHp` delta (`engine__pokemon__evolve.asm:272-289`); left unchanged because `tests/EvolutionManager.test.ts:240-241` explicitly asserts proportional HP.
+  - `useRareCandy` shows level-up stats in the feedback banner rather than a blocking stat-box prompt requiring A/B press (so existing non-interactive Bag tests do not hang).
+  - Live browser check of Rare Candy in the Bag was not run here (no servers/smoke allowed).
+
 ## Cianwood Pharmacy SecretPotion Order (`maps__CianwoodPharmacy.asm`), 2026-12-28
 - **Fixed:**
   - `src/world/interactions/JohtoTownServiceInteractions.ts`: `AMPHY_EVENT` now sets `EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS` when talking to `lighthouse_jasmine` (not `lighthouse_amphy`), matching `scripts/pokecrystal_raw/maps__OlivineLighthouse6F.asm:16-20`. `PHARMACY_SECRET_POTION_EVENT` now follows `scripts/pokecrystal_raw/maps__CianwoodPharmacy.asm:13-25`: opens `MART_CIANWOOD` before Jasmine explains and after `EVENT_GOT_SECRETPOTION_FROM_PHARMACY` / `has_secret_potion` / `amphy_cured`, and gives `SecretPotion` (setting both `has_secret_potion` and `EVENT_GOT_SECRETPOTION_FROM_PHARMACY`) only in between.
@@ -1346,8 +1355,12 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Strength boulders, 2026-12-26 (urgent user report: "Strength does not work with boulders as it used to")
 - [ ] Not reproduced: through the real `Enter` press (`tests/world/strengthBouldersEveryMap.test.ts`) every boulder on 7 original maps (Union Cave B1F, Burned Tower B1F, Slowpoke Well B1F, Mt. Mortar 1F Inside and B1F, Cianwood Gym ×4, Blackthorn Gym 2F ×6) moves or refuses correctly from all 4 sides. Likely causes still to check in the live game: (a) the original pushes by *walking into* the boulder after using Strength; ours only reacts to the A button (no walk-into push exists in `GridPhysics`/ticker), (b) `ModernHMFieldChecks.checkStrength` requires a party member that *knows* STRENGTH, although `BagTMCatalog` promises "no move slot needed" and Cut/Surf use Auto-HM species rules.
-- [ ] Ice Path B1F boulders (4): one A press from any side drops the boulder through the hole (`handleStrengthBoulderDrop`). Original (`maps__IcePathB1F.asm` StoneTable): normal one-tile push; boulder 1..4 falls only onto its own hole tile (11,2), (4,7), (5,12), (12,13). A ready fix (reuse `handleBlackthornGymBoulderDrop` with four more StoneTable rows) breaks `tests/world/mountMortarBoulders.test.ts` ("still drops to B2F", 4 cases) and `tests/world/route44AndIcePath.test.ts:518`; needs a written exception for those tests.
-- [ ] Whirl Island B1F boulder (23,26) is missing; adding it breaks `badgeStageWarpReachability.test.ts` (36 warp pairs read as blocked at stages 0/1 because the corridor needs Strength); needs a written exception naming that test.
+- [x] (Resolved 2026-12-28) Ice Path B1F boulders (4): already fixed in `Route44AndIcePathInteractions.ts` (delegates to `handleStrengthBoulderInteract`) and `strengthBoulders.ts` (`STONE_TABLE.ice_path_b1f`); `ice_path_b1f` removed from `KNOWN_DEVIATION` in `tests/world/strengthBouldersEveryMap.test.ts` and verified by `strengthMechanicAuthentic.test.ts` + `strengthBouldersEveryMap.test.ts` + `route44AndIcePath.test.ts` + `mountMortarBoulders.test.ts`.
+- [x] (Added 2026-12-28) Whirl Island B1F boulder `(23,26)` added in `src/world/npcs/seaRoutesNpcs.ts` using `STRENGTH_BOULDER`; `whirl_island_b1f` removed from `KNOWN_DEVIATION` and `MISSING_IN_OUR_DATA` in `tests/world/strengthBouldersEveryMap.test.ts`.
+- [ ] Follow-up test exceptions needed after adding Whirl Island B1F boulder `(23,26)`:
+  - `tests/world/badgeStageWarpReachability.test.ts`: 36 warp pairs blocked at stages `0_start`/`1_zephyr`/`2_hive` because the boulder at `(23,26)` requires Strength (needs `whirl_island_b1f: '3_plain'` in `EXPECTED_STORY_GATED_MAPS` or adding to `DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS`).
+  - `tests/world/originalMapEventsBaseline.json`: still lists `"missing": ["obj:npc@23,26"]` under `whirl_island_b1f` (now `"missing": []`).
+  - `tests/world/whirlSageCorridor.test.ts`: asserts `(9,31)` can walk to `(23,31)` and `(31,29)` with all NPCs (including the Strength boulder at `(23,26)`) treated as immovable static walls.
 
 ## Cutscene actors that vanish (Kanto audit, 2026-12-27)
 - [x] Fixed: Route 25 Misty date (boyfriend and Misty now walk off, scene also starts on the original coord events 42,6/42,7) and the Cerulean Gym grunt (RIGHT, DOWN before leaving). Test: `tests/world/kantoCutsceneWalkOffs.test.ts`.

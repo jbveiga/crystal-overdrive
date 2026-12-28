@@ -617,9 +617,7 @@
     ]
   },
   "whirl_island_b1f": {
-    "missing": [
-      "obj:npc@23,26"
-    ],
+    "missing": [],
     "extra": [
       "obj:npc@21,27"
     ]
