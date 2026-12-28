@@ -26,15 +26,14 @@ const BT1F = JSON.parse(
 const BTB1F = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/burned_tower_b1f.json'), 'utf8')
 );
-const walkable1F =(x: number, y: number) => BT1F.collisionGrid[y * BT1F.width + x] === 0;
-/** Every single-step way onto a tile matching `into`, coming from a tile matching `from`. */
-function stepsInto(into: (d: number) => boolean, from: (d: number) => boolean) {
-  const dist = (x: number, y: number) => Math.abs(x - 10) + Math.abs(y - 10);
+const walkable1F = (x: number, y: number) => BT1F.collisionGrid[y * BT1F.width + x] === 0;
+/** Every single-step way onto a tile matching `into`, coming from a tile matching `from` relative to coord_event (11,9). */
+function stepsInto(into: (x: number, y: number) => boolean, from: (x: number, y: number) => boolean) {
   const out: Array<[number, number, Direction]> = [];
   for (let y = 1; y < BT1F.height - 1; y++) {
     for (let x = 1; x < BT1F.width - 1; x++) {
       for (const [dir, dx, dy] of STEPS) {
-        if (walkable1F(x, y) && walkable1F(x + dx, y + dy) && from(dist(x, y)) && into(dist(x + dx, y + dy))) {
+        if (walkable1F(x, y) && walkable1F(x + dx, y + dy) && from(x, y) && into(x + dx, y + dy)) {
           out.push([x, y, dir]);
         }
       }
@@ -242,22 +241,24 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
   // 4. Rival Silver Ambush Precedence Over Chasm Warps
   // =========================================================================
   describe('4. Rival Silver Ambush Precedence', () => {
-    it('ensures OverworldTickerCoordinator evaluates burned_tower_1f ambush before checkWarp with radius <= 2', () => {
+    it('ensures OverworldTickerCoordinator evaluates burned_tower_1f coord_event (11,9) before checkWarp', () => {
       const tickerPath = path.resolve(__dirname, '../../src/world/OverworldTickerCoordinator.ts');
       const source = fs.readFileSync(tickerPath, 'utf8');
 
-      const ambushIdx = source.indexOf('Math.abs(coord.x - 10) + Math.abs(coord.y - 10) <= 2');
+      const ambushIdx = source.indexOf('coord.x === 11 &&');
+      const ambushYIdx = source.indexOf('coord.y === 9 &&', ambushIdx);
       const checkWarpIdx = source.indexOf('const warp = mapManager.checkWarp(coord);');
 
       expect(ambushIdx).toBeGreaterThan(0);
+      expect(ambushYIdx).toBeGreaterThan(ambushIdx);
       expect(checkWarpIdx).toBeGreaterThan(0);
       expect(ambushIdx).toBeLessThan(checkWarpIdx);
     });
   });
 
   describe('4b. Held-direction steps through the real overworld ticker', () => {
-    it.each(stepsInto((d) => d === 2, (d) => d > 2))(
-      'fresh save: stepping from (%i,%i) %s fights the rival and lands in B1F (10,9)',
+    it.each(stepsInto((x, y) => x === 11 && y === 9, (x, y) => !(x === 11 && y === 9)))(
+      'fresh save: stepping from (%i,%i) %s onto (11,9) fights the rival and lands in B1F (10,9)',
       async (x, y, dir) => {
         const h = await stepOnBurnedTower(x, y, dir);
         expect(h.battles).toHaveLength(1);
@@ -267,7 +268,22 @@ describe('TICKET-BUGFIX-BURNED-TOWER-01: Burned Tower Events & Three Beasts Awak
       }
     );
 
-    it.each(stepsInto((d) => d === 1, (d) => d >= 1))(
+    it.each(
+      stepsInto(
+        (x, y) => !(x === 11 && y === 9) && Math.abs(x - 10) + Math.abs(y - 10) <= 2,
+        () => true
+      )
+    )(
+      'fresh save: stepping from (%i,%i) %s onto a non-trigger tile does NOT trigger the rival',
+      async (x, y, dir) => {
+        const h = await stepOnBurnedTower(x, y, dir);
+        expect(h.battles).toHaveLength(0);
+        expect(h.mapManager.getCurrentMap()?.id).toBe('burned_tower_1f');
+        expect(h.storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')).toBe(false);
+      }
+    );
+
+    it.each(stepsInto((x, y) => Math.abs(x - 10) + Math.abs(y - 10) === 1, () => true))(
       'rival already beaten: stepping from (%i,%i) %s has no battle and only the hole drops',
       async (x, y, dir) => {
         const h = await stepOnBurnedTower(x, y, dir, ['EVENT_BEAT_BURNED_TOWER_SILVER']);

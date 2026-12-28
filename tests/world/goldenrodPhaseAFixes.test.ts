@@ -173,7 +173,7 @@ describe('TICKET-WORLD-GOLDENROD-PHASE-A-01: Bike Shop, Day-Care Warps & Undergr
         { id: 'nugget', name: 'NUGGET', price: 4500, resalePrice: 5000, category: 'VALUABLE' },
         { id: 'pearl', name: 'PEARL', price: 650, resalePrice: 700, category: 'VALUABLE' },
         { id: 'big_pearl', name: 'BIG PEARL', price: 3500, resalePrice: 3750, category: 'VALUABLE' },
-        { id: 'stardust', name: 'STARDUST', price: 950, resalePrice: 1000, category: 'VALUABLE' },
+        { id: 'stardust', name: 'STARDUST', price: 900, resalePrice: 1000, category: 'VALUABLE' },
         { id: 'star_piece', name: 'STAR PIECE', price: 4600, resalePrice: 4900, category: 'VALUABLE' },
       ]);
     });
@@ -259,12 +259,12 @@ describe('TICKET-WORLD-GOLDENROD-PHASE-A-01: Bike Shop, Day-Care Warps & Undergr
       expect(mockContext.inventory!.money).toBe(1350);
       expect(mockContext.inventory!.items['big_pearl']).toBe(1);
 
-      // 4. Buy Stardust (¥950)
+      // 4. Buy Stardust (¥900)
       bargainReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
-      expect(mockContext.inventory!.money).toBe(400);
+      expect(mockContext.inventory!.money).toBe(450);
       expect(mockContext.inventory!.items['stardust']).toBe(1);
 
-      // 5. Star Piece costs ¥4600, but player only has ¥400
+      // 5. Star Piece costs ¥4600, but player only has ¥450
       let dialogue = '';
       mockContext.openDialogue = (pages) => {
         dialogue = pages[1] || pages[0];

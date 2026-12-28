@@ -94,7 +94,8 @@ describe('Gen 2 NPC Movement, Ilex Forest Farfetchd Pathing, Burned Tower Cutsce
 
       expect(eusine?.movementType).toBe('WANDER');
       expect(eusine?.wanderRadius).toBe(1);
-      expect(morty?.movementType).toBe('SPINRANDOM');
+      expect(morty?.movementType).toBe('WANDER');
+      expect(morty?.wanderRadius).toBe(1);
       expect(ned).toBeUndefined(); // not in maps/BurnedTower1F.asm
       expect(richard).toBeUndefined();
     });

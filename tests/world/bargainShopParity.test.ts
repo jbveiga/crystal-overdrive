@@ -13,17 +13,14 @@ const original = [...asm.matchAll(/dbw\s+(\w+),\s*(\d+)/g)].map((m) => ({
   price: Number(m[2]),
 }));
 
-// Known difference, pinned by tests/world/goldenrodPhaseAFixes.test.ts (950). Listed in OPEN_ITEMS.md.
-const KNOWN_PRICE_DIFFERENCES: Record<string, number> = { stardust: 950 };
-
 describe('Goldenrod bargain merchant stock matches data/items/bargain_shop.asm', () => {
   it('sells the same items in the same order', () => {
     expect(original.length).toBe(5);
     expect(BARGAIN_SHOP_ITEMS.map((i) => i.id)).toEqual(original.map((i) => i.id));
   });
 
-  it.each(original)('$id price equals the original unless it is a listed difference', ({ id, price }) => {
+  it.each(original)('$id price equals the original', ({ id, price }) => {
     const ours = BARGAIN_SHOP_ITEMS.find((i) => i.id === id)!;
-    expect(ours.price).toBe(KNOWN_PRICE_DIFFERENCES[id] ?? price);
+    expect(ours.price).toBe(price);
   });
 });

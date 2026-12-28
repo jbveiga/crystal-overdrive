@@ -429,22 +429,16 @@ export class StoryCutscenes {
 
   /**
    * Rival Silver Ambush Encounter (Burned Tower 1F)
-   * pokecrystal maps/BurnedTower1F.asm BurnedTowerRivalBattleScript: after the battle the floor
-   * gives way under the player, the rival stays on 1F, and the player lands in B1F.
+   * pokecrystal maps/BurnedTower1F.asm BurnedTowerRivalBattleScript:
+   * - Triggered by coord_event (11, 9) while SCENE_BURNEDTOWER1F_RIVAL_BATTLE is active.
+   * - Rival starts at (8, 9) facing LEFT; player steps LEFT to (10, 9), rival steps RIGHT to (9, 9).
+   * - After the battle the floor gives way under the player, the rival stays on 1F, and the player lands in B1F.
    */
   public static triggerBurnedTowerRivalBattle(ctx: StoryCutsceneContext): void {
     ctx.setCutsceneLocked(true);
     ctx.player.isMoving = false;
     ctx.player.progress = 0;
-    const dx = 10 - ctx.player.x;
-    const dy = 10 - ctx.player.y;
-    ctx.player.direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy < 0 ? 'UP' : 'DOWN');
     const silver = (ctx.npcsByMap['burned_tower_1f'] || []).find((n) => n.id === 'silver_burned');
-    if (silver) {
-      ScriptedWalk.faceEachOther(silver, ctx.player);
-      // Matches BurnedTower1F.asm: showemote EMOTE_SHOCK, BURNEDTOWER1F_RIVAL, 15
-      void ScriptedWalk.showExclamation(silver, ctx, 450);
-    }
     const rName = (ctx.rivalName || 'SILVER').toUpperCase();
     const rSpeaker = `❓ RIVAL ${rName}`;
 
@@ -453,6 +447,7 @@ export class StoryCutscenes {
     const fallThroughFloor = () => {
       // The flag is set here, not at victory, so the rival stays visible until the player has fallen.
       ctx.storyFlags.add('EVENT_BEAT_BURNED_TOWER_SILVER');
+      ctx.storyFlags.add('EVENT_RIVAL_BURNED_TOWER');
       ctx.storyFlags.add('EVENT_HOLE_IN_BURNED_TOWER');
       ctx.setCutsceneLocked(false);
       ctx.audioManager.restoreOverworldBgm();
@@ -461,64 +456,106 @@ export class StoryCutscenes {
       if (hole && ctx.executeWarpTransition) void ctx.executeWarpTransition(hole);
     };
 
-    ctx.audioManager.playBattleBgm('trainer');
-    ctx.overworldHUD.openDialogue(
-      [
-        `${rName}: …… …… …… …Oh, it's you.`,
-        'I came looking for some legendary POKéMON that they say roosts here.',
-        "But there's nothing here!",
-        'Nothing after all the trouble of coming to this dump? No way!',
-        "It's all your fault!",
-      ],
-      rSpeaker,
-      () => {
-        ctx.triggerBattle(rivalTeam[0], {
-          isTrainer: true,
-          trainerName: ctx.rivalName || 'Rival Silver',
-          trainerTeam: rivalTeam,
-          onBattleEnd: (res: any) => {
-            // The live battle session passes a BattleTurnResult here, before onVictory.
-            if (res?.winner !== 'PLAYER' && res !== 'VICTORY') {
-              ctx.setCutsceneLocked(false);
-              ctx.audioManager.restoreOverworldBgm();
-            }
-          },
-          onVictory: () => {
-            ctx.setCutsceneLocked(true);
-            ctx.defeatedTrainers.add('silver_burned');
-            ctx.audioManager.playSfx('sfx_badge_get');
-            BattleAudio.playOverworldSound('KEY_ITEM');
-            ctx.overworldHUD.openDialogue(
-              [
-                `${rName}: …Aw, whatever.`,
-                'You would never be able to catch a legendary POKéMON anyway.',
-              ],
-              rSpeaker,
-              () => {
-                // The floor gives way: reveal the hole tile (matches changeblock 10, 8, $25 in BurnedTower1F.asm).
-                const bt1f = ctx.mapManager?.getCurrentMap?.();
-                if (bt1f?.id === 'burned_tower_1f' && bt1f.tileMap) {
-                  bt1f.tileMap[9 * bt1f.width + 10] = 'in_tower_5e_5e_01_01';
-                  ctx.overworldRenderer?.renderMap?.(bt1f, (id) => ctx.mapManager?.getMap?.(id));
-                }
-                // The floor gives way: the player drops onto the hole tile; the rival does not move.
-                ScriptedWalk.snapToTile(ctx.player, 10, 9, 'DOWN');
-                void ScriptedWalk.showExclamation(ctx.player, ctx, 450);
-                ctx.overworldHUD.openDialogue(
-                  [
-                    `${rName}: Humph!`,
-                    'What are you doing falling into a hole? Some genius you are!',
-                    'Serves you right!',
-                  ],
-                  rSpeaker,
-                  fallThroughFloor
-                );
+    const startRivalDialogue = () => {
+      ctx.audioManager.playBattleBgm('trainer');
+      ctx.overworldHUD.openDialogue(
+        [
+          `${rName}: …… …… …… …Oh, it's you.`,
+          'I came looking for some legendary POKéMON that they say roosts here.',
+          "But there's nothing here!",
+          'Nothing after all the trouble of coming to this dump? No way!',
+          "It's all your fault!",
+        ],
+        rSpeaker,
+        () => {
+          ctx.triggerBattle(rivalTeam[0], {
+            isTrainer: true,
+            trainerName: ctx.rivalName || 'Rival Silver',
+            trainerTeam: rivalTeam,
+            onBattleEnd: (res: any) => {
+              // The live battle session passes a BattleTurnResult here, before onVictory.
+              if (res?.winner !== 'PLAYER' && res !== 'VICTORY') {
+                ctx.setCutsceneLocked(false);
+                ctx.audioManager.restoreOverworldBgm();
               }
-            );
-          },
-        });
-      }
-    );
+            },
+            onVictory: () => {
+              ctx.setCutsceneLocked(true);
+              ctx.defeatedTrainers.add('silver_burned');
+              ctx.audioManager.playSfx('sfx_badge_get');
+              BattleAudio.playOverworldSound('KEY_ITEM');
+              ctx.overworldHUD.openDialogue(
+                [
+                  `${rName}: …Aw, whatever.`,
+                  'You would never be able to catch a legendary POKéMON anyway.',
+                ],
+                rSpeaker,
+                () => {
+                  // The floor gives way: reveal the hole tile (matches changeblock 10, 8, $25 in BurnedTower1F.asm).
+                  const bt1f = ctx.mapManager?.getCurrentMap?.();
+                  if (bt1f?.id === 'burned_tower_1f' && bt1f.tileMap) {
+                    bt1f.tileMap[9 * bt1f.width + 10] = 'in_tower_5e_5e_01_01';
+                    ctx.overworldRenderer?.renderMap?.(bt1f, (id) => ctx.mapManager?.getMap?.(id));
+                  }
+                  // The floor gives way: the player drops onto the hole tile; the rival stays in place.
+                  ScriptedWalk.snapToTile(ctx.player, 10, 9, 'DOWN');
+                  void ScriptedWalk.showExclamation(ctx.player, ctx, 450);
+                  ctx.overworldHUD.openDialogue(
+                    [
+                      `${rName}: Humph!`,
+                      'What are you doing falling into a hole? Some genius you are!',
+                      'Serves you right!',
+                    ],
+                    rSpeaker,
+                    fallThroughFloor
+                  );
+                }
+              );
+            },
+          });
+        }
+      );
+    };
+
+    if (silver) {
+      ScriptedWalk.faceEachOther(silver, ctx.player);
+      // Matches BurnedTower1F.asm: showemote EMOTE_SHOCK, BURNEDTOWER1F_RIVAL, 15
+      void ScriptedWalk.showExclamation(silver, ctx, 450);
+    }
+
+    // Matches BurnedTower1F.asm:
+    //   applymovement PLAYER, BurnedTowerMovement_PlayerWalksToRival   (step LEFT: 11,9 -> 10,9)
+    //   applymovement BURNEDTOWER1F_RIVAL, BurnedTowerMovement_RivalWalksToPlayer (step RIGHT: 8,9 -> 9,9)
+    if (silver && ctx.player.x === 11 && ctx.player.y === 9 && silver.x === 8 && silver.y === 9) {
+      const speed = Math.max(1, ctx.gameClock?.playerSpeed || 1);
+      // Use mapManager.isWalkable (not isWalkableInBounds) because (10, 9) holds the future hole warp
+      // even while it is still plain floor during the rival approach.
+      const isWalkable =
+        typeof ctx.mapManager?.isWalkable === 'function'
+          ? (x: number, y: number) => ctx.mapManager!.isWalkable!(x, y)
+          : undefined;
+      ctx.player.direction = 'LEFT';
+      silver.direction = 'RIGHT';
+      void ScriptedWalk.walkPath(ctx.player, ['LEFT'], {
+        speed,
+        isWalkable,
+        schedule: ctx.schedule,
+        onComplete: () => {
+          void ScriptedWalk.walkPath(silver, ['RIGHT'], {
+            speed,
+            isWalkable,
+            schedule: ctx.schedule,
+            endDirection: 'RIGHT',
+            onComplete: () => {
+              startRivalDialogue();
+            },
+          });
+        },
+      });
+      return;
+    }
+
+    startRivalDialogue();
   }
 
   /**

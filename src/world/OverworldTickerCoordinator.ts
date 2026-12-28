@@ -143,8 +143,14 @@ export class OverworldTickerCoordinator {
         (_entity, coord, tileType) => {
           handleMapTransition(player);
 
-          // Burned Tower 1F Rival Ambush & B1F Beasts Awakening Cutscene (Preempts Chasm Warps)
-          if (currentMap?.id === 'burned_tower_1f' && Math.abs(coord.x - 10) + Math.abs(coord.y - 10) <= 2 && !storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')) {
+          // Burned Tower 1F Rival Ambush (coord_event 11, 9, SCENE_BURNEDTOWER1F_RIVAL_BATTLE) & B1F Beasts Awakening Cutscene
+          if (
+            currentMap?.id === 'burned_tower_1f' &&
+            coord.x === 11 &&
+            coord.y === 9 &&
+            !storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER') &&
+            !storyFlags.has('EVENT_RIVAL_BURNED_TOWER')
+          ) {
             triggerBurnedTowerRivalBattle(); return;
           }
           if (currentMap?.id === 'burned_tower_b1f' && coord.y <= 6 && coord.x >= 7 && coord.x <= 12 && !storyFlags.has('beasts_awakened')) {

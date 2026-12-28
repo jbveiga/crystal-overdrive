@@ -33,7 +33,7 @@ export const BARGAIN_SHOP_ITEMS: SpecialtyShopItem[] = [
   { id: 'nugget', name: 'NUGGET', price: 4500, resalePrice: 5000, category: 'VALUABLE' },
   { id: 'pearl', name: 'PEARL', price: 650, resalePrice: 700, category: 'VALUABLE' },
   { id: 'big_pearl', name: 'BIG PEARL', price: 3500, resalePrice: 3750, category: 'VALUABLE' },
-  { id: 'stardust', name: 'STARDUST', price: 950, resalePrice: 1000, category: 'VALUABLE' },
+  { id: 'stardust', name: 'STARDUST', price: 900, resalePrice: 1000, category: 'VALUABLE' },
   { id: 'star_piece', name: 'STAR PIECE', price: 4600, resalePrice: 4900, category: 'VALUABLE' },
 ];
 

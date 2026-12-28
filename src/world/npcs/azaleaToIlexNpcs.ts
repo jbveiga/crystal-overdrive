@@ -16,12 +16,16 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
       makeNpc('azalea_well_grunt', 31, 9, 'DOWN', 'rocket_grunt_m', '⚡ ROCKET GRUNT', 
         [
           "ROCKET GRUNT: Beat it, kid! SLOWPOKE WELL is off-limits today! We're busy collecting... er, doing maintenance!",
-        ]
+        ],
+        // maps__AzaleaTown.asm: SPRITEMOVEDATA_STANDING_DOWN; wandering to (31,10) blocks the sole east-west chokepoint
+        { movementType: 'STILL', wanderRadius: 0 }
       ),
       makeNpc('azalea_gym_grunt', 10, 16, 'DOWN', 'rocket_grunt_m', '⚡ ROCKET GRUNT', 
         [
           "ROCKET GRUNT: No one gets in the GYM! Buzz off, brat!",
-        ]
+        ],
+        // maps__AzaleaTown.asm: SPRITEMOVEDATA_STANDING_DOWN; guards the Azalea Gym door
+        { movementType: 'STILL', wanderRadius: 0 }
       ),
       makeNpc('azalea_slowpoke', 18, 9, 'DOWN', 'slowpoke', '🦛 SLOWPOKE', 
         [

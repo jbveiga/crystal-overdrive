@@ -332,15 +332,15 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         { movementType: 'WANDER', wanderRadius: 1 }
       ),
-      makeNpc('morty_burned', 13, 11, 'DOWN', 'morty', '👻 MORTY', 
+      makeNpc('morty_burned', 14, 14, 'DOWN', 'morty', '👻 MORTY', 
         [
           'ECRUTEAK GYM LEADER MORTY: The BURNED TOWER burned down 150 years ago in a lightning storm.',
           'Three nameless POKéMON perished here, but were revived by the rainbow phoenix into legends.',
           'Until the spirits show themselves, I meditate here in solemn contemplation.',
         ],
-        { movementType: 'SPINRANDOM' }
+        { movementType: 'WANDER', wanderRadius: 1 }
       ),
-      makeNpc('silver_burned', 10, 10, 'DOWN', 'silver', '❓ RIVAL SILVER', 
+      makeNpc('silver_burned', 8, 9, 'LEFT', 'silver', '❓ RIVAL SILVER', 
         [
           'SILVER: …Hmph! What are you doing here?',
           'Only weak trainers talk about legendaries. I only care about strong, ruthless POKéMON!',

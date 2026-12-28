@@ -76,9 +76,6 @@ const ALL_ORIGINAL_ITEMS = parseAttributes();
 const ORIGINAL_BARGAIN = parseBargainShop();
 
 /** Known discrepancies pinned by existing tests (cannot change without written exception). */
-const PINNED_BARGAIN_PRICES: Record<string, number> = {
-  stardust: 950, // original 900; pinned by tests/world/goldenrodPhaseAFixes.test.ts:176,262
-};
 const PINNED_HIDDEN_SELLABLE = new Set([
   'master-ball', // original price 0, no CANT_TOSS; pinned hidden by tests/ui/martSelling.test.ts:74,145
   'park-ball', // original price 0, no CANT_TOSS; Bug-Catching Contest-only ball, not sellable here
@@ -159,7 +156,7 @@ describe('Goldenrod bargain shop and Poké Mart sell rules vs pokecrystal_raw', 
     let expectedMoney = 20000;
     for (const orig of ORIGINAL_BARGAIN) {
       const ours = BARGAIN_SHOP_ITEMS.find((i) => i.id === orig.id)!;
-      expect(ours.price, orig.id).toBe(PINNED_BARGAIN_PRICES[orig.id] ?? orig.price);
+      expect(ours.price, orig.id).toBe(orig.price);
       bargainHandler.handler(npc, {} as any, ctx as NpcInteractionContext);
       expectedMoney -= ours.price;
       expect(inv.money, `after buying ${orig.id}`).toBe(expectedMoney);

@@ -33,7 +33,7 @@ export const hasRadioCard = (flags: Set<string>): boolean =>
   flags.has('has_radio_card') || flags.has('ENGINE_RADIO_CARD') || flags.has('HAS_RADIO_CARD');
 const hasExpnCard = (flags: Set<string>): boolean => flags.has('has_expn_card') || flags.has('EVENT_GOT_EXPN_CARD');
 /** Team Rocket holds the Radio Tower from the seventh badge until the Director is freed. */
-const rocketsInRadioTower = (flags: Set<string>): boolean => flags.has('pryce_defeated') && !flags.has('radio_tower_liberated');
+export const rocketsInRadioTower = (flags: Set<string>): boolean => flags.has('pryce_defeated') && !flags.has('radio_tower_liberated');
 /** The signal behind the Lake of Rage airs until the Mahogany hideout's generator is off. */
 const rocketSignal = (flags: Set<string>): boolean =>
   !flags.has('rocket_base_generator_cleared') && !flags.has('EVENT_CLEARED_ROCKET_HIDEOUT');

@@ -102,9 +102,9 @@ async function runWhitneyToMortyStages(ctx) {
   await runStage('Burned Tower: beat the rival, fall to B1F, see the beasts released', async () => {
     await ctx.checkpoint('fog_badge', CHECKPOINT_LEVELS.fog_badge);
     await through('ecruteak_city', (x, y) => x === 5 && y === 5, 'burned_tower_1f', 'UP', 'Burned Tower door (5,5)', 260);
-    // Walking toward the middle of 1F triggers the rival ambush; the fight ends with a fall to B1F.
-    await walkTo('burned_tower_1f', (x, y) => Math.abs(x - 10) + Math.abs(y - 10) <= 2, {
-      targetMapId: 'burned_tower_b1f', maxSteps: 80, label: 'Burned Tower 1F centre (rival ambush)',
+    // Walking to (11,9) triggers the rival ambush (BurnedTower1F.asm coord_event); the fight ends with a fall to B1F.
+    await walkTo('burned_tower_1f', (x, y) => x === 11 && y === 9, {
+      targetMapId: 'burned_tower_b1f', maxSteps: 120, label: 'Burned Tower 1F rival trigger (11,9)',
     });
     await clearModalsAndBattles(200, { maxBattleSteps: 500 });
     await waitFor(mapIs('burned_tower_b1f'), 'burned_tower_b1f', 20000, 200);
