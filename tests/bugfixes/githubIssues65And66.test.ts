@@ -11,6 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createNpcsByMap } from '../../src/world/npcData';
 import { NPC_SHEET_PATHS } from '../../src/render/OverworldNpcAndItemSprites';
+import { isWhirlpoolTileName } from '../../src/world/whirlpools';
 import type { MapData } from '../../src/types/map';
 
 describe('GitHub Issues #65 & #66 Verification Suite', () => {
@@ -37,42 +38,28 @@ describe('GitHub Issues #65 & #66 Verification Suite', () => {
     const lh6f: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'olivine_lighthouse_6f.json'), 'utf8'));
     const r41: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'route_41.json'), 'utf8'));
 
-    const isWhirlpoolTile = (map: MapData, index: number, tileName: string, x: number, y: number): boolean => {
-      return (
-        map.collisionGrid[index] === 1 &&
-        (tileName.includes('whirlpool') ||
-          (map.id === 'route_41' &&
-            ((x === 12 && y === 17) ||
-              (x === 36 && y === 19) ||
-              (x === 12 && y === 37) ||
-              (x === 36 && y === 45))))
-      );
+    const isWhirlpoolTile = (map: MapData, index: number, tileName: string): boolean => {
+      return map.collisionGrid[index] === 1 && isWhirlpoolTileName(tileName);
     };
 
     // Check Olivine Gym has 0 whirlpool tiles
     let gymWhirlpools = 0;
     gym.tileMap.forEach((tileName, index) => {
-      const x = index % gym.width;
-      const y = Math.floor(index / gym.width);
-      if (isWhirlpoolTile(gym, index, tileName, x, y)) gymWhirlpools++;
+      if (isWhirlpoolTile(gym, index, tileName)) gymWhirlpools++;
     });
     expect(gymWhirlpools).toBe(0);
 
     // Check Olivine Lighthouse 6F has 0 whirlpool tiles
     let lh6fWhirlpools = 0;
     lh6f.tileMap.forEach((tileName, index) => {
-      const x = index % lh6f.width;
-      const y = Math.floor(index / lh6f.width);
-      if (isWhirlpoolTile(lh6f, index, tileName, x, y)) lh6fWhirlpools++;
+      if (isWhirlpoolTile(lh6f, index, tileName)) lh6fWhirlpools++;
     });
     expect(lh6fWhirlpools).toBe(0);
 
-    // Verify Route 41 correctly retains its 4 canonical whirlpools
+    // Verify Route 41 correctly retains its 4 canonical whirlpools (metatile $07: (22,12), (42,24), (6,30), (28,48))
     let r41Whirlpools = 0;
     r41.tileMap.forEach((tileName, index) => {
-      const x = index % r41.width;
-      const y = Math.floor(index / r41.width);
-      if (isWhirlpoolTile(r41, index, tileName, x, y)) r41Whirlpools++;
+      if (isWhirlpoolTile(r41, index, tileName)) r41Whirlpools++;
     });
     expect(r41Whirlpools).toBe(4);
   });

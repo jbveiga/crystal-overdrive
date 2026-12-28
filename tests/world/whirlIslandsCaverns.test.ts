@@ -214,15 +214,16 @@ describe('TICKET-WORLD-WHIRL-ISLANDS-CAVERNS-01: Caverns, Whirlpools & Silver Wi
 
     it('successfully clears whirlpool and sets collision to 3 (water) when player has Glacier Badge & HM06', () => {
       const mockRoute41: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'route_41.json'), 'utf8'));
-      const idx = 17 * mockRoute41.width + 12;
+      // Original whirlpool metatile $07 NW on Route 41 (maps__Route41.blk): tile (22,12).
+      const idx = 12 * mockRoute41.width + 22;
       expect(mockRoute41.collisionGrid[idx]).toBe(1);
 
       const handled = handleWhirlpoolObstacle(null, mockRoute41, mockContext as NpcInteractionContext, {
-        targetCoord: { x: 12, y: 17 },
+        targetCoord: { x: 22, y: 12 },
       });
       expect(handled).toBe(true);
       expect(lastDialoguePages[1]).toContain('used WHIRLPOOL to calm the churning waters!');
-      expect(mockContext.storyFlags!.has('whirlpool_cleared_12_17')).toBe(true);
+      expect(mockContext.storyFlags!.has('whirlpool_cleared_22_12')).toBe(true);
       expect(mockRoute41.collisionGrid[idx]).toBe(3);
     });
 

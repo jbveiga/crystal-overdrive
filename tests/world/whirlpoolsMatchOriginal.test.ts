@@ -235,9 +235,9 @@ describe('Original pokecrystal WHIRLPOOL parity (dataset-wide)', () => {
     const flags = new Set<string>(['whirlpool_cleared_12_17', 'whirlpool_cleared_36_19']);
     OverworldWarpAndMapTransitionController.applyMapStoryMutations({ storyFlags: flags } as any, route41);
 
-    // Cave doors remain wall/warp (1), while the mapped real whirlpools clear to water (3)
-    expect(route41.collisionGrid[17 * route41.width + 12]).toBe(1);
-    expect(route41.collisionGrid[19 * route41.width + 36]).toBe(1);
+    // Cave doors remain walkable cave warps (0), while the mapped real whirlpools clear to water (3)
+    expect(route41.collisionGrid[17 * route41.width + 12]).toBe(0);
+    expect(route41.collisionGrid[19 * route41.width + 36]).toBe(0);
     expect(route41.collisionGrid[12 * route41.width + 22]).toBe(3);
     expect(route41.collisionGrid[24 * route41.width + 42]).toBe(3);
     expect(route41.collisionGrid[30 * route41.width + 6]).toBe(1);

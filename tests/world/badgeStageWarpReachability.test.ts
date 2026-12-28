@@ -174,17 +174,20 @@ const DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS = new Set([
   'whirl_island_b1f',
 ]);
 
-// Documented maps where some warps remain unreachable from entry warps even with sideWalls + Surf + Whirlpool
-// (all 4 are also unreachable without sideWalls; none are blocked solely by sideWalls):
-// - goldenrod_dept_store_b1f: elevator tiles separated by static crate/wall layout.
-// - goldenrod_underground_switch_room_entrances: gated by dynamic shutter doors.
-// - route_41: Whirl Island cave entrances sit inside buoy/whirlpool pockets reached from outside/caves.
-// - saffron_city: north gate warp reached via route/gate transition.
+// Documented maps where some warps remain unreachable from static warp-table entries even with sideWalls + Surf + Whirlpool
+// (both are also unreachable without sideWalls; neither is blocked solely by sideWalls):
+// - goldenrod_dept_store_b1f: in scripts/pokecrystal_raw/maps__GoldenrodDeptStoreB1F.asm,
+//   GoldenRodDeptStoreB1FClearBoxesCallback clears block (16,4) only after EVENT_RECEIVED_CARD_KEY,
+//   separating stair entry (17,2) from the elevator (9,4),(10,4); elevator entry is scripted via
+//   DeptStoreElevatorUI / prepareDeptStoreElevatorWarp (src/world/goldenrodDeptStoreB1F.ts).
+// - goldenrod_underground_switch_room_entrances: the map packs 3 disconnected sub-rooms separated
+//   by solid walls on rows 14-21. In original maps__GoldenrodCity.asm & maps__GoldenrodUnderground.asm,
+//   Goldenrod City warps (9,5)/(11,29) and Underground warps (3,2)/(3,34) enter the bottom two
+//   vestibule rooms (5,25),(4,29),(5,29),(21,25),(20,29),(21,29); our map JSONs connect Goldenrod City
+//   directly to goldenrod_underground, bypassing those two vestibule sub-rooms (tracked in OPEN_ITEMS.md).
 const DOCUMENTED_STATIC_UNREACHABLE_WARPS = new Set([
   'goldenrod_dept_store_b1f',
   'goldenrod_underground_switch_room_entrances',
-  'route_41',
-  'saffron_city',
 ]);
 
 function isStepWalled(m: MapData, x: number, y: number, dx: number, dy: number): boolean {
@@ -446,5 +449,168 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
       }
     }
     expect(unexpected).toEqual([]);
+  });
+
+  it('walks via real GridPhysics input into all 4 Route 41 Whirl Island cave warps once whirlpools are cleared', () => {
+    const r41 = maps.get('route_41')!;
+    const expectedCaves = [
+      { x: 12, y: 17, targetMapId: 'whirl_island_nw' },
+      { x: 36, y: 19, targetMapId: 'whirl_island_ne' },
+      { x: 12, y: 37, targetMapId: 'whirl_island_sw' },
+      { x: 36, y: 45, targetMapId: 'whirl_island_se' },
+    ];
+    const whirlpools = [
+      [22, 12],
+      [42, 24],
+      [6, 30],
+      [28, 48],
+    ] as const;
+
+    // Without clearing whirlpools, none of the 4 cave warps are reachable from the north Route 40 sea edge.
+    const before = bfs(r41, 32, 0, true, null, false);
+    for (const cave of expectedCaves) {
+      expect(before[cave.y * r41.width + cave.x]).toBe(0);
+    }
+
+    // With whirlpools cleared (HM06 Whirlpool + HM03 Surf), real MapManager + GridPhysics reaches every cave warp.
+    const cloned: MapData = { ...r41, collisionGrid: [...r41.collisionGrid] };
+    for (const [wx, wy] of whirlpools) {
+      cloned.collisionGrid[wy * cloned.width + wx] = 3;
+    }
+    const manager = new MapManager();
+    manager.registerMap(cloned);
+    manager.setCurrentMap(cloned.id);
+    manager.setSurfEnabled(true);
+
+    // Find shortest walkable path from north sea entry (32,0) to each cave warp and walk it with GridPhysics.updateEntity.
+    const findPath = (sx: number, sy: number, tx: number, ty: number) => {
+      const prev = new Map<string, { x: number; y: number; dir: 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' } | null>([
+        [`${sx},${sy}`, null],
+      ]);
+      const q: Array<[number, number]> = [[sx, sy]];
+      while (q.length > 0) {
+        const [cx, cy] = q.shift()!;
+        if (cx === tx && cy === ty) {
+          const dirs: Array<'UP' | 'DOWN' | 'LEFT' | 'RIGHT'> = [];
+          let curKey = `${tx},${ty}`;
+          while (true) {
+            const p = prev.get(curKey);
+            if (!p) break;
+            dirs.push(p.dir);
+            curKey = `${p.x},${p.y}`;
+          }
+          return dirs.reverse();
+        }
+        for (const d of DIRS) {
+          const nx = cx + d.dx;
+          const ny = cy + d.dy;
+          const nk = `${nx},${ny}`;
+          if (prev.has(nk)) continue;
+          if (nx < 0 || ny < 0 || nx >= cloned.width || ny >= cloned.height) continue;
+          if (GridPhysics.isStepWalled(cx, cy, d.dx, d.dy, manager.getTileType)) continue;
+          if (!manager.isWalkable(nx, ny)) continue;
+          prev.set(nk, { x: cx, y: cy, dir: d.dir });
+          q.push([nx, ny]);
+        }
+      }
+      return null;
+    };
+
+    for (const cave of expectedCaves) {
+      const pathDirs = findPath(32, 0, cave.x, cave.y);
+      expect(pathDirs, `No path from Route 41 (32,0) to ${cave.targetMapId}`).not.toBeNull();
+      const player = {
+        id: 'player',
+        isPlayer: true,
+        x: 32,
+        y: 0,
+        targetX: 32,
+        targetY: 0,
+        visualX: 32,
+        visualY: 0,
+        direction: 'DOWN' as const,
+        isMoving: false,
+        progress: 0,
+      };
+      for (const dir of pathDirs!) {
+        const d = DIRS.find((item) => item.dir === dir)!;
+        const tx = player.x + d.dx;
+        const ty = player.y + d.dy;
+        for (let tick = 0; tick < 60 && (player.x !== tx || player.y !== ty || player.isMoving); tick++) {
+          GridPhysics.updateEntity(player as any, 0.02, player.isMoving ? null : dir, manager.isWalkable, manager.getTileType);
+        }
+      }
+      expect(player.x).toBe(cave.x);
+      expect(player.y).toBe(cave.y);
+      expect(manager.checkWarp({ x: player.x, y: player.y })?.targetMapId).toBe(cave.targetMapId);
+    }
+  });
+
+  it('walks via real GridPhysics input from Saffron City south gate to the authentic north gate warp (18,3) and has no bogus (16..17,0) warps', () => {
+    const saffron = maps.get('saffron_city')!;
+    expect(saffron.warps.filter((w) => w.y === 0 && (w.x === 16 || w.x === 17))).toEqual([]);
+
+    const manager = new MapManager();
+    manager.registerMap(saffron);
+    manager.setCurrentMap(saffron.id);
+
+    const prev = new Map<string, { x: number; y: number; dir: 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' } | null>([
+      ['16,33', null],
+    ]);
+    const q: Array<[number, number]> = [[16, 33]];
+    let found = false;
+    while (q.length > 0) {
+      const [cx, cy] = q.shift()!;
+      if (cx === 18 && cy === 3) {
+        found = true;
+        break;
+      }
+      for (const d of DIRS) {
+        const nx = cx + d.dx;
+        const ny = cy + d.dy;
+        const nk = `${nx},${ny}`;
+        if (prev.has(nk)) continue;
+        if (nx < 0 || ny < 0 || nx >= saffron.width || ny >= saffron.height) continue;
+        if (GridPhysics.isStepWalled(cx, cy, d.dx, d.dy, manager.getTileType)) continue;
+        if (!manager.isWalkable(nx, ny)) continue;
+        prev.set(nk, { x: cx, y: cy, dir: d.dir });
+        q.push([nx, ny]);
+      }
+    }
+    expect(found).toBe(true);
+    const dirs: Array<'UP' | 'DOWN' | 'LEFT' | 'RIGHT'> = [];
+    let cur = '18,3';
+    while (true) {
+      const p = prev.get(cur);
+      if (!p) break;
+      dirs.push(p.dir);
+      cur = `${p.x},${p.y}`;
+    }
+    dirs.reverse();
+
+    const player = {
+      id: 'player',
+      isPlayer: true,
+      x: 16,
+      y: 33,
+      targetX: 16,
+      targetY: 33,
+      visualX: 16,
+      visualY: 33,
+      direction: 'UP' as const,
+      isMoving: false,
+      progress: 0,
+    };
+    for (const dir of dirs) {
+      const d = DIRS.find((item) => item.dir === dir)!;
+      const tx = player.x + d.dx;
+      const ty = player.y + d.dy;
+      for (let tick = 0; tick < 60 && (player.x !== tx || player.y !== ty || player.isMoving); tick++) {
+        GridPhysics.updateEntity(player as any, 0.02, player.isMoving ? null : dir, manager.isWalkable, manager.getTileType);
+      }
+    }
+    expect(player.x).toBe(18);
+    expect(player.y).toBe(3);
+    expect(manager.checkWarp({ x: player.x, y: player.y })?.targetMapId).toBe('route_5_saffron_gate');
   });
 });
