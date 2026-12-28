@@ -7,6 +7,10 @@
 - **Fix:** stage 63 now hops Route 46 → `route_29_route_46_gate` → `route_29`.
 - **Still open (not run here, no servers allowed):** run `node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-clair.save.json` to verify stages 63–end (Route 27/26, League, Victory Road, Elite Four, Lance, Hall of Fame), then once from a new game. No timings or furthest stage reached are available from this run.
 
+## Playthrough stages 66–71 (Victory Road → Hall of Fame), 2026-12-28 — NOT RUN LIVE
+- **Changed (script only):** `scripts/playthrough-clair-to-red.cjs` stage 66 now steps off the entrance warp `(9,67)` with one real `UP` step (`ctx.stepDir`), then climbs by the original warps `(1,49)→(1,35)` and `(13,31)→(13,17)` (`maps__VictoryRoad.asm` warps 2–5), beats the Rival, exits `(13,5)` to Route 23 and writes `after-victory-road.save.json`. The Elite Four / Lance / Hall of Fame stages (each `checkpoint` before the battle, 120 s timeout) write `after-hall-of-fame.save.json` (renamed from `after-league`; `--resume` accepts either name). Offline route, `playthroughBlackthornToHallOfFame.test.ts`, already walks the same warps.
+- **Still open:** no browser/server was allowed in this session, so no stage timing or furthest stage is known. Run `node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-clair.save.json`; if stage 66 bounces to the gate again, note map/tile/flags/screenshot here (do not patch game code to fit the script).
+
 ## Warp reachability follow-up (4 flagged maps in `badgeStageWarpReachability.test.ts`), 2026-12-28
 - **Fixed:**
   - `route_41` (`public/assets/data/maps/route_41.json` + rebuilt `world_maps.json`): set `collisionGrid` from `1` to `0` at the 4 Whirl Island cave warps `(12,17)`, `(36,19)`, `(12,37)`, `(36,45)` (matches `scripts/pokecrystal_raw/maps__Route41.blk` block `$73`: `tilecoll FLOOR, FLOOR, CAVE, WALL`, matching the other 21 `jt_46_47_56_57` cave door warps; `groundLayer` was already `0`). Removed `route_41` from `DOCUMENTED_STATIC_UNREACHABLE_WARPS`.

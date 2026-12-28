@@ -3,7 +3,7 @@
  * leave Dragon's Den, go Blackthorn > Route 45 > Route 46 > Route 29 > New Bark Town, Surf east
  * over the sea onto Route 27 > Route 26 > Victory Road Gate (8 Johto badges checked by the game),
  * through Victory Road (Rival Silver) to Route 23 and the Indigo Plateau, beat Will, Koga, Bruno,
- * Karen, Champion Lance, enter the Hall of Fame (writes `after-league.save.json`).
+ * Karen, Champion Lance, enter the Hall of Fame (writes `after-hall-of-fame.save.json`).
  *
  * The Kanto half (eight Kanto badges, Oak's permit, Mt. Silver, Red) is split into
  * `runKantoToRedStages` below. It is a route skeleton from the original map graph and has NOT been
@@ -202,37 +202,29 @@ async function runClairToLeagueStages(ctx) {
     if ((await here()) === 'victory_road_gate') {
       if (!(await savedBadges()).includes('rising')) throw new Error('Rising Badge missing at Victory Road Gate');
       await hop('victory_road', { at: [9, 0] });
-      console.log('DEBUG S66 after hop:', JSON.stringify(await readDebug(page).then(d => d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction })));
     }
     if ((await here()) === 'victory_road') {
+      const where = async () => { const p = await readDebug(page); return `${p.mapId} (${p.x},${p.y})`; };
       let d = await readDebug(page);
-      console.log('DEBUG S66 enter vr:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
-      // Step off the southern return warp (9,67) onto (9,66) then west onto (<=7,66) so 4x-speed DOWN never overshoots into the gate.
+      // The gate warp lands on Victory Road's southern return warp (9,67); one real UP step moves off it so the
+      // walker's first step can never re-trigger the warp back to the gate (the earlier "bounce" to (9,0)).
       if (d.x === 9 && d.y === 67) {
-        await page.keyboard.down('ArrowUp');
-        await page.waitForTimeout(100);
-        await page.keyboard.up('ArrowUp');
-        await page.waitForTimeout(400);
+        await ctx.stepDir('UP', 1200);
         d = await readDebug(page);
-        console.log('DEBUG S66 after tapUp:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
+        if (d.mapId !== 'victory_road') throw new Error(`bounced back to ${await where()} when leaving the Victory Road entrance warp`);
       }
-      // 1F south (9,67) -> warp (1,49) lands at (1,35)
-      if (d.mapId === 'victory_road' && d.y >= 42) {
-        await walkTo('victory_road', (x, y) => x === 1 && y === 49, { maxSteps: 120, label: 'Victory Road warp (1,49)' }).catch((e) => console.log('DEBUG S66 w1 err:', e.message));
-        await clearModalsAndBattles(40);
-        d = await readDebug(page);
-        console.log('DEBUG S66 after w1:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
-      }
-      // 2F (1,35) -> warp (13,31) lands at (13,17)
-      if (d.mapId === 'victory_road' && d.y >= 24 && d.y < 42) {
-        await walkTo('victory_road', (x, y) => x === 13 && y === 31, { maxSteps: 120, label: 'Victory Road warp (13,31)' }).catch((e) => console.log('DEBUG S66 w2 err:', e.message));
-        await clearModalsAndBattles(40);
-        d = await readDebug(page);
-        console.log('DEBUG S66 after w2:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
-      }
-      if (d.mapId !== 'victory_road') {
-        throw new Error(`left victory_road unexpectedly: now on ${d.mapId} (${d.x},${d.y})`);
-      }
+      // Original warps (maps__VictoryRoad.asm): (1,49) lands (1,35); (13,31) lands (13,17); exit (13,5) -> Route 23.
+      // A walk onto a warp tile may be reported as a miss by the walker because the map changes under it, so check the map.
+      const climb = async (below, wx, wy, label) => {
+        if (d.mapId === 'victory_road' && d.y > below) {
+          await walkTo('victory_road', (x, y) => x === wx && y === wy, { maxSteps: 160, label }).catch((e) => console.log(`${label}: ${e.message}`));
+          await clearModalsAndBattles(40);
+          d = await readDebug(page);
+          if (d.mapId !== 'victory_road') throw new Error(`left victory_road unexpectedly after ${label}: now at ${await where()}`);
+        }
+      };
+      await climb(41, 1, 49, 'Victory Road 1F warp (1,49)');
+      await climb(23, 13, 31, 'Victory Road 2F warp (13,31)');
       // 3F (13,17) -> Rival Silver chokepoint at (12..14,8) -> exit warp (13,5)
       if (!(await flag('victory_road_rival_defeated'))) {
         await talkToNpc('victory_road', 'victory_road_rival', { maxBattleSteps: 800 });
@@ -246,6 +238,7 @@ async function runClairToLeagueStages(ctx) {
       throw new Error(`expected indigo_plateau_poke_center at end of Victory Road stage, got ${await here()}`);
     }
     await shot('66b-indigo-plateau.png');
+    await ctx.saveProgress('after-victory-road.save.json');
   }, log, { timeoutMs: 120_000, recover });
 
   // ─── Stages 67–70: Elite Four (Will, Koga, Bruno, Karen) ───────────────────────────────────
@@ -281,7 +274,7 @@ async function runClairToLeagueStages(ctx) {
     await clearModalsAndBattles(200);
     await needFlag('hall_of_fame_inducted', 'after the Hall of Fame ceremony');
     await shot('71b-hall-of-fame.png');
-    await ctx.saveProgress('after-league.save.json');
+    await ctx.saveProgress('after-hall-of-fame.save.json');
   }, log, { timeoutMs: 120_000, recover });
 }
 
