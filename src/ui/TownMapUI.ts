@@ -474,7 +474,7 @@ export class TownMapUI {
                     transition: background-color 0.15s ease, color 0.15s ease;
                   "
                 >
-                  ${f === 'ALL' ? 'ALL NODES' : f === 'GYMS' ? 'GYMS (8)' : f}
+                  ${f === 'ALL' ? 'ALL' : f === 'GYMS' ? 'GYMS (8)' : f}
                 </button>
               `
                 )
@@ -535,7 +535,7 @@ export class TownMapUI {
           ">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #48C774; box-shadow: 0 0 6px #48C774;"></span>
             <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #48C774; letter-spacing: 0.5px;">
-              SCAN CYCLE ACTIVE
+              POKéGEAR ACTIVE
             </span>
           </div>
         </div>

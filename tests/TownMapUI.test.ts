@@ -296,7 +296,7 @@ describe('Johto Town Map Engine & UI (TICKET-FEATURE-TOWN-MAP-ENGINE-01)', () =>
       expect(card).not.toBeNull();
 
       // Roamer detected callout should be rendered in card innerHTML
-      expect(card?.innerHTML).toContain('ROAMING BEAST DETECTED');
+      expect(card?.innerHTML).toContain('ROAMING POKéMON NEARBY');
       expect(card?.innerHTML).toContain('RAIKOU');
 
       ui.close();
@@ -343,10 +343,10 @@ describe('Johto Town Map Engine & UI (TICKET-FEATURE-TOWN-MAP-ENGINE-01)', () =>
       expect(ui.getSelectedLandmark()?.id).toBe('route_36');
 
       const card = mockDoc.getElementById('town-map-card');
-      expect(card?.innerHTML).toContain('LEGENDARY BEAST RADAR');
+      expect(card?.innerHTML).toContain('ROAMING POKéMON');
       expect(card?.innerHTML).toContain('ADJACENT (1 HOP)');
       expect(card?.innerHTML).toContain('SAME ZONE!');
-      expect(card?.innerHTML).toContain('DORMANT');
+      expect(card?.innerHTML).toContain('NOT ROAMING');
 
       const radarItems = card?.querySelectorAll('.roamer-radar-item') || [];
       expect(radarItems.length).toBe(3);
@@ -392,7 +392,7 @@ describe('Johto Town Map Engine & UI (TICKET-FEATURE-TOWN-MAP-ENGINE-01)', () =>
       ui.open('azalea_town', ['new_bark_town', 'azalea_town'], dormantRoamers);
       const card = mockDoc.getElementById('town-map-card');
       expect(card).not.toBeNull();
-      expect(card?.innerHTML).not.toContain('LEGENDARY BEAST RADAR');
+      expect(card?.innerHTML).not.toContain('<span>ROAMING POKéMON</span>');
       expect(card?.querySelector('#town-map-roamer-radar')).toBeNull();
 
       ui.close();

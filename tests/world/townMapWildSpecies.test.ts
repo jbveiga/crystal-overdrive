@@ -284,13 +284,13 @@ describe('TownMapUI and habitat lookup reflect updated wildSpecies lists', () =>
           ?.innerHTML ?? '';
 
       if (lm.wildSpecies!.length > 0) {
-        expect(cardHtml).toContain('WILD HABITAT RADAR');
+        expect(cardHtml).toContain('WILD POKéMON');
         for (const sp of lm.wildSpecies!) {
           expect(cardHtml).toContain(PokemonFactory.formatSpeciesName(sp).toLowerCase());
           expect(findHabitatsForSpecies(sp).some((h) => h.id === lm.id)).toBe(true);
         }
       } else {
-        expect(cardHtml).not.toContain('WILD HABITAT RADAR');
+        expect(cardHtml).not.toContain('WILD POKéMON');
       }
     }
 

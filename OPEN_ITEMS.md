@@ -29,8 +29,14 @@
   - Bag (`BagAndMartUI.ts`, `BagTMTabRenderer.ts`): removed `TACTICAL INVENTORY // STASH`; header `🎒 POKéMON BAG` → `BAG`; TM compatibility header `PARTY COMPATIBILITY // SELECT POKÉMON TO TEACH:` → `SELECT POKéMON TO TEACH:`.
   - Pokédex (`PokedexModalRenderer.ts`, `pokedexData.ts`): removed `DEXSPHERE OS // KANTO-JOHTO ARCHIVE`; header `📕 PROF. OAK DIGITAL POKéDEX` → `POKéDEX`; `SPECIMEN ROSTER` → `POKéMON LIST`; removed `HOLOGRAPHIC SPECIMEN BAY` entry header; `BIOMETRIC TELEMETRY` → `STATS`; empty query `NO SPECIMENS MATCH QUERY` → `0 POKéMON found`; `SCAN: 100%` / `🔴 CAUGHT // 100%` / `👁️ OBSERVED` / `🔒 ENCRYPTED` → `CAUGHT` / `SEEN` / `UNSEEN`; `🔒 HABITAT ENCRYPTED` → `AREA UNKNOWN`; updated fallback lore strings.
   - Pokégear / Town Map (`TownMapUI.ts`, `TownMapStylesAndInspectorRenderer.ts`), Box (`BoxManagementUI.ts`, `BoxStylesAndReleaseModal.ts`), Mission Log (`MissionLogUI.ts`), Settings (`SettingsModalRenderer.ts`), Trainer Card & Save (`TrainerCardAndSaveRenderer.ts`), Day-Care (`DayCareModalUI.ts`), Bug Contest (`BugContestSpecimenSwapModal.ts`, `BugContestHUDWidget.ts`), Radio Tower Quiz (`RadioTowerQuizUI.ts`), Dept. Store Elevator (`DeptStoreElevatorUI.ts`), Move Replacement (`MoveReplacementModalUI.ts`), Evolution (`EvolutionDomAndStyles.ts`), Battle move tooltip (`BattleMoveMenuAndForgetModal.ts`).
+- **Follow-up PC & Pokégear copy cleanup, 2026-12-28** (copy-only; IDs, structure, Roamer Radar, and Fast Travel behaviour unchanged; task 307 strings untouched):
+  - `src/ui/BoxManagementUI.ts`: `SYSTEM LINKED` → `POKéMON STORAGE SYSTEM` (verified against `scripts/pokecrystal_raw/data__text__common_2.asm:1160-1165`); `👥 ACTIVE PARTY` → `PARTY POKéMON`.
+  - `src/ui/box/BoxStylesAndReleaseModal.ts`: `[ EMPTY PARTY SLOT ]` → `EMPTY`.
+  - `src/ui/TownMapUI.ts`: `ALL NODES` → `ALL`; `SCAN CYCLE ACTIVE` → `POKéGEAR ACTIVE`.
+  - `src/ui/town-map/TownMapStylesAndInspectorRenderer.ts`: `GYM LEADER // ...` → `GYM LEADER: ...`; `⚡ ROAMING BEAST DETECTED IN ZONE` → `⚡ ROAMING POKéMON NEARBY`; `WILD HABITAT RADAR` → `WILD POKéMON`; `📡 LEGENDARY BEAST RADAR` / `LIVE TRACKING` → `ROAMING POKéMON` / `TRACKING`; `💤 DORMANT` → `NOT ROAMING`.
+  - `src/ui/hud/OverworldCutsceneAndPokegearModals.ts`: `📡 <strong>ROAMER RADAR:</strong> Inactive.<br/>No anomalous electromagnetic signatures detected across Johto.` → `<strong>ROAMER RADAR:</strong> Inactive.<br/>No roaming POKéMON in Johto.`
 - **Still open:**
-  - Before/after screenshots of Party, Bag, Pokédex, and Pokégear could not be captured here because this run is prohibited from starting dev/preview servers.
+  - Before/after screenshots of Party, Bag, Pokédex, PC, and Pokégear could not be captured here because this run is prohibited from starting dev/preview servers.
   - `#dex-roster-count` intentionally kept as numeric `String(list.length)` because `tests/ui/formFieldMobileErgonomics.test.ts:202`, `tests/ui/focusVisibleStyles.test.ts:331`, and `tests/ui/formFieldAccessibleNames.test.ts:189` assert `.toBe('1')` / `.toBe('251')`. Empty search shows `0 POKéMON found`.
 
 ## Start Menu back navigation parity (`start_menu.asm`), 2026-12-28

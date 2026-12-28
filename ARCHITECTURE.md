@@ -1242,8 +1242,8 @@ Every new map or regional zone delivered to the engine must be a **100% complete
 - **Requirements & Planned Specifications**:
   1. **Story Gate Precondition**: The Legendary Beast Radar section in `TownMapUI` (and regional HUD telemetry) must remain concealed / dormant until the player triggers the canonical Burned Tower B1F storyline awakening event (`BURNED_TOWER_BEASTS_AWAKENED` or `saveData.storyFlags.burnedTowerBeastsAwakened`).
   2. **Pre-Awakening Presentation**:
-     - The "LEGENDARY BEAST RADAR" card section in the Town Map right-hand inspector must either be cleanly hidden or display a neutral dormant scanning readout:
-       `BEAST RADAR FREQUENCY // DORMANT [NO BIO-SIGNALS DETECTED IN JOHTO]`.
+     - The "ROAMING POKéMON" card section in the Town Map right-hand inspector must either be cleanly hidden or display a neutral dormant readout:
+       `NO ROAMING POKéMON DETECTED IN JOHTO`.
      - No roamer icons or BFS hop telemetry should be rendered on the overworld radar map prior to story progression.
   3. **Awakening Trigger & Cutscene**:
      - In Burned Tower B1F, stepping into the beast chamber triggers the 3-beast scatter cutscene (Raikou, Entei, Suicune).

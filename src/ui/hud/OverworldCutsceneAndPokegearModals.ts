@@ -521,7 +521,7 @@ export class OverworldCutsceneAndPokegearModals {
     if (!anyAwakened) {
       list.innerHTML = `
         <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 14px; text-align: center; color: #94a3b8; font-size: 13px; line-height: 1.5;">
-          📡 <strong>ROAMER RADAR:</strong> Inactive.<br/>No anomalous electromagnetic signatures detected across Johto.
+          <strong>ROAMER RADAR:</strong> Inactive.<br/>No roaming POKéMON in Johto.
         </div>
       `;
       return;

@@ -512,7 +512,7 @@ describe('TICKET-QA-SEVEN-PILLARS-02: Universal Behavioral, Algorithmic BFS & DO
       });
 
       expect(activeHtml).toContain('id="town-map-roamer-radar"');
-      expect(activeHtml).toContain('LEGENDARY BEAST RADAR');
+      expect(activeHtml).toContain('ROAMING POKéMON');
     });
   });
 });

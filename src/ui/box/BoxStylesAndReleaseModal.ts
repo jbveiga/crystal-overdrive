@@ -448,7 +448,7 @@ export function renderPartyList(
             `
               : `
               <div style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; width: 100%; text-align: center;">
-                [ EMPTY PARTY SLOT ]
+                EMPTY
               </div>
             `
           }
