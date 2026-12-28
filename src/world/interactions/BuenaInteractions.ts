@@ -5,10 +5,12 @@
  * a save from before points existed reads as 0.
  *
  * @layer world
+ * @sections L1-70: Constants, Prizes & Helpers | L71-165: Buena Handler | L166-205: Prize Receptionist | L206-225: Registration
  */
 
 import { BattleAudio } from '../../audio/BattleAudio';
-import { getBuenaPassword } from '../radio/buenaPassword';
+import { getBuenaPassword, heardBuenaPasswordOn } from '../radio/buenaPassword';
+import { rocketsInRadioTower } from '../radio/radioStations';
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/gameContext';
 
 export const BLUE_CARD_POINT_CAP = 30;
@@ -38,6 +40,7 @@ type Ctx = Pick<
   NpcInteractionContext,
   | 'inventory'
   | 'storyFlags'
+  | 'gameClock'
   | 'playerName'
   | 'openDialogue'
   | 'openChoiceDialogue'
@@ -58,14 +61,26 @@ export function getBlueCardPoints(flags: Set<string>): number {
   return 0;
 }
 
-const hasBlueCard = (ctx: Ctx): boolean =>
+/** NITE_HOUR of the original: her show airs from 18:00 to midnight. */
+const NITE_HOUR = 18;
+const MET_FLAG = 'EVENT_MET_BUENA';
+
+/** VAR_HOUR is the game clock (a simulated hour wins), as the radio reads it. */
+const hourNow = (ctx: Ctx): number => ctx.gameClock?.getSimulatedHour?.() ?? new Date().getHours();
+
+const hasBlueCard =(ctx: Ctx): boolean =>
   Boolean(ctx.inventory.keyItems?.includes('BLUE_CARD') || ctx.inventory.keyItems?.includes('blue_card')) ||
   ctx.storyFlags.has('HAS_BLUE_CARD');
 
 function handleBuena(speaker: string | undefined, ctx: Ctx): boolean {
   const say = (pages: string[], then?: () => void): void => ctx.openDialogue(pages, speaker, then);
 
-  if (!hasBlueCard(ctx)) {
+  if (rocketsInRadioTower(ctx.storyFlags)) {
+    say(["BUENA: Huh? Today's password?", 'HELP, of course!']);
+    return true;
+  }
+
+  if (!ctx.storyFlags.has(MET_FLAG) && !hasBlueCard(ctx)) {
     say(
       [
         "BUENA: Hi! I'm BUENA!",
@@ -78,6 +93,7 @@ function handleBuena(speaker: string | undefined, ctx: Ctx): boolean {
       () => {
         if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
         if (!ctx.inventory.keyItems.includes('BLUE_CARD')) ctx.inventory.keyItems.push('BLUE_CARD');
+        ctx.storyFlags.add(MET_FLAG);
         ctx.storyFlags.add('HAS_BLUE_CARD');
         BattleAudio.playOverworldSound('KEY_ITEM');
         ctx.saveCurrentGame();
@@ -90,6 +106,18 @@ function handleBuena(speaker: string | undefined, ctx: Ctx): boolean {
   const today = new Date().toDateString();
   if (ctx.storyFlags.has(PLAYED_FLAG + today)) {
     say(['BUENA: Sorry… You get just one chance each day.', 'Come back tomorrow for another try!']);
+    return true;
+  }
+  if (hourNow(ctx) < NITE_HOUR) {
+    say(['BUENA: Tune in to PASSWORD every night from six to midnight!', 'Tune in, then drop in for a visit!']);
+    return true;
+  }
+  if (!heardBuenaPasswordOn(ctx.storyFlags, today)) {
+    say(['BUENA: Tune in to my PASSWORD SHOW!']);
+    return true;
+  }
+  if (!hasBlueCard(ctx)) {
+    say(['BUENA: Oh? You forgot to bring your BLUE CARD?', "I can't give you points if you don't have it."]);
     return true;
   }
   if (getBlueCardPoints(ctx.storyFlags) >= BLUE_CARD_POINT_CAP) {

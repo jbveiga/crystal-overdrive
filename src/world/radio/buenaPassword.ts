@@ -38,6 +38,11 @@ export function rollBuenaPassword(flags: Set<string>, day: string, random: () =>
   return true;
 }
 
+/** ENGINE_BUENAS_PASSWORD: the player heard the password on `day`'s broadcast. */
+export function heardBuenaPasswordOn(flags: Set<string>, day: string): boolean {
+  return flags.has(HEARD_FLAG + day);
+}
+
 /** Going off the air lets the next broadcast draw a new password. */
 export function forgetBuenaBroadcast(flags: Set<string>): void {
   clearFlag(flags, HEARD_FLAG);

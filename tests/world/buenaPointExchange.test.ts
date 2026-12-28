@@ -63,8 +63,10 @@ function rig(flags: string[] = ['HAS_BLUE_CARD']) {
     }
     return spoken.join('\n');
   };
-  const talk = (id: string) => {
+  const talk = (id: string, tunedIn = true) => {
     spoken = [];
+    // The player listened to today's show first (set by the radio; see buenaVisitOrder.test.ts)
+    if (tunedIn) storyFlags.add('BUENA_PASSWORD_ON:' + new Date().toDateString());
     expect(router.dispatch(npcs.find((n) => n.id === id)!, MAP, ctx)).toBe(true);
     return readOn();
   };
