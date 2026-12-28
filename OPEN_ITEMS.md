@@ -906,7 +906,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Not tried in the running game.
 
 ## Ho-Oh species id, 2026-12-23
-- [ ] `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. We keep it on the roof, and `tests/world/tinTowerHoOh.test.ts` test 15 asserts that.
+- [x] **EXTRA / decided (2026-12-28):** `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. User decided (2026-12-28): Ho-Oh stays on the Tin Tower roof if the player runs or loses. `tests/world/tinTowerHoOh.test.ts` test 15 is kept as is.
 - [ ] The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
 - [ ] Not tried in the running game.
 

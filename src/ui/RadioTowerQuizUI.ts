@@ -2,7 +2,7 @@
  * @fileoverview RadioTowerQuizUI domain module implementation.
  * @module ui/RadioTowerQuizUI
  * @role RadioTowerQuizUI Component
- * @exports QuizQuestion, RADIO_TOWER_QUIZ_QUESTIONS, RadioTowerQuizCallbacks
+ * @exports QuizQuestion, RADIO_TOWER_QUIZ_QUESTIONS, RADIO_TOWER_QUIZ_TEXT, RadioTowerQuizCallbacks
  * @layer ui
  * @sections L1-15: Micro-Header & Imports | L16-258: Implementation | L259-516: Handlers & Exports
  */
@@ -12,51 +12,24 @@
  * Desktop Screen: 1a4d03fc112b4e90ae7562f68744370f
  * Mobile Screen: 928ff00c501e4cb49eec4d25088a3be0 (100dvh safe-area)
  * Ticket: TICKET-WORLD-GOLDENROD-CITY-01
+ *
+ * Content & flow follow scripts/pokecrystal_raw/maps__RadioTower1F.asm.
  */
 
-export interface QuizQuestion {
-  id: number;
-  prompt: string;
-  correctAnswer: boolean; // true = YES, false = NO
-  explanation: string;
-}
+import { BattleAudio } from '../audio/BattleAudio';
+import {
+  type QuizQuestion,
+  RADIO_TOWER_QUIZ_QUESTIONS,
+  RADIO_TOWER_QUIZ_TEXT,
+} from '../world/radio/radioQuizData';
 
-export const RADIO_TOWER_QUIZ_QUESTIONS: QuizQuestion[] = [
-  {
-    id: 1,
-    prompt: 'Is there a Pokémon that appears only in the morning?',
-    correctAnswer: true,
-    explanation: 'Correct! Pokémon like Ledyba and Spinarak only appear during specific times of day in Johto!',
-  },
-  {
-    id: 2,
-    prompt: "Is this statement correct? You can't buy a BERRY at a MART.",
-    correctAnswer: true,
-    explanation: 'Correct! Berries grow naturally on fruit trees throughout Johto and cannot be purchased in Marts!',
-  },
-  {
-    id: 3,
-    prompt: 'Does HM01 contain the move FLASH?',
-    correctAnswer: false,
-    explanation: 'Correct! HM01 contains CUT. FLASH is contained in HM05!',
-  },
-  {
-    id: 4,
-    prompt: 'Is FALKNER the VIOLET GYM LEADER who uses bird Pokémon?',
-    correctAnswer: true,
-    explanation: 'Correct! Leader Falkner commands Flying-type bird Pokémon at the Violet City Gym!',
-  },
-  {
-    id: 5,
-    prompt: "Do GOLDENROD GAME CORNER's slots have CHARMANDER on their reels?",
-    correctAnswer: false,
-    explanation: 'Correct! Goldenrod slots feature Pikachu, Poké Balls, Staryu, and 7s, but no Charmander!',
-  },
-];
+export { type QuizQuestion, RADIO_TOWER_QUIZ_QUESTIONS, RADIO_TOWER_QUIZ_TEXT };
 
 export interface RadioTowerQuizCallbacks {
   onComplete: () => void;
   onClose: () => void;
+  showOffer?: boolean;
+  playerName?: string;
 }
 
 export class RadioTowerQuizUI {
@@ -64,8 +37,12 @@ export class RadioTowerQuizUI {
   private active: boolean = false;
   private currentQuestionIdx: number = 0;
   private focusedChoice: boolean = true; // true = YES, false = NO
+  private isOffering: boolean = false;
+  private isDeclined: boolean = false;
   private isFailed: boolean = false;
   private isCompleted: boolean = false;
+  private hasAwarded: boolean = false;
+  private playerName: string = 'GOLD';
   private callbacks: RadioTowerQuizCallbacks | null = null;
   private modalElement: HTMLElement | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
@@ -101,8 +78,12 @@ export class RadioTowerQuizUI {
     this.active = true;
     this.currentQuestionIdx = 0;
     this.focusedChoice = true;
+    this.isOffering = Boolean(callbacks.showOffer);
+    this.isDeclined = false;
     this.isFailed = false;
     this.isCompleted = false;
+    this.hasAwarded = false;
+    this.playerName = callbacks.playerName || 'GOLD';
 
     this.render();
     this.setupKeyboardShortcuts();
@@ -139,10 +120,12 @@ export class RadioTowerQuizUI {
       } else if (key === 'enter' || key === ' ') {
         e.stopPropagation();
         e.preventDefault();
-        if (this.isFailed) {
-          this.retryQuiz();
+        if (this.isFailed || this.isDeclined) {
+          this.close();
         } else if (this.isCompleted) {
           this.finishQuiz();
+        } else if (this.isOffering) {
+          this.respondToOffer(this.focusedChoice);
         } else {
           this.submitAnswer(this.focusedChoice);
         }
@@ -151,11 +134,25 @@ export class RadioTowerQuizUI {
     window.addEventListener('keydown', this.boundKeyHandler);
   }
 
+  public respondToOffer(accepted: boolean): void {
+    if (!this.isOffering) return;
+    this.isOffering = false;
+    this.focusedChoice = true;
+    if (accepted) {
+      this.currentQuestionIdx = 0;
+    } else {
+      this.isDeclined = true;
+    }
+    this.render();
+  }
+
   public submitAnswer(answer: boolean): void {
+    if (this.isOffering || this.isDeclined || this.isFailed || this.isCompleted) return;
     const q = RADIO_TOWER_QUIZ_QUESTIONS[this.currentQuestionIdx];
     if (!q) return;
 
     if (answer === q.correctAnswer) {
+      BattleAudio.playOverworldSound('ELEVATOR_END');
       if (this.currentQuestionIdx + 1 >= RADIO_TOWER_QUIZ_QUESTIONS.length) {
         this.isCompleted = true;
         this.render();
@@ -165,6 +162,7 @@ export class RadioTowerQuizUI {
         this.render();
       }
     } else {
+      BattleAudio.playOverworldSound('WRONG');
       this.isFailed = true;
       this.render();
     }
@@ -172,6 +170,8 @@ export class RadioTowerQuizUI {
 
   public retryQuiz(): void {
     this.currentQuestionIdx = 0;
+    this.isOffering = false;
+    this.isDeclined = false;
     this.isFailed = false;
     this.isCompleted = false;
     this.focusedChoice = true;
@@ -179,6 +179,11 @@ export class RadioTowerQuizUI {
   }
 
   public finishQuiz(): void {
+    if (this.hasAwarded) {
+      this.close();
+      return;
+    }
+    this.hasAwarded = true;
     const cb = this.callbacks?.onComplete;
     this.close();
     if (cb) cb();
@@ -243,7 +248,7 @@ export class RadioTowerQuizUI {
         color: #F6F8F3;
       `;
 
-    // 1. Frequency Telemetry Banner
+    // 1. Header Banner
     const freqHeader = document.createElement('div');
     freqHeader.style.cssText = `
       display: flex;
@@ -256,9 +261,6 @@ export class RadioTowerQuizUI {
       <div>
         <div id="radio-tower-quiz-title" style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
           GOLDENROD RADIO TOWER QUIZ
-        </div>
-        <div style="font-size: 11px; color: #8A9DBF; margin-top: 2px;">
-          100.5 MHz [MUSIC] • 102.3 MHz [OAK TALK] • 105.7 MHz [PASSWORD]
         </div>
       </div>
       <button id="radio-quiz-close-btn" class="quiz-btn-active" style="
@@ -290,9 +292,9 @@ export class RadioTowerQuizUI {
     `;
 
     RADIO_TOWER_QUIZ_QUESTIONS.forEach((q, idx) => {
-      const isPassed = idx < this.currentQuestionIdx || this.isCompleted;
-      const isCurrent = idx === this.currentQuestionIdx && !this.isCompleted && !this.isFailed;
-      const isErr = idx === this.currentQuestionIdx && this.isFailed;
+      const isPassed = (!this.isOffering && !this.isDeclined) && (idx < this.currentQuestionIdx || this.isCompleted);
+      const isCurrent = !this.isOffering && !this.isDeclined && idx === this.currentQuestionIdx && !this.isCompleted && !this.isFailed;
+      const isErr = !this.isOffering && !this.isDeclined && idx === this.currentQuestionIdx && this.isFailed;
 
       let bg = '#141E33';
       let border = '1px solid #2A3A5E';
@@ -329,9 +331,66 @@ export class RadioTowerQuizUI {
     });
     card.appendChild(progressPips);
 
-    // 3. Body View: Active Question / Error / Victory
-    if (this.isFailed) {
-      // Failure View
+    // 3. Body View: Offer / Declined / Active Question / Error / Victory
+    if (this.isOffering) {
+      const offerBox = document.createElement('div');
+      offerBox.id = 'radio-quiz-offer-box';
+      offerBox.style.cssText = `
+        background: #141E33;
+        border: 1px solid #2A3A5E;
+        border-radius: 4px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      `;
+      offerBox.innerHTML = `
+        <div style="font-size: 11px; font-weight: 700; color: #2A75D3;">RADIO CARD QUIZ CAMPAIGN</div>
+        <div style="font-size: 14px; font-weight: 700; line-height: 1.6; color: #F6F8F3; min-height: 48px;">
+          ${RADIO_TOWER_QUIZ_TEXT.offer}
+        </div>
+      `;
+      card.appendChild(offerBox);
+      card.appendChild(this.buildYesNoButtons(isMobile, (choice) => this.respondToOffer(choice)));
+    } else if (this.isDeclined) {
+      const declinedCard = document.createElement('div');
+      declinedCard.id = 'radio-quiz-declined-card';
+      declinedCard.style.cssText = `
+        background: #141E33;
+        border: 2px solid #2A3A5E;
+        border-radius: 4px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      `;
+      declinedCard.innerHTML = `
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #F6F8F3; line-height: 1.5;">
+          ${RADIO_TOWER_QUIZ_TEXT.notTakingQuiz}
+        </div>
+        <button id="radio-quiz-decline-ok-btn" class="quiz-btn-active" style="
+          background: #FFD028;
+          color: #070B14;
+          border: 1px solid #070B14;
+          box-shadow: 0 4px 0 0 #070B14;
+          font-family: 'Space Mono', monospace;
+          font-weight: 700;
+          font-size: 13px;
+          padding: 12px;
+          cursor: pointer;
+          min-height: 48px;
+          border-radius: 3px;
+          margin-top: 8px;
+        ">
+          OK [ENTER]
+        </button>
+      `;
+      const okBtn = declinedCard.querySelector('#radio-quiz-decline-ok-btn');
+      okBtn?.addEventListener('click', () => this.close());
+      card.appendChild(declinedCard);
+    } else if (this.isFailed) {
+      // Failure View (original ends the quiz after wrong answer text)
       const failCard = document.createElement('div');
       failCard.id = 'radio-quiz-fail-card';
       failCard.style.cssText = `
@@ -346,13 +405,10 @@ export class RadioTowerQuizUI {
       `;
       failCard.innerHTML = `
         <div style="font-size: 28px;">❌</div>
-        <div style="font-weight: 700; font-size: 16px; color: #EE4238;">
-          BZZT! INCORRECT ANSWER!
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #F6F8F3; line-height: 1.5;">
+          ${RADIO_TOWER_QUIZ_TEXT.wrongAnswer}
         </div>
-        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #F6F8F3; line-height: 1.5;">
-          Oh dear! That wasn't the right answer. Review your Johto Pokémon knowledge and give it another shot!
-        </div>
-        <button id="radio-quiz-retry-btn" class="quiz-btn-active" style="
+        <button id="radio-quiz-fail-ok-btn" class="quiz-btn-active" style="
           background: #FFD028;
           color: #070B14;
           border: 1px solid #070B14;
@@ -366,11 +422,11 @@ export class RadioTowerQuizUI {
           border-radius: 3px;
           margin-top: 8px;
         ">
-          RETRY QUIZ FROM QUESTION 1
+          OK [ENTER]
         </button>
       `;
-      const retryBtn = failCard.querySelector('#radio-quiz-retry-btn');
-      retryBtn?.addEventListener('click', () => this.retryQuiz());
+      const okBtn = failCard.querySelector('#radio-quiz-fail-ok-btn');
+      okBtn?.addEventListener('click', () => this.close());
       card.appendChild(failCard);
     } else if (this.isCompleted) {
       // Victory View
@@ -388,17 +444,17 @@ export class RadioTowerQuizUI {
       `;
       victoryCard.innerHTML = `
         <div style="font-size: 32px;">📻</div>
-        <div style="font-weight: 700; font-size: 16px; color: #48C774;">
-          PERFECT SCORE! 5 / 5 CORRECT!
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: #F6F8F3; line-height: 1.5;">
+          ${RADIO_TOWER_QUIZ_TEXT.youWin}
         </div>
-        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #F6F8F3; line-height: 1.5;">
-          Congratulations! You answered every question accurately! You have been certified as an official Johto Radio listener!
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #48C774; line-height: 1.5;">
+          ${RADIO_TOWER_QUIZ_TEXT.receivedCard(this.playerName)}
         </div>
         <div style="background: #0D1322; border: 1px solid #2A3A5E; padding: 12px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 12px;">
           <img src="./assets/sprites/items/radio_card.png" onerror="this.onerror=null; this.src='./assets/sprites/items/bicycle.png';" style="width: 32px; height: 32px; image-rendering: pixelated;" alt="Radio Card" />
           <div style="text-align: left;">
             <div style="font-weight: 700; font-size: 13px; color: #FFD028;">RADIO CARD</div>
-            <div style="font-size: 11px; color: #8A9DBF;">Installed into Pokégear</div>
+            <div style="font-size: 11px; color: #8A9DBF;">${RADIO_TOWER_QUIZ_TEXT.tuneIn}</div>
           </div>
         </div>
         <button id="radio-quiz-claim-btn" class="quiz-btn-active" style="
@@ -438,82 +494,82 @@ export class RadioTowerQuizUI {
       `;
       questionBox.innerHTML = `
         <div style="display: flex; align-items: center; justify-content: space-between;">
-          <span style="font-size: 11px; font-weight: 700; color: #2A75D3;">QUESTION ${curQ.id} OF 5</span>
-          <span style="font-size: 11px; color: #8A9DBF;">OFFICIAL BROADCAST TEST</span>
+          <span style="font-size: 11px; font-weight: 700; color: #2A75D3;">${curQ.leadIn}</span>
+          <span style="font-size: 11px; color: #8A9DBF;">${curQ.id} / 5</span>
         </div>
         <div style="font-size: 14px; font-weight: 700; line-height: 1.6; color: #F6F8F3; min-height: 48px;">
-          "${curQ.prompt}"
+          ${curQ.prompt}
         </div>
       `;
       card.appendChild(questionBox);
-
-      // Answer Selection Buttons
-      const btnContainer = document.createElement('div');
-      btnContainer.id = 'radio-quiz-answers-container';
-      btnContainer.style.cssText = isMobile
-        ? `
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        `
-        : `
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 14px;
-        `;
-
-      // YES Button
-      const yesBtn = document.createElement('button');
-      yesBtn.id = 'radio-quiz-btn-yes';
-      yesBtn.className = 'quiz-btn-active';
-      const isYesFocused = this.focusedChoice === true;
-      yesBtn.style.cssText = `
-        background: ${isYesFocused ? '#FFD028' : '#141E33'};
-        color: ${isYesFocused ? '#070B14' : '#F6F8F3'};
-        border: 2px solid ${isYesFocused ? '#FFD028' : '#2A3A5E'};
-        box-shadow: 0 4px 0 0 #070B14;
-        font-family: 'Space Mono', monospace;
-        font-weight: 700;
-        font-size: 14px;
-        padding: 14px;
-        cursor: pointer;
-        min-height: 52px;
-        border-radius: 3px;
-        text-align: center;
-      `;
-      yesBtn.innerHTML = `[ YES ] ${isYesFocused ? '◄' : ''}`;
-      yesBtn.addEventListener('click', () => this.submitAnswer(true));
-      btnContainer.appendChild(yesBtn);
-
-      // NO Button
-      const noBtn = document.createElement('button');
-      noBtn.id = 'radio-quiz-btn-no';
-      noBtn.className = 'quiz-btn-active';
-      const isNoFocused = this.focusedChoice === false;
-      noBtn.style.cssText = `
-        background: ${isNoFocused ? '#EE4238' : '#141E33'};
-        color: ${isNoFocused ? '#070B14' : '#EE4238'};
-        border: 2px solid #EE4238;
-        box-shadow: 0 4px 0 0 #070B14;
-        font-family: 'Space Mono', monospace;
-        font-weight: 700;
-        font-size: 14px;
-        padding: 14px;
-        cursor: pointer;
-        min-height: 52px;
-        border-radius: 3px;
-        text-align: center;
-      `;
-      noBtn.innerHTML = `[ NO ] ${isNoFocused ? '◄' : ''}`;
-      noBtn.addEventListener('click', () => this.submitAnswer(false));
-      btnContainer.appendChild(noBtn);
-
-      card.appendChild(btnContainer);
+      card.appendChild(this.buildYesNoButtons(isMobile, (choice) => this.submitAnswer(choice)));
     }
 
     overlay.appendChild(card);
     const host = document.getElementById(this.containerId) || document.body;
     host.appendChild(overlay);
     this.modalElement = overlay;
+  }
+
+  private buildYesNoButtons(isMobile: boolean, onSelect: (choice: boolean) => void): HTMLElement {
+    const btnContainer = document.createElement('div');
+    btnContainer.id = 'radio-quiz-answers-container';
+    btnContainer.style.cssText = isMobile
+      ? `
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      `
+      : `
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      `;
+
+    const yesBtn = document.createElement('button');
+    yesBtn.id = 'radio-quiz-btn-yes';
+    yesBtn.className = 'quiz-btn-active';
+    const isYesFocused = this.focusedChoice === true;
+    yesBtn.style.cssText = `
+      background: ${isYesFocused ? '#FFD028' : '#141E33'};
+      color: ${isYesFocused ? '#070B14' : '#F6F8F3'};
+      border: 2px solid ${isYesFocused ? '#FFD028' : '#2A3A5E'};
+      box-shadow: 0 4px 0 0 #070B14;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 14px;
+      cursor: pointer;
+      min-height: 52px;
+      border-radius: 3px;
+      text-align: center;
+    `;
+    yesBtn.innerHTML = `[ YES ] ${isYesFocused ? '◄' : ''}`;
+    yesBtn.addEventListener('click', () => onSelect(true));
+    btnContainer.appendChild(yesBtn);
+
+    const noBtn = document.createElement('button');
+    noBtn.id = 'radio-quiz-btn-no';
+    noBtn.className = 'quiz-btn-active';
+    const isNoFocused = this.focusedChoice === false;
+    noBtn.style.cssText = `
+      background: ${isNoFocused ? '#EE4238' : '#141E33'};
+      color: ${isNoFocused ? '#070B14' : '#EE4238'};
+      border: 2px solid #EE4238;
+      box-shadow: 0 4px 0 0 #070B14;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 14px;
+      cursor: pointer;
+      min-height: 52px;
+      border-radius: 3px;
+      text-align: center;
+    `;
+    noBtn.innerHTML = `[ NO ] ${isNoFocused ? '◄' : ''}`;
+    noBtn.addEventListener('click', () => onSelect(false));
+    btnContainer.appendChild(noBtn);
+
+    return btnContainer;
   }
 }

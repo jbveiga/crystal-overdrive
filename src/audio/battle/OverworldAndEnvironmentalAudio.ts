@@ -28,7 +28,9 @@ export type OverworldSoundCue =
   | 'LEVEL_UP'
   | 'STADIUM_APPLAUSE'
   | 'FANFARE'
-  | 'POISON';
+  | 'POISON'
+  | 'ELEVATOR_END'
+  | 'WRONG';
 
 export interface AudioHelperContext {
   getContext: () => AudioContext | null;
@@ -446,6 +448,51 @@ export function playOverworldSound(type: OverworldSoundCue, helper: AudioHelperC
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.11);
+  } else if (type === 'ELEVATOR_END') {
+    // Original Crystal Sfx_ElevatorEnd_Ch5 (scripts/pokecrystal_raw/audio__sfx.asm):
+    // Square 1840 (~630 Hz) ding, then 1792 (512 Hz) dong with stepped decay.
+    const frameSec = 1 / 60;
+    const notes = [
+      { f: 131072 / (2048 - 1840), t: 0, d: 23 * frameSec, vol: 0.09 },
+      { f: 131072 / (2048 - 1792), t: 23 * frameSec, d: 60 * frameSec, vol: 0.09 },
+    ];
+    for (const n of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      helper.bindAutoDisconnect(osc, gain);
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(n.vol, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d);
+    }
+  } else if (type === 'WRONG') {
+    // Original Crystal Sfx_Wrong_Ch5/Ch6 (scripts/pokecrystal_raw/audio__sfx.asm):
+    // Two dissonant low square bursts (1280 -> ~171 Hz, 1025 -> ~128 Hz).
+    const frameSec = 1 / 60;
+    const bursts = [
+      { t: 0, d: 4 * frameSec },
+      { t: 8 * frameSec, d: 15 * frameSec },
+    ];
+    const freqs = [131072 / (2048 - 1280), 131072 / (2048 - 1025)];
+    for (const b of bursts) {
+      for (const f of freqs) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        helper.bindAutoDisconnect(osc, gain);
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(f, now + b.t);
+        gain.gain.setValueAtTime(0.07, now + b.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + b.t + b.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + b.t);
+        osc.stop(now + b.t + b.d);
+      }
+    }
   }
 }
 
