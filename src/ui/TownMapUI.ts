@@ -397,7 +397,7 @@ export class TownMapUI {
           cursor: pointer;
           flex-shrink: 0;
         ">
-          ${this.onCloseReturn ? '← BACK TO MENU [ESC]' : '✕ CLOSE [ESC]'}
+          ${this.onCloseReturn ? '← BACK TO MENU' : '✕ CLOSE'}<span class="keyboard-hint"> [ESC]</span>
         </button>
       </div>
 

@@ -109,6 +109,11 @@ export function injectTownMapStyles(): void {
     }
     .town-map-node.dimmed { opacity: 0.22 !important; filter: grayscale(0.8) !important; }
 
+    /* Never larger than the screen (browser zoom after opening, short windows): the close button stays reachable */
+    #town-map-card { max-width: 100vw !important; max-height: 100dvh !important; }
+    #town-map-header { flex-shrink: 0 !important; }
+    #town-map-close-btn { min-height: 40px; white-space: nowrap; }
+
     /* Responsive Mobile Viewport Adaptations (< 768px Full-Width Architecture) */
     @media (max-width: 768px) {
       #town-map-modal { padding: 0 !important; }

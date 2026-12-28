@@ -330,8 +330,8 @@ export class BattleMoveMenuAndForgetModal {
           </div>
           <span style="display: flex; align-items: center;">${categorySvg}</span>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 6px; gap: 6px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; width: 100%; margin-top: 6px; gap: 4px 6px;">
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0;">
             <span style="font-size: 10px; font-weight: 800; background: ${typeColor}; color: white; padding: 2px 6px; border-radius: 4px;">${moveData.type.toUpperCase()}</span>
             <span style="font-size: 11px; font-weight: 700; color: ${isOutOfPp ? '#ef4444' : '#cbd5e1'};">PP ${moveSlot.currentPp}/${moveSlot.maxPp}</span>
             <span class="move-pwr-acc" style="font-size: 10px; font-weight: 700; color: #94a3b8;">PWR ${pwrStr}</span>

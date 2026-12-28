@@ -414,19 +414,19 @@ export class BoxManagementUI {
         padding: 0 14px;
         flex-shrink: 0;
       ">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 16px;">💻</span>
-          <span id="box-management-title" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028;">
+        <div id="box-header-left" style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto;">
+          <span style="font-size: 16px; flex-shrink: 0;">💻</span>
+          <span id="box-management-title" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;">
             BILL'S PC
           </span>
-          <div style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">
+          <div class="nk-pc-linked" style="display: flex; align-items: center; gap: 6px; margin-left: 6px; white-space: nowrap;">
             <span class="nk-pulse-dot"></span>
             <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #48C774; letter-spacing: 0.5px;">SYSTEM LINKED</span>
           </div>
         </div>
 
-        <button id="box-close-btn" class="nk-btn" style="padding: 6px 12px; height: 30px;">
-          ✕ LOG OFF [ESC]
+        <button id="box-close-btn" class="nk-btn" style="padding: 6px 12px; height: 30px; white-space: nowrap; flex-shrink: 0;">
+          ✕ LOG OFF<span class="keyboard-hint"> [ESC]</span>
         </button>
       </div>
 

@@ -78,8 +78,6 @@ export function injectKeyframeStyles(): void {
       max-width: 100% !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      white-space: nowrap !important;
     }
     .battle-move-btn > div {
       min-width: 0 !important;
@@ -87,9 +85,9 @@ export function injectKeyframeStyles(): void {
     }
     .battle-move-btn .move-btn-name {
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
     }
     #battle-message-box.full-width-dialogue {
       width: 100% !important;
@@ -115,33 +113,24 @@ export function injectKeyframeStyles(): void {
         font-size: 15px !important;
       }
     }
+    /* Narrow phones: compact speed pill so it never overlaps the foe card, and the floating BUG button
+       gives way to the LOG button while the battle HUD is on screen */
+    @media (max-width: 500px) {
+      #battle-speed-btn { padding: 5px 8px !important; font-size: 11px !important; white-space: nowrap; }
+      #enemy-card, #player-card { width: calc(100vw - 140px) !important; max-width: 250px !important; }
+    }
+    @media (max-width: 768px) {
+      body:has(#battle-hud-root[style*="display: flex"]) #github-report-issue-btn {
+        display: none !important;
+        pointer-events: none !important;
+      }
+    }
     @media (orientation: portrait) {
-      #enemy-card, #player-card {
-        width: calc(100vw - 120px) !important;
-        max-width: 270px !important;
-        min-width: unset !important;
-        padding: 8px 14px !important;
-        font-size: 14px !important;
-      }
-      #battle-speed-btn {
-        padding: 6px 12px !important;
-        font-size: 12px !important;
-      }
-      #battle-bottom-panel {
-        max-height: 48dvh !important;
-        min-height: unset !important;
-        padding: 10px 12px max(10px, env(safe-area-inset-bottom, 12px)) 12px !important;
-        box-sizing: border-box !important;
-      }
-      #battle-fight-menu {
-        max-height: 48dvh !important;
-        overflow-y: auto !important;
-        box-sizing: border-box !important;
-        padding-bottom: env(safe-area-inset-bottom, 8px) !important;
-      }
-      #battle-action-menu {
-        width: 100% !important;
-      }
+      #enemy-card, #player-card { width: calc(100vw - 120px) !important; max-width: 270px !important; min-width: unset !important; padding: 8px 14px !important; font-size: 14px !important; }
+      #battle-speed-btn { padding: 6px 12px !important; font-size: 12px !important; }
+      #battle-bottom-panel { max-height: 48dvh !important; min-height: unset !important; padding: 10px 12px max(10px, env(safe-area-inset-bottom, 12px)) 12px !important; box-sizing: border-box !important; }
+      #battle-fight-menu { max-height: 48dvh !important; overflow-y: auto !important; box-sizing: border-box !important; padding-bottom: env(safe-area-inset-bottom, 8px) !important; }
+      #battle-action-menu { width: 100% !important; }
     }
     @media (orientation: landscape) and (max-height: 520px) {
       #enemy-card, #player-card {

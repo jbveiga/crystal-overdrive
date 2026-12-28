@@ -170,6 +170,8 @@ export function injectBoxNeoKantoStyles(): void {
       #storage-box-section.nk-mobile-hidden { display: none !important; }
       #party-section { display: flex !important; flex-direction: column !important; }
       #party-section.nk-mobile-hidden { display: none !important; }
+      .nk-pc-linked { display: none !important; }
+      #box-close-btn { min-height: 44px !important; }
       .box-slot { min-height: 52px !important; }
       .party-slot { min-height: 48px !important; }
       #inspector-section { flex-direction: column !important; height: auto !important; min-height: 120px !important; }
