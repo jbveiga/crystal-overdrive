@@ -480,6 +480,8 @@ async function runPryceToClairStages(ctx) {
   // ─── Stage 62: Dragon's Den + Dragon Shrine -> Rising Badge & TM24 ─────────
   await runStage("Dragon's Den and Shrine: Surf to the Elder, earn the Rising Badge and TM24", async () => {
     if ((await savedBadges()).includes('rising')) return;
+    // Classic mode: a party Pokémon must know Whirlpool (HM06 is already in the bag via the Rocket Hideout).
+    await teachFieldMove(ctx, ctx.url, { moveId: 'whirlpool', currentPp: 15, maxPp: 15 }, 'return', 'resume-whirlpool');
     await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
     if ((await here()) === 'blackthorn_gym_1f') {
       await syncBlackthornBridgesFromFlags();
