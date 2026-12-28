@@ -406,6 +406,13 @@ async function main() {
         for (const t of learnedBlocked) blocked.add(t);
         const pathDirs = findPath(map, s.x, s.y, goalFn, blocked, { allowWarpKeys });
         if (!pathDirs || pathDirs.length === 0) {
+          if (learnedBlocked.size > 0) {
+            // Learned tiles are guesses from bounced steps (a trainer's sight line or a moving NPC can cause one);
+            // if they leave no way through, forget them before giving up (FastShip1F: the only access tile of a cabin door).
+            learnedBlocked.clear();
+            noPathRetries = 0;
+            continue;
+          }
           if (noPathRetries < 5) {
             noPathRetries += 1;
             await page.waitForTimeout(450);
