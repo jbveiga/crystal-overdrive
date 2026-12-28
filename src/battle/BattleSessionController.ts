@@ -238,6 +238,7 @@ export class BattleSessionController {
                 isSpeciesRegistered: caughtSpeciesIds.has(opponentPokemon.speciesId),
                 isFishing: Boolean(options.isFishing),
                 targetWeightKg: PokemonFactory.getWeightKg(opponentPokemon.speciesId),
+                targetWeightTenthsLb: PokemonFactory.getWeightTenthsLb(opponentPokemon.speciesId),
               },
             });
             await playTurnEventsAndFinishCheck(result);

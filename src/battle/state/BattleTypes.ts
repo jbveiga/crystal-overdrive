@@ -35,7 +35,7 @@ export interface BattleAction {
   partnerTargetSlot?: 0 | 1;
   ballId?: PokeballId;
   /** World state the ball bonuses depend on, supplied by the battle session on a throw. */
-  catchContext?: Pick<CatchContext, 'isNight' | 'isCave' | 'isSpeciesRegistered' | 'isFishing' | 'targetWeightKg'>;
+  catchContext?: Pick<CatchContext, 'isNight' | 'isCave' | 'isSpeciesRegistered' | 'isFishing' | 'targetWeightKg' | 'targetWeightTenthsLb'>;
   switchPokemon?: PokemonInstance;
   /** Optional chosen target Pokémon when executing Baton Pass. */
   batonPassTarget?: PokemonInstance;

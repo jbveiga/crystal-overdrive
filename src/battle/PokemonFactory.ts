@@ -23,6 +23,7 @@ import { genderFromSeed } from '../core/gender';
 import { oddEggGender } from '../core/fixedDvs';
 import { calcMonStats } from '../core/stats';
 import { LEVEL_UP_MOVES } from './levelUpMoves.generated';
+import { DEX_WEIGHT_TENTHS_LB } from './dexWeights.generated';
 import {
   type PartyExpAward,
   LEVEL_CAPS_BY_BADGE,
@@ -92,6 +93,12 @@ export class PokemonFactory {
   /** Species weight in kg from Showdown Dex data; undefined for an unknown species. */
   public static getWeightKg(speciesId: string): number | undefined {
     return Dex.species.get(speciesId).weightkg || undefined;
+  }
+
+  /** Gen 2 Pokédex weight in tenths of a pound from pokecrystal dex_entries; undefined if not in table. */
+  public static getWeightTenthsLb(speciesId: string): number | undefined {
+    const normalized = speciesId.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return DEX_WEIGHT_TENTHS_LB[normalized];
   }
 
   public static formatSpeciesName(speciesId: string, fallbackName?: string): string {

@@ -2,6 +2,17 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Heavy Ball weight table & `HeavyBallMultiplier` parity (`engine__items__item_effects.asm`), 2026-12-28
+- **Fixed:**
+  - Added `scripts/build-dex-weights.cjs` and generated `src/battle/dexWeights.generated.ts` (`DEX_WEIGHT_TENTHS_LB`, all 251 Gen 1–2 species in tenths of a pound from `scripts/pokecrystal_raw/data__pokemon__dex_entries__*.asm`).
+  - Added `CatchCalculator.getHeavyBallModifierFromTenthsLb` implementing the exact 16-bit shift-and-subtract math (`hl = w >> 1; bc = hl >> 4; hl -= bc; bc >>= 1; hl -= bc; c = (hl >> 8) & 0xff`) and byte thresholds (`c < 4 -> -20`, `< 8 -> 0`, `< 12 -> +20`, `< 16 -> +30`, else `+40`).
+  - Wired `PokemonFactory.getWeightTenthsLb`, `CatchContext.targetWeightTenthsLb`, and `BattleSessionController` so live Heavy Ball throws use `DEX_WEIGHT_TENTHS_LB` and `getHeavyBallModifierFromTenthsLb` (falling back to legacy `getHeavyBallModifier(weightKg)` only for species not in the 251 table).
+  - Updated `tests/battle/ballCatchContext.test.ts` (under written exception) and added `tests/battle/heavyBallWeightsParity.test.ts` (4 tests, 82 ms).
+  - Species whose tier changed from legacy `weightkg` thresholds (`100/200/300` without `+40`): `venusaur` (`0 -> -20`), `meganium` (`0 -> -20`), `tyranitar` (`+20 -> 0`), `golem` (`+30 -> +20`), `snorlax` (`+30 -> +40`).
+- **Still open:**
+  - Legacy `CatchCalculator.getHeavyBallModifier(weightKg)` was left intact because `tests/battle/ballCatchFormulasParity.test.ts:354-377` and `tests/battle/criticalHitStagesParity.test.ts:221-240` pin the old `weightkg` diffs against it without a written test exception. Remove or update those two pins if you want `getHeavyBallModifier` updated or removed too.
+  - Live browser check of throwing a Heavy Ball in battle was not run here (no servers/smoke allowed).
+
 ## Rare Candy (`RareCandyEffect`, `engine__items__item_effects.asm:1277`), 2026-12-28
 - **Fixed:**
   - `src/ui/bag/BagFieldItems.ts` (`useRareCandy`): now raises level strictly by `+1`, sets `exp = level^3` / `nextLevelExp = (level + 1)^3`, recalculates stats via `recalculateMonStats(target)`, adds exact `newMaxHp - oldMaxHp` to `currentHp` (no `Math.max(1, ...)` clamp; fainted Pokémon are allowed and revived when gain > 0, staying at 0 HP if gain is 0, status untouched), shows all 6 recalculated stats in feedback, and uses the exact original refusal texts (`"That can't be used on an EGG."` and `"It won't have any effect."` at level 100).
