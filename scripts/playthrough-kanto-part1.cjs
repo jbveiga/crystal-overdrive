@@ -172,7 +172,7 @@ async function runKantoPart1Stages(ctx) {
     try {
       if ((await here()) === 'olivine_port') {
         // After Hall of Fame, stepping onto (7,15) triggers OlivinePortWalkUpToShipScript (maps__OlivinePort.asm:74).
-        await walkTo('olivine_port', 7, 15);
+        await walkTo('olivine_port', (x, y) => x === 7 && y === 15, { label: 'boarding tile (7,15)' });
         for (let i = 0; i < 60 && (await here()) === 'olivine_port'; i++) {
           await clearModalsAndBattles(20);
           if ((await here()) !== 'olivine_port') break;
