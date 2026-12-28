@@ -69,6 +69,15 @@ function loadMap(mapId) {
   return data;
 }
 
+const itemData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'data', 'overworld_items.json'), 'utf8'));
+/** Solid objects the BFS must route around: uncollected item balls (per the game's own save) and fruit trees. */
+function solidObjectTiles(mapId, collected) {
+  const out = [];
+  for (const b of itemData.itemBalls) if (b.mapId === mapId && !collected.has(b.eventFlag)) out.push(`${b.x},${b.y}`);
+  for (const t of itemData.fruitTrees) if (t.mapId === mapId) out.push(`${t.x},${t.y}`);
+  return out;
+}
+
 function arg(name, fallback) {
   const at = process.argv.indexOf(name);
   return at >= 0 ? path.resolve(process.argv[at + 1]) : fallback;
@@ -358,6 +367,7 @@ async function main() {
       const walkDeadline = activeStageDeadline ? Math.min(Date.now() + walkTimeoutMs, activeStageDeadline) : Date.now() + walkTimeoutMs;
       let stuckCount = 0;
       let noPathRetries = 0;
+      const learnedBlocked = new Set(); // tiles a real step bounced off (objects the lists above do not know about)
       for (let step = 0; step < maxSteps; step++) {
         checkDeadline(walkDeadline, `walkTo(${mapId} -> ${label})`);
         await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
@@ -387,6 +397,11 @@ async function main() {
 
         const map = loadMap(mapId);
         const blocked = new Set(s.npcs.map((n) => `${n.x},${n.y}`));
+        const collected = new Set(await page.evaluate(() => {
+          try { return JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').collectedItems || []; } catch { return []; }
+        }));
+        for (const t of solidObjectTiles(mapId, collected)) blocked.add(t);
+        for (const t of learnedBlocked) blocked.add(t);
         const pathDirs = findPath(map, s.x, s.y, goalFn, blocked, { allowWarpKeys });
         if (!pathDirs || pathDirs.length === 0) {
           if (noPathRetries < 5) {
@@ -411,6 +426,11 @@ async function main() {
         if (!moved) {
           stuckCount += 1;
           await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
+          if (stuckCount === 2) {
+            // Two failed steps in a row: something solid is there. Remember it and re-plan around it.
+            learnedBlocked.add(`${s.x + (nextDir === 'LEFT' ? -1 : nextDir === 'RIGHT' ? 1 : 0)},${s.y + (nextDir === 'UP' ? -1 : nextDir === 'DOWN' ? 1 : 0)}`);
+            noPathRetries = 0;
+          }
           if (stuckCount >= 6) {
             const after = await readDebug(page);
             throw new Error(`stuck trying to step ${nextDir} on ${mapId} from (${s.x},${s.y}) toward ${label}; now at (${after?.x},${after?.y}) map=${after?.mapId}`);
