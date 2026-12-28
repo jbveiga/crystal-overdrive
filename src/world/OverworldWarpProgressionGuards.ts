@@ -199,7 +199,11 @@ export function evaluateWarpProgressionGuards(
 
     // Elite Four Chambers, Hall of Fame & Tin Tower Progression Gating
     const e4Rooms = ['wills_room', 'kogas_room', 'brunos_room', 'karens_room', 'lances_room'];
-    if (e4Rooms.includes(currentM.id) && (warp.targetMapId === 'indigo_plateau_poke_center' || (e4Rooms.includes(warp.targetMapId) && e4Rooms.indexOf(warp.targetMapId) < e4Rooms.indexOf(currentM.id)))) {
+    if (
+      !storyFlags.has('hall_of_fame_inducted') &&
+      e4Rooms.includes(currentM.id) &&
+      (warp.targetMapId === 'indigo_plateau_poke_center' || (e4Rooms.includes(warp.targetMapId) && e4Rooms.indexOf(warp.targetMapId) < e4Rooms.indexOf(currentM.id)))
+    ) {
       player.isMoving = false; player.progress = 0; setCutsceneLocked(false);
       BattleAudio.playMenuSound('CANCEL');
       overworldHUD.openDialogue(['The door is sealed shut! You cannot turn back until the trial is complete!'], '🔒 SEALED DOOR');

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import { HALL_OF_FAME_RETURN_MAPS, SaveStateReconciler } from '../../src/core/SaveStateReconciler';
+import { evaluateWarpProgressionGuards } from '../../src/world/OverworldWarpProgressionGuards';
 import { createNpcsByMap } from '../../src/world/npcData';
 import {
   handleIndigoTeleportGramps,
@@ -488,5 +490,147 @@ describe('TICKET-WORLD-INDIGO-PLATEAU-ELITE-FOUR-03: Indigo Plateau, Elite Four 
 
     handleHallOfFameEvent(lanceNpc, hofMap, ctx);
     expect(dialogue[0]).toContain('Welcome back, CHAMPION!');
+  });
+
+  it('21. Post-Hall-of-Fame Continue redirects every Elite Four chamber and Hall of Fame to New Bark Town (13, 6)', () => {
+    const rooms = Array.from(HALL_OF_FAME_RETURN_MAPS);
+    expect(rooms).toEqual([
+      'wills_room',
+      'kogas_room',
+      'brunos_room',
+      'karens_room',
+      'lances_room',
+      'hall_of_fame',
+    ]);
+    for (const roomId of rooms) {
+      const fakeMap = { id: roomId };
+      const homeMap = { id: 'new_bark_town' };
+      const mm = {
+        getMap: (id: string) => (id === 'new_bark_town' ? homeMap : id === roomId ? fakeMap : null),
+        setCurrentMap: (id: string) => (id === 'new_bark_town' ? homeMap : fakeMap),
+        isWalkable: () => true,
+      };
+      const player = { x: 5, y: 23, targetX: 5, targetY: 23, renderX: 5, renderY: 23 };
+      const inducted = SaveStateReconciler.resolveBootInitialMap(
+        mm,
+        player,
+        roomId,
+        5,
+        23,
+        [],
+        new Set(['hall_of_fame_inducted'])
+      );
+      expect(inducted.initialMapId).toBe('new_bark_town');
+      expect(inducted.initialPlayerX).toBe(13);
+      expect(inducted.initialPlayerY).toBe(6);
+      expect(player.x).toBe(13);
+      expect(player.y).toBe(6);
+
+      const uninductedPlayer = { x: 5, y: 10, targetX: 5, targetY: 10, renderX: 5, renderY: 10 };
+      const active = SaveStateReconciler.resolveBootInitialMap(
+        mm,
+        uninductedPlayer,
+        roomId,
+        5,
+        10,
+        [],
+        new Set()
+      );
+      expect(active.initialMapId).toBe(roomId);
+      expect(active.initialPlayerX).toBe(5);
+      expect(active.initialPlayerY).toBe(10);
+    }
+  });
+
+  it('22. South exit doors and retreat warps unlock in all 5 Elite Four rooms once hall_of_fame_inducted is set', () => {
+    const chambers = [
+      { map: willsMap, exit: { x: 5, y: 17 }, prev: 'indigo_plateau_poke_center' },
+      { map: kogasMap, exit: { x: 4, y: 17 }, prev: 'wills_room' },
+      { map: brunosMap, exit: { x: 5, y: 17 }, prev: 'kogas_room' },
+      { map: karensMap, exit: { x: 4, y: 17 }, prev: 'brunos_room' },
+      { map: lancesMap, exit: { x: 5, y: 23 }, prev: 'karens_room' },
+    ];
+    for (const { map, exit, prev } of chambers) {
+      const inductedFlags = new Set([
+        'hall_of_fame_inducted',
+        'victory_road_rival_defeated',
+        'will_defeated',
+        'koga_defeated',
+        'bruno_defeated',
+        'karen_defeated',
+        'champion_defeated',
+      ]);
+      const stepCtx: any = {
+        player: { x: exit.x, y: exit.y, isMoving: true, progress: 0 },
+        storyFlags: inductedFlags,
+        openDialogue: vi.fn(),
+        setCutsceneLocked: vi.fn(),
+      };
+      expect(handleEliteFourStep(exit, map, stepCtx)).toBe(false);
+
+      const guardCtx: any = {
+        player: { x: exit.x, y: exit.y, isMoving: true, progress: 0 },
+        storyFlags: inductedFlags,
+        inventory: { badges: ['zephyr', 'hive', 'plain', 'fog', 'storm', 'mineral', 'glacier', 'rising'] },
+        overworldHUD: { openDialogue: vi.fn() },
+        setCutsceneLocked: vi.fn(),
+      };
+      const warp: any = { x: exit.x, y: exit.y, targetMapId: prev, targetX: 4, targetY: 2 };
+      expect(evaluateWarpProgressionGuards(guardCtx, map, warp)).toBe(false);
+    }
+  });
+
+  it('23. Hall of Fame induction saves after executeWarpTransition resolves to New Bark Town', async () => {
+    const lanceNpc = { ...npcs.hall_of_fame[0] };
+    const callOrder: string[] = [];
+    let resolveWarp!: () => void;
+    const warpPromise = new Promise<void>((resolve) => {
+      resolveWarp = resolve;
+    });
+    const ctx: any = {
+      storyFlags: new Set<string>(),
+      inventory: { keyItems: [] },
+      playerParty: [{ speciesId: 'typhlosion', level: 55, nickname: 'BLAZE' }],
+      openDialogue: vi.fn((_p, _s, onComplete) => onComplete?.()),
+      missionManager: { checkStoryFlags: vi.fn(), completeMission: vi.fn() },
+      showToast: vi.fn(),
+      healPlayerParty: vi.fn(() => callOrder.push('heal')),
+      saveCurrentGame: vi.fn(() => callOrder.push('save')),
+      executeWarpTransition: vi.fn((warp) => {
+        callOrder.push(`warp:${warp.targetMapId}@${warp.targetX},${warp.targetY}`);
+        return warpPromise;
+      }),
+    };
+
+    handleHallOfFameEvent(lanceNpc, hofMap, ctx);
+    expect(callOrder).toEqual(['heal', 'warp:new_bark_town@13,6']);
+    resolveWarp();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(callOrder).toEqual(['heal', 'warp:new_bark_town@13,6', 'save']);
+  });
+
+  it('24. Real after-hall-of-fame.save.json (if present) boots home in New Bark Town (13, 6)', () => {
+    const savePath = path.join(root, 'test-results', 'playthrough', 'after-hall-of-fame.save.json');
+    if (!fs.existsSync(savePath)) return;
+    const save = JSON.parse(fs.readFileSync(savePath, 'utf8'));
+    const mm = {
+      getMap: (id: string) => ({ id }),
+      setCurrentMap: (id: string) => ({ id }),
+      isWalkable: () => true,
+    };
+    const player = { x: save.player.x, y: save.player.y, targetX: save.player.x, targetY: save.player.y, renderX: save.player.x, renderY: save.player.y };
+    const result = SaveStateReconciler.resolveBootInitialMap(
+      mm,
+      player,
+      save.player.mapId,
+      save.player.x,
+      save.player.y,
+      [],
+      new Set(save.storyFlags)
+    );
+    expect(result.initialMapId).toBe('new_bark_town');
+    expect(result.initialPlayerX).toBe(13);
+    expect(result.initialPlayerY).toBe(6);
   });
 });

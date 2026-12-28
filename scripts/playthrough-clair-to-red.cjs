@@ -293,6 +293,15 @@ async function runClairToLeagueStages(ctx) {
     await talkToNpc('hall_of_fame', 'hall_of_fame_lance', { maxBattleSteps: 200 });
     await clearModalsAndBattles(200);
     await needFlag('hall_of_fame_inducted', 'after the Hall of Fame ceremony');
+    // Original Continue after Hall of Fame spawns home in New Bark Town (intro_menu.asm: SPAWN_NEW_BARK).
+    const homeEnd = Date.now() + 20_000;
+    while ((await here()) !== 'new_bark_town' && Date.now() < homeEnd) {
+      await clearModalsAndBattles(40);
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if ((await here()) !== 'new_bark_town') {
+      throw new Error(`expected new_bark_town after Hall of Fame induction, got ${await here()}`);
+    }
     await shot('71b-hall-of-fame.png');
     await ctx.saveProgress('after-hall-of-fame.save.json');
   }, log, { timeoutMs: 120_000, recover });
