@@ -137,7 +137,6 @@ const ALLOW_LIST: Record<string, string> = {
   'bills_house:BillsGrandpa:LEAF_STONE': 'Conditional show-a-mon sequence (OPEN_ITEMS.md)',
   'bills_house:BillsGrandpa:FIRE_STONE': 'Conditional show-a-mon sequence (OPEN_ITEMS.md)',
   'bills_house:BillsGrandpa:THUNDERSTONE': 'Conditional show-a-mon sequence (OPEN_ITEMS.md)',
-  'dragons_den_b1f:DragonsDenB1FDragonFangScript:DRAGON_FANG': 'GS leftover scripted item ball (OPEN_ITEMS.md)',
   'goldenrod_poke_center:GoldenrodPokecenter1FPokefanF:EON_MAIL': 'Eon Mail trade script (OPEN_ITEMS.md)',
   'goldenrod_poke_center:GoldenrodPokecenter1FPokefanF:REVIVE': 'Eon Mail trade reward (OPEN_ITEMS.md)',
   'mahogany_town:RageCandyBarMerchantScript:RAGECANDYBAR': 'Paid merchant script (OPEN_ITEMS.md)',

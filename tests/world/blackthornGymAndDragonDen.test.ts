@@ -17,6 +17,9 @@ import { isNpcActiveForStoryFlags } from '../../src/world/npcs/npcShared';
 import { createMahoganyToIndigoNpcs } from '../../src/world/npcs/mahoganyToIndigoNpcs';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import { ModernHMHandler } from '../../src/world/ModernHMHandler';
+import { OverworldItemManager } from '../../src/world/OverworldItemManager';
+import { OverworldTrainerSightAndTourController } from '../../src/world/OverworldTrainerSightAndTourController';
+import { handleOverworldItemsAndHMObstacles } from '../../src/world/interactions/FieldCutRockAndWaterDispatcher';
 import type { NpcInteractionContext } from '../../src/types/gameContext';
 
 describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & Dragon Shrine Trial', () => {
@@ -253,11 +256,83 @@ describe('TICKET-BATTLE-BLACKTHORN-GYM-CLAIR-01: Blackthorn Gym, Leader Clair & 
       const denItems = itemsData.byMap['dragons_den_b1f'];
       expect(denItems).toBeDefined();
       expect(denItems.itemBalls.map((b: any) => b.itemId)).toEqual(
-        expect.arrayContaining(['calcium', 'max_elixer'])
+        expect.arrayContaining(['calcium', 'max_elixer', 'dragon_fang'])
       );
       expect(denItems.hiddenItems.map((h: any) => h.itemId)).toEqual(
         expect.arrayContaining(['revive', 'max_potion', 'max_elixer'])
       );
+    });
+
+    it('picks up the Dragon Fang item ball at (35,16) on walkable real map data, persists across save/load, and does not respawn', () => {
+      const denMap = JSON.parse(
+        fs.readFileSync(path.join(mapsDir, 'dragons_den_b1f.json'), 'utf8')
+      ) as MapData;
+
+      // Original pokecrystal maps__DragonsDenB1F.asm:424 places the Dragon Fang ball at (35,16)
+      expect(denMap.collisionGrid[16 * denMap.width + 35]).toBe(0);
+      expect(denMap.collisionGrid[16 * denMap.width + 34]).toBe(0);
+
+      const itemManager = new OverworldItemManager();
+      const storyFlags = new Set<string>();
+      const inventory = { balls: {}, items: {}, berries: {}, tms: [], money: 0, badges: [] };
+      const removedFlags: string[] = [];
+      let dialoguePages: string[] = [];
+      let savedSnapshot: { flags: string[]; collected: string[]; items: Record<string, number> } | null = null;
+
+      const ctx = {
+        overworldItemManager: itemManager,
+        storyFlags,
+        playerName: 'GOLD',
+        player: { x: 34, y: 16, direction: 'RIGHT' },
+        addOverworldItemToInventory: (id: string) =>
+          OverworldTrainerSightAndTourController.addOverworldItemToInventory(
+            id,
+            inventory,
+            storyFlags,
+            { checkStoryFlags: () => {} } as any
+          ),
+        removeItemBall: (flag: string) => removedFlags.push(flag),
+        openDialogue: (pages: string[], _speaker?: string, onClose?: () => void) => {
+          dialoguePages = pages;
+          onClose?.();
+        },
+        saveCurrentGame: () => {
+          savedSnapshot = {
+            flags: [...storyFlags],
+            collected: itemManager.getCollectedFlags(),
+            items: { ...(inventory.items as Record<string, number>) },
+          };
+        },
+        showToast: () => {},
+      } as any;
+
+      // Before pickup: visible on map
+      expect(itemManager.getActiveItemBalls('dragons_den_b1f', storyFlags).some(
+        (b) => b.x === 35 && b.y === 16 && b.itemId === 'dragon_fang' && b.eventFlag === 'EVENT_DRAGONS_DEN_B1F_DRAGON_FANG'
+      )).toBe(true);
+
+      // Player faces (35,16) from (34,16) and interacts
+      const pickedUp = handleOverworldItemsAndHMObstacles(ctx, denMap, 35, 16);
+      expect(pickedUp).toBe(true);
+      expect(dialoguePages.join(' ')).toContain('DRAGON FANG');
+      expect(dialoguePages.join(' ')).toContain('ITEMS POCKET');
+      expect(inventory.items).toEqual({ 'dragon-fang': 1 });
+      expect(removedFlags).toEqual(['EVENT_DRAGONS_DEN_B1F_DRAGON_FANG']);
+      expect(storyFlags.has('EVENT_DRAGONS_DEN_B1F_DRAGON_FANG')).toBe(true);
+      expect(savedSnapshot).not.toBeNull();
+
+      // Cannot pick up again immediately
+      const secondAttempt = handleOverworldItemsAndHMObstacles(ctx, denMap, 35, 16);
+      expect(secondAttempt).toBe(false);
+      expect(inventory.items).toEqual({ 'dragon-fang': 1 });
+
+      // After simulated save/load: stays gone
+      const reloadedManager = new OverworldItemManager(undefined, savedSnapshot!.collected);
+      const reloadedFlags = new Set(savedSnapshot!.flags);
+      expect(reloadedManager.getActiveItemBalls('dragons_den_b1f', reloadedFlags).some(
+        (b) => b.eventFlag === 'EVENT_DRAGONS_DEN_B1F_DRAGON_FANG'
+      )).toBe(false);
+      expect(reloadedManager.checkItemBall('dragons_den_b1f', 35, 16, reloadedFlags)).toBeNull();
     });
   });
 

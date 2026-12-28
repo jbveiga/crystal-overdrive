@@ -234,6 +234,35 @@ function main() {
       ensureMapEntry(mapId, region).itemBalls.push(entry);
     }
 
+    // 1b. Scripted Item Balls (e.g. DragonsDenB1FDragonFangScript: GS leftover OBJECTTYPE_SCRIPT ball with giveitem)
+    const scriptedBallRegex =
+      /object_event\s+(\d+),\s*(\d+),\s*SPRITE_POKE_BALL,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*OBJECTTYPE_SCRIPT,\s*[^,]+,\s*([A-Za-z0-9_]+),\s*([A-Za-z0-9_]+)/g;
+    while ((match = scriptedBallRegex.exec(content)) !== null) {
+      const [_, xStr, yStr, label, eventFlag] = match;
+      const scriptMatch = content.match(new RegExp(`^${label}:\\s*\\r?\\n([\\s\\S]*?)(?=\\r?\\n[A-Za-z0-9_]+:)`, 'm'));
+      if (!scriptMatch) continue;
+      const giveMatch = scriptMatch[1].match(/^\s*(?:verbosegiveitem|giveitem)\s+([A-Z0-9_]+)/m);
+      if (!giveMatch) continue;
+
+      const x = parseInt(xStr, 10);
+      const y = parseInt(yStr, 10);
+      const itemId = giveMatch[1].toLowerCase();
+      const entryId = `${mapId}_${x}_${y}_${itemId}`;
+
+      const entry = {
+        id: entryId,
+        mapId,
+        region,
+        x,
+        y,
+        itemId,
+        eventFlag,
+      };
+
+      itemBalls.push(entry);
+      ensureMapEntry(mapId, region).itemBalls.push(entry);
+    }
+
     // 2. Hidden Items
     const hiddenRegex = /bg_event\s+(\d+),\s*(\d+),\s*BGEVENT_ITEM,\s*([A-Za-z0-9_]+)/g;
     while ((match = hiddenRegex.exec(content)) !== null) {

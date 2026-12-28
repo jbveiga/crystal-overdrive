@@ -31,7 +31,7 @@ const EXPECTED: Record<string, Spec> = {
 };
 
 /** Items in the game's sources that have no field healing effect of this kind. */
-const NOT_HEALING = /ball$|apricorn|^tm|^hm|repel|stone|^x-|dire-hit|guard-spec|^hp-up|protein|iron|carbos|calcium|rare-candy|pp-up|ether|elixer|mysteryberry|bitter-berry|nugget|stardust|star-piece|escape-rope|coin|charcoal|mystic-water|nevermeltice|smoke-ball|focus-band|berserk-gene|dragon-scale|machine-part/i;
+const NOT_HEALING = /ball$|apricorn|^tm|^hm|repel|stone|^x-|dire-hit|guard-spec|^hp-up|protein|iron|carbos|calcium|rare-candy|pp-up|ether|elixer|mysteryberry|bitter-berry|nugget|stardust|star-piece|escape-rope|coin|charcoal|mystic-water|nevermeltice|smoke-ball|focus-band|berserk-gene|dragon-fang|dragon-scale|machine-part/i;
 
 const norm = (id: string) => id.replace(/_/g, '-');
 

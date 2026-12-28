@@ -64,15 +64,23 @@ function parseAsmEvents(asmText: string): {
 
   for (const line of asmText.split(/\r?\n/)) {
     const objMatch = line.match(
-      /^\s*object_event\s+(-?\d+),\s*(-?\d+),\s*([A-Z0-9_]+),\s*[A-Z0-9_]+,\s*-?\d+,\s*-?\d+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([A-Z0-9_]+),/
+      /^\s*object_event\s+(-?\d+),\s*(-?\d+),\s*([A-Z0-9_]+),\s*[A-Z0-9_]+,\s*-?\d+,\s*-?\d+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([A-Z0-9_]+),\s*[^,]+,\s*([A-Za-z0-9_]+),/
     );
     if (objMatch) {
       const x = Number(objMatch[1]);
       const y = Number(objMatch[2]);
       const sprite = objMatch[3];
       const objectType = objMatch[4];
+      const scriptLabel = objMatch[5];
+      const isScriptedGiveItemBall =
+        sprite === 'SPRITE_POKE_BALL' &&
+        objectType === 'OBJECTTYPE_SCRIPT' &&
+        (() => {
+          const m = asmText.match(new RegExp(`^${scriptLabel}:\\s*\\r?\\n([\\s\\S]*?)(?=\\r?\\n[A-Za-z0-9_]+:)`, 'm'));
+          return Boolean(m && /^\s*(?:verbosegiveitem|giveitem)\s+[A-Z0-9_]+/m.test(m[1]));
+        })();
       const kind: OrigObjKind =
-        objectType === 'OBJECTTYPE_ITEMBALL'
+        objectType === 'OBJECTTYPE_ITEMBALL' || isScriptedGiveItemBall
           ? 'itemball'
           : sprite === 'SPRITE_FRUIT_TREE'
             ? 'fruit_tree'
