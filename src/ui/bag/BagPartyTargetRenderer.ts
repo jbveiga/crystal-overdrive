@@ -415,6 +415,36 @@ export class BagPartyTargetRenderer {
     return out;
   }
 
+  public static renderItemfinderCard(container: HTMLElement, onUse: () => void): void {
+    const finderCard = document.createElement('div');
+    finderCard.style.cssText = CARD_STYLE;
+    finderCard.innerHTML = `
+      <div style="flex: 1;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span style="font-weight: 800; color: #38BDF8; font-size: 14px;">📡 ITEMFINDER</span>
+          <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
+        </div>
+        <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">A high-tech dowsing machine that detects hidden items within 8 paces and casts a live directional radar beam toward their location.</div>
+      </div>
+      <button class="use-itemfinder-btn" style="
+        background: #0369A1;
+        color: white;
+        border: 1.5px solid #38BDF8;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-family: 'Space Mono', monospace;
+        font-weight: 800;
+        font-size: 11px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 3px 0 0 #070B14;
+      ">SCAN NEARBY</button>
+    `;
+    const scanBtn = finderCard.querySelector('.use-itemfinder-btn') as HTMLButtonElement;
+    scanBtn.addEventListener('click', onUse);
+    container.appendChild(finderCard);
+  }
+
   public static renderKeyItemCards(
     container: HTMLElement,
     keyItems: KeyItemCardEntry[],

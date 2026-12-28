@@ -1,15 +1,15 @@
 {
   "summary": {
-    "totalItemBalls": 176,
+    "totalItemBalls": 177,
     "totalHiddenItems": 84,
     "totalFruitTrees": 30,
-    "total": 290,
+    "total": 291,
     "totalMapsWithItems": 108,
     "johto": {
-      "itemBalls": 143,
+      "itemBalls": 144,
       "hiddenItems": 52,
       "fruitTrees": 22,
-      "total": 217
+      "total": 218
     },
     "kanto": {
       "itemBalls": 33,
@@ -38,6 +38,60 @@
       "eventFlag": "EVENT_BURNED_TOWER_B1F_TM_ENDURE"
     },
     {
+      "id": "dark_cave_blackthorn_entrance_21_24_revive",
+      "mapId": "dark_cave_blackthorn_entrance",
+      "region": "johto",
+      "x": 21,
+      "y": 24,
+      "itemId": "revive",
+      "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_REVIVE"
+    },
+    {
+      "id": "dark_cave_blackthorn_entrance_7_22_tm_snore",
+      "mapId": "dark_cave_blackthorn_entrance",
+      "region": "johto",
+      "x": 7,
+      "y": 22,
+      "itemId": "tm_snore",
+      "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_TM_SNORE"
+    },
+    {
+      "id": "dark_cave_violet_entrance_6_8_potion",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 6,
+      "y": 8,
+      "itemId": "potion",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_POTION"
+    },
+    {
+      "id": "dark_cave_violet_entrance_36_22_full_heal",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 36,
+      "y": 22,
+      "itemId": "full_heal",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_FULL_HEAL"
+    },
+    {
+      "id": "dark_cave_violet_entrance_35_9_hyper_potion",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 35,
+      "y": 9,
+      "itemId": "hyper_potion",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HYPER_POTION"
+    },
+    {
+      "id": "dark_cave_violet_entrance_30_28_dire_hit",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 30,
+      "y": 28,
+      "itemId": "dire_hit",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
+    },
+    {
       "id": "dragons_den_b1f_30_4_calcium",
       "mapId": "dragons_den_b1f",
       "region": "johto",
@@ -54,6 +108,15 @@
       "y": 20,
       "itemId": "max_elixer",
       "eventFlag": "EVENT_DRAGONS_DEN_B1F_MAX_ELIXER"
+    },
+    {
+      "id": "dragons_den_b1f_35_16_dragon_fang",
+      "mapId": "dragons_den_b1f",
+      "region": "johto",
+      "x": 35,
+      "y": 16,
+      "itemId": "dragon_fang",
+      "eventFlag": "EVENT_DRAGONS_DEN_B1F_DRAGON_FANG"
     },
     {
       "id": "fighting_dojo_3_1_focus_band",
@@ -126,6 +189,33 @@
       "y": 9,
       "itemId": "full_heal",
       "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES_FULL_HEAL"
+    },
+    {
+      "id": "goldenrod_underground_warehouse_18_15_max_ether",
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "x": 18,
+      "y": 15,
+      "itemId": "max_ether",
+      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_MAX_ETHER"
+    },
+    {
+      "id": "goldenrod_underground_warehouse_13_9_tm_sleep_talk",
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "x": 13,
+      "y": 9,
+      "itemId": "tm_sleep_talk",
+      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_TM_SLEEP_TALK"
+    },
+    {
+      "id": "goldenrod_underground_warehouse_2_1_ultra_ball",
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "x": 2,
+      "y": 1,
+      "itemId": "ultra_ball",
+      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_ULTRA_BALL"
     },
     {
       "id": "ice_path_1f_31_7_hm_waterfall",
@@ -830,6 +920,150 @@
       "eventFlag": "EVENT_ROUTE_46_X_SPEED"
     },
     {
+      "id": "ruins_of_alph_aerodactyl_item_room_2_6_gold_berry",
+      "mapId": "ruins_of_alph_aerodactyl_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 6,
+      "itemId": "gold_berry",
+      "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_AERODACTYL_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_aerodactyl_item_room_5_6_moon_stone",
+      "mapId": "ruins_of_alph_aerodactyl_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 6,
+      "itemId": "moon_stone",
+      "eventFlag": "EVENT_PICKED_UP_MOON_STONE_FROM_AERODACTYL_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_aerodactyl_item_room_2_4_heal_powder",
+      "mapId": "ruins_of_alph_aerodactyl_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 4,
+      "itemId": "heal_powder",
+      "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_AERODACTYL_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_aerodactyl_item_room_5_4_energy_root",
+      "mapId": "ruins_of_alph_aerodactyl_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 4,
+      "itemId": "energy_root",
+      "eventFlag": "EVENT_PICKED_UP_ENERGY_ROOT_FROM_AERODACTYL_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_ho_oh_item_room_2_6_gold_berry",
+      "mapId": "ruins_of_alph_ho_oh_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 6,
+      "itemId": "gold_berry",
+      "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_HO_OH_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_ho_oh_item_room_5_6_mysteryberry",
+      "mapId": "ruins_of_alph_ho_oh_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 6,
+      "itemId": "mysteryberry",
+      "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_HO_OH_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_ho_oh_item_room_2_4_revival_herb",
+      "mapId": "ruins_of_alph_ho_oh_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 4,
+      "itemId": "revival_herb",
+      "eventFlag": "EVENT_PICKED_UP_REVIVAL_HERB_FROM_HO_OH_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_ho_oh_item_room_5_4_charcoal",
+      "mapId": "ruins_of_alph_ho_oh_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 4,
+      "itemId": "charcoal",
+      "eventFlag": "EVENT_PICKED_UP_CHARCOAL_FROM_HO_OH_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_kabuto_item_room_2_6_berry",
+      "mapId": "ruins_of_alph_kabuto_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 6,
+      "itemId": "berry",
+      "eventFlag": "EVENT_PICKED_UP_BERRY_FROM_KABUTO_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_kabuto_item_room_5_6_psncureberry",
+      "mapId": "ruins_of_alph_kabuto_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 6,
+      "itemId": "psncureberry",
+      "eventFlag": "EVENT_PICKED_UP_PSNCUREBERRY_FROM_KABUTO_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_kabuto_item_room_2_4_heal_powder",
+      "mapId": "ruins_of_alph_kabuto_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 4,
+      "itemId": "heal_powder",
+      "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_KABUTO_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_kabuto_item_room_5_4_energypowder",
+      "mapId": "ruins_of_alph_kabuto_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 4,
+      "itemId": "energypowder",
+      "eventFlag": "EVENT_PICKED_UP_ENERGYPOWDER_FROM_KABUTO_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_omanyte_item_room_2_6_mysteryberry",
+      "mapId": "ruins_of_alph_omanyte_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 6,
+      "itemId": "mysteryberry",
+      "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_OMANYTE_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_omanyte_item_room_5_6_mystic_water",
+      "mapId": "ruins_of_alph_omanyte_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 6,
+      "itemId": "mystic_water",
+      "eventFlag": "EVENT_PICKED_UP_MYSTIC_WATER_FROM_OMANYTE_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_omanyte_item_room_2_4_stardust",
+      "mapId": "ruins_of_alph_omanyte_item_room",
+      "region": "johto",
+      "x": 2,
+      "y": 4,
+      "itemId": "stardust",
+      "eventFlag": "EVENT_PICKED_UP_STARDUST_FROM_OMANYTE_ITEM_ROOM"
+    },
+    {
+      "id": "ruins_of_alph_omanyte_item_room_5_4_star_piece",
+      "mapId": "ruins_of_alph_omanyte_item_room",
+      "region": "johto",
+      "x": 5,
+      "y": 4,
+      "itemId": "star_piece",
+      "eventFlag": "EVENT_PICKED_UP_STAR_PIECE_FROM_OMANYTE_ITEM_ROOM"
+    },
+    {
       "id": "silver_cave_item_rooms_6_3_max_revive",
       "mapId": "silver_cave_item_rooms",
       "region": "kanto",
@@ -1044,6 +1278,105 @@
       "y": 10,
       "itemId": "ultra_ball",
       "eventFlag": "EVENT_TEAM_ROCKET_BASE_B3F_ULTRA_BALL"
+    },
+    {
+      "id": "tin_tower_3f_3_14_full_heal",
+      "mapId": "tin_tower_3f",
+      "region": "johto",
+      "x": 3,
+      "y": 14,
+      "itemId": "full_heal",
+      "eventFlag": "EVENT_TIN_TOWER_3F_FULL_HEAL"
+    },
+    {
+      "id": "tin_tower_4f_14_10_ultra_ball",
+      "mapId": "tin_tower_4f",
+      "region": "johto",
+      "x": 14,
+      "y": 10,
+      "itemId": "ultra_ball",
+      "eventFlag": "EVENT_TIN_TOWER_4F_ULTRA_BALL"
+    },
+    {
+      "id": "tin_tower_4f_17_14_pp_up",
+      "mapId": "tin_tower_4f",
+      "region": "johto",
+      "x": 17,
+      "y": 14,
+      "itemId": "pp_up",
+      "eventFlag": "EVENT_TIN_TOWER_4F_PP_UP"
+    },
+    {
+      "id": "tin_tower_4f_2_12_escape_rope",
+      "mapId": "tin_tower_4f",
+      "region": "johto",
+      "x": 2,
+      "y": 12,
+      "itemId": "escape_rope",
+      "eventFlag": "EVENT_TIN_TOWER_4F_ESCAPE_ROPE"
+    },
+    {
+      "id": "tin_tower_5f_9_9_rare_candy",
+      "mapId": "tin_tower_5f",
+      "region": "johto",
+      "x": 9,
+      "y": 9,
+      "itemId": "rare_candy",
+      "eventFlag": "EVENT_TIN_TOWER_5F_RARE_CANDY"
+    },
+    {
+      "id": "tin_tower_6f_8_8_max_potion",
+      "mapId": "tin_tower_6f",
+      "region": "johto",
+      "x": 8,
+      "y": 8,
+      "itemId": "max_potion",
+      "eventFlag": "EVENT_TIN_TOWER_6F_MAX_POTION"
+    },
+    {
+      "id": "tin_tower_7f_16_1_max_revive",
+      "mapId": "tin_tower_7f",
+      "region": "johto",
+      "x": 16,
+      "y": 1,
+      "itemId": "max_revive",
+      "eventFlag": "EVENT_TIN_TOWER_7F_MAX_REVIVE"
+    },
+    {
+      "id": "tin_tower_8f_7_13_nugget",
+      "mapId": "tin_tower_8f",
+      "region": "johto",
+      "x": 7,
+      "y": 13,
+      "itemId": "nugget",
+      "eventFlag": "EVENT_TIN_TOWER_8F_NUGGET"
+    },
+    {
+      "id": "tin_tower_8f_11_6_max_elixer",
+      "mapId": "tin_tower_8f",
+      "region": "johto",
+      "x": 11,
+      "y": 6,
+      "itemId": "max_elixer",
+      "eventFlag": "EVENT_TIN_TOWER_8F_MAX_ELIXER"
+    },
+    {
+      "id": "tin_tower_8f_3_1_full_restore",
+      "mapId": "tin_tower_8f",
+      "region": "johto",
+      "x": 3,
+      "y": 1,
+      "itemId": "full_restore",
+      "eventFlag": "EVENT_TIN_TOWER_8F_FULL_RESTORE"
+    },
+    {
+      "id": "tin_tower_9f_9_1_hp_up",
+      "mapId": "tin_tower_9f",
+      "region": "johto",
+      "x": 9,
+      "y": 1,
+      "itemId": "hp_up",
+      "eventFlag": "EVENT_TIN_TOWER_9F_HP_UP"
     },
     {
       "id": "tohjo_falls_2_6_moon_stone",
@@ -1278,330 +1611,6 @@
       "y": 2,
       "itemId": "ultra_ball",
       "eventFlag": "EVENT_WHIRL_ISLAND_SW_ULTRA_BALL"
-    },
-    {
-      "id": "tin_tower_3f_3_14_full_heal",
-      "mapId": "tin_tower_3f",
-      "region": "johto",
-      "x": 3,
-      "y": 14,
-      "itemId": "full_heal",
-      "eventFlag": "EVENT_TIN_TOWER_3F_FULL_HEAL"
-    },
-    {
-      "id": "tin_tower_4f_14_10_ultra_ball",
-      "mapId": "tin_tower_4f",
-      "region": "johto",
-      "x": 14,
-      "y": 10,
-      "itemId": "ultra_ball",
-      "eventFlag": "EVENT_TIN_TOWER_4F_ULTRA_BALL"
-    },
-    {
-      "id": "tin_tower_4f_17_14_pp_up",
-      "mapId": "tin_tower_4f",
-      "region": "johto",
-      "x": 17,
-      "y": 14,
-      "itemId": "pp_up",
-      "eventFlag": "EVENT_TIN_TOWER_4F_PP_UP"
-    },
-    {
-      "id": "tin_tower_4f_2_12_escape_rope",
-      "mapId": "tin_tower_4f",
-      "region": "johto",
-      "x": 2,
-      "y": 12,
-      "itemId": "escape_rope",
-      "eventFlag": "EVENT_TIN_TOWER_4F_ESCAPE_ROPE"
-    },
-    {
-      "id": "tin_tower_5f_9_9_rare_candy",
-      "mapId": "tin_tower_5f",
-      "region": "johto",
-      "x": 9,
-      "y": 9,
-      "itemId": "rare_candy",
-      "eventFlag": "EVENT_TIN_TOWER_5F_RARE_CANDY"
-    },
-    {
-      "id": "tin_tower_6f_8_8_max_potion",
-      "mapId": "tin_tower_6f",
-      "region": "johto",
-      "x": 8,
-      "y": 8,
-      "itemId": "max_potion",
-      "eventFlag": "EVENT_TIN_TOWER_6F_MAX_POTION"
-    },
-    {
-      "id": "tin_tower_7f_16_1_max_revive",
-      "mapId": "tin_tower_7f",
-      "region": "johto",
-      "x": 16,
-      "y": 1,
-      "itemId": "max_revive",
-      "eventFlag": "EVENT_TIN_TOWER_7F_MAX_REVIVE"
-    },
-    {
-      "id": "tin_tower_8f_7_13_nugget",
-      "mapId": "tin_tower_8f",
-      "region": "johto",
-      "x": 7,
-      "y": 13,
-      "itemId": "nugget",
-      "eventFlag": "EVENT_TIN_TOWER_8F_NUGGET"
-    },
-    {
-      "id": "tin_tower_8f_11_6_max_elixer",
-      "mapId": "tin_tower_8f",
-      "region": "johto",
-      "x": 11,
-      "y": 6,
-      "itemId": "max_elixer",
-      "eventFlag": "EVENT_TIN_TOWER_8F_MAX_ELIXER"
-    },
-    {
-      "id": "tin_tower_8f_3_1_full_restore",
-      "mapId": "tin_tower_8f",
-      "region": "johto",
-      "x": 3,
-      "y": 1,
-      "itemId": "full_restore",
-      "eventFlag": "EVENT_TIN_TOWER_8F_FULL_RESTORE"
-    },
-    {
-      "id": "tin_tower_9f_9_1_hp_up",
-      "mapId": "tin_tower_9f",
-      "region": "johto",
-      "x": 9,
-      "y": 1,
-      "itemId": "hp_up",
-      "eventFlag": "EVENT_TIN_TOWER_9F_HP_UP"
-    },
-    {
-      "id": "ruins_of_alph_kabuto_item_room_2_6_berry",
-      "mapId": "ruins_of_alph_kabuto_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 6,
-      "itemId": "berry",
-      "eventFlag": "EVENT_PICKED_UP_BERRY_FROM_KABUTO_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_kabuto_item_room_5_6_psncureberry",
-      "mapId": "ruins_of_alph_kabuto_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 6,
-      "itemId": "psncureberry",
-      "eventFlag": "EVENT_PICKED_UP_PSNCUREBERRY_FROM_KABUTO_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_kabuto_item_room_2_4_heal_powder",
-      "mapId": "ruins_of_alph_kabuto_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 4,
-      "itemId": "heal_powder",
-      "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_KABUTO_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_kabuto_item_room_5_4_energypowder",
-      "mapId": "ruins_of_alph_kabuto_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 4,
-      "itemId": "energypowder",
-      "eventFlag": "EVENT_PICKED_UP_ENERGYPOWDER_FROM_KABUTO_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_omanyte_item_room_2_6_mysteryberry",
-      "mapId": "ruins_of_alph_omanyte_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 6,
-      "itemId": "mysteryberry",
-      "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_OMANYTE_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_omanyte_item_room_5_6_mystic_water",
-      "mapId": "ruins_of_alph_omanyte_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 6,
-      "itemId": "mystic_water",
-      "eventFlag": "EVENT_PICKED_UP_MYSTIC_WATER_FROM_OMANYTE_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_omanyte_item_room_2_4_stardust",
-      "mapId": "ruins_of_alph_omanyte_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 4,
-      "itemId": "stardust",
-      "eventFlag": "EVENT_PICKED_UP_STARDUST_FROM_OMANYTE_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_omanyte_item_room_5_4_star_piece",
-      "mapId": "ruins_of_alph_omanyte_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 4,
-      "itemId": "star_piece",
-      "eventFlag": "EVENT_PICKED_UP_STAR_PIECE_FROM_OMANYTE_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_aerodactyl_item_room_2_6_gold_berry",
-      "mapId": "ruins_of_alph_aerodactyl_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 6,
-      "itemId": "gold_berry",
-      "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_AERODACTYL_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_aerodactyl_item_room_5_6_moon_stone",
-      "mapId": "ruins_of_alph_aerodactyl_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 6,
-      "itemId": "moon_stone",
-      "eventFlag": "EVENT_PICKED_UP_MOON_STONE_FROM_AERODACTYL_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_aerodactyl_item_room_2_4_heal_powder",
-      "mapId": "ruins_of_alph_aerodactyl_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 4,
-      "itemId": "heal_powder",
-      "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_AERODACTYL_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_aerodactyl_item_room_5_4_energy_root",
-      "mapId": "ruins_of_alph_aerodactyl_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 4,
-      "itemId": "energy_root",
-      "eventFlag": "EVENT_PICKED_UP_ENERGY_ROOT_FROM_AERODACTYL_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_ho_oh_item_room_2_6_gold_berry",
-      "mapId": "ruins_of_alph_ho_oh_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 6,
-      "itemId": "gold_berry",
-      "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_HO_OH_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_ho_oh_item_room_5_6_mysteryberry",
-      "mapId": "ruins_of_alph_ho_oh_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 6,
-      "itemId": "mysteryberry",
-      "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_HO_OH_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_ho_oh_item_room_2_4_revival_herb",
-      "mapId": "ruins_of_alph_ho_oh_item_room",
-      "region": "johto",
-      "x": 2,
-      "y": 4,
-      "itemId": "revival_herb",
-      "eventFlag": "EVENT_PICKED_UP_REVIVAL_HERB_FROM_HO_OH_ITEM_ROOM"
-    },
-    {
-      "id": "ruins_of_alph_ho_oh_item_room_5_4_charcoal",
-      "mapId": "ruins_of_alph_ho_oh_item_room",
-      "region": "johto",
-      "x": 5,
-      "y": 4,
-      "itemId": "charcoal",
-      "eventFlag": "EVENT_PICKED_UP_CHARCOAL_FROM_HO_OH_ITEM_ROOM"
-    },
-    {
-      "id": "dark_cave_blackthorn_entrance_21_24_revive",
-      "mapId": "dark_cave_blackthorn_entrance",
-      "region": "johto",
-      "x": 21,
-      "y": 24,
-      "itemId": "revive",
-      "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_REVIVE"
-    },
-    {
-      "id": "dark_cave_blackthorn_entrance_7_22_tm_snore",
-      "mapId": "dark_cave_blackthorn_entrance",
-      "region": "johto",
-      "x": 7,
-      "y": 22,
-      "itemId": "tm_snore",
-      "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_TM_SNORE"
-    },
-    {
-      "id": "dark_cave_violet_entrance_6_8_potion",
-      "mapId": "dark_cave_violet_entrance",
-      "region": "johto",
-      "x": 6,
-      "y": 8,
-      "itemId": "potion",
-      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_POTION"
-    },
-    {
-      "id": "dark_cave_violet_entrance_36_22_full_heal",
-      "mapId": "dark_cave_violet_entrance",
-      "region": "johto",
-      "x": 36,
-      "y": 22,
-      "itemId": "full_heal",
-      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_FULL_HEAL"
-    },
-    {
-      "id": "dark_cave_violet_entrance_35_9_hyper_potion",
-      "mapId": "dark_cave_violet_entrance",
-      "region": "johto",
-      "x": 35,
-      "y": 9,
-      "itemId": "hyper_potion",
-      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HYPER_POTION"
-    },
-    {
-      "id": "dark_cave_violet_entrance_30_28_dire_hit",
-      "mapId": "dark_cave_violet_entrance",
-      "region": "johto",
-      "x": 30,
-      "y": 28,
-      "itemId": "dire_hit",
-      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
-    },
-    {
-      "id": "goldenrod_underground_warehouse_18_15_max_ether",
-      "mapId": "goldenrod_underground_warehouse",
-      "region": "johto",
-      "x": 18,
-      "y": 15,
-      "itemId": "max_ether",
-      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_MAX_ETHER"
-    },
-    {
-      "id": "goldenrod_underground_warehouse_13_9_tm_sleep_talk",
-      "mapId": "goldenrod_underground_warehouse",
-      "region": "johto",
-      "x": 13,
-      "y": 9,
-      "itemId": "tm_sleep_talk",
-      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_TM_SLEEP_TALK"
-    },
-    {
-      "id": "goldenrod_underground_warehouse_2_1_ultra_ball",
-      "mapId": "goldenrod_underground_warehouse",
-      "region": "johto",
-      "x": 2,
-      "y": 1,
-      "itemId": "ultra_ball",
-      "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_ULTRA_BALL"
     }
   ],
   "hiddenItems": [
@@ -1685,6 +1694,15 @@
       "y": 1,
       "itemId": "rare_candy",
       "eventFlag": "EVENT_CINNABAR_ISLAND_HIDDEN_RARE_CANDY"
+    },
+    {
+      "id": "dark_cave_violet_entrance_hidden_26_3_elixer",
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "x": 26,
+      "y": 3,
+      "itemId": "elixer",
+      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
     },
     {
       "id": "digletts_cave_hidden_6_11_max_revive",
@@ -2236,6 +2254,33 @@
       "eventFlag": "EVENT_TEAM_ROCKET_BASE_B2F_HIDDEN_FULL_HEAL"
     },
     {
+      "id": "tin_tower_4f_hidden_11_6_max_potion",
+      "mapId": "tin_tower_4f",
+      "region": "johto",
+      "x": 11,
+      "y": 6,
+      "itemId": "max_potion",
+      "eventFlag": "EVENT_TIN_TOWER_4F_HIDDEN_MAX_POTION"
+    },
+    {
+      "id": "tin_tower_5f_hidden_16_14_full_restore",
+      "mapId": "tin_tower_5f",
+      "region": "johto",
+      "x": 16,
+      "y": 14,
+      "itemId": "full_restore",
+      "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_FULL_RESTORE"
+    },
+    {
+      "id": "tin_tower_5f_hidden_3_15_carbos",
+      "mapId": "tin_tower_5f",
+      "region": "johto",
+      "x": 3,
+      "y": 15,
+      "itemId": "carbos",
+      "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_CARBOS"
+    },
+    {
       "id": "underground_path_hidden_3_9_full_restore",
       "mapId": "underground_path",
       "region": "kanto",
@@ -2324,42 +2369,6 @@
       "y": 23,
       "itemId": "full_restore",
       "eventFlag": "EVENT_WHIRL_ISLAND_B1F_HIDDEN_FULL_RESTORE"
-    },
-    {
-      "id": "dark_cave_violet_entrance_hidden_26_3_elixer",
-      "mapId": "dark_cave_violet_entrance",
-      "region": "johto",
-      "x": 26,
-      "y": 3,
-      "itemId": "elixer",
-      "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
-    },
-    {
-      "id": "tin_tower_4f_hidden_11_6_max_potion",
-      "mapId": "tin_tower_4f",
-      "region": "johto",
-      "x": 11,
-      "y": 6,
-      "itemId": "max_potion",
-      "eventFlag": "EVENT_TIN_TOWER_4F_HIDDEN_MAX_POTION"
-    },
-    {
-      "id": "tin_tower_5f_hidden_16_14_full_restore",
-      "mapId": "tin_tower_5f",
-      "region": "johto",
-      "x": 16,
-      "y": 14,
-      "itemId": "full_restore",
-      "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_FULL_RESTORE"
-    },
-    {
-      "id": "tin_tower_5f_hidden_3_15_carbos",
-      "mapId": "tin_tower_5f",
-      "region": "johto",
-      "x": 3,
-      "y": 15,
-      "itemId": "carbos",
-      "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_CARBOS"
     }
   ],
   "fruitTrees": [
@@ -2809,6 +2818,86 @@
       ],
       "fruitTrees": []
     },
+    "dark_cave_blackthorn_entrance": {
+      "mapId": "dark_cave_blackthorn_entrance",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "dark_cave_blackthorn_entrance_21_24_revive",
+          "mapId": "dark_cave_blackthorn_entrance",
+          "region": "johto",
+          "x": 21,
+          "y": 24,
+          "itemId": "revive",
+          "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_REVIVE"
+        },
+        {
+          "id": "dark_cave_blackthorn_entrance_7_22_tm_snore",
+          "mapId": "dark_cave_blackthorn_entrance",
+          "region": "johto",
+          "x": 7,
+          "y": 22,
+          "itemId": "tm_snore",
+          "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_TM_SNORE"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "dark_cave_violet_entrance": {
+      "mapId": "dark_cave_violet_entrance",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "dark_cave_violet_entrance_6_8_potion",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 6,
+          "y": 8,
+          "itemId": "potion",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_POTION"
+        },
+        {
+          "id": "dark_cave_violet_entrance_36_22_full_heal",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 36,
+          "y": 22,
+          "itemId": "full_heal",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_FULL_HEAL"
+        },
+        {
+          "id": "dark_cave_violet_entrance_35_9_hyper_potion",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 35,
+          "y": 9,
+          "itemId": "hyper_potion",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HYPER_POTION"
+        },
+        {
+          "id": "dark_cave_violet_entrance_30_28_dire_hit",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 30,
+          "y": 28,
+          "itemId": "dire_hit",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
+        }
+      ],
+      "hiddenItems": [
+        {
+          "id": "dark_cave_violet_entrance_hidden_26_3_elixer",
+          "mapId": "dark_cave_violet_entrance",
+          "region": "johto",
+          "x": 26,
+          "y": 3,
+          "itemId": "elixer",
+          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
+        }
+      ],
+      "fruitTrees": []
+    },
     "digletts_cave": {
       "mapId": "digletts_cave",
       "region": "kanto",
@@ -2847,6 +2936,15 @@
           "y": 20,
           "itemId": "max_elixer",
           "eventFlag": "EVENT_DRAGONS_DEN_B1F_MAX_ELIXER"
+        },
+        {
+          "id": "dragons_den_b1f_35_16_dragon_fang",
+          "mapId": "dragons_den_b1f",
+          "region": "johto",
+          "x": 35,
+          "y": 16,
+          "itemId": "dragon_fang",
+          "eventFlag": "EVENT_DRAGONS_DEN_B1F_DRAGON_FANG"
         }
       ],
       "hiddenItems": [
@@ -3063,6 +3161,41 @@
           "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES_HIDDEN_REVIVE"
         }
       ],
+      "fruitTrees": []
+    },
+    "goldenrod_underground_warehouse": {
+      "mapId": "goldenrod_underground_warehouse",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "goldenrod_underground_warehouse_18_15_max_ether",
+          "mapId": "goldenrod_underground_warehouse",
+          "region": "johto",
+          "x": 18,
+          "y": 15,
+          "itemId": "max_ether",
+          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_MAX_ETHER"
+        },
+        {
+          "id": "goldenrod_underground_warehouse_13_9_tm_sleep_talk",
+          "mapId": "goldenrod_underground_warehouse",
+          "region": "johto",
+          "x": 13,
+          "y": 9,
+          "itemId": "tm_sleep_talk",
+          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_TM_SLEEP_TALK"
+        },
+        {
+          "id": "goldenrod_underground_warehouse_2_1_ultra_ball",
+          "mapId": "goldenrod_underground_warehouse",
+          "region": "johto",
+          "x": 2,
+          "y": 1,
+          "itemId": "ultra_ball",
+          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_ULTRA_BALL"
+        }
+      ],
+      "hiddenItems": [],
       "fruitTrees": []
     },
     "ice_path_1f": {
@@ -4876,6 +5009,182 @@
       ],
       "fruitTrees": []
     },
+    "ruins_of_alph_aerodactyl_item_room": {
+      "mapId": "ruins_of_alph_aerodactyl_item_room",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "ruins_of_alph_aerodactyl_item_room_2_6_gold_berry",
+          "mapId": "ruins_of_alph_aerodactyl_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 6,
+          "itemId": "gold_berry",
+          "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_AERODACTYL_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_aerodactyl_item_room_5_6_moon_stone",
+          "mapId": "ruins_of_alph_aerodactyl_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 6,
+          "itemId": "moon_stone",
+          "eventFlag": "EVENT_PICKED_UP_MOON_STONE_FROM_AERODACTYL_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_aerodactyl_item_room_2_4_heal_powder",
+          "mapId": "ruins_of_alph_aerodactyl_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 4,
+          "itemId": "heal_powder",
+          "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_AERODACTYL_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_aerodactyl_item_room_5_4_energy_root",
+          "mapId": "ruins_of_alph_aerodactyl_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 4,
+          "itemId": "energy_root",
+          "eventFlag": "EVENT_PICKED_UP_ENERGY_ROOT_FROM_AERODACTYL_ITEM_ROOM"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "ruins_of_alph_ho_oh_item_room": {
+      "mapId": "ruins_of_alph_ho_oh_item_room",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "ruins_of_alph_ho_oh_item_room_2_6_gold_berry",
+          "mapId": "ruins_of_alph_ho_oh_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 6,
+          "itemId": "gold_berry",
+          "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_HO_OH_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_ho_oh_item_room_5_6_mysteryberry",
+          "mapId": "ruins_of_alph_ho_oh_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 6,
+          "itemId": "mysteryberry",
+          "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_HO_OH_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_ho_oh_item_room_2_4_revival_herb",
+          "mapId": "ruins_of_alph_ho_oh_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 4,
+          "itemId": "revival_herb",
+          "eventFlag": "EVENT_PICKED_UP_REVIVAL_HERB_FROM_HO_OH_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_ho_oh_item_room_5_4_charcoal",
+          "mapId": "ruins_of_alph_ho_oh_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 4,
+          "itemId": "charcoal",
+          "eventFlag": "EVENT_PICKED_UP_CHARCOAL_FROM_HO_OH_ITEM_ROOM"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "ruins_of_alph_kabuto_item_room": {
+      "mapId": "ruins_of_alph_kabuto_item_room",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "ruins_of_alph_kabuto_item_room_2_6_berry",
+          "mapId": "ruins_of_alph_kabuto_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 6,
+          "itemId": "berry",
+          "eventFlag": "EVENT_PICKED_UP_BERRY_FROM_KABUTO_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_kabuto_item_room_5_6_psncureberry",
+          "mapId": "ruins_of_alph_kabuto_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 6,
+          "itemId": "psncureberry",
+          "eventFlag": "EVENT_PICKED_UP_PSNCUREBERRY_FROM_KABUTO_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_kabuto_item_room_2_4_heal_powder",
+          "mapId": "ruins_of_alph_kabuto_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 4,
+          "itemId": "heal_powder",
+          "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_KABUTO_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_kabuto_item_room_5_4_energypowder",
+          "mapId": "ruins_of_alph_kabuto_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 4,
+          "itemId": "energypowder",
+          "eventFlag": "EVENT_PICKED_UP_ENERGYPOWDER_FROM_KABUTO_ITEM_ROOM"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "ruins_of_alph_omanyte_item_room": {
+      "mapId": "ruins_of_alph_omanyte_item_room",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "ruins_of_alph_omanyte_item_room_2_6_mysteryberry",
+          "mapId": "ruins_of_alph_omanyte_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 6,
+          "itemId": "mysteryberry",
+          "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_OMANYTE_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_omanyte_item_room_5_6_mystic_water",
+          "mapId": "ruins_of_alph_omanyte_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 6,
+          "itemId": "mystic_water",
+          "eventFlag": "EVENT_PICKED_UP_MYSTIC_WATER_FROM_OMANYTE_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_omanyte_item_room_2_4_stardust",
+          "mapId": "ruins_of_alph_omanyte_item_room",
+          "region": "johto",
+          "x": 2,
+          "y": 4,
+          "itemId": "stardust",
+          "eventFlag": "EVENT_PICKED_UP_STARDUST_FROM_OMANYTE_ITEM_ROOM"
+        },
+        {
+          "id": "ruins_of_alph_omanyte_item_room_5_4_star_piece",
+          "mapId": "ruins_of_alph_omanyte_item_room",
+          "region": "johto",
+          "x": 5,
+          "y": 4,
+          "itemId": "star_piece",
+          "eventFlag": "EVENT_PICKED_UP_STAR_PIECE_FROM_OMANYTE_ITEM_ROOM"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
     "silver_cave_item_rooms": {
       "mapId": "silver_cave_item_rooms",
       "region": "kanto",
@@ -5241,6 +5550,190 @@
           "y": 10,
           "itemId": "ultra_ball",
           "eventFlag": "EVENT_TEAM_ROCKET_BASE_B3F_ULTRA_BALL"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "tin_tower_3f": {
+      "mapId": "tin_tower_3f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_3f_3_14_full_heal",
+          "mapId": "tin_tower_3f",
+          "region": "johto",
+          "x": 3,
+          "y": 14,
+          "itemId": "full_heal",
+          "eventFlag": "EVENT_TIN_TOWER_3F_FULL_HEAL"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "tin_tower_4f": {
+      "mapId": "tin_tower_4f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_4f_14_10_ultra_ball",
+          "mapId": "tin_tower_4f",
+          "region": "johto",
+          "x": 14,
+          "y": 10,
+          "itemId": "ultra_ball",
+          "eventFlag": "EVENT_TIN_TOWER_4F_ULTRA_BALL"
+        },
+        {
+          "id": "tin_tower_4f_17_14_pp_up",
+          "mapId": "tin_tower_4f",
+          "region": "johto",
+          "x": 17,
+          "y": 14,
+          "itemId": "pp_up",
+          "eventFlag": "EVENT_TIN_TOWER_4F_PP_UP"
+        },
+        {
+          "id": "tin_tower_4f_2_12_escape_rope",
+          "mapId": "tin_tower_4f",
+          "region": "johto",
+          "x": 2,
+          "y": 12,
+          "itemId": "escape_rope",
+          "eventFlag": "EVENT_TIN_TOWER_4F_ESCAPE_ROPE"
+        }
+      ],
+      "hiddenItems": [
+        {
+          "id": "tin_tower_4f_hidden_11_6_max_potion",
+          "mapId": "tin_tower_4f",
+          "region": "johto",
+          "x": 11,
+          "y": 6,
+          "itemId": "max_potion",
+          "eventFlag": "EVENT_TIN_TOWER_4F_HIDDEN_MAX_POTION"
+        }
+      ],
+      "fruitTrees": []
+    },
+    "tin_tower_5f": {
+      "mapId": "tin_tower_5f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_5f_9_9_rare_candy",
+          "mapId": "tin_tower_5f",
+          "region": "johto",
+          "x": 9,
+          "y": 9,
+          "itemId": "rare_candy",
+          "eventFlag": "EVENT_TIN_TOWER_5F_RARE_CANDY"
+        }
+      ],
+      "hiddenItems": [
+        {
+          "id": "tin_tower_5f_hidden_16_14_full_restore",
+          "mapId": "tin_tower_5f",
+          "region": "johto",
+          "x": 16,
+          "y": 14,
+          "itemId": "full_restore",
+          "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_FULL_RESTORE"
+        },
+        {
+          "id": "tin_tower_5f_hidden_3_15_carbos",
+          "mapId": "tin_tower_5f",
+          "region": "johto",
+          "x": 3,
+          "y": 15,
+          "itemId": "carbos",
+          "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_CARBOS"
+        }
+      ],
+      "fruitTrees": []
+    },
+    "tin_tower_6f": {
+      "mapId": "tin_tower_6f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_6f_8_8_max_potion",
+          "mapId": "tin_tower_6f",
+          "region": "johto",
+          "x": 8,
+          "y": 8,
+          "itemId": "max_potion",
+          "eventFlag": "EVENT_TIN_TOWER_6F_MAX_POTION"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "tin_tower_7f": {
+      "mapId": "tin_tower_7f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_7f_16_1_max_revive",
+          "mapId": "tin_tower_7f",
+          "region": "johto",
+          "x": 16,
+          "y": 1,
+          "itemId": "max_revive",
+          "eventFlag": "EVENT_TIN_TOWER_7F_MAX_REVIVE"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "tin_tower_8f": {
+      "mapId": "tin_tower_8f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_8f_7_13_nugget",
+          "mapId": "tin_tower_8f",
+          "region": "johto",
+          "x": 7,
+          "y": 13,
+          "itemId": "nugget",
+          "eventFlag": "EVENT_TIN_TOWER_8F_NUGGET"
+        },
+        {
+          "id": "tin_tower_8f_11_6_max_elixer",
+          "mapId": "tin_tower_8f",
+          "region": "johto",
+          "x": 11,
+          "y": 6,
+          "itemId": "max_elixer",
+          "eventFlag": "EVENT_TIN_TOWER_8F_MAX_ELIXER"
+        },
+        {
+          "id": "tin_tower_8f_3_1_full_restore",
+          "mapId": "tin_tower_8f",
+          "region": "johto",
+          "x": 3,
+          "y": 1,
+          "itemId": "full_restore",
+          "eventFlag": "EVENT_TIN_TOWER_8F_FULL_RESTORE"
+        }
+      ],
+      "hiddenItems": [],
+      "fruitTrees": []
+    },
+    "tin_tower_9f": {
+      "mapId": "tin_tower_9f",
+      "region": "johto",
+      "itemBalls": [
+        {
+          "id": "tin_tower_9f_9_1_hp_up",
+          "mapId": "tin_tower_9f",
+          "region": "johto",
+          "x": 9,
+          "y": 1,
+          "itemId": "hp_up",
+          "eventFlag": "EVENT_TIN_TOWER_9F_HP_UP"
         }
       ],
       "hiddenItems": [],
@@ -5682,473 +6175,6 @@
           "y": 2,
           "itemId": "ultra_ball",
           "eventFlag": "EVENT_WHIRL_ISLAND_SW_ULTRA_BALL"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "tin_tower_3f": {
-      "mapId": "tin_tower_3f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_3f_3_14_full_heal",
-          "mapId": "tin_tower_3f",
-          "region": "johto",
-          "x": 3,
-          "y": 14,
-          "itemId": "full_heal",
-          "eventFlag": "EVENT_TIN_TOWER_3F_FULL_HEAL"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "tin_tower_4f": {
-      "mapId": "tin_tower_4f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_4f_14_10_ultra_ball",
-          "mapId": "tin_tower_4f",
-          "region": "johto",
-          "x": 14,
-          "y": 10,
-          "itemId": "ultra_ball",
-          "eventFlag": "EVENT_TIN_TOWER_4F_ULTRA_BALL"
-        },
-        {
-          "id": "tin_tower_4f_17_14_pp_up",
-          "mapId": "tin_tower_4f",
-          "region": "johto",
-          "x": 17,
-          "y": 14,
-          "itemId": "pp_up",
-          "eventFlag": "EVENT_TIN_TOWER_4F_PP_UP"
-        },
-        {
-          "id": "tin_tower_4f_2_12_escape_rope",
-          "mapId": "tin_tower_4f",
-          "region": "johto",
-          "x": 2,
-          "y": 12,
-          "itemId": "escape_rope",
-          "eventFlag": "EVENT_TIN_TOWER_4F_ESCAPE_ROPE"
-        }
-      ],
-      "hiddenItems": [
-        {
-          "id": "tin_tower_4f_hidden_11_6_max_potion",
-          "mapId": "tin_tower_4f",
-          "region": "johto",
-          "x": 11,
-          "y": 6,
-          "itemId": "max_potion",
-          "eventFlag": "EVENT_TIN_TOWER_4F_HIDDEN_MAX_POTION"
-        }
-      ],
-      "fruitTrees": []
-    },
-    "tin_tower_5f": {
-      "mapId": "tin_tower_5f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_5f_9_9_rare_candy",
-          "mapId": "tin_tower_5f",
-          "region": "johto",
-          "x": 9,
-          "y": 9,
-          "itemId": "rare_candy",
-          "eventFlag": "EVENT_TIN_TOWER_5F_RARE_CANDY"
-        }
-      ],
-      "hiddenItems": [
-        {
-          "id": "tin_tower_5f_hidden_16_14_full_restore",
-          "mapId": "tin_tower_5f",
-          "region": "johto",
-          "x": 16,
-          "y": 14,
-          "itemId": "full_restore",
-          "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_FULL_RESTORE"
-        },
-        {
-          "id": "tin_tower_5f_hidden_3_15_carbos",
-          "mapId": "tin_tower_5f",
-          "region": "johto",
-          "x": 3,
-          "y": 15,
-          "itemId": "carbos",
-          "eventFlag": "EVENT_TIN_TOWER_5F_HIDDEN_CARBOS"
-        }
-      ],
-      "fruitTrees": []
-    },
-    "tin_tower_6f": {
-      "mapId": "tin_tower_6f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_6f_8_8_max_potion",
-          "mapId": "tin_tower_6f",
-          "region": "johto",
-          "x": 8,
-          "y": 8,
-          "itemId": "max_potion",
-          "eventFlag": "EVENT_TIN_TOWER_6F_MAX_POTION"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "tin_tower_7f": {
-      "mapId": "tin_tower_7f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_7f_16_1_max_revive",
-          "mapId": "tin_tower_7f",
-          "region": "johto",
-          "x": 16,
-          "y": 1,
-          "itemId": "max_revive",
-          "eventFlag": "EVENT_TIN_TOWER_7F_MAX_REVIVE"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "tin_tower_8f": {
-      "mapId": "tin_tower_8f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_8f_7_13_nugget",
-          "mapId": "tin_tower_8f",
-          "region": "johto",
-          "x": 7,
-          "y": 13,
-          "itemId": "nugget",
-          "eventFlag": "EVENT_TIN_TOWER_8F_NUGGET"
-        },
-        {
-          "id": "tin_tower_8f_11_6_max_elixer",
-          "mapId": "tin_tower_8f",
-          "region": "johto",
-          "x": 11,
-          "y": 6,
-          "itemId": "max_elixer",
-          "eventFlag": "EVENT_TIN_TOWER_8F_MAX_ELIXER"
-        },
-        {
-          "id": "tin_tower_8f_3_1_full_restore",
-          "mapId": "tin_tower_8f",
-          "region": "johto",
-          "x": 3,
-          "y": 1,
-          "itemId": "full_restore",
-          "eventFlag": "EVENT_TIN_TOWER_8F_FULL_RESTORE"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "tin_tower_9f": {
-      "mapId": "tin_tower_9f",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "tin_tower_9f_9_1_hp_up",
-          "mapId": "tin_tower_9f",
-          "region": "johto",
-          "x": 9,
-          "y": 1,
-          "itemId": "hp_up",
-          "eventFlag": "EVENT_TIN_TOWER_9F_HP_UP"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "ruins_of_alph_kabuto_item_room": {
-      "itemBalls": [
-        {
-          "id": "ruins_of_alph_kabuto_item_room_2_6_berry",
-          "mapId": "ruins_of_alph_kabuto_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 6,
-          "itemId": "berry",
-          "eventFlag": "EVENT_PICKED_UP_BERRY_FROM_KABUTO_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_kabuto_item_room_5_6_psncureberry",
-          "mapId": "ruins_of_alph_kabuto_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 6,
-          "itemId": "psncureberry",
-          "eventFlag": "EVENT_PICKED_UP_PSNCUREBERRY_FROM_KABUTO_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_kabuto_item_room_2_4_heal_powder",
-          "mapId": "ruins_of_alph_kabuto_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 4,
-          "itemId": "heal_powder",
-          "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_KABUTO_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_kabuto_item_room_5_4_energypowder",
-          "mapId": "ruins_of_alph_kabuto_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 4,
-          "itemId": "energypowder",
-          "eventFlag": "EVENT_PICKED_UP_ENERGYPOWDER_FROM_KABUTO_ITEM_ROOM"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "ruins_of_alph_omanyte_item_room": {
-      "itemBalls": [
-        {
-          "id": "ruins_of_alph_omanyte_item_room_2_6_mysteryberry",
-          "mapId": "ruins_of_alph_omanyte_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 6,
-          "itemId": "mysteryberry",
-          "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_OMANYTE_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_omanyte_item_room_5_6_mystic_water",
-          "mapId": "ruins_of_alph_omanyte_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 6,
-          "itemId": "mystic_water",
-          "eventFlag": "EVENT_PICKED_UP_MYSTIC_WATER_FROM_OMANYTE_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_omanyte_item_room_2_4_stardust",
-          "mapId": "ruins_of_alph_omanyte_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 4,
-          "itemId": "stardust",
-          "eventFlag": "EVENT_PICKED_UP_STARDUST_FROM_OMANYTE_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_omanyte_item_room_5_4_star_piece",
-          "mapId": "ruins_of_alph_omanyte_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 4,
-          "itemId": "star_piece",
-          "eventFlag": "EVENT_PICKED_UP_STAR_PIECE_FROM_OMANYTE_ITEM_ROOM"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "ruins_of_alph_aerodactyl_item_room": {
-      "itemBalls": [
-        {
-          "id": "ruins_of_alph_aerodactyl_item_room_2_6_gold_berry",
-          "mapId": "ruins_of_alph_aerodactyl_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 6,
-          "itemId": "gold_berry",
-          "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_AERODACTYL_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_aerodactyl_item_room_5_6_moon_stone",
-          "mapId": "ruins_of_alph_aerodactyl_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 6,
-          "itemId": "moon_stone",
-          "eventFlag": "EVENT_PICKED_UP_MOON_STONE_FROM_AERODACTYL_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_aerodactyl_item_room_2_4_heal_powder",
-          "mapId": "ruins_of_alph_aerodactyl_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 4,
-          "itemId": "heal_powder",
-          "eventFlag": "EVENT_PICKED_UP_HEAL_POWDER_FROM_AERODACTYL_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_aerodactyl_item_room_5_4_energy_root",
-          "mapId": "ruins_of_alph_aerodactyl_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 4,
-          "itemId": "energy_root",
-          "eventFlag": "EVENT_PICKED_UP_ENERGY_ROOT_FROM_AERODACTYL_ITEM_ROOM"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "ruins_of_alph_ho_oh_item_room": {
-      "itemBalls": [
-        {
-          "id": "ruins_of_alph_ho_oh_item_room_2_6_gold_berry",
-          "mapId": "ruins_of_alph_ho_oh_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 6,
-          "itemId": "gold_berry",
-          "eventFlag": "EVENT_PICKED_UP_GOLD_BERRY_FROM_HO_OH_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_ho_oh_item_room_5_6_mysteryberry",
-          "mapId": "ruins_of_alph_ho_oh_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 6,
-          "itemId": "mysteryberry",
-          "eventFlag": "EVENT_PICKED_UP_MYSTERYBERRY_FROM_HO_OH_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_ho_oh_item_room_2_4_revival_herb",
-          "mapId": "ruins_of_alph_ho_oh_item_room",
-          "region": "johto",
-          "x": 2,
-          "y": 4,
-          "itemId": "revival_herb",
-          "eventFlag": "EVENT_PICKED_UP_REVIVAL_HERB_FROM_HO_OH_ITEM_ROOM"
-        },
-        {
-          "id": "ruins_of_alph_ho_oh_item_room_5_4_charcoal",
-          "mapId": "ruins_of_alph_ho_oh_item_room",
-          "region": "johto",
-          "x": 5,
-          "y": 4,
-          "itemId": "charcoal",
-          "eventFlag": "EVENT_PICKED_UP_CHARCOAL_FROM_HO_OH_ITEM_ROOM"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "dark_cave_blackthorn_entrance": {
-      "mapId": "dark_cave_blackthorn_entrance",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "dark_cave_blackthorn_entrance_21_24_revive",
-          "mapId": "dark_cave_blackthorn_entrance",
-          "region": "johto",
-          "x": 21,
-          "y": 24,
-          "itemId": "revive",
-          "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_REVIVE"
-        },
-        {
-          "id": "dark_cave_blackthorn_entrance_7_22_tm_snore",
-          "mapId": "dark_cave_blackthorn_entrance",
-          "region": "johto",
-          "x": 7,
-          "y": 22,
-          "itemId": "tm_snore",
-          "eventFlag": "EVENT_DARK_CAVE_BLACKTHORN_ENTRANCE_TM_SNORE"
-        }
-      ],
-      "hiddenItems": [],
-      "fruitTrees": []
-    },
-    "dark_cave_violet_entrance": {
-      "mapId": "dark_cave_violet_entrance",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "dark_cave_violet_entrance_6_8_potion",
-          "mapId": "dark_cave_violet_entrance",
-          "region": "johto",
-          "x": 6,
-          "y": 8,
-          "itemId": "potion",
-          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_POTION"
-        },
-        {
-          "id": "dark_cave_violet_entrance_36_22_full_heal",
-          "mapId": "dark_cave_violet_entrance",
-          "region": "johto",
-          "x": 36,
-          "y": 22,
-          "itemId": "full_heal",
-          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_FULL_HEAL"
-        },
-        {
-          "id": "dark_cave_violet_entrance_35_9_hyper_potion",
-          "mapId": "dark_cave_violet_entrance",
-          "region": "johto",
-          "x": 35,
-          "y": 9,
-          "itemId": "hyper_potion",
-          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HYPER_POTION"
-        },
-        {
-          "id": "dark_cave_violet_entrance_30_28_dire_hit",
-          "mapId": "dark_cave_violet_entrance",
-          "region": "johto",
-          "x": 30,
-          "y": 28,
-          "itemId": "dire_hit",
-          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_DIRE_HIT"
-        }
-      ],
-      "hiddenItems": [
-        {
-          "id": "dark_cave_violet_entrance_hidden_26_3_elixer",
-          "mapId": "dark_cave_violet_entrance",
-          "region": "johto",
-          "x": 26,
-          "y": 3,
-          "itemId": "elixer",
-          "eventFlag": "EVENT_DARK_CAVE_VIOLET_ENTRANCE_HIDDEN_ELIXER"
-        }
-      ],
-      "fruitTrees": []
-    },
-    "goldenrod_underground_warehouse": {
-      "mapId": "goldenrod_underground_warehouse",
-      "region": "johto",
-      "itemBalls": [
-        {
-          "id": "goldenrod_underground_warehouse_18_15_max_ether",
-          "mapId": "goldenrod_underground_warehouse",
-          "region": "johto",
-          "x": 18,
-          "y": 15,
-          "itemId": "max_ether",
-          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_MAX_ETHER"
-        },
-        {
-          "id": "goldenrod_underground_warehouse_13_9_tm_sleep_talk",
-          "mapId": "goldenrod_underground_warehouse",
-          "region": "johto",
-          "x": 13,
-          "y": 9,
-          "itemId": "tm_sleep_talk",
-          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_TM_SLEEP_TALK"
-        },
-        {
-          "id": "goldenrod_underground_warehouse_2_1_ultra_ball",
-          "mapId": "goldenrod_underground_warehouse",
-          "region": "johto",
-          "x": 2,
-          "y": 1,
-          "itemId": "ultra_ball",
-          "eventFlag": "EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_ULTRA_BALL"
         }
       ],
       "hiddenItems": [],

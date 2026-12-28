@@ -8,8 +8,11 @@
  * @sections L1-38: Micro-Header & Shop Catalogs | L39-145: Haircut Brothers | L146-278: Herb & Bargain Merchants
  */
 
-import type { NpcInteractionRegistration } from '../../types/gameContext';
+import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/gameContext';
+import type { GridEntity } from '../GridPhysics';
+import { applyHaircutFriendship, type HaircutBrother, type HaircutTier } from '../../core/friendship';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { monName, pickPartyMon } from './partyPicker';
 
 export interface SpecialtyShopItem {
   id: string;
@@ -34,114 +37,163 @@ export const BARGAIN_SHOP_ITEMS: SpecialtyShopItem[] = [
   { id: 'star_piece', name: 'STAR PIECE', price: 4600, resalePrice: 4900, category: 'VALUABLE' },
 ];
 
+interface HaircutBrotherSpec {
+  brother: HaircutBrother;
+  openDays: readonly number[];
+  price: number;
+  donePages: string[];
+  offerPages: string[];
+  refusedText: string;
+  notEnoughMoneyText: string;
+  askWhichMonText: string;
+  workingText: string;
+  allDoneText: string;
+}
+
+const HAIRCUT_BROTHER_SPECS: Record<HaircutBrother, HaircutBrotherSpec> = {
+  older: {
+    brother: 'older',
+    openDays: [2, 4, 6],
+    price: 500,
+    donePages: ["I do only one haircut a day. I'm done for today."],
+    offerPages: [
+      'Welcome!',
+      'I run the POKéMON SALON!',
+      "I'm the older and better of the two HAIRCUT BROTHERS.",
+      'I can make your POKéMON beautiful for just ¥500.',
+      'Would you like me to do that?',
+    ],
+    refusedText: "Is that right? That's a shame!",
+    notEnoughMoneyText: "You'll need more money than that.",
+    askWhichMonText: 'Which POKéMON should I work on?',
+    workingText: 'OK! Watch it become beautiful!',
+    allDoneText: 'There! All done!',
+  },
+  younger: {
+    brother: 'younger',
+    openDays: [0, 3, 5],
+    price: 300,
+    donePages: ['I can do only one haircut a day.', "Sorry, but I'm all done for today."],
+    offerPages: [
+      'Welcome to the POKéMON SALON!',
+      "I'm the younger and less expensive of the two HAIRCUT BROTHERS.",
+      "I'll spiff up your POKéMON for just ¥300.",
+      'So? How about it?',
+    ],
+    refusedText: 'No? How disappointing!',
+    notEnoughMoneyText: "You're a little short on funds.",
+    askWhichMonText: 'OK, which POKéMON should I do?',
+    workingText: "OK! I'll make it look cool!",
+    allDoneText: 'There we go! All done!',
+  },
+};
+
+function haircutResultText(name: string, tier: HaircutTier): string {
+  if (tier === 1) return `${name} looks a little happier.`;
+  if (tier === 2) return `${name} looks happy.`;
+  return `${name} looks delighted!`;
+}
+
+function handleHaircutBrother(
+  targetNpc: GridEntity,
+  ctx: NpcInteractionContext,
+  spec: HaircutBrotherSpec
+): boolean {
+  const speaker = targetNpc.speaker;
+  const say = (pages: string[], done?: () => void) => ctx.openDialogue(pages, speaker, done);
+  const day = ctx.gameClock?.getDayOfWeek
+    ? ctx.gameClock.getDayOfWeek()
+    : ctx.gameClock
+      ? -1
+      : new Date().getDay();
+
+  if (day !== -1 && !spec.openDays.includes(day)) {
+    say(["We're not open today."]);
+    return true;
+  }
+
+  if (
+    ctx.storyFlags.has('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT') ||
+    ctx.storyFlags.has('HAIRCUT_TODAY')
+  ) {
+    say(spec.donePages);
+    return true;
+  }
+
+  const refused = () => say([spec.refusedText]);
+
+  const performHaircut = (index: number) => {
+    const mon = ctx.playerParty[index];
+    if (!mon || mon.isEgg) {
+      refused();
+      return;
+    }
+
+    const entry = applyHaircutFriendship(mon, spec.brother);
+    if (!entry) {
+      refused();
+      return;
+    }
+
+    ctx.storyFlags.add('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT');
+    ctx.storyFlags.add('HAIRCUT_TODAY');
+    ctx.inventory.money -= spec.price;
+    const name = monName(mon);
+    const resultText = haircutResultText(name, entry.tier);
+    ctx.saveCurrentGame();
+
+    say([spec.workingText], () => {
+      BattleAudio.playMenuSound('HEAL');
+      BattleAudio.playCry(mon.speciesId);
+      say([spec.allDoneText, resultText]);
+    });
+  };
+
+  const askOffer = (onYes: () => void) => {
+    if (!ctx.openChoiceDialogue) {
+      refused();
+      return;
+    }
+    ctx.openChoiceDialogue(spec.offerPages, speaker, (choice) => {
+      if (choice !== 'YES') {
+        refused();
+        return;
+      }
+      onYes();
+    });
+  };
+
+  askOffer(() => {
+    if ((ctx.inventory?.money ?? 0) < spec.price) {
+      say([spec.notEnoughMoneyText]);
+      return;
+    }
+    pickPartyMon(ctx, spec.askWhichMonText, speaker, (index) => {
+      if (index === null) {
+        refused();
+        return;
+      }
+      performHaircut(index);
+    });
+  });
+
+  return true;
+}
+
 export function getGoldenrodUndergroundInteractions(): NpcInteractionRegistration[] {
   return [
     // 8. Underground Haircut Brothers
     {
       actions: ['OLDER_HAIRCUT_BROTHER'],
       npcIds: ['older_haircut_brother'],
-      handler: (targetNpc, _map, ctx) => {
-        const day = ctx.gameClock?.getDayOfWeek
-          ? ctx.gameClock.getDayOfWeek()
-          : ctx.gameClock
-            ? -1
-            : new Date().getDay();
-
-        if (day !== -1 && day !== 2 && day !== 4 && day !== 6) {
-          ctx.openDialogue(
-            ["OLDER HAIRCUT BROTHER: I'm off duty today. I only work on Tuesday, Thursday, and Saturday!"],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        if (ctx.storyFlags.has('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT') || ctx.storyFlags.has('HAIRCUT_TODAY')) {
-          ctx.openDialogue(
-            ['OLDER HAIRCUT BROTHER: That’s it for today! Come back tomorrow for another stylish haircut!'],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        if ((ctx.inventory?.money ?? 0) < 500) {
-          ctx.openDialogue(
-            ["OLDER HAIRCUT BROTHER: A premier haircut costs ¥500. You don't have enough money!"],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        ctx.inventory.money -= 500;
-        const lead = ctx.playerParty[0];
-        if (lead) {
-          lead.friendship = Math.min(255, (lead.friendship ?? 70) + 15);
-        }
-        ctx.storyFlags.add('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT');
-        ctx.storyFlags.add('HAIRCUT_TODAY');
-        BattleAudio.playMenuSound('HEAL');
-        ctx.openDialogue(
-          ['OLDER HAIRCUT BROTHER: Snip snip… All done! Your POKéMON looks radiant and delighted!'],
-          targetNpc.speaker,
-          () => {
-            ctx.saveCurrentGame();
-            ctx.showToast('✂️ Lead Pokémon looks delighted after its haircut! (+15 Friendship)');
-          }
-        );
-        return true;
-      },
+      handler: (targetNpc, _map, ctx) =>
+        handleHaircutBrother(targetNpc, ctx, HAIRCUT_BROTHER_SPECS.older),
     },
     {
       actions: ['YOUNGER_HAIRCUT_BROTHER'],
       npcIds: ['younger_haircut_brother'],
-      handler: (targetNpc, _map, ctx) => {
-        const day = ctx.gameClock?.getDayOfWeek
-          ? ctx.gameClock.getDayOfWeek()
-          : ctx.gameClock
-            ? -1
-            : new Date().getDay();
-
-        if (day !== -1 && day !== 0 && day !== 3 && day !== 5) {
-          ctx.openDialogue(
-            ["YOUNGER HAIRCUT BROTHER: I'm taking a break today. I work on Sunday, Wednesday, and Friday!"],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        if (ctx.storyFlags.has('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT') || ctx.storyFlags.has('HAIRCUT_TODAY')) {
-          ctx.openDialogue(
-            ['YOUNGER HAIRCUT BROTHER: I only do one haircut per day. Check back tomorrow!'],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        if ((ctx.inventory?.money ?? 0) < 300) {
-          ctx.openDialogue(
-            ["YOUNGER HAIRCUT BROTHER: A trim costs ¥300. You don't have enough money!"],
-            targetNpc.speaker
-          );
-          return true;
-        }
-
-        ctx.inventory.money -= 300;
-        const lead = ctx.playerParty[0];
-        if (lead) {
-          lead.friendship = Math.min(255, (lead.friendship ?? 70) + 10);
-        }
-        ctx.storyFlags.add('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT');
-        ctx.storyFlags.add('HAIRCUT_TODAY');
-        BattleAudio.playMenuSound('HEAL');
-        ctx.openDialogue(
-          ['YOUNGER HAIRCUT BROTHER: Snip snip… Finished! Your POKéMON looks tidy and happy!'],
-          targetNpc.speaker,
-          () => {
-            ctx.saveCurrentGame();
-            ctx.showToast('✂️ Lead Pokémon looks happy after its trim! (+10 Friendship)');
-          }
-        );
-        return true;
-      },
+      handler: (targetNpc, _map, ctx) =>
+        handleHaircutBrother(targetNpc, ctx, HAIRCUT_BROTHER_SPECS.younger),
     },
 
     // 9. Underground Specialty Merchants (Bitter Herb Shop & Bargain Merchant)

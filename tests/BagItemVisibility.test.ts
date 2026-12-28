@@ -121,6 +121,7 @@ const EXPECTED_DISPLAY_NAME: Record<string, string> = {
   'quick-claw': 'Quick Claw',
   'kings-rock': "King's Rock",
   'metal-coat': 'Metal Coat',
+  'dragon-fang': 'Dragon Fang',
   'dragon-scale': 'Dragon Scale',
   'up-grade': 'Up-Grade',
   'berserk-gene': 'Berserk Gene',

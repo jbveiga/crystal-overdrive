@@ -94,12 +94,6 @@
       "obj:npc@5,3"
     ]
   },
-  "dragons_den_b1f": {
-    "missing": [
-      "obj:npc@35,16"
-    ],
-    "extra": []
-  },
   "earls_pokemon_academy": {
     "missing": [
       "obj:npc@2,4"

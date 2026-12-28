@@ -424,11 +424,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
 - [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.
 - [ ] Game Corner original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
-- [ ] Goldenrod's card tables are served from code (`scriptedCardFlipTable`), like its slot machines.
 - [ ] Card Flip presentation uses original `gfx/card_flip/` card portraits, board icons, and indicator lights (`public/assets/sprites/card_flip/`, extracted via `scripts/extract-card-flip-graphics.cjs`, 2026-12-24). Still open: coin-by-coin count, card flip sounds, and direct tap selection (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
-- [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.
 - [ ] (2026-12-24, confirmed open: `kantoSaffronNpcs.ts:286` still says DODUO.) Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`). `copycats_doduo` still says DODUO; the original is DODRIO with a second line.
 
 ## Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24
@@ -730,10 +728,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Map script `giveitem` / `verbosegiveitem` parity audit, 2026-12-22
 - [ ] Implemented 5 plain-gift NPCs (canonical `scripts/pokecrystal_raw/` text, one-time grant, original event flag): `route_32` (`Route32RoarTMGuyScript`, `TM_ROAR`/`TM05`), `route_28_steel_wing_house` (`Celebrity`, `TM_STEEL_WING`/`TM47`), `viridian_city` (`ViridianCityDreamEaterFisher`, `TM_DREAM_EATER`/`TM42`), `route_2_nugget_house` (`Route2NuggetHouseFisherScript`, `NUGGET`), and `radio_tower_3f` (`RadioTower3FCooltrainerFScript`, `TM_SUNNY_DAY`/`TM11` gated by `radio_tower_liberated`).
 - [ ] Remaining unimplemented / divergent scripts (tracked in `ALLOW_LIST` of `tests/world/giveitemMapScriptParity.test.ts`):
-  - **Existing test contradiction:** `ecruteak_itemfinder_house` `EcruteakItemfinderGuy` (`ITEMFINDER`) — `tests/EcruteakCityAndMorty.test.ts:252` pins `item_man`'s upgraded Dowsing Machine dialogue rather than the original `verbosegiveitem ITEMFINDER` yes/no prompt.
+  - **Interactive handler added, `item_man.pages` retained:** `ecruteak_itemfinder_house` `item_man` now runs the canonical `maps__EcruteakItemfinderHouse.asm` yes/no gift script (`EVENT_GOT_ITEMFINDER`, `itemfinder` key item) in `JohtoTownServiceInteractions.ts`; static `item_man.pages` in `ecruteakToRoute39Npcs.ts` was left untouched because `tests/EcruteakCityAndMorty.test.ts:252` pins the Dowsing Machine radar text.
   - **Conditional / multi-step scripts:**
     - `bills_house` `BillsGrandpa` (`LEAF_STONE`, `FIRE_STONE`, `THUNDERSTONE`)
-    - `dragons_den_b1f` `DragonsDenB1FDragonFangScript` (`DRAGON_FANG`, GS leftover scripted item ball)
     - `goldenrod_poke_center` `GoldenrodPokecenter1FPokefanF` (`EON_MAIL` / `REVIVE` trade)
     - `mahogany_town` `RageCandyBarMerchantScript` (`RAGECANDYBAR`, paid merchant)
     - `vermilion_city` `VermilionGymBadgeGuy` (`HP_UP`, 16-badge reward)
@@ -781,7 +778,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Headbutt tree interactions, 2026-12-22
 - [ ] `GetFacingTileCoord` is not present in `scripts/pokecrystal_raw/` (it lives in `home/map.asm` in full `pokecrystal`); `HeadbuttInteractions.ts` uses this game's direct 0-indexed facing map coordinates `(facingX, facingY)` rather than an unverified `+4` border offset.
-- [ ] (2026-12-24, confirmed open: no headbutt tree tiles in either file.) `route_45.json` and `route_46.json` are mapped to `set: "canyon"` in `public/assets/data/headbutt.json`, but currently contain `0` placed `HEADBUTT_TREE` tiles (`jt_1e_1f_3e_3f`, `jt_m_1e_1f_3e_3f`, or `in_forest_26_27_36_37`).
+- [x] (2026-12-28, resolved as not a bug) `route_45.json` and `route_46.json` have no Headbutt trees, and neither do the original maps: `maps__Route45.blk` / `maps__Route46.blk` contain no metatile with a `HEADBUTT_TREE` quadrant in `data__tilesets__johto_collision.asm` (Route 44 has 9 such blocks, Route 29 has 27). Their `canyon` set is listed in `TreeMonMaps` but unreachable in the original too. Guarded by `tests/world/treemonMapsTrees.test.ts`.
 - [ ] `scripts/pokecrystal_raw/` omits `data/text/common_*.asm` (`_AskHeadbuttText`, `_UseHeadbuttText`, `_HeadbuttNothingText`); exact tree-shake visual animation (`ShakeHeadbuttTree`) is not wired yet. (Rock Smash boulder encounters are now wired in `src/world/interactions/RockSmashInteractions.ts`.)
 - [ ] Headbutt tree interactions and Trainer ID persistence were verified via Vitest tests (`tests/world/headbuttInteractions.test.ts`, `tests/core/trainerId.test.ts`), not yet in a live browser session.
 
@@ -832,7 +829,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the 8 new rooms, the 3 newly rendered tiles, and entering through the opened chamber walls has not been performed yet.
 
 ## Egg level 5 (`EGG_LEVEL`), 2026-12-23
-- [ ] `tests/PokemonFactory.test.ts:32-36` (`'hydrates Togepi Lv.1 with Metronome and Charm upon hatching'`) calls `PokemonFactory.create('togepi', 1, ['metronome', 'charm'])` directly and still asserts `toBe(1)`; left unchanged because it tests `PokemonFactory.create(..., 1)` directly rather than `createEgg`.
 - [ ] Live browser visual verification of egg creation, hatching dialogue, and Party Summary level display has not been performed yet.
 
 ## Egg hatch species name & moves, 2026-12-23
@@ -905,11 +901,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Modal dialog ARIA roles & focus trap (Batch 3), 2026-12-23
 - [ ] `src/ui/EvolutionSceneUI.ts` uses `this.rootElement.setAttribute?.(...)` solely because `tests/EvolutionSceneUI.test.ts`'s private `MockElement` omits `setAttribute` (left untouched to avoid editing an existing test).
-- [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#move-learn-modal`, `#evolution-scene-modal`, `#starter-choice-modal / #pokegear-modal / #pokecenter-heal-overlay / #field-rest-overlay / #pokemon-trade-overlay`, and `#kyle-trade-confirm-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid editing an existing test).
 - [ ] Live browser / screen-reader announcement and keyboard Tab-loop verification has not been run yet (verified via Vitest mock-DOM tests only).
 
 ## Modal dialog ARIA roles & focus trap (Batch 4), 2026-12-23
-- [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#release-confirm-card`, `#bug-contest-leaderboard-modal`, `#save-confirm-modal`, and `#title-overwrite-modal / #title-options-modal / #title-save-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid editing an existing test).
 - [ ] Live browser / screen-reader announcement and keyboard Tab-loop verification for these 6 dialogs has not been run yet (verified via Vitest mock-DOM tests only).
 
 ## Battle Tower Outside (`BATTLE_TOWER_OUTSIDE`), 2026-12-23
@@ -923,7 +917,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the Route 40 Gate → Battle Tower Outside → Battle Tower Lobby walk has not been performed yet (verified via Vitest only).
 
 ## New game inventory, 2026-12-23
-- [ ] (2026-12-24, confirmed open: `BagAndMartUI.ts:606`.) The Bag's ITEMS tab shows an ITEMFINDER card whenever the game passes a scan handler (`BagAndMartUI.renderItemsTab`; `main.ts` always does), so a new game's Bag is not visually empty. The original gives it in `maps__EcruteakItemfinderHouse.asm` (`verbosegiveitem ITEMFINDER`); no such gift was found in `src/`. Fix both together, keeping it for existing saves.
+- [x] (2026-12-28) The Bag's ITEMS tab now shows the ITEMFINDER card (and allows radar toggle/scan) only when the player owns it (`EVENT_GOT_ITEMFINDER` story flag or `itemfinder` key item), keeping old saves with only one of the two working with exactly one card. The Ecruteak Itemfinder House gift script (`maps__EcruteakItemfinderHouse.asm`) is now wired in `JohtoTownServiceInteractions.ts`. Live browser check still pending.
 - [ ] ₽3000 and the empty starting Bag follow the task decision; the local `scripts/pokecrystal_raw/` subset searched has no new-game setup source to confirm them.
 - [ ] New Game has not been checked in a live browser (Vitest mock DOM only).
 
@@ -953,7 +947,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit.
 - [ ] Movement is assigned by hashing the NPC id (`npcShared.ts` `resolveNpcMovement`), so other NPCs that stand still in the original can wander. Audit against `SPRITEMOVEDATA_*`, especially next to doorways and corridors.
 - [ ] `lake_of_rage_lance` on the shoreline was not reached in the test because the player is still on water after defeating Red Gyarados (non-blocking: Lance also waits in `mahogany_mart` once `red_gyarados_subdued` is set).
-- [ ] In `playthroughHarness.ts`, `triggerBattle` now also passes `winner: 'PLAYER'` to `options.onBattleEnd` to match the real `BattleSessionController` payload.
 - [ ] `tests/world/playthroughMortyToClair.test.ts` mocks `Math.random` to keep random NPC wandering deterministic, forces battles to a win, and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 8 has not been run yet.
 
 ## Playthrough check: Badge 8 (Clair / Rising Badge) through Elite Four, Kanto Badges & Red, 2026-12-23
@@ -1203,7 +1196,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] **Misplaced or later-appearing, not done:** Tin Tower 1F Wise Trio, sages and Eusine (ours stand on other tiles); Lugia (9,5) (water tile); Route 30 battle Pokemon (5,24)/(5,25) (no sprite battle scene).
 - [ ] **Blocked by existing tests that pin counts (no exception given):** Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F) (`tests/UnionCaveMapping.test.ts:222,234`); Goldenrod Underground Warehouse item balls TM Sleep Talk (13,9), Max Ether (18,15), Ultra Ball (2,1) (`tests/OverworldItems.test.ts:92`); the players' room poster (6,0) (`tests/MapData.test.ts:251`).
 - [ ] **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified, they could seal corridors); Game Corner card tables; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
-- [ ] **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Ecruteak Gym gramps, Radio Tower 2F Black Belt and Buena, Rocket Base B2F Voltorbs and B3F Lance, Tin Tower 1F Raikou and Entei.
+- [ ] **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Fast Ship twins Meg & Peg, Ecruteak Gym gramps, Radio Tower 2F Black Belt and Buena, Rocket Base B2F Voltorbs and B3F Lance, Tin Tower 1F Raikou and Entei.
 - [ ] Kanto entries still in the baseline (out of this task): Copycat's dolls, Mt. Moon, Mt. Moon Square, Vermilion Port sailor, and the swimmers on Routes 19, 20 and 21.
 - [ ] Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman says one line (no quiz here).
 - [ ] Underground merchants keep facing RIGHT and Donald UP (original LEFT / RIGHT): `goldenrodSignsAndUnderground.test.ts` pins the facing.
@@ -1213,7 +1206,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - [ ] No overworld Clefairy sprite (the two dancers use the Miltank stand-in) and no rival encounter/after music (the trainer battle track plays).
   - [ ] Jump steps in the dance are walked (as two tiles, not checked against `engine/overworld/movement.asm`) without a hop.
   - [ ] The original's rival loss line is spoken inside the battle; our battle screen has no trainer loss line, so it is not shown.
-  - [ ] Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it.
+  - [x] Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it. *(Fixed 2026-12-28 via `OverworldWarpAndMapTransitionController.runMapEntryScripts` called on both warp-in and `onContinue` in `src/main.ts`; verified by `tests/world/mountMoonScenes.test.ts`.)*
   - [ ] The skip reasons for `mount_moon` and `mount_moon_square` in `tests/world/originalMapEventsSkips.ts` still say "not built" (test file not edited).
 - [ ] **11 Kanto people still missing:**
   - 9 swimmer trainers (Routes 19, 20, 21): **done (2026-12-24)** — added in `src/world/npcs/originalKantoSeaNpcs.ts` with `route_19`, `route_20`, `route_21` added to water-NPC allowlists.
@@ -1227,7 +1220,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Johto map events pass 5, 2026-12-24 (task 185)
 - [ ] **Still missing (94), by reason:** 30 Game Corner machine tiles (no games); 9 sea trainers (task 191); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F; pushing not verified); Union Cave trainers and 3 warehouse item balls (tests pin the counts); players' room poster (`MapData.test.ts`); objects on tiles our maps block (Elm's 3 balls, the Pokédex/notebook objects, National Park Persian, Goldenrod Poke Center woman, Prof. Oak, captain, Copycat's bird doll); gangway sailors on warps (Olivine, Vermilion); rooftop Super Nerd (takes the only tile to read a sign); plus the entries below.
-- [ ] **Not added or moved, contradicts an existing test:** Ecruteak Gym gramps (4,14): the original has Morty away and the gramps standing until the beasts are released, but `burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01 expects Morty reachable with no flags (its search failed with a RangeError); Morty on Burned Tower 1F (14,14) breaks the clear-rows-13/14 check in `NpcPathAndSpriteAudit.test.ts`; Dragon Fang ball (`giveitemMapScriptParity.test.ts` lists it as not built); Ilex lass (3,24) is where Issue #18 moved her from.
+- [ ] **Not added or moved, contradicts an existing test:** Ecruteak Gym gramps (4,14): the original has Morty away and the gramps standing until the beasts are released, but `burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01 expects Morty reachable with no flags (its search failed with a RangeError); Morty on Burned Tower 1F (14,14) breaks the clear-rows-13/14 check in `NpcPathAndSpriteAudit.test.ts`; Ilex lass (3,24) is where Issue #18 moved her from.
 - [ ] **Not moved, needs more than a tile change:** Burned Tower Silver (8,9; cutscene), Route 30 Joey (ours is a Route 29 trainer), Ilex Forest charcoal group, DJ Mary (14,6; after the Radio Tower stairs task), Tin Tower 1F sages and Eusine, Lugia (9,5 is water), Fast Ship 1F sailor (arrival movement).
 - [ ] Cannot be walked up to: the three x=22 Electrodes, Raikou and Entei (walled off in our layout; the original layout was not compared); the second Route 30 Pokémon (hemmed in).
 - [ ] Simplified: no Pokémon cries; Pidgey does not pace; Lance now shows on B2F and B3F at once; the Pokémon use stand-in sprites; the original gives the Route 30 Pokémon, Electrodes, Raikou and Entei no line (ours shows "……"); Lance stands until the base is cleared (original: one cutscene, then gone) and his line has no player name; the second Route 30 Pokémon is hemmed in and cannot be talked to.
@@ -1335,3 +1328,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 - Touch targets (task 306): the 44px floor is a stylesheet rule checked by a CSS-contract test only. The real 390x844 measurement and before/after screenshots (Pokedex, Bag, Settings) still need the smoke check. Dense Pokedex roster rows and Bag item rows now grow to 44px tall and may need a look.
 - Narrow screens (task 309): PC header, battle move cards, speed pill, BUG-vs-LOG overlap and Pokégear close button are fixed with CSS rules checked by `tests/ui/narrowScreenLayout.test.ts` (vitest has no layout engine); real 390x844 and 640x400 screenshots still need the smoke check. The floating BUG button is hidden at <= 768px while a battle is on screen (it overlapped LOG); say if it should move instead. The Pokégear "off screen at 200% zoom" was not reproduced by reading (card capped to viewport, header fixed on top); the CSS zoom used probably kept window.innerWidth at 1280. Mobile vs desktop card layout is decided only when the map opens, not on later resize.
+- Held cure berries (tryConsumeHeldBerry): Miracleberry does not cure Confusion; the original held-berry table does. Not changed in task 331 (Bag items only).
+
+## Live playthrough Whitney to Morty (task 335), 2026-12-28
+- Added `scripts/playthrough-whitney-to-morty.cjs` (stages 26-32: Radio Card quiz, SquirtBottle, Route 35 + National Park, Sudowoodo, Route 36/37 to Ecruteak, Burned Tower rival + beasts, Ecruteak Gym / Fog Badge). All seven passed live with no page errors via `node scripts/browser-playthrough.cjs --resume <save>` (new dev flag; the full run writes `test-results/playthrough/after-whitney.save.json` after Whitney).
+- [ ] One full from-scratch pass of all 32 stages is still to do: the only full run reached Whitney and stopped at stage 26 on a script bug (since fixed); the final module was then run in resume mode only.
+- [ ] Radio Tower 1F has two receptionists: `radio_rec` (5,6) runs the 5-question quiz and gives the Radio Card, while the original quiz woman `origciv_radio_card_woman` (12,6) only says "Please tune in to our radio shows." (original `RadioTower1FRadioCardWomanScript` gives the Radio Card). Not changed (script-only task).
+- [ ] The Fog Badge sets no story flag (only `inventory.badges` 'fog' + `morty_defeated`); the script checks the saved badge list. Other gyms set `*_badge_received`.
+- Ecruteak Gym walker copies the invisible-floor safe tiles from `src/world/ecruteakGymMaze.ts` into the script's cached collision grid; update `safe` in the script if the maze path changes.

@@ -226,7 +226,8 @@ export function applyEndOfTurnResiduals({
 export function applyBattleItemEffect(
   itemId: string,
   target: PokemonInstance,
-  events: BattleEvent[]
+  events: BattleEvent[],
+  volatile?: VolatileState
 ): void {
   const normalized = normalizeItemId(itemId);
   const displayItem = normalized.replace(/-/g, ' ').toUpperCase();
@@ -239,10 +240,30 @@ export function applyBattleItemEffect(
   if (def && !def.wholeParty) {
     const hpBefore = target.currentHp;
     const statusBefore = target.status;
+    // Full-cure items (action mask %11111111 in heal_status.asm) also cure Confusion; a confused
+    // Pokémon with no status can still use them (UseStatusHealer → IsItemUsedOnConfusedMon).
+    const curesAll = (def.cures?.length ?? 0) >= 6;
+    const hasStatus = Boolean(statusBefore && statusBefore !== 'NONE');
+    if (curesAll && !hasStatus && target.currentHp > 0 && !target.isEgg && (volatile?.confusionTurns ?? 0) > 0) {
+      if (!def.heal || target.currentHp >= target.stats.hp) {
+        volatile!.confusionTurns = 0;
+        events.push({ type: 'MESSAGE', text: `${target.nickname} is confused no more!` });
+        return;
+      }
+    }
     const result = applyHealingItem(target, def);
     if (!result.ok) {
       events.push({ type: 'MESSAGE', text: result.message });
       return;
+    }
+    if (volatile) {
+      // HealStatus (item_effects.asm): a status-heal item on the battle mon drops Toxic and Nightmare;
+      // %11111111 items (Full Heal, Full Restore, Heal Powder, Miracleberry) also drop Confusion.
+      if (statusBefore !== target.status) {
+        volatile.toxicCount = 0;
+        volatile.nightmare = false;
+      }
+      if (curesAll) volatile.confusionTurns = 0;
     }
     if (statusBefore !== target.status) {
       events.push({ type: 'STATUS', targetId: target.uid, status: target.status ?? 'NONE' });

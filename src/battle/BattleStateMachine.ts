@@ -723,6 +723,8 @@ export class BattleStateMachine {
     target: PokemonInstance,
     events: BattleEvent[]
   ): void {
-    executeBattleItemEffect(itemId, target, events);
+    // Toxic counter, Nightmare and Confusion only exist for the Pokémon in battle.
+    const volatile = target.uid === this.playerPokemon.uid ? this.volatiles.get(target.uid) : undefined;
+    executeBattleItemEffect(itemId, target, events, volatile);
   }
 }
