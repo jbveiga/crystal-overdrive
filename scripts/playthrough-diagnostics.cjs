@@ -4,9 +4,73 @@
  * recent keys, and nearest blocking NPCs whenever a stage stops or times out.
  */
 
+const fs = require('fs');
+const path = require('path');
+
 const STAGE_HARD_TIMEOUT_MS = 180_000;
 const WALK_HARD_TIMEOUT_MS = 180_000;
 const MAX_RECENT_KEYS = 20;
+const DEFAULT_RADIO_QUIZ_FILE = path.resolve(__dirname, '../src/world/radio/radioQuizData.ts');
+
+function normalizeDialogueText(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim();
+}
+
+function unquoteTsString(raw) {
+  if (raw.startsWith('"') && raw.endsWith('"')) {
+    return raw.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  }
+  if (raw.startsWith("'") && raw.endsWith("'")) {
+    return raw.slice(1, -1).replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+  }
+  return raw;
+}
+
+/**
+ * Loads canonical Radio Tower quiz questions directly from src/world/radio/radioQuizData.ts
+ * so playthrough scripts never duplicate answers or depend on question lead-ins.
+ */
+function loadRadioQuizQuestions(quizFile = DEFAULT_RADIO_QUIZ_FILE) {
+  const src = fs.readFileSync(quizFile, 'utf8');
+  const offerMatch = src.match(/offer:\s*('(?:\\'|[^'])*'|"(?:\\"|[^"])*")/);
+  const offer = offerMatch ? unquoteTsString(offerMatch[1]) : null;
+  const blockRe = /\{\s*id:\s*(\d+),\s*leadIn:\s*('(?:\\'|[^'])*'|"(?:\\"|[^"])*"),\s*prompt:\s*('(?:\\'|[^'])*'|"(?:\\"|[^"])*"),\s*correctAnswer:\s*(true|false),?\s*\}/g;
+  const questions = [];
+  let m;
+  while ((m = blockRe.exec(src)) !== null) {
+    questions.push({
+      id: Number(m[1]),
+      leadIn: unquoteTsString(m[2]),
+      prompt: unquoteTsString(m[3]),
+      correctAnswer: m[4] === 'true',
+    });
+  }
+  if (questions.length === 0) {
+    throw new Error(`No RADIO_TOWER_QUIZ_QUESTIONS parsed from ${quizFile}`);
+  }
+  return { offer, questions };
+}
+
+/**
+ * Chooses the Yes/No button selector for the Radio Tower quiz by matching the shown
+ * prompt text (not the lead-in) against RADIO_TOWER_QUIZ_QUESTIONS.
+ */
+function resolveRadioQuizChoice(shownText, quizData = null) {
+  const data = quizData || loadRadioQuizQuestions();
+  const normalized = normalizeDialogueText(shownText);
+  for (const q of data.questions) {
+    if (normalized.includes(normalizeDialogueText(q.prompt))) {
+      return q.correctAnswer ? '#dialogue-choice-yes' : '#dialogue-choice-no';
+    }
+  }
+  if (data.offer && normalized.includes(normalizeDialogueText(data.offer))) {
+    return '#dialogue-choice-yes';
+  }
+  if (normalized.toLowerCase().includes('take the quiz')) {
+    return '#dialogue-choice-yes';
+  }
+  throw new Error(`Unrecognized Radio Tower quiz prompt: ${JSON.stringify(normalized)}`);
+}
 
 function createKeyTracker(limit = MAX_RECENT_KEYS) {
   const keys = [];
@@ -255,4 +319,7 @@ module.exports = {
   checkDeadline,
   runWithHardTimeout,
   collectVisibleOpenUiIds,
+  normalizeDialogueText,
+  loadRadioQuizQuestions,
+  resolveRadioQuizChoice,
 };

@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createRequire } from 'module';
 import { createNpcsByMap } from '../../src/world/npcData';
+import { RADIO_TOWER_QUIZ_QUESTIONS, RADIO_TOWER_QUIZ_TEXT } from '../../src/world/radio/radioQuizData';
 
 const require = createRequire(import.meta.url);
 const diag = require('../../scripts/playthrough-diagnostics.cjs');
@@ -132,6 +133,21 @@ describe('playthrough-diagnostics helpers', () => {
       }
       expect([cx, cy]).toEqual([11, 9]);
     }
+  });
+
+  it('loadRadioQuizQuestions and resolveRadioQuizChoice match every canonical question by prompt text', () => {
+    const loaded = diag.loadRadioQuizQuestions();
+    expect(loaded.offer).toBe(RADIO_TOWER_QUIZ_TEXT.offer);
+    expect(loaded.questions).toEqual(RADIO_TOWER_QUIZ_QUESTIONS);
+
+    expect(diag.resolveRadioQuizChoice(RADIO_TOWER_QUIZ_TEXT.offer, loaded)).toBe('#dialogue-choice-yes');
+    for (const q of RADIO_TOWER_QUIZ_QUESTIONS) {
+      const expected = q.correctAnswer ? '#dialogue-choice-yes' : '#dialogue-choice-no';
+      expect(diag.resolveRadioQuizChoice(`${q.leadIn} ${q.prompt}`, loaded)).toBe(expected);
+      expect(diag.resolveRadioQuizChoice(`Arbitrary lead-in: ${q.prompt}`, loaded)).toBe(expected);
+      expect(diag.resolveRadioQuizChoice(q.prompt, loaded)).toBe(expected);
+    }
+    expect(() => diag.resolveRadioQuizChoice('Do you want to buy a bike?', loaded)).toThrow(/Unrecognized Radio Tower quiz prompt/);
   });
 });
 

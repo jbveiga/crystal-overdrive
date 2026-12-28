@@ -9,7 +9,7 @@
  */
 
 const { CHECKPOINT_LEVELS } = require('./playthrough-workarounds.cjs');
-const { findPath } = require('./playthrough-diagnostics.cjs');
+const { findPath, loadRadioQuizQuestions, resolveRadioQuizChoice } = require('./playthrough-diagnostics.cjs');
 
 async function runWhitneyToMortyStages(ctx) {
   const {
@@ -41,14 +41,15 @@ async function runWhitneyToMortyStages(ctx) {
     // She stands behind the counter (wall row y=5), so talk across it from (5,4) facing DOWN.
     await walkTo('radio_tower_1f', (x, y) => x === 5 && y === 4, { maxSteps: 60, label: 'in front of the counter (5,4)' });
     await faceAndInteract('DOWN', 400);
-    // Real clicks on the Yes/No box: Q3 and Q5 are answered NO, everything else YES.
+    // Real clicks on the Yes/No box: match each shown prompt against RADIO_TOWER_QUIZ_QUESTIONS.
+    const quizData = loadRadioQuizQuestions();
     for (let i = 0; i < 80 && !(await flag('has_radio_card')); i++) {
       const ui = await page.evaluate(() => {
         const vis = (id) => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; };
         return { choice: vis('dialogue-choice-box'), text: document.getElementById('dialogue-text')?.innerText || '' };
       });
       if (ui.choice) {
-        const id = /Question (3|5)/.test(ui.text) ? '#dialogue-choice-no' : '#dialogue-choice-yes';
+        const id = resolveRadioQuizChoice(ui.text, quizData);
         await page.click(id);
         await page.waitForTimeout(400);
       } else {
