@@ -2,6 +2,25 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## BLOCKER — Browser playthrough (Pryce → Clair, Dragon's Den B1F `sideWalls` softlock), 2026-12-28
+- **Done (scripts only, no game code):** added `scripts/playthrough-pryce-to-clair.cjs` and wired it into `scripts/browser-playthrough.cjs` (including `--resume` from `after-pryce.save.json`). Stages 55–61 all pass with zero page errors:
+  - Stage 55 (`Goldenrod City: return from Mahogany via Mt. Mortar and Ecruteak`): PASS (90.0 s in resume run from `after-pryce.save.json`).
+  - Stage 56 (`Radio Tower infiltration: disguise, bluff 1F guard, beat Rival on 2F and Petrel on 5F`): PASS (51.6 s).
+  - Stage 57 (`Goldenrod Underground: defeat Rival, flip switches 3-2-1, rescue real Director for Card Key`): PASS (90.9 s).
+  - Stage 58 (`Radio Tower liberation: open 3F shutter, beat Proton/Ariana/Archer and receive Clear Bell`): PASS (41.5 s; Proton on 4F behind the opened 3F shutter added afterwards and not yet re-run from `after-pryce.save.json`).
+  - Stage 59 (`Route 44 and Ice Path 1F: return east, cross Route 44 and collect HM07 Waterfall`): PASS (97.1 s).
+  - Stage 60 (`Ice Path: descend all floors with boulders and exit to Blackthorn City`): PASS (29.1 s).
+  - Stage 61 (`Blackthorn Gym: push 2F boulders to lay lava bridges and defeat Clair`): PASS (80.4 s; pushes boulders `6 -> 3 -> 5 -> 1` in the original order, dropping boulders 3 and 1 into their holes to bridge 1F).
+- **Stopped at Stage 62 (`Dragon's Den and Shrine: Surf to the Elder, earn the Rising Badge and TM24`) — REAL GAME BUG:**
+  - **Map:** `dragons_den_b1f` (`public/assets/data/maps/dragons_den_b1f.json`).
+  - **Where:** `pos=(22,8)` surfing south in `dragons_den_b1f` after entering from `dragons_den_1f` (`(20,3)`).
+  - **Tiles:** The `jt_2c_2c_3c_3c` tiles carrying `sideWalls = 1` (UP blocked): `(35,26)`, `(27,30)`–`(33,30)`, `(17,32)`–`(25,32)`, `(8,28)`, `(10,30)`.
+  - **Root cause:** `GridPhysics.isStepWalled` (`src/world/GridPhysics.ts:378-383`) blocks both leaving a `sw=1` tile to the north AND entering it from the north (`(sideWalls(x, y) & leaving) !== 0 || (sideWalls(x + dx, y + dy) & entering) !== 0`). Thus the `jt_2c_2c_3c_3c` row seals off the Dragon Shrine island in **both** directions.
+  - **Proof (BFS with `water = 0` and zero NPCs blocking):** from entrance `(20,3)` (623 reachable tiles) or Surf start `(22,8)`, neither `(19,29)` (`dragon_shrine` warp) nor `(19,30)` is reachable; from `(19,29)` (162 reachable tiles), `(20,3)` is unreachable. The **Rising Badge** and **TM24 DragonBreath** are softlocked.
+  - **Flags at stop:** `clair_defeated`, `entered_dragons_den_1f`, `entered_dragons_den_b1f`, `has_hm07_waterfall`, `EVENT_GOT_HM07_WATERFALL`, `EVENT_BOULDER_IN_BLACKTHORN_GYM_1`, `EVENT_BOULDER_IN_BLACKTHORN_GYM_3`, `radio_tower_liberated`, `has_clear_bell`, `pryce_defeated`, `has_glacier_badge`.
+  - **Screenshots:** `test-results/playthrough/62a-dragons-den.png` and `test-results/playthrough/fail-8.png`.
+  - **Left open:** fix the `dragons_den_b1f` `sideWalls` / `jt_2c_2c_3c_3c` mapping (or `GridPhysics.isStepWalled` directional handling) in game code, then re-run `node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-pryce.save.json` (and verify Proton on 4F in Stage 58), and finally run the full playthrough from a new game so `after-clair.save.json` is written.
+
 ## Browser playthrough (Morty → Jasmine, HM04 Strength + Cianwood Gym boulders), 2026-12-28
 - **Done (scripts only, no game code):** new stage gets HM04 from the Olivine Café sailor (`cafe_sailor`) and teaches Strength by save rewrite (as for Surf); the Cianwood Gym stage is split into the boulder puzzle (A-button YES at boulder (3,7), then real key pushes: (3,7) up, (5,7) up, (4,7) left) and the Chuck fight. The run writes `after-jasmine.save.json`. Resume from the Morty save: all 14 stages pass (450.7 s). Full run from a new game: all 45 stages pass, 1236.2 s, no page errors.
 - **Still open:** nothing found; no game bug in this range. Later stages (Glacier Badge onward) are not scripted.

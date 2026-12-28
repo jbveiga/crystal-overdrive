@@ -24,6 +24,7 @@ const { runFalknerToWhitneyStages } = require('./playthrough-falkner-to-whitney.
 const { runWhitneyToMortyStages } = require('./playthrough-whitney-to-morty.cjs');
 const { runMortyToJasmineStages } = require('./playthrough-morty-to-jasmine.cjs');
 const { runJasmineToPryceStages } = require('./playthrough-jasmine-to-pryce.cjs');
+const { runPryceToClairStages } = require('./playthrough-pryce-to-clair.cjs');
 const {
   BlackoutError,
   selectBestMoveIndex,
@@ -501,19 +502,26 @@ async function main() {
       await press('Enter', 1200);
       await waitFor(async () => (await readDebug(page))?.gameState === 'OVERWORLD', 'overworld after resume', 20000, 200);
       await clearModalsAndBattles(20);
-      // A save written after Morty (after-morty.save.json) skips the Whitney-to-Morty stages; one
-      // written after Jasmine (after-jasmine.save.json) skips the Morty-to-Jasmine stages too.
+      // A save written after Morty (after-morty.save.json) skips the Whitney-to-Morty stages;
+      // after-jasmine.save.json skips Morty-to-Jasmine too; after-pryce.save.json skips Jasmine-to-Pryce too.
       const resumeName = path.basename(RESUME_SAVE);
-      if (!resumeName.startsWith('after-morty') && !resumeName.startsWith('after-jasmine')) {
+      const fromMorty = resumeName.startsWith('after-morty');
+      const fromJasmine = resumeName.startsWith('after-jasmine');
+      const fromPryce = resumeName.startsWith('after-pryce');
+      if (!fromMorty && !fromJasmine && !fromPryce) {
         await runWhitneyToMortyStages(playCtx);
         await saveProgress('after-morty.save.json');
       }
-      if (!resumeName.startsWith('after-jasmine')) {
+      if (!fromJasmine && !fromPryce) {
         await runMortyToJasmineStages(playCtx);
         await saveProgress('after-jasmine.save.json');
       }
-      await runJasmineToPryceStages(playCtx);
-      await saveProgress('after-pryce.save.json');
+      if (!fromPryce) {
+        await runJasmineToPryceStages(playCtx);
+        await saveProgress('after-pryce.save.json');
+      }
+      await runPryceToClairStages(playCtx);
+      await saveProgress('after-clair.save.json');
       return;
     }
 
@@ -836,6 +844,8 @@ async function main() {
     await saveProgress('after-jasmine.save.json');
     await runJasmineToPryceStages(playCtx);
     await saveProgress('after-pryce.save.json');
+    await runPryceToClairStages(playCtx);
+    await saveProgress('after-clair.save.json');
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';
