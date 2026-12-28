@@ -11,6 +11,8 @@ import { Dex } from '@pkmn/dex';
 import type { PokemonInstance, MoveData } from '../types/game';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { BattleAudio } from '../audio/BattleAudio';
+import { isMenuBackKey } from './menuBackKeys';
+import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
 
 const TYPE_COLORS: Record<string, string> = {
   Normal: '#A8A878',
@@ -50,6 +52,7 @@ export class MoveReplacementModalUI {
   private container: HTMLElement;
   private rootElement: HTMLElement | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusTrap: DialogFocusTrap | null = null;
 
   constructor(containerId: string | HTMLElement = 'modal-container') {
     if (typeof containerId === 'string') {
@@ -135,17 +138,17 @@ export class MoveReplacementModalUI {
 
       // Header HTML
       const headerHtml = `
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #22324F; padding-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #22324F; padding-bottom: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span id="move-replacement-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">
               LEARN NEW MOVE
             </span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; color: #8A9BA8;">
               ${pokemon.nickname.toUpperCase()} Lv. ${pokemon.level}
             </span>
-            <button id="move-replace-close-btn" style="
+            <button id="move-replace-close-btn" type="button" aria-label="Cancel learning move" style="
               background: transparent;
               border: none;
               color: #8A9BA8;
@@ -203,7 +206,8 @@ export class MoveReplacementModalUI {
 
           <div style="
             display: flex;
-            gap: 14px;
+            flex-wrap: wrap;
+            gap: 6px 14px;
             font-family: 'Space Mono', monospace;
             font-size: 11px;
             font-weight: 700;
@@ -232,7 +236,7 @@ export class MoveReplacementModalUI {
       slotsContainer.id = 'forget-slots-grid';
       slotsContainer.style.cssText = `
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
         gap: 10px;
       `;
 
@@ -262,6 +266,7 @@ export class MoveReplacementModalUI {
         const acc = moveData.accuracy > 0 ? `${moveData.accuracy}%` : '—';
 
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'forget-slot-btn interactive';
         btn.setAttribute('data-slot', `${index}`);
         btn.style.cssText = `
@@ -277,12 +282,13 @@ export class MoveReplacementModalUI {
           text-align: left;
           min-height: 64px;
           min-width: 0;
+          box-sizing: border-box;
           transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
           pointer-events: auto !important;
         `;
 
         btn.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; width: 100%;">
             <span style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #FFFFFF;">
               [${index + 1}] ${moveData.name.toUpperCase()}
             </span>
@@ -299,6 +305,8 @@ export class MoveReplacementModalUI {
           <div style="
             display: flex;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
             font-family: 'Space Mono', monospace;
             font-size: 10px;
             color: #8A9BA8;
@@ -332,6 +340,7 @@ export class MoveReplacementModalUI {
       // Cancel Button HTML
       const cancelBtn = document.createElement('button');
       cancelBtn.id = 'cancel-replacement-btn';
+      cancelBtn.type = 'button';
       cancelBtn.className = 'interactive';
       cancelBtn.style.cssText = `
         background: #141E33;
@@ -345,6 +354,7 @@ export class MoveReplacementModalUI {
         cursor: pointer;
         text-align: center;
         width: 100%;
+        box-sizing: border-box;
         transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         pointer-events: auto !important;
         margin-top: 4px;
@@ -371,19 +381,32 @@ export class MoveReplacementModalUI {
       this.rootElement = backdrop;
 
       // Close button handler
-      card.querySelector('#move-replace-close-btn')?.addEventListener('click', () => {
+      const closeBtn = card.querySelector('#move-replace-close-btn') as HTMLButtonElement | null;
+      closeBtn?.addEventListener('click', () => {
         cleanupAndResolve(null);
       });
 
       let resolved = false;
-      let focusedIndex = 0; // 0..3: slots, 4: cancel
+      const allFocusables = [...slotButtons, cancelBtn];
+      let focusedIndex = 0; // 0..n-1: slots, n: cancel
+
+      slotButtons.forEach((btn, idx) => {
+        btn.addEventListener('focus', () => {
+          focusedIndex = idx;
+        });
+      });
+      cancelBtn.addEventListener('focus', () => {
+        focusedIndex = slotButtons.length;
+      });
 
       const updateFocus = () => {
-        const allFocusables = [...slotButtons, cancelBtn];
         allFocusables.forEach((el, idx) => {
           if (idx === focusedIndex) {
-            el.style.borderColor = idx === 4 ? '#FFD028' : '#2A75D3';
+            el.style.borderColor = idx === slotButtons.length ? '#FFD028' : '#2A75D3';
             el.style.background = '#1B2844';
+            if (typeof el.focus === 'function') {
+              try { el.focus(); } catch { /* ignore */ }
+            }
           } else {
             el.style.borderColor = '#22324F';
             el.style.background = '#141E33';
@@ -400,20 +423,30 @@ export class MoveReplacementModalUI {
 
       // Keyboard Navigation
       this.boundKeyHandler = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
+        if (isMenuBackKey(e)) {
           e.preventDefault();
           cleanupAndResolve(null);
         } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
           e.preventDefault();
-          focusedIndex = (focusedIndex + 1) % 5;
+          focusedIndex = (focusedIndex + 1) % allFocusables.length;
           updateFocus();
         } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          focusedIndex = (focusedIndex - 1 + 5) % 5;
+          focusedIndex = (focusedIndex - 1 + allFocusables.length) % allFocusables.length;
           updateFocus();
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          if (focusedIndex < 4) {
+          const active = (typeof document !== 'undefined' ? document.activeElement : null) ?? e.target;
+          if (active && active === closeBtn) {
+            cleanupAndResolve(null);
+            return;
+          }
+          const slotIdx = slotButtons.indexOf(active as HTMLButtonElement);
+          if (slotIdx >= 0) {
+            cleanupAndResolve(slotIdx);
+          } else if (active === cancelBtn) {
+            cleanupAndResolve(null);
+          } else if (focusedIndex < slotButtons.length) {
             cleanupAndResolve(focusedIndex);
           } else {
             cleanupAndResolve(null);
@@ -421,11 +454,14 @@ export class MoveReplacementModalUI {
         }
       };
 
+      this.focusTrap = trapDialogFocus(card);
       window.addEventListener('keydown', this.boundKeyHandler);
     });
   }
 
   public close(): void {
+    this.focusTrap?.release();
+    this.focusTrap = null;
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;

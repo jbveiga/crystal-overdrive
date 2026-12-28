@@ -12,6 +12,7 @@ import { PokemonFactory } from '../../battle/PokemonFactory';
 import { EffectivenessHelper } from '../../battle/EffectivenessHelper';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
+import { isMenuBackKey } from '../menuBackKeys';
 import {
   TYPE_COLORS,
   MOVE_SHORTCUT_LABELS,
@@ -423,6 +424,7 @@ export class BattleMoveMenuAndForgetModal {
         max-width: 92vw;
         max-height: 85dvh;
         overflow-y: auto;
+        box-sizing: border-box;
         background: #0D1322;
         border: 2px solid #38BDF8;
         border-radius: 12px;
@@ -449,7 +451,7 @@ export class BattleMoveMenuAndForgetModal {
         <div style="font-size: 13px; color: #cbd5e1; line-height: 1.4;">
           <strong>${pokemon.nickname}</strong> wants to learn <strong>${newMove.name}</strong>, but already knows 4 moves! Select an existing move to replace, or cancel to keep current moves.
         </div>
-        <div style="background: #141E33; border: 1.5px solid ${newTypeColor}; border-radius: 8px; box-shadow: 0 3px 0 0 #070B14; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: #141E33; border: 1.5px solid ${newTypeColor}; border-radius: 8px; box-shadow: 0 3px 0 0 #070B14; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px;">
           <div>
             <span style="font-size: 10px; font-weight: 800; background: ${newTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${newMove.type.toUpperCase()}</span>
             <strong style="font-size: 14px; color: #f8fafc;">${newMove.name}</strong>
@@ -461,13 +463,15 @@ export class BattleMoveMenuAndForgetModal {
         </div>
         <div style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; font-family: 'Space Mono', monospace;">Existing Moves:</div>
         <div id="forget-slots-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        <button id="cancel-learn-btn" style="
+        <button id="cancel-learn-btn" type="button" style="
           margin-top: 6px;
           background: #141E33;
           color: #f8fafc;
           border: 1.5px solid #22324F;
           border-radius: 8px;
           padding: 10px;
+          width: 100%;
+          box-sizing: border-box;
           font-size: 13px;
           font-weight: 700;
           cursor: pointer;
@@ -515,6 +519,7 @@ export class BattleMoveMenuAndForgetModal {
 
         const slotBtn = document.createElement('button');
         slotBtn.id = `forget-slot-btn-${idx}`;
+        slotBtn.type = 'button';
         slotBtn.style.cssText = `
           background: #141E33;
           color: white;
@@ -526,6 +531,10 @@ export class BattleMoveMenuAndForgetModal {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          flex-wrap: wrap;
+          gap: 4px 8px;
+          box-sizing: border-box;
+          width: 100%;
           text-align: left;
           box-shadow: 0 3px 0 0 #070B14;
           font-family: 'Plus Jakarta Sans', sans-serif;
@@ -550,6 +559,9 @@ export class BattleMoveMenuAndForgetModal {
           slotBtn.style.borderColor = '#22324F';
           slotBtn.style.background = '#141E33';
         });
+        slotBtn.addEventListener('focus', () => {
+          cursorIndex = idx;
+        });
         slotBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           BattleAudio.playMenuSound('CONFIRM');
@@ -560,6 +572,9 @@ export class BattleMoveMenuAndForgetModal {
       });
 
       const cancelBtn = modal.querySelector('#cancel-learn-btn') as HTMLButtonElement;
+      cancelBtn.addEventListener('focus', () => {
+        cursorIndex = slotButtons.length;
+      });
       cancelBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         BattleAudio.playMenuSound('CANCEL');
@@ -584,19 +599,31 @@ export class BattleMoveMenuAndForgetModal {
           e.preventDefault();
           BattleAudio.playMenuSound('CONFIRM');
           cleanupAndResolve(3);
-        } else if (e.code === 'Escape' || e.code === 'KeyX') {
+        } else if (isMenuBackKey(e)) {
           e.preventDefault();
           BattleAudio.playMenuSound('CANCEL');
           cleanupAndResolve(null);
         } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
           e.preventDefault();
           cursorIndex = (cursorIndex + 1) % (slotButtons.length + 1);
+          const target = cursorIndex < slotButtons.length ? slotButtons[cursorIndex] : cancelBtn;
+          if (typeof target.focus === 'function') { try { target.focus(); } catch { /* ignore */ } }
         } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
           e.preventDefault();
           cursorIndex = (cursorIndex - 1 + slotButtons.length + 1) % (slotButtons.length + 1);
+          const target = cursorIndex < slotButtons.length ? slotButtons[cursorIndex] : cancelBtn;
+          if (typeof target.focus === 'function') { try { target.focus(); } catch { /* ignore */ } }
         } else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') {
           e.preventDefault();
-          if (cursorIndex < slotButtons.length) {
+          const active = (typeof document !== 'undefined' ? document.activeElement : null) ?? e.target;
+          const activeIdx = slotButtons.indexOf(active as HTMLButtonElement);
+          if (activeIdx >= 0) {
+            BattleAudio.playMenuSound('CONFIRM');
+            cleanupAndResolve(activeIdx);
+          } else if (active === cancelBtn) {
+            BattleAudio.playMenuSound('CANCEL');
+            cleanupAndResolve(null);
+          } else if (cursorIndex < slotButtons.length) {
             BattleAudio.playMenuSound('CONFIRM');
             cleanupAndResolve(cursorIndex);
           } else {

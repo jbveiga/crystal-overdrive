@@ -2,6 +2,7 @@
  * @fileoverview Global Neo-Kanto UI styles and layout rules.
  * @module ui/styles/globalNeoKantoStyles
  * @layer ui
+ * @sections L1-9: Header & Imports | L10-206: Global, touch-target and responsive CSS strings
  */
 
 import { BELOW_BUG_REPORT_BUTTON_TOP_CSS } from '../BugReportModal';
@@ -178,6 +179,18 @@ export const TOUCH_TARGET_CSS = `
       max-width: 100% !important;
     }
     #pokedex-modal, #settings-modal, #bag-modal, #mission-log-modal, #trainer-card-modal { max-width: 100vw !important; overflow-x: hidden !important; }
+    #move-replacement-card button,
+    #move-learn-modal button {
+      min-height: 44px !important;
+      min-width: 44px !important;
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+    }
+    #move-replacement-card, #move-learn-modal {
+      max-width: calc(100vw - 16px) !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
     #pokedex-modal-workstation, #dex-roster-column, #dex-stage-column, #dex-telemetry-column { min-width: 0 !important; max-width: 100% !important; }
     #pokedex-modal [id^="dex-filter-"] { flex: 0 0 auto !important; white-space: nowrap !important; }
     #pokedex-modal div:has(> [id^="dex-filter-"]) { flex-wrap: wrap !important; overflow-x: visible !important; }

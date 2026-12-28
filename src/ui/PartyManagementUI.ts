@@ -23,6 +23,14 @@ import { trapDialogFocus, bindActivateKeys, type DialogFocusTrap } from './dialo
 
 export { TYPE_COLORS, STATUS_COLORS };
 
+function createActionButton(className: string, css: string, text: string): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.className = className;
+  btn.style.cssText = css;
+  btn.innerText = text;
+  return btn;
+}
+
 export class PartyManagementUI {
   private container: HTMLElement;
   private modal!: HTMLDivElement;
@@ -98,7 +106,7 @@ export class PartyManagementUI {
       if (!this.isOpen() || !isMenuBackKey(e)) return;
       e.preventDefault();
       if (this.giveItemIndex !== null) { BattleAudio.playMenuSound('CANCEL'); this.giveItemIndex = null; this.render(); return; }
-      if (this.summaryIndex !== null) { BattleAudio.playMenuSound('CANCEL'); this.summaryIndex = null; this.render(); return; }
+      if (this.summaryIndex !== null) { BattleAudio.playMenuSound('CANCEL'); this.returnFromSummary(); return; }
       this.close();
     });
   }
@@ -328,42 +336,26 @@ export class PartyManagementUI {
         const actionRow = document.createElement('div');
         actionRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 1px solid #22324F;';
 
-        const summaryBtn = document.createElement('button');
-        summaryBtn.className = 'party-action-summary-btn party-tactile-btn';
-        summaryBtn.style.cssText =
-          "flex: 1; background: #141E33; color: #38BDF8; border: 1.5px solid #2A75D3; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;";
-        summaryBtn.innerText = '📊 SUMMARY';
+        const summaryBtn = createActionButton('party-action-summary-btn party-tactile-btn', "flex: 1; background: #141E33; color: #38BDF8; border: 1.5px solid #2A75D3; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;", '📊 SUMMARY');
         summaryBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           BattleAudio.playMenuSound('CONFIRM');
           BattleAudio.playCry(pkmn.speciesId);
-          this.summaryIndex = idx;
-          this.render();
+          this.summaryIndex = idx; this.render();
+          this.focusEl(this.modal.querySelector('#summary-back-btn'));
         });
 
-        const switchBtn = document.createElement('button');
-        switchBtn.className = 'party-action-switch-btn party-tactile-btn';
-        switchBtn.style.cssText =
-          "flex: 1; background: #FFD028; color: #0D1322; border: 1.5px solid #FFD028; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #705900;";
-        switchBtn.innerText = '🔄 SWITCH';
+        const switchBtn = createActionButton('party-action-switch-btn party-tactile-btn', "flex: 1; background: #FFD028; color: #0D1322; border: 1.5px solid #FFD028; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #705900;", '🔄 SWITCH');
         switchBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (this.party.length < 2) {
-            BattleAudio.playMenuSound('CANCEL');
-            this.bannerEl.innerText = 'You need at least 2 Pokémon in your party to switch order!';
-            return;
-          }
+          if (this.party.length < 2) { BattleAudio.playMenuSound('CANCEL'); this.bannerEl.innerText = 'You need at least 2 Pokémon in your party to switch order!'; return; }
           BattleAudio.playMenuSound('CONFIRM');
           this.switchSourceIndex = idx;
           this.selectedIndex = null;
           this.render();
         });
 
-        const cancelBtn = document.createElement('button');
-        cancelBtn.className = 'party-action-cancel-btn party-tactile-btn';
-        cancelBtn.style.cssText =
-          "background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;";
-        cancelBtn.innerText = 'CANCEL';
+        const cancelBtn = createActionButton('party-action-cancel-btn party-tactile-btn', "background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;", 'CANCEL');
         cancelBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           BattleAudio.playMenuSound('CANCEL');
@@ -392,11 +384,7 @@ export class PartyManagementUI {
         }
         appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent, this.onUseStrength);
         if (evoCandidate) {
-          const evolveBtn = document.createElement('button');
-          evolveBtn.className = 'party-action-evolve-btn party-tactile-btn';
-          evolveBtn.style.cssText =
-            "flex: 1; background: #A855F7; color: #F6F8F3; border: 1.5px solid #C084FC; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #581C87;";
-          evolveBtn.innerText = '✨ EVOLVE';
+          const evolveBtn = createActionButton('party-action-evolve-btn party-tactile-btn', "flex: 1; background: #A855F7; color: #F6F8F3; border: 1.5px solid #C084FC; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #581C87;", '✨ EVOLVE');
           evolveBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
             BattleAudio.playMenuSound('CONFIRM');
@@ -457,6 +445,7 @@ export class PartyManagementUI {
         this.statusMessage = null;
         this.selectedIndex = this.selectedIndex === idx ? null : idx;
         this.render();
+        this.focusEl(this.modal.querySelectorAll('.party-slot-card')[idx]);
       });
 
       grid.appendChild(card);
@@ -465,13 +454,21 @@ export class PartyManagementUI {
     this.contentEl.appendChild(grid);
   }
 
+  private focusEl(el: Element | null | undefined): void {
+    try { (el as HTMLElement | null | undefined)?.focus?.(); } catch { /* ignore focus errors */ }
+  }
+
+  private returnFromSummary(): void {
+    const returnIdx = this.summaryIndex;
+    this.summaryIndex = null;
+    this.render();
+    if (returnIdx !== null) this.focusEl(this.modal.querySelectorAll('.party-slot-card')[returnIdx]);
+  }
+
   private renderSummaryView(pkmn: PokemonInstance): void {
     renderPartyMemberSummaryHtml(
       pkmn,
-      () => {
-        this.summaryIndex = null;
-        this.render();
-      },
+      () => this.returnFromSummary(),
       this.contentEl,
       this.bannerEl
     );

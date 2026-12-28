@@ -150,16 +150,16 @@ export function renderPartyMemberSummaryHtml(
     ">
       <img src="${spriteSrc}" alt="${pkmn.isEgg ? 'EGG' : PokemonFactory.formatSpeciesName(pkmn.speciesId)}" onerror="this.onerror=null; this.src='${spriteFallback}';" style="width: 72px; height: 72px; image-rendering: pixelated; object-fit: contain;" />
     </div>
-    <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 900; color: #F6F8F3;">${pkmn.nickname.toUpperCase()}</span>
+    <div style="flex: 1; min-width: min(200px, 100%); display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;">
+          <span style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 900; color: #F6F8F3; overflow-wrap: anywhere;">${pkmn.nickname.toUpperCase()}</span>
           ${getGenderSymbolHtml(pkmn)}
           ${typeBadgesHtml}
         </div>
         <span style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #FFD028;">Lv. ${pkmn.level}${isPokerusImmune(pkmn) ? '<span class="summary-pokerus-immune" title="Pokérus immunity">.</span>' : ''}</span>
       </div>
-      <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">
+      <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; overflow-wrap: anywhere;">
         <strong style="color: #DDE2F7;">HP:</strong> ${pkmn.currentHp} / ${pkmn.stats.hp} &nbsp;|&nbsp;
         <strong style="color: #DDE2F7;">STATUS:</strong> ${hasPokerus(pkmn) ? '<span class="summary-pokerus" style="color: #C084FC; font-weight: 800;">PKRS</span>' : pkmn.status === 'NONE' ? 'HEALTHY' : pkmn.status} &nbsp;|&nbsp;
         <strong style="color: #DDE2F7;">ITEM:</strong> <span class="summary-held-item" style="color: ${pkmn.heldItem ? '#FFD028' : '#94A3B8'};">${pkmn.heldItem ? formatBagItemName(pkmn.heldItem).toUpperCase() : 'NONE'}</span>
@@ -179,7 +179,7 @@ export function renderPartyMemberSummaryHtml(
 
   // Middle Row: Stats & Moves side by side
   const midGrid = document.createElement('div');
-  midGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;';
+  midGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px;';
 
   // Stats Box
   const statsBox = document.createElement('div');
@@ -191,6 +191,8 @@ export function renderPartyMemberSummaryHtml(
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
+    box-sizing: border-box;
     box-shadow: 0 4px 0 0 #070B14;
   `;
   const statRows: Array<{ label: string; val: number; base: number; color: string }> = [
@@ -228,6 +230,8 @@ export function renderPartyMemberSummaryHtml(
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
+    box-sizing: border-box;
     box-shadow: 0 4px 0 0 #070B14;
   `;
   let movesHtml = `<div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; margin-bottom: 2px;">⚔️ KNOWN MOVES</div>`;
@@ -235,9 +239,9 @@ export function renderPartyMemberSummaryHtml(
     const mData = PokemonFactory.getMoveData(mSlot.moveId);
     const tColor = TYPE_COLORS[mData.type] || { bg: '#8A9BA8', text: '#0D1322' };
     movesHtml += `
-      <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 0 0 #070B14;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 6px;">
+      <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; box-shadow: 0 2px 0 0 #070B14;">
+        <div style="min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-family: 'Space Mono', monospace; font-weight: 800; font-size: 12px; color: #F6F8F3;">${mData.name}</span>
             <span style="background: ${tColor.bg}; color: ${tColor.text}; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 3px;">${mData.type.toUpperCase()}</span>
           </div>
@@ -261,6 +265,8 @@ export function renderPartyMemberSummaryHtml(
     border: 1.5px solid #475569;
     border-radius: 8px;
     padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
     font-family: 'Space Mono', monospace;
     font-size: 12px;
     font-weight: 800;

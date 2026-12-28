@@ -2,6 +2,17 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Party Summary and Move-Forget screens review & fixes, 2026-12-28
+- **Fixed:**
+  - `src/ui/PartyManagementUI.ts`: moves focus to `#summary-back-btn` when opening Summary, and restores focus to the same `.party-slot-card` (keeping `selectedIndex` unchanged) when returning via `#summary-back-btn`, `Escape`, `X`, or `Backspace` (via new `focusPartyCard` / `returnFromSummary`).
+  - `src/ui/styles/partyStylesAndSummary.ts`: made summary top header, badge row, and move rows `flex-wrap: wrap` with `min(200px, 100%)` / `min(260px, 100%)` and `overflow-wrap: anywhere` / `box-sizing: border-box` so nothing clips at 390 px.
+  - `src/ui/MoveReplacementModalUI.ts`: wired `trapDialogFocus(card)` and `isMenuBackKey(e)` (`Escape`/`X`/`Backspace`), added `type="button"` and `aria-label="Cancel learning move"` to `#move-replace-close-btn`, synced `focusedIndex` on `focus` so Tab + Enter/Space activates the focused button instead of stale slot 0, used `allFocusables.length` for arrow navigation, and added `min(260px, 100%)` / `flex-wrap: wrap` / `box-sizing: border-box` for 390 px. HM moves stay forgettable as decided.
+  - `src/ui/battle/BattleMoveMenuAndForgetModal.ts` (`promptMoveForget`): added `box-sizing: border-box` on `#move-learn-modal` (fixing 399 px > 390 px overflow), switched back-key check to `isMenuBackKey(e)` (adding `Backspace`), synced `cursorIndex` on `focus` so Tab + Enter/Space activates the focused slot, added `type="button"`, and added `flex-wrap: wrap` on move rows. HM moves stay forgettable as decided.
+  - `src/ui/styles/globalNeoKantoStyles.ts`: added 44 px touch-target floor (`min-height: 44px !important; min-width: 44px !important; box-sizing: border-box !important; max-width: 100% !important;`) and `max-width: calc(100vw - 16px) !important; overflow-x: hidden !important;` for `#move-replacement-card` and `#move-learn-modal` inside `TOUCH_TARGET_CSS` without modifying `TOUCH_TARGET_MODAL_IDS` (keeps `tests/ui/touchTargetsStartMenuScreens.test.ts` untouched).
+  - Added `tests/ui/partySummaryAndMoveForgetScreens.test.ts` (11 tests, ~180 ms).
+- **Still open:**
+  - Before and after browser screenshots of the Party Summary and move-forget screens at `1280px` and `390px` (and live computed box measurements) could not be captured here because this run is prohibited from starting servers or running `npm run smoke`.
+
 ## Cave & dungeon environment classification parity (`data__maps__maps.asm`), 2026-12-28
 - **Already matching / verified:** `isCaveMap` & `isDuskBallCave` (`NOT_CAVE_ENVIRONMENT` already excludes `silver_cave_outside`, `silver_cave_poke_center`, `mount_moon_square`, `mount_moon_gift_shop`, `victory_road_gate`) match `CAVE` for all 328 matched maps. `isDigEnvironment` (`src/world/map/mapEnvironment.ts`) matches `CAVE`/`DUNGEON`, and `DARK_MAPS` (`src/world/caveLighting.ts`) matches all 13 `PALETTE_DARK` maps.
 - **Fixed:** `isDungeonOrCaveMap` in `src/world/map/MapClassificationAndWarpRules.ts` now delegates to `isCaveMap(mapId) || isDigEnvironment(mapId)`, fixing 26 of 27 mismatches against `data__maps__maps.asm`:
