@@ -367,7 +367,7 @@ export class TownMapUI {
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;">
           <span style="font-size: 16px; flex-shrink: 0;">🗺️</span>
           <span id="town-map-title" class="town-map-header-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #FFD028; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            JOHTO REGIONAL RADAR // POKÉGEAR MAP
+            POKéGEAR MAP
           </span>
           <div class="town-map-gps-pill" style="display: flex; align-items: center; gap: 6px; margin-left: 8px; flex-shrink: 0;">
             <span style="
@@ -435,7 +435,7 @@ export class TownMapUI {
             <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
               <span style="color: #38BDF8; font-size: 12px; flex-shrink: 0;">📡</span>
               <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #F6F8F3; letter-spacing: 0.5px; white-space: nowrap;">
-                RADAR MATRIX // SECTOR-02
+                TOWN MAP
               </span>
               <span style="
                 background: #060B16;
@@ -513,7 +513,7 @@ export class TownMapUI {
           ">
             <span style="font-size: 11px;">🧭</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #8A9BA8;">
-              MAGNETIC N 014° // <strong style="color: #F6F8F3;">SILPH-RADAR 5000</strong>
+              JOHTO & KANTO <strong style="color: #F6F8F3;">POKéGEAR</strong>
             </span>
           </div>
 

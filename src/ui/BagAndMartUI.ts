@@ -154,8 +154,7 @@ export class BagAndMartUI {
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
           <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
           <div>
-            <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px;">TACTICAL INVENTORY // STASH</div>
-            <h2 id="bag-modal-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 19px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">🎒 POKéMON BAG</h2>
+            <h2 id="bag-modal-title" style="font-family: 'Space Mono', monospace; margin: 0; font-size: 19px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">BAG</h2>
           </div>
         </div>
 
@@ -306,7 +305,7 @@ export class BagAndMartUI {
     this.feedbackBanner.style.display = 'none';
 
     const titleEl = this.bagModal.querySelector('#bag-modal-title') as HTMLElement;
-    if (titleEl) titleEl.innerText = '🎒 POKéMON BAG';
+    if (titleEl) titleEl.innerText = 'BAG';
 
     const tabsBar = this.bagModal.querySelector('#bag-tabs-bar') as HTMLElement;
     if (tabsBar) tabsBar.style.display = 'flex';

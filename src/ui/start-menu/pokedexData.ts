@@ -280,7 +280,7 @@ export function getCompleteDexSpecies(): DexSpeciesData[] {
     const heightm = custom?.heightm || Number(((sp.weightkg || 10) * 0.08 + 0.3).toFixed(1));
     const lore =
       custom?.lore ||
-      `Specimen #${String(sp.num).padStart(3, '0')} recorded in the regional Johto/Kanto research archives. Baseline battle telemetry BST is ${sp.bst}.`;
+      `POKéMON #${String(sp.num).padStart(3, '0')} recorded in the POKéDEX. Base stat total: ${sp.bst}.`;
 
     return {
       num: sp.num,

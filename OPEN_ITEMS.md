@@ -2,6 +2,16 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Menu copy cleanup (Crystal wording, sci-fi eyebrows removed), 2026-12-28
+- Replaced sci-fi eyebrow lines and headers across `src/ui/` and `src/ui/start-menu/` with Crystal's own words (copy-only; layout, IDs, dark panel styling, and behaviour unchanged):
+  - Party (`PartyManagementUI.ts`): removed `TACTICAL PARTY OS // BATTLE ROSTER`; header `🟢 DEPLOYABLE SQUAD` → `POKéMON` (keeps `N / 6` count); summary (`partyStylesAndSummary.ts`) `📊 COMBAT STATS (CURRENT / BASE)` → `STATS (CURRENT / BASE)`.
+  - Bag (`BagAndMartUI.ts`, `BagTMTabRenderer.ts`): removed `TACTICAL INVENTORY // STASH`; header `🎒 POKéMON BAG` → `BAG`; TM compatibility header `PARTY COMPATIBILITY // SELECT POKÉMON TO TEACH:` → `SELECT POKéMON TO TEACH:`.
+  - Pokédex (`PokedexModalRenderer.ts`, `pokedexData.ts`): removed `DEXSPHERE OS // KANTO-JOHTO ARCHIVE`; header `📕 PROF. OAK DIGITAL POKéDEX` → `POKéDEX`; `SPECIMEN ROSTER` → `POKéMON LIST`; removed `HOLOGRAPHIC SPECIMEN BAY` entry header; `BIOMETRIC TELEMETRY` → `STATS`; empty query `NO SPECIMENS MATCH QUERY` → `0 POKéMON found`; `SCAN: 100%` / `🔴 CAUGHT // 100%` / `👁️ OBSERVED` / `🔒 ENCRYPTED` → `CAUGHT` / `SEEN` / `UNSEEN`; `🔒 HABITAT ENCRYPTED` → `AREA UNKNOWN`; updated fallback lore strings.
+  - Pokégear / Town Map (`TownMapUI.ts`, `TownMapStylesAndInspectorRenderer.ts`), Box (`BoxManagementUI.ts`, `BoxStylesAndReleaseModal.ts`), Mission Log (`MissionLogUI.ts`), Settings (`SettingsModalRenderer.ts`), Trainer Card & Save (`TrainerCardAndSaveRenderer.ts`), Day-Care (`DayCareModalUI.ts`), Bug Contest (`BugContestSpecimenSwapModal.ts`, `BugContestHUDWidget.ts`), Radio Tower Quiz (`RadioTowerQuizUI.ts`), Dept. Store Elevator (`DeptStoreElevatorUI.ts`), Move Replacement (`MoveReplacementModalUI.ts`), Evolution (`EvolutionDomAndStyles.ts`), Battle move tooltip (`BattleMoveMenuAndForgetModal.ts`).
+- **Still open:**
+  - Before/after screenshots of Party, Bag, Pokédex, and Pokégear could not be captured here because this run is prohibited from starting dev/preview servers.
+  - `#dex-roster-count` intentionally kept as numeric `String(list.length)` because `tests/ui/formFieldMobileErgonomics.test.ts:202`, `tests/ui/focusVisibleStyles.test.ts:331`, and `tests/ui/formFieldAccessibleNames.test.ts:189` assert `.toBe('1')` / `.toBe('251')`. Empty search shows `0 POKéMON found`.
+
 ## Start Menu back navigation parity (`start_menu.asm`), 2026-12-28
 - Verified against `.pokecrystal-ref/engine/menus/start_menu.asm`: `StartMenu_Pokedex`, `StartMenu_Pokemon` (cancel/B), `StartMenu_Pack` (no item used), `StartMenu_Pokegear`, `StartMenu_Status`, `StartMenu_Save` (cancel), and `StartMenu_Option` all return to `.Reopen`/`.ReturnRedraw` restoring `wMenuCursorPosition` from `wBattleMenuCursorPosition`.
 - **Fixed:**

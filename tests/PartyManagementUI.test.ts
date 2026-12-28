@@ -328,7 +328,7 @@ describe('PartyManagementUI (Neo-Kanto Protocol & Interactive Verification)', ()
     expect(backBtn.innerText).toContain('BACK TO PARTY LIST');
 
     const content = mockDoc.querySelector('#party-content-area') as MockElement;
-    expect(content.innerHTML).toContain('COMBAT STATS');
+    expect(content.innerHTML).toContain('STATS');
     expect(content.innerHTML).toContain('KNOWN MOVES');
 
     // Clicking back button restores normal roster view

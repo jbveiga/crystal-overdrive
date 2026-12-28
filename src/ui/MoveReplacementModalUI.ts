@@ -138,7 +138,7 @@ export class MoveReplacementModalUI {
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #22324F; padding-bottom: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span id="move-replacement-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">
-              LEARN NEW MOVE // TACTICAL UPGRADE
+              LEARN NEW MOVE
             </span>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">

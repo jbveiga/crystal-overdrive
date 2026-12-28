@@ -202,7 +202,7 @@ export function renderPartyMemberSummaryHtml(
     { label: 'SPEED', val: pkmn.stats.speed, base: pkmn.baseStats?.speed ?? pkmn.stats.speed, color: '#38BDF8' },
   ];
 
-  let statsHtml = `<div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; margin-bottom: 2px;">📊 COMBAT STATS (CURRENT / BASE)</div>`;
+  let statsHtml = `<div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; margin-bottom: 2px;">STATS (CURRENT / BASE)</div>`;
   for (const s of statRows) {
     const barPct = Math.min(100, Math.round((s.base / 130) * 100));
     statsHtml += `

@@ -417,7 +417,7 @@ export class BoxManagementUI {
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 16px;">💻</span>
           <span id="box-management-title" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028;">
-            BILL'S PC // POKÉMON STORAGE MATRIX
+            BILL'S PC
           </span>
           <div style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">
             <span class="nk-pulse-dot"></span>

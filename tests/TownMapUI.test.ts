@@ -443,7 +443,7 @@ describe('Johto Town Map Engine & UI (TICKET-FEATURE-TOWN-MAP-ENGINE-01)', () =>
       expect(card).not.toBeNull();
 
       // Toolbar and grid telemetry
-      expect(card?.innerHTML).toContain('RADAR MATRIX // SECTOR-02');
+      expect(card?.innerHTML).toContain('TOWN MAP');
       expect(card?.innerHTML).toContain('GRID: E-');
 
       // Filter buttons exist

@@ -347,7 +347,7 @@ export function renderInspectorCard({
     ">
       <div>
         <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
-          <span>// ${sel.type} TELEMETRY</span>
+          <span>${sel.type}</span>
           <span style="color: #8A9BA8; font-size: 10px;">GRID: E-${String(sel.gridX).padStart(2, '0')}/N-${String(sel.gridY).padStart(2, '0')}</span>
         </div>
         <div style="font-size: 20px; font-weight: 800; color: #F6F8F3;">${sel.name}</div>
@@ -426,7 +426,7 @@ export function renderInspectorCard({
           ? `
         <div id="town-map-roamer-radar-dormant" style="background: #141E33; border: 1px dashed #22324F; border-radius: 6px; padding: 10px 12px;">
           <div style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #64748B;">
-            BEAST RADAR FREQUENCY // DORMANT [NO BIO-SIGNALS DETECTED IN JOHTO]
+            NO ROAMING POKéMON DETECTED IN JOHTO
           </div>
         </div>
       `

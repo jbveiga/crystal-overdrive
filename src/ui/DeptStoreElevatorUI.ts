@@ -38,10 +38,10 @@ export const DEPT_STORE_FLOORS: DeptStoreFloor[] = [
     id: '5f',
     name: '5F: TM CORNER',
     shortName: '5F',
-    tagline: 'Tactical Technical Machines',
+    tagline: 'Technical Machines',
     mapId: 'goldenrod_dept_store_5f',
     stockSummary: ['TM02 Headbutt (₽2000)', 'TM08 Rock Smash (₽1000)', 'TM41 ThunderPunch (₽3000)', 'TM48 Fire Punch (₽3000)', 'TM33 Ice Punch (₽3000)'],
-    description: 'Empower your battle squad with top-tier elemental and field moves. All TMs are permanently reusable!',
+    description: 'Empower your Pokémon with elemental and field moves. All TMs are permanently reusable!',
   },
   {
     id: '4f',
@@ -56,7 +56,7 @@ export const DEPT_STORE_FLOORS: DeptStoreFloor[] = [
     id: '3f',
     name: '3F: BATTLE COLLECTION',
     shortName: '3F',
-    tagline: 'Combat Enhancers & Strategic Items',
+    tagline: 'Stat Enhancers & Battle Items',
     mapId: 'goldenrod_dept_store_3f',
     stockSummary: ['X Attack (₽500)', 'X Defend (₽550)', 'X Speed (₽350)', 'X Special (₽350)', 'Dire Hit (₽650)', 'Guard Spec. (₽700)'],
     description: 'Essential consumable battle items favored by Gym challengers to turn the tides of high-stakes duels.',
@@ -122,10 +122,10 @@ export const CELADON_DEPT_STORE_FLOORS: DeptStoreFloor[] = [
     id: '3f',
     name: '3F: TM SHOP',
     shortName: '3F',
-    tagline: 'Infinite Tactical Technical Machines',
+    tagline: 'Reusable Technical Machines',
     mapId: 'celadon_dept_store_3f',
     stockSummary: ['TM10 Hidden Power (₽3000)', 'TM11 Sunny Day (₽2000)', 'TM17 Protect (₽3000)', 'TM18 Rain Dance (₽2000)', 'TM37 Sandstorm (₽2000)'],
-    description: 'Master weather manipulation and tactical shielding with reusable Technical Machines.',
+    description: 'Master weather moves and shields with reusable Technical Machines.',
   },
   {
     id: '2f',
@@ -328,10 +328,10 @@ export class DeptStoreElevatorUI {
         <span style="font-size: 18px;">🛗</span>
         <div>
           <div id="dept-store-elevator-title" style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
-            GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY
+            GOLDENROD DEPT. STORE — ELEVATOR DIRECTORY
           </div>
           <div style="font-size: 11px; color: #8A9DBF;">
-            SELECT LEVEL TO ENGAGE VERTICAL TRANSIT
+            SELECT A FLOOR
           </div>
         </div>
       </div>

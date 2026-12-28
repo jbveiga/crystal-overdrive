@@ -121,8 +121,7 @@ export class MissionLogUI {
           <div style="display: flex; align-items: center; gap: 10px;">
             <span style="font-size: 20px;">📜</span>
             <div>
-              <h2 id="mission-log-title" style="margin: 0; font-family: 'Space Mono', monospace; font-size: 17px; font-weight: 700; color: #38bdf8; letter-spacing: 0.8px;">MISSION LOG // PROTOCOL ARCHIVE</h2>
-              <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94a3b8; font-weight: 600;">JOHTO & KANTO DISPATCH TELEMETRY</div>
+              <h2 id="mission-log-title" style="margin: 0; font-family: 'Space Mono', monospace; font-size: 17px; font-weight: 700; color: #38bdf8; letter-spacing: 0.8px;">MISSION LOG</h2>
             </div>
           </div>
           <button id="close-mission-log-btn" class="interactive" style="

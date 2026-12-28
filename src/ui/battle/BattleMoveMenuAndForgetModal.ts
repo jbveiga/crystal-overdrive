@@ -277,7 +277,7 @@ export class BattleMoveMenuAndForgetModal {
         firstSlot.maxPp
       );
     } else {
-      tooltipBar.innerText = 'Select a move to preview its power, accuracy, and tactical effect.';
+      tooltipBar.innerText = 'Select a move to preview its power, accuracy, and effect.';
     }
     ctx.fightMenu.appendChild(tooltipBar);
 

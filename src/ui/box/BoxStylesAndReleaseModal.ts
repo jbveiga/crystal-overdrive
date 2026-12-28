@@ -455,7 +455,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
   if (!selectedPkmn) {
     return `
       <div style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; flex: 1;">
-        Select a Pokémon to inspect telemetry or execute swap.
+        Select a POKéMON to inspect stats or swap.
       </div>
     `;
   }
