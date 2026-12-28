@@ -58,8 +58,11 @@ async function runKantoPart1Stages(ctx) {
           .map((c) => c.mapId)
           .filter((cid) => m.warps.some((w) => w.targetMapId.includes(cid) && w.targetMapId.includes('gate')))
       );
+      // The original SaffronCity and its four routes have no map-edge connections (maps__SaffronCity.asm,
+      // maps__Route6.asm: no connection macros); Saffron is entered only through the gate buildings.
+      const edgeOk = (cid) => cur !== 'saffron_city' && cid !== 'saffron_city';
       const next = [
-        ...Object.values(m.connections || {}).map((c) => c.mapId).filter((cid) => !gateShadowed.has(cid)),
+        ...Object.values(m.connections || {}).map((c) => c.mapId).filter((cid) => !gateShadowed.has(cid) && edgeOk(cid)),
         ...m.warps.map((w) => w.targetMapId),
       ];
       for (const n of next) {
