@@ -31,7 +31,7 @@ export interface FieldObstacleContext {
   openTownMap: (mapId: string, visited: Set<string>, roamers: any) => void;
   openRuinsPuzzleModal: (callbacks: { onSolve: (puzzleId: string) => void; onClose: () => void }) => void; openUnownWordsModal?: (word: string, onClose?: () => void) => void;
   handleRuinsPuzzleSolve: (puzzleId: string) => void; openMart: (martId?: string, stock?: import('../core/martStock').MartId) => void; healPlayerParty: (playAnim?: boolean) => void;
-  playHealingAnimation: (partyCount: number) => void; playFieldRestAnimation: () => void;
+  playHealingAnimation: (partyCount: number) => void; playFieldRestAnimation: (onComplete?: () => void) => void;
   playFlashEffect: () => void; playCutSlashEffect: (x: number, y: number) => void;
   addOverworldItemToInventory: (itemId: string) => void; removeItemBall: (eventFlag: string) => void;
   syncMapOverworldItems: (map: MapData) => void; refreshItemfinderRadar: (playSonar?: boolean) => void;
