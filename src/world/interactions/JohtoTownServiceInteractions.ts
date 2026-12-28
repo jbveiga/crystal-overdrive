@@ -495,18 +495,25 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
       },
     },
 
-    // 7. Cianwood Pharmacy: SecretPotion
+    // 7. Cianwood Pharmacy: SecretPotion (maps/CianwoodPharmacy.asm)
     {
       actions: ['PHARMACY_SECRET_POTION_EVENT'],
       handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('has_secret_potion')) {
+        const hasGotSecretPotion =
+          ctx.storyFlags.has('has_secret_potion') ||
+          ctx.storyFlags.has('EVENT_GOT_SECRETPOTION_FROM_PHARMACY') ||
+          ctx.storyFlags.has('amphy_cured');
+        if (hasGotSecretPotion) {
           ctx.openDialogue(
             ['PHARMACIST: My SECRETPOTION is potent! It will cure any illness, guaranteed.'],
             targetNpc.speaker,
             () => ctx.openMart(_map.id, martForClerk(targetNpc.id, ctx.storyFlags))
           );
+        } else if (!ctx.storyFlags.has('EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS')) {
+          ctx.openMart(_map.id, martForClerk(targetNpc.id, ctx.storyFlags));
         } else {
           ctx.storyFlags.add('has_secret_potion');
+          ctx.storyFlags.add('EVENT_GOT_SECRETPOTION_FROM_PHARMACY');
           if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
           if (!ctx.inventory.keyItems.includes('SecretPotion')) ctx.inventory.keyItems.push('SecretPotion');
           ctx.audioManager.playSfx?.('sfx_badge_get');
@@ -587,6 +594,9 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
         }
 
         BattleAudio.playSlowCry('ampharos');
+        if (targetNpc.id === 'lighthouse_jasmine') {
+          ctx.storyFlags.add('EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS');
+        }
         ctx.openDialogue([
           'JASMINE: …Amphy used to shine so brightly to guide ships across the dark sea…',
           "It is so weak and feverish… I will not leave its side until it gets better.",

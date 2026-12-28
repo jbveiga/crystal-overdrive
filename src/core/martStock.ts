@@ -58,7 +58,13 @@ const CLERKS: Record<string, ClerkStock> = {
   mart_clerk_violet: always('MART_VIOLET'),
   azalea_mart_clerk: always('MART_AZALEA'),
   // maps/CianwoodPharmacy.asm
-  cianwood_pharmacist: (f) => (f.has('has_secret_potion') ? 'MART_CIANWOOD' : undefined),
+  cianwood_pharmacist: (f) =>
+    f.has('EVENT_GOT_SECRETPOTION_FROM_PHARMACY') ||
+    f.has('has_secret_potion') ||
+    f.has('amphy_cured') ||
+    !f.has('EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS')
+      ? 'MART_CIANWOOD'
+      : undefined,
   dept_clerk_2f: always('MART_GOLDENROD_2F_1'),
   goldenrod_dept_store_2f_clerk_13_6: always('MART_GOLDENROD_2F_2'),
   dept_clerk_3f: always('MART_GOLDENROD_3F'),

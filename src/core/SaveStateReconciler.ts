@@ -43,6 +43,7 @@ import { REACHED_GOLDENROD_FLAG, getPokerusDay, hasPokerus, setPokerusDay, tickP
 import type { KurtCraftingOrder } from '../world/KurtCraftingManager';
 import type { BugContestLeaderboardEntry } from '../world/BugContestManager';
 import { SaveManager, type BootLoadRepair, type SaveData } from './SaveManager';
+import { backfillSecretPotionFlags } from './secretPotionBackfill';
 
 function normalizeSpeciesIdArray(list: string[]): string[] {
   let changed = false;
@@ -327,6 +328,8 @@ export class SaveStateReconciler {
       state.storyFlags.add('red_gyarados_subdued');
       state.storyFlags.add('EVENT_LAKE_OF_RAGE_RED_GYARADOS');
     }
+
+    backfillSecretPotionFlags(state.storyFlags, state.inventory);
 
     state.overworldItemManager.setCollectedFlags([
       ...(existingSave.collectedItems || []),

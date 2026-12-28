@@ -248,7 +248,8 @@ describe('per-town shop stock', () => {
   });
 
   it('keeps the story conditions: no list before the Secret Potion, during the raid, or after Lance', () => {
-    expect(talkTo('cianwood_pharmacy', 'cianwood_pharmacist', []).openMart).not.toHaveBeenCalled();
+    // maps__CianwoodPharmacy.asm:16-19: before Jasmine explains, the pharmacist opens the mart.
+    expect(talkTo('cianwood_pharmacy', 'cianwood_pharmacist', []).openMart).toHaveBeenCalledWith('cianwood_pharmacy', 'MART_CIANWOOD');
     expect(martForClerk('mahogany_mart_granny_2', new Set())).toBeUndefined();
     expect(martForClerk('mahogany_mart_pharmacist_0', new Set(['EVENT_DECIDED_TO_HELP_LANCE']))).toBeUndefined();
   });
