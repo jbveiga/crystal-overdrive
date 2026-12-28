@@ -108,8 +108,13 @@ async function runKantoPart2Stages(ctx) {
       const cur = queue.shift();
       if (cur === to) break;
       const m = loadMap(cur);
+      const gateShadowed = new Set(
+        Object.values(m.connections || {})
+          .map((c) => c.mapId)
+          .filter((cid) => m.warps.some((w) => w.targetMapId.includes(cid) && w.targetMapId.includes('gate')))
+      );
       const next = [
-        ...Object.values(m.connections || {}).map((c) => c.mapId),
+        ...Object.values(m.connections || {}).map((c) => c.mapId).filter((cid) => !gateShadowed.has(cid)),
         ...m.warps.map((w) => w.targetMapId),
       ];
       for (const n of next) {
