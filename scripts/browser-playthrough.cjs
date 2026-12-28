@@ -508,7 +508,7 @@ async function main() {
       const resumeName = path.basename(RESUME_SAVE);
       const fromMorty = resumeName.startsWith('after-morty');
       const fromJasmine = resumeName.startsWith('after-jasmine');
-      const fromLeague = resumeName.startsWith('after-league');
+      const fromLeague = resumeName.startsWith('after-league') || resumeName.startsWith('after-hall-of-fame');
       const fromClair = fromLeague || resumeName.startsWith('after-clair');
       const fromPryce = fromClair || resumeName.startsWith('after-pryce');
       if (!fromMorty && !fromJasmine && !fromPryce) {
@@ -529,7 +529,7 @@ async function main() {
       }
       if (!fromLeague) {
         await runClairToLeagueStages(playCtx);
-        await saveProgress('after-league.save.json');
+        await saveProgress('after-hall-of-fame.save.json');
       }
       await runKantoToRedStages(playCtx);
       return;
@@ -857,7 +857,7 @@ async function main() {
     await runPryceToClairStages(playCtx);
     await saveProgress('after-clair.save.json');
     await runClairToLeagueStages(playCtx);
-    await saveProgress('after-league.save.json');
+    await saveProgress('after-hall-of-fame.save.json');
     await runKantoToRedStages(playCtx);
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
