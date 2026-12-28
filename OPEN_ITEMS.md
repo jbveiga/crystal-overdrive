@@ -2,6 +2,11 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Playthrough stage 63 (Route 46 → Route 29) walker fix, 2026-12-28
+- **Cause (script, not game data):** `scripts/playthrough-clair-to-red.cjs` called `hop('route_29')` on Route 46, which walks to the south *map-edge connection*. In the original `scripts/pokecrystal_raw/maps__Route46.blk` (rows 16–17, all `$05` tree blocks) and in our `route_46.json` (rows 34–35 all solid) that edge is unwalkable; the real exit is the Route 29/46 gate warps `(7,33)`/`(8,33)` (`maps__Route46.asm` warp_events 1–2). Game data matches the original; the stage's other "blocked" tiles (trainers, fruit trees, item ball) were not the problem. Offline check with the walker's own `findPath` from `(18,6)`: a 34-step path to the gate warp exists, using the east strip and the ledge at row 23.
+- **Fix:** stage 63 now hops Route 46 → `route_29_route_46_gate` → `route_29`.
+- **Still open (not run here, no servers allowed):** run `node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-clair.save.json` to verify stages 63–end (Route 27/26, League, Victory Road, Elite Four, Lance, Hall of Fame), then once from a new game. No timings or furthest stage reached are available from this run.
+
 ## Warp reachability follow-up (4 flagged maps in `badgeStageWarpReachability.test.ts`), 2026-12-28
 - **Fixed:**
   - `route_41` (`public/assets/data/maps/route_41.json` + rebuilt `world_maps.json`): set `collisionGrid` from `1` to `0` at the 4 Whirl Island cave warps `(12,17)`, `(36,19)`, `(12,37)`, `(36,45)` (matches `scripts/pokecrystal_raw/maps__Route41.blk` block `$73`: `tilecoll FLOOR, FLOOR, CAVE, WALL`, matching the other 21 `jt_46_47_56_57` cave door warps; `groundLayer` was already `0`). Removed `route_41` from `DOCUMENTED_STATIC_UNREACHABLE_WARPS`.

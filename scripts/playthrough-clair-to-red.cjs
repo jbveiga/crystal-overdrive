@@ -111,7 +111,9 @@ async function runClairToLeagueStages(ctx) {
     if ((await here()) === 'blackthorn_city') await hop('route_45');
     if ((await here()) === 'route_45') await shot('63a-route-45.png');
     if ((await here()) === 'route_45') await hop('route_46');
-    if ((await here()) === 'route_46') await hop('route_29');
+    // Route 46's south edge is solid trees (original .blk rows 16-17); the way to Route 29 is the gate at (7,33)/(8,33).
+    if ((await here()) === 'route_46') await hop('route_29_route_46_gate');
+    if ((await here()) === 'route_29_route_46_gate') await hop('route_29');
     if ((await here()) === 'route_29') await hop('new_bark_town');
     await shot('63b-new-bark-town.png');
   }, log, { timeoutMs: 420_000, recover });
