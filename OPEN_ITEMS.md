@@ -2,6 +2,16 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Cave & dungeon environment classification parity (`data__maps__maps.asm`), 2026-12-28
+- **Already matching / verified:** `isCaveMap` & `isDuskBallCave` (`NOT_CAVE_ENVIRONMENT` already excludes `silver_cave_outside`, `silver_cave_poke_center`, `mount_moon_square`, `mount_moon_gift_shop`, `victory_road_gate`) match `CAVE` for all 328 matched maps. `isDigEnvironment` (`src/world/map/mapEnvironment.ts`) matches `CAVE`/`DUNGEON`, and `DARK_MAPS` (`src/world/caveLighting.ts`) matches all 13 `PALETTE_DARK` maps.
+- **Fixed:** `isDungeonOrCaveMap` in `src/world/map/MapClassificationAndWarpRules.ts` now delegates to `isCaveMap(mapId) || isDigEnvironment(mapId)`, fixing 26 of 27 mismatches against `data__maps__maps.asm`:
+  - Removed false positives (2): `ecruteak_tin_tower_entrance` (`INDOOR`), `tin_tower_roof` (`ROUTE`).
+  - Added `DUNGEON` maps (24): `goldenrod_dept_store_b1f`, `goldenrod_underground`, `goldenrod_underground_switch_room_entrances`, `goldenrod_underground_warehouse`, `olivine_lighthouse_1f`–`6f`, `ruins_of_alph_{aerodactyl,ho_oh,omanyte}_{chamber,item_room,word_room}`, `ruins_of_alph_kabuto_{item_room,word_room}`, `team_rocket_base_b1f`–`b3f`. None of these 26 maps have wild encounters in JSON, and Escape Rope (real Bag UI click), Flash darkness, and warp sounds all pass in `tests/world/caveAndDungeonEnvironmentParity.test.ts` (4 tests, 72 ms).
+- **Still open:**
+  - `ruins_of_alph_kabuto_chamber` has environment `DUNGEON` in `data__maps__maps.asm` (and `isDigEnvironment` is `true`), but `tests/bugfixes/dungeonsAndInventoryFixes.test.ts` (line 137) explicitly pins `isDungeonOrCaveMap('ruins_of_alph_kabuto_chamber')` to `false`. Needs a written test exception to remove the 1-line guard in `MapClassificationAndWarpRules.ts`.
+  - Field move **Dig** (overworld `DigFunction`) is not yet implemented; only Escape Rope uses `isDigEnvironment`.
+  - 36 map JSON IDs are renamed indoor/gate variants (`*_poke_center`, `mahogany_mart`, etc.) without a direct snake-case match in `data__maps__maps.asm`; all return `false` for `isCaveMap`, `isDungeonOrCaveMap`, and `isDigEnvironment`.
+
 ## Mid-to-late Johto cutscene actor visibility & walk-away parity (Mahogany, Lake of Rage, Rocket Base, Routes 42–46, Ice Path, Blackthorn, Dragon's Den, Whirl Islands, Slowpoke Well), 2026-12-28
 - Audited all `maps__(Mahogany|LakeOfRage|Route4[2-6]|IcePath|Blackthorn|DragonsDen|WhirlIsland|SlowpokeWell|TeamRocketBase)*.asm` files in `scripts/pokecrystal_raw/`.
 - **Fixed:**

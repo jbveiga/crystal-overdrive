@@ -508,8 +508,15 @@ export class OverworldTickerCoordinator {
           }
 
           // Wild Encounter Check in Tall Grass (2), Surfing Water (3), or Cave / Dungeon / Forest floors (0)
+          // Matches LoadWildMonData (engine/overworld/wildmons.asm): maps with no wild encounter table skip encounter/roamer checks.
+          const isBugContestActive = Boolean(bugContestManager?.state?.isActive);
+          const hasEncounterTable =
+            tileType === 3
+              ? Boolean(latestMap?.waterEncounters?.length)
+              : Boolean(latestMap?.grassEncounters?.length) ||
+                (isBugContestActive && latestMap?.id === 'national_park');
           const canEncounter = latestMap
-            ? MapManager.canTriggerWildEncounter(latestMap.id, tileType)
+            ? MapManager.canTriggerWildEncounter(latestMap.id, tileType) && hasEncounterTable
             : false;
 
           if (canEncounter && playerParty.length > 0) {
@@ -524,7 +531,6 @@ export class OverworldTickerCoordinator {
               // Chamber is quiet until puzzle is solved
             } else {
               const roamer = latestMap ? roamingManager.getActiveRoamerOnRoute(latestMap.id) : undefined;
-              const isBugContestActive = Boolean(bugContestManager?.state?.isActive);
               const activeRadioStation = overworldHUD.getActiveRadioStation?.() ?? null;
               const radioEncounterMultiplier =
                 activeRadioStation === null

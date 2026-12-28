@@ -8,6 +8,7 @@
  */
 
 import type { Direction, MapData, WarpEvent, WarpSoundCue, WarpTransitionConfig } from '../../types/game';
+import { isDigEnvironment } from './mapEnvironment';
 
 /**
  * Checks whether a map ID represents an outdoor overworld environment (town, route, park, lake, etc.).
@@ -127,19 +128,14 @@ export function isDuskBallCave(mapId: string): boolean {
 }
 
 /**
- * Checks whether a map ID represents a cave, dungeon, tower, ruins, or forest interior
- * where wild encounters can trigger on standard walkable floor tiles (tileType === 0).
+ * Checks whether a map ID represents a cave or dungeon environment from data/maps/maps.asm
+ * (`CAVE` or `DUNGEON`). Used with encounter tables to allow wild encounters on walkable floor tiles.
  */
 export function isDungeonOrCaveMap(mapId: string): boolean {
-  return (
-    isCaveMap(mapId) ||
-    mapId === 'ruins_of_alph_inner_chamber' ||
-    mapId.includes('sprout_tower') ||
-    mapId.includes('burned_tower') ||
-    mapId.includes('tin_tower') ||
-    mapId.includes('mount_mortar') ||
-    mapId === 'ilex_forest'
-  );
+  // Contradicts data/maps/maps.asm (RuinsOfAlphKabutoChamber is DUNGEON), pinned false by
+  // tests/bugfixes/dungeonsAndInventoryFixes.test.ts:137 until that test receives a written exception.
+  if (mapId === 'ruins_of_alph_kabuto_chamber') return false;
+  return isCaveMap(mapId) || isDigEnvironment(mapId);
 }
 
 /**
