@@ -2,6 +2,15 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Remove purple-to-pink / blue-to-purple HUD gradients, 2026-12-28
+- Replaced the 3 approved gradients with flat dark panel colours and `#facc15` yellow border/label accents (matching `#start-menu-btn` and bag tabs); title screen sky gradient (`src/ui/title/TitleScreenDomSetup.ts`) left untouched:
+  - `src/ui/BattleHUD.ts` (`updateSpeedDisplay` fallback branch): `linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)` → flat `#141E33` with `color: '#facc15'`, `borderColor: '#facc15'`, `boxShadow: '0 3px 0 0 #070B14'` (resets `color`/`borderColor` to `''` on 1x/2x/3x).
+  - `src/ui/OverworldHUD.ts` (`updateSpeedDisplay` fallback branch): same gradient → flat `#0f172a` with `color: '#facc15'`, `borderColor: '#facc15'`, `boxShadow: '0 3px 0 0 #070B14'` (resets `color`/`borderColor` to `''` on 1x/2x/3x).
+  - `src/ui/intro/IntroStageRenderersAndStyles.ts` (`#intro-enter-johto-btn`): `linear-gradient(135deg, #0284c7, #7c3aed)` → flat `#0f172a` with `color: #facc15`, `border: 2px solid #facc15`, `box-shadow: 0 3px 0 0 #070B14`.
+- **Still open:**
+  - Before/after screenshots of the speed button (overworld and battle) and the intro screen could not be captured here because this run is prohibited from starting dev/preview servers and no Playwright/Chromium binary is installed in this environment.
+  - Note: `OverworldHUDTemplate.ts` still has no speed button rendered in the DOM (see existing item below).
+
 ## Menu copy cleanup (Crystal wording, sci-fi eyebrows removed), 2026-12-28
 - Replaced sci-fi eyebrow lines and headers across `src/ui/` and `src/ui/start-menu/` with Crystal's own words (copy-only; layout, IDs, dark panel styling, and behaviour unchanged):
   - Party (`PartyManagementUI.ts`): removed `TACTICAL PARTY OS // BATTLE ROSTER`; header `🟢 DEPLOYABLE SQUAD` → `POKéMON` (keeps `N / 6` count); summary (`partyStylesAndSummary.ts`) `📊 COMBAT STATS (CURRENT / BASE)` → `STATS (CURRENT / BASE)`.

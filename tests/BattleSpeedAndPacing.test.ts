@@ -4,6 +4,7 @@ import * as path from 'path';
 import { GameClock } from '../src/core/GameClock';
 import { BattleHUD } from '../src/ui/BattleHUD';
 import { OverworldHUD } from '../src/ui/OverworldHUD';
+import { renderShrinkWarpStage } from '../src/ui/intro/IntroStageRenderersAndStyles';
 import { PokemonFactory, type PartyExpAward } from '../src/battle/PokemonFactory';
 import type { SpeedMultiplier } from '../src/types/game';
 
@@ -514,6 +515,68 @@ describe('TICKET-UX-BATTLE-3X-SPEED-AND-PACING-01: Battle 3x Speed Ceiling & Pac
       const content = fs.readFileSync(mainFile, 'utf-8');
 
       expect(content).not.toContain('Battle concluded! Returning to overworld...');
+    });
+  });
+
+  describe('7. Flat Dark Theme Styling (No Purple-to-Pink / Blue-to-Purple Gradients)', () => {
+    it('uses flat dark panel and yellow accent on BattleHUD speedButton fallback state and resets on 1x', () => {
+      const container = doc.createElement('div');
+      container.id = 'battle-hud-container';
+      doc.body.appendChild(container);
+      doc.register(container);
+
+      const hud = new BattleHUD('battle-hud-container');
+      const speedBtn = doc.getElementById('battle-speed-btn')!;
+
+      hud.updateSpeedDisplay(4 as SpeedMultiplier);
+      expect(speedBtn.style.background).toBe('#141E33');
+      expect(speedBtn.style.background).not.toContain('gradient');
+      expect(speedBtn.style.color).toBe('#facc15');
+      expect(speedBtn.style.borderColor).toBe('#facc15');
+      expect(speedBtn.style.boxShadow).toBe('0 3px 0 0 #070B14');
+
+      hud.updateSpeedDisplay(1);
+      expect(speedBtn.style.background).toBe('#2563eb');
+      expect(speedBtn.style.color).toBe('');
+      expect(speedBtn.style.borderColor).toBe('');
+    });
+
+    it('uses flat dark panel and yellow accent on OverworldHUD speedButton fallback state and resets on 1x', () => {
+      const speedBtn = doc.createElement('button');
+      speedBtn.id = 'speed-toggle-btn';
+      const hud = Object.create(OverworldHUD.prototype) as any;
+      hud.speedButton = speedBtn;
+      hud.updateInputModeLabels = vi.fn();
+
+      hud.updateSpeedDisplay(4 as SpeedMultiplier);
+      expect(speedBtn.style.background).toBe('#0f172a');
+      expect(speedBtn.style.background).not.toContain('gradient');
+      expect(speedBtn.style.color).toBe('#facc15');
+      expect(speedBtn.style.borderColor).toBe('#facc15');
+      expect(speedBtn.style.boxShadow).toBe('0 3px 0 0 #070B14');
+
+      hud.updateSpeedDisplay(1);
+      expect(speedBtn.style.background).toBe('#2563eb');
+      expect(speedBtn.style.color).toBe('');
+      expect(speedBtn.style.borderColor).toBe('');
+    });
+
+    it('renders intro shrink-warp enter button with flat dark panel, yellow accent, and working click handler', () => {
+      const viewport = doc.createElement('div');
+      const onEnter = vi.fn();
+      renderShrinkWarpStage({ stageViewport: viewport as any, selectedGender: 'BOY', onEnter });
+
+      expect(viewport.innerHTML).toContain('id="intro-enter-johto-btn"');
+      expect(viewport.innerHTML).toContain('background: #0f172a;');
+      expect(viewport.innerHTML).toContain('color: #facc15;');
+      expect(viewport.innerHTML).toContain('border: 2px solid #facc15;');
+      expect(viewport.innerHTML).toContain('box-shadow: 0 3px 0 0 #070B14;');
+      expect(viewport.innerHTML).not.toContain('linear-gradient');
+
+      const enterBtn = viewport.querySelector('#intro-enter-johto-btn');
+      expect(enterBtn).toBeTruthy();
+      enterBtn!.click();
+      expect(onEnter).toHaveBeenCalledTimes(1);
     });
   });
 });
