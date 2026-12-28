@@ -10,45 +10,7 @@
 import type { GameOptions, SavePreview, SpeedMultiplier } from '../../types/game';
 import { BattleAudio } from '../../audio/BattleAudio';
 
-/**
- * Injects keyframes and styles for the Crystal Overdrive Title Screen.
- */
-export function injectTitleScreenStyles(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById('crystal-title-screen-styles')) return;
-
-  const style = document.createElement('style');
-  style.id = 'crystal-title-screen-styles';
-  style.textContent = `
-    @keyframes crystalFloatUp {
-      0% { transform: translateY(105vh) rotate(0deg) scale(0.75); opacity: 0; }
-      15% { opacity: 0.75; }
-      85% { opacity: 0.65; }
-      100% { transform: translateY(-15vh) rotate(220deg) scale(1.15); opacity: 0; }
-    }
-    @keyframes crystalLogoShimmer {
-      0%, 100% {
-        filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 36px rgba(168, 85, 247, 0.35));
-      }
-      50% {
-        filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.95)) drop-shadow(0 0 48px rgba(232, 121, 249, 0.65));
-      }
-    }
-    @keyframes crystalBlinkPrompt {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.28; transform: scale(0.98); }
-    }
-    .crystal-particle {
-      position: absolute; pointer-events: none;
-      background: linear-gradient(135deg, rgba(125, 211, 252, 0.85), rgba(192, 132, 252, 0.45));
-      border: 1px solid rgba(224, 242, 254, 0.75);
-      clip-path: polygon(50% 0%, 92% 50%, 50% 100%, 8% 50%);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
-      animation: crystalFloatUp linear infinite;
-    }
-  `;
-  document.head.appendChild(style);
-}
+export { injectTitleScreenStyles } from './TitleScreenStyles';
 
 export interface RenderMainMenuParams {
   menuElement: HTMLElement | null;
@@ -56,10 +18,74 @@ export interface RenderMainMenuParams {
   preview: SavePreview | null;
   cursorIndex: number;
   onSelectOption: (index: number) => void;
+  onFocusOption?: (index: number) => void;
+}
+
+interface MenuButtonState {
+  hasSaveData: boolean;
+  onSelectOption: (index: number) => void;
+  onFocusOption?: (index: number) => void;
+}
+
+const menuButtonStates = new WeakMap<HTMLElement, MenuButtonState>();
+
+function ensureMenuButton(
+  menuElement: HTMLElement,
+  id: string,
+  index: number
+): HTMLButtonElement {
+  const existing = menuElement.querySelector(`#${id}`) as HTMLButtonElement | null;
+  if (existing && existing.tagName.toUpperCase() === 'BUTTON') {
+    return existing;
+  }
+  const btn = document.createElement('button');
+  btn.id = id;
+  btn.type = 'button';
+  btn.setAttribute('role', 'button');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const state = menuButtonStates.get(btn);
+    if (!state) return;
+    if (index === 0 && !state.hasSaveData) {
+      BattleAudio.playMenuSound('CANCEL');
+      return;
+    }
+    state.onSelectOption(index);
+  });
+  btn.addEventListener('focus', () => {
+    const state = menuButtonStates.get(btn);
+    if (!state || (index === 0 && !state.hasSaveData)) return;
+    state.onFocusOption?.(index);
+  });
+  menuElement.appendChild(btn);
+  return btn;
+}
+
+function setMenuButtonA11y(
+  btn: HTMLButtonElement,
+  label: string,
+  isFocused: boolean,
+  isDisabled = false
+): void {
+  btn.setAttribute('aria-label', label);
+  if (isDisabled) {
+    btn.setAttribute('aria-disabled', 'true');
+    btn.setAttribute('tabindex', '-1');
+    btn.removeAttribute?.('aria-current');
+  } else {
+    btn.removeAttribute?.('aria-disabled');
+    btn.setAttribute('tabindex', '0');
+    if (isFocused) {
+      btn.setAttribute('aria-current', 'true');
+    } else {
+      btn.removeAttribute?.('aria-current');
+    }
+  }
 }
 
 /**
- * Renders the Main Menu cards (CONTINUE, NEW GAME, OPTIONS).
+ * Renders the Main Menu cards (CONTINUE, NEW GAME, OPTIONS, SAVE DATA) in place
+ * so focus and DOM element identity persist across updates and modal cycles.
  */
 export function renderMainMenu({
   menuElement,
@@ -67,34 +93,19 @@ export function renderMainMenu({
   preview,
   cursorIndex,
   onSelectOption,
+  onFocusOption,
 }: RenderMainMenuParams): void {
   if (!menuElement) return;
-  menuElement.innerHTML = '';
+  const sharedState: MenuButtonState = { hasSaveData, onSelectOption, onFocusOption };
 
   // 1. CONTINUE Card / Button
   const continueFocused = cursorIndex === 0;
-  const continueBtn = document.createElement('div');
-  continueBtn.id = 'title-opt-continue';
+  const continueBtn = ensureMenuButton(menuElement, 'title-opt-continue', 0);
+  menuButtonStates.set(continueBtn, sharedState);
   continueBtn.style.cssText = `
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 14px 18px;
-    border-radius: 12px;
-    background: ${
-      !hasSaveData
-        ? 'rgba(15, 23, 42, 0.42)'
-        : continueFocused
-        ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))'
-        : 'rgba(15, 23, 42, 0.82)'
-    };
-    border: 2px solid ${
-      !hasSaveData
-        ? 'rgba(148, 163, 184, 0.18)'
-        : continueFocused
-        ? '#38bdf8'
-        : 'rgba(148, 163, 184, 0.3)'
-    };
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 12px; width: 100%; text-align: left; font-family: inherit; box-sizing: border-box;
+    background: ${!hasSaveData ? 'rgba(15, 23, 42, 0.42)' : continueFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'};
+    border: 2px solid ${!hasSaveData ? 'rgba(148, 163, 184, 0.18)' : continueFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'};
     box-shadow: ${continueFocused && hasSaveData ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'};
     opacity: ${hasSaveData ? '1' : '0.48'};
     cursor: ${hasSaveData ? 'pointer' : 'not-allowed'};
@@ -102,39 +113,18 @@ export function renderMainMenu({
   `;
 
   if (hasSaveData && preview) {
-    const genderBadge =
-      preview.gender === 'GIRL'
-        ? `<span style="color: #f43f5e; font-weight: 900;">♀</span>`
-        : `<span style="color: #38bdf8; font-weight: 900;">♂</span>`;
+    const genderBadge = preview.gender === 'GIRL'
+      ? `<span style="color: #f43f5e; font-weight: 900;">♀</span>`
+      : `<span style="color: #38bdf8; font-weight: 900;">♂</span>`;
     const leadSpecies = preview.partyLeadSpeciesId
       ? `${preview.partyLeadSpeciesId.toUpperCase()} (Lv.${preview.partyLeadLevel ?? 5})`
       : 'Party Ready';
-
     continueBtn.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <div style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
-          ${continueFocused ? '▶ ' : ''}CONTINUE JOURNEY
-        </div>
-        <span style="
-          background: rgba(56, 189, 248, 0.2);
-          border: 1px solid rgba(56, 189, 248, 0.5);
-          color: #7dd3fc;
-          padding: 2px 10px;
-          border-radius: 999px;
-          font-size: 12px;
-          font-weight: 800;
-        ">📍 ${preview.currentLocationName}</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <div style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">${continueFocused ? '▶ ' : ''}CONTINUE JOURNEY</div>
+        <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;">📍 ${preview.currentLocationName}</span>
       </div>
-      <div style="
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-        gap: 8px;
-        padding-top: 6px;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        font-size: 12px;
-        color: #cbd5e1;
-        font-weight: 700;
-      ">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12px; color: #cbd5e1; font-weight: 700; width: 100%;">
         <div>👤 ${preview.playerName} ${genderBadge}</div>
         <div>🏅 BADGES: <span style="color: #facc15;">${preview.badgeCount} / 8</span></div>
         <div>📕 POKéDEX: <span style="color: #4ade80;">${preview.pokedexCount}</span></div>
@@ -142,102 +132,61 @@ export function renderMainMenu({
         <div>⚔️ LEAD: <span style="color: #38bdf8;">${leadSpecies}</span></div>
       </div>
     `;
+    setMenuButtonA11y(continueBtn, `Continue Journey, ${preview.playerName}, ${preview.currentLocationName}, ${preview.badgeCount} of 8 badges`, continueFocused, false);
   } else {
     continueBtn.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
         <span style="font-size: 15px; font-weight: 800; color: #94a3b8;">CONTINUE</span>
         <span style="font-size: 12px; color: #64748b; font-weight: 700;">NO SAVE DATA FOUND</span>
       </div>
     `;
+    setMenuButtonA11y(continueBtn, 'Continue (no save data)', false, true);
   }
-
-  continueBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (!hasSaveData) {
-      BattleAudio.playMenuSound('CANCEL');
-      return;
-    }
-    onSelectOption(0);
-  });
-  menuElement.appendChild(continueBtn);
 
   // 2. NEW GAME Button
   const newGameFocused = cursorIndex === 1;
-  const newGameBtn = document.createElement('div');
-  newGameBtn.id = 'title-opt-new-game';
+  const newGameBtn = ensureMenuButton(menuElement, 'title-opt-new-game', 1);
+  menuButtonStates.set(newGameBtn, sharedState);
   newGameBtn.style.cssText = `
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 18px;
-    border-radius: 12px;
-    background: ${
-      newGameFocused
-        ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))'
-        : 'rgba(15, 23, 42, 0.82)'
-    };
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 12px; width: 100%; text-align: left; font-family: inherit; box-sizing: border-box;
+    background: ${newGameFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'};
     border: 2px solid ${newGameFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'};
     box-shadow: ${newGameFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'};
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   `;
   newGameBtn.innerHTML = `
-    <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
-      ${newGameFocused ? '▶ ' : ''}NEW GAME
-    </span>
+    <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">${newGameFocused ? '▶ ' : ''}NEW GAME</span>
     <span style="font-size: 12px; font-weight: 700; color: #94a3b8;">Start Fresh in New Bark Town</span>
   `;
-  newGameBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    onSelectOption(1);
-  });
-  menuElement.appendChild(newGameBtn);
+  setMenuButtonA11y(newGameBtn, 'New Game', newGameFocused);
 
   // 3. OPTIONS Button
   const optionsFocused = cursorIndex === 2;
-  const optionsBtn = document.createElement('div');
-  optionsBtn.id = 'title-opt-options';
+  const optionsBtn = ensureMenuButton(menuElement, 'title-opt-options', 2);
+  menuButtonStates.set(optionsBtn, sharedState);
   optionsBtn.style.cssText = `
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 18px;
-    border-radius: 12px;
-    background: ${
-      optionsFocused
-        ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))'
-        : 'rgba(15, 23, 42, 0.82)'
-    };
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 12px; width: 100%; text-align: left; font-family: inherit; box-sizing: border-box;
+    background: ${optionsFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'};
     border: 2px solid ${optionsFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'};
     box-shadow: ${optionsFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'};
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   `;
   optionsBtn.innerHTML = `
-    <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
-      ${optionsFocused ? '▶ ' : ''}OPTIONS
-    </span>
+    <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">${optionsFocused ? '▶ ' : ''}OPTIONS</span>
     <span style="font-size: 12px; font-weight: 700; color: #94a3b8;">Audio, Text Speed & Overdrive Settings</span>
   `;
-  optionsBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    onSelectOption(2);
-  });
-  menuElement.appendChild(optionsBtn);
+  setMenuButtonA11y(optionsBtn, 'Options', optionsFocused);
 
   // 4. SAVE DATA Button
   const saveDataFocused = cursorIndex === 3;
-  const saveDataBtn = document.createElement('div');
-  saveDataBtn.id = 'title-opt-save-data';
-  saveDataBtn.style.cssText = `display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 12px; background: ${saveDataFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'}; border: 2px solid ${saveDataFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'}; box-shadow: ${saveDataFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'}; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;`;
+  const saveDataBtn = ensureMenuButton(menuElement, 'title-opt-save-data', 3);
+  menuButtonStates.set(saveDataBtn, sharedState);
+  saveDataBtn.style.cssText = `display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 12px; width: 100%; text-align: left; font-family: inherit; box-sizing: border-box; background: ${saveDataFocused ? 'linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.72))' : 'rgba(15, 23, 42, 0.82)'}; border: 2px solid ${saveDataFocused ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)'}; box-shadow: ${saveDataFocused ? '0 0 20px rgba(56, 189, 248, 0.4)' : 'none'}; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;`;
   saveDataBtn.innerHTML = `
-    <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">
-      ${saveDataFocused ? '▶ ' : ''}SAVE DATA
-    </span>
+    <span style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">${saveDataFocused ? '▶ ' : ''}SAVE DATA</span>
     <span style="font-size: 12px; font-weight: 700; color: #94a3b8;">Import / Export Cross-Device Save</span>
   `;
-  saveDataBtn.addEventListener('click', (e) => { e.stopPropagation(); onSelectOption(3); });
-  menuElement.appendChild(saveDataBtn);
+  setMenuButtonA11y(saveDataBtn, 'Save Data', saveDataFocused);
 }
 
 export interface RenderOverwriteModalParams {

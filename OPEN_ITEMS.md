@@ -2,6 +2,16 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Title screen keyboard access, reduced motion, and touch targets, 2026-12-28
+- **Fixed:**
+  - `src/ui/title/TitleScreenModalsAndStyles.ts` & `src/ui/TitleScreenUI.ts`: converted `#title-opt-continue`, `#title-opt-new-game`, `#title-opt-options`, and `#title-opt-save-data` from plain `<div>`s to real `<button type="button" role="button">` elements updated in place (so focus and `isConnected` identity persist across renders and modal open/close cycles), with `aria-label`, `aria-current="true"` on the selected entry, and `aria-disabled="true"` / `tabindex="-1"` on `CONTINUE` when no save exists. Preserved all existing keys (`W`/`S`, arrows, `Enter`, `Space`, `Z`, `X`) and tapping; added `Backspace` via shared `isMenuBackKey()` while avoiding hijacking text typing in Save Data `<textarea>` or `Enter`/`Space` inside Options/Save Data modals, and excluding non-text `<input>`s (like volume sliders) from the typing guard so `X`/`Backspace` still close Options.
+  - `src/ui/title/TitleScreenDomSetup.ts` & `src/ui/title/TitleScreenModalsAndStyles.ts`: moved `#title-logo-header` and `#title-unlock-gate` `animation:` declarations out of inline styles into `#crystal-title-screen-styles` and added `@media (prefers-reduced-motion: reduce)` stopping `.crystal-particle`, `#title-logo-header`, and `#title-unlock-gate` animations (plus button transitions) without `!important` (passes `tests/ui/reducedMotionStyles.test.ts`).
+  - Added `id="title-footer-bar"` and `@media (pointer: coarse)` rules hiding the keyboard-hint footer on touch devices and enforcing `>= 44px` touch targets (`min-height`/`min-width: 44px`) on `#title-main-menu button` and controls inside `#title-options-modal` (including `input[type="range"]` height `44px`), `#title-overwrite-modal`, and `#title-save-modal`.
+  - Added `tests/ui/titleScreenAccessibility.test.ts` (14 tests).
+- **Still open:**
+  - Before/after browser screenshots at `390x844` and `1280x800` and a live Tab-key walk (implementer is prohibited from starting servers).
+  - Out of scope pending user decision: title wording (`"60FPS PIXI v8 ENGINE"`, `"A HIGH-PERFORMANCE 2D REIMAGINATION"`), logo gradient/glow, and emoji prefixes before Options rows.
+
 ## Modal focus traps, keyboard activation, and contrast fixes, 2026-12-28
 - **Fixed:**
   - Wired existing `trapDialogFocus` (`src/ui/dialogFocus.ts`) into `PartyManagementUI`, `BoxManagementUI` (preserving opener focus across re-renders and keeping focus on the activated slot), `BagAndMartUI`, `StartMenuUI.openPokedex()`, and `StartMenuUI.openSettings()` (with `onClose` release hooks in `PokedexModalRenderer` and `SettingsControlsBinding`).

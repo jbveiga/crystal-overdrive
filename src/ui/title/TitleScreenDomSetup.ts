@@ -138,13 +138,13 @@ export function createTitleScreenDom(
 
   // Iridescent Logo Typography
   const headerBlock = document.createElement('div');
+  headerBlock.id = 'title-logo-header';
   headerBlock.style.cssText = `
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 8px;
-    animation: crystalLogoShimmer 3.4s infinite ease-in-out;
   `;
   headerBlock.innerHTML = `
     <h1 style="
@@ -190,7 +190,6 @@ export function createTitleScreenDom(
     cursor: pointer;
     text-align: center;
     font-family: 'Space Mono', monospace;
-    animation: crystalBlinkPrompt 1.4s infinite ease-in-out;
   `;
   gateElement.textContent = '⚡ PRESS ANY KEY OR CLICK TO START ⚡';
   gateElement.addEventListener('click', (e) => {
@@ -224,6 +223,7 @@ export function createTitleScreenDom(
 
   // Footer Controls Legend
   const footerBar = document.createElement('div');
+  footerBar.id = 'title-footer-bar';
   footerBar.style.cssText = `
     font-size: 12px;
     font-weight: 600;
