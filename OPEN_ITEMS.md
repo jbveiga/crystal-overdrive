@@ -2,6 +2,25 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## BLOCKER — S.S. Aqua cabin bed drops `onComplete` callback (Kanto part 1 Stage 2), 2026-12-28
+- **Real game bug (NOT modified here — script-only task):**
+  - **Map / tile:** `fast_ship_cabins_sw_ssw_nw`, player at `(6,1)` facing `RIGHT` into cabin bed bgEvent `(7,1)` (`action: 'FAST_SHIP_CABIN_REST'`).
+  - **Root cause:** `src/main.ts:502` defines the field-dispatcher context with:
+    `playFieldRestAnimation: () => overworldHUD.playFieldRestAnimation(),`
+    dropping the `onComplete` callback argument (and `src/types/worldContext.d.ts:34` types it as `() => void`). By contrast, `getNpcInteractionContext` at `src/main.ts:526` properly forwards `(cb) => overworldHUD.playFieldRestAnimation(cb)`.
+  - When `FieldObstacleDispatcher.ts:602` calls `handleFastShipCabinRest(bgEvent, currentMap, ctx)`, `FastShipAndVermilionInteractions.ts:176` invokes `ctx.playFieldRestAnimation(onDone)`, so `onDone` **never runs**: `fast_ship_arrived_vermilion` and `EVENT_FAST_SHIP_ARRIVED_VERMILION` (and `fast_ship_arrived_olivine` on the return trip) are never set, and the arrival announcement dialogue never opens.
+  - **Flags at stop:** `hall_of_fame_inducted`, `has_ss_ticket`, `entered_olivine_port_passage`, `entered_olivine_port`, `port_barrier_cleared`, `ship_bound_vermilion`, `entered_fast_ship_1f`, `entered_fast_ship_cabins_sw_ssw_nw` (`fast_ship_arrived_vermilion` and `EVENT_FAST_SHIP_ARRIVED_VERMILION` missing).
+  - **Screenshots:** `test-results/playthrough/k1a-olivine-port.png`, `test-results/playthrough/k1b-ship-deck.png`, `test-results/playthrough/fail-2.png`.
+- **Fixed (playthrough scripts only):**
+  - `scripts/playthrough-kanto-part1.cjs`: `S.S. Aqua 1` now avoids `['route_46', 'route_45']` (taking New Bark → Route 29 → Cherrygrove → Route 30/31 → Violet → Route 36/37 → Ecruteak → Route 38/39 → Olivine).
+  - `scripts/playthrough-kanto-part1.cjs` and `scripts/playthrough-kanto-part2.cjs`: `mapPath` skips map connections shadowed by a `*_gate` warp on the same map (14 edges dataset-wide, including `ecruteak_city -> route_38` via `route_38_ecruteak_gate`).
+  - `scripts/playthrough-kanto-part1.cjs`: added `crossPortPassage` to approach the internal stairs self-warp in `olivine_port_passage` (`(15,3)` DOWN → `(15,4)` → `(3,2)` → `(3,14)`) and `vermilion_port_passage` (`(3,3)` UP → `(3,2)` → `(15,4)` → `(15,0)`).
+- **Live browser run results (`--resume test-results/playthrough/after-hall-of-fame.save.json`):**
+  - **PASS** `S.S. Aqua 1: reach Olivine Port with the S.S. Ticket` (**98.4 s**, under 120 s).
+  - **STOP** `S.S. Aqua 2: sailor, ship, cabin bed, arrive in Vermilion` (115.3 s total, no page errors) due to the `playFieldRestAnimation` bug above.
+  - Kanto part 1 stages 3–7 and Kanto part 2 were not reached because of this blocker.
+- **Note on Fly:** `after-hall-of-fame.save.json` has `HM01, HM03, HM04, HM05, HM06, HM07` (no `HM02` / `has_hm02_fly`), so the script walks the real route instead of cheating HM02 into inventory; it still finishes Stage 1 in 98.4 s.
+
 ## Hall of Fame save/Continue fix & Kanto part 1 sailing-day harness, 2026-12-28 — browser run NOT executed here
 - **Fixed (game code, verified against `scripts/pokecrystal_raw/maps__HallOfFame.asm`, `.pokecrystal-ref/engine/events/halloffame.asm`, `.pokecrystal-ref/engine/menus/intro_menu.asm`):**
   - `src/world/interactions/EliteFourAndChampionInteractions.ts`: `handleHallOfFameEvent` now saves **after** `executeWarpTransition` to `new_bark_town` `(13, 6)` resolves (previously it saved before warping, leaving `player.mapId = 'hall_of_fame'` in `after-hall-of-fame.save.json`). `handleEliteFourStep` also unlocks south exit doors across all 5 Elite Four chambers once `hall_of_fame_inducted` is set.

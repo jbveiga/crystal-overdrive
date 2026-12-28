@@ -53,8 +53,13 @@ async function runKantoPart1Stages(ctx) {
       const cur = queue.shift();
       if (cur === to) break;
       const m = loadMap(cur);
+      const gateShadowed = new Set(
+        Object.values(m.connections || {})
+          .map((c) => c.mapId)
+          .filter((cid) => m.warps.some((w) => w.targetMapId.includes(cid) && w.targetMapId.includes('gate')))
+      );
       const next = [
-        ...Object.values(m.connections || {}).map((c) => c.mapId),
+        ...Object.values(m.connections || {}).map((c) => c.mapId).filter((cid) => !gateShadowed.has(cid)),
         ...m.warps.map((w) => w.targetMapId),
       ];
       for (const n of next) {
@@ -114,6 +119,20 @@ async function runKantoPart1Stages(ctx) {
   };
 
   // ─── 1. Walk to Olivine Port; the ship sails Mon/Fri from Olivine (game rule, appendix A.2) ─────
+  const crossPortPassage = async (passageId, approachTile, stepDirName, checkArrived, destMapId, destTile) => {
+    const s = await readDebug(page);
+    if (!checkArrived(s)) {
+      await stepOffWarp();
+      await walkTo(passageId, (x, y) => x === approachTile[0] && y === approachTile[1], {
+        maxSteps: 120,
+        label: `${passageId} approach stairs`,
+      });
+      await ctx.stepDir(stepDirName, 1200);
+      await ctx.waitFor(async () => checkArrived(await readDebug(page)), `${passageId} after stairs`, 10000, 200);
+      await stepOffWarp();
+    }
+    await hop(destMapId, { at: destTile });
+  };
   await runStage('S.S. Aqua 1: reach Olivine Port with the S.S. Ticket', async () => {
     if (/^(fast_ship|vermilion)/.test(await here())) return;
     const dbg = await readDebug(ctx.page);
@@ -121,7 +140,14 @@ async function runKantoPart1Stages(ctx) {
     const keyItems = await page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').inventory?.keyItems || []);
     if (!keyItems.includes('ss-ticket')) throw new Error('S.S. Ticket missing from key items after the Hall of Fame (game gives it at Lance, original at Elm)');
     await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
-    if ((await here()) !== 'olivine_port') await goTo('olivine_port');
+    if ((await here()) !== 'olivine_port') {
+      if ((await here()) !== 'olivine_port_passage') {
+        await goTo('olivine_port_passage', ['route_46', 'route_45']);
+      }
+      if ((await here()) === 'olivine_port_passage') {
+        await crossPortPassage('olivine_port_passage', [15, 3], 'DOWN', (s) => s.x < 10, 'olivine_port', [3, 14]);
+      }
+    }
     await shot('k1a-olivine-port.png');
   }, log, { timeoutMs: 600_000, recover });
 
@@ -167,7 +193,7 @@ async function runKantoPart1Stages(ctx) {
       if ((await here()) === 'vermilion_port') {
         await shot('k1c-vermilion-port.png');
         await hop('vermilion_port_passage', { at: [9, 5] });
-        await goTo('vermilion_city');
+        await crossPortPassage('vermilion_port_passage', [3, 3], 'UP', (s) => s.x >= 10, 'vermilion_city', [15, 0]);
       }
     } finally {
       await page.evaluate(() => { window.__ssAquaForceDay = null; }).catch(() => {});
