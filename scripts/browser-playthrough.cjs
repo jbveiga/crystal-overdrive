@@ -21,6 +21,7 @@ const net = require('net');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { runFalknerToWhitneyStages } = require('./playthrough-falkner-to-whitney.cjs');
+const { runWhitneyToMortyStages } = require('./playthrough-whitney-to-morty.cjs');
 const {
   BlackoutError,
   selectBestMoveIndex,
@@ -51,6 +52,7 @@ const BOOT_TIMEOUT_MS = 60000;
 const STAGE_TIMEOUT_MS = 60000;
 const PLAYER_NAME = 'ASH';
 const ROOT = arg('--root', path.resolve(__dirname, '..'));
+const RESUME_SAVE = arg('--resume', null);
 const OUT = arg('--out', path.join(ROOT, 'test-results', 'playthrough'));
 const MAPS_DIR = path.join(ROOT, 'public', 'assets', 'data', 'maps');
 
@@ -449,6 +451,22 @@ async function main() {
       checkpoint: (name, level) => applyCheckpointBoost(playCtx, url, name, level),
     };
 
+    if (RESUME_SAVE) {
+      const saved = fs.readFileSync(RESUME_SAVE, 'utf8');
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.evaluate(({ k, v }) => localStorage.setItem(k, v), { k: 'crystal-overdrive-save', v: saved });
+      const booted = page.waitForEvent('console', { predicate: (m) => m.text().includes(BOOT_LINE), timeout: BOOT_TIMEOUT_MS }).then(() => true, () => false);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      if (!(await booted)) throw new Error('no boot line after resume reload');
+      await page.waitForTimeout(1500);
+      await press('Enter', 900);
+      await press('Enter', 1200);
+      await waitFor(async () => (await readDebug(page))?.gameState === 'OVERWORLD', 'overworld after resume', 20000, 200);
+      await clearModalsAndBattles(20);
+      await runWhitneyToMortyStages(playCtx);
+      return;
+    }
+
     // ─── Stage 1: Boot ───────────────────────────────────────────────────────
     await stage('boot: game reports a completed boot', async () => {
       const booted = page
@@ -760,6 +778,9 @@ async function main() {
     }, log, { timeoutMs: 240_000, recover: async () => { await clearModalsAndBattles(60); await healAtPokecenter(playCtx, 'violet_city'); } });
 
     await runFalknerToWhitneyStages(playCtx);
+    // Dev shortcut: keep the save at Whitney so later stages can be run alone (--resume <file>).
+    fs.writeFileSync(path.join(OUT, 'after-whitney.save.json'), await page.evaluate((k) => localStorage.getItem(k) || '', 'crystal-overdrive-save'));
+    await runWhitneyToMortyStages(playCtx);
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';
