@@ -1,8 +1,9 @@
 /**
  * Stages 33-42 of the live browser playthrough: after Morty's Fog Badge, the Ecruteak Dance Theater
  * (five Kimono Girls, then HM03 Surf), Route 38 and 39 (Moomoo Farm) to Olivine City (rival scene),
- * the Lighthouse to Jasmine and sick Amphy, Surf over Route 40 and 41 to Cianwood, Chuck's Storm
- * Badge, the Pharmacy's SecretPotion, the potion for Amphy, and Jasmine's Mineral Badge.
+ * the Lighthouse to Jasmine and sick Amphy, HM04 Strength from the Olivine Café sailor, Surf over
+ * Route 40 and 41 to Cianwood, the SecretPotion, the Cianwood Gym boulders (Strength, pushed with
+ * real key input) and Chuck's Storm Badge, the potion for Amphy, and Jasmine's Mineral Badge.
  * Loaded by scripts/browser-playthrough.cjs. Real key and click input only; the only workaround is
  * the save-rewrite checkpoint boost used by every earlier stage, plus a walker-side copy of the map
  * grid in which water counts as walkable while the player is surfing (the game does the real work).
@@ -182,6 +183,19 @@ async function runMortyToJasmineStages(ctx) {
     await shot('37-jasmine-amphy-sick.png');
   }, log, { timeoutMs: 180_000, recover });
 
+  // ─── Stage 37b: Olivine Café sailor -> HM04 Strength ───────────────────────
+  await runStage('Strength: get HM04 from the sailor in the Olivine Café', async () => {
+    await goToFloor('olivine_city');
+    await through('olivine_city', (x, y) => x === 7 && y === 21, 'olivine_cafe', 'UP', 'Olivine Café door (7,21)', 300);
+    await talkToNpc('olivine_cafe', 'cafe_sailor');
+    await clearModalsAndBattles(60);
+    await needFlag('EVENT_GOT_HM04_STRENGTH', 'after talking to the Café sailor');
+    // The game needs a party Pokémon that knows Strength (as the original does): teach it by save rewrite.
+    await teachFieldMove(ctx, ctx.url, { moveId: 'strength', currentPp: 15, maxPp: 15 }, 'thunderpunch', 'hm04-strength');
+    await shot('37b-hm04-strength.png');
+    await through('olivine_cafe', (x, y) => (x === 2 || x === 3) && y === 7, 'olivine_city', 'DOWN', 'Café exit');
+  }, log, { timeoutMs: 120_000, recover });
+
   // ─── Stage 38: Surf from Route 40 to Cianwood ──────────────────────────────
   await runStage('Cianwood City: leave the Lighthouse and Surf across Route 40 and 41', async () => {
     await goToFloor('olivine_city');
@@ -217,18 +231,49 @@ async function runMortyToJasmineStages(ctx) {
   }, log, T);
 
   // ─── Stage 40: Chuck / Storm Badge ─────────────────────────────────────────
-  await runStage('Storm Badge: defeat Chuck in the Cianwood Gym', async () => {
+  // Boulders at (3,7) (4,7) (5,7) fill the corridor south of the gap (4..5,5); Lung stands on (5,5).
+  // Solution (the original's own puzzle): push (3,7) up, push (5,7) up, push (4,7) left, walk up column 4.
+  await runStage('Storm Badge: push the Cianwood Gym boulders aside with Strength', async () => {
     await ctx.checkpoint('storm_badge', CHECKPOINT_LEVELS.storm_badge);
     await through('cianwood_city', (x, y) => x === 8 && y === 43, 'cianwood_gym', 'UP', 'Cianwood Gym door (8,43)', 260);
+    const boulderAt = async (id) => (await readDebug(page)).npcs.find((n) => n.id === id);
+    /** Stand on (sx,sy), push `dir` until boulder `id` reaches (tx,ty), through real key input only. */
+    const push = async (sx, sy, dir, id, tx, ty) => {
+      await walkTo('cianwood_gym', (x, y) => x === sx && y === sy, { maxSteps: 150, label: `push spot (${sx},${sy}) for ${id}` });
+      for (let i = 0; i < 6; i++) {
+        const b = await boulderAt(id);
+        if (b && b.x === tx && b.y === ty) return;
+        await ctx.stepDir(dir, 1500);
+        await clearModalsAndBattles(40);
+      }
+      const b = await boulderAt(id);
+      if (!b || b.x !== tx || b.y !== ty) throw new Error(`boulder ${id} is at (${b?.x},${b?.y}), expected (${tx},${ty}) after pushing ${dir} from (${sx},${sy})`);
+    };
+    // Switch Strength on through the boulder's own A-button question (YES), standing below (3,7).
+    await walkTo('cianwood_gym', (x, y) => x === 3 && y === 8, { maxSteps: 150, label: 'below boulder (3,7)' });
+    await faceAndInteract('UP', 600);
+    await clearModalsAndBattles(40);
+    await needFlag('BIKEFLAGS_STRENGTH_ACTIVE', 'after answering YES at the Cianwood Gym boulder');
+    await shot('40a-strength-active.png');
+    await push(3, 8, 'UP', 'cianwood_gym_boulder_2', 3, 6);
+    await push(5, 8, 'UP', 'cianwood_gym_boulder_4', 5, 6);
+    await push(5, 7, 'LEFT', 'cianwood_gym_boulder_3', 3, 7);
+    await shot('40b-boulders-pushed.png');
+    // Column 4 is open now; stand north of the gap (Lung fights when he sees the player).
+    await walkTo('cianwood_gym', (_x, y) => y <= 4, { maxSteps: 150, label: 'north of the boulders (y<=4)' });
+    await clearModalsAndBattles(120);
+  }, log, { timeoutMs: 120_000, recover });
+
+  await runStage('Storm Badge: defeat Chuck in the Cianwood Gym', async () => {
     await talkToNpc('cianwood_gym', 'leader_chuck', { maxBattleSteps: 600 });
     await needFlag('chuck_defeated', 'after battling Chuck');
     await clearModalsAndBattles(60);
     await page.waitForTimeout(500);
     const badges = await savedBadges();
     if (!badges.includes('storm')) throw new Error(`"storm" not in saved badges after beating Chuck: [${badges.join(',')}]`);
-    await shot('40-storm-badge.png');
+    await shot('40c-storm-badge.png');
     await through('cianwood_gym', (x, y) => (x === 4 || x === 5) && y === 17, 'cianwood_city', 'DOWN', 'Cianwood Gym exit');
-  }, log, { timeoutMs: 240_000, recover });
+  }, log, { timeoutMs: 120_000, recover });
 
   // ─── Stage 41: Surf home to Olivine ────────────────────────────────────────
   await runStage('Olivine City: Surf back across Route 41 and 40', async () => {

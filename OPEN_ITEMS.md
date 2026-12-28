@@ -2,6 +2,10 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Browser playthrough (Morty → Jasmine, HM04 Strength + Cianwood Gym boulders), 2026-12-28
+- **Done (scripts only, no game code):** new stage gets HM04 from the Olivine Café sailor (`cafe_sailor`) and teaches Strength by save rewrite (as for Surf); the Cianwood Gym stage is split into the boulder puzzle (A-button YES at boulder (3,7), then real key pushes: (3,7) up, (5,7) up, (4,7) left) and the Chuck fight. The run writes `after-jasmine.save.json`. Resume from the Morty save: all 14 stages pass (450.7 s). Full run from a new game: all 45 stages pass, 1236.2 s, no page errors.
+- **Still open:** nothing found; no game bug in this range. Later stages (Glacier Badge onward) are not scripted.
+
 ## Heavy Ball weight table & `HeavyBallMultiplier` parity (`engine__items__item_effects.asm`), 2026-12-28
 - **Fixed:**
   - Added `scripts/build-dex-weights.cjs` and generated `src/battle/dexWeights.generated.ts` (`DEX_WEIGHT_TENTHS_LB`, all 251 Gen 1–2 species in tenths of a pound from `scripts/pokecrystal_raw/data__pokemon__dex_entries__*.asm`).
