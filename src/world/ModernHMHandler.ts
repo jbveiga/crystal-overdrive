@@ -133,6 +133,16 @@ const WHIRLPOOL_COMPATIBLE_SPECIES = new Set<string>([
   'slowking', 'qwilfish', 'corsola', 'remoraid', 'octillery', 'mantine', 'kingdra', 'suicune', 'lugia',
 ]);
 
+/**
+ * Species compatible with HM07 Waterfall.
+ * Includes the exact pokecrystal Waterfall learners missing from WHIRLPOOL_COMPATIBLE_SPECIES
+ * (`scripts/pokecrystal_raw/data__pokemon__base_stats__tmhm.asm`: dratini, dragonair, dragonite, mew).
+ */
+const WATERFALL_COMPATIBLE_SPECIES = new Set<string>([
+  ...WHIRLPOOL_COMPATIBLE_SPECIES,
+  'dratini', 'dragonair', 'dragonite', 'mew',
+]);
+
 export class ModernHMHandler {
   /**
    * Checks whether a given species is innately compatible with the specified HM field move.
@@ -155,8 +165,11 @@ export class ModernHMHandler {
     if (moveId === 'fly') {
       return FLY_COMPATIBLE_SPECIES.has(normalized);
     }
-    if (moveId === 'whirlpool' || moveId === 'waterfall') {
+    if (moveId === 'whirlpool') {
       return WHIRLPOOL_COMPATIBLE_SPECIES.has(normalized);
+    }
+    if (moveId === 'waterfall') {
+      return WATERFALL_COMPATIBLE_SPECIES.has(normalized);
     }
     return false;
   }

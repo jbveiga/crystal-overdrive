@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { MapData } from '../src/types/game';
 import { applyTohjoFallsWaterfallGate, isTohjoWaterfallTile } from '../src/world/tohjoFalls';
+import { ModernHMHandler } from '../src/world/ModernHMHandler';
 import {
   UNDERGROUND_DOORS,
   applyUndergroundSwitchDoors,
@@ -72,6 +73,25 @@ describe('Tohjo Falls Waterfall Gate', () => {
     applyTohjoFallsWaterfallGate(map, false, 20, 7);
     expect(map.collisionGrid[7 * map.width + 20]).toBe(3);
     expect(map.collisionGrid[7 * map.width + 21]).toBe(1);
+  });
+
+  it('accepts every canonical HM07 Waterfall learner from pokecrystal_raw (including Dratini line and Mew)', () => {
+    const tmhm = fs.readFileSync(
+      path.resolve(process.cwd(), 'scripts/pokecrystal_raw/data__pokemon__base_stats__tmhm.asm'),
+      'utf-8'
+    );
+    const waterfallLearners: string[] = [];
+    for (const line of tmhm.split('\n')) {
+      const m = line.match(/^([a-z0-9_]+):\s*tmhm\s*(.*)$/);
+      if (!m) continue;
+      const moves = m[2].split(',').map((s) => s.trim());
+      if (moves.includes('WATERFALL')) waterfallLearners.push(m[1].replace(/_/g, ''));
+    }
+    expect(waterfallLearners.length).toBeGreaterThan(20);
+    const missing = waterfallLearners.filter(
+      (sp) => !ModernHMHandler.canSpeciesUseFieldHM(sp, 'waterfall')
+    );
+    expect(missing).toEqual([]);
   });
 });
 
