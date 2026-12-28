@@ -284,10 +284,11 @@ async function runKantoPart1Stages(ctx) {
   await runStage('Vermilion Gym: Cut tree, trash-can switches, Lt. Surge', async () => {
     if ((await badges()).includes('thunder')) return;
     if ((await here()) === 'vermilion_city') {
-      // vermilion_city.json has (13,18)=1 and (12,19)=1, so the Gym courtyard is reached by Surfing across the harbor.
+      // Original VermilionCity.blk: (13,18) is block 0x35 sub 1 (CUT_TREE, kt_2d_2e_3d_3e), reached on foot from (13,17).
+      // No Surf is needed. Cut the real tree at (13,18), plus the extra vermilion_city_cut_tree at (10,20) if present.
       const s = await readDebug(page);
-      if (s.y >= 24 || s.x >= 14) {
-        await surfInMap('vermilion_city', 19, 24, 'UP', 13, 21, 'Surf across Vermilion harbor to Gym');
+      if (!(s.x <= 13 && s.y >= 19)) {
+        await cutTree('vermilion_city', 13, 18);
       }
       await cutTree('vermilion_city', 10, 20);
       await hop('vermilion_gym', { at: [10, 19] });
@@ -339,7 +340,7 @@ async function runKantoPart1Stages(ctx) {
       if ((await here()) === 'vermilion_city') {
         const s = await readDebug(page);
         if (s.x <= 13 && s.y >= 19) {
-          await surfInMap('vermilion_city', 13, 21, 'RIGHT', 19, 24, 'Surf back across Vermilion harbor');
+          await cutTree('vermilion_city', 13, 18);
         }
       }
       await goTo('saffron_city');
