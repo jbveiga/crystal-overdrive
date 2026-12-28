@@ -118,70 +118,155 @@ async function runClairToLeagueStages(ctx) {
     await shot('63b-new-bark-town.png');
   }, log, { timeoutMs: 420_000, recover });
 
-  // ─── Stage 64: Surf New Bark Town -> Route 27 -> Route 26 -> Victory Road Gate ─────────────
-  await runStage('Surf east from New Bark Town over Route 27 to Route 26 and the Victory Road Gate', async () => {
-    if (/^(victory_road|route_23|indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+  // ─── Stage 64: Surf New Bark Town -> Route 27 west -> Tohjo Falls -> Route 27 east ───────────
+  await runStage('Route 27 west and Tohjo Falls: surf from New Bark Town through Tohjo Falls', async () => {
+    if (/^(route_26|victory_road|route_23|indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+    if ((await here()) === 'route_27' && (await readDebug(page)).x >= 35) return;
     await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
     if ((await here()) === 'new_bark_town') {
       await startSurf('new_bark_town', 'RIGHT', (x, y) => x >= 16 && y >= 6 && y <= 9, 'New Bark Town east shore');
       setWaterWalkable(['new_bark_town', 'route_27'], true);
       try {
         await hop('route_27');
-        // Land on the first dry tiles of Route 27 (rows 6-7, east of the water).
-        await walkTo('route_27', (x, y) => x >= 62 && (y === 6 || y === 7), { maxSteps: 400, label: 'Route 27 east landing' });
       } finally {
         setWaterWalkable(['new_bark_town', 'route_27'], false);
       }
     }
+    if ((await here()) === 'route_27' && (await readDebug(page)).x < 30) {
+      await shot('64a-route-27-west.png');
+      setWaterWalkable(['route_27'], true);
+      try {
+        // West Route 27 is separated from East Route 27 by one-way ledges (< at 30,8; v at 31..35,9).
+        // The canonical way east goes through Tohjo Falls: enter west cave (26,5), exit east cave (36,6).
+        await hop('tohjo_falls', { at: [26, 5] });
+      } finally {
+        setWaterWalkable(['route_27'], false);
+      }
+    }
+    if ((await here()) === 'tohjo_falls') {
+      await shot('64b-tohjo-falls.png');
+      const d = await readDebug(page);
+      if (d.x < 16) {
+        await startSurf('tohjo_falls', 'LEFT', (x, y) => x === 10 && (y === 14 || y === 15), 'Tohjo Falls west shore');
+      }
+      setWaterWalkable(['tohjo_falls'], true);
+      try {
+        await hop('route_27', { at: [25, 15] });
+      } finally {
+        setWaterWalkable(['tohjo_falls'], false);
+      }
+      await shot('64c-route-27-east.png');
+    }
+  }, log, { timeoutMs: 120_000, recover });
+
+  // ─── Stage 65: Route 27 east -> Route 26 ───────────────────────────────────────────────────
+  await runStage('Route 27 east: surf east channel and cross into Route 26', async () => {
+    if (/^(route_26|victory_road|route_23|indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
     if ((await here()) === 'route_27') {
-      await shot('64a-route-27.png');
+      if ((await readDebug(page)).x < 46) {
+        await startSurf('route_27', 'RIGHT', (x, y) => x === 39 && (y === 6 || y === 7), 'Route 27 east-side channel shore');
+        setWaterWalkable(['route_27'], true);
+        try {
+          await walkTo('route_27', (x, y) => x === 46 && (y === 4 || y === 5), { maxSteps: 80, label: 'Route 27 east landing (46,4-5)' });
+        } finally {
+          setWaterWalkable(['route_27'], false);
+        }
+      }
       await hop('route_26');
+    }
+    await shot('65a-route-26.png');
+  }, log, { timeoutMs: 120_000, recover });
+
+  // ─── Stage 65b: Route 26 -> Victory Road Gate ──────────────────────────────────────────────
+  await runStage('Route 26: walk north to the Victory Road Gate', async () => {
+    if (/^(victory_road|route_23|indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    if ((await here()) === 'route_26_heal_house' || (await here()) === 'day_of_week_siblings_house') {
+      await hop('route_26', { at: [2, 7] });
     }
     if ((await here()) === 'route_26') {
       await hop('victory_road_gate', { at: [7, 5] });
-      await shot('64b-victory-road-gate.png');
+      await shot('65b-victory-road-gate.png');
+      await ctx.saveProgress('after-route-26-tmp.save.json');
     }
-  }, log, { timeoutMs: 420_000, recover });
+    if ((await here()) !== 'victory_road_gate') {
+      throw new Error(`expected victory_road_gate at end of Route 26 stage, got ${await here()}`);
+    }
+  }, log, { timeoutMs: 120_000, recover });
 
-  // ─── Stage 65: Victory Road + Rival Silver -> Route 23 -> Indigo Plateau ────────────────────
+  // ─── Stage 66: Victory Road Gate (8-badge check) + Victory Road + Rival Silver -> Indigo ───
   await runStage('Victory Road: pass the 8-badge gate, beat Silver, reach the Indigo Plateau', async () => {
     if (/^(indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
     await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
-    if ((await here()) === 'victory_road_gate') await hop('victory_road', { at: [9, 0] });
+    if ((await here()) === 'victory_road_gate') {
+      if (!(await savedBadges()).includes('rising')) throw new Error('Rising Badge missing at Victory Road Gate');
+      await hop('victory_road', { at: [9, 0] });
+      console.log('DEBUG S66 after hop:', JSON.stringify(await readDebug(page).then(d => d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction })));
+    }
     if ((await here()) === 'victory_road') {
+      let d = await readDebug(page);
+      console.log('DEBUG S66 enter vr:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
+      // Step off the southern return warp (9,67) onto (9,66) then west onto (<=7,66) so 4x-speed DOWN never overshoots into the gate.
+      if (d.x === 9 && d.y === 67) {
+        await page.keyboard.down('ArrowUp');
+        await page.waitForTimeout(100);
+        await page.keyboard.up('ArrowUp');
+        await page.waitForTimeout(400);
+        d = await readDebug(page);
+        console.log('DEBUG S66 after tapUp:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
+      }
+      // 1F south (9,67) -> warp (1,49) lands at (1,35)
+      if (d.mapId === 'victory_road' && d.y >= 42) {
+        await walkTo('victory_road', (x, y) => x === 1 && y === 49, { maxSteps: 120, label: 'Victory Road warp (1,49)' }).catch((e) => console.log('DEBUG S66 w1 err:', e.message));
+        await clearModalsAndBattles(40);
+        d = await readDebug(page);
+        console.log('DEBUG S66 after w1:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
+      }
+      // 2F (1,35) -> warp (13,31) lands at (13,17)
+      if (d.mapId === 'victory_road' && d.y >= 24 && d.y < 42) {
+        await walkTo('victory_road', (x, y) => x === 13 && y === 31, { maxSteps: 120, label: 'Victory Road warp (13,31)' }).catch((e) => console.log('DEBUG S66 w2 err:', e.message));
+        await clearModalsAndBattles(40);
+        d = await readDebug(page);
+        console.log('DEBUG S66 after w2:', JSON.stringify(d && { mapId: d.mapId, x: d.x, y: d.y, dir: d.direction }));
+      }
+      if (d.mapId !== 'victory_road') {
+        throw new Error(`left victory_road unexpectedly: now on ${d.mapId} (${d.x},${d.y})`);
+      }
+      // 3F (13,17) -> Rival Silver chokepoint at (12..14,8) -> exit warp (13,5)
       if (!(await flag('victory_road_rival_defeated'))) {
         await talkToNpc('victory_road', 'victory_road_rival', { maxBattleSteps: 800 });
         await needFlag('victory_road_rival_defeated', 'after beating Rival Silver in Victory Road');
-        await shot('65a-silver-victory-road.png');
+        await shot('66a-silver-victory-road.png');
       }
       await hop('route_23', { at: [13, 5] });
     }
     if ((await here()) === 'route_23') await hop('indigo_plateau_poke_center');
-    await shot('65b-indigo-plateau.png');
-  }, log, { timeoutMs: 420_000, recover });
+    if ((await here()) !== 'indigo_plateau_poke_center') {
+      throw new Error(`expected indigo_plateau_poke_center at end of Victory Road stage, got ${await here()}`);
+    }
+    await shot('66b-indigo-plateau.png');
+  }, log, { timeoutMs: 120_000, recover });
 
-  // ─── Stage 66: Elite Four ───────────────────────────────────────────────────────────────────
-  await runStage('Elite Four: Will, Koga, Bruno and Karen', async () => {
-    if (/^(lances_room|hall_of_fame)/.test(await here()) || (await flag('karen_defeated'))) return;
-    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
-    const order = [
-      ['wills_room', 'e4_will', 'will_defeated', 'indigo_plateau_poke_center', [14, 3]],
-      ['kogas_room', 'e4_koga', 'koga_defeated', 'wills_room', [4, 2]],
-      ['brunos_room', 'e4_bruno', 'bruno_defeated', 'kogas_room', [4, 2]],
-      ['karens_room', 'e4_karen', 'karen_defeated', 'brunos_room', [4, 2]],
-    ];
-    for (const [room, npc, defeated, , warpAt] of order) {
-      if (await flag(defeated)) continue;
-      const prev = order[order.findIndex((o) => o[0] === room) - 1];
-      if ((await here()) === (prev ? prev[0] : 'indigo_plateau_poke_center')) await hop(room, { at: warpAt });
+  // ─── Stages 67–70: Elite Four (Will, Koga, Bruno, Karen) ───────────────────────────────────
+  const eliteFour = [
+    ['67', 'Will', 'wills_room', 'e4_will', 'will_defeated', 'indigo_plateau_poke_center', [14, 3]],
+    ['68', 'Koga', 'kogas_room', 'e4_koga', 'koga_defeated', 'wills_room', [4, 2]],
+    ['69', 'Bruno', 'brunos_room', 'e4_bruno', 'bruno_defeated', 'kogas_room', [4, 2]],
+    ['70', 'Karen', 'karens_room', 'e4_karen', 'karen_defeated', 'brunos_room', [4, 2]],
+  ];
+  for (const [num, name, room, npc, defeated, prevRoom, warpAt] of eliteFour) {
+    await runStage(`Elite Four: ${name}`, async () => {
+      if (await flag(defeated)) return;
       await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+      if ((await here()) === prevRoom) await hop(room, { at: warpAt });
       await talkToNpc(room, npc, { maxBattleSteps: 900 });
       await needFlag(defeated, `after beating ${npc}`);
-      await shot(`66-${npc}.png`);
-    }
-  }, log, { timeoutMs: 600_000, recover });
+      await shot(`${num}-${npc}.png`);
+    }, log, { timeoutMs: 120_000, recover });
+  }
 
-  // ─── Stage 67: Champion Lance + Hall of Fame ────────────────────────────────────────────────
+  // ─── Stage 71: Champion Lance + Hall of Fame ────────────────────────────────────────────────
   await runStage('Champion Lance and the Hall of Fame', async () => {
     if (await flag('hall_of_fame_inducted')) return;
     await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
@@ -189,15 +274,15 @@ async function runClairToLeagueStages(ctx) {
     if (!(await flag('champion_defeated'))) {
       await talkToNpc('lances_room', 'champion_lance', { maxBattleSteps: 1200 });
       await needFlag('champion_defeated', 'after beating Champion Lance');
-      await shot('67a-lance-defeated.png');
+      await shot('71a-lance-defeated.png');
     }
     await hop('hall_of_fame', { at: [4, 1] });
     await talkToNpc('hall_of_fame', 'hall_of_fame_lance', { maxBattleSteps: 200 });
     await clearModalsAndBattles(200);
     await needFlag('hall_of_fame_inducted', 'after the Hall of Fame ceremony');
-    await shot('67b-hall-of-fame.png');
+    await shot('71b-hall-of-fame.png');
     await ctx.saveProgress('after-league.save.json');
-  }, log, { timeoutMs: 420_000, recover });
+  }, log, { timeoutMs: 120_000, recover });
 }
 
 /**
