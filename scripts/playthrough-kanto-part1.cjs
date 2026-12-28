@@ -183,6 +183,22 @@ async function runKantoPart1Stages(ctx) {
         }
         await shot('k1b-ship-deck.png');
       }
+      // First trip (EVENT_FAST_SHIP_FIRST_TIME unset): the bed does not bring the ship in until the lost
+      // granddaughter is found (maps__FastShipCabins_SW_SSW_NW.asm:82-87); the grandpa then gives the
+      // Metal Coat and the ship docks (maps__FastShipCabins_SE_SSE_CaptainsCabin.asm:100-113).
+      if ((await here()) === 'fast_ship_1f' && !(await flag('fast_ship_arrived_vermilion')) && !(await flag('EVENT_FAST_SHIP_FIRST_TIME'))) {
+        const cabin = 'fast_ship_cabins_se_sse_captains_cabin';
+        await talkToNpc('fast_ship_1f', 'fast_ship_1f_gentleman_3');
+        await hop(cabin, { at: [3, 13] });
+        await talkToNpc(cabin, `${cabin}_twin_2`);
+        await needFlag('granddaughter_found', 'after talking to the girl in the captain\'s cabin');
+        await hop('fast_ship_1f', { at: [3, 33] });
+        await hop(cabin, { at: [23, 15] });
+        await talkToNpc(cabin, `${cabin}_gentleman_cabin`);
+        await clearModalsAndBattles(40);
+        await needFlag('fast_ship_arrived_vermilion', 'after returning the girl to her grandpa');
+        await hop('fast_ship_1f', { at: [2, 7] });
+      }
       if ((await here()) === 'fast_ship_1f' && !(await flag('fast_ship_arrived_vermilion'))) {
         await hop('fast_ship_cabins_sw_ssw_nw', { at: [15, 8] });
       }

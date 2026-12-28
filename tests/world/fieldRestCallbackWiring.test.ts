@@ -85,14 +85,14 @@ describe('playFieldRestAnimation callback wiring (S.S. Aqua cabin bed & Route 26
     {
       label: `bed (${bg.x}, ${bg.y}) bound to Vermilion`,
       bg,
-      initialFlags: ['starter_chosen', 'ship_bound_vermilion'],
+      initialFlags: ['starter_chosen', 'EVENT_FAST_SHIP_FIRST_TIME', 'ship_bound_vermilion'],
       expectedFlags: ['fast_ship_arrived_vermilion', 'EVENT_FAST_SHIP_ARRIVED_VERMILION'],
       expectedText: 'FAST SHIP S.S. AQUA has arrived in VERMILION CITY, KANTO!',
     },
     {
       label: `bed (${bg.x}, ${bg.y}) bound to Olivine`,
       bg,
-      initialFlags: ['starter_chosen', 'ship_bound_olivine'],
+      initialFlags: ['starter_chosen', 'EVENT_FAST_SHIP_FIRST_TIME', 'ship_bound_olivine'],
       expectedFlags: ['fast_ship_arrived_olivine'],
       expectedText: 'FAST SHIP S.S. AQUA has arrived in OLIVINE CITY, JOHTO!',
     },
@@ -167,6 +167,44 @@ describe('playFieldRestAnimation callback wiring (S.S. Aqua cabin bed & Route 26
       expect(flushDialogueText()).toContain(expectedText);
     }
   );
+
+  // FastShipBed (maps__FastShipCabins_SW_SSW_NW.asm:82-87): arrive only if not yet arrived AND (FOUND_GIRL or FIRST_TIME).
+  const conditionCases = bedBgEvents.flatMap((bg) => [
+    { label: 'first trip, girl not found', flags: ['ship_bound_vermilion'], arrives: false },
+    { label: 'first trip, girl found (coat handed over)', flags: ['ship_bound_vermilion', 'granddaughter_returned'], arrives: true },
+    { label: 'later trip', flags: ['ship_bound_vermilion', 'EVENT_FAST_SHIP_FIRST_TIME'], arrives: true },
+    { label: 'later trip, already arrived', flags: ['ship_bound_vermilion', 'EVENT_FAST_SHIP_FIRST_TIME', 'fast_ship_arrived_vermilion'], arrives: false },
+  ].map((c) => ({ ...c, bg, label: `bed (${bg.x}, ${bg.y}) ${c.label}` })));
+
+  it.each(conditionCases)('arrival condition matches the original: $label', ({ bg, flags, arrives }) => {
+    const hud = new OverworldHUD('overworld-hud-container');
+    const party = makeInjuredParty();
+    const storyFlags = new Set<string>(['starter_chosen', ...flags]);
+    const wasArrived = storyFlags.has('fast_ship_arrived_vermilion');
+    const ctx = {
+      playerName: 'GOLD', playerParty: party,
+      inventory: { money: 0, badges: [], items: {}, keyItems: [], balls: {}, tms: [] },
+      storyFlags, player: { x: bg.x - 1, y: bg.y, direction: 'RIGHT' },
+      mapManager: { getCurrentMap: () => cabinMap },
+      overworldItemManager: { getItemBallAt: () => undefined, isTreeHarvested: () => false },
+      missionManager: { checkStoryFlags: vi.fn() }, visitedMaps: new Set<string>([cabinMap.id]), roamingManager: {},
+      detectChosenStarterSpecies: () => 'cyndaquil',
+      openDialogue: (p, s, cb) => hud.openDialogue(p, s, cb), showToast: (m) => hud.showToast(m),
+      healPlayerParty: () => { for (const mon of party) mon.currentHp = mon.stats.hp; },
+      playHealingAnimation: (c) => hud.playHealingAnimation(c), playFieldRestAnimation: (cb) => hud.playFieldRestAnimation(cb),
+      saveCurrentGame: vi.fn(),
+    } as unknown as FieldObstacleContext;
+
+    expect(FieldObstacleDispatcher.handleFieldAndBgInteraction(ctx, cabinMap, bg.x, bg.y)).toBe(true);
+    flushDialogueText();
+    advanceDialogueByClick();
+    vi.advanceTimersByTime(1200);
+    expect(party[0].currentHp).toBe(party[0].stats.hp); // the bed always heals
+    expect(storyFlags.has('fast_ship_arrived_vermilion')).toBe(arrives || wasArrived);
+    const text = flushDialogueText();
+    if (arrives) expect(text).toContain('DING-DONG!');
+    else expect(text).not.toContain('DING-DONG!');
+  });
 
   it('completes Route 26 rest house woman callback via NpcInteractionRouter + OverworldHUD', () => {
     const hud = new OverworldHUD('overworld-hud-container');

@@ -122,6 +122,16 @@ export const handleFastShipSailorExit: NpcInteractionHandler = (targetNpc, _map,
   return true;
 };
 
+/** `checkevent EVENT_FAST_SHIP_FOUND_GIRL` / `EVENT_FAST_SHIP_FIRST_TIME` of FastShipBed. */
+export function fastShipBedCanArrive(flags: ReadonlySet<string>): boolean {
+  return (
+    flags.has('EVENT_FAST_SHIP_FIRST_TIME') ||
+    flags.has('EVENT_FAST_SHIP_FOUND_GIRL') ||
+    flags.has('granddaughter_returned') ||
+    flags.has('got_metal_coat')
+  );
+}
+
 /**
  * 3. Fast Ship Cabin SW Rest (Field Rest, Party Healing & Arrival Trigger)
  */
@@ -152,8 +162,9 @@ export const handleFastShipCabinRest: NpcInteractionHandler = (targetNpc, _map, 
 
       const onDone = () => {
         ctx.showToast?.('Your Pokémon were fully restored!');
-        // Canon GSC: ship arrives while you sleep if not arrived already
-        if (!isAlreadyArrived) {
+        // FastShipBed (`maps__FastShipCabins_SW_SSW_NW.asm:82-87`): already arrived does nothing; otherwise
+        // arrive if EVENT_FAST_SHIP_FOUND_GIRL (coat handed over) or EVENT_FAST_SHIP_FIRST_TIME (not the first trip).
+        if (!isAlreadyArrived && fastShipBedCanArrive(ctx.storyFlags)) {
           if (boundToOlivine) {
             ctx.storyFlags.add('fast_ship_arrived_olivine');
             ctx.openDialogue(
