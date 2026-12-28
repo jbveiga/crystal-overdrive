@@ -2,6 +2,20 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Warp reachability follow-up (4 flagged maps in `badgeStageWarpReachability.test.ts`), 2026-12-28
+- **Fixed:**
+  - `route_41` (`public/assets/data/maps/route_41.json` + rebuilt `world_maps.json`): set `collisionGrid` from `1` to `0` at the 4 Whirl Island cave warps `(12,17)`, `(36,19)`, `(12,37)`, `(36,45)` (matches `scripts/pokecrystal_raw/maps__Route41.blk` block `$73`: `tilecoll FLOOR, FLOOR, CAVE, WALL`, matching the other 21 `jt_46_47_56_57` cave door warps; `groundLayer` was already `0`). Removed `route_41` from `DOCUMENTED_STATIC_UNREACHABLE_WARPS`.
+  - `saffron_city` (`public/assets/data/maps/saffron_city.json` + rebuilt `world_maps.json`): removed the 2 bogus warps `(16,0)` and `(17,0) -> route_5_saffron_gate` which do not exist in `scripts/pokecrystal_raw/maps__SaffronCity.asm` (line 276 only has `warp_event 18, 3, ROUTE_5_SAFFRON_GATE, 3`). Removed `saffron_city` from `DOCUMENTED_STATIC_UNREACHABLE_WARPS`.
+  - `tests/world/badgeStageWarpReachability.test.ts`: added real `MapManager` + `GridPhysics.updateEntity` input reachability tests for all 4 Route 41 Whirl Island cave warps (blocked before whirlpools cleared, reachable after) and Saffron City north gate `(18,3)`.
+- **Confirmed authentic / documented (not bugs in those maps):**
+  - `goldenrod_dept_store_b1f` `(9,4),(10,4)`: separated from stair entry `(17,2)` by Card Key boxes (`GoldenRodDeptStoreB1FClearBoxesCallback` clears `(16,4)` only after `EVENT_RECEIVED_CARD_KEY`, already implemented in `src/world/goldenrodDeptStoreB1F.ts`); elevator entry `(9,5)` is scripted via `DeptStoreElevatorUI` / `prepareDeptStoreElevatorWarp`.
+- **Still open:**
+  - `goldenrod_underground_switch_room_entrances` `(5,25),(4,29),(5,29),(21,25),(20,29),(21,29)`: these 6 warps belong to the two bottom vestibule sub-rooms (rows 22–29, separated from rows 2–13 by solid walls on rows 14–21). Original `maps__GoldenrodCity.asm` lines 567–568 and `maps__GoldenrodUnderground.asm` lines 654–655 route through them; our game currently bypasses them directly (`goldenrod_city <-> goldenrod_underground`).
+- **Resolved test contradictions against `scripts/pokecrystal_raw/maps__Route41.blk` (2026-12-28):**
+  - `tests/bugfixes/githubIssues65And66.test.ts`: switched `isWhirlpoolTile` from the 4 cave door coordinates `(12,17)`, `(36,19)`, `(12,37)`, `(36,45)` to `isWhirlpoolTileName(tileName)` (matches the 4 canonical metatile `$07` whirlpools `(22,12)`, `(42,24)`, `(6,30)`, `(28,48)`).
+  - `tests/world/whirlIslandsCaverns.test.ts`: switched the whirlpool clear test from cave door `(12,17)` to real NW whirlpool `(22,12)`.
+  - `tests/world/whirlpoolsMatchOriginal.test.ts`: updated cave door collision assertions for `(12,17)` and `(36,19)` from `1` to `0` (walkable `CAVE` warps, matching all 25 `jt_46_47_56_57` cave doors across the dataset).
+
 ## BLOCKER — Browser playthrough (Pryce → Clair, Dragon's Den B1F `sideWalls` softlock), 2026-12-28
 - **Done (scripts only, no game code):** added `scripts/playthrough-pryce-to-clair.cjs` and wired it into `scripts/browser-playthrough.cjs` (including `--resume` from `after-pryce.save.json`). Stages 55–61 all pass with zero page errors:
   - Stage 55 (`Goldenrod City: return from Mahogany via Mt. Mortar and Ecruteak`): PASS (90.0 s in resume run from `after-pryce.save.json`).
@@ -1442,3 +1456,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] No from-scratch run (about 25 minutes) was made; only resume runs.
 - Playthrough-only workarounds: `teachFieldMove` re-registered at stage 43 so checkpoint boosts keep Surf and Strength after `--resume`; walker-side copy of the lake grid with water walkable while surfing; walker-side walls on the Route 43 gatehouse doors; walker-side opening of the office and transmitter door tiles after the game's own flag is set.
 - Seen, not changed: the Mahogany Town JSON has a wall column at x=1 (rows 8-15) and ledge-like side walls on row 16, so the town is entered only through the map's own connection tiles; the live run walked in fine.
+
+## Live playthrough Clair to Red (task 357), 2026-12-28
+- Stage 62 (Dragon's Den and Shrine) now passes live on `--resume after-pryce-wip-clair.save.json`: the Rising Badge and TM24 are in the save and `after-clair.save.json` is written. Cause of the earlier stop: in classic mode the game requires a party Pokémon that knows Whirlpool (`ModernHMFieldChecks.checkWhirlpool`, "A POKéMON in your party must know WHIRLPOOL"); the script now teaches it with `teachFieldMove` (replaces Return) before the stage. Not a game bug.
+- Added `scripts/playthrough-clair-to-red.cjs` (stages 63-67: Dragon's Den back to Blackthorn, Route 45/46/29, Surf over Route 27, Route 26, Victory Road Gate and Silver, Elite Four, Lance, Hall of Fame; `runKantoToRedStages` is only a stub that stops with the missing Kanto badges) and `scripts/playthrough-nav.cjs` (shared hop/follow/useTile helpers). `browser-playthrough.cjs` resumes from `after-clair*` / `after-league*` saves.
+- [ ] **Stopped at stage 63 on Route 46:** the player arrives from Route 45 at (18,6) and the walker finds no path to the Route 29 connection (blocked NPCs listed: 12,19 4,14 2,13 1,15 7,5 8,6). Not yet checked whether this is a ledge the walker does not hop, a trainer sight-line, or real map data; check `route_46.json` against `maps__Route46.asm` first. The Dragon's Den return (Surf from (14,31) past Clair at (14,30), ladder (5,13), exit (3,5)) and Blackthorn to Route 45 do pass.
+- [ ] Stages 64-67 (Surf New Bark Town to Route 27, Victory Road, Elite Four, Lance, Hall of Fame) are written but never run; warp coordinates come from the map JSONs, not from a live run.
+- [ ] Kanto (eight badges in an allowed order, Oak's permit, Mt. Silver, Red) is not automated; the headless `tests/world/playthroughClairToRed.test.ts` already holds a route to follow.
+- [ ] No from-scratch run was made.

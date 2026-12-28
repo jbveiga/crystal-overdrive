@@ -1,0 +1,218 @@
+/**
+ * Stages 63+ of the live browser playthrough: after the Rising Badge (after-clair.save.json),
+ * leave Dragon's Den, go Blackthorn > Route 45 > Route 46 > Route 29 > New Bark Town, Surf east
+ * over the sea onto Route 27 > Route 26 > Victory Road Gate (8 Johto badges checked by the game),
+ * through Victory Road (Rival Silver) to Route 23 and the Indigo Plateau, beat Will, Koga, Bruno,
+ * Karen, Champion Lance, enter the Hall of Fame (writes `after-league.save.json`).
+ *
+ * The Kanto half (eight Kanto badges, Oak's permit, Mt. Silver, Red) is split into
+ * `runKantoToRedStages` below. It is a route skeleton from the original map graph and has NOT been
+ * run to completion (see OPEN_ITEMS.md); each Kanto stage stops with a clear error when its
+ * original prerequisite is not met.
+ *
+ * Original order verified against scripts/pokecrystal_raw/: maps__Route26.asm, maps__Route27.asm,
+ * maps__VictoryRoadGate.asm, maps__VictoryRoad.asm, maps__IndigoPlateauPokecenter1F.asm,
+ * maps__WillsRoom.asm, maps__KogasRoom.asm, maps__BrunosRoom.asm, maps__KarensRoom.asm,
+ * maps__LancesRoom.asm, maps__HallOfFame.asm.
+ *
+ * Real key and click input only; the only workarounds are the save-rewrite checkpoint boost used by
+ * every earlier stage and treating water as walkable in the walker's local collision copy while
+ * Surfing (same as the Dragon's Den stage).
+ */
+
+const { CHECKPOINT_LEVELS } = require('./playthrough-workarounds.cjs');
+const { makeNav } = require('./playthrough-nav.cjs');
+
+const DIR_VEC = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
+
+function makeSurf(ctx, nav) {
+  const { walkTo, faceAndInteract, clearModalsAndBattles, readDebug, page, loadMap } = ctx;
+  const originals = new Map();
+  const setWaterWalkable = (mapIds, on) => {
+    for (const id of mapIds) {
+      const map = loadMap(id);
+      if (on) {
+        if (!originals.has(id)) originals.set(id, map.collisionGrid.slice());
+        for (let i = 0; i < map.collisionGrid.length; i++) if (map.collisionGrid[i] === 3) map.collisionGrid[i] = 0;
+      } else if (originals.has(id)) {
+        map.collisionGrid = originals.get(id).slice();
+        originals.delete(id);
+      }
+    }
+  };
+  const shoreTile = (mapId, dir, accept) => {
+    const map = loadMap(mapId);
+    const d = DIR_VEC[dir];
+    const grid = originals.get(mapId) || map.collisionGrid;
+    return (x, y) => {
+      if (grid[y * map.width + x] !== 0) return false;
+      const wx = x + d[0];
+      const wy = y + d[1];
+      if (wx < 0 || wy < 0 || wx >= map.width || wy >= map.height) return false;
+      return grid[wy * map.width + wx] === 3 && (!accept || accept(x, y));
+    };
+  };
+  const startSurf = async (mapId, dir, accept, label) => {
+    await walkTo(mapId, shoreTile(mapId, dir, accept), { maxSteps: 200, label });
+    await faceAndInteract(dir, 600);
+    await clearModalsAndBattles(40);
+    const before = await readDebug(page);
+    await ctx.stepDir(dir, 1200);
+    const after = await readDebug(page);
+    if (!after || (after.x === before.x && after.y === before.y)) {
+      throw new Error(`surf did not start on ${mapId} at (${before.x},${before.y}) facing ${dir} (${label})`);
+    }
+  };
+  void nav;
+  return { setWaterWalkable, startSurf };
+}
+
+async function runClairToLeagueStages(ctx) {
+  const { page, stage, stageWithRetry, walkTo, readDebug, clearModalsAndBattles, talkToNpc, shot, log, loadMap } = ctx;
+  const runStage = stageWithRetry || stage;
+  const nav = makeNav(ctx);
+  const { here, flag, needFlag, hop } = nav;
+  const { setWaterWalkable, startSurf } = makeSurf(ctx, nav);
+  const recover = async () => { await clearModalsAndBattles(60); };
+  const savedBadges = () => page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
+
+  // ─── Stage 63: Dragon Shrine -> Blackthorn -> Route 45/46/29 -> New Bark Town ───────────────
+  await runStage('Leave Dragon\'s Den: Blackthorn, Route 45, Route 46, Route 29 to New Bark Town', async () => {
+    if (!(await savedBadges()).includes('rising')) throw new Error('Rising Badge missing: run the Dragon Shrine stage first');
+    if (/^(route_27|route_26|victory_road|route_23|indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    if (['dragon_shrine', 'dragons_den_b1f', 'dragons_den_1f'].includes(await here())) {
+      // Dragon's Den is crossed by Surf: treat the moat/den water as walkable in the walker's copy only.
+      setWaterWalkable(['dragons_den_b1f', 'dragons_den_1f', 'blackthorn_city'], true);
+      try {
+        // The cleared whirlpool (flag whirlpool_cleared_10_20) is open water in the game; mirror it in the copy.
+        const den = loadMap('dragons_den_b1f');
+        den.collisionGrid[20 * den.width + 10] = 0;
+        if ((await here()) === 'dragon_shrine') await hop('dragons_den_b1f', { at: [4, 9] });
+        if ((await here()) === 'dragons_den_b1f') {
+          // Back across the water: Surf from the shore tile beside the cleared whirlpool channel.
+          await startSurf('dragons_den_b1f', 'LEFT', (x, y) => x === 14 && y === 31, "Dragon's Den return shore");
+        }
+        if ((await here()) === 'dragons_den_b1f') await hop('dragons_den_1f', { at: [20, 3] });
+        if ((await here()) === 'dragons_den_1f') {
+          // Lower room -> ladder (5,13) -> upper room -> exit (3,5).
+          if ((await readDebug(page)).y > 6) {
+            // Stepping on the ladder warp (5,13) lands in the upper room; the walker reports that as a miss.
+            await walkTo('dragons_den_1f', (x, y) => x === 5 && y === 13, { maxSteps: 80, label: "Dragon's Den 1F ladder (5,13)" }).catch(() => {});
+            if ((await readDebug(page)).y > 6) await ctx.stepDir('UP', 1200);
+          }
+          await hop('blackthorn_city', { at: [3, 5] });
+        }
+        if ((await here()) === 'blackthorn_city') await hop('route_45');
+      } finally {
+        setWaterWalkable(['dragons_den_b1f', 'dragons_den_1f', 'blackthorn_city'], false);
+      }
+    }
+    if ((await here()) === 'blackthorn_city') await hop('route_45');
+    if ((await here()) === 'route_45') await shot('63a-route-45.png');
+    if ((await here()) === 'route_45') await hop('route_46');
+    if ((await here()) === 'route_46') await hop('route_29');
+    if ((await here()) === 'route_29') await hop('new_bark_town');
+    await shot('63b-new-bark-town.png');
+  }, log, { timeoutMs: 420_000, recover });
+
+  // ─── Stage 64: Surf New Bark Town -> Route 27 -> Route 26 -> Victory Road Gate ─────────────
+  await runStage('Surf east from New Bark Town over Route 27 to Route 26 and the Victory Road Gate', async () => {
+    if (/^(victory_road|route_23|indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    if ((await here()) === 'new_bark_town') {
+      await startSurf('new_bark_town', 'RIGHT', (x, y) => x >= 16 && y >= 6 && y <= 9, 'New Bark Town east shore');
+      setWaterWalkable(['new_bark_town', 'route_27'], true);
+      try {
+        await hop('route_27');
+        // Land on the first dry tiles of Route 27 (rows 6-7, east of the water).
+        await walkTo('route_27', (x, y) => x >= 62 && (y === 6 || y === 7), { maxSteps: 400, label: 'Route 27 east landing' });
+      } finally {
+        setWaterWalkable(['new_bark_town', 'route_27'], false);
+      }
+    }
+    if ((await here()) === 'route_27') {
+      await shot('64a-route-27.png');
+      await hop('route_26');
+    }
+    if ((await here()) === 'route_26') {
+      await hop('victory_road_gate', { at: [7, 5] });
+      await shot('64b-victory-road-gate.png');
+    }
+  }, log, { timeoutMs: 420_000, recover });
+
+  // ─── Stage 65: Victory Road + Rival Silver -> Route 23 -> Indigo Plateau ────────────────────
+  await runStage('Victory Road: pass the 8-badge gate, beat Silver, reach the Indigo Plateau', async () => {
+    if (/^(indigo_|wills_|kogas_|brunos_|karens_|lances_|hall_of_fame)/.test(await here())) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    if ((await here()) === 'victory_road_gate') await hop('victory_road', { at: [9, 0] });
+    if ((await here()) === 'victory_road') {
+      if (!(await flag('victory_road_rival_defeated'))) {
+        await talkToNpc('victory_road', 'victory_road_rival', { maxBattleSteps: 800 });
+        await needFlag('victory_road_rival_defeated', 'after beating Rival Silver in Victory Road');
+        await shot('65a-silver-victory-road.png');
+      }
+      await hop('route_23', { at: [13, 5] });
+    }
+    if ((await here()) === 'route_23') await hop('indigo_plateau_poke_center');
+    await shot('65b-indigo-plateau.png');
+  }, log, { timeoutMs: 420_000, recover });
+
+  // ─── Stage 66: Elite Four ───────────────────────────────────────────────────────────────────
+  await runStage('Elite Four: Will, Koga, Bruno and Karen', async () => {
+    if (/^(lances_room|hall_of_fame)/.test(await here()) || (await flag('karen_defeated'))) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    const order = [
+      ['wills_room', 'e4_will', 'will_defeated', 'indigo_plateau_poke_center', [14, 3]],
+      ['kogas_room', 'e4_koga', 'koga_defeated', 'wills_room', [4, 2]],
+      ['brunos_room', 'e4_bruno', 'bruno_defeated', 'kogas_room', [4, 2]],
+      ['karens_room', 'e4_karen', 'karen_defeated', 'brunos_room', [4, 2]],
+    ];
+    for (const [room, npc, defeated, , warpAt] of order) {
+      if (await flag(defeated)) continue;
+      const prev = order[order.findIndex((o) => o[0] === room) - 1];
+      if ((await here()) === (prev ? prev[0] : 'indigo_plateau_poke_center')) await hop(room, { at: warpAt });
+      await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+      await talkToNpc(room, npc, { maxBattleSteps: 900 });
+      await needFlag(defeated, `after beating ${npc}`);
+      await shot(`66-${npc}.png`);
+    }
+  }, log, { timeoutMs: 600_000, recover });
+
+  // ─── Stage 67: Champion Lance + Hall of Fame ────────────────────────────────────────────────
+  await runStage('Champion Lance and the Hall of Fame', async () => {
+    if (await flag('hall_of_fame_inducted')) return;
+    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    if ((await here()) === 'karens_room') await hop('lances_room', { at: [4, 2] });
+    if (!(await flag('champion_defeated'))) {
+      await talkToNpc('lances_room', 'champion_lance', { maxBattleSteps: 1200 });
+      await needFlag('champion_defeated', 'after beating Champion Lance');
+      await shot('67a-lance-defeated.png');
+    }
+    await hop('hall_of_fame', { at: [4, 1] });
+    await talkToNpc('hall_of_fame', 'hall_of_fame_lance', { maxBattleSteps: 200 });
+    await clearModalsAndBattles(200);
+    await needFlag('hall_of_fame_inducted', 'after the Hall of Fame ceremony');
+    await shot('67b-hall-of-fame.png');
+    await ctx.saveProgress('after-league.save.json');
+  }, log, { timeoutMs: 420_000, recover });
+}
+
+/**
+ * Kanto: eight badges and Red. NOT yet run (see OPEN_ITEMS.md). The game gates Mt. Silver on the
+ * eight Kanto badges plus Oak's permit (src/world/interactions/VictoryRoadGateInteractions.ts).
+ */
+async function runKantoToRedStages(ctx) {
+  const { stage, stageWithRetry, log, clearModalsAndBattles } = ctx;
+  const runStage = stageWithRetry || stage;
+  const recover = async () => { await clearModalsAndBattles(60); };
+  await runStage('Kanto and Red: not automated yet', async () => {
+    const badges = await ctx.page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
+    const kanto = ['boulder', 'cascade', 'thunder', 'rainbow', 'soul', 'marsh', 'volcano', 'earth'];
+    if (!kanto.every((b) => badges.includes(b))) {
+      throw new Error(`Kanto stages are not automated yet; missing Kanto badges: ${kanto.filter((b) => !badges.includes(b)).join(', ')}`);
+    }
+  }, log, { timeoutMs: 30_000, recover });
+}
+
+module.exports = { runClairToLeagueStages, runKantoToRedStages };

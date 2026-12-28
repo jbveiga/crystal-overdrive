@@ -25,6 +25,7 @@ const { runWhitneyToMortyStages } = require('./playthrough-whitney-to-morty.cjs'
 const { runMortyToJasmineStages } = require('./playthrough-morty-to-jasmine.cjs');
 const { runJasmineToPryceStages } = require('./playthrough-jasmine-to-pryce.cjs');
 const { runPryceToClairStages } = require('./playthrough-pryce-to-clair.cjs');
+const { runClairToLeagueStages, runKantoToRedStages } = require('./playthrough-clair-to-red.cjs');
 const {
   BlackoutError,
   selectBestMoveIndex,
@@ -507,7 +508,9 @@ async function main() {
       const resumeName = path.basename(RESUME_SAVE);
       const fromMorty = resumeName.startsWith('after-morty');
       const fromJasmine = resumeName.startsWith('after-jasmine');
-      const fromPryce = resumeName.startsWith('after-pryce');
+      const fromLeague = resumeName.startsWith('after-league');
+      const fromClair = fromLeague || resumeName.startsWith('after-clair');
+      const fromPryce = fromClair || resumeName.startsWith('after-pryce');
       if (!fromMorty && !fromJasmine && !fromPryce) {
         await runWhitneyToMortyStages(playCtx);
         await saveProgress('after-morty.save.json');
@@ -520,8 +523,15 @@ async function main() {
         await runJasmineToPryceStages(playCtx);
         await saveProgress('after-pryce.save.json');
       }
-      await runPryceToClairStages(playCtx);
-      await saveProgress('after-clair.save.json');
+      if (!fromClair) {
+        await runPryceToClairStages(playCtx);
+        await saveProgress('after-clair.save.json');
+      }
+      if (!fromLeague) {
+        await runClairToLeagueStages(playCtx);
+        await saveProgress('after-league.save.json');
+      }
+      await runKantoToRedStages(playCtx);
       return;
     }
 
@@ -846,6 +856,9 @@ async function main() {
     await saveProgress('after-pryce.save.json');
     await runPryceToClairStages(playCtx);
     await saveProgress('after-clair.save.json');
+    await runClairToLeagueStages(playCtx);
+    await saveProgress('after-league.save.json');
+    await runKantoToRedStages(playCtx);
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';
