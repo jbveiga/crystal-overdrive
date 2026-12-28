@@ -44,7 +44,7 @@ export type TitleMenuOptionId = 'CONTINUE' | 'NEW_GAME' | 'OPTIONS' | 'SAVE_DATA
 export class TitleScreenUI {
   private container: HTMLElement | null = null;
   private rootElement: HTMLDivElement | null = null;
-  private gateElement: HTMLDivElement | null = null;
+  private gateElement: HTMLButtonElement | null = null;
   private menuElement: HTMLDivElement | null = null;
   private overwriteModalElement: HTMLDivElement | null = null;
   private optionsModalElement: HTMLDivElement | null = null;
@@ -190,7 +190,7 @@ export class TitleScreenUI {
   }
 
   /**
-   * Unlocks the "PRESS ANY KEY OR CLICK TO START" gate, triggers AudioManager unlock,
+   * Unlocks the "PRESS START" / "TAP TO START" gate, triggers AudioManager unlock,
    * plays confirm SFX, and reveals the Main Menu.
    */
   public async unlockGate(): Promise<void> {
@@ -373,6 +373,9 @@ export class TitleScreenUI {
     const key = e.key || '';
 
     if (!this.gateUnlocked) {
+      if (code === 'Tab' || key === 'Tab' || key === 'Shift' || code === 'ShiftLeft' || code === 'ShiftRight') {
+        return;
+      }
       e.preventDefault?.();
       void this.unlockGate();
       return;
@@ -549,7 +552,7 @@ export class TitleScreenUI {
     this.rootElement.style.display = this.visible ? 'flex' : 'none';
     if (!this.visible) return;
 
-    this.gateElement.style.display = this.gateUnlocked ? 'none' : 'block';
+    this.gateElement.style.display = this.gateUnlocked ? 'none' : 'inline-flex';
     this.menuElement.style.display = this.gateUnlocked ? 'flex' : 'none';
 
     const anyModalOpen = this.overwriteConfirmOpen || this.optionsModalOpen || this.saveModalOpen;
