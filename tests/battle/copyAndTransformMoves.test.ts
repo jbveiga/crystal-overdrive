@@ -271,12 +271,15 @@ describe('CopyAndTransformMoves (pokecrystal parity)', () => {
       let res = bsm.executeRound({ type: 'FIGHT', moveId: 'sketch' });
       expect(res.events.some((e) => e.type === 'MESSAGE' && e.text === 'But it failed!')).toBe(true);
       expect(user.moves[0].moveId).toBe('sketch');
+      expect(user.moves[0].currentPp).toBe(0);
 
+      user.moves[0].currentPp = 1;
       fv.substituteHp = 0;
       fv.transformed = true;
       res = bsm.executeRound({ type: 'FIGHT', moveId: 'sketch' });
       expect(res.events.some((e) => e.type === 'MESSAGE' && e.text === 'But it failed!')).toBe(true);
       expect(user.moves[0].moveId).toBe('sketch');
+      expect(user.moves[0].currentPp).toBe(0);
     });
   });
 

@@ -79,20 +79,15 @@ export class BattleMoveMenuAndForgetModal {
 
     const chosenMoveId = moveSlot.currentPp <= 0 ? 'struggle' : moveSlot.moveId;
     const moveData = PokemonFactory.getMoveData(chosenMoveId);
-    const spend = () => {
-      if (moveSlot.currentPp > 0) moveSlot.currentPp--;
-    };
 
-    // Baton Pass asks who comes in (singles); PP is spent only once the target is chosen
+    // Baton Pass asks who comes in (singles); PP is spent when the move actually executes
     if (moveData.id === 'batonpass' && !ctx.isDoubleBattleMode && (ctx.batonPassCandidates?.length ?? 0) > 0) {
       ctx.pickBatonPassTarget((target) => {
-        spend();
         this.commitMove(ctx, moveData.id, target);
       });
       return;
     }
 
-    spend();
     this.commitMove(ctx, moveData.id);
   }
 

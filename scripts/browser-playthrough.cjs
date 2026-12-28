@@ -486,6 +486,7 @@ async function main() {
         await saveProgress('after-morty.save.json');
       }
       await runMortyToJasmineStages(playCtx);
+      await saveProgress('after-jasmine.save.json');
       return;
     }
 
@@ -805,6 +806,7 @@ async function main() {
     await runWhitneyToMortyStages(playCtx);
     await saveProgress('after-morty.save.json');
     await runMortyToJasmineStages(playCtx);
+    await saveProgress('after-jasmine.save.json');
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';

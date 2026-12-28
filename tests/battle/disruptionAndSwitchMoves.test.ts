@@ -268,7 +268,7 @@ describe('Spite', () => {
 
     const bsm = new BattleStateMachine(player, enemy);
     const res = bsm.executeRound({ type: 'FIGHT', moveId: 'tackle' });
-    expect(player.moves[0].currentPp).toBe(startPp - 2);
+    expect(player.moves[0].currentPp).toBe(startPp - 3); // 1 for Tackle (DoTurn) + 2 from Spite
     expect(res.events.some((e) => e.type === 'MESSAGE' && e.text.includes('was reduced by 2!'))).toBe(true);
   });
 });
