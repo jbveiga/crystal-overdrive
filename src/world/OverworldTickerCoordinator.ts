@@ -226,11 +226,11 @@ export class OverworldTickerCoordinator {
           }
 
           // Passerby Rival 1 Ambush (Cherrygrove City East Exit)
+          // Matches CherrygroveCity.asm coord_event (33,6) and (33,7)
           if (
             currentMap?.id === 'cherrygrove_city' &&
-            coord.x >= 37 &&
-            coord.y >= 5 &&
-            coord.y <= 8 &&
+            coord.x === 33 &&
+            (coord.y === 6 || coord.y === 7) &&
             storyFlags.has('HAS_MYSTERY_EGG') &&
             !storyFlags.has('EVENT_RIVAL_CHERRYGROVE_DEFEATED')
           ) {

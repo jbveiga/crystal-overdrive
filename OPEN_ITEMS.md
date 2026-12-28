@@ -2,6 +2,20 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Cherrygrove Rival Softlock & `ScriptedWalk.walkPath` Real-Time `onComplete`, 2026-12-28
+- **Fixed:**
+  - `src/world/ScriptedWalk.ts`: `walkPath` real-time branch (no `schedule`) now invokes `onComplete?.(false)` on both early returns (`shouldContinue()` false and blocked step `isWalkable` false), matching the scheduler branch.
+  - `src/world/OverworldTickerCoordinator.ts`: moved the Cherrygrove rival ambush trigger from `coord.x >= 37, y 5..8` to the original `coord_event` tiles `(33,6)` and `(33,7)` (`scripts/pokecrystal_raw/maps__CherrygroveCity.asm:558-559`). Verified against `cherrygrove_city.json` and `route_30.json` that Route 30 connects west of `x=33` and rows 4–5 at `x=32..39` are completely solid (`1`), so every walkable path to Route 29 passes through `(33,6)` or `(33,7)`.
+  - `src/world/StoryCutscenes.ts`: `triggerCherrygroveRivalAmbush` now computes `exitSteps` dynamically (`LEFT` to `x=30`, then `UP, UP, LEFT, LEFT`), matching `CherrygroveCity_RivalExitsStageLeft` from `(34, y)` while also exiting cleanly to `(28,4)`/`(28,5)` if invoked from `x=37`/`38`.
+  - Added `tests/world/cherrygroveRivalRealtime.test.ts` (7 tests).
+- **Audit of other `walkPath` callers that unlock in `onComplete`:**
+  - `triggerAzaleaRivalAmbush` (`src/world/StoryCutscenes.ts:219`): `azalea_town` has solid tiles `1` at `x=0..1, y=10..11`. When triggered at `coord.x <= 4` (`x=2` or `x=3`), the rival's `['LEFT','LEFT','LEFT']` exit stops at `x=1`. Previously softlocked in real-time mode; now unblocks via `onComplete(false)` thanks to the `ScriptedWalk` fix.
+  - `triggerOlivineRivalConfrontation` (`src/world/StoryCutscenes.ts:607, 624`): approach/leave tiles along `y=12..13` and `x=18, y=6..12` are walkable (`0`).
+  - `EarlyJohtoQuestInteractions.ts:458` (Elm's Lab officer exit) and `VioletAndAzaleaServiceInteractions.ts:430` (Kurt rushing to Slowpoke Well): use `isWalkable` + `onComplete`; now always unlock if blocked.
+- **Still open:**
+  - `triggerAzaleaRivalAmbush` exit path still stops short at `x=2` if triggered from `x=2` or `x=3` (no longer softlocks because `onComplete(false)` now fires).
+  - Live browser re-run of `node scripts/browser-playthrough.cjs` was not performed here (no servers/smoke allowed in this run).
+
 ## Wild Battle Run Escape Formula Parity (`TryToRunAwayFromBattle`), 2026-12-28
 - **Fixed:** `BattleStateMachine.calculateEscapeSuccess` in `src/battle/BattleStateMachine.ts` now matches `scripts/pokecrystal_raw/engine__battle__core.asm` (`TryToRunAwayFromBattle`, lines 3680–3784) for the speed formula `(playerSpeed * 32) & 0xFFFF` divided by `(enemySpeed >>> 2) & 0xFF`, divisor-0 and quotient-≥256 shortcuts, `+30` attempt bonus only on attempts *after* the first (carry `> 255` escapes), and `Math.floor(rng() * 256) <= chance` (`cp b; jr nc`). Smoke Ball and faster-or-equal shortcuts are kept. Added `tests/battle/runEscapeFormulaParity.test.ts` (23 tests, incl. asm line checks and real `#btn-run` DOM clicks).
 - **Existing test changed (it contradicted the original):** `tests/battle/battleRoundsAndStatus.test.ts` "escape formula" asserted the old formula (`+30` on attempt 1, `<`). Now uses the original formula with the same strictness (attempt-1 and attempt-2 boundaries). Old: `f1 = floor(ps*128/es)+30`, roll `f1-1` escapes. New: `f1 = floor((ps*32&0xFFFF)/((es>>2)&0xFF))`, roll `f1` escapes, `f1+1` fails; attempt 2: `f1+30` escapes, `f1+31` fails.

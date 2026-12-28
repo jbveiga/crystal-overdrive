@@ -359,8 +359,15 @@ export class StoryCutscenes {
                   } else {
                     ctx.player.direction = 'LEFT';
                   }
-                  // Matches CherrygroveCity_RivalExitsStageLeft (LEFTx4, UPx2, LEFTx2)
-                  const exitSteps: Direction[] = ['LEFT', 'LEFT', 'LEFT', 'LEFT', 'UP', 'UP', 'LEFT', 'LEFT'];
+                  // Matches CherrygroveCity_RivalExitsStageLeft (LEFT to x=30, UPx2, LEFTx2)
+                  const leftToTurn = Math.max(0, rivalNpc.x - 30);
+                  const exitSteps: Direction[] = [
+                    ...new Array<Direction>(leftToTurn).fill('LEFT'),
+                    'UP',
+                    'UP',
+                    'LEFT',
+                    'LEFT',
+                  ];
                   void ScriptedWalk.walkPath(rivalNpc, exitSteps, {
                     speed,
                     isWalkable,
