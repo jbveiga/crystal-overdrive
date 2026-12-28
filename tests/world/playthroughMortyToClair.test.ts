@@ -105,7 +105,7 @@ async function playToMorty(h: ReturnType<typeof createHarness>) {
   await h.crossBorder('NORTH', 'route_37');
   await h.crossBorder('NORTH', 'ecruteak_city');
   await h.warpTo('burned_tower_1f');
-  await h.walkTo((x, y) => Math.abs(x - 10) + Math.abs(y - 10) <= 2, 'burned_tower_rival');
+  await h.walkTo((x, y) => x === 11 && y === 9, 'burned_tower_rival');
   await h.warpTo('burned_tower_b1f');
   await h.walkTo((x, y) => y <= 6 && x >= 7 && x <= 12, 'beasts_awakening');
   await h.warpTo('burned_tower_1f');

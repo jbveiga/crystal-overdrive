@@ -403,7 +403,7 @@ function createSceneCtx(
     }
   }
 
-  it.each(bt1fZone)('Burned Tower fall from (%i,%i): clicks through to B1F (10,9), rival does not move', (px, py) => {
+  it.each(bt1fZone)('Burned Tower fall from (%i,%i): clicks through to B1F (10,9), rival walks only on canonical (11,9)', (px, py) => {
     const { ctx, sched, locks, battleCalls } = createSceneCtx(hud, 'burned_tower_1f', px, py, 2);
     const warps: any[] = [];
     const mm = new MapManager();
@@ -414,6 +414,7 @@ function createSceneCtx(
     const silver = ctx.npcsByMap.burned_tower_1f.find((n) => n.id === 'silver_burned')!;
 
     StoryCutscenes.triggerBurnedTowerRivalBattle(ctx);
+    sched.flushAll();
     clickDialogueUntilClosed(hud, doc);
     // Same order and shape as BattleSessionController on a won battle.
     battleCalls[0].onBattleEnd({ winner: 'PLAYER' });
@@ -425,7 +426,9 @@ function createSceneCtx(
     expect(warps).toHaveLength(1);
     expect(warps[0]).toMatchObject({ targetMapId: 'burned_tower_b1f', targetX: 10, targetY: 9 });
     expect([ctx.player.x, ctx.player.y]).toEqual([10, 9]);
-    expect([silver.x, silver.y]).toEqual([10, 10]);
+    // Per maps__BurnedTower1F.asm: on (11,9) rival steps RIGHT from (8,9) to (9,9); otherwise stays at (8,9).
+    const expectedSilver = px === 11 && py === 9 ? [9, 9] : [8, 9];
+    expect([silver.x, silver.y]).toEqual(expectedSilver);
     expect(ctx.storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER')).toBe(true);
     expect(locks[locks.length - 1]).toBe(false);
   });

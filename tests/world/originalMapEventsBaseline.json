@@ -19,16 +19,6 @@
       "obj:npc@2,4"
     ]
   },
-  "burned_tower_1f": {
-    "missing": [
-      "obj:npc@14,14",
-      "obj:npc@8,9"
-    ],
-    "extra": [
-      "obj:npc@10,10",
-      "obj:npc@13,11"
-    ]
-  },
   "burned_tower_b1f": {
     "missing": [],
     "extra": [

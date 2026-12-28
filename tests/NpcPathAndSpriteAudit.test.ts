@@ -235,16 +235,16 @@ describe('NPC Path and Sprite Audit', () => {
     expect(eusine?.y).toBe(12);
     expect(eusine?.spriteType).toBe('eusine');
 
-    expect(morty?.x).toBe(13);
-    expect(morty?.y).toBe(11);
+    expect(morty?.x).toBe(14);
+    expect(morty?.y).toBe(14);
     expect(morty?.spriteType).toBe('morty');
 
-    expect(silver?.x).toBe(10);
-    expect(silver?.y).toBe(10);
+    expect(silver?.x).toBe(8);
+    expect(silver?.y).toBe(9);
     expect(silver?.spriteType).toBe('silver');
 
-    // Entrance corridor rows y=13..14 are completely free of any NPC
-    const blocksCorridor = bt1fNpcs.some((n) => n.y === 13 || n.y === 14);
+    // Entrance corridor (x=9..10, y=13..14) is free of any NPC (Morty canonically wanders at 14,14)
+    const blocksCorridor = bt1fNpcs.some((n) => (n.y === 13 || n.y === 14) && (n.x === 9 || n.x === 10));
     expect(blocksCorridor).toBe(false);
   });
 

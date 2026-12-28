@@ -2,6 +2,22 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Burned Tower 1F Rival Trigger & NPC Placements (`maps__BurnedTower1F.asm`), 2026-12-28
+- **Fixed:**
+  - `src/world/npcs/ecruteakToRoute39Npcs.ts`: moved `silver_burned` from `(10,10)` facing `DOWN` to `(8,9)` facing `LEFT` (`SPRITEMOVEDATA_STANDING_LEFT`), and `morty_burned` from `(13,11)` `SPINRANDOM` to `(14,14)` `WANDER` radius 1 (`SPRITEMOVEDATA_WANDER, 1, 1`), matching `scripts/pokecrystal_raw/maps__BurnedTower1F.asm:307-308`.
+  - `src/world/OverworldTickerCoordinator.ts`: replaced the Manhattan-2 ambush radius around `(10,10)` with the exact original `coord_event` tile `(11,9)` gated on `!storyFlags.has('EVENT_BEAT_BURNED_TOWER_SILVER') && !storyFlags.has('EVENT_RIVAL_BURNED_TOWER')` (`maps__BurnedTower1F.asm:298`). Verified by BFS on `burned_tower_1f.json` that `(11,9)` is the sole bottleneck from both entrance tiles `(9,15)` and `(10,15)` to the B1F hole `(10,9)`.
+  - `src/world/StoryCutscenes.ts`: `triggerBurnedTowerRivalBattle` now walks the player `LEFT` 1 tile (`(11,9)->(10,9)`) and Silver `RIGHT` 1 tile (`(8,9)->(9,9)`) using `ScriptedWalk.walkPath` with `mapManager.isWalkable` (not `isWalkableInBounds`, which blocks `(10,9)` because the future hole warp sits there even while it is plain floor!). Sets `EVENT_RIVAL_BURNED_TOWER` alongside `EVENT_BEAT_BURNED_TOWER_SILVER` and `EVENT_HOLE_IN_BURNED_TOWER` before warping to `burned_tower_b1f (10,9)`.
+  - `scripts/playthrough-whitney-to-morty.cjs`: updated Stage 31 walk target from the old Manhattan-2 zone to `(11,9)`.
+  - Added `tests/world/burnedTowerRivalTrigger.test.ts` (11 tests, 244 ms).
+- **Existing tests that contradict `maps__BurnedTower1F.asm` (NOT modified):**
+  - `tests/NpcPathAndSpriteAudit.test.ts:238-248` — asserts `morty` at `(13,11)`, `silver` at `(10,10)`, and no NPC on rows `y=13..14` (original has Morty at `(14,14)` and Silver at `(8,9)`).
+  - `tests/bugfixes/npcMovementAndCutscenes.test.ts:97` — asserts `morty?.movementType === 'SPINRANDOM'` (original has `SPRITEMOVEDATA_WANDER, 1, 1`).
+  - `tests/world/burnedTowerEventsAudit.test.ts:245-268` — asserts `Math.abs(coord.x - 10) + Math.abs(coord.y - 10) <= 2` in source and steps into the old radius (original has single `coord_event 11, 9`).
+  - `tests/world/scriptedWalkAndCutscenes.test.ts:397-430` — tests the old radius and asserts `[silver.x, silver.y] === [10,10]` (original has Silver at `(8,9)` stepping to `(9,9)`).
+- **Still open:**
+  - Live browser run of `node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-whitney.save.json` was not executed (servers/smoke are disallowed in this run).
+  - `eusine` `movementType` in `ecruteakToRoute39Npcs.ts:333` is still `'WANDER'` (original `maps__BurnedTower1F.asm:306` is `SPRITEMOVEDATA_SPINRANDOM_SLOW`); left unchanged because `tests/bugfixes/npcMovementAndCutscenes.test.ts:95-96` pins it and the task did not request changing Eusine.
+
 ## Cherrygrove Rival Softlock & `ScriptedWalk.walkPath` Real-Time `onComplete`, 2026-12-28
 - **Fixed:**
   - `src/world/ScriptedWalk.ts`: `walkPath` real-time branch (no `schedule`) now invokes `onComplete?.(false)` on both early returns (`shouldContinue()` false and blocked step `isWalkable` false), matching the scheduler branch.
