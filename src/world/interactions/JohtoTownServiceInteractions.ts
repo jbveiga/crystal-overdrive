@@ -12,7 +12,20 @@ import { BattleAudio } from '../../audio/BattleAudio';
 import { martForClerk } from '../../core/martStock';
 import { DAY_SIBLINGS } from '../npcData';
 import { ModernHMHandler } from '../ModernHMHandler';
+import { walkOffThenRemove } from '../CutsceneWalkOff';
+import type { Direction } from '../../types/game';
 import { getVioletAndAzaleaServiceInteractions } from './VioletAndAzaleaServiceInteractions';
+
+/**
+ * Exact exit paths for Jasmine in `maps__OlivineLighthouse6F.asm` after curing Amphy.
+ * Keyed by `VAR_FACING` (player facing direction).
+ */
+export const JASMINE_LIGHTHOUSE_LEAVE_STEPS: Readonly<Record<Direction, readonly Direction[]>> = {
+  DOWN: ['DOWN', 'RIGHT', 'RIGHT', 'RIGHT', 'UP', 'RIGHT', 'RIGHT', 'RIGHT'],
+  RIGHT: ['UP', 'UP', 'RIGHT', 'UP', 'UP', 'UP'],
+  UP: ['UP', 'UP', 'RIGHT', 'UP', 'UP'],
+  LEFT: ['UP', 'UP', 'RIGHT', 'UP', 'UP'],
+};
 
 // Canon text from maps__OlivineGoodRodHouse.asm. Kept here (not imported from `../npcs/`)
 // to preserve bundle init order. Verified against asm by `tests/world/fishingRods.test.ts`.
@@ -472,14 +485,6 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           (ctx.inventory?.items && ctx.inventory.items['secretpotion']);
 
         if (hasSecretPotion) {
-          ctx.storyFlags.add('amphy_cured');
-          ctx.storyFlags.add('EVENT_JASMINE_RETURNED_TO_GYM');
-          ctx.storyFlags.delete('has_secret_potion');
-          if (ctx.inventory?.keyItems) {
-            ctx.inventory.keyItems = ctx.inventory.keyItems.filter((k) => !k.toLowerCase().includes('secretpotion'));
-          }
-          if (ctx.inventory?.items && ctx.inventory.items['secretpotion']) delete ctx.inventory.items['secretpotion'];
-
           ctx.audioManager.playSfx?.('sfx_badge_get');
           BattleAudio.playOverworldSound('KEY_ITEM');
           BattleAudio.playCry('ampharos');
@@ -493,6 +498,22 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
             'JASMINE: …Oh, I am so relieved… This is just so wonderful… Thank you so very, very much.',
             '…I will return to the GYM in OLIVINE CITY right away. Please come challenge me there for a real GYM battle!',
           ], targetNpc.speaker, () => {
+            ctx.storyFlags.add('amphy_cured');
+            ctx.storyFlags.add('EVENT_JASMINE_RETURNED_TO_GYM');
+            ctx.storyFlags.delete('has_secret_potion');
+            if (ctx.inventory?.keyItems) {
+              ctx.inventory.keyItems = ctx.inventory.keyItems.filter((k) => !k.toLowerCase().includes('secretpotion'));
+            }
+            if (ctx.inventory?.items && ctx.inventory.items['secretpotion']) delete ctx.inventory.items['secretpotion'];
+
+            const mapNpcs = ctx.npcsByMap?.['olivine_lighthouse_6f'];
+            const jasmineNpc = mapNpcs?.find((n) => n.id === 'lighthouse_jasmine') ?? (targetNpc.id === 'lighthouse_jasmine' ? targetNpc : undefined);
+            if (mapNpcs && jasmineNpc) {
+              const facing: Direction = ctx.player?.direction ?? 'UP';
+              const steps = JASMINE_LIGHTHOUSE_LEAVE_STEPS[facing] ?? JASMINE_LIGHTHOUSE_LEAVE_STEPS.UP;
+              void walkOffThenRemove(ctx as any, 'olivine_lighthouse_6f', [{ npc: jasmineNpc, steps }]);
+            }
+
             ctx.saveCurrentGame();
             ctx.showToast('✨ Amphy recovered! Leader Jasmine returned to Olivine Gym!');
           });

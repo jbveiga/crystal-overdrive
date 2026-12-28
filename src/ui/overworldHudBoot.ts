@@ -65,6 +65,7 @@ export function mountOverworldHud(deps: OverworldHudDeps) {
       if (ruinsPuzzleModalUI.isOpen()) return ruinsPuzzleModalUI.close();
       if (boxManagementUI.isOpen()) return boxManagementUI.close();
       if (townMapUI.isOpen()) return townMapUI.close();
+      if (overworldHUD.isPokegearOpen()) return overworldHUD.closePokegear();
       if (deptStoreElevatorUI.isOpen()) return deptStoreElevatorUI.close();
       if (radioTowerQuizUI.isOpen()) return radioTowerQuizUI.close();
       if (modalRegistry.closeStationModal()) return;
