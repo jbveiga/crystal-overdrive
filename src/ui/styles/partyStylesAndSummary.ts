@@ -14,18 +14,18 @@ import { hasPokerus, isPokerusImmune } from '../../core/pokerus';
 
 export const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   Normal: { bg: '#8A9BA8', text: '#0D1322' },
-  Fire: { bg: '#EE4238', text: '#F6F8F3' },
-  Water: { bg: '#2A75D3', text: '#F6F8F3' },
+  Fire: { bg: '#C82820', text: '#F6F8F3' },
+  Water: { bg: '#1E5AA8', text: '#F6F8F3' },
   Grass: { bg: '#48C774', text: '#0D1322' },
   Electric: { bg: '#FFD028', text: '#0D1322' },
   Ice: { bg: '#98D8D8', text: '#0D1322' },
   Fighting: { bg: '#C03028', text: '#F6F8F3' },
-  Poison: { bg: '#9B51E0', text: '#F6F8F3' },
+  Poison: { bg: '#7E3BB8', text: '#F6F8F3' },
   Ground: { bg: '#E0C068', text: '#0D1322' },
   Flying: { bg: '#74B9FF', text: '#0D1322' },
-  Psychic: { bg: '#F85888', text: '#F6F8F3' },
+  Psychic: { bg: '#F85888', text: '#0D1322' },
   Bug: { bg: '#A8B820', text: '#0D1322' },
-  Rock: { bg: '#B8A038', text: '#F6F8F3' },
+  Rock: { bg: '#B8A038', text: '#0D1322' },
   Ghost: { bg: '#705898', text: '#F6F8F3' },
   Dragon: { bg: '#5E5CE6', text: '#F6F8F3' },
   Steel: { bg: '#8A9BA8', text: '#0D1322' },
@@ -37,8 +37,8 @@ export const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   PAR: { bg: '#FFD028', text: '#0D1322' },
   SLP: { bg: '#8A9BA8', text: '#0D1322' },
   FRZ: { bg: '#98D8D8', text: '#0D1322' },
-  BRN: { bg: '#EE4238', text: '#F6F8F3' },
-  PSN: { bg: '#9B51E0', text: '#F6F8F3' },
+  BRN: { bg: '#C82820', text: '#F6F8F3' },
+  PSN: { bg: '#7E3BB8', text: '#F6F8F3' },
   TOX: { bg: '#705898', text: '#F6F8F3' },
   FNT: { bg: '#DC2626', text: '#F6F8F3' },
 };
@@ -162,7 +162,7 @@ export function renderPartyMemberSummaryHtml(
       <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">
         <strong style="color: #DDE2F7;">HP:</strong> ${pkmn.currentHp} / ${pkmn.stats.hp} &nbsp;|&nbsp;
         <strong style="color: #DDE2F7;">STATUS:</strong> ${hasPokerus(pkmn) ? '<span class="summary-pokerus" style="color: #C084FC; font-weight: 800;">PKRS</span>' : pkmn.status === 'NONE' ? 'HEALTHY' : pkmn.status} &nbsp;|&nbsp;
-        <strong style="color: #DDE2F7;">ITEM:</strong> <span class="summary-held-item" style="color: ${pkmn.heldItem ? '#FFD028' : '#64748B'};">${pkmn.heldItem ? formatBagItemName(pkmn.heldItem).toUpperCase() : 'NONE'}</span>
+        <strong style="color: #DDE2F7;">ITEM:</strong> <span class="summary-held-item" style="color: ${pkmn.heldItem ? '#FFD028' : '#94A3B8'};">${pkmn.heldItem ? formatBagItemName(pkmn.heldItem).toUpperCase() : 'NONE'}</span>
       </div>
       <div>
         <div style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 10px; color: #38BDF8; font-weight: 700; margin-bottom: 3px;">
@@ -211,7 +211,7 @@ export function renderPartyMemberSummaryHtml(
         <div style="flex: 1; height: 6px; background: #080E1D; border-radius: 3px; overflow: hidden; border: 1px solid #22324F;">
           <div style="width: ${barPct}%; height: 100%; background: ${s.color};"></div>
         </div>
-        <span style="width: 58px; text-align: right; font-weight: 800; color: #F6F8F3;">${s.val} <span style="color: #64748B; font-size: 9px;">(${s.base})</span></span>
+        <span style="width: 58px; text-align: right; font-weight: 800; color: #F6F8F3;">${s.val} <span style="color: #94A3B8; font-size: 9px;">(${s.base})</span></span>
       </div>
     `;
   }

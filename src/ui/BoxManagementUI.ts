@@ -12,6 +12,7 @@ import { StorageManager, BoxManager } from '../world/StorageManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { hasPokerus, isPokerusImmune } from '../core/pokerus';
+import { trapDialogFocus, bindActivateKeys, type DialogFocusTrap } from './dialogFocus';
 import {
   injectBoxNeoKantoStyles,
   showReleaseConfirmModal,
@@ -48,6 +49,9 @@ export class BoxManagementUI {
   private callbacks: BoxManagementCallbacks = {};
   private active: boolean = false;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusTrap: DialogFocusTrap | null = null;
+  private openerFocus: HTMLElement | null = null;
+  private pendingFocusSelector: string | null = null;
 
   constructor(containerId: string = 'modal-container') {
     const el = document.getElementById(containerId) || document.body;
@@ -130,6 +134,9 @@ export class BoxManagementUI {
     this.movingSource = null;
     this.mobileTab = 'box';
     this.active = true;
+    this.openerFocus =
+      typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+    this.pendingFocusSelector = null;
 
     BattleAudio.playMenuSound('CONFIRM');
     this.render();
@@ -146,9 +153,22 @@ export class BoxManagementUI {
       this.boundKeyHandler = null;
     }
 
+    this.focusTrap?.release({ restoreFocus: false });
+    this.focusTrap = null;
+
     if (this.rootElement) {
       this.rootElement.remove();
       this.rootElement = null;
+    }
+
+    const opener = this.openerFocus;
+    this.openerFocus = null;
+    if (opener && typeof opener.focus === 'function' && (opener as { isConnected?: boolean }).isConnected !== false) {
+      try {
+        opener.focus();
+      } catch {
+        // Ignore focus errors in detached environments.
+      }
     }
 
     BattleAudio.playMenuSound('CANCEL');
@@ -351,6 +371,9 @@ export class BoxManagementUI {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }
+
+    this.focusTrap?.release({ restoreFocus: false });
+    this.focusTrap = null;
 
     if (this.rootElement) {
       this.rootElement.remove();
@@ -561,7 +584,7 @@ export class BoxManagementUI {
         <!-- Actions -->
         <div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap;">
           <button id="box-swap-btn" class="nk-btn ${this.isSwapPending ? 'nk-btn-danger' : 'nk-btn-primary'}" style="
-            background: ${this.isSwapPending ? '#EE4238 !important' : '#FFD028 !important'};
+            background: ${this.isSwapPending ? '#C82820 !important' : '#FFD028 !important'};
             color: ${this.isSwapPending ? '#F6F8F3 !important' : '#0D1322 !important'};
             font-weight: 800;
             font-size: 11px;
@@ -678,17 +701,29 @@ export class BoxManagementUI {
     boxSlots.forEach((el) => {
       el.addEventListener('click', () => {
         const slotIdx = Number(el.getAttribute('data-slot'));
+        this.pendingFocusSelector = `.box-slot[data-slot="${slotIdx}"]`;
         this.selectSlot('box', slotIdx);
       });
+      bindActivateKeys(el as HTMLElement);
     });
 
     const partySlots = containerCard.querySelectorAll('.party-slot');
     partySlots.forEach((el) => {
       el.addEventListener('click', () => {
         const slotIdx = Number(el.getAttribute('data-slot'));
+        this.pendingFocusSelector = `.party-slot[data-slot="${slotIdx}"]`;
         this.selectSlot('party', slotIdx);
       });
+      bindActivateKeys(el as HTMLElement);
     });
+
+    this.focusTrap = trapDialogFocus(containerCard);
+    if (this.pendingFocusSelector) {
+      const sel = this.pendingFocusSelector;
+      this.pendingFocusSelector = null;
+      const targetSlot = containerCard.querySelector(sel) as HTMLElement | null;
+      targetSlot?.focus?.();
+    }
 
     // Keyboard navigation (Arrow keys + Esc)
     this.boundKeyHandler = (e: KeyboardEvent) => {

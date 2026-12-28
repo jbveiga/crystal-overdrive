@@ -120,7 +120,7 @@ export function handleBagGiveItem(
     yesBtn.type = 'button';
     yesBtn.className = 'bag-swap-yes-btn';
     yesBtn.style.cssText = `
-      min-height: 44px; min-width: 88px; background: #16A34A; color: #FFFFFF;
+      min-height: 44px; min-width: 88px; background: #15803D; color: #FFFFFF;
       border: 1.5px solid #22C55E; border-radius: 6px; padding: 8px 14px;
       font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900;
       cursor: pointer; pointer-events: auto; box-shadow: 0 2px 0 0 #070B14;

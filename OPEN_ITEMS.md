@@ -2,6 +2,18 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Modal focus traps, keyboard activation, and contrast fixes, 2026-12-28
+- **Fixed:**
+  - Wired existing `trapDialogFocus` (`src/ui/dialogFocus.ts`) into `PartyManagementUI`, `BoxManagementUI` (preserving opener focus across re-renders and keeping focus on the activated slot), `BagAndMartUI`, `StartMenuUI.openPokedex()`, and `StartMenuUI.openSettings()` (with `onClose` release hooks in `PokedexModalRenderer` and `SettingsControlsBinding`).
+  - Added `role="button"`, `tabindex="0"`, descriptive `aria-label`, and Enter/Space keyboard handlers to Party cards (`.party-slot-card`), PC box slots (`.box-slot`), and PC party slots (`.party-slot`) without changing visual styling.
+  - Raised failing text/background contrast pairs to >= 4.5:1 while keeping the Neo-Kanto palette across PC (`BoxManagementUI`, `BoxStylesAndReleaseModal`), Battle action menu (`battleHudStyles`), Bag (`BagAndMartUI`, `BagHeldItemActions`, `BagPartyTargetRenderer`), and Party (`partyStylesAndSummary`).
+  - Added `tests/ui/modalFocusTrapAndContrast.test.ts` (8 tests, ~490 ms).
+- **Still open:**
+  - PC RELEASE button text stays `#64748B` (about 3.9:1): `tests/MapTileIntegrity.test.ts:527` and `tests/ui/noTransitionAll.test.ts:290` pin that exact colour, so it was not raised. Needs a written test exception to change it to `#94A3B8`.
+  - Live browser Tab/Shift+Tab walk and contrast re-measurement (implementer is prohibited from starting servers).
+  - Full-repo contrast sweep of secondary/less-visited screens (e.g., `BagTMTabRenderer.ts`, `PokeMartRenderer.ts`, `BattleBagAndPartySubModal.ts`) still uses a few `#0284C7`, `#059669`, `#16A34A`, `#D97706`, `#64748B` accents.
+  - `StartMenuUI.handleKeyDown` still treats `Space`/`Enter` anywhere in `settingsModal` as close; revisit in a follow-up so keyboard users can toggle Settings buttons with `Enter`/`Space`.
+
 ## Remove purple-to-pink / blue-to-purple HUD gradients, 2026-12-28
 - Replaced the 3 approved gradients with flat dark panel colours and `#facc15` yellow border/label accents (matching `#start-menu-btn` and bag tabs); title screen sky gradient (`src/ui/title/TitleScreenDomSetup.ts`) left untouched:
   - `src/ui/BattleHUD.ts` (`updateSpeedDisplay` fallback branch): `linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)` → flat `#141E33` with `color: '#facc15'`, `borderColor: '#facc15'`, `boxShadow: '0 3px 0 0 #070B14'` (resets `color`/`borderColor` to `''` on 1x/2x/3x).

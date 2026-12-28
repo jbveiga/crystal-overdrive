@@ -150,7 +150,7 @@ export class BagPartyTargetRenderer {
 
       const stoneBadge =
         ownedStones.length > 0 && !pkmn.isEgg
-          ? `<span class="party-stone-compat-badge" style="background: ${canAnyOwnedStoneEvolve ? '#059669' : '#334155'}; color: ${canAnyOwnedStoneEvolve ? '#FFFFFF' : '#94A3B8'}; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${canAnyOwnedStoneEvolve ? 'ABLE' : 'UNABLE'}</span>`
+          ? `<span class="party-stone-compat-badge" style="background: ${canAnyOwnedStoneEvolve ? '#047857' : '#334155'}; color: ${canAnyOwnedStoneEvolve ? '#FFFFFF' : '#F8FAFC'}; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${canAnyOwnedStoneEvolve ? 'ABLE' : 'UNABLE'}</span>`
           : '';
 
       const heldBadge =
@@ -353,7 +353,7 @@ export class BagPartyTargetRenderer {
     const btn = document.createElement('button');
     btn.className = 'use-heal-btn';
     btn.style.cssText =
-      "background: #16A34A; color: white; border: 1.5px solid #22C55E; border-radius: 6px; padding: 8px 14px; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 0 #070B14;";
+      "background: #15803D; color: white; border: 1.5px solid #22C55E; border-radius: 6px; padding: 8px 14px; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 0 #070B14;";
     btn.textContent = `USE ON ${def.wholeParty ? 'PARTY' : (heal.targetName?.toUpperCase() ?? 'PARTY')}`;
     btn.addEventListener('click', () => heal.onUse(itemId));
     card.appendChild(btn);
@@ -442,7 +442,7 @@ export class BagPartyTargetRenderer {
       const badgeEl = document.createElement('span');
       badgeEl.className = 'key-item-badge';
       badgeEl.style.cssText =
-        'font-family: Space Mono, monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;';
+        'font-family: Space Mono, monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;';
       badgeEl.textContent = 'KEY ITEM';
 
       const descEl = document.createElement('div');
@@ -462,7 +462,7 @@ export class BagPartyTargetRenderer {
         useBtn.className = 'use-fishing-rod-btn';
         useBtn.setAttribute('data-rod', rod);
         useBtn.style.cssText =
-          'background: #0284C7; color: white; border: 1.5px solid #38BDF8; border-radius: 6px; padding: 8px 14px; font-family: Space Mono, monospace; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 0 #070B14; pointer-events: auto;';
+          'background: #0369A1; color: white; border: 1.5px solid #38BDF8; border-radius: 6px; padding: 8px 14px; font-family: Space Mono, monospace; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 0 #070B14; pointer-events: auto;';
         useBtn.textContent = 'CAST ROD';
         useBtn.addEventListener('click', () => {
           options.onHideBag?.();

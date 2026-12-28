@@ -19,6 +19,7 @@ import { TYPE_COLORS, STATUS_COLORS, ensureNeoKantoPartyStyles, renderPartyMembe
 import { renderPartyItemPicker, createPartyHeldItemButtons } from './party/PartyItemPicker';
 import { formatBagItemName, type BagInventory } from './bag/BagItemCatalogs';
 import { isMenuBackKey, bindMenuBackKeyListener } from './menuBackKeys';
+import { trapDialogFocus, bindActivateKeys, type DialogFocusTrap } from './dialogFocus';
 
 export { TYPE_COLORS, STATUS_COLORS };
 
@@ -38,6 +39,7 @@ export class PartyManagementUI {
   private onPartyChanged?: () => void;
   private onCloseReturn: (() => void) | null = null;
   private detachBackKey: (() => void) | null = null;
+  private focusTrap: DialogFocusTrap | null = null;
   /** FLASH from the party menu; returns why it cannot be used, or null once it has started. */
   public onUseFlash?: (user: PokemonInstance) => string | null;
   /** SWEET SCENT from the party menu (always works; the game starts the battle or says nothing is here). */
@@ -89,6 +91,8 @@ export class PartyManagementUI {
     this.updateCloseButtonLabel();
     this.modal.style.display = 'flex';
     this.render();
+    this.focusTrap?.release({ restoreFocus: false });
+    this.focusTrap = trapDialogFocus(this.modal);
     this.detachBackKey?.();
     this.detachBackKey = bindMenuBackKeyListener((e: KeyboardEvent) => {
       if (!this.isOpen() || !isMenuBackKey(e)) return;
@@ -106,6 +110,8 @@ export class PartyManagementUI {
     cb?.();
   }
   public hide(): void {
+    this.focusTrap?.release();
+    this.focusTrap = null;
     this.detachBackKey?.();
     this.detachBackKey = null;
     this.onCloseReturn = null;
@@ -239,6 +245,11 @@ export class PartyManagementUI {
       const card = document.createElement('div');
       card.className = 'party-slot-card party-tactile-btn';
       card.dataset.slotIndex = String(idx);
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', pkmn.isEgg
+        ? `Mystery Egg, ${pkmn.eggSteps ?? 0} steps to hatch`
+        : `${pkmn.nickname}, Level ${pkmn.level}, HP ${pkmn.currentHp} of ${pkmn.stats.hp}`);
       card.style.cssText = `
         background: ${isSwitchSource ? 'linear-gradient(135deg, rgba(255, 208, 40, 0.18) 0%, #141E33 100%)' : isSelected ? 'linear-gradient(135deg, rgba(42, 117, 211, 0.25) 0%, #141E33 100%)' : '#141E33'};
         border: 2px solid ${isSwitchSource ? '#FFD028' : isSelected ? '#38BDF8' : isLead ? '#48C774' : '#22324F'};
@@ -419,6 +430,8 @@ export class PartyManagementUI {
         actionRow.appendChild(cancelBtn);
         card.appendChild(actionRow);
       }
+
+      bindActivateKeys(card);
 
       card.addEventListener('click', () => {
         if (this.switchSourceIndex !== null) {

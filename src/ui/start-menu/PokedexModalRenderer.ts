@@ -59,7 +59,8 @@ export class PokedexModalRenderer {
     private stateProvider: StartMenuStateProvider,
     private callbacks: StartMenuCallbacks,
     private hideMenuOnly: () => void,
-    private closeAll: () => void
+    private closeAll: () => void,
+    private onClose?: () => void
   ) {}
 
   private filterAndSortDexList(
@@ -339,6 +340,7 @@ export class PokedexModalRenderer {
     // Hook Close Button
     this.pokedexModal.querySelector('#close-pokedex-btn')?.addEventListener('click', () => {
       BattleAudio.playMenuSound('CANCEL');
+      this.onClose?.();
       this.pokedexModal.style.display = 'none';
       this.menuPanel.style.display = 'flex';
     });

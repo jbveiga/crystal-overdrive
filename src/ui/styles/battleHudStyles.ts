@@ -353,7 +353,7 @@ export function createBattleHUDTemplateHtml(): string {
           font-family: 'Plus Jakarta Sans', sans-serif;
         "><span>FIGHT</span><span class="keyboard-hint" style="font-size: 10px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[F]</span></button>
         <button id="btn-bag" style="
-          background: #d97706;
+          background: #b45309;
           color: white;
           border: 2px solid #f59e0b;
           border-radius: 8px;
@@ -370,7 +370,7 @@ export function createBattleHUDTemplateHtml(): string {
           font-family: 'Plus Jakarta Sans', sans-serif;
         "><span>BAG</span><span class="keyboard-hint" style="font-size: 10px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[B]</span></button>
         <button id="btn-pokemon" style="
-          background: #059669;
+          background: #047857;
           color: white;
           border: 2px solid #10b981;
           border-radius: 8px;
