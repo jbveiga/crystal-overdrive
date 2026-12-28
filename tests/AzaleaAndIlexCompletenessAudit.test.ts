@@ -300,4 +300,27 @@ describe('10-Point Map Delivery Package — Azalea Gym & Ilex Forest', () => {
       expect(audioManager.getTrackForMap('route_34_ilex_forest_gate')).toBe('bgm_sprout_tower');
     });
   });
+
+  describe('Azalea Town Rocket guards stay stationary (maps__AzaleaTown.asm)', () => {
+    it('keeps azalea_well_grunt (31,9) and azalea_gym_grunt (10,16) STILL so Route 33 chokepoint (31,10) is never blocked', () => {
+      const asmPath = path.resolve(__dirname, '../scripts/pokecrystal_raw/maps__AzaleaTown.asm');
+      const asm = fs.readFileSync(asmPath, 'utf8');
+      expect(asm).toMatch(/object_event\s+31,\s+9,\s+SPRITE_AZALEA_ROCKET,\s+SPRITEMOVEDATA_STANDING_DOWN/);
+      expect(asm).toMatch(/object_event\s+10,\s+16,\s+SPRITE_AZALEA_ROCKET,\s+SPRITEMOVEDATA_STANDING_DOWN/);
+
+      const azaleaNpcs = createNpcsByMap().azalea_town;
+      for (const [id, x, y] of [
+        ['azalea_well_grunt', 31, 9],
+        ['azalea_gym_grunt', 10, 16],
+      ] as const) {
+        const npc = azaleaNpcs.find((n) => n.id === id);
+        expect(npc, `${id} must exist on azalea_town`).toBeDefined();
+        expect(npc?.x).toBe(x);
+        expect(npc?.y).toBe(y);
+        expect(npc?.movementType).toBe('STILL');
+        expect(npc?.wanders).toBe(false);
+        expect(npc?.wanderRadius).toBe(0);
+      }
+    });
+  });
 });
