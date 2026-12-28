@@ -197,7 +197,7 @@ export class BattleSessionController {
         opponentPokemon,
         guardCallbacks({
           onMoveSelected: async (moveId: string, batonPassTarget?: PokemonInstance) => {
-            const result = battleSM.executeRound({ type: 'FIGHT', moveId, ppSpent: true, batonPassTarget });
+            const result = battleSM.executeRound({ type: 'FIGHT', moveId, batonPassTarget });
             await playTurnEventsAndFinishCheck(result);
           },
           onDoubleMovesSelected: async (
@@ -207,7 +207,7 @@ export class BattleSessionController {
             slot2Target?: 0 | 1
           ) => {
             const result = battleSM.executeDoubleRound(
-              { type: 'FIGHT', moveId: slot1MoveId, targetSlot: slot1Target ?? 0, ppSpent: true },
+              { type: 'FIGHT', moveId: slot1MoveId, targetSlot: slot1Target ?? 0 },
               slot2MoveId
                 ? { type: 'FIGHT', moveId: slot2MoveId, targetSlot: slot2Target ?? 1 }
                 : undefined

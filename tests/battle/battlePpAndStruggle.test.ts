@@ -70,6 +70,7 @@ async function startBattle(party: PokemonInstance[], foe: PokemonInstance, optio
     playerName: 'GOLD',
     cycleBattleSpeed: () => 1,
     saveCurrentGame: noop,
+    respawnAtLastPokecenter: noop,
   } as unknown as BattleSessionContext;
   await BattleSessionController.runBattleSession(session, foe, options);
 }
@@ -192,6 +193,70 @@ describe.each(KINDS)('PP in a %s battle, through the move menu', (_kind, options
     await fight();
     expect(messages).toContain(message);
     expect(pp(foe, 'tackle')).toBe(before);
+  });
+
+  it.each([
+    ['SLP', 'Rattata is fast asleep.'],
+    ['PAR', "Rattata is paralyzed! It can't move!"],
+    ['FRZ', "Rattata's frozen solid!"],
+  ] as const)('a player stopped by %s spends no PP', async (status, message) => {
+    const lead = mon('rattata', ['tackle'], 100);
+    const foe = mon('sentret', ['tailwhip'], 50);
+    lead.status = status;
+    lead.sleepTurns = 3;
+    vi.mocked(Math.random).mockReturnValue(0.1);
+    const before = pp(lead, 'tackle');
+    await startBattle([lead], foe, options);
+    await fight(0);
+    expect(messages).toContain(message);
+    expect(pp(lead, 'tackle')).toBe(before);
+  });
+
+  it('a player who flinches spends no PP', async () => {
+    const lead = mon('rattata', ['tackle'], 50);
+    const foe = mon('sentret', ['headbutt'], 200);
+    // Headbutt has 30% flinch; 0.0 guarantees accuracy hit and flinch proc
+    vi.mocked(Math.random).mockReturnValue(0.0);
+    const before = pp(lead, 'tackle');
+    await startBattle([lead], foe, options);
+    await fight(0);
+    expect(messages).toContain('Rattata flinched!');
+    expect(pp(lead, 'tackle')).toBe(before);
+  });
+
+  it('a player who hits itself in confusion spends no PP', async () => {
+    const lead = mon('rattata', ['tackle'], 50);
+    const foe = mon('sentret', ['confuseray'], 200);
+    // Confuse Ray hits, rng=0.0 triggers confusion self-hit (50% check)
+    vi.mocked(Math.random).mockReturnValue(0.0);
+    const before = pp(lead, 'tackle');
+    await startBattle([lead], foe, options);
+    await fight(0);
+    expect(messages).toContain('It hurt itself in its confusion!');
+    expect(pp(lead, 'tackle')).toBe(before);
+  });
+
+  it('a player who faints before moving spends no PP', async () => {
+    const lead = mon('rattata', ['tackle'], 10);
+    lead.stats.hp = 1;
+    lead.currentHp = 1;
+    const foe = mon('dragonite', ['tackle'], 200);
+    const before = pp(lead, 'tackle');
+    await startBattle([lead], foe, options);
+    await fight(0);
+    expect(lead.currentHp).toBe(0);
+    expect(pp(lead, 'tackle')).toBe(before);
+  });
+
+  it('a player Hyper Beam recharge turn spends no extra PP', async () => {
+    const lead = mon('rattata', ['hyperbeam'], 100);
+    const foe = mon('sentret', ['splash'], 50);
+    const before = pp(lead, 'hyperbeam');
+    await startBattle([lead], foe, options);
+    await fight(0); // fires Hyper Beam (1 PP) and plays the recharge turn automatically (0 PP)
+    expect(messages).toContain('Rattata used Hyper Beam!');
+    expect(messages).toContain('Rattata must recharge!');
+    expect(before - pp(lead, 'hyperbeam')).toBe(1);
   });
 
   it('Spite emptying the chosen move: "But no PP is left for the move!"', async () => {

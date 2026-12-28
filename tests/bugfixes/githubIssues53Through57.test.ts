@@ -260,10 +260,10 @@ describe('GitHub Issues #53, #54, #55, #56, and #57 Regression Suite', () => {
       expect(selectedMoves).toHaveLength(0);
       expect(mockTooltip.innerHTML).toContain('no PP left');
 
-      // Selecting slot 1 (10 PP) succeeds and decrements PP to 9
+      // Selecting slot 1 (10 PP) succeeds; PP is spent at execution (BattleCommand_DoTurn), not selection
       BattleMoveMenuAndForgetModal.selectMoveSlot(ctx, 1);
       expect(selectedMoves).toEqual(['tackle']);
-      expect(playerPokemon.moves[1].currentPp).toBe(9);
+      expect(playerPokemon.moves[1].currentPp).toBe(10);
 
       // When all moves have 0 PP, selecting any move falls back to Struggle
       playerPokemon.moves[1].currentPp = 0;

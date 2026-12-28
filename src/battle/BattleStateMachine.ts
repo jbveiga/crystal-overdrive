@@ -682,7 +682,7 @@ export class BattleStateMachine {
 
     executeCombatMove({
       attacker, defender, move, events, spreadMultiplier,
-      spendPp: !isAttackerPlayerSide || this.lockedAtRoundStart.includes(attacker.uid),
+      spendPp: true,
       furyCutterStreaks: this.furyCutterStreaks,
       weather: this.weatherState.weather,
       weatherState: this.weatherState,
