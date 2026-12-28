@@ -256,7 +256,7 @@ async function bootstrap() {
   for (const mapId of criticalBootMapIds) bootMapManifest.enqueue({ id: `boot_map:${mapId}`, label: `Loading map ${mapId}.json`, category: 'MAP_JSON', execute: async () => { await ensureMapAndNeighborsLoaded(mapId); } });
   await bootMapManifest.run({ startPercent: 12, endPercent: 40, concurrency: 4, onProgress: (s) => { window.updateLoaderProgress?.(s.percent, s.currentLabel); } });
   let initialMap;
-  ({ initialMap, initialMapId, initialPlayerX, initialPlayerY } = SaveStateReconciler.resolveBootInitialMap(mapManager, player, initialMapId, initialPlayerX, initialPlayerY, bootLoadRepairs));
+  ({ initialMap, initialMapId, initialPlayerX, initialPlayerY } = SaveStateReconciler.resolveBootInitialMap(mapManager, player, initialMapId, initialPlayerX, initialPlayerY, bootLoadRepairs, storyFlags));
   missionManager.registerMapEntry(initialMap.id, storyFlags);
   mapManager.activateEncounterGracePeriod(MapManager.GRACE_STEPS_DEFAULT);
   if (gameOptions.encounterRateMode) mapManager.setEncounterRateMode(gameOptions.encounterRateMode);

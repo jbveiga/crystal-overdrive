@@ -465,7 +465,7 @@ export class OverworldWarpAndMapTransitionController {
     setCutsceneLocked(true);
     BattleAudio.playWarpSound(transitionConfig.soundCue);
 
-    overworldRenderer
+    return overworldRenderer
       .playDoorwayFade(async () => {
         await this.ensureMapAndNeighborsLoaded(ctx, transitionConfig.targetMapId);
         const targetMap = mapManager.setCurrentMap(transitionConfig.targetMapId);
@@ -511,6 +511,11 @@ export class OverworldWarpAndMapTransitionController {
           setCutsceneLocked(false);
         }
         opts?.onArrive?.();
+
+        // Save at home in New Bark Town upon returning from Hall of Fame (halloffame.asm / intro_menu.asm)
+        if (previousMapId === 'hall_of_fame' && transitionConfig.targetMapId === 'new_bark_town') {
+          saveCurrentGame();
+        }
 
         // Clear temporary per-map-reload flag for Bill's Grandpa when leaving/re-entering
         if (previousMapId === 'bills_house' && transitionConfig.targetMapId !== 'bills_house') {

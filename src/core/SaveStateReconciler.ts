@@ -98,6 +98,9 @@ export function normalizeLegacySpeciesIds(save: SaveData): void {
   }
 }
 
+/** Maps where Continue after Hall of Fame induction must spawn the player home in New Bark Town (engine/menus/intro_menu.asm). */
+export const HALL_OF_FAME_RETURN_MAPS: ReadonlySet<string> = new Set(['wills_room', 'kogas_room', 'brunos_room', 'karens_room', 'lances_room', 'hall_of_fame']);
+
 /** Maps rebuilt from their original layout: older saves may stand inside the new terrain. */
 export const REBUILT_LAYOUT_MAPS: ReadonlySet<string> = new Set([
   'silver_cave_outside',
@@ -718,12 +721,13 @@ export class SaveStateReconciler {
     initialMapId: string,
     initialPlayerX: number,
     initialPlayerY: number,
-    repairs: BootLoadRepair[]
+    repairs: BootLoadRepair[],
+    storyFlags?: ReadonlySet<string>
   ): { initialMap: TMap; initialMapId: string; initialPlayerX: number; initialPlayerY: number } {
-    let initialMap: TMap | null = mapManager.getMap(initialMapId)
-      ? mapManager.setCurrentMap(initialMapId)
-      : null;
-    const unknownInitialMap = !initialMap;
+    // After the Hall of Fame the original's Continue starts at home, never inside the Elite Four rooms.
+    const goHome = !!storyFlags?.has('hall_of_fame_inducted') && HALL_OF_FAME_RETURN_MAPS.has(initialMapId);
+    let initialMap: TMap | null = !goHome && mapManager.getMap(initialMapId) ? mapManager.setCurrentMap(initialMapId) : null;
+    const unknownInitialMap = !initialMap && !goHome;
     if (initialMap) {
       Object.assign(player, { x: initialPlayerX, y: initialPlayerY });
       reopenSavedPassage(initialMapId, initialMap as unknown as MapData, initialPlayerX, initialPlayerY);

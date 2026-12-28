@@ -347,11 +347,10 @@ export const handleHallOfFameEvent: NpcInteractionHandler = (
 
     BattleAudio.playOverworldSound('KEY_ITEM');
     showToast?.('🏆 INDUCTED INTO THE HALL OF FAME! Received S.S. TICKET!');
-    // Heal party and return home to New Bark Town per maps__HallOfFame.asm (halloffame)
+    // Heal party and return home to New Bark Town per maps__HallOfFame.asm (halloffame) & engine/menus/intro_menu.asm (SPAWN_NEW_BARK)
     ctx.healPlayerParty?.();
-    ctx.saveCurrentGame?.();
     if (ctx.executeWarpTransition) {
-      ctx.executeWarpTransition({
+      const warpResult: unknown = ctx.executeWarpTransition({
         targetMapId: 'new_bark_town',
         targetX: 13,
         targetY: 6,
@@ -359,8 +358,16 @@ export const handleHallOfFameEvent: NpcInteractionHandler = (
         y: 6,
         direction: 'DOWN',
       });
-    } else if (currentMap) {
-      ctx.renderMap?.(currentMap);
+      if (warpResult && typeof (warpResult as Promise<void>).then === 'function') {
+        void (warpResult as Promise<void>).then(() => ctx.saveCurrentGame?.());
+      } else {
+        ctx.saveCurrentGame?.();
+      }
+    } else {
+      ctx.saveCurrentGame?.();
+      if (currentMap) {
+        ctx.renderMap?.(currentMap);
+      }
     }
   });
 
@@ -392,9 +399,11 @@ export function handleEliteFourStep(
     return true;
   };
 
+  const isInducted = storyFlags.has('hall_of_fame_inducted');
+
   // 1. Wills Room
   if (mapId === 'wills_room') {
-    if (coord.y === 17 && coord.x === 5) {
+    if (coord.y === 17 && coord.x === 5 && !isInducted) {
       return haltPlayer('The door is sealed shut! You cannot turn back until the trial is complete!');
     }
     if (coord.y === 2 && (coord.x === 4 || coord.x === 5) && !storyFlags.has('will_defeated')) {
@@ -404,7 +413,7 @@ export function handleEliteFourStep(
 
   // 2. Kogas Room
   if (mapId === 'kogas_room') {
-    if (coord.y === 17 && (coord.x === 4 || coord.x === 5)) {
+    if (coord.y === 17 && (coord.x === 4 || coord.x === 5) && !isInducted) {
       return haltPlayer('The door is sealed shut! You cannot turn back until the trial is complete!');
     }
     if (coord.y === 2 && (coord.x === 4 || coord.x === 5) && !storyFlags.has('koga_defeated')) {
@@ -414,7 +423,7 @@ export function handleEliteFourStep(
 
   // 3. Brunos Room
   if (mapId === 'brunos_room') {
-    if (coord.y === 17 && (coord.x === 4 || coord.x === 5)) {
+    if (coord.y === 17 && (coord.x === 4 || coord.x === 5) && !isInducted) {
       return haltPlayer('The door is sealed shut! You cannot turn back until the trial is complete!');
     }
     if (coord.y === 2 && (coord.x === 4 || coord.x === 5) && !storyFlags.has('bruno_defeated')) {
@@ -424,7 +433,7 @@ export function handleEliteFourStep(
 
   // 4. Karens Room
   if (mapId === 'karens_room') {
-    if (coord.y === 17 && (coord.x === 4 || coord.x === 5)) {
+    if (coord.y === 17 && (coord.x === 4 || coord.x === 5) && !isInducted) {
       return haltPlayer('The door is sealed shut! You cannot turn back until the trial is complete!');
     }
     if (coord.y === 2 && (coord.x === 4 || coord.x === 5) && !storyFlags.has('karen_defeated')) {
@@ -434,7 +443,7 @@ export function handleEliteFourStep(
 
   // 5. Lances Room
   if (mapId === 'lances_room') {
-    if (coord.y === 23 && (coord.x === 4 || coord.x === 5)) {
+    if (coord.y === 23 && (coord.x === 4 || coord.x === 5) && !isInducted) {
       return haltPlayer('The door is sealed shut! You cannot turn back until the trial is complete!');
     }
     if (coord.y === 1 && (coord.x === 4 || coord.x === 5) && !storyFlags.has('champion_defeated')) {

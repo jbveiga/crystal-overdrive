@@ -128,30 +128,49 @@ async function runKantoPart1Stages(ctx) {
   // ─── 2. Board and sail ───────────────────────────────────────────────────────────────────────
   await runStage('S.S. Aqua 2: sailor, ship, cabin bed, arrive in Vermilion', async () => {
     if (/^vermilion/.test(await here())) return;
-    if ((await here()) === 'olivine_port') {
-      await talkToNpc('olivine_port', 'port_sailor_guard');
-      await clearModalsAndBattles(40);
-      if (!(await flag('port_barrier_cleared'))) {
-        throw new Error(`port sailor did not clear the barrier (ship sails Mon/Fri from Olivine; today is weekday ${new Date().getDay()})`);
+    // Test harness only: ensure the game clock reads Monday (1), an Olivine sailing day (maps__OlivinePort.asm).
+    const installSailingDay = (day) => {
+      if (!Date.prototype.__origGetDay) Date.prototype.__origGetDay = Date.prototype.getDay;
+      window.__ssAquaForceDay = day;
+      Date.prototype.getDay = function () {
+        return typeof window.__ssAquaForceDay === 'number'
+          ? window.__ssAquaForceDay
+          : Date.prototype.__origGetDay.call(this);
+      };
+    };
+    const sailingDay = 1; // Monday (Olivine sails Mon/Fri)
+    if (typeof page.addInitScript === 'function') {
+      await page.addInitScript(installSailingDay, sailingDay);
+    }
+    await page.evaluate(installSailingDay, sailingDay);
+    try {
+      if ((await here()) === 'olivine_port') {
+        await talkToNpc('olivine_port', 'port_sailor_guard');
+        await clearModalsAndBattles(40);
+        if (!(await flag('port_barrier_cleared'))) {
+          throw new Error(`port sailor did not clear the barrier (ship sails Mon/Fri from Olivine; forced weekday ${sailingDay})`);
+        }
+        await hop('fast_ship_1f', { at: [7, 23] });
+        await shot('k1b-ship-deck.png');
       }
-      await hop('fast_ship_1f', { at: [7, 23] });
-      await shot('k1b-ship-deck.png');
-    }
-    if ((await here()) === 'fast_ship_1f' && !(await flag('fast_ship_arrived_vermilion'))) {
-      await hop('fast_ship_cabins_sw_ssw_nw', { at: [15, 8] });
-    }
-    if ((await here()) === 'fast_ship_cabins_sw_ssw_nw') {
-      await useTile('fast_ship_cabins_sw_ssw_nw', 7, 1, 'cabin bed (7,1)');
-      await needFlag('fast_ship_arrived_vermilion', 'after resting in the cabin');
-      await hop('fast_ship_1f', { at: [2, 0] });
-    }
-    if ((await here()) === 'fast_ship_1f') {
-      await hop('vermilion_port', { at: [25, 1] });
-    }
-    if ((await here()) === 'vermilion_port') {
-      await shot('k1c-vermilion-port.png');
-      await hop('vermilion_port_passage', { at: [9, 5] });
-      await goTo('vermilion_city');
+      if ((await here()) === 'fast_ship_1f' && !(await flag('fast_ship_arrived_vermilion'))) {
+        await hop('fast_ship_cabins_sw_ssw_nw', { at: [15, 8] });
+      }
+      if ((await here()) === 'fast_ship_cabins_sw_ssw_nw') {
+        await useTile('fast_ship_cabins_sw_ssw_nw', 7, 1, 'cabin bed (7,1)');
+        await needFlag('fast_ship_arrived_vermilion', 'after resting in the cabin');
+        await hop('fast_ship_1f', { at: [2, 0] });
+      }
+      if ((await here()) === 'fast_ship_1f') {
+        await hop('vermilion_port', { at: [25, 1] });
+      }
+      if ((await here()) === 'vermilion_port') {
+        await shot('k1c-vermilion-port.png');
+        await hop('vermilion_port_passage', { at: [9, 5] });
+        await goTo('vermilion_city');
+      }
+    } finally {
+      await page.evaluate(() => { window.__ssAquaForceDay = null; }).catch(() => {});
     }
     if ((await here()) !== 'vermilion_city') throw new Error(`expected vermilion_city after the ship, got ${await here()}`);
     await shot('k1d-vermilion-city.png');
