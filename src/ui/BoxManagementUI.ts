@@ -12,6 +12,7 @@ import { StorageManager, BoxManager } from '../world/StorageManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { hasPokerus, isPokerusImmune } from '../core/pokerus';
+import { trapDialogFocus, bindActivateKeys, type DialogFocusTrap } from './dialogFocus';
 import {
   injectBoxNeoKantoStyles,
   showReleaseConfirmModal,
@@ -48,6 +49,9 @@ export class BoxManagementUI {
   private callbacks: BoxManagementCallbacks = {};
   private active: boolean = false;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusTrap: DialogFocusTrap | null = null;
+  private openerFocus: HTMLElement | null = null;
+  private pendingFocusSelector: string | null = null;
 
   constructor(containerId: string = 'modal-container') {
     const el = document.getElementById(containerId) || document.body;
@@ -130,6 +134,9 @@ export class BoxManagementUI {
     this.movingSource = null;
     this.mobileTab = 'box';
     this.active = true;
+    this.openerFocus =
+      typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+    this.pendingFocusSelector = null;
 
     BattleAudio.playMenuSound('CONFIRM');
     this.render();
@@ -146,9 +153,22 @@ export class BoxManagementUI {
       this.boundKeyHandler = null;
     }
 
+    this.focusTrap?.release({ restoreFocus: false });
+    this.focusTrap = null;
+
     if (this.rootElement) {
       this.rootElement.remove();
       this.rootElement = null;
+    }
+
+    const opener = this.openerFocus;
+    this.openerFocus = null;
+    if (opener && typeof opener.focus === 'function' && (opener as { isConnected?: boolean }).isConnected !== false) {
+      try {
+        opener.focus();
+      } catch {
+        // Ignore focus errors in detached environments.
+      }
     }
 
     BattleAudio.playMenuSound('CANCEL');
@@ -352,6 +372,9 @@ export class BoxManagementUI {
       this.boundKeyHandler = null;
     }
 
+    this.focusTrap?.release({ restoreFocus: false });
+    this.focusTrap = null;
+
     if (this.rootElement) {
       this.rootElement.remove();
     }
@@ -414,19 +437,19 @@ export class BoxManagementUI {
         padding: 0 14px;
         flex-shrink: 0;
       ">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 16px;">💻</span>
-          <span id="box-management-title" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028;">
-            BILL'S PC // POKÉMON STORAGE MATRIX
+        <div id="box-header-left" style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto;">
+          <span style="font-size: 16px; flex-shrink: 0;">💻</span>
+          <span id="box-management-title" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #FFD028; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;">
+            BILL'S PC
           </span>
-          <div style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">
+          <div class="nk-pc-linked" style="display: flex; align-items: center; gap: 6px; margin-left: 6px; white-space: nowrap;">
             <span class="nk-pulse-dot"></span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #48C774; letter-spacing: 0.5px;">SYSTEM LINKED</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #48C774; letter-spacing: 0.5px;">POKéMON STORAGE SYSTEM</span>
           </div>
         </div>
 
-        <button id="box-close-btn" class="nk-btn" style="padding: 6px 12px; height: 30px;">
-          ✕ LOG OFF [ESC]
+        <button id="box-close-btn" class="nk-btn" style="padding: 6px 12px; height: 30px; white-space: nowrap; flex-shrink: 0;">
+          ✕ LOG OFF<span class="keyboard-hint"> [ESC]</span>
         </button>
       </div>
 
@@ -528,7 +551,7 @@ export class BoxManagementUI {
             display: flex;
             justify-content: space-between;
           ">
-            <span>👥 ACTIVE PARTY</span>
+            <span>PARTY POKéMON</span>
             <span style="color: #FFD028;">${this.party.length}/6</span>
           </div>
 
@@ -561,7 +584,7 @@ export class BoxManagementUI {
         <!-- Actions -->
         <div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap;">
           <button id="box-swap-btn" class="nk-btn ${this.isSwapPending ? 'nk-btn-danger' : 'nk-btn-primary'}" style="
-            background: ${this.isSwapPending ? '#EE4238 !important' : '#FFD028 !important'};
+            background: ${this.isSwapPending ? '#C82820 !important' : '#FFD028 !important'};
             color: ${this.isSwapPending ? '#F6F8F3 !important' : '#0D1322 !important'};
             font-weight: 800;
             font-size: 11px;
@@ -678,17 +701,29 @@ export class BoxManagementUI {
     boxSlots.forEach((el) => {
       el.addEventListener('click', () => {
         const slotIdx = Number(el.getAttribute('data-slot'));
+        this.pendingFocusSelector = `.box-slot[data-slot="${slotIdx}"]`;
         this.selectSlot('box', slotIdx);
       });
+      bindActivateKeys(el as HTMLElement);
     });
 
     const partySlots = containerCard.querySelectorAll('.party-slot');
     partySlots.forEach((el) => {
       el.addEventListener('click', () => {
         const slotIdx = Number(el.getAttribute('data-slot'));
+        this.pendingFocusSelector = `.party-slot[data-slot="${slotIdx}"]`;
         this.selectSlot('party', slotIdx);
       });
+      bindActivateKeys(el as HTMLElement);
     });
+
+    this.focusTrap = trapDialogFocus(containerCard);
+    if (this.pendingFocusSelector) {
+      const sel = this.pendingFocusSelector;
+      this.pendingFocusSelector = null;
+      const targetSlot = containerCard.querySelector(sel) as HTMLElement | null;
+      targetSlot?.focus?.();
+    }
 
     // Keyboard navigation (Arrow keys + Esc)
     this.boundKeyHandler = (e: KeyboardEvent) => {

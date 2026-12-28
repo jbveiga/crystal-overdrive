@@ -198,7 +198,7 @@ describe('Tin Tower Town Map habitat integration', () => {
     const cardHtml =
       (globalThis as unknown as { document: Document }).document.getElementById('town-map-card')
         ?.innerHTML ?? '';
-    expect(cardHtml).toContain('WILD HABITAT RADAR');
+    expect(cardHtml).toContain('WILD POKéMON');
     expect(cardHtml).toContain('rattata');
     expect(cardHtml).toContain('gastly');
     ui.close();

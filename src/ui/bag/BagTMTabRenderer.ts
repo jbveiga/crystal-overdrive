@@ -78,7 +78,7 @@ export class BagTMTabRenderer {
       headerBox.innerHTML = `
         <div style="flex: 1;">
           <div style="font-size: 10px; font-weight: 800; color: #38BDF8; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">
-            PARTY COMPATIBILITY // SELECT POKÉMON TO TEACH:
+            SELECT POKéMON TO TEACH:
           </div>
           <div style="font-size: 16px; font-weight: 800; color: #FFFFFF; display: flex; align-items: center; gap: 8px; margin-top: 2px; font-family: 'Space Mono', monospace;">
             <span>${tm.id}: ${tm.name}</span>

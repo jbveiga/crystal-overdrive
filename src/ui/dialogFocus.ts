@@ -2,7 +2,7 @@
  * @fileoverview Shared focus-trap and focus-restore helper for modal dialogs.
  * @module ui/dialogFocus
  * @role Dialog Focus Trap Helper
- * @exports DialogFocusTrap, trapDialogFocus
+ * @exports DialogFocusTrap, trapDialogFocus, bindActivateKeys
  * @layer ui
  */
 
@@ -71,6 +71,17 @@ function safeFocus(el: FocusableLike | null | undefined): void {
   } catch {
     // Ignore focus errors in detached or mock DOM environments.
   }
+}
+
+/** Makes Enter or Space on a role="button" element do what a click does. */
+export function bindActivateKeys(el: HTMLElement): void {
+  el.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.target && e.target !== el) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      el.click();
+    }
+  });
 }
 
 /**

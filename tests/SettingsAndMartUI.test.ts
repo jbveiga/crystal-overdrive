@@ -141,7 +141,7 @@ describe('Settings, Mart, and Mobile UI Enhancements', () => {
       expect(bagUI.isOpen()).toBe(true);
 
       const title = mockDoc.querySelector('#bag-modal-title') as MockElement;
-      expect(title.innerText).toBe('🎒 POKéMON BAG');
+      expect(title.innerText).toBe('BAG');
 
       const tabMart = mockDoc.querySelector('#tab-mart') as MockElement;
       expect(tabMart.style.display).toBe('none');

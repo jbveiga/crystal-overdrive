@@ -36,6 +36,8 @@ import type { MartId } from '../core/martStock';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
 import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
 import { appendBagGiveButton, createBagGiveButton, resolveStoneGiveKey, type BagGiveContext } from './bag/BagHeldItemActions';
+import { isMenuBackKey, bindMenuBackKeyListener } from './menuBackKeys';
+import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
 
 // Re-export catalogs and types for 100% backward compatibility
 export type {
@@ -75,7 +77,9 @@ export class BagAndMartUI {
   private onUseRepel?: (steps: number, itemName: string) => void;
   private onUseFishingRod?: (rod: FishingRod) => void;
   public fieldHooks: FieldHooks = {};
-  private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private onCloseReturn: (() => void) | null = null;
+  private detachBackKey: (() => void) | null = null;
+  private focusTrap: DialogFocusTrap | null = null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -152,8 +156,7 @@ export class BagAndMartUI {
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
           <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
           <div>
-            <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px;">TACTICAL INVENTORY // STASH</div>
-            <h2 id="bag-modal-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 19px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">🎒 POKéMON BAG</h2>
+            <h2 id="bag-modal-title" style="font-family: 'Space Mono', monospace; margin: 0; font-size: 19px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">BAG</h2>
           </div>
         </div>
 
@@ -250,8 +253,7 @@ export class BagAndMartUI {
     this.feedbackBanner = modal.querySelector('#bag-feedback-banner') as HTMLDivElement;
 
     modal.querySelector('#close-bag-modal-btn')!.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CANCEL');
-      this.hide();
+      this.close();
     });
 
     const tabItems = modal.querySelector('#tab-items') as HTMLButtonElement;
@@ -297,13 +299,15 @@ export class BagAndMartUI {
     else this.renderMartTab();
   }
 
-  public open(initialTab: BagTabId = 'ITEMS'): void {
+  public open(initialTab: BagTabId = 'ITEMS', options?: { onClose?: () => void }): void {
     BattleAudio.playMenuSound('CONFIRM');
+    this.onCloseReturn = options?.onClose ?? null;
+    this.updateCloseButtonLabel();
     this.bagModal.style.display = 'flex';
     this.feedbackBanner.style.display = 'none';
 
     const titleEl = this.bagModal.querySelector('#bag-modal-title') as HTMLElement;
-    if (titleEl) titleEl.innerText = '🎒 POKéMON BAG';
+    if (titleEl) titleEl.innerText = 'BAG';
 
     const tabsBar = this.bagModal.querySelector('#bag-tabs-bar') as HTMLElement;
     if (tabsBar) tabsBar.style.display = 'flex';
@@ -322,6 +326,8 @@ export class BagAndMartUI {
   public openMart(martId?: string, stock?: MartId): void {
     this.activeMartId = martId;
     this.activeStock = stock;
+    this.onCloseReturn = null;
+    this.updateCloseButtonLabel();
     BattleAudio.playMenuSound('CONFIRM');
     this.bagModal.style.display = 'flex';
     this.feedbackBanner.style.display = 'none';
@@ -343,30 +349,33 @@ export class BagAndMartUI {
     this.attachKeyHandler();
   }
 
+  /** Closes via user back action and invokes the caller's return callback (e.g. reopen Start Menu). */
+  public close(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    const cb = this.onCloseReturn;
+    this.hide();
+    cb?.();
+  }
+
   public hide(): void {
-    this.detachKeyHandler();
+    this.focusTrap?.release(); this.focusTrap = null;
+    this.detachBackKey?.(); this.detachBackKey = null;
+    this.onCloseReturn = null;
     this.bagModal.style.display = 'none';
   }
 
-  private attachKeyHandler(): void {
-    this.detachKeyHandler();
-    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
-    this.boundKeyHandler = (e: KeyboardEvent) => {
-      if (!this.isOpen()) return;
-      if (e.key === 'Escape' || e.code === 'Escape') {
-        e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.hide();
-      }
-    };
-    window.addEventListener('keydown', this.boundKeyHandler);
+  private updateCloseButtonLabel(): void {
+    const closeBtn = this.bagModal.querySelector('#close-bag-modal-btn') as HTMLElement | null;
+    if (closeBtn) closeBtn.textContent = this.onCloseReturn ? '← BACK TO MENU' : '✕ CLOSE';
   }
 
-  private detachKeyHandler(): void {
-    if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-      window.removeEventListener('keydown', this.boundKeyHandler);
-      this.boundKeyHandler = null;
-    }
+  private attachKeyHandler(): void {
+    this.focusTrap?.release({ restoreFocus: false });
+    this.focusTrap = trapDialogFocus(this.bagModal);
+    this.detachBackKey?.();
+    this.detachBackKey = bindMenuBackKeyListener((e: KeyboardEvent) => {
+      if (this.isOpen() && isMenuBackKey(e)) { e.preventDefault(); this.close(); }
+    });
   }
 
   private showFeedback(message: string, isError: boolean = false): void {
@@ -487,13 +496,13 @@ export class BagAndMartUI {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${repel.icon} ${repel.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${repel.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${repel.badgeLabel}</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${repel.desc}</div>
         </div>
         <button class="use-repel-btn" style="
-          background: #0284C7;
+          background: #0369A1;
           color: white;
           border: 1.5px solid #38BDF8;
           border-radius: 6px;
@@ -526,21 +535,21 @@ export class BagAndMartUI {
       card.style.cssText = CARD_STYLE;
 
       const compatHtml = evoCandidate
-        ? `<span class="stone-compat-badge" data-compat="ABLE" style="font-family: 'Space Mono', monospace; font-size: 10px; background: #059669; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ABLE → ${evoCandidate.targetSpeciesName.toUpperCase()}</span>`
-        : `<span class="stone-compat-badge" data-compat="UNABLE" style="font-family: 'Space Mono', monospace; font-size: 10px; background: #475569; color: #94A3B8; padding: 2px 6px; border-radius: 4px; font-weight: 800;">UNABLE</span>`;
+        ? `<span class="stone-compat-badge" data-compat="ABLE" style="font-family: 'Space Mono', monospace; font-size: 10px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ABLE → ${evoCandidate.targetSpeciesName.toUpperCase()}</span>`
+        : `<span class="stone-compat-badge" data-compat="UNABLE" style="font-family: 'Space Mono', monospace; font-size: 10px; background: #475569; color: #F8FAFC; padding: 2px 6px; border-radius: 4px; font-weight: 800;">UNABLE</span>`;
 
       card.innerHTML = `
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${stone.icon} ${stone.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: ${stone.isLinkStone ? '#7C3AED' : '#D97706'}; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${stone.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: ${stone.isLinkStone ? '#7C3AED' : '#B45309'}; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${stone.badgeLabel}</span>
             ${compatHtml}
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${stone.desc}</div>
         </div>
         <button class="use-stone-btn" style="
-          background: ${evoCandidate ? '#059669' : '#334155'};
+          background: ${evoCandidate ? '#047857' : '#334155'};
           color: white;
           border: 1.5px solid ${evoCandidate ? '#34D399' : '#64748B'};
           border-radius: 6px;
@@ -570,13 +579,13 @@ export class BagAndMartUI {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${med.icon} ${med.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #059669; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${med.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${med.badgeLabel}</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${med.desc}</div>
         </div>
         <button class="use-med-btn" style="
-          background: #16A34A;
+          background: #15803D;
           color: white;
           border: 1.5px solid #22C55E;
           border-radius: 6px;
@@ -603,12 +612,12 @@ export class BagAndMartUI {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #38BDF8; font-size: 14px;">📡 ITEMFINDER</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">A high-tech dowsing machine that detects hidden items within 8 paces and casts a live directional radar beam toward their location.</div>
         </div>
         <button class="use-itemfinder-btn" style="
-          background: #0284C7;
+          background: #0369A1;
           color: white;
           border: 1.5px solid #38BDF8;
           border-radius: 6px;

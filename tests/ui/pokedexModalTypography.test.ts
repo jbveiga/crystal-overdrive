@@ -499,9 +499,9 @@ describe('PokedexModalRenderer — Full Modal Typography, Contrast & Responsive 
     // 1. Unseen state: #dex-stage-status, ??? type capsule, 🔒 HABITAT ENCRYPTED, 🔒 ENCRYPTED scan pill
     rosterRows().find((r) => r.getAttribute('data-dex-id') === unseenSpecies.id)!.click();
     expect(dexModal.querySelector('#dex-stage-status')?.textContent).toBe('🔒 UNREGISTERED');
-    expect(dexModal.querySelector('#dex-scan-pill')?.textContent).toBe('🔒 ENCRYPTED');
+    expect(dexModal.querySelector('#dex-scan-pill')?.textContent).toBe('UNSEEN');
     expect(dexModal.querySelector('#dex-stage-types')?.innerHTML).toContain('???');
-    expect(dexModal.querySelector('#dex-habitat-list')?.innerHTML).toContain('HABITAT ENCRYPTED');
+    expect(dexModal.querySelector('#dex-habitat-list')?.innerHTML).toContain('AREA UNKNOWN');
     assertAllModalTextPasses(dexModal, `unseen specimen (${unseenSpecies.id})`);
 
     // 2. Caught/seen with zero wild habitats: 🧬 EVOLUTION / SPECIAL GIFT

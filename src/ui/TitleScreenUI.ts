@@ -21,6 +21,7 @@ import {
   renderSaveDataModal,
 } from './title/TitleScreenModalsAndStyles';
 import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
+import { isMenuBackKey } from './menuBackKeys';
 
 export interface TitleScreenCallbacks {
   onUnlockAudio?: () => Promise<void> | void;
@@ -200,6 +201,7 @@ export class TitleScreenUI {
       await this.callbacks.onUnlockAudio();
     }
     this.syncDOM();
+    this.focusActiveMenuButton();
   }
 
   /**
@@ -220,6 +222,11 @@ export class TitleScreenUI {
       this.overwriteCursorIndex = this.overwriteCursorIndex === 0 ? 1 : 0;
       BattleAudio.playMenuSound('CURSOR');
       this.syncDOM();
+      const targetId = this.overwriteCursorIndex === 0 ? '#overwrite-confirm-yes' : '#overwrite-confirm-no';
+      const btn = this.overwriteModalElement?.querySelector(targetId) as HTMLElement | null;
+      if (btn && typeof btn.focus === 'function') {
+        try { btn.focus(); } catch { /* ignore detached focus errors */ }
+      }
       return;
     }
 
@@ -229,6 +236,7 @@ export class TitleScreenUI {
     this.cursorIndex = validIndices[nextPos];
     BattleAudio.playMenuSound('CURSOR');
     this.syncDOM();
+    this.focusActiveMenuButton();
   }
 
   /**
@@ -356,9 +364,9 @@ export class TitleScreenUI {
 
   /**
    * Handles keyboard events (`ArrowUp`, `ArrowDown`, `KeyW`, `KeyS`, `ArrowLeft`, `ArrowRight`,
-   * `Enter`, `Space`, `KeyZ`, `Escape`, `KeyX`).
+   * `Enter`, `Space`, `KeyZ`, `Escape`, `KeyX`, `Backspace`).
    */
-  public handleKeyDown(e: { code?: string; key?: string; preventDefault?: () => void }): void {
+  public handleKeyDown(e: { code?: string; key?: string; target?: EventTarget | null; preventDefault?: () => void }): void {
     if (!this.visible) return;
 
     const code = e.code || '';
@@ -367,6 +375,32 @@ export class TitleScreenUI {
     if (!this.gateUnlocked) {
       e.preventDefault?.();
       void this.unlockGate();
+      return;
+    }
+
+    const target = e.target as { tagName?: string; type?: string; getAttribute?: (name: string) => string | null } | null | undefined;
+    const tag = (target?.tagName || '').toUpperCase();
+    const inputType = (target?.type || target?.getAttribute?.('type') || '').toLowerCase();
+    const isTypingField =
+      tag === 'TEXTAREA' ||
+      (tag === 'INPUT' &&
+        (inputType === '' ||
+          inputType === 'text' ||
+          inputType === 'search' ||
+          inputType === 'password' ||
+          inputType === 'email' ||
+          inputType === 'url' ||
+          inputType === 'tel' ||
+          inputType === 'number'));
+
+    if (this.optionsModalOpen || this.saveModalOpen) {
+      if (isMenuBackKey(e as KeyboardEvent)) {
+        if (isTypingField && (code === 'Backspace' || key === 'Backspace' || code === 'KeyX' || key === 'x' || key === 'X')) {
+          return;
+        }
+        e.preventDefault?.();
+        this.cancelModal();
+      }
       return;
     }
 
@@ -410,13 +444,7 @@ export class TitleScreenUI {
       return;
     }
 
-    if (
-      code === 'Escape' ||
-      code === 'KeyX' ||
-      key === 'Escape' ||
-      key === 'x' ||
-      key === 'X'
-    ) {
+    if (isMenuBackKey(e as KeyboardEvent)) {
       e.preventDefault?.();
       this.cancelModal();
     }
@@ -485,15 +513,14 @@ export class TitleScreenUI {
     window.addEventListener('keydown', this.boundKeyDownHandler);
   }
 
-  private syncDOM(): void {
-    if (!this.rootElement || !this.gateElement || !this.menuElement) return;
+  private handleMenuButtonFocus = (idx: number): void => {
+    if (this.cursorIndex === idx) return;
+    this.cursorIndex = idx;
+    this.renderMainMenuInPlace();
+  };
 
-    this.rootElement.style.display = this.visible ? 'flex' : 'none';
-    if (!this.visible) return;
-
-    this.gateElement.style.display = this.gateUnlocked ? 'none' : 'block';
-    this.menuElement.style.display = this.gateUnlocked ? 'flex' : 'none';
-
+  private renderMainMenuInPlace(): void {
+    if (!this.menuElement) return;
     renderMainMenu({
       menuElement: this.menuElement,
       hasSaveData: this.hasSave(),
@@ -503,7 +530,32 @@ export class TitleScreenUI {
         this.cursorIndex = idx;
         void this.confirmSelection();
       },
+      onFocusOption: this.handleMenuButtonFocus,
     });
+  }
+
+  private focusActiveMenuButton(): void {
+    if (!this.menuElement) return;
+    const ids = ['title-opt-continue', 'title-opt-new-game', 'title-opt-options', 'title-opt-save-data'];
+    const active = this.menuElement.querySelector(`#${ids[this.cursorIndex]}`) as HTMLElement | null;
+    if (active && typeof active.focus === 'function') {
+      try { active.focus(); } catch { /* ignore detached focus errors */ }
+    }
+  }
+
+  private syncDOM(): void {
+    if (!this.rootElement || !this.gateElement || !this.menuElement) return;
+
+    this.rootElement.style.display = this.visible ? 'flex' : 'none';
+    if (!this.visible) return;
+
+    this.gateElement.style.display = this.gateUnlocked ? 'none' : 'block';
+    this.menuElement.style.display = this.gateUnlocked ? 'flex' : 'none';
+
+    const anyModalOpen = this.overwriteConfirmOpen || this.optionsModalOpen || this.saveModalOpen;
+    if (!anyModalOpen || !this.menuElement.querySelector('#title-opt-new-game')) {
+      this.renderMainMenuInPlace();
+    }
 
     renderOverwriteModal({
       overwriteModalElement: this.overwriteModalElement,

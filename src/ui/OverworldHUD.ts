@@ -543,16 +543,20 @@ export class OverworldHUD {
     this.currentSpeed = speed;
     if (this.speedButton) {
       this.updateInputModeLabels();
-      const colors: Record<number, { bg: string; shadow: string }> = {
-        1: { bg: '#2563eb', shadow: '0 2px 8px rgba(37, 99, 235, 0.4)' },
-        2: { bg: '#d97706', shadow: '0 2px 8px rgba(217, 119, 6, 0.4)' },
-        3: { bg: '#dc2626', shadow: '0 2px 8px rgba(220, 38, 38, 0.4)' },
+      const colors: Record<number, { bg: string; color: string; borderColor: string; shadow: string }> = {
+        1: { bg: '#2563eb', color: '', borderColor: '', shadow: '0 2px 8px rgba(37, 99, 235, 0.4)' },
+        2: { bg: '#d97706', color: '', borderColor: '', shadow: '0 2px 8px rgba(217, 119, 6, 0.4)' },
+        3: { bg: '#dc2626', color: '', borderColor: '', shadow: '0 2px 8px rgba(220, 38, 38, 0.4)' },
       };
       const c = colors[speed] || {
-        bg: 'linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)',
-        shadow: '0 0 16px rgba(236, 72, 153, 0.65)',
+        bg: '#0f172a',
+        color: '#facc15',
+        borderColor: '#facc15',
+        shadow: '0 3px 0 0 #070B14',
       };
       this.speedButton.style.background = c.bg;
+      this.speedButton.style.color = c.color;
+      this.speedButton.style.borderColor = c.borderColor;
       this.speedButton.style.boxShadow = c.shadow;
     }
   }
@@ -600,8 +604,8 @@ export class OverworldHUD {
     return this.cutsceneModals.getActiveRadioStation();
   }
 
-  public openPokegear(): void {
-    this.cutsceneModals.openPokegear();
+  public openPokegear(options?: { onClose?: () => void }): void {
+    this.cutsceneModals.openPokegear(options);
   }
 
   public closePokegear(): void {

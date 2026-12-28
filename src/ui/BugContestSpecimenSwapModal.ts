@@ -223,7 +223,7 @@ export class BugContestSpecimenSwapModal {
               NATIONAL PARK // BUG-CATCHING CONTEST
             </div>
             <div id="bug-contest-swap-title" style="font-size: 16px; font-weight: 700; margin-top: 2px;">
-              HOLDING LIMIT REACHED: SWAP SPECIMEN?
+              SWAP POKéMON?
             </div>
           </div>
           <div style="display: flex; gap: 14px; font-size: 12px;">
@@ -237,7 +237,7 @@ export class BugContestSpecimenSwapModal {
         </div>
 
         <div style="font-size: 12px; color: #8A9DBF; line-height: 1.5;">
-          You can only keep <strong>ONE</strong> caught Pokémon at a time in the tournament. Choose whether to retain your current specimen or replace it with the new catch.
+          You can only keep <strong>ONE</strong> caught Pokémon at a time in the tournament. Choose whether to keep your current Pokémon or switch to the new catch.
         </div>
 
         <!-- Specimen Comparative Cards Grid -->
@@ -247,7 +247,7 @@ export class BugContestSpecimenSwapModal {
           gap: 16px;
         ">
           ${renderCard(
-            'Current Specimen (Retained)',
+            'Current Pokémon',
             '#FFD028',
             this.options.currentSpecimen,
             currentScore,

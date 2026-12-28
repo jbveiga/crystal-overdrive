@@ -281,7 +281,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'bug-contest-swap-modal-container',
         'bug-contest-swap-title',
-        'HOLDING LIMIT REACHED: SWAP SPECIMEN?'
+        'SWAP POKéMON?'
       );
 
       return () => {
@@ -312,7 +312,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'radio-tower-quiz-container',
         'radio-tower-quiz-title',
-        'GOLDENROD RADIO TOWER // QUIZ TERMINAL'
+        'GOLDENROD RADIO TOWER QUIZ'
       );
 
       for (const q of RADIO_TOWER_QUIZ_QUESTIONS) {
@@ -323,7 +323,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
           doc,
           'radio-tower-quiz-container',
           'radio-tower-quiz-title',
-          'GOLDENROD RADIO TOWER // QUIZ TERMINAL'
+          'GOLDENROD RADIO TOWER QUIZ'
         );
       }
 
@@ -335,7 +335,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'radio-tower-quiz-container',
         'radio-tower-quiz-title',
-        'GOLDENROD RADIO TOWER // QUIZ TERMINAL'
+        'GOLDENROD RADIO TOWER QUIZ'
       );
 
       return () => {
@@ -359,7 +359,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'radio-tower-quiz-container',
         'radio-tower-quiz-title',
-        'GOLDENROD RADIO TOWER // QUIZ TERMINAL'
+        'GOLDENROD RADIO TOWER QUIZ'
       );
       return () => {
         container.querySelector('#radio-quiz-close-btn')?.click();
@@ -456,13 +456,13 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'pokedex-modal',
         'pokedex-modal-title',
-        'PROF. OAK DIGITAL POKéDEX'
+        'POKéDEX'
       );
       expect(modal.style.display).toBe('flex');
 
       for (const filterBtnId of ['#dex-filter-johto', '#dex-filter-kanto', '#dex-filter-caught', '#dex-filter-seen', '#dex-filter-habitat', '#dex-filter-all']) {
         container.querySelector(filterBtnId)?.click();
-        assertDialogSemantics(container, doc, 'pokedex-modal', 'pokedex-modal-title', 'PROF. OAK DIGITAL POKéDEX');
+        assertDialogSemantics(container, doc, 'pokedex-modal', 'pokedex-modal-title', 'POKéDEX');
       }
 
       return () => {
@@ -507,13 +507,13 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'settings-modal',
         'settings-modal-title',
-        'SETTINGS // SYS.CONFIG'
+        'SETTINGS'
       );
       expect(modal.style.display).toBe('flex');
 
       for (const tabId of ['#settings-tab-gameplay', '#settings-tab-graphics', '#settings-tab-controls', '#settings-tab-audio']) {
         container.querySelector(tabId)?.click();
-        assertDialogSemantics(container, doc, 'settings-modal', 'settings-modal-title', 'SETTINGS // SYS.CONFIG');
+        assertDialogSemantics(container, doc, 'settings-modal', 'settings-modal-title', 'SETTINGS');
       }
 
       return () => {
@@ -533,7 +533,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'town-map-card',
         'town-map-title',
-        'JOHTO REGIONAL RADAR // POKÉGEAR MAP'
+        'POKéGEAR MAP'
       );
 
       for (const filterBtn of container.querySelectorAll('.town-map-filter-btn')) {
@@ -543,7 +543,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
           doc,
           'town-map-card',
           'town-map-title',
-          'JOHTO REGIONAL RADAR // POKÉGEAR MAP'
+          'POKéGEAR MAP'
         );
       }
 
@@ -567,7 +567,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         doc,
         'town-map-card',
         'town-map-title',
-        'JOHTO REGIONAL RADAR // POKÉGEAR MAP'
+        'POKéGEAR MAP'
       );
       return () => {
         container.querySelector('#town-map-close-btn')?.click();

@@ -543,11 +543,11 @@ export function renderShrinkWarpStage({
         border-radius: 999px;
         font-size: 15px;
         font-weight: 900;
-        background: linear-gradient(135deg, #0284c7, #7c3aed);
-        color: #ffffff;
-        border: 2px solid #bae6fd;
+        background: #0f172a;
+        color: #facc15;
+        border: 2px solid #facc15;
         cursor: pointer;
-        box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+        box-shadow: 0 3px 0 0 #070B14;
       ">⚡ ENTER NEW BARK TOWN ⚡</button>
     </div>
   `;

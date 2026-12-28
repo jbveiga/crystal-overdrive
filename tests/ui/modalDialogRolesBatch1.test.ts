@@ -154,12 +154,12 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'party-management-modal',
     titleId: 'party-management-title',
-    expectedName: 'DEPLOYABLE SQUAD',
+    expectedName: 'POKéMON',
     openAndCheck: (doc, container) => {
       const party = [PokemonFactory.create('cyndaquil', 5), PokemonFactory.create('pidgey', 4)];
       const ui = new PartyManagementUI('modal-container', party);
       ui.open();
-      assertDialogSemantics(container, doc, 'party-management-modal', 'party-management-title', 'DEPLOYABLE SQUAD');
+      assertDialogSemantics(container, doc, 'party-management-modal', 'party-management-title', 'POKéMON');
       return () => {
         container.querySelector('#close-party-modal-btn')?.click();
         expect(ui.isOpen()).toBe(false);
@@ -171,14 +171,14 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'party-management-modal',
     titleId: 'party-management-title',
-    expectedName: 'DEPLOYABLE SQUAD',
+    expectedName: 'POKéMON',
     openAndCheck: (doc, container) => {
       const party = [PokemonFactory.create('totodile', 6)];
       const ui = new PartyManagementUI('modal-container', party);
       ui.open();
       container.querySelector('.party-slot-card')?.click();
       container.querySelector('.party-action-summary-btn')?.click();
-      assertDialogSemantics(container, doc, 'party-management-modal', 'party-management-title', 'DEPLOYABLE SQUAD');
+      assertDialogSemantics(container, doc, 'party-management-modal', 'party-management-title', 'POKéMON');
       return () => {
         container.querySelector('#close-party-modal-btn')?.click();
         expect(ui.isOpen()).toBe(false);
@@ -190,11 +190,11 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'party-management-modal',
     titleId: 'party-management-title',
-    expectedName: 'DEPLOYABLE SQUAD',
+    expectedName: 'POKéMON',
     openAndCheck: (doc, container) => {
       const ui = new PartyManagementUI('modal-container', []);
       ui.open();
-      assertDialogSemantics(container, doc, 'party-management-modal', 'party-management-title', 'DEPLOYABLE SQUAD');
+      assertDialogSemantics(container, doc, 'party-management-modal', 'party-management-title', 'POKéMON');
       return () => {
         container.querySelector('#close-party-modal-btn')?.click();
         expect(ui.isOpen()).toBe(false);
@@ -206,18 +206,18 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'bag-modal',
     titleId: 'bag-modal-title',
-    expectedName: 'POKéMON BAG',
+    expectedName: 'BAG',
     openAndCheck: (doc, container) => {
       const party = [PokemonFactory.create('chikorita', 5)];
       const ui = new BagAndMartUI('modal-container', createInventory(), party);
       ui.open('ITEMS');
-      assertDialogSemantics(container, doc, 'bag-modal', 'bag-modal-title', 'POKéMON BAG');
+      assertDialogSemantics(container, doc, 'bag-modal', 'bag-modal-title', 'BAG');
 
       container.querySelector('#tab-tms')?.click();
-      assertDialogSemantics(container, doc, 'bag-modal', 'bag-modal-title', 'POKéMON BAG');
+      assertDialogSemantics(container, doc, 'bag-modal', 'bag-modal-title', 'BAG');
 
       container.querySelector('#tab-balls')?.click();
-      assertDialogSemantics(container, doc, 'bag-modal', 'bag-modal-title', 'POKéMON BAG');
+      assertDialogSemantics(container, doc, 'bag-modal', 'bag-modal-title', 'BAG');
 
       return () => {
         container.querySelector('#close-bag-modal-btn')?.click();
@@ -247,16 +247,16 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'box-management-card',
     titleId: 'box-management-title',
-    expectedName: "BILL'S PC // POKÉMON STORAGE MATRIX",
+    expectedName: "BILL'S PC",
     openAndCheck: (doc, container) => {
       const party = [PokemonFactory.create('cyndaquil', 5)];
       const boxManager = new BoxManager();
       const ui = new BoxManagementUI('modal-container');
       ui.open(party, boxManager);
-      assertDialogSemantics(container, doc, 'box-management-card', 'box-management-title', "BILL'S PC // POKÉMON STORAGE MATRIX");
+      assertDialogSemantics(container, doc, 'box-management-card', 'box-management-title', "BILL'S PC");
 
       container.querySelector('#box-next-btn')?.click();
-      assertDialogSemantics(container, doc, 'box-management-card', 'box-management-title', "BILL'S PC // POKÉMON STORAGE MATRIX");
+      assertDialogSemantics(container, doc, 'box-management-card', 'box-management-title', "BILL'S PC");
 
       return () => {
         container.querySelector('#box-close-btn')?.click();
@@ -269,14 +269,14 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'box-management-card',
     titleId: 'box-management-title',
-    expectedName: "BILL'S PC // POKÉMON STORAGE MATRIX",
+    expectedName: "BILL'S PC",
     openAndCheck: (doc, container) => {
       const party = [PokemonFactory.create('cyndaquil', 5)];
       const boxManager = new BoxManager();
       const ui = new BoxManagementUI('modal-container');
       ui.open(party, boxManager);
       container.querySelector('#mobile-tab-party')?.click();
-      assertDialogSemantics(container, doc, 'box-management-card', 'box-management-title', "BILL'S PC // POKÉMON STORAGE MATRIX");
+      assertDialogSemantics(container, doc, 'box-management-card', 'box-management-title', "BILL'S PC");
       return () => {
         container.querySelector('#box-close-btn')?.click();
         expect(ui.isOpen()).toBe(false);
@@ -288,7 +288,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'overworld-hud-container',
     dialogId: 'daycare-modal-container',
     titleId: 'daycare-modal-title',
-    expectedName: 'DAY-CARE NURSERY',
+    expectedName: 'DAY-CARE',
     openAndCheck: (doc, container) => {
       const manager = new DayCareManager();
       const party = [PokemonFactory.create('cyndaquil', 5), PokemonFactory.create('sentret', 3)];
@@ -304,10 +304,10 @@ const VARIANT_CASES: ModalVariantCase[] = [
         getPlayerMoney: () => 2500,
         getPlayerParty: () => party,
       });
-      assertDialogSemantics(container, doc, 'daycare-modal-container', 'daycare-modal-title', 'DAY-CARE NURSERY');
+      assertDialogSemantics(container, doc, 'daycare-modal-container', 'daycare-modal-title', 'DAY-CARE');
 
       container.querySelector('#daycare-deposit-slot-0-btn')?.click();
-      assertDialogSemantics(container, doc, 'daycare-modal-container', 'daycare-modal-title', 'DAY-CARE NURSERY');
+      assertDialogSemantics(container, doc, 'daycare-modal-container', 'daycare-modal-title', 'DAY-CARE');
 
       return () => {
         container.querySelector('#daycare-close-btn')?.click();
@@ -321,7 +321,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'overworld-hud-container',
     dialogId: 'daycare-modal-container',
     titleId: 'daycare-modal-title',
-    expectedName: 'DAY-CARE NURSERY',
+    expectedName: 'DAY-CARE',
     openAndCheck: (doc, container) => {
       const win = globalThis.window as { innerWidth?: number };
       const prevWidth = win.innerWidth;
@@ -336,7 +336,7 @@ const VARIANT_CASES: ModalVariantCase[] = [
         getPlayerMoney: () => 500,
         getPlayerParty: () => [PokemonFactory.create('pidgey', 4)],
       });
-      assertDialogSemantics(container, doc, 'daycare-modal-container', 'daycare-modal-title', 'DAY-CARE NURSERY');
+      assertDialogSemantics(container, doc, 'daycare-modal-container', 'daycare-modal-title', 'DAY-CARE');
       return () => {
         container.querySelector('#daycare-close-btn')?.click();
         win.innerWidth = prevWidth;
@@ -384,16 +384,16 @@ const VARIANT_CASES: ModalVariantCase[] = [
     containerId: 'modal-container',
     dialogId: 'mission-log-card',
     titleId: 'mission-log-title',
-    expectedName: 'MISSION LOG // PROTOCOL ARCHIVE',
+    expectedName: 'MISSION LOG',
     openAndCheck: (doc, container) => {
       const missionManager = new MissionManager();
       const ui = new MissionLogUI('modal-container', missionManager);
       ui.open('ALL');
-      assertDialogSemantics(container, doc, 'mission-log-card', 'mission-log-title', 'MISSION LOG // PROTOCOL ARCHIVE');
+      assertDialogSemantics(container, doc, 'mission-log-card', 'mission-log-title', 'MISSION LOG');
 
       for (const tabId of ['#mission-tab-main', '#mission-tab-side', '#mission-tab-completed']) {
         container.querySelector(tabId)?.click();
-        assertDialogSemantics(container, doc, 'mission-log-card', 'mission-log-title', 'MISSION LOG // PROTOCOL ARCHIVE');
+        assertDialogSemantics(container, doc, 'mission-log-card', 'mission-log-title', 'MISSION LOG');
       }
 
       return () => {

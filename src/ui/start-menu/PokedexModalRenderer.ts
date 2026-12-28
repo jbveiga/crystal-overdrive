@@ -59,7 +59,8 @@ export class PokedexModalRenderer {
     private stateProvider: StartMenuStateProvider,
     private callbacks: StartMenuCallbacks,
     private hideMenuOnly: () => void,
-    private closeAll: () => void
+    private closeAll: () => void,
+    private onClose?: () => void
   ) {}
 
   private filterAndSortDexList(
@@ -141,8 +142,7 @@ export class PokedexModalRenderer {
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
           <div style="min-width: 0;">
-            <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px;">DEXSPHERE OS // KANTO-JOHTO ARCHIVE</div>
-            <h2 id="pokedex-modal-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">📕 PROF. OAK DIGITAL POKéDEX</h2>
+            <h2 id="pokedex-modal-title" style="font-family: 'Space Mono', monospace; margin: 0; font-size: 20px; font-weight: 900; color: #F6F8F3; letter-spacing: -0.5px;">POKéDEX</h2>
           </div>
         </div>
 
@@ -195,7 +195,7 @@ export class PokedexModalRenderer {
         <!-- Left: Specimen Roster Column -->
         <div id="dex-roster-column" style="flex: 0 0 310px; max-width: 330px; min-width: 0; display: flex; flex-direction: column; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 8px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; box-sizing: border-box;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-            <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">SPECIMEN ROSTER</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">POKéMON LIST</span>
             <span id="dex-roster-count" style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; background: #080E1D; padding: 2px 6px; border-radius: 4px; white-space: nowrap;">251</span>
           </div>
           <div id="dex-roster-list" class="neo-kanto-scrollbar" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px;"></div>
@@ -203,10 +203,7 @@ export class PokedexModalRenderer {
 
         <!-- Center: Holographic Stage Bay -->
         <div id="dex-stage-column" style="flex: 1.1; min-width: 0; display: flex; flex-direction: column; gap: 10px; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 12px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; overflow-y: auto; box-sizing: border-box;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028;">HOLOGRAPHIC SPECIMEN BAY</span>
-            </div>
+          <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap;">
             <div style="display: flex; gap: 6px;">
               <button id="dex-prev-btn" class="neo-kanto-tactile-btn" style="${S.stageNavBtn}">◀ PREV</button>
               <button id="dex-next-btn" class="neo-kanto-tactile-btn" style="${S.stageNavBtn}">NEXT ▶</button>
@@ -218,7 +215,7 @@ export class PokedexModalRenderer {
             <div style="position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(42, 117, 211, 0.22) 0%, rgba(8, 14, 29, 0.95) 70%);"></div>
             <div style="position: absolute; bottom: 20px; width: 140px; height: 26px; border-radius: 50%; background: rgba(255, 208, 40, 0.15); box-shadow: 0 0 16px rgba(255, 208, 40, 0.45); transform: rotateX(60deg);"></div>
             <span id="dex-gen-pill" style="position: absolute; top: 8px; left: 8px; background: #141E33; border: 1px solid #22324F; color: #94A3B8; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap;">GEN II</span>
-            <span id="dex-scan-pill" style="position: absolute; top: 8px; right: 8px; background: #141E33; border: 1px solid #22324F; color: #FFD028; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap;">SCAN: 100%</span>
+            <span id="dex-scan-pill" style="position: absolute; top: 8px; right: 8px; background: #141E33; border: 1px solid #22324F; color: #FFD028; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap;">CAUGHT</span>
 
             <img
               id="dex-stage-sprite"
@@ -244,7 +241,7 @@ export class PokedexModalRenderer {
         <!-- Right: Biometric Telemetry & Base Stats Column -->
         <div id="dex-telemetry-column" style="flex: 0 0 290px; max-width: 310px; min-width: 0; display: flex; flex-direction: column; gap: 8px; background: #141E33; border: 1px solid #22324F; border-radius: 8px; padding: 12px; box-shadow: 0 4px 0 0 #070B14; min-height: 0; overflow-y: auto; box-sizing: border-box;">
           <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px;">
-            BIOMETRIC TELEMETRY
+            STATS
           </div>
 
           <!-- Vitals Bento -->
@@ -343,6 +340,7 @@ export class PokedexModalRenderer {
     // Hook Close Button
     this.pokedexModal.querySelector('#close-pokedex-btn')?.addEventListener('click', () => {
       BattleAudio.playMenuSound('CANCEL');
+      this.onClose?.();
       this.pokedexModal.style.display = 'none';
       this.menuPanel.style.display = 'flex';
     });
@@ -456,7 +454,7 @@ export class PokedexModalRenderer {
     if (list.length === 0) {
       rosterList.innerHTML = `
         <div style="background: #080E1D; border: 1px dashed #22324F; border-radius: 6px; padding: 16px; text-align: center; color: #94A3B8; font-family: 'Space Mono', monospace; font-size: 11px;">
-          NO SPECIMENS MATCH QUERY
+          0 POKéMON found
         </div>
       `;
       return;
@@ -563,7 +561,7 @@ export class PokedexModalRenderer {
 
     const scanPill = this.pokedexModal.querySelector('#dex-scan-pill') as HTMLElement | null;
     if (scanPill) {
-      scanPill.textContent = isCaught ? '🔴 CAUGHT // 100%' : isSeen ? '👁️ OBSERVED' : '🔒 ENCRYPTED';
+      scanPill.textContent = isCaught ? 'CAUGHT' : isSeen ? 'SEEN' : 'UNSEEN';
       scanPill.style.color = isCaught ? '#4ADE80' : isSeen ? '#38BDF8' : '#94A3B8';
     }
 
@@ -631,7 +629,7 @@ export class PokedexModalRenderer {
     if (loreEl) {
       loreEl.textContent = isCaught || isSeen
         ? sp.lore
-        : 'Undiscovered specimen. Telemetry encrypted. Encounter in wild habitats or defeat in trainer battles to catalog telemetry in DexSphere OS.';
+        : 'Area unknown. Meet or catch this POKéMON to record its data.';
     }
 
     // Update Regional Habitat Tracker
@@ -643,7 +641,7 @@ export class PokedexModalRenderer {
         habitatCountEl.textContent = isSeen ? `${habitats.length} ZONES` : 'UNKNOWN';
       }
       if (!isSeen) {
-        habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">🔒 HABITAT ENCRYPTED</span>`;
+        habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">AREA UNKNOWN</span>`;
       } else if (habitats.length === 0) {
         habitatListEl.innerHTML = `<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">🧬 EVOLUTION / SPECIAL GIFT</span>`;
       } else {

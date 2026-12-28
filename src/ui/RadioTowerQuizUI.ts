@@ -255,7 +255,7 @@ export class RadioTowerQuizUI {
     freqHeader.innerHTML = `
       <div>
         <div id="radio-tower-quiz-title" style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
-          📻 GOLDENROD RADIO TOWER // QUIZ TERMINAL
+          GOLDENROD RADIO TOWER QUIZ
         </div>
         <div style="font-size: 11px; color: #8A9DBF; margin-top: 2px;">
           100.5 MHz [MUSIC] • 102.3 MHz [OAK TALK] • 105.7 MHz [PASSWORD]

@@ -33,6 +33,8 @@ import {
   createStartMenuModalElements,
   buildStartMenuDrawerShellHtml,
 } from './start-menu/StartMenuDomSetup';
+import { isMenuBackKey } from './menuBackKeys';
+import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
 // Re-export for 100% backward compatibility
 export { JOHTO_DEX_SPECIES, type DexSpeciesData };
 export { JOHTO_BADGES };
@@ -122,6 +124,8 @@ export class StartMenuUI {
   // Sub-modal delegated renderers
   private pokedexRenderer!: PokedexModalRenderer;
   private trainerCardAndSaveRenderer!: TrainerCardAndSaveRenderer;
+  private pokedexFocusTrap: DialogFocusTrap | null = null;
+  private settingsFocusTrap: DialogFocusTrap | null = null;
 
   constructor(
     containerId: string = 'modal-container',
@@ -275,7 +279,28 @@ export class StartMenuUI {
     }
   }
 
+  /** Reopens the Start Menu drawer with the previously selected cursor entry highlighted. */
+  public reopenMenu(): void {
+    this.closeModalsOnly();
+    this.renderMenuDrawer();
+    this.menuPanel.style.display = 'flex';
+  }
+
+  /** Returns the real list of start menu item IDs for tests and routing. */
+  public getMenuItemIds(): string[] {
+    return this.menuItems.map((item) => item.id);
+  }
+
+  /** Returns the currently selected cursor index. */
+  public getCursorIndex(): number {
+    return this.cursorIndex;
+  }
+
   private closeModalsOnly(): void {
+    this.pokedexFocusTrap?.release();
+    this.pokedexFocusTrap = null;
+    this.settingsFocusTrap?.release();
+    this.settingsFocusTrap = null;
     if (this.pokedexModal) this.pokedexModal.style.display = 'none';
     if (this.trainerCardModal) this.trainerCardModal.style.display = 'none';
     if (this.contestLeaderboardModal) this.contestLeaderboardModal.style.display = 'none';
@@ -307,7 +332,7 @@ export class StartMenuUI {
 
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.isOpen()) return false;
-    const isEsc = e.code === 'Escape' || e.key === 'Escape';
+    const isBack = isMenuBackKey(e);
 
     if (this.pokedexModal.style.display === 'flex') {
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
@@ -315,9 +340,11 @@ export class StartMenuUI {
       if (isInput && e.code !== 'Escape') {
         if (e.key !== 'Escape') return false;
       }
-      if (isEsc || e.code === 'KeyZ') {
+      if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
+        this.pokedexFocusTrap?.release();
+        this.pokedexFocusTrap = null;
         this.pokedexModal.style.display = 'none';
         this.menuPanel.style.display = 'flex';
         return true;
@@ -326,7 +353,7 @@ export class StartMenuUI {
     }
 
     if (this.trainerCardModal.style.display === 'flex') {
-      if (isEsc || e.code === 'KeyZ') {
+      if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
         this.trainerCardModal.style.display = 'none';
@@ -344,7 +371,7 @@ export class StartMenuUI {
     }
 
     if (this.contestLeaderboardModal.style.display === 'flex') {
-      if (isEsc || e.code === 'KeyZ') {
+      if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
         this.trainerCardAndSaveRenderer.closeBugContestLeaderboard();
         return true;
@@ -353,7 +380,7 @@ export class StartMenuUI {
     }
 
     if (this.saveConfirmModal.style.display === 'flex') {
-      if (isEsc) {
+      if (isBack) {
         e.preventDefault();
         this.trainerCardAndSaveRenderer.closeSaveConfirm();
         return true;
@@ -362,9 +389,11 @@ export class StartMenuUI {
     }
 
     if (this.settingsModal.style.display === 'flex') {
-      if (isEsc || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
+      if (isBack || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
         e.preventDefault();
         BattleAudio.playMenuSound('CANCEL');
+        this.settingsFocusTrap?.release();
+        this.settingsFocusTrap = null;
         this.settingsModal.style.display = 'none';
         this.menuPanel.style.display = 'flex';
         return true;
@@ -396,7 +425,7 @@ export class StartMenuUI {
       if (chosen) chosen.action();
       return true;
     }
-    if (isEsc) {
+    if (isBack) {
       e.preventDefault();
       BattleAudio.playMenuSound('CANCEL');
       this.closeAll();
@@ -492,7 +521,11 @@ export class StartMenuUI {
       this.stateProvider,
       this.callbacks,
       () => this.hideMenuOnly(),
-      () => this.closeAll()
+      () => this.closeAll(),
+      () => {
+        this.pokedexFocusTrap?.release();
+        this.pokedexFocusTrap = null;
+      }
     );
 
     this.trainerCardAndSaveRenderer = new TrainerCardAndSaveRenderer(
@@ -588,6 +621,8 @@ export class StartMenuUI {
   // Delegated Sub-Modal Actions
   public openPokedex(): void {
     this.pokedexRenderer.openPokedex();
+    this.pokedexFocusTrap?.release({ restoreFocus: false });
+    this.pokedexFocusTrap = trapDialogFocus(this.pokedexModal);
   }
 
   public openTrainerCard(): void {
@@ -608,6 +643,8 @@ export class StartMenuUI {
     this.menuPanel.style.display = 'none';
     this.settingsModal.style.display = 'flex';
     this.renderSettingsContent();
+    this.settingsFocusTrap?.release({ restoreFocus: false });
+    this.settingsFocusTrap = trapDialogFocus(this.settingsModal);
   }
 
   private renderSettingsContent(): void {
@@ -628,6 +665,10 @@ export class StartMenuUI {
         this.activeSettingsTab = tab;
       },
       reRenderSettingsContent: () => this.renderSettingsContent(),
+      onClose: () => {
+        this.settingsFocusTrap?.release();
+        this.settingsFocusTrap = null;
+      },
     });
   }
 }

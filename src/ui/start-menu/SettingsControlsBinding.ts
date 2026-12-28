@@ -44,6 +44,7 @@ export function bindSettingsEventListeners(params: {
   getActiveSettingsTab: () => 'AUDIO' | 'GAMEPLAY' | 'GRAPHICS' | 'CONTROLS';
   setActiveSettingsTab: (tab: 'AUDIO' | 'GAMEPLAY' | 'GRAPHICS' | 'CONTROLS') => void;
   reRenderSettingsContent: () => void;
+  onClose?: () => void;
 }): void {
   const {
     settingsModal,
@@ -416,6 +417,7 @@ export function bindSettingsEventListeners(params: {
 
     const closeHandler = () => {
       BattleAudio.playMenuSound('CANCEL');
+      params.onClose?.();
       settingsModal.style.display = 'none';
       menuPanel.style.display = 'flex';
     };

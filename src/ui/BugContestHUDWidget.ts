@@ -53,7 +53,7 @@ export class BugContestHUDWidget {
 
     const specimenLabel = specimen
       ? `<span style="color: #48C774; font-weight: 700;">${(specimen.nickname || specimen.speciesId).toUpperCase()} LV.${specimen.level}</span>`
-      : `<span style="color: #8A9DBF;">NO SPECIMEN</span>`;
+      : `<span style="color: #8A9DBF;">NONE</span>`;
 
     const ballColor = balls <= 3 ? '#EE4238' : '#FFD028';
     const timerColor = timeSec <= 120 ? '#EE4238' : '#F6F8F3';
@@ -74,7 +74,7 @@ export class BugContestHUDWidget {
       <div style="width: 1px; height: 16px; background: #2A3A5E;"></div>
 
       <div style="display: flex; align-items: center; gap: 6px; font-size: 11px;">
-        <span style="color: #8A9DBF;">SPECIMEN:</span>
+        <span style="color: #8A9DBF;">POKéMON:</span>
         ${specimenLabel}
       </div>
     `;

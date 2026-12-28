@@ -178,8 +178,8 @@ export class DayCareModalUI {
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 20px;">🏡</span>
         <div>
-          <div id="daycare-modal-title" style="font-weight: 700; font-size: ${isMobile ? '14px' : '16px'}; letter-spacing: 0.08em; color: #F6F8F3;">DAY-CARE NURSERY</div>
-          <div style="font-size: 11px; color: #8A9DBF; font-family: 'Plus Jakarta Sans', sans-serif;">ROUTE 34 // BREEDING MATRIX</div>
+          <div id="daycare-modal-title" style="font-weight: 700; font-size: ${isMobile ? '14px' : '16px'}; letter-spacing: 0.08em; color: #F6F8F3;">DAY-CARE</div>
+          <div style="font-size: 11px; color: #8A9DBF; font-family: 'Plus Jakarta Sans', sans-serif;">ROUTE 34</div>
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 12px;">
@@ -298,7 +298,7 @@ export class DayCareModalUI {
       compatBox.innerHTML = `
         <span style="font-size: 20px; animation: bioHeartPulse 1.5s infinite ease-in-out;">${heartIcon}</span>
         <div style="flex: 1;">
-          <div style="font-size: 10px; color: #8A9DBF; font-weight: 700; letter-spacing: 0.05em;">COMPATIBILITY TELEMETRY (TIER ${compat.tier})</div>
+          <div style="font-size: 10px; color: #8A9DBF; font-weight: 700; letter-spacing: 0.05em;">COMPATIBILITY (TIER ${compat.tier})</div>
           <div style="font-size: 13px; font-weight: 700; color: ${compat.color}; font-family: 'Plus Jakarta Sans', sans-serif;">
             "${compat.message}"
           </div>

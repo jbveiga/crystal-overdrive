@@ -384,7 +384,7 @@ const BATCH_4_VARIANTS: Batch4Variant[] = [
   {
     id: 'save-confirm-modal',
     titleId: 'save-confirm-title',
-    expectedNameContains: 'MEMORY CARD // SAVE CONSOLE',
+    expectedNameContains: 'SAVE',
     run: (doc, keyListeners) => {
       const startMenu = createStartMenu();
       startMenu.open();
@@ -401,7 +401,7 @@ const BATCH_4_VARIANTS: Batch4Variant[] = [
         doc,
         keyListeners,
         'save-confirm-title',
-        'MEMORY CARD // SAVE CONSOLE'
+        'SAVE'
       );
 
       modal.querySelector('#confirm-save-no-btn')!.click();

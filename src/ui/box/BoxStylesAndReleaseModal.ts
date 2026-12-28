@@ -14,23 +14,25 @@ import { trapDialogFocus, type DialogFocusTrap } from '../dialogFocus';
 
 export const TYPE_COLORS: Record<string, string> = {
   normal: '#8A9BA8',
-  fire: '#EE4238',
-  water: '#2A75D3',
+  fire: '#C82820',
+  water: '#1E5AA8',
   grass: '#48C774',
   electric: '#FFD028',
   ice: '#06b6d4',
   fighting: '#c2410c',
-  poison: '#9B51E0',
+  poison: '#7E3BB8',
   ground: '#d97706',
-  flying: '#6366f1',
+  flying: '#4F46E5',
   psychic: '#ec4899',
   bug: '#84cc16',
-  rock: '#78716c',
-  ghost: '#9B51E0',
+  rock: '#5E5854',
+  ghost: '#7E3BB8',
   dragon: '#5E5CE6',
   steel: '#8A9BA8',
   dark: '#334155',
 };
+
+const DARK_TEXT_TYPES = new Set(['normal', 'grass', 'electric', 'ice', 'ground', 'psychic', 'bug', 'steel']);
 
 export type BoxSelectedSlot = {
   type: 'box' | 'party';
@@ -114,7 +116,7 @@ export function injectBoxNeoKantoStyles(): void {
     .nk-btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 0 #B28F15 !important; }
 
     .nk-btn-danger {
-      background: #EE4238 !important; color: #F6F8F3 !important; border: 1px solid #EE4238 !important;
+      background: #C82820 !important; color: #F6F8F3 !important; border: 1px solid #EE4238 !important;
       box-shadow: 0 4px 0 0 #9C241D !important;
     }
     .nk-btn-danger:hover { background: #FF5A50 !important; border-color: #FF5A50 !important; }
@@ -170,6 +172,8 @@ export function injectBoxNeoKantoStyles(): void {
       #storage-box-section.nk-mobile-hidden { display: none !important; }
       #party-section { display: flex !important; flex-direction: column !important; }
       #party-section.nk-mobile-hidden { display: none !important; }
+      .nk-pc-linked { display: none !important; }
+      #box-close-btn { min-height: 44px !important; }
       .box-slot { min-height: 52px !important; }
       .party-slot { min-height: 48px !important; }
       #inspector-section { flex-direction: column !important; height: auto !important; min-height: 120px !important; }
@@ -310,8 +314,11 @@ export function renderStorageGrid(
         !isMovingSource &&
         selectedSlot?.type === 'box' &&
         selectedSlot.slotIndex === idx;
+      const slotLabel = pkmn
+        ? `Box slot ${idx + 1}: ${pkmn.isEgg ? 'Egg' : pkmn.nickname || pkmn.speciesId.toUpperCase()}, Level ${pkmn.level}`
+        : `Box slot ${idx + 1}: empty`;
       return `
-        <div class="box-slot nk-slot ${isSelected ? 'selected' : ''} ${isMovingSource ? 'moving-source' : ''}" data-slot="${idx}" style="
+        <div role="button" tabindex="0" aria-label="${slotLabel}" class="box-slot nk-slot ${isSelected ? 'selected' : ''} ${isMovingSource ? 'moving-source' : ''}" data-slot="${idx}" style="
           background: ${
             isMovingSource
               ? 'rgba(255, 208, 40, 0.25)'
@@ -348,7 +355,7 @@ export function renderStorageGrid(
                 Lv.${pkmn.level}
               </div>
             `
-              : `<span style="color: #4E5D6C; font-family: 'Space Mono', monospace; font-size: 13px;">+</span>`
+              : `<span style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 13px;">+</span>`
           }
         </div>
       `;
@@ -376,8 +383,11 @@ export function renderPartyList(
         !isMovingSource &&
         selectedSlot?.type === 'party' &&
         selectedSlot.slotIndex === idx;
+      const partySlotLabel = pkmn
+        ? `Party slot ${idx + 1}: ${pkmn.isEgg ? 'Egg' : pkmn.nickname || pkmn.speciesId.toUpperCase()}, Level ${pkmn.level}`
+        : `Party slot ${idx + 1}: empty`;
       return `
-        <div class="party-slot nk-slot ${isSelected ? 'selected' : ''} ${isMovingSource ? 'moving-source' : ''}" data-slot="${idx}" style="
+        <div role="button" tabindex="0" aria-label="${partySlotLabel}" class="party-slot nk-slot ${isSelected ? 'selected' : ''} ${isMovingSource ? 'moving-source' : ''}" data-slot="${idx}" style="
           background: ${
             isMovingSource
               ? 'rgba(255, 208, 40, 0.25)'
@@ -437,8 +447,8 @@ export function renderPartyList(
               </div>
             `
               : `
-              <div style="color: #4E5D6C; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; width: 100%; text-align: center;">
-                [ EMPTY PARTY SLOT ]
+              <div style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; width: 100%; text-align: center;">
+                EMPTY
               </div>
             `
           }
@@ -455,7 +465,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
   if (!selectedPkmn) {
     return `
       <div style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; flex: 1;">
-        Select a Pokémon to inspect telemetry or execute swap.
+        Select a POKéMON to inspect stats or swap.
       </div>
     `;
   }
@@ -478,13 +488,17 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
         <div style="display: flex; gap: 4px;">
           ${selectedPkmn.types
             .map(
-              (t) => `
+              (t) => {
+                const key = t.toLowerCase();
+                const textColor = DARK_TEXT_TYPES.has(key) ? '#0D1322' : '#F6F8F3';
+                return `
               <span style="
                 font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700;
-                color: #F6F8F3; background: ${TYPE_COLORS[t.toLowerCase()] || '#8A9BA8'};
+                color: ${textColor}; background: ${TYPE_COLORS[key] || '#8A9BA8'};
                 border-radius: 3px; padding: 1px 5px; text-transform: uppercase;
               ">${t}</span>
-            `
+            `;
+              }
             )
             .join('')}
         </div>
@@ -502,7 +516,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
         <span>SPE: <strong style="color: #F6F8F3;">${selectedPkmn.stats.speed}</strong></span>
       </div>
 
-      <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #4E5D6C; margin-top: 3px;">
+      <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #8A9BA8; margin-top: 3px;">
         MOVES: <span style="color: #8A9BA8;">${selectedPkmn.moves.map((m) => m.moveId.toUpperCase()).join(', ')}</span>
       </div>
     </div>

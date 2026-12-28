@@ -93,16 +93,13 @@ export class TrainerCardAndSaveRenderer {
     const cLbl = 'font-family:\'Space Mono\',monospace;font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.5px;';
 
     this.trainerCardModal.innerHTML = `
-      <!-- Top System Telemetry Bar -->
+      <!-- Top Bar -->
       <div style="${S.flexBetween} border-bottom: 2px solid #22324F; padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #FFD028; box-shadow: 0 0 8px #FFD028;"></span>
-          <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 0.8px;">REGISTRATION ACTIVE // INDIGO NETWORK VERIFIED</span>
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">CHIP: <span style="color: #38BDF8;">SILPH-NFC-v9</span></span>
-          <span style="background: #141E33; border: 1px solid #2A75D3; color: #38BDF8; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px;">LVL-4 ENCRYPTED</span>
           <button id="close-trainer-card-btn" class="neo-kanto-tactile-btn" style="${S.backBtn}">← BACK TO MENU</button>
         </div>
       </div>
@@ -141,7 +138,7 @@ export class TrainerCardAndSaveRenderer {
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 600; color: #38BDF8;">JOHTO LEAGUE CHALLENGER</div>
               </div>
               <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 4px 8px; text-align: right;">
-                <div style="font-family: 'Space Mono', monospace; font-size: 8px; color: #94A3B8;">PASSPORT NO.</div>
+                <div style="font-family: 'Space Mono', monospace; font-size: 8px; color: #94A3B8;">ID NO.</div>
                 <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028;">IDNo. 25199</div>
               </div>
             </div>
@@ -149,19 +146,19 @@ export class TrainerCardAndSaveRenderer {
             <!-- Vitals 2x2 Grid -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
               <div style="${cBg}">
-                <div style="${cLbl}">MONEY ACCOUNTS</div>
+                <div style="${cLbl}">MONEY</div>
                 <div style="font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 900; color: #FFD028; margin-top: 2px;">$${money.toLocaleString()}</div>
               </div>
               <div style="${cBg}">
-                <div style="${cLbl}">SYSTEM TIME</div>
+                <div style="${cLbl}">PLAY TIME</div>
                 <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 800; color: #38BDF8; margin-top: 2px;">⏱️ ${playTime}</div>
               </div>
               <div style="${cBg}">
-                <div style="${cLbl}">POKéDEX TELEMETRY</div>
+                <div style="${cLbl}">POKéDEX</div>
                 <div style="font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 800; color: #4ADE80; margin-top: 2px;">📕 ${caughtCount} OWN / ${seenCount} SEEN</div>
               </div>
               <div style="${cBg}">
-                <div style="${cLbl}">REGISTERED GEAR</div>
+                <div style="${cLbl}">KEY ITEMS</div>
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700; color: #F6F8F3; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${
                   keyItems.length > 0 ? keyItems.join(', ') : 'POKéGEAR'
                 }</div>
@@ -426,7 +423,7 @@ export class TrainerCardAndSaveRenderer {
       <div style="${S.flexBetween} border-bottom: 1.5px solid #22324F; padding-bottom: 10px;">
         <div style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #38bdf8; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;">
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8;"></span>
-          <span id="save-confirm-title">💾 MEMORY CARD // SAVE CONSOLE</span>
+          <span id="save-confirm-title">SAVE</span>
         </div>
         <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #4ADE80; background: #080E1D; border: 1px solid #22324F; padding: 2px 6px; border-radius: 4px;">SLOT 1</span>
       </div>

@@ -20,6 +20,7 @@ import {
   renderTacticalNodes,
   renderInspectorCard,
 } from './town-map/TownMapStylesAndInspectorRenderer';
+import { isMenuBackKey } from './menuBackKeys';
 
 export interface TownMapResponsiveMetrics {
   viewportWidth: number;
@@ -39,7 +40,7 @@ export interface TownMapUIOptions {
   onFly?: (landmark: TownMapLandmark) => void;
   /** Whether the Pokégear has its Radio Card, and the way to the radio. */
   hasRadio?: () => boolean;
-  onOpenRadio?: () => void;
+  onOpenRadio?: (onClose?: () => void) => void;
 }
 
 /**
@@ -59,6 +60,7 @@ export class TownMapUI {
   private activeRoamers: RoamerState[] = [];
   private activeFilter: TownMapFilter = 'ALL';
   private options: TownMapUIOptions;
+  private onCloseReturn: (() => void) | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(options: TownMapUIOptions = {}) {
@@ -99,8 +101,10 @@ export class TownMapUI {
     currentMapId: string = 'new_bark_town',
     visitedLandmarks: Iterable<string> = [],
     activeRoamers: RoamerState[] = [],
-    focusLandmarkId?: string
+    focusLandmarkId?: string,
+    openOptions?: { onClose?: () => void }
   ): void {
+    this.onCloseReturn = openOptions?.onClose ?? null;
     this.currentMapId = currentMapId;
     this.visitedLandmarkIds = new Set();
     for (const rawId of visitedLandmarks) {
@@ -135,20 +139,24 @@ export class TownMapUI {
 
   public close(): void {
     if (!this.active) return;
-    this.active = false;
+    const returnCb = this.onCloseReturn;
+    this.onCloseReturn = null;
+    this.teardown();
+    BattleAudio.playMenuSound('CANCEL');
+    if (returnCb) returnCb();
+    else this.options.onClose?.();
+  }
 
+  private teardown(): void {
+    this.active = false;
     if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }
-
     if (this.rootElement) {
       this.rootElement.remove();
       this.rootElement = null;
     }
-
-    BattleAudio.playMenuSound('CANCEL');
-    this.options.onClose?.();
   }
 
   public selectLandmark(landmarkId: string): void {
@@ -161,14 +169,16 @@ export class TownMapUI {
   }
 
   private openRadio(): void {
-    this.close();
-    this.options.onOpenRadio?.();
+    const returnCb = this.onCloseReturn;
+    this.onCloseReturn = null;
+    this.teardown();
+    this.options.onOpenRadio?.(returnCb ?? undefined);
   }
 
   public handleKeyDown(e: KeyboardEvent): boolean {
     if (!this.active) return false;
 
-    if (e.key === 'Escape' || e.code === 'Escape') {
+    if (isMenuBackKey(e)) {
       e.preventDefault();
       this.close();
       return true;
@@ -357,7 +367,7 @@ export class TownMapUI {
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;">
           <span style="font-size: 16px; flex-shrink: 0;">🗺️</span>
           <span id="town-map-title" class="town-map-header-title" style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #FFD028; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            JOHTO REGIONAL RADAR // POKÉGEAR MAP
+            POKéGEAR MAP
           </span>
           <div class="town-map-gps-pill" style="display: flex; align-items: center; gap: 6px; margin-left: 8px; flex-shrink: 0;">
             <span style="
@@ -387,7 +397,7 @@ export class TownMapUI {
           cursor: pointer;
           flex-shrink: 0;
         ">
-          ✕ CLOSE [ESC]
+          ${this.onCloseReturn ? '← BACK TO MENU' : '✕ CLOSE'}<span class="keyboard-hint"> [ESC]</span>
         </button>
       </div>
 
@@ -425,7 +435,7 @@ export class TownMapUI {
             <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
               <span style="color: #38BDF8; font-size: 12px; flex-shrink: 0;">📡</span>
               <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #F6F8F3; letter-spacing: 0.5px; white-space: nowrap;">
-                RADAR MATRIX // SECTOR-02
+                TOWN MAP
               </span>
               <span style="
                 background: #060B16;
@@ -464,7 +474,7 @@ export class TownMapUI {
                     transition: background-color 0.15s ease, color 0.15s ease;
                   "
                 >
-                  ${f === 'ALL' ? 'ALL NODES' : f === 'GYMS' ? 'GYMS (8)' : f}
+                  ${f === 'ALL' ? 'ALL' : f === 'GYMS' ? 'GYMS (8)' : f}
                 </button>
               `
                 )
@@ -503,7 +513,7 @@ export class TownMapUI {
           ">
             <span style="font-size: 11px;">🧭</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #8A9BA8;">
-              MAGNETIC N 014° // <strong style="color: #F6F8F3;">SILPH-RADAR 5000</strong>
+              JOHTO & KANTO <strong style="color: #F6F8F3;">POKéGEAR</strong>
             </span>
           </div>
 
@@ -525,7 +535,7 @@ export class TownMapUI {
           ">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #48C774; box-shadow: 0 0 6px #48C774;"></span>
             <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #48C774; letter-spacing: 0.5px;">
-              SCAN CYCLE ACTIVE
+              POKéGEAR ACTIVE
             </span>
           </div>
         </div>

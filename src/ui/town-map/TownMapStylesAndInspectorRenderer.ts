@@ -109,6 +109,11 @@ export function injectTownMapStyles(): void {
     }
     .town-map-node.dimmed { opacity: 0.22 !important; filter: grayscale(0.8) !important; }
 
+    /* Never larger than the screen (browser zoom after opening, short windows): the close button stays reachable */
+    #town-map-card { max-width: 100vw !important; max-height: 100dvh !important; }
+    #town-map-header { flex-shrink: 0 !important; }
+    #town-map-close-btn { min-height: 40px; white-space: nowrap; }
+
     /* Responsive Mobile Viewport Adaptations (< 768px Full-Width Architecture) */
     @media (max-width: 768px) {
       #town-map-modal { padding: 0 !important; }
@@ -347,7 +352,7 @@ export function renderInspectorCard({
     ">
       <div>
         <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
-          <span>// ${sel.type} TELEMETRY</span>
+          <span>${sel.type}</span>
           <span style="color: #8A9BA8; font-size: 10px;">GRID: E-${String(sel.gridX).padStart(2, '0')}/N-${String(sel.gridY).padStart(2, '0')}</span>
         </div>
         <div style="font-size: 20px; font-weight: 800; color: #F6F8F3;">${sel.name}</div>
@@ -375,7 +380,7 @@ export function renderInspectorCard({
           ? `
         <div style="background: #141E33; border-left: 3px solid #FFD028; padding: 10px 14px; border-radius: 4px;">
           <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028;">
-            GYM LEADER // ${sel.gymLeader.toUpperCase()}
+            GYM LEADER: ${sel.gymLeader.toUpperCase()}
           </div>
           <div style="font-size: 12px; color: #CBD5E1; margin-top: 2px;">
             Official Badge: <strong>${sel.badgeName}</strong> ${sel.badgeIcon || ''}
@@ -390,7 +395,7 @@ export function renderInspectorCard({
           ? `
         <div style="background: rgba(255, 208, 40, 0.12); border: 1.5px solid #FFD028; padding: 12px; border-radius: 6px;">
           <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; display: flex; align-items: center; gap: 6px;">
-            ⚡ ROAMING BEAST DETECTED IN ZONE
+            ⚡ ROAMING POKéMON NEARBY
           </div>
           ${roamersAtSel
             .map((r) => {
@@ -408,7 +413,7 @@ export function renderInspectorCard({
         sel.wildSpecies && sel.wildSpecies.length > 0
           ? `
         <div>
-          <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #8A9BA8; margin-bottom: 6px;">WILD HABITAT RADAR</div>
+          <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #8A9BA8; margin-bottom: 6px;">WILD POKéMON</div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             ${sel.wildSpecies
               .map(
@@ -426,7 +431,7 @@ export function renderInspectorCard({
           ? `
         <div id="town-map-roamer-radar-dormant" style="background: #141E33; border: 1px dashed #22324F; border-radius: 6px; padding: 10px 12px;">
           <div style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #64748B;">
-            BEAST RADAR FREQUENCY // DORMANT [NO BIO-SIGNALS DETECTED IN JOHTO]
+            NO ROAMING POKéMON DETECTED IN JOHTO
           </div>
         </div>
       `
@@ -438,8 +443,8 @@ export function renderInspectorCard({
           ? `
         <div id="town-map-roamer-radar" style="background: #141E33; border: 1px solid #22324F; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
           <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; display: flex; justify-content: space-between; align-items: center;">
-            <span>📡 LEGENDARY BEAST RADAR</span>
-            <span style="font-size: 9px; color: #38BDF8;">LIVE TRACKING</span>
+            <span>ROAMING POKéMON</span>
+            <span style="font-size: 9px; color: #38BDF8;">TRACKING</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 6px;">
             ${activeRoamers
@@ -462,7 +467,7 @@ export function renderInspectorCard({
                   proxLabel = '⚔️ DEFEATED';
                   proxColor = '#94A3B8';
                 } else if (!r.isAwakened) {
-                  proxLabel = '💤 DORMANT';
+                  proxLabel = 'NOT ROAMING';
                   proxColor = '#94A3B8';
                 } else if (hops === 0) {
                   proxLabel = '🔥 SAME ZONE!';

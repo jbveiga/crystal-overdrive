@@ -2,6 +2,63 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Title screen keyboard access, reduced motion, and touch targets, 2026-12-28
+- **Fixed:**
+  - `src/ui/title/TitleScreenModalsAndStyles.ts` & `src/ui/TitleScreenUI.ts`: converted `#title-opt-continue`, `#title-opt-new-game`, `#title-opt-options`, and `#title-opt-save-data` from plain `<div>`s to real `<button type="button" role="button">` elements updated in place (so focus and `isConnected` identity persist across renders and modal open/close cycles), with `aria-label`, `aria-current="true"` on the selected entry, and `aria-disabled="true"` / `tabindex="-1"` on `CONTINUE` when no save exists. Preserved all existing keys (`W`/`S`, arrows, `Enter`, `Space`, `Z`, `X`) and tapping; added `Backspace` via shared `isMenuBackKey()` while avoiding hijacking text typing in Save Data `<textarea>` or `Enter`/`Space` inside Options/Save Data modals, and excluding non-text `<input>`s (like volume sliders) from the typing guard so `X`/`Backspace` still close Options.
+  - `src/ui/title/TitleScreenDomSetup.ts` & `src/ui/title/TitleScreenModalsAndStyles.ts`: moved `#title-logo-header` and `#title-unlock-gate` `animation:` declarations out of inline styles into `#crystal-title-screen-styles` and added `@media (prefers-reduced-motion: reduce)` stopping `.crystal-particle`, `#title-logo-header`, and `#title-unlock-gate` animations (plus button transitions) without `!important` (passes `tests/ui/reducedMotionStyles.test.ts`).
+  - Added `id="title-footer-bar"` and `@media (pointer: coarse)` rules hiding the keyboard-hint footer on touch devices and enforcing `>= 44px` touch targets (`min-height`/`min-width: 44px`) on `#title-main-menu button` and controls inside `#title-options-modal` (including `input[type="range"]` height `44px`), `#title-overwrite-modal`, and `#title-save-modal`.
+  - Added `tests/ui/titleScreenAccessibility.test.ts` (14 tests).
+- **Still open:**
+  - Before/after browser screenshots at `390x844` and `1280x800` and a live Tab-key walk (implementer is prohibited from starting servers).
+  - Out of scope pending user decision: title wording (`"60FPS PIXI v8 ENGINE"`, `"A HIGH-PERFORMANCE 2D REIMAGINATION"`), logo gradient/glow, and emoji prefixes before Options rows.
+
+## Modal focus traps, keyboard activation, and contrast fixes, 2026-12-28
+- **Fixed:**
+  - Wired existing `trapDialogFocus` (`src/ui/dialogFocus.ts`) into `PartyManagementUI`, `BoxManagementUI` (preserving opener focus across re-renders and keeping focus on the activated slot), `BagAndMartUI`, `StartMenuUI.openPokedex()`, and `StartMenuUI.openSettings()` (with `onClose` release hooks in `PokedexModalRenderer` and `SettingsControlsBinding`).
+  - Added `role="button"`, `tabindex="0"`, descriptive `aria-label`, and Enter/Space keyboard handlers to Party cards (`.party-slot-card`), PC box slots (`.box-slot`), and PC party slots (`.party-slot`) without changing visual styling.
+  - Raised failing text/background contrast pairs to >= 4.5:1 while keeping the Neo-Kanto palette across PC (`BoxManagementUI`, `BoxStylesAndReleaseModal`), Battle action menu (`battleHudStyles`), Bag (`BagAndMartUI`, `BagHeldItemActions`, `BagPartyTargetRenderer`), and Party (`partyStylesAndSummary`).
+  - Added `tests/ui/modalFocusTrapAndContrast.test.ts` (8 tests, ~490 ms).
+- **Still open:**
+  - PC RELEASE button text stays `#64748B` (about 3.9:1): `tests/MapTileIntegrity.test.ts:527` and `tests/ui/noTransitionAll.test.ts:290` pin that exact colour, so it was not raised. Needs a written test exception to change it to `#94A3B8`.
+  - Live browser Tab/Shift+Tab walk and contrast re-measurement (implementer is prohibited from starting servers).
+  - Full-repo contrast sweep of secondary/less-visited screens (e.g., `BagTMTabRenderer.ts`, `PokeMartRenderer.ts`, `BattleBagAndPartySubModal.ts`) still uses a few `#0284C7`, `#059669`, `#16A34A`, `#D97706`, `#64748B` accents.
+  - `StartMenuUI.handleKeyDown` still treats `Space`/`Enter` anywhere in `settingsModal` as close; revisit in a follow-up so keyboard users can toggle Settings buttons with `Enter`/`Space`.
+
+## Remove purple-to-pink / blue-to-purple HUD gradients, 2026-12-28
+- Replaced the 3 approved gradients with flat dark panel colours and `#facc15` yellow border/label accents (matching `#start-menu-btn` and bag tabs); title screen sky gradient (`src/ui/title/TitleScreenDomSetup.ts`) left untouched:
+  - `src/ui/BattleHUD.ts` (`updateSpeedDisplay` fallback branch): `linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)` → flat `#141E33` with `color: '#facc15'`, `borderColor: '#facc15'`, `boxShadow: '0 3px 0 0 #070B14'` (resets `color`/`borderColor` to `''` on 1x/2x/3x).
+  - `src/ui/OverworldHUD.ts` (`updateSpeedDisplay` fallback branch): same gradient → flat `#0f172a` with `color: '#facc15'`, `borderColor: '#facc15'`, `boxShadow: '0 3px 0 0 #070B14'` (resets `color`/`borderColor` to `''` on 1x/2x/3x).
+  - `src/ui/intro/IntroStageRenderersAndStyles.ts` (`#intro-enter-johto-btn`): `linear-gradient(135deg, #0284c7, #7c3aed)` → flat `#0f172a` with `color: #facc15`, `border: 2px solid #facc15`, `box-shadow: 0 3px 0 0 #070B14`.
+- **Still open:**
+  - Before/after screenshots of the speed button (overworld and battle) and the intro screen could not be captured here because this run is prohibited from starting dev/preview servers and no Playwright/Chromium binary is installed in this environment.
+  - Note: `OverworldHUDTemplate.ts` still has no speed button rendered in the DOM (see existing item below).
+
+## Menu copy cleanup (Crystal wording, sci-fi eyebrows removed), 2026-12-28
+- Replaced sci-fi eyebrow lines and headers across `src/ui/` and `src/ui/start-menu/` with Crystal's own words (copy-only; layout, IDs, dark panel styling, and behaviour unchanged):
+  - Party (`PartyManagementUI.ts`): removed `TACTICAL PARTY OS // BATTLE ROSTER`; header `🟢 DEPLOYABLE SQUAD` → `POKéMON` (keeps `N / 6` count); summary (`partyStylesAndSummary.ts`) `📊 COMBAT STATS (CURRENT / BASE)` → `STATS (CURRENT / BASE)`.
+  - Bag (`BagAndMartUI.ts`, `BagTMTabRenderer.ts`): removed `TACTICAL INVENTORY // STASH`; header `🎒 POKéMON BAG` → `BAG`; TM compatibility header `PARTY COMPATIBILITY // SELECT POKÉMON TO TEACH:` → `SELECT POKéMON TO TEACH:`.
+  - Pokédex (`PokedexModalRenderer.ts`, `pokedexData.ts`): removed `DEXSPHERE OS // KANTO-JOHTO ARCHIVE`; header `📕 PROF. OAK DIGITAL POKéDEX` → `POKéDEX`; `SPECIMEN ROSTER` → `POKéMON LIST`; removed `HOLOGRAPHIC SPECIMEN BAY` entry header; `BIOMETRIC TELEMETRY` → `STATS`; empty query `NO SPECIMENS MATCH QUERY` → `0 POKéMON found`; `SCAN: 100%` / `🔴 CAUGHT // 100%` / `👁️ OBSERVED` / `🔒 ENCRYPTED` → `CAUGHT` / `SEEN` / `UNSEEN`; `🔒 HABITAT ENCRYPTED` → `AREA UNKNOWN`; updated fallback lore strings.
+  - Pokégear / Town Map (`TownMapUI.ts`, `TownMapStylesAndInspectorRenderer.ts`), Box (`BoxManagementUI.ts`, `BoxStylesAndReleaseModal.ts`), Mission Log (`MissionLogUI.ts`), Settings (`SettingsModalRenderer.ts`), Trainer Card & Save (`TrainerCardAndSaveRenderer.ts`), Day-Care (`DayCareModalUI.ts`), Bug Contest (`BugContestSpecimenSwapModal.ts`, `BugContestHUDWidget.ts`), Radio Tower Quiz (`RadioTowerQuizUI.ts`), Dept. Store Elevator (`DeptStoreElevatorUI.ts`), Move Replacement (`MoveReplacementModalUI.ts`), Evolution (`EvolutionDomAndStyles.ts`), Battle move tooltip (`BattleMoveMenuAndForgetModal.ts`).
+- **Follow-up PC & Pokégear copy cleanup, 2026-12-28** (copy-only; IDs, structure, Roamer Radar, and Fast Travel behaviour unchanged; task 307 strings untouched):
+  - `src/ui/BoxManagementUI.ts`: `SYSTEM LINKED` → `POKéMON STORAGE SYSTEM` (verified against `scripts/pokecrystal_raw/data__text__common_2.asm:1160-1165`); `👥 ACTIVE PARTY` → `PARTY POKéMON`.
+  - `src/ui/box/BoxStylesAndReleaseModal.ts`: `[ EMPTY PARTY SLOT ]` → `EMPTY`.
+  - `src/ui/TownMapUI.ts`: `ALL NODES` → `ALL`; `SCAN CYCLE ACTIVE` → `POKéGEAR ACTIVE`.
+  - `src/ui/town-map/TownMapStylesAndInspectorRenderer.ts`: `GYM LEADER // ...` → `GYM LEADER: ...`; `⚡ ROAMING BEAST DETECTED IN ZONE` → `⚡ ROAMING POKéMON NEARBY`; `WILD HABITAT RADAR` → `WILD POKéMON`; `📡 LEGENDARY BEAST RADAR` / `LIVE TRACKING` → `ROAMING POKéMON` / `TRACKING`; `💤 DORMANT` → `NOT ROAMING`.
+  - `src/ui/hud/OverworldCutsceneAndPokegearModals.ts`: `📡 <strong>ROAMER RADAR:</strong> Inactive.<br/>No anomalous electromagnetic signatures detected across Johto.` → `<strong>ROAMER RADAR:</strong> Inactive.<br/>No roaming POKéMON in Johto.`
+- **Still open:**
+  - Before/after screenshots of Party, Bag, Pokédex, PC, and Pokégear could not be captured here because this run is prohibited from starting dev/preview servers.
+  - `#dex-roster-count` intentionally kept as numeric `String(list.length)` because `tests/ui/formFieldMobileErgonomics.test.ts:202`, `tests/ui/focusVisibleStyles.test.ts:331`, and `tests/ui/formFieldAccessibleNames.test.ts:189` assert `.toBe('1')` / `.toBe('251')`. Empty search shows `0 POKéMON found`.
+
+## Start Menu back navigation parity (`start_menu.asm`), 2026-12-28
+- Verified against `.pokecrystal-ref/engine/menus/start_menu.asm`: `StartMenu_Pokedex`, `StartMenu_Pokemon` (cancel/B), `StartMenu_Pack` (no item used), `StartMenu_Pokegear`, `StartMenu_Status`, `StartMenu_Save` (cancel), and `StartMenu_Option` all return to `.Reopen`/`.ReturnRedraw` restoring `wMenuCursorPosition` from `wBattleMenuCursorPosition`.
+- **Fixed:**
+  - Added shared `isMenuBackKey(e)` helper (`src/ui/menuBackKeys.ts`) recognizing `Escape`, `X`, and `Backspace` (B in the original).
+  - Added `StartMenuUI.reopenMenu()` preserving `cursorIndex` and updated all sub-modal key checks in `StartMenuUI.handleKeyDown` (`Escape`, `X`, `Backspace`; while preserving `Backspace`/`X` typing inside Pokédex search `<input>`).
+  - Added optional `{ onClose }` return route and dynamic button labels (`← BACK TO MENU` when opened from Start Menu, `✕ CLOSE` when opened elsewhere) to `PartyManagementUI`, `BagAndMartUI`, `MissionLogUI`, `TownMapUI`, and `#pokegear-modal` (`OverworldHUD` / `OverworldCutsceneAndPokegearModals`).
+  - Updated `OverworldTouchAndKeyController` so `#pokegear-modal` closes on `Escape`, `X`, and `Backspace` (not only `Escape`), and updated `overworldHudBoot.ts` `onMenuToggle` to call `.close()` instead of `.hide()` on `MissionLogUI`, `PartyManagementUI`, and `BagAndMartUI`.
+  - Added `tests/StartMenuBackNavigation.test.ts` (40 tests covering every real `StartMenuUI.getMenuItemIds()` entry + Radio-only Pokégear via `Escape`, `X`, `Backspace`, and visible back button).
+- **Still open:** Live browser screenshot verification with real keypresses (implementer is prohibited from starting servers).
+
 ## Cutscene actor visibility & walk-away parity (scoped maps), 2026-12-27
 - Audited all 47 `scripts/pokecrystal_raw/maps__*.asm` files for New Bark Town, Cherrygrove, Elm's Lab, Violet City, Sprout Tower, Ilex Forest, Kurt's House, Routes 29–36, Goldenrod City/Underground, Radio Tower, and Team Rocket Base.
 - **Fixed:**
@@ -1201,3 +1258,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [x] Fixed: Route 25 Misty date (boyfriend and Misty now walk off, scene also starts on the original coord events 42,6/42,7) and the Cerulean Gym grunt (RIGHT, DOWN before leaving). Test: `tests/world/kantoCutsceneWalkOffs.test.ts`.
 - [ ] Not fixed, the scene is missing altogether: Celadon Pokécenter Eusine leaving (`maps__CeladonPokecenter1F.asm`, 4 steps then `disappear`), Route 27 fisher stepping aside (`maps__Route27.asm`), Power Plant officer approach/return, Vermilion Port, Olivine Port, Saffron Magnet Train station, Indigo Plateau Pokécenter (Rival), Lance's Room, Wise Trio's Room, Silver Cave Red fade. Not compared line by line (time).
 - [ ] Route 25 Misty: the A-button path remains for existing tests (`ceruleanPowerPlantAndMisty.test.ts`, playthroughs); there the boyfriend and Misty leave after the text, Misty stops before the player's tile. Misty/boyfriend also show before the gym grunt scene (original hides them until then; `isNpcActiveForStoryFlags` test expects them visible).
+
+- Touch targets (task 306): the 44px floor is a stylesheet rule checked by a CSS-contract test only. The real 390x844 measurement and before/after screenshots (Pokedex, Bag, Settings) still need the smoke check. Dense Pokedex roster rows and Bag item rows now grow to 44px tall and may need a look.
+- Narrow screens (task 309): PC header, battle move cards, speed pill, BUG-vs-LOG overlap and Pokégear close button are fixed with CSS rules checked by `tests/ui/narrowScreenLayout.test.ts` (vitest has no layout engine); real 390x844 and 640x400 screenshots still need the smoke check. The floating BUG button is hidden at <= 768px while a battle is on screen (it overlapped LOG); say if it should move instead. The Pokégear "off screen at 200% zoom" was not reproduced by reading (card capped to viewport, header fixed on top); the CSS zoom used probably kept window.innerWidth at 1280. Mobile vs desktop card layout is decided only when the map opens, not on later resize.
