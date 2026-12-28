@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { MockDocument } from '../helpers/MockDomEnv';
@@ -417,10 +417,16 @@ describe('TICKET-WORLD-GOLDENROD-EXPANSION-AND-GATE-FIXES-01: Full Verification 
       const olderHandler = findHandler('older_haircut_brother', 'OLDER_HAIRCUT_BROTHER')!;
       const lead = mockContext.playerParty![0];
       lead.friendship = 70;
-
-      olderHandler({ id: 'older_haircut_brother', x: 10, y: 14, speaker: 'HAIRCUT', progress: 0, isPlayer: false }, {} as any, mockContext as NpcInteractionContext);
+      mockContext.openChoiceDialogue = (_pages, _speaker, onSelect) => onSelect('YES');
+      mockContext.openMenuDialogue = (_pages, _speaker, _options, onSelect) => onSelect('0');
+      const rng = vi.spyOn(Math, 'random').mockReturnValue(0.9);
+      try {
+        olderHandler({ id: 'older_haircut_brother', x: 10, y: 14, speaker: 'HAIRCUT', progress: 0, isPlayer: false }, {} as any, mockContext as NpcInteractionContext);
+      } finally {
+        rng.mockRestore();
+      }
       expect(mockContext.inventory!.money).toBe(4500);
-      expect(lead.friendship).toBe(85);
+      expect(lead.friendship).toBe(75);
       expect(mockContext.storyFlags!.has('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT')).toBe(true);
     });
   });

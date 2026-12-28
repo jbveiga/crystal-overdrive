@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import type { MapData } from '../../src/types/game';
@@ -297,13 +297,15 @@ describe('TICKET-WORLD-GOLDENROD-PHASE-A-01: Bike Shop, Day-Care Warps & Undergr
         openDialogue: (_pages, _speaker, onComplete) => {
           if (onComplete) onComplete();
         },
+        openChoiceDialogue: (_pages, _speaker, onSelect) => onSelect('YES'),
+        openMenuDialogue: (_pages, _speaker, _options, onSelect) => onSelect('0'),
         showToast: () => {},
         saveCurrentGame: () => {},
       };
       mockContext.playerParty![0].friendship = 100;
     });
 
-    it('asserts Older Brother works Tue/Thu/Sat for ¥500 with +15 friendship', () => {
+    it('asserts Older Brother works Tue/Thu/Sat for ¥500 with rolled original friendship', () => {
       const interactions = getGoldenrodExpansionInteractions();
       const olderReg = interactions.find((i) => i.actions?.includes('OLDER_HAIRCUT_BROTHER'))!;
       const targetNpc = { id: 'older_haircut_brother', speaker: '✂️ OLDER HAIRCUT BROTHER' } as any;
@@ -315,22 +317,27 @@ describe('TICKET-WORLD-GOLDENROD-PHASE-A-01: Bike Shop, Day-Care Warps & Undergr
         text = pages[0];
       };
       olderReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
-      expect(text).toContain("I'm off duty today. I only work on Tuesday, Thursday, and Saturday!");
+      expect(text).toBe("We're not open today.");
 
       // Tuesday (day 2) -> active
       mockContext.gameClock = { getDayOfWeek: () => 2, getTimeOfDay: () => 'DAY' } as any;
-      olderReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
+      const rng = vi.spyOn(Math, 'random').mockReturnValue(0.9);
+      try {
+        olderReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
+      } finally {
+        rng.mockRestore();
+      }
       expect(mockContext.inventory!.money).toBe(500);
-      expect(mockContext.playerParty![0].friendship).toBe(115);
+      expect(mockContext.playerParty![0].friendship).toBe(105);
       expect(mockContext.storyFlags!.has('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT')).toBe(true);
       expect(mockContext.storyFlags!.has('HAIRCUT_TODAY')).toBe(true);
 
       // Same day second attempt blocked
       olderReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
-      expect(text).toContain('That’s it for today! Come back tomorrow');
+      expect(text).toBe("I do only one haircut a day. I'm done for today.");
     });
 
-    it('asserts Younger Brother works Sun/Wed/Fri for ¥300 with +10 friendship', () => {
+    it('asserts Younger Brother works Sun/Wed/Fri for ¥300 with rolled original friendship', () => {
       const interactions = getGoldenrodExpansionInteractions();
       const youngerReg = interactions.find((i) => i.actions?.includes('YOUNGER_HAIRCUT_BROTHER'))!;
       const targetNpc = { id: 'younger_haircut_brother', speaker: '✂️ YOUNGER HAIRCUT BROTHER' } as any;
@@ -342,11 +349,16 @@ describe('TICKET-WORLD-GOLDENROD-PHASE-A-01: Bike Shop, Day-Care Warps & Undergr
         text = pages[0];
       };
       youngerReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
-      expect(text).toContain("I'm taking a break today. I work on Sunday, Wednesday, and Friday!");
+      expect(text).toBe("We're not open today.");
 
       // Friday (day 5) -> active
       mockContext.gameClock = { getDayOfWeek: () => 5, getTimeOfDay: () => 'DAY' } as any;
-      youngerReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
+      const rng = vi.spyOn(Math, 'random').mockReturnValue(0.95);
+      try {
+        youngerReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
+      } finally {
+        rng.mockRestore();
+      }
       expect(mockContext.inventory!.money).toBe(700);
       expect(mockContext.playerParty![0].friendship).toBe(110);
       expect(mockContext.storyFlags!.has('ENGINE_GOLDENROD_UNDERGROUND_GOT_HAIRCUT')).toBe(true);
@@ -354,7 +366,7 @@ describe('TICKET-WORLD-GOLDENROD-PHASE-A-01: Bike Shop, Day-Care Warps & Undergr
 
       // Same day second attempt blocked
       youngerReg.handler(targetNpc, {} as any, mockContext as NpcInteractionContext);
-      expect(text).toContain('I only do one haircut per day. Check back tomorrow!');
+      expect(text).toBe('I can do only one haircut a day.');
     });
   });
 });
