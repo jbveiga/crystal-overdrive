@@ -4,11 +4,15 @@ import path from 'path';
 import type { MapData } from '../../src/types/game';
 import { getNpcsForMap } from '../../src/world/npcData';
 import { isNpcActiveForStoryFlags } from '../../src/world/npcs/npcStoryVisibility';
+import { isWhirlpoolTileName } from '../../src/world/whirlpools';
+import { MapManager } from '../../src/world/MapManager';
+import { GridPhysics } from '../../src/world/GridPhysics';
 
 interface StageDef {
   name: string;
   flags: Set<string>;
   canSurf: boolean;
+  canWhirlpool: boolean;
   canClearFieldObstacles: boolean;
 }
 
@@ -115,17 +119,17 @@ const s10 = [
 ];
 
 const STAGES: StageDef[] = [
-  { name: '0_start', flags: new Set(s0), canSurf: false, canClearFieldObstacles: false },
-  { name: '1_zephyr', flags: new Set(s1), canSurf: false, canClearFieldObstacles: false },
-  { name: '2_hive', flags: new Set(s2), canSurf: false, canClearFieldObstacles: false },
-  { name: '3_plain', flags: new Set(s3), canSurf: false, canClearFieldObstacles: true },
-  { name: '4_fog', flags: new Set(s4), canSurf: true, canClearFieldObstacles: true },
-  { name: '5_storm', flags: new Set(s5), canSurf: true, canClearFieldObstacles: true },
-  { name: '6_mineral', flags: new Set(s6), canSurf: true, canClearFieldObstacles: true },
-  { name: '7_glacier_takeover', flags: new Set(s7Takeover), canSurf: true, canClearFieldObstacles: true },
-  { name: '8_rising', flags: new Set(s8), canSurf: true, canClearFieldObstacles: true },
-  { name: '9_champion_kanto', flags: new Set(s9), canSurf: true, canClearFieldObstacles: true },
-  { name: '10_postgame', flags: new Set(s10), canSurf: true, canClearFieldObstacles: true },
+  { name: '0_start', flags: new Set(s0), canSurf: false, canWhirlpool: false, canClearFieldObstacles: false },
+  { name: '1_zephyr', flags: new Set(s1), canSurf: false, canWhirlpool: false, canClearFieldObstacles: false },
+  { name: '2_hive', flags: new Set(s2), canSurf: false, canWhirlpool: false, canClearFieldObstacles: false },
+  { name: '3_plain', flags: new Set(s3), canSurf: false, canWhirlpool: false, canClearFieldObstacles: true },
+  { name: '4_fog', flags: new Set(s4), canSurf: true, canWhirlpool: false, canClearFieldObstacles: true },
+  { name: '5_storm', flags: new Set(s5), canSurf: true, canWhirlpool: false, canClearFieldObstacles: true },
+  { name: '6_mineral', flags: new Set(s6), canSurf: true, canWhirlpool: false, canClearFieldObstacles: true },
+  { name: '7_glacier_takeover', flags: new Set(s7Takeover), canSurf: true, canWhirlpool: true, canClearFieldObstacles: true },
+  { name: '8_rising', flags: new Set(s8), canSurf: true, canWhirlpool: true, canClearFieldObstacles: true },
+  { name: '9_champion_kanto', flags: new Set(s9), canSurf: true, canWhirlpool: true, canClearFieldObstacles: true },
+  { name: '10_postgame', flags: new Set(s10), canSurf: true, canWhirlpool: true, canClearFieldObstacles: true },
 ];
 
 const DIRS = [
@@ -170,6 +174,19 @@ const DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS = new Set([
   'whirl_island_b1f',
 ]);
 
+// Documented maps where some warps remain unreachable from entry warps even with sideWalls + Surf + Whirlpool
+// (all 4 are also unreachable without sideWalls; none are blocked solely by sideWalls):
+// - goldenrod_dept_store_b1f: elevator tiles separated by static crate/wall layout.
+// - goldenrod_underground_switch_room_entrances: gated by dynamic shutter doors.
+// - route_41: Whirl Island cave entrances sit inside buoy/whirlpool pockets reached from outside/caves.
+// - saffron_city: north gate warp reached via route/gate transition.
+const DOCUMENTED_STATIC_UNREACHABLE_WARPS = new Set([
+  'goldenrod_dept_store_b1f',
+  'goldenrod_underground_switch_room_entrances',
+  'route_41',
+  'saffron_city',
+]);
+
 function isStepWalled(m: MapData, x: number, y: number, dx: number, dy: number): boolean {
   if (!m.sideWalls) return false;
   const leaving = dy < 0 ? 1 : dy > 0 ? 2 : dx < 0 ? 4 : 8;
@@ -187,10 +204,14 @@ function canJumpLedge(dir: string, t: number): boolean {
   return t === 7 || t === 9;
 }
 
-function isWalkable(m: MapData, x: number, y: number, canSurf: boolean): boolean {
+function isWalkable(m: MapData, x: number, y: number, canSurf: boolean, canWhirlpool = false): boolean {
   if (x < 0 || y < 0 || x >= m.width || y >= m.height) return false;
-  const t = m.collisionGrid[y * m.width + x];
-  return t === 0 || t === 2 || (canSurf && t === 3);
+  const i = y * m.width + x;
+  const t = m.collisionGrid[i];
+  if (t === 0 || t === 2) return true;
+  if (canSurf && t === 3) return true;
+  if (canSurf && canWhirlpool && t === 1 && isWhirlpoolTileName(m.tileMap?.[i])) return true;
+  return false;
 }
 
 function bfs(
@@ -198,7 +219,8 @@ function bfs(
   startX: number,
   startY: number,
   canSurf: boolean,
-  blocked: Set<string> | null
+  blocked: Set<string> | null,
+  canWhirlpool = false
 ): Uint8Array {
   const visited = new Uint8Array(m.width * m.height);
   if (startX < 0 || startY < 0 || startX >= m.width || startY >= m.height) return visited;
@@ -215,7 +237,7 @@ function bfs(
       const nx = cx + d.dx;
       const ny = cy + d.dy;
       if (nx < 0 || ny < 0 || nx >= m.width || ny >= m.height) continue;
-      if (isWalkable(m, nx, ny, canSurf) && !isStepWalled(m, cx, cy, d.dx, d.dy)) {
+      if (isWalkable(m, nx, ny, canSurf, canWhirlpool) && !isStepWalled(m, cx, cy, d.dx, d.dy)) {
         if (!blocked || !blocked.has(`${nx},${ny}`)) {
           const ni = ny * m.width + nx;
           if (!visited[ni]) {
@@ -229,7 +251,7 @@ function bfs(
         if (canJumpLedge(d.dir, nt)) {
           const t2x = cx + d.dx * 2;
           const t2y = cy + d.dy * 2;
-          if (isWalkable(m, t2x, t2y, canSurf) && (!blocked || !blocked.has(`${t2x},${t2y}`))) {
+          if (isWalkable(m, t2x, t2y, canSurf, canWhirlpool) && (!blocked || !blocked.has(`${t2x},${t2y}`))) {
             const ni = t2y * m.width + t2x;
             if (!visited[ni]) {
               visited[ni] = 1;
@@ -245,7 +267,7 @@ function bfs(
               t2x < m.width &&
               t2y < m.height &&
               m.collisionGrid[t2y * m.width + t2x] === 1 &&
-              isWalkable(m, t3x, t3y, canSurf) &&
+              isWalkable(m, t3x, t3y, canSurf, canWhirlpool) &&
               (!blocked || !blocked.has(`${t3x},${t3y}`))
             ) {
               const ni = t3y * m.width + t3x;
@@ -324,8 +346,8 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
         }
 
         for (const entry of entries) {
-          const baseReach = bfs(m, entry.x, entry.y, stage.canSurf, null);
-          const npcReach = bfs(m, entry.x, entry.y, stage.canSurf, blocked);
+          const baseReach = bfs(m, entry.x, entry.y, stage.canSurf, null, stage.canWhirlpool);
+          const npcReach = bfs(m, entry.x, entry.y, stage.canSurf, blocked, stage.canWhirlpool);
           for (const w of m.warps) {
             const wi = w.y * m.width + w.x;
             if (baseReach[wi] === 1 && npcReach[wi] === 0) {
@@ -354,8 +376,8 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
       const blocked = new Set(activeNpcs.map((n) => `${n.x},${n.y}`));
 
       for (const entry of entries) {
-        const baseReach = bfs(m, entry.x, entry.y, stage.canSurf, null);
-        const npcReach = bfs(m, entry.x, entry.y, stage.canSurf, blocked);
+        const baseReach = bfs(m, entry.x, entry.y, stage.canSurf, null, stage.canWhirlpool);
+        const npcReach = bfs(m, entry.x, entry.y, stage.canSurf, blocked, stage.canWhirlpool);
         for (const w of m.warps) {
           const wi = w.y * m.width + w.x;
           expect(
@@ -365,5 +387,64 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
         }
       }
     }
+  });
+
+  it('keeps Dragon\'s Den B1F Dragon Shrine reachable with sideWalls once HM06 Whirlpool clears (10,20)', () => {
+    const den = maps.get('dragons_den_b1f')!;
+    const shrineIdx = 29 * den.width + 19;
+    expect(isWhirlpoolTileName(den.tileMap?.[20 * den.width + 10])).toBe(true);
+
+    // Before HM06 Whirlpool (6_mineral): whirlpool (10,20) + authentic UP_WALL sideWalls block the shrine.
+    const before = bfs(den, 20, 3, true, null, false);
+    expect(before[shrineIdx]).toBe(0);
+
+    // After HM06 Whirlpool (7_glacier_takeover): clearing (10,20) makes the shrine reachable via real MapManager + GridPhysics.
+    const cloned: MapData = { ...den, collisionGrid: [...den.collisionGrid] };
+    cloned.collisionGrid[20 * cloned.width + 10] = 3;
+    const manager = new MapManager();
+    manager.registerMap(cloned);
+    manager.setCurrentMap(cloned.id);
+    manager.setSurfEnabled(true);
+
+    const visited = new Uint8Array(cloned.width * cloned.height);
+    const q: Array<[number, number]> = [[20, 3]];
+    visited[3 * cloned.width + 20] = 1;
+    while (q.length > 0) {
+      const [cx, cy] = q.shift()!;
+      for (const d of DIRS) {
+        const nx = cx + d.dx;
+        const ny = cy + d.dy;
+        if (nx < 0 || ny < 0 || nx >= cloned.width || ny >= cloned.height) continue;
+        if (GridPhysics.isStepWalled(cx, cy, d.dx, d.dy, manager.getTileType)) continue;
+        if (!manager.isWalkable(nx, ny)) continue;
+        const ni = ny * cloned.width + nx;
+        if (!visited[ni]) {
+          visited[ni] = 1;
+          q.push([nx, ny]);
+        }
+      }
+    }
+    expect(visited[shrineIdx]).toBe(1);
+  });
+
+  it('keeps every non-documented warp reachable from an entry point with sideWalls, Surf, and Whirlpool', () => {
+    const unexpected: string[] = [];
+    for (const m of maps.values()) {
+      const entries = entriesByMap.get(m.id);
+      if (!entries || m.warps.length <= 1) continue;
+      if (DOCUMENTED_STATIC_UNREACHABLE_WARPS.has(m.id)) continue;
+
+      const reach = new Uint8Array(m.width * m.height);
+      for (const entry of entries) {
+        const r = bfs(m, entry.x, entry.y, true, null, true);
+        for (let i = 0; i < r.length; i++) reach[i] |= r[i];
+      }
+      for (const w of m.warps) {
+        if (reach[w.y * m.width + w.x] === 0) {
+          unexpected.push(`${m.id} (${w.x},${w.y})->${w.targetMapId}`);
+        }
+      }
+    }
+    expect(unexpected).toEqual([]);
   });
 });
