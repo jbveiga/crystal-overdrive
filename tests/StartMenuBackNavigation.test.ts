@@ -99,6 +99,7 @@ describe('StartMenu Back Navigation — every real entry returns to Start Menu w
     };
     const storyFlags = new Set(storyFlagList);
     const missionManager = new MissionManager();
+    const saveCurrentGame = vi.fn().mockResolvedValue(undefined);
 
     const partyUI = new PartyManagementUI('modal-container', party, vi.fn(), inventory);
     const bagUI = new BagAndMartUI('modal-container', inventory, party, vi.fn());
@@ -153,7 +154,7 @@ describe('StartMenu Back Navigation — every real entry returns to Start Menu w
       getBagUI: () => bagUI,
       getMissionLogUI: () => missionLogUI,
       getNamingModalUI: () => null,
-      saveCurrentGame: vi.fn().mockResolvedValue(undefined),
+      saveCurrentGame,
       launchStadiumChallenge: vi.fn(),
       cyclePlayerSpeed: () => 1,
       cycleBattleSpeed: () => 1,
@@ -175,12 +176,22 @@ describe('StartMenu Back Navigation — every real entry returns to Start Menu w
       initialMapName: 'New Bark Town',
       bootLoadRepairs: [],
       cyclePlayerSpeed: () => 1,
-      saveCurrentGame: vi.fn().mockResolvedValue(undefined),
+      saveCurrentGame,
       onInteract: vi.fn(),
       onRadarToggle: () => false,
       isModalOpen: () => modalRegistry.isAnyModalOpen(() => 'OVERWORLD'),
     });
     overworldHUD = hud.overworldHUD;
+    overworldHUD.setRadioContext(() => ({
+      mapId: 'new_bark_town',
+      hour: 12,
+      weekday: 1,
+      date: new Date('2026-12-28T12:00:00Z'),
+      flags: storyFlags,
+      badgeCount: inventory.badges.length,
+      caughtSpecies: new Set(['cyndaquil']),
+      save: () => void saveCurrentGame(),
+    }));
     overworldHUD.show();
 
     bindOverworldKeys({
@@ -193,7 +204,7 @@ describe('StartMenu Back Navigation — every real entry returns to Start Menu w
       missionLogUI,
     });
 
-    return { doc, modalRegistry, startMenuUI: modalRegistry.startMenuUI, partyUI, bagUI, missionLogUI, overworldHUD, townMapUI: modalRegistry.townMapUI };
+    return { doc, modalRegistry, startMenuUI: modalRegistry.startMenuUI, partyUI, bagUI, missionLogUI, overworldHUD, townMapUI: modalRegistry.townMapUI, saveCurrentGame, windowListeners };
   };
 
   afterEach(() => {
@@ -272,24 +283,131 @@ describe('StartMenu Back Navigation — every real entry returns to Start Menu w
     }
   }
 
+  const POKEGEAR_VARIANTS = [
+    {
+      name: 'Map Card only (Map panel)',
+      flags: ['has_map_card'],
+      switchToRadio: null as null | 'button' | 'key',
+      expectPanel: 'map' as const,
+      backSelector: '#town-map-close-btn',
+    },
+    {
+      name: 'Radio Card only (no Map Card, Radio panel)',
+      flags: ['has_radio_card'],
+      switchToRadio: null as null | 'button' | 'key',
+      expectPanel: 'radio' as const,
+      backSelector: '#close-pokegear-btn',
+    },
+    {
+      name: 'Map + Radio Card (Map panel)',
+      flags: ['has_map_card', 'has_radio_card'],
+      switchToRadio: null as null | 'button' | 'key',
+      expectPanel: 'map' as const,
+      backSelector: '#town-map-close-btn',
+    },
+    {
+      name: 'Map + Radio Card (switched to Radio via button)',
+      flags: ['has_map_card', 'has_radio_card'],
+      switchToRadio: 'button' as const,
+      expectPanel: 'radio' as const,
+      backSelector: '#close-pokegear-btn',
+    },
+    {
+      name: 'Map + Radio Card (switched to Radio via KeyT)',
+      flags: ['has_map_card', 'has_radio_card'],
+      switchToRadio: 'key' as const,
+      expectPanel: 'radio' as const,
+      backSelector: '#close-pokegear-btn',
+    },
+  ];
+
+  for (const variant of POKEGEAR_VARIANTS) {
+    for (const method of CLOSE_METHODS) {
+      it(`start-opt-pokegear [${variant.name}] returns to Start Menu with same cursor via ${method.name}`, () => {
+        const { startMenuUI, overworldHUD, townMapUI, windowListeners } = setupGameUi(variant.flags);
+        const baselineKeydownCount = windowListeners.get('keydown')?.size ?? 0;
+
+        startMenuUI.open();
+        const entryIdx = startMenuUI.getMenuItemIds().indexOf('start-opt-pokegear');
+
+        doc.getElementById('start-opt-pokegear')!.click();
+
+        if (variant.switchToRadio === 'button') {
+          const radioBtn = doc.querySelector('#town-map-radio-btn');
+          expect(radioBtn, 'Expected #town-map-radio-btn on Map panel when Radio Card owned').not.toBeNull();
+          radioBtn!.click();
+        } else if (variant.switchToRadio === 'key') {
+          dispatchWindowKey('t', 'KeyT');
+        }
+
+        if (variant.expectPanel === 'radio') {
+          expect(townMapUI.isOpen()).toBe(false);
+          expect(overworldHUD.isPokegearOpen()).toBe(true);
+          const radioSection = doc.querySelector('#pokegear-radio');
+          expect(radioSection).not.toBeNull();
+          expect(radioSection!.style.display).toBe('block');
+        } else {
+          expect(townMapUI.isOpen()).toBe(true);
+          expect(overworldHUD.isPokegearOpen()).toBe(false);
+          if (!variant.flags.includes('has_radio_card')) {
+            expect(doc.querySelector('#town-map-radio-btn')).toBeNull();
+          }
+        }
+
+        const backBtn = doc.querySelector(variant.backSelector);
+        expect(backBtn).not.toBeNull();
+        expect(backBtn!.textContent).toContain('BACK TO MENU');
+
+        method.run(variant.backSelector);
+
+        expect(townMapUI.isOpen()).toBe(false);
+        expect(overworldHUD.isPokegearOpen()).toBe(false);
+        expect(doc.getElementById('start-menu-panel')!.style.display).toBe('flex');
+        expect(startMenuUI.getCursorIndex()).toBe(entryIdx);
+        // Radio/Map keydown listeners must be cleaned up on close.
+        expect(windowListeners.get('keydown')?.size ?? 0).toBe(baselineKeydownCount);
+      });
+    }
+  }
+
+  it('clicking HUD #start-menu-btn while Pokegear radio panel is open returns to Start Menu with Pokegear selected', () => {
+    const { startMenuUI, overworldHUD } = setupGameUi(['has_radio_card']);
+    startMenuUI.open();
+    const entryIdx = startMenuUI.getMenuItemIds().indexOf('start-opt-pokegear');
+
+    doc.getElementById('start-opt-pokegear')!.click();
+    expect(overworldHUD.isPokegearOpen()).toBe(true);
+
+    const hudMenuBtn = doc.querySelector('#start-menu-btn');
+    expect(hudMenuBtn).not.toBeNull();
+    hudMenuBtn!.click();
+
+    expect(overworldHUD.isPokegearOpen()).toBe(false);
+    expect(doc.getElementById('start-menu-panel')!.style.display).toBe('flex');
+    expect(startMenuUI.getCursorIndex()).toBe(entryIdx);
+  });
+
   for (const method of CLOSE_METHODS) {
-    it(`start-opt-pokegear (Radio Card, no Map Card) returns to Start Menu with same cursor via ${method.name}`, () => {
-      const { startMenuUI, overworldHUD } = setupGameUi(['has_radio_card']);
+    it(`start-opt-save returns to Start Menu with Save selected without saving via ${method.name}`, () => {
+      const { startMenuUI, saveCurrentGame } = setupGameUi();
       startMenuUI.open();
-      const entryIdx = startMenuUI.getMenuItemIds().indexOf('start-opt-pokegear');
+      const entryIdx = startMenuUI.getMenuItemIds().indexOf('start-opt-save');
 
-      doc.getElementById('start-opt-pokegear')!.click();
-      expect(overworldHUD.isPokegearOpen()).toBe(true);
+      doc.getElementById('start-opt-save')!.click();
+      const saveModal = doc.getElementById('save-confirm-modal')!;
+      expect(saveModal.style.display).toBe('flex');
 
-      const backBtn = doc.querySelector('#close-pokegear-btn');
-      expect(backBtn).not.toBeNull();
-      expect(backBtn!.textContent).toContain('BACK TO MENU');
+      const noBtn = doc.querySelector('#confirm-save-no-btn');
+      expect(noBtn).not.toBeNull();
+      expect(noBtn!.getAttribute('type')).toBe('button');
+      expect(noBtn!.getAttribute('aria-label') || '').toMatch(/cancel|back/i);
 
-      method.run('#close-pokegear-btn');
+      method.run('#confirm-save-no-btn');
 
-      expect(overworldHUD.isPokegearOpen()).toBe(false);
+      expect(saveModal.style.display).toBe('none');
       expect(doc.getElementById('start-menu-panel')!.style.display).toBe('flex');
       expect(startMenuUI.getCursorIndex()).toBe(entryIdx);
+      expect(saveCurrentGame).not.toHaveBeenCalled();
     });
   }
 

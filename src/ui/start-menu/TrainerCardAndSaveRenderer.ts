@@ -454,7 +454,7 @@ export class TrainerCardAndSaveRenderer {
           font-weight: 800;
           cursor: pointer;
         ">YES, SAVE</button>
-        <button id="confirm-save-no-btn" class="neo-kanto-tactile-btn" style="
+        <button id="confirm-save-no-btn" type="button" aria-label="Cancel saving and return to menu" class="neo-kanto-tactile-btn" style="
           flex: 1;
           background: #1E293B;
           color: white;

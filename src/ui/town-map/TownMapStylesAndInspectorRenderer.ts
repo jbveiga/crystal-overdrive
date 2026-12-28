@@ -518,7 +518,7 @@ export function renderInspectorCard({
       <div style="margin-top: auto; border-top: 1px solid #22324F; padding-top: 12px; font-family: 'Space Mono', monospace; font-size: 10px; color: #64748B; line-height: 1.6;">
         <div>• Use <strong>Arrow Keys</strong> or <strong>Click</strong> to inspect landmarks</div>
         <div>• Press <strong>1-4</strong> to switch category filters</div>
-        <div>• Press <strong>Escape</strong> to return to overworld</div>
+        <div>• Press <strong>Escape</strong>, <strong>X</strong>, or <strong>Backspace</strong> to go back</div>
       </div>
     </div>
   `;
