@@ -18,6 +18,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'camper_todd',
+          trainerClass: 'CAMPER',
           trainerName: 'Camper Todd',
           visionRange: 5,
           challengePages: ["CAMPER TODD: I'm confident in my ability to raise POKéMON. Want to see?"],
@@ -32,6 +33,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'youngster_samuel',
+          trainerClass: 'YOUNGSTER',
           trainerName: 'Youngster Samuel',
           visionRange: 3,
           challengePages: ['YOUNGSTER SAMUEL: This is where I do my training!'],
@@ -49,6 +51,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'youngster_ian',
+          trainerClass: 'YOUNGSTER',
           trainerName: 'Youngster Ian',
           visionRange: 3,
           challengePages: ["YOUNGSTER IAN: I'm the best in my class at POKéMON."],
@@ -64,6 +67,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'picnicker_gina',
+          trainerClass: 'PICNICKER',
           trainerName: 'Picnicker Gina',
           visionRange: 3,
           challengePages: ["PICNICKER GINA: Are you a trainer? Let's have a practice battle."],
@@ -80,6 +84,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'officer_keith',
+          trainerClass: 'OFFICER',
           trainerName: 'Officer Keith',
           visionRange: 3,
           challengePages: ['OFFICER KEITH: Who goes there? What are you up to?'],
@@ -94,6 +99,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokefan_brandon',
+          trainerClass: 'POKEFANM',
           trainerName: 'Pokefan Brandon',
           visionRange: 3,
           challengePages: ["POKéFAN BRANDON: I just got my POKéMON back from DAY-CARE. Let's see how much stronger it got!"],
@@ -203,6 +209,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'WHITNEY_EVENT',
           trainerId: 'whitney',
+          trainerClass: 'WHITNEY',
           trainerName: 'Leader Whitney',
           challengePages: [
             "WHITNEY: Hi! I'm WHITNEY! Everyone was into POKéMON, so I got into it too! POKéMON are super cute! You think you can beat mine? Don't cry if you lose!",
@@ -219,6 +226,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'lass_carrie',
+          trainerClass: 'LASS',
           trainerName: 'Lass Carrie',
           visionRange: 4,
           challengePages: ['LASS CARRIE: You want to see WHITNEY? You have to get through me first!'],
@@ -235,6 +243,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'lass_bridget',
+          trainerClass: 'LASS',
           trainerName: 'Lass Bridget',
           visionRange: 1,
           challengePages: ['LASS BRIDGET: I like cute POKéMON! Do you like cute POKéMON too?'],
@@ -251,6 +260,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'beauty_victoria',
+          trainerClass: 'BEAUTY',
           trainerName: 'Beauty Victoria',
           visionRange: 3,
           challengePages: ['BEAUTY VICTORIA: Oh, what a cute challenger! Let’s have a lovely battle!'],
@@ -267,6 +277,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'beauty_samantha',
+          trainerClass: 'BEAUTY',
           trainerName: 'Beauty Samantha',
           visionRange: 3,
           challengePages: ['BEAUTY SAMANTHA: Don’t blink or my MEOWTH will take your prize money!'],
@@ -488,6 +499,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'super_nerd_teru',
+          trainerClass: 'SUPER_NERD',
           trainerName: 'Super Nerd Teru',
           visionRange: 2,
           challengePages: ['SUPER NERD TERU: Do you consider type alignments in battle? Let me show you my electric calculation!'],
@@ -505,6 +517,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokemaniac_donald',
+          trainerClass: 'POKEMANIAC',
           trainerName: 'Pokemaniac Donald',
           visionRange: 3,
           challengePages: ['POKÉMANIAC DONALD: Underground trainers have the best costume parties! Battle me!'],
@@ -520,6 +533,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'pokemaniac_issac',
+          trainerClass: 'POKEMANIAC',
           trainerName: 'Pokémaniac Issac',
           visionRange: 2,
           challengePages: ['POKéMANIAC ISSAC: My POKéMON just got a haircut! I’ll show you how strong it is!'],
@@ -532,6 +546,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'super_nerd_eric',
+          trainerClass: 'SUPER_NERD',
           trainerName: 'Super Nerd Eric',
           visionRange: 3,
           challengePages: ['SUPER NERD ERIC: The underground is my secret laboratory! Prepare for a shock!'],

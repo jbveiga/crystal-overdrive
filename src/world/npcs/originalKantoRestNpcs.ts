@@ -17,7 +17,7 @@ function fisher(
 ): GridEntity {
   const team = party.map(([speciesId, level]) => ({ speciesId, level }));
   return makeNpc(id, x, y, direction, 'fisherman', 'FISHER', after, {
-    movementType: 'STILL', action: 'TRAINER_BATTLE', trainerId: id, trainerName: `Fisher ${name}`, visionRange,
+    movementType: 'STILL', action: 'TRAINER_BATTLE', trainerId: id, trainerClass: 'FISHER', trainerName: `Fisher ${name}`, visionRange,
     challengePages: [seen], defeatPages: [beaten], trainerPokemon: team[0], trainerTeam: team,
   });
 }

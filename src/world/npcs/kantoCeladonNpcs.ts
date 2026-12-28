@@ -29,6 +29,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'route_8_dwayne', 10, 8, 'LEFT', 'youngster', '🏍️ BIKER DWAYNE', ['The KANTO POKéMON FEDERATION will never fall!'], {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'biker_dwayne',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Dwayne',
           visionRange: 5,
           challengePages: [
@@ -47,6 +48,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'route_8_harris', 10, 9, 'LEFT', 'youngster', '🏍️ BIKER HARRIS', ['Wiped out by some punk from JOHTO…'], {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'biker_harris',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Harris',
           visionRange: 5,
           challengePages: [
@@ -61,6 +63,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'route_8_zeke', 10, 10, 'LEFT', 'youngster', '🏍️ BIKER ZEKE', ['We will try not to disturb anyone from now on…'], {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'biker_zeke',
+          trainerClass: 'BIKER',
           trainerName: 'Biker Zeke',
           visionRange: 5,
           challengePages: [
@@ -76,6 +79,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'route_8_sam', 23, 2, 'DOWN', 'super_nerd', '👓 SUPER NERD SAM', ['The power of magnets is awesome!'], {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'super_nerd_sam',
+          trainerClass: 'SUPER_NERD',
           trainerName: 'Super Nerd Sam',
           visionRange: 3,
           challengePages: [
@@ -91,6 +95,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'route_8_tom', 31, 12, 'DOWN', 'super_nerd', '👓 SUPER NERD TOM', ['GYM BADGES give you immense advantages in battles.'], {
           action: 'ROUTE_8_TRAINER',
           trainerId: 'super_nerd_tom',
+          trainerClass: 'SUPER_NERD',
           trainerName: 'Super Nerd Tom',
           visionRange: 4,
           challengePages: [
@@ -123,6 +128,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'celadon_gym_erika', 5, 3, 'DOWN', 'kimono_girl', '🌸 LEADER ERIKA', [ "Hello… Lovely weather, isn't it? It's so pleasant… …I'm afraid I may doze off…", "My name is ERIKA. I am the LEADER of CELADON GYM.", "…Oh? All the way from JOHTO, you say? How nice… Very well, but I shall not lose.", ], {
           action: 'ERIKA_EVENT',
           trainerId: 'erika',
+          trainerClass: 'ERIKA',
           trainerName: 'Leader Erika',
           team: [
             { speciesId: 'tangela', level: 42, moves: ['vinewhip', 'bind', 'gigadrain', 'sleeppowder'] },
@@ -135,6 +141,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'celadon_gym_michelle', 7, 8, 'LEFT', 'lass', '🎀 LASS MICHELLE', ['I just got careless, that is all!'], {
           action: 'CELADON_GYM_TRAINER',
           trainerId: 'celadon_gym_michelle',
+          trainerClass: 'LASS',
           trainerName: 'Lass Michelle',
           visionRange: 2,
           challengePages: ['Do you think a girls-only GYM is rare?'],
@@ -149,6 +156,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'celadon_gym_tanya', 2, 8, 'RIGHT', 'picnicker', '🧺 PICNICKER TANYA', ['Oh, look at all your BADGES. No wonder I could not win!'], {
           action: 'CELADON_GYM_TRAINER',
           trainerId: 'celadon_gym_tanya',
+          trainerClass: 'PICNICKER',
           trainerName: 'Picnicker Tanya',
           visionRange: 2,
           challengePages: ['Oh, a battle? That is kind of scary, but OK!'],
@@ -161,6 +169,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'celadon_gym_julia', 3, 5, 'RIGHT', 'beauty', '💄 BEAUTY JULIA', ['How do I go about becoming ladylike like ERIKA?'], {
           action: 'CELADON_GYM_TRAINER',
           trainerId: 'celadon_gym_julia',
+          trainerClass: 'BEAUTY',
           trainerName: 'Beauty Julia',
           visionRange: 2,
           challengePages: ['Were you looking at these flowers or at me?'],
@@ -175,6 +184,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'celadon_gym_twins_jo_zoe_1', 4, 10, 'DOWN', 'lass', '👯 TWINS JO & ZOE', ['ERIKA will get you back for us!'], {
           action: 'CELADON_GYM_TRAINER',
           trainerId: 'celadon_gym_twins_jo_zoe',
+          trainerClass: 'TWINS',
           trainerName: 'Twins Jo & Zoe',
           visionRange: 1,
           challengePages: ["We'll show you Pokémon moves that ERIKA taught us!"],
@@ -188,6 +198,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
       makeNpc( 'celadon_gym_twins_jo_zoe_2', 5, 10, 'DOWN', 'lass', '👯 TWINS JO & ZOE', ['ERIKA is much, much stronger than both of us!'], {
           action: 'CELADON_GYM_TRAINER',
           trainerId: 'celadon_gym_twins_jo_zoe',
+          trainerClass: 'TWINS',
           trainerName: 'Twins Jo & Zoe',
           visionRange: 1,
           challengePages: ["We're going to protect ERIKA!"],

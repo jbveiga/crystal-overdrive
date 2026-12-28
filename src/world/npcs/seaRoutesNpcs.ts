@@ -40,6 +40,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_simon',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Simon',
         visionRange: 4,
         challengePages: ["SIMON: You have to warm up before going into the water. That's basic."],
@@ -54,6 +55,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_randall',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Randall',
         visionRange: 5,
         challengePages: ["RANDALL: Hey, you're young and fit! Don't ride your POKéMON! Swim!"],
@@ -135,6 +137,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_charlie',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Charlie',
         visionRange: 3,
         challengePages: ["CHARLIE: The water's warm here. I'm loose and limber. Sure, I'll take you on!"],
@@ -150,6 +153,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_george',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer George',
         visionRange: 3,
         challengePages: ["GEORGE: I'm a bit tired. If I win, lend me your POKéMON."],
@@ -168,6 +172,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_berke',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Berke',
         visionRange: 3,
         challengePages: ['BERKE: See those islands that are blocked by whirlpools? There just has to be a secret!'],
@@ -181,6 +186,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_kirk',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Kirk',
         visionRange: 3,
         challengePages: ['KIRK: The waves are wild here. They tire you out while you swim.'],
@@ -195,6 +201,7 @@ export function createSeaRoutesNpcs(): Record<string, GridEntity[]> {
       ], {
         action: 'TRAINER_BATTLE',
         trainerId: 'swimmerm_mathew',
+        trainerClass: 'SWIMMERM',
         trainerName: 'Swimmer Mathew',
         visionRange: 3,
         challengePages: ['MATHEW: Are you seeking the secrets of WHIRL ISLANDS?'],

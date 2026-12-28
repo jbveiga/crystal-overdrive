@@ -87,6 +87,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         {
           action: 'VERMILION_GYM_TRAINER',
           trainerId: 'juggler_horton',
+          trainerClass: 'JUGGLER',
           trainerName: 'Juggler Horton',
           visionRange: 4,
           challengePages: ['I may look like a clown, but my electric POKéMON are terrifyingly fast!'],
@@ -109,6 +110,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         {
           action: 'VERMILION_GYM_TRAINER',
           trainerId: 'gentleman_gregory',
+          trainerClass: 'GENTLEMAN',
           trainerName: 'Gentleman Gregory',
           visionRange: 4,
           challengePages: ['You stepped right into our electric domain, young traveler!'],
@@ -129,6 +131,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         {
           action: 'VERMILION_GYM_TRAINER',
           trainerId: 'guitarist_vincent',
+          trainerClass: 'GUITARIST',
           trainerName: 'Guitarist Vincent',
           visionRange: 3,
           challengePages: ['Listen to the screaming electric riffs of my rock-and-roll team!'],
@@ -155,6 +158,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         {
           action: 'SURGE_EVENT',
           trainerId: 'surge',
+          trainerClass: 'LT_SURGE',
           trainerName: 'Lt. Surge',
           challengePages: [
             'Hey, you little tyke! I have to hand it to you. It may not be very smart to challenge me, but it takes guts!',

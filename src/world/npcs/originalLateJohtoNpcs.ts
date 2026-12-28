@@ -15,11 +15,12 @@ function trainer(
   id: string, x: number, y: number, direction: GridEntity['direction'], sprite: GridEntity['spriteType'], speaker: string,
   trainerId: string, trainerName: string, visionRange: number,
   challengePages: string[], defeatPages: string[], pages: string[], team: Member[],
+  trainerClass: string,
   movementType: 'STILL' | 'SPINRANDOM' = 'STILL',
 ): GridEntity {
   const trainerTeam = team.map(([speciesId, level, moves]) => ({ speciesId, level, moves }));
   return makeNpc(id, x, y, direction, sprite, speaker, pages, {
-    movementType, action: 'TRAINER_BATTLE', trainerId, trainerName, visionRange,
+    movementType, action: 'TRAINER_BATTLE', trainerId, trainerClass, trainerName, visionRange,
     challengePages, defeatPages, trainerPokemon: trainerTeam[0], trainerTeam,
   });
 }
@@ -68,21 +69,21 @@ export function createOriginalLateJohtoNpcs(): Record<string, GridEntity[]> {
     dragons_den_b1f: [
       // One battle for the pair: both share the trainer id (EVENT_BEAT_TWINS_LEA_AND_PIA).
       trainer('dragons_den_b1f_twin_lea', 4, 17, 'RIGHT', 'girl', 'TWINS LEA & PIA', 'twins_lea_and_pia', 'Twins Lea & Pia', 1,
-        ["It's a stranger we don't know."], ['Ouchies.'], ['It was like having to battle LANCE.'], twins), // TrainerTwinsLeaandpia1
+        ["It's a stranger we don't know."], ['Ouchies.'], ['It was like having to battle LANCE.'], twins, 'TWINS'), // TrainerTwinsLeaandpia1
       trainer('dragons_den_b1f_twin_pia', 4, 18, 'RIGHT', 'girl', 'TWINS LEA & PIA', 'twins_lea_and_pia', 'Twins Lea & Pia', 1,
-        ['Who are you?'], ['Meanie.'], ["We'll tell on you.", 'MASTER will be angry with you.'], twins), // TrainerTwinsLeaandpia2
+        ['Who are you?'], ['Meanie.'], ["We'll tell on you.", 'MASTER will be angry with you.'], twins, 'TWINS'), // TrainerTwinsLeaandpia2
     ],
     team_rocket_base_b1f: [
       trainer('hideout_rocket_grunt_m_16', 2, 4, 'RIGHT', 'rocket_grunt_m', 'ROCKET GRUNT', 'team_rocket_base_b1f_gruntm_16', 'Rocket Grunt', 3,
         ['Heheh. Feeling lucky, punk?', 'Go ahead, take another step.', "We've got traps set in the floor!"], ['Kaboom!'],
         ["I don't even know where the traps are planted.", "You'll just have to collect your courage and walk."],
-        [1, 2, 3, 4].map((): Member => ['rattata', 16, ['tackle', 'tailwhip', 'quickattack', 'hyperfang']])), // TrainerGruntM16
+        [1, 2, 3, 4].map((): Member => ['rattata', 16, ['tackle', 'tailwhip', 'quickattack', 'hyperfang']]), 'GRUNTM'), // TrainerGruntM16
     ],
     team_rocket_base_b2f: [
       trainer('hideout_rocket_grunt_m_17', 25, 13, 'DOWN', 'rocket_grunt_m', 'ROCKET GRUNT', 'team_rocket_base_b2f_gruntm_17', 'Rocket Grunt', 3,
         ["The door won't open?", 'Well, duh. It has to have a', 'password that only TEAM ROCKET knows.'], ['What? I lost?'],
         ["Heh, I'm just a GRUNT.", "I don't know the password. Too bad for you."],
-        [['golbat', 18, ['screech', 'leechlife', 'supersonic', 'bite']]]), // TrainerGruntM17
+        [['golbat', 18, ['screech', 'leechlife', 'supersonic', 'bite']]], 'GRUNTM'), // TrainerGruntM17
       trainer('hideout_rocket_grunt_m_18', 4, 1, 'DOWN', 'rocket_grunt_m', 'ROCKET GRUNT', 'team_rocket_base_b2f_gruntm_18', 'Rocket Grunt', 1,
         ["Oh, a kid? I don't really like this,", 'but eliminate you I must.'], ["I knew I'd lose…"],
         ['I got wiped out on the last mission by a kid too.', 'When we were abducting POKéMON,', 'this kid with long red hair and', 'mean-looking eyes just creamed me…'],
@@ -90,14 +91,14 @@ export function createOriginalLateJohtoNpcs(): Record<string, GridEntity[]> {
           ['rattata', 17, ['tackle', 'tailwhip', 'quickattack', 'hyperfang']],
           ['zubat', 17, ['leechlife', 'supersonic', 'bite']],
           ['rattata', 17, ['tackle', 'tailwhip', 'quickattack', 'hyperfang']],
-        ], 'SPINRANDOM'), // TrainerGruntM18
+        ], 'GRUNTM', 'SPINRANDOM'), // TrainerGruntM18
       trainer('hideout_rocket_grunt_m_19', 21, 14, 'LEFT', 'rocket_grunt_m', 'ROCKET GRUNT', 'team_rocket_base_b2f_gruntm_19', 'Rocket Grunt', 4,
         ['You rotten little pest!'], ['Grrrr…'],
         ["Heh, only the boss knows the password for that door.", "Where's the boss? Who knows? Go look for yourself."],
         [
           ['venonat', 18, ['disable', 'foresight', 'supersonic', 'confusion']],
           ['venonat', 18, ['disable', 'foresight', 'supersonic', 'confusion']],
-        ]), // TrainerGruntM19
+        ], 'GRUNTM'), // TrainerGruntM19
     ],
   };
 }

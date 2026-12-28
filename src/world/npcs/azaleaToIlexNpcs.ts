@@ -82,6 +82,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'BUGSY_EVENT',
           trainerId: 'bugsy',
+          trainerClass: 'BUGSY',
           trainerName: 'Leader Bugsy',
           challengePages: [
             "BUGSY: I'm BUGSY! I never lose when it comes to bug POKéMON. My research is going to make me the authority on bug POKéMON! Let me demonstrate what I've learned from my studies!",
@@ -99,6 +100,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_benny',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Benny',
           visionRange: 2,
           challengePages: ['BUG CATCHER BENNY: Bug POKéMON evolve young. So they get stronger that much faster.'],
@@ -115,6 +117,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_al',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Al',
           visionRange: 3,
           challengePages: ["BUG CATCHER AL: Bug POKéMON are cool and tough! I'll prove it to you!"],
@@ -130,6 +133,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_josh',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Josh',
           visionRange: 3,
           challengePages: ["BUG CATCHER JOSH: You saved all the SLOWPOKE? Whew, you're mighty! But my grown-up POKéMON are pretty tough too!"],
@@ -208,6 +212,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'rocket_grunt_1',
+          trainerClass: 'GRUNTM',
           trainerName: 'Rocket Grunt',
           visionRange: 3,
           challengePages: ["ROCKET GRUNT: Darn! I was standing guard up top when some old coot yelled at me. He startled me so much that I fell down here. I think I'll vent my anger by taking it out on you!"],
@@ -223,6 +228,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'rocket_grunt_2',
+          trainerClass: 'GRUNTM',
           trainerName: 'Rocket Grunt',
           visionRange: 2,
           challengePages: ['ROCKET GRUNT: Quit taking SLOWPOKETAILS? If we obeyed you, TEAM ROCKET\'s rep would be ruined!'],
@@ -329,6 +335,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
         {
           action: 'TRAINER_BATTLE',
           trainerId: 'bug_catcher_wayne',
+          trainerClass: 'BUG_CATCHER',
           trainerName: 'Bug Catcher Wayne',
           visionRange: 0,
           challengePages: ["BUG CATCHER WAYNE: Don't sneak up on me in the dark forest!"],
