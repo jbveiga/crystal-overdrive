@@ -509,7 +509,16 @@ async function runPryceToClairStages(ctx) {
       await shot('62a-dragons-den.png');
       await startSurf('dragons_den_b1f', 'DOWN', (x, y) => y === 5 && x >= 22 && x <= 29, "Dragon's Den north shore");
       setWaterWalkable(['dragons_den_b1f'], true);
+      const den = loadMap('dragons_den_b1f');
+      const wpIdx = 20 * den.width + 10;
       try {
+        if (!(await flag('whirlpool_cleared_10_20'))) {
+          await walkTo('dragons_den_b1f', (x, y) => x === 10 && y === 19, { maxSteps: 80, label: "Dragon's Den whirlpool (10,20)" });
+          await faceAndInteract('DOWN', 600);
+          await clearModalsAndBattles(20);
+          await needFlag('whirlpool_cleared_10_20', "after calming the Dragon's Den whirlpool");
+        }
+        den.collisionGrid[wpIdx] = 0;
         await hop('dragon_shrine', { at: [19, 29] });
       } finally {
         setWaterWalkable(['dragons_den_b1f'], false);
