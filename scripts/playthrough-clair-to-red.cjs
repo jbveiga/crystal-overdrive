@@ -23,6 +23,7 @@
 const { CHECKPOINT_LEVELS, applyCheckpointBoost } = require('./playthrough-workarounds.cjs');
 const { BlackoutError } = require('./playthrough-trainer.cjs');
 const { makeNav } = require('./playthrough-nav.cjs');
+const { runKantoPart1Stages } = require('./playthrough-kanto-part1.cjs');
 
 const DIR_VEC = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
 
@@ -311,6 +312,7 @@ async function runKantoToRedStages(ctx) {
       leadStrongest: true,
     });
   };
+  await runKantoPart1Stages(ctx);
   await runStage('Kanto and Red: not automated yet', async () => {
     const badges = await ctx.page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
     const kanto = ['boulder', 'cascade', 'thunder', 'rainbow', 'soul', 'marsh', 'volcano', 'earth'];
