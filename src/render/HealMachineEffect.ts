@@ -32,6 +32,8 @@ const FLASH_FRAMES = 10;
 const FLASHES = 8;
 const END_FRAMES = 30;
 const FRAME_MS = 1000 / 60;
+/** The game plays the animation at double speed: the original timing (about 5 s for a full party) felt slow (user, 2026-12-25). */
+const GAME_SPEEDUP = 2;
 
 export interface HealMachineSounds {
   ball: () => void;
@@ -58,7 +60,8 @@ export function playHealMachine(
   map: MapData,
   partyCount: number,
   sounds: HealMachineSounds,
-  onDone: () => void
+  onDone: () => void,
+  speedup = 1
 ): boolean {
   const tile = findHealMachine(map);
   if (!tile) return false;
@@ -76,7 +79,7 @@ export function playHealMachine(
     BALL_SPOTS.slice(0, balls).forEach(([x, y, m]) => drawSprite(g, BALL, x, y, m, scale, shift));
   };
   const at = (frames: number, run: () => void): void => {
-    setTimeout(run, frames * FRAME_MS);
+    setTimeout(run, (frames * FRAME_MS) / speedup);
   };
 
   for (let i = 0; i < count; i++) {
@@ -125,7 +128,7 @@ export function attachHealMachine(layer: Container, ...[hud, maps, npcsByMap]: H
     const played = playHealMachine(layer, map, partyCount, sounds, () => {
       if (nurse && facing) nurse.direction = facing;
       onDone();
-    });
+    }, GAME_SPEEDUP);
     if (played && nurse) nurse.direction = 'LEFT';
     return played;
   });
