@@ -24,6 +24,7 @@ const { CHECKPOINT_LEVELS, applyCheckpointBoost } = require('./playthrough-worka
 const { BlackoutError } = require('./playthrough-trainer.cjs');
 const { makeNav } = require('./playthrough-nav.cjs');
 const { runKantoPart1Stages } = require('./playthrough-kanto-part1.cjs');
+const { runKantoPart2Stages } = require('./playthrough-kanto-part2.cjs');
 
 const DIR_VEC = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
 
@@ -313,12 +314,14 @@ async function runKantoToRedStages(ctx) {
     });
   };
   await runKantoPart1Stages(ctx);
-  await runStage('Kanto and Red: not automated yet', async () => {
+  await runKantoPart2Stages(ctx);
+  await runStage('Red: not automated yet', async () => {
     const badges = await ctx.page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
     const kanto = ['boulder', 'cascade', 'thunder', 'rainbow', 'soul', 'marsh', 'volcano', 'earth'];
     if (!kanto.every((b) => badges.includes(b))) {
-      throw new Error(`Kanto stages are not automated yet; missing Kanto badges: ${kanto.filter((b) => !badges.includes(b)).join(', ')}`);
+      throw new Error(`Kanto stages incomplete; missing Kanto badges: ${kanto.filter((b) => !badges.includes(b)).join(', ')}`);
     }
+    throw new Error('Mt. Silver / Red stage is not automated yet');
   }, log, { timeoutMs: 30_000, recover });
 }
 
