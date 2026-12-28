@@ -157,11 +157,38 @@ export const GLOBAL_NEO_KANTO_CSS = `
   }
 `;
 
+/** Screens whose controls must be 44px touch targets on phones (AGENTS.md 10.3). */
+export const TOUCH_TARGET_MODAL_IDS = [
+  'pokedex-modal', 'settings-modal', 'trainer-card-modal', 'bag-modal',
+  'mission-log-modal', 'party-management-modal', 'save-confirm-modal',
+] as const;
+
+const touchSel = (tail: string) => TOUCH_TARGET_MODAL_IDS.map((id) => `#${id} ${tail}`).join(',\n    ');
+
+export const TOUCH_TARGET_CSS = `
+  @media (pointer: coarse), (max-width: 768px) {
+    ${touchSel('button')},
+    ${touchSel('select')},
+    ${touchSel('[role="tab"]')},
+    ${touchSel('[role="switch"]')},
+    ${touchSel('input[type="checkbox"]')} {
+      min-height: 44px !important;
+      min-width: 44px !important;
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+    }
+    #pokedex-modal, #settings-modal, #bag-modal, #mission-log-modal, #trainer-card-modal { max-width: 100vw !important; overflow-x: hidden !important; }
+    #pokedex-modal-workstation, #dex-roster-column, #dex-stage-column, #dex-telemetry-column { min-width: 0 !important; max-width: 100% !important; }
+    #pokedex-modal [id^="dex-filter-"] { flex: 0 0 auto !important; white-space: nowrap !important; }
+    #pokedex-modal div:has(> [id^="dex-filter-"]) { flex-wrap: wrap !important; overflow-x: visible !important; }
+  }
+`;
+
 export function ensureGlobalNeoKantoStyles(): void {
   if (typeof document === 'undefined') return;
   if (document.getElementById('global-neo-kanto-styles')) return;
   const styleEl = document.createElement('style');
   styleEl.id = 'global-neo-kanto-styles';
-  styleEl.textContent = GLOBAL_NEO_KANTO_CSS;
+  styleEl.textContent = GLOBAL_NEO_KANTO_CSS + TOUCH_TARGET_CSS;
   document.head?.appendChild(styleEl);
 }
