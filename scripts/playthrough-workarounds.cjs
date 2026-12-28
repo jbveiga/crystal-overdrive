@@ -88,6 +88,9 @@ const CHECKPOINT_LEVELS = {
   red: 100,
 };
 
+// Field moves the lead must know for the rest of the run; registered by teachFieldMove().
+const FIELD_MOVE_SWAPS = [];
+
 function getLineageKey(speciesId) {
   const id = String(speciesId || '').toLowerCase();
   if (id === 'cyndaquil' || id === 'quilava' || id === 'typhlosion') return 'cyndaquil';
@@ -151,6 +154,11 @@ function boostPartyToLevel(save, targetLevel, { evolve = true, fullHeal = true, 
       const tier = STARTER_MOVE_TIERS[lineage].find((t) => newLevel >= t.minLevel);
       if (tier) {
         p.moves = tier.moves.map((m) => ({ ...m }));
+        // Field moves the run must keep (e.g. Surf, taught after HM03): replace a tier move with it.
+        for (const swap of FIELD_MOVE_SWAPS) {
+          const slot = p.moves.findIndex((m) => m.moveId === swap.replaces);
+          if (slot >= 0 && !p.moves.some((m) => m.moveId === swap.move.moveId)) p.moves[slot] = { ...swap.move };
+        }
       }
     } else if (fullHeal && Array.isArray(p.moves)) {
       for (const m of p.moves) {
@@ -371,7 +379,31 @@ async function applyCheckpointBoost(ctx, url, checkpointName, targetLevel) {
   return afterDbg;
 }
 
+/**
+ * Playthrough-only stand-in for teaching an HM through the Bag: rewrites the lead's moves in the
+ * save (replacing `replacesId`), reloads, and keeps the move through later checkpoint boosts.
+ * The game's own checks (HM item, badge, "a party Pokémon must know the move") still run for real.
+ */
+async function teachFieldMove(ctx, url, move, replacesId, label) {
+  if (!FIELD_MOVE_SWAPS.some((s) => s.move.moveId === move.moveId)) FIELD_MOVE_SWAPS.push({ move, replaces: replacesId });
+  return writeSaveAndReload(
+    ctx,
+    url,
+    (save) => {
+      const next = JSON.parse(JSON.stringify(save));
+      const lead = (next.party || []).find((p) => p && !p.isEgg);
+      if (lead && Array.isArray(lead.moves) && !lead.moves.some((m) => m.moveId === move.moveId)) {
+        const slot = lead.moves.findIndex((m) => m.moveId === replacesId);
+        lead.moves[slot >= 0 ? slot : lead.moves.length - 1] = { ...move };
+      }
+      return next;
+    },
+    `teach:${label}`
+  );
+}
+
 module.exports = {
+  teachFieldMove,
   SAVE_KEY,
   STARTER_EVOS,
   STARTER_MOVE_TIERS,

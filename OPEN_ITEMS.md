@@ -2,6 +2,17 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Heavy Ball weight table & `HeavyBallMultiplier` parity (`engine__items__item_effects.asm`), 2026-12-28
+- **Fixed:**
+  - Added `scripts/build-dex-weights.cjs` and generated `src/battle/dexWeights.generated.ts` (`DEX_WEIGHT_TENTHS_LB`, all 251 Gen 1–2 species in tenths of a pound from `scripts/pokecrystal_raw/data__pokemon__dex_entries__*.asm`).
+  - Added `CatchCalculator.getHeavyBallModifierFromTenthsLb` implementing the exact 16-bit shift-and-subtract math (`hl = w >> 1; bc = hl >> 4; hl -= bc; bc >>= 1; hl -= bc; c = (hl >> 8) & 0xff`) and byte thresholds (`c < 4 -> -20`, `< 8 -> 0`, `< 12 -> +20`, `< 16 -> +30`, else `+40`).
+  - Wired `PokemonFactory.getWeightTenthsLb`, `CatchContext.targetWeightTenthsLb`, and `BattleSessionController` so live Heavy Ball throws use `DEX_WEIGHT_TENTHS_LB` and `getHeavyBallModifierFromTenthsLb` (falling back to legacy `getHeavyBallModifier(weightKg)` only for species not in the 251 table).
+  - Updated `tests/battle/ballCatchContext.test.ts` (under written exception) and added `tests/battle/heavyBallWeightsParity.test.ts` (4 tests, 82 ms).
+  - Species whose tier changed from legacy `weightkg` thresholds (`100/200/300` without `+40`): `venusaur` (`0 -> -20`), `meganium` (`0 -> -20`), `tyranitar` (`+20 -> 0`), `golem` (`+30 -> +20`), `snorlax` (`+30 -> +40`).
+- **Still open:**
+  - Legacy `CatchCalculator.getHeavyBallModifier(weightKg)` was left intact because `tests/battle/ballCatchFormulasParity.test.ts:354-377` and `tests/battle/criticalHitStagesParity.test.ts:221-240` pin the old `weightkg` diffs against it without a written test exception. Remove or update those two pins if you want `getHeavyBallModifier` updated or removed too.
+  - Live browser check of throwing a Heavy Ball in battle was not run here (no servers/smoke allowed).
+
 ## Rare Candy (`RareCandyEffect`, `engine__items__item_effects.asm:1277`), 2026-12-28
 - **Fixed:**
   - `src/ui/bag/BagFieldItems.ts` (`useRareCandy`): now raises level strictly by `+1`, sets `exp = level^3` / `nextLevelExp = (level + 1)^3`, recalculates stats via `recalculateMonStats(target)`, adds exact `newMaxHp - oldMaxHp` to `currentHp` (no `Math.max(1, ...)` clamp; fainted Pokémon are allowed and revived when gain > 0, staying at 0 HP if gain is 0, status untouched), shows all 6 recalculated stats in feedback, and uses the exact original refusal texts (`"That can't be used on an EGG."` and `"It won't have any effect."` at level 100).
@@ -1383,3 +1394,11 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - Full from-scratch run on this branch: stages 1-30 pass (Whitney passed first try, 58.0 s); stopped at stage 31 "Burned Tower": `unexpectedly warped to "ecruteak_city" while walking on "burned_tower_1f"` toward the rival trigger (11,9); the last keys were ArrowUp (into the tower) then ArrowDown, and the player was back at Ecruteak (5,6). Not diagnosed.
 - [ ] Find why the walker's first step on Burned Tower 1F (landing (9,15), a warp tile) goes DOWN out of the door; compare with `applyBurnedTower1FLayout` and PR #160's Burned Tower position changes.
 - Whitney stage: the earlier failure did not reproduce. Likely cause (not proved): losing to Miltank sends the player to the Goldenrod Pokémon Center and the script only noticed at the flag check. The stage now treats "no `whitney_defeated` and not on the gym map" as a blackout, so it heals and retries once.
+
+## Live playthrough Morty to Jasmine (task 348), 2026-12-28
+- Added `scripts/playthrough-morty-to-jasmine.cjs` (stages 33-43). The run now writes `test-results/playthrough/after-morty.save.json`; `--resume` of a save named `after-morty*` skips the Whitney-to-Morty stages. Resumed from that save these pass live, 0 page errors: Dance Theater (five Kimono Girls, HM03) 32-46 s, Route 38/39 19 s, Moomoo Farm house + Olivine rival scene 18 s, Lighthouse climb to 4F 44 s, Lighthouse top / Jasmine explains Amphy 10 s, Surf over Route 40/41 to Cianwood 70-80 s, SecretPotion from the Pharmacy 23 s.
+- [ ] **Stopped at "Storm Badge: defeat Chuck":** the Cianwood Gym puzzle needs Strength: boulders at (3,7), (4,7), (5,7) block the only way north (original `maps__CianwoodGym.asm` uses `SPRITEMOVEDATA_STRENGTH_BOULDER`, and `HM_STRENGTH` comes from the Olivine Café sailor, `maps__OlivineCafe.asm:18`). Still to script: fetch HM04 at the Café, teach Strength (`teachFieldMove`), and a boulder-push solver for the gym; then Chuck, back by Surf, the potion for Amphy, Jasmine. Stages 41-43 are written but have never run.
+- [ ] A full from-scratch run through the new stages was not done in this task (time); only resume runs from the Morty save.
+- Playthrough-only workarounds: `teachFieldMove` (save rewrite, replaces the lead's Earthquake with Surf; the game's own rule "a party Pokémon must know SURF" is real, as in the original). The walker treats water as walkable on Route 40/41 and Cianwood only while surfing, and mirrors `stairLedges.ts` for the Dance Theater stage stairs (walker JSON keeps the HOP value). Lighthouse routes are searched over the maps' own warps, including the holes (4F (8,3)/(9,3) drop to 3F).
+- Surfing is not in `window.__crystalDebug()`, so the script proves Surf by stepping onto the water.
+- Seen, not changed: the Dance Theater Admirer wanders in our game (the original stands still, `maps__DanceTheater.asm` `STANDING_UP` at (7,10); ours starts at (7,11)); the script retries.

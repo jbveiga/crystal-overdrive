@@ -22,6 +22,7 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const { runFalknerToWhitneyStages } = require('./playthrough-falkner-to-whitney.cjs');
 const { runWhitneyToMortyStages } = require('./playthrough-whitney-to-morty.cjs');
+const { runMortyToJasmineStages } = require('./playthrough-morty-to-jasmine.cjs');
 const {
   BlackoutError,
   selectBestMoveIndex,
@@ -462,6 +463,11 @@ async function main() {
       checkpoint: (name, level) => applyCheckpointBoost(playCtx, url, name, level),
     };
 
+    /** Dev shortcut: keep the game's own save (localStorage) so later stages can be run alone. */
+    const saveProgress = async (file) => {
+      fs.writeFileSync(path.join(OUT, file), await page.evaluate((k) => localStorage.getItem(k) || '', 'crystal-overdrive-save'));
+    };
+
     if (RESUME_SAVE) {
       const saved = fs.readFileSync(RESUME_SAVE, 'utf8');
       await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -474,7 +480,12 @@ async function main() {
       await press('Enter', 1200);
       await waitFor(async () => (await readDebug(page))?.gameState === 'OVERWORLD', 'overworld after resume', 20000, 200);
       await clearModalsAndBattles(20);
-      await runWhitneyToMortyStages(playCtx);
+      // A save written after Morty (after-morty.save.json) skips the Whitney-to-Morty stages.
+      if (!path.basename(RESUME_SAVE).startsWith('after-morty')) {
+        await runWhitneyToMortyStages(playCtx);
+        await saveProgress('after-morty.save.json');
+      }
+      await runMortyToJasmineStages(playCtx);
       return;
     }
 
@@ -792,6 +803,8 @@ async function main() {
     // Dev shortcut: keep the save at Whitney so later stages can be run alone (--resume <file>).
     fs.writeFileSync(path.join(OUT, 'after-whitney.save.json'), await page.evaluate((k) => localStorage.getItem(k) || '', 'crystal-overdrive-save'));
     await runWhitneyToMortyStages(playCtx);
+    await saveProgress('after-morty.save.json');
+    await runMortyToJasmineStages(playCtx);
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';

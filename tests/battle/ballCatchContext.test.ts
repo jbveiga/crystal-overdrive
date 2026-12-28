@@ -253,12 +253,20 @@ describe('Poké Ball bonuses read the real game state on a thrown ball', () => {
     expect(species.length).toBe(251);
     for (const sp of species) {
       const r = await battle(sp.id, 'heavy-ball');
-      expect(sp.weightkg, sp.id).toBeGreaterThan(0);
-      expect(r.context.targetWeightKg, sp.id).toBe(sp.weightkg);
+      const expectedWeight = PokemonFactory.getWeightTenthsLb(sp.id);
+      expect(expectedWeight, sp.id).toBeGreaterThan(0);
+      expect(r.context.targetWeightTenthsLb, sp.id).toBe(expectedWeight);
     }
 
     const tiers: Array<[string, number]> = [
-      ['pidgey', -20], ['donphan', 0], ['lapras', 20], ['snorlax', 30],
+      ['pidgey', -20],
+      ['venusaur', -20],
+      ['meganium', -20],
+      ['donphan', 0],
+      ['tyranitar', 0],
+      ['lapras', 20],
+      ['golem', 20],
+      ['snorlax', 40],
     ];
     for (const [id, mod] of tiers) {
       const rate = PokemonFactory.create(id, 30).catchRate;

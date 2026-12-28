@@ -8,6 +8,7 @@
  */
 
 import type { PokemonInstance, PokeballId } from '../types/game';
+import { DEX_WEIGHT_TENTHS_LB } from './dexWeights.generated';
 
 export interface CatchAttemptResult {
   caught: boolean;
@@ -31,6 +32,7 @@ export interface CatchContext {
   isOppositeGender?: boolean;
   isRoamer?: boolean;
   targetWeightKg?: number;
+  targetWeightTenthsLb?: number;
 }
 
 export const MOON_STONE_EVOLVERS = new Set([
@@ -44,7 +46,28 @@ export const MOON_STONE_EVOLVERS = new Set([
 
 export class CatchCalculator {
   /**
-   * Returns flat catch rate modifier for Heavy Ball based on target weight in kg (Gen 2 crystal canon)
+   * Exact integer math from HeavyBallMultiplier (scripts/pokecrystal_raw/engine__items__item_effects.asm:806-876).
+   * Converts weight in tenths of a pound using shift-and-subtract (hl * 29/64) and compares the high byte.
+   */
+  public static getHeavyBallModifierFromTenthsLb(weightTenthsLb: number): number {
+    let hl = Math.max(0, Math.floor(weightTenthsLb)) & 0xffff;
+    hl = hl >> 1;
+    let bc = hl >> 4;
+    hl = (hl - bc) & 0xffff;
+    bc = bc >> 1;
+    hl = (hl - bc) & 0xffff;
+    const c = (hl >> 8) & 0xff;
+    if (c < 4) return -20; // HIGH(1024)
+    if (c < 8) return 0; // HIGH(2048)
+    if (c < 12) return 20; // HIGH(3072)
+    if (c < 16) return 30; // HIGH(4096)
+    return 40; // HIGH(65280)
+  }
+
+  /**
+   * Returns flat catch rate modifier for Heavy Ball based on target weight in kg.
+   * Legacy helper kept for backward compatibility; live Heavy Ball throws use
+   * DEX_WEIGHT_TENTHS_LB + getHeavyBallModifierFromTenthsLb.
    */
   public static getHeavyBallModifier(weightKg: number): number {
     if (weightKg >= 300) return 30;
@@ -180,8 +203,14 @@ export class CatchCalculator {
 
     let baseCatchRate = target.catchRate;
     if (ballId === 'heavy-ball') {
-      const weight = context.targetWeightKg ?? (target as { weightKg?: number }).weightKg ?? 50;
-      const mod = this.getHeavyBallModifier(weight);
+      const normalizedId = target.speciesId.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const tenthsLb = context.targetWeightTenthsLb ?? DEX_WEIGHT_TENTHS_LB[normalizedId];
+      const mod =
+        tenthsLb !== undefined
+          ? this.getHeavyBallModifierFromTenthsLb(tenthsLb)
+          : this.getHeavyBallModifier(
+              context.targetWeightKg ?? (target as { weightKg?: number }).weightKg ?? 50
+            );
       baseCatchRate = Math.max(1, Math.min(255, baseCatchRate + mod));
     }
 
