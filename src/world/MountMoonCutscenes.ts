@@ -82,6 +82,7 @@ export function hideMountMoonSquareRockAndStone(ctx: {
 export async function triggerMountMoonRival(ctx: StoryCutsceneContext): Promise<void> {
   if (ctx.storyFlags.has(MT_MOON_RIVAL_FLAG)) return;
   const id = 'mount_moon_rival_cutscene';
+  if (ctx.npcsByMap.mount_moon?.some((n) => n.id === id)) return;
   const name = ctx.rivalName || 'SILVER';
   const speaker = `❓ RIVAL ${name}`;
   const playerName = ctx.playerName || 'GOLD';

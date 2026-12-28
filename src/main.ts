@@ -428,6 +428,7 @@ async function bootstrap() {
         syncMapOverworldItems(activeMap);
         overworldHUD.updateRouteName(activeMap.name);
         audioManager.playMapBgm(activeMap.id, 0.6);
+        TC.runMapEntryScripts(getTransitionContext(), activeMap.id);
       }
     },
     onNewGame: () => { titleScreenUI.hide(); introSequenceUI.start(); },

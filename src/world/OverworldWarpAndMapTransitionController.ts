@@ -35,12 +35,22 @@ import {
   B1F_BLOCKED_OFF_FLAG,
   applyGoldenrodDeptStoreB1FLayout,
 } from './goldenrodDeptStoreB1F';
-import { hideMountMoonSquareRockAndStone } from './MountMoonCutscenes';
+import { hideMountMoonSquareRockAndStone, MT_MOON_RIVAL_FLAG } from './MountMoonCutscenes';
 import { applyBurnedTower1FLayout } from './burnedTower';
 import { resetStrengthActive } from './strengthBoulders';
 
 export class OverworldWarpAndMapTransitionController {
   private static worldNpcsScratch: GridEntity[] = [];
+
+  /** Runs map `scene_script` hooks that also fire when continuing a save on that map. */
+  public static runMapEntryScripts(ctx: OverworldTransitionContext, mapId: string): boolean {
+    // maps/MountMoon.asm scene 0: the rival battle runs on map entry and on Continue until won.
+    if (mapId === 'mount_moon' && !ctx.storyFlags.has(MT_MOON_RIVAL_FLAG) && ctx.triggerMountMoonRival) {
+      ctx.triggerMountMoonRival();
+      return true;
+    }
+    return false;
+  }
 
   public static async ensureMapAndNeighborsLoaded(
     ctx: OverworldTransitionContext,
@@ -520,8 +530,7 @@ export class OverworldWarpAndMapTransitionController {
         }
 
         // maps/MountMoon.asm scene 0: the rival battle starts on entry until it is won.
-        if (transitionConfig.targetMapId === 'mount_moon' && !storyFlags.has('EVENT_BEAT_RIVAL_IN_MT_MOON') && ctx.triggerMountMoonRival) {
-          ctx.triggerMountMoonRival();
+        if (this.runMapEntryScripts(ctx, transitionConfig.targetMapId)) {
           return;
         }
 

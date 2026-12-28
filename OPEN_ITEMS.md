@@ -1206,7 +1206,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - [ ] No overworld Clefairy sprite (the two dancers use the Miltank stand-in) and no rival encounter/after music (the trainer battle track plays).
   - [ ] Jump steps in the dance are walked (as two tiles, not checked against `engine/overworld/movement.asm`) without a hop.
   - [ ] The original's rival loss line is spoken inside the battle; our battle screen has no trainer loss line, so it is not shown.
-  - [ ] Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it.
+  - [x] Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it. *(Fixed 2026-12-28 via `OverworldWarpAndMapTransitionController.runMapEntryScripts` called on both warp-in and `onContinue` in `src/main.ts`; verified by `tests/world/mountMoonScenes.test.ts`.)*
   - [ ] The skip reasons for `mount_moon` and `mount_moon_square` in `tests/world/originalMapEventsSkips.ts` still say "not built" (test file not edited).
 - [ ] **11 Kanto people still missing:**
   - 9 swimmer trainers (Routes 19, 20, 21): **done (2026-12-24)** — added in `src/world/npcs/originalKantoSeaNpcs.ts` with `route_19`, `route_20`, `route_21` added to water-NPC allowlists.

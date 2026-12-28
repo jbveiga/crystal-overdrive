@@ -256,6 +256,74 @@ describe('Mt. Moon rival (maps/MountMoon.asm)', () => {
     const main = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
     expect(main).toContain('triggerMountMoonRival: () => SC.triggerMountMoonRival(cc())');
   });
+
+  it('runs map entry scripts when continuing a save in src/main.ts', () => {
+    const main = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
+    expect(main).toContain('TC.runMapEntryScripts(getTransitionContext(), activeMap.id)');
+  });
+
+  /** Saves inside Mt. Moon through SaveStateReconciler, reloads JSON into a fresh world, and runs map entry scripts. */
+  function saveAndContinueInMountMoon(src: ReturnType<typeof world>) {
+    const boxManager = { getState: () => StorageManager.createDefaultStorage([]), setState: () => {} };
+    const managers = {
+      missionManager: { serialize: () => ({}), deserialize: () => {}, reconcileStarterState: () => {} },
+      roamingManager: { getAllRoamers: () => [], awakenBeasts: () => {}, sleepBeasts: () => {} },
+      gameClock: { playerSpeed: 1 as const, battleSpeed: 1 as const },
+      gameOptions: SaveManager.getDefaultOptions(),
+      inventory: { balls: {}, tms: [], money: 0, badges: [] },
+    };
+    const save = SaveStateReconciler.createSaveSnapshot({
+      ...managers, playTimeSeconds: 0, playerName: 'GOLD', playerGender: 'BOY', rivalName: 'SILVER',
+      player: src.player, mapId: 'mount_moon', playerParty: src.party, boxManager, defeatedTrainers: new Set(),
+      storyFlags: src.storyFlags, seenSpecies: new Set(), overworldItemManager: src.items,
+      dayCareManager: undefined, kurtCraftingManager: undefined, bugContestManager: undefined,
+    });
+    resetDefaultContainers(doc);
+    const next = world('mount_moon', 3, 3);
+    const loc = SaveStateReconciler.hydrateGameState(JSON.parse(JSON.stringify(save)), {
+      ...managers, playTimeSeconds: { val: 0 }, playerName: { val: '' }, playerGender: { val: 'BOY' }, rivalName: { val: '' },
+      playerParty: next.party, boxManager, defeatedTrainers: new Set(), storyFlags: next.storyFlags,
+      seenSpecies: new Set(), overworldItemManager: next.items,
+    });
+    const activeMap = next.mapManager.setCurrentMap(loc.mapId)!;
+    Warps.runMapEntryScripts(next.ctx, activeMap.id);
+    return next;
+  }
+
+  it.each(STARTERS)('loading a save inside Mt. Moon against $player starts the rival once, then skips after winning', async ({ player, party }) => {
+    const before = world('mount_moon', 3, 3);
+    before.storyFlags.add(`starter_${player}`);
+    before.party.length = 0;
+
+    const loaded = saveAndContinueInMountMoon(before);
+    // Calling map entry scripts again while the scene is already active must not start it twice.
+    Warps.runMapEntryScripts(loaded.ctx, 'mount_moon');
+    await loaded.wait();
+    expect(loaded.lock.on).toBe(true);
+    expect(loaded.people('mount_moon').filter((n) => n.id === 'mount_moon_rival_cutscene')).toHaveLength(1);
+    expect(loaded.player.direction).toBe('RIGHT');
+    expect(loaded.read().join(' ')).toContain("GOLD, now we'll show you!");
+    expect(loaded.battle).toHaveBeenCalledTimes(1);
+    const [first, opts] = loaded.battle.mock.lastCall!;
+    expect(opts.isTrainer).toBe(true);
+    expect(opts.trainerTeam[0]).toBe(first);
+    expect(opts.trainerTeam.map((p: any) => [p.speciesId, p.level])).toEqual(
+      rival2Parties()[party].map((p) => [p.speciesId, p.level]),
+    );
+
+    opts.onBattleEnd({ winner: 'PLAYER' });
+    opts.onVictory();
+    loaded.read();
+    await loaded.wait();
+    expect(loaded.storyFlags.has('EVENT_BEAT_RIVAL_IN_MT_MOON')).toBe(true);
+    expect(loaded.lock.on).toBe(false);
+
+    const after = saveAndContinueInMountMoon(loaded);
+    await after.wait();
+    expect(after.lock.on).toBe(false);
+    expect(after.hud.isDialogueOpen()).toBe(false);
+    expect(after.battle).not.toHaveBeenCalled();
+  });
 });
 
 describe('Mt. Moon Square Clefairy dance (maps/MountMoonSquare.asm)', () => {
