@@ -192,6 +192,7 @@ describe('TICKET-BUGFIX-SS-AQUA-VOYAGE-FLOW-02: S.S. Aqua Voyage Flow, Return Tr
   // Assertion 5: Cabin bed rest heals party and triggers arrival
   it('5. should heal party upon resting in cabin bed and trigger arrival announcement', () => {
     const bedNpc: any = { id: 'bed', x: 2, y: 1, speaker: '🛏️ CABIN BED' };
+    mockContext.storyFlags!.add('EVENT_FAST_SHIP_FIRST_TIME'); // not the first trip (VermilionPortLeaveShipScript)
     handleFastShipCabinRest(bedNpc, {} as any, mockContext as NpcInteractionContext);
 
     expect(mockContext.healPlayerParty).toHaveBeenCalled();

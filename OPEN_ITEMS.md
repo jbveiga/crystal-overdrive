@@ -9,7 +9,13 @@
   - `tests/world/badgeStageWarpReachability.test.ts` test 2 flags `vermilion_port (7,17)` as unexpectedly NPC-blocked (it already has `olivine_port` in `DOCUMENTED_PERMANENT_OR_INTERACTIVE_MAPS` for the same gangway sailor reason).
 - **Still open:** Live browser playthrough (`--resume test-results/playthrough/after-hall-of-fame.save.json` through Vermilion arrival) was **not** run in this session because starting servers is disallowed here.
 
-## BLOCKER — S.S. Aqua cabin bed drops `onComplete` callback (Kanto part 1 Stage 2), 2026-12-28
+## S.S. Aqua cabin bed arrival condition (task 2026-12-28) — browser run NOT executed here
+- **Done:** `handleFastShipCabinRest` now arrives only if not already arrived AND (`EVENT_FAST_SHIP_FIRST_TIME` or the girl returned / `got_metal_coat`), as in `maps__FastShipCabins_SW_SSW_NW.asm:82-87`; the bed always heals. Table test in `tests/world/fieldRestCallbackWiring.test.ts` (both beds × 4 cases, real dispatcher + HUD). `scripts/playthrough-kanto-part1.cjs` stage 2 now finds the girl on the first trip.
+- **Cause of the earlier STOP:** not reproduced. The dispatcher→handler→HUD path already passes (callback forwarded since PR #178); the run on main likely checked the flag before the rest animation/dialogue finished, or predates #178. Unverified without a browser.
+- **Existing tests whose setup needed `EVENT_FAST_SHIP_FIRST_TIME` (they rested on the first trip, which the original does not allow to arrive):** `fieldRestCallbackWiring.test.ts` voyageCases `initialFlags`; `ssAquaAndVermilion.test.ts` test 5 (one added line). Assertions unchanged.
+- **Still open:** our bed/arrival texts differ from the original ("A comfy bed! Time to sleep…", "Ah, refreshed and restored!", "FAST SHIP S.S.AQUA has arrived in VERMILION CITY."); existing tests pin ours. Live run of `--resume after-hall-of-fame.save.json` through Kanto part 1 not done.
+
+## BLOCKER (stale, see above) — S.S. Aqua cabin bed drops `onComplete` callback (Kanto part 1 Stage 2), 2026-12-28
 - **Real game bug (NOT modified here — script-only task):**
   - **Map / tile:** `fast_ship_cabins_sw_ssw_nw`, player at `(6,1)` facing `RIGHT` into cabin bed bgEvent `(7,1)` (`action: 'FAST_SHIP_CABIN_REST'`).
   - **Root cause:** `src/main.ts:502` defines the field-dispatcher context with:
