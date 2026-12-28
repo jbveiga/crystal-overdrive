@@ -424,11 +424,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
 - [ ] `copycats_house_2f` dolls at `(2,1)`, `(6,1)`, `(7,1)` stand on solid tiles; the walkable-NPC tests forbid placing them.
 - [ ] Game Corner original facing limits (`BGEVENT_LEFT`/`RIGHT`/`UP`) are not modelled.
-- [ ] Goldenrod's card tables are served from code (`scriptedCardFlipTable`), like its slot machines.
 - [ ] Card Flip presentation uses original `gfx/card_flip/` card portraits, board icons, and indicator lights (`public/assets/sprites/card_flip/`, extracted via `scripts/extract-card-flip-graphics.cjs`, 2026-12-24). Still open: coin-by-coin count, card flip sounds, and direct tap selection (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
-- [ ] The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge.
 - [ ] (2026-12-24, confirmed open: `kantoSaffronNpcs.ts:286` still says DODUO.) Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`). `copycats_doduo` still says DODUO; the original is DODRIO with a second line.
 
 ## Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24
@@ -832,7 +830,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the 8 new rooms, the 3 newly rendered tiles, and entering through the opened chamber walls has not been performed yet.
 
 ## Egg level 5 (`EGG_LEVEL`), 2026-12-23
-- [ ] `tests/PokemonFactory.test.ts:32-36` (`'hydrates Togepi Lv.1 with Metronome and Charm upon hatching'`) calls `PokemonFactory.create('togepi', 1, ['metronome', 'charm'])` directly and still asserts `toBe(1)`; left unchanged because it tests `PokemonFactory.create(..., 1)` directly rather than `createEgg`.
 - [ ] Live browser visual verification of egg creation, hatching dialogue, and Party Summary level display has not been performed yet.
 
 ## Egg hatch species name & moves, 2026-12-23
@@ -905,11 +902,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Modal dialog ARIA roles & focus trap (Batch 3), 2026-12-23
 - [ ] `src/ui/EvolutionSceneUI.ts` uses `this.rootElement.setAttribute?.(...)` solely because `tests/EvolutionSceneUI.test.ts`'s private `MockElement` omits `setAttribute` (left untouched to avoid editing an existing test).
-- [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#move-learn-modal`, `#evolution-scene-modal`, `#starter-choice-modal / #pokegear-modal / #pokecenter-heal-overlay / #field-rest-overlay / #pokemon-trade-overlay`, and `#kyle-trade-confirm-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid editing an existing test).
 - [ ] Live browser / screen-reader announcement and keyboard Tab-loop verification has not been run yet (verified via Vitest mock-DOM tests only).
 
 ## Modal dialog ARIA roles & focus trap (Batch 4), 2026-12-23
-- [ ] `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#release-confirm-card`, `#bug-contest-leaderboard-modal`, `#save-confirm-modal`, and `#title-overwrite-modal / #title-options-modal / #title-save-modal` inside `EXCLUDED_MODALS_NOT_OPENED_IN_BATCH_2` (left untouched to avoid editing an existing test).
 - [ ] Live browser / screen-reader announcement and keyboard Tab-loop verification for these 6 dialogs has not been run yet (verified via Vitest mock-DOM tests only).
 
 ## Battle Tower Outside (`BATTLE_TOWER_OUTSIDE`), 2026-12-23
@@ -953,7 +948,6 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit.
 - [ ] Movement is assigned by hashing the NPC id (`npcShared.ts` `resolveNpcMovement`), so other NPCs that stand still in the original can wander. Audit against `SPRITEMOVEDATA_*`, especially next to doorways and corridors.
 - [ ] `lake_of_rage_lance` on the shoreline was not reached in the test because the player is still on water after defeating Red Gyarados (non-blocking: Lance also waits in `mahogany_mart` once `red_gyarados_subdued` is set).
-- [ ] In `playthroughHarness.ts`, `triggerBattle` now also passes `winner: 'PLAYER'` to `options.onBattleEnd` to match the real `BattleSessionController` payload.
 - [ ] `tests/world/playthroughMortyToClair.test.ts` mocks `Math.random` to keep random NPC wandering deterministic, forces battles to a win, and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 8 has not been run yet.
 
 ## Playthrough check: Badge 8 (Clair / Rising Badge) through Elite Four, Kanto Badges & Red, 2026-12-23
