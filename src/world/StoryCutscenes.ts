@@ -272,7 +272,7 @@ export class StoryCutscenes {
     ctx.player.progress = 0;
     ctx.player.direction = 'RIGHT';
 
-    const startX = Math.min(39, ctx.player.x + 2);
+    const startX = Math.min(39, ctx.player.x + 6);
     const rivalNpc = makeNpc(
       'cherrygrove_rival_cutscene',
       startX,
@@ -359,7 +359,8 @@ export class StoryCutscenes {
                   } else {
                     ctx.player.direction = 'LEFT';
                   }
-                  const exitSteps: Direction[] = ['LEFT', 'LEFT', 'LEFT', 'LEFT'];
+                  // Matches CherrygroveCity_RivalExitsStageLeft (LEFTx4, UPx2, LEFTx2)
+                  const exitSteps: Direction[] = ['LEFT', 'LEFT', 'LEFT', 'LEFT', 'UP', 'UP', 'LEFT', 'LEFT'];
                   void ScriptedWalk.walkPath(rivalNpc, exitSteps, {
                     speed,
                     isWalkable,

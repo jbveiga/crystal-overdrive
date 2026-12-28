@@ -417,6 +417,7 @@ export function createHarness() {
     openStarterChoiceModal: (cb: (speciesId: string) => void) => cb('cyndaquil'),
     openRivalNamingModal: (cb: (name: string) => void) => cb('SILVER'),
     setCutsceneLocked: (v: boolean) => { cutsceneLocked = v; },
+    schedule: (cb: () => void) => { cb(); return 0; },
     renderMap: () => {},
     syncMapOverworldItems: (m: MapData) => OverworldWarpAndMapTransitionController.syncMapOverworldItems(transitionCtx, m),
     executeWarpTransition,

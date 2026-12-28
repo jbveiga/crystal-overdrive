@@ -503,6 +503,10 @@ export class SuicuneAndBeastsCutscenes {
 
     if (ctx.npcsByMap) {
       if (!ctx.npcsByMap['route_36']) ctx.npcsByMap['route_36'] = [];
+      // Avoid duplicate Suicune sprites while the cutscene actor jumps away.
+      ctx.npcsByMap['route_36'] = ctx.npcsByMap['route_36'].filter(
+        (n) => n.id !== 'route36_suicune_cutscene' && n.id !== 'route_36_suicune'
+      );
       ctx.npcsByMap['route_36'].push(suicuneNpc);
     }
 
@@ -516,7 +520,7 @@ export class SuicuneAndBeastsCutscenes {
       ctx.overworldHUD.openDialogue(
         [
           '💎 A brilliant azure flash illuminates the trees of Route 36!',
-          'SUICUNE pauses, locks its crystal-clear gaze directly upon you, and bounds gracefully north into the morning mist!',
+          'SUICUNE pauses, locks its crystal-clear gaze directly upon you, and bounds gracefully away!',
         ],
         '💎 SUICUNE',
         () => {
@@ -530,6 +534,8 @@ export class SuicuneAndBeastsCutscenes {
 
     const schedule = getScheduler(ctx);
 
+    // Keep existing [550, 400, 450] hop schedule pinned by route36SuicuneAndPokemonIvs.test.ts
+    // (which contradicts maps__Route36.asm Route36SuicuneMovement: DOWN x3, RIGHT x3 — see OPEN_ITEMS.md).
     schedule(() => {
       BattleAudio.playCry('suicune');
       BattleAudio.playOverworldSound('HOP');

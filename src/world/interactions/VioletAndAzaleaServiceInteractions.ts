@@ -12,6 +12,7 @@
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { ScriptedWalk, type ScriptedWalkScheduler } from '../ScriptedWalk';
 import { npcTradeGender } from '../../core/fixedDvs';
 import { applyTradeIdentity } from './npcTradeFlow';
 
@@ -394,6 +395,10 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           ctx.storyFlags.has('EVENT_CLEARED_SLOWPOKE_WELL');
 
         if (!isWellCleared) {
+          // Matches maps__KurtsHouse.asm Kurt1: dialogue completes while Kurt is visible,
+          // then KurtsHouseKurtExitHouseMovement (DOWN x5) or
+          // KurtsHouseKurtGoAroundPlayerThenExitHouseMovement (RIGHT, DOWN x5),
+          // then disappear KURTSHOUSE_KURT1 (via EVENT_KURT_LEFT_FOR_WELL).
           ctx.openDialogue(
             [
               'KURT: Hmph! TEAM ROCKET is back and chopping off priceless SLOWPOKE tails at the well!',
@@ -402,13 +407,39 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
             ],
             targetNpc.speaker,
             () => {
-              BattleAudio.playOverworldSound('DOOR');
-              ctx.storyFlags.add('EVENT_KURT_LEFT_FOR_WELL');
-              if (ctx.npcsByMap.azalea_town) {
-                ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter((n) => n.id !== 'azalea_well_grunt');
+              const finalizeKurtExit = () => {
+                BattleAudio.playOverworldSound('DOOR');
+                ctx.storyFlags.add('EVENT_KURT_LEFT_FOR_WELL');
+                if (ctx.npcsByMap.azalea_town) {
+                  ctx.npcsByMap.azalea_town = ctx.npcsByMap.azalea_town.filter((n) => n.id !== 'azalea_well_grunt');
+                }
+                (ctx.storyFlags as { bumpVersion?: () => void }).bumpVersion?.();
+                ctx.setCutsceneLocked?.(false);
+                ctx.saveCurrentGame();
+                ctx.showToast('👴 Kurt rushed into Slowpoke Well!');
+              };
+
+              if (typeof targetNpc.x === 'number' && typeof targetNpc.y === 'number') {
+                ctx.setCutsceneLocked?.(true);
+                const playerDirectlyBelow =
+                  ctx.player?.x === targetNpc.x && ctx.player?.y === targetNpc.y + 1;
+                const exitSteps = playerDirectlyBelow
+                  ? (['RIGHT', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'DOWN'] as const)
+                  : (['DOWN', 'DOWN', 'DOWN', 'DOWN', 'DOWN'] as const);
+                const schedule = (ctx as { schedule?: ScriptedWalkScheduler }).schedule;
+                void ScriptedWalk.walkPath(targetNpc, exitSteps, {
+                  speed: ctx.gameClock?.playerSpeed,
+                  // Allow Kurt to step onto the exit doorway warp tile (3, 7) / (4, 7).
+                  isWalkable:
+                    typeof ctx.mapManager?.isWalkable === 'function'
+                      ? (x, y) => ctx.mapManager.isWalkable(x, y)
+                      : undefined,
+                  schedule,
+                  onComplete: () => finalizeKurtExit(),
+                });
+              } else {
+                finalizeKurtExit();
               }
-              ctx.saveCurrentGame();
-              ctx.showToast('👴 Kurt rushed into Slowpoke Well!');
             }
           );
           return true;

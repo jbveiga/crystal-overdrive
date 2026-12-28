@@ -10,6 +10,7 @@
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { GridPhysics } from '../GridPhysics';
+import { ScriptedWalk, type ScriptedWalkScheduler } from '../ScriptedWalk';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { resolveElmLabDialogue } from '../npcData';
 import {
@@ -415,6 +416,8 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
     },
 
     // 7. Police Officer Interrogation & Rival Naming in Elm's Lab
+    // Matches maps__ElmsLab.asm CopScript: closing dialogue runs while the officer is visible,
+    // then OfficerLeavesMovement (DOWN x5), then disappear ELMSLAB_OFFICER.
     {
       actions: ['POLICE_RIVAL_NAMING'],
       npcIds: ['lab_police_officer'],
@@ -429,10 +432,18 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
           () => {
             ctx.openNamingModal('👮 RIVAL IDENTIFICATION', ctx.getRivalName?.() || 'SILVER', (chosenName) => {
               ctx.setRivalName?.(chosenName);
-              ctx.storyFlags.add('EVENT_RIVAL_NAMED');
-              if (ctx.npcsByMap.elms_lab) {
-                ctx.npcsByMap.elms_lab = ctx.npcsByMap.elms_lab.filter((n) => n.id !== 'lab_police_officer');
-              }
+              const officer = ctx.npcsByMap.elms_lab?.find((n) => n.id === 'lab_police_officer') ?? targetNpc;
+              const finalizeOfficerDeparture = () => {
+                ctx.storyFlags.add('EVENT_RIVAL_NAMED');
+                if (ctx.npcsByMap.elms_lab) {
+                  ctx.npcsByMap.elms_lab = ctx.npcsByMap.elms_lab.filter((n) => n.id !== 'lab_police_officer');
+                }
+                (ctx.storyFlags as { bumpVersion?: () => void }).bumpVersion?.();
+                ctx.setCutsceneLocked?.(false);
+                ctx.saveCurrentGame();
+                ctx.showToast(`👮 Suspect identified as ${chosenName}!`);
+              };
+
               ctx.openDialogue(
                 [
                   `OFFICER: OK! So ${chosenName} was his name. Thanks for helping our investigation!`,
@@ -440,8 +451,22 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
                 ],
                 '👮 POLICE OFFICER',
                 () => {
-                  ctx.saveCurrentGame();
-                  ctx.showToast(`👮 Suspect identified as ${chosenName}!`);
+                  if (officer && typeof officer.x === 'number' && typeof officer.y === 'number') {
+                    ctx.setCutsceneLocked?.(true);
+                    const exitSteps = ['DOWN', 'DOWN', 'DOWN', 'DOWN', 'DOWN'] as const;
+                    const schedule = (ctx as { schedule?: ScriptedWalkScheduler }).schedule;
+                    void ScriptedWalk.walkPath(officer, exitSteps, {
+                      speed: ctx.gameClock?.playerSpeed,
+                      isWalkable: ScriptedWalk.createWalkabilityCheck(ctx.mapManager),
+                      schedule,
+                      onComplete: () => {
+                        BattleAudio.playOverworldSound('DOOR_ENTER');
+                        finalizeOfficerDeparture();
+                      },
+                    });
+                  } else {
+                    finalizeOfficerDeparture();
+                  }
                 }
               );
             });
