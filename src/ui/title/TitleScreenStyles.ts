@@ -22,14 +22,6 @@ export function injectTitleScreenStyles(): void {
       85% { opacity: 0.65; }
       100% { transform: translateY(-15vh) rotate(220deg) scale(1.15); opacity: 0; }
     }
-    @keyframes crystalLogoShimmer {
-      0%, 100% {
-        filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 36px rgba(168, 85, 247, 0.35));
-      }
-      50% {
-        filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.95)) drop-shadow(0 0 48px rgba(232, 121, 249, 0.65));
-      }
-    }
     @keyframes crystalBlinkPrompt {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.28; transform: scale(0.98); }
@@ -43,7 +35,7 @@ export function injectTitleScreenStyles(): void {
       animation: crystalFloatUp linear infinite;
     }
     #title-logo-header {
-      animation: crystalLogoShimmer 3.4s infinite ease-in-out;
+      filter: none;
     }
     #title-unlock-gate {
       animation: crystalBlinkPrompt 1.4s infinite ease-in-out;

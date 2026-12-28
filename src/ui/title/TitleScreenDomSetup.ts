@@ -118,8 +118,7 @@ export function createTitleScreenDom(
     letter-spacing: 1px;
   `;
   topBar.innerHTML = `
-    <span>💎 JOHTO GEN II REIMAGINED</span>
-    <span>60FPS PIXI v8 ENGINE</span>
+    <span>JOHTO GEN II REIMAGINED</span>
   `;
   rootElement.appendChild(topBar);
 
@@ -136,7 +135,7 @@ export function createTitleScreenDom(
     margin: auto 0;
   `;
 
-  // Iridescent Logo Typography
+  // Logo Typography
   const headerBlock = document.createElement('div');
   headerBlock.id = 'title-logo-header';
   headerBlock.style.cssText = `
@@ -153,18 +152,8 @@ export function createTitleScreenDom(
       font-weight: 900;
       letter-spacing: 2px;
       line-height: 1.05;
-      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 38%, #38bdf8 70%, #c084fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
       text-transform: uppercase;
-    ">CRYSTAL OVERDRIVE</h1>
-    <div style="
-      font-size: clamp(11px, 2.2vw, 13px);
-      font-weight: 800;
-      letter-spacing: 2.5px;
-      color: #cbd5e1;
-      text-transform: uppercase;
-    ">A HIGH-PERFORMANCE 2D REIMAGINATION</div>
+    "><span style="color: #ffffff;">CRYSTAL</span> <span style="color: #38bdf8;">OVERDRIVE</span></h1>
   `;
   centerWrapper.appendChild(headerBlock);
 

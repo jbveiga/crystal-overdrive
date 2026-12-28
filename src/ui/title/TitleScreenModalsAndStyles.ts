@@ -122,14 +122,14 @@ export function renderMainMenu({
     continueBtn.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
         <div style="font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px;">${continueFocused ? '▶ ' : ''}CONTINUE JOURNEY</div>
-        <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;">📍 ${preview.currentLocationName}</span>
+        <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;">${preview.currentLocationName}</span>
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12px; color: #cbd5e1; font-weight: 700; width: 100%;">
-        <div>👤 ${preview.playerName} ${genderBadge}</div>
-        <div>🏅 BADGES: <span style="color: #facc15;">${preview.badgeCount} / 8</span></div>
-        <div>📕 POKéDEX: <span style="color: #4ade80;">${preview.pokedexCount}</span></div>
-        <div>⏱️ TIME: <span style="color: #f8fafc;">${preview.playTimeFormatted}</span></div>
-        <div>⚔️ LEAD: <span style="color: #38bdf8;">${leadSpecies}</span></div>
+        <div>${preview.playerName} ${genderBadge}</div>
+        <div>BADGES: <span style="color: #facc15;">${preview.badgeCount} / 8</span></div>
+        <div>POKéDEX: <span style="color: #4ade80;">${preview.pokedexCount}</span></div>
+        <div>TIME: <span style="color: #f8fafc;">${preview.playTimeFormatted}</span></div>
+        <div>LEAD: <span style="color: #38bdf8;">${leadSpecies}</span></div>
       </div>
     `;
     setMenuButtonA11y(continueBtn, `Continue Journey, ${preview.playerName}, ${preview.currentLocationName}, ${preview.badgeCount} of 8 badges`, continueFocused, false);
@@ -332,7 +332,7 @@ export function renderOptionsModal({
       <!-- BGM Volume -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
         <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
-          <span>🎵 BGM VOLUME</span>
+          <span>BGM VOLUME</span>
           <span style="color: #38bdf8;">${Math.round(options.bgmVolume * 100)}%</span>
         </div>
         <input id="opt-bgm-slider" type="range" min="0" max="100" value="${Math.round(options.bgmVolume * 100)}" aria-label="BGM volume" style="width: 100%; cursor: pointer;" />
@@ -341,7 +341,7 @@ export function renderOptionsModal({
       <!-- SFX Volume -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
         <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
-          <span>🔊 SFX VOLUME</span>
+          <span>SFX VOLUME</span>
           <span style="color: #38bdf8;">${Math.round(options.soundVolume * 100)}%</span>
         </div>
         <input id="opt-sfx-slider" type="range" min="0" max="100" value="${Math.round(options.soundVolume * 100)}" aria-label="SFX volume" style="width: 100%; cursor: pointer;" />
@@ -349,7 +349,7 @@ export function renderOptionsModal({
 
       <!-- Text Speed -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <span style="font-size: 13px; font-weight: 700;">💬 TEXT SPEED</span>
+        <span style="font-size: 13px; font-weight: 700;">TEXT SPEED</span>
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
           ${textSpeeds
             .map(
@@ -372,7 +372,7 @@ export function renderOptionsModal({
 
       <!-- Battle Animations -->
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 13px; font-weight: 700;">✨ BATTLE ANIMATIONS</span>
+        <span style="font-size: 13px; font-weight: 700;">BATTLE ANIMATIONS</span>
         <button id="opt-battle-anim-btn" style="
           padding: 8px 16px;
           border-radius: 6px;
@@ -387,7 +387,7 @@ export function renderOptionsModal({
 
       <!-- 8-Bit Chiptune APU Synthesis Mode -->
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 13px; font-weight: 700;">🎵 8-BIT APU CHIPTUNE BGM</span>
+        <span style="font-size: 13px; font-weight: 700;">8-BIT APU CHIPTUNE BGM</span>
         <button id="opt-chiptune-btn" style="
           padding: 8px 16px;
           border-radius: 6px;
@@ -402,7 +402,7 @@ export function renderOptionsModal({
 
       <!-- Low-HP Warning Alarm Beep -->
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 13px; font-weight: 700;">🚨 LOW-HP WARNING BEEP</span>
+        <span style="font-size: 13px; font-weight: 700;">LOW-HP WARNING BEEP</span>
         <button id="opt-lowhp-beep-btn" style="
           padding: 8px 16px;
           border-radius: 6px;
@@ -417,7 +417,7 @@ export function renderOptionsModal({
 
       <!-- Battle Speed Multiplier -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <span style="font-size: 13px; font-weight: 700;">⚔️ BATTLE SPEED</span>
+        <span style="font-size: 13px; font-weight: 700;">BATTLE SPEED</span>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
           ${battleSpeeds
             .map(
@@ -438,9 +438,9 @@ export function renderOptionsModal({
         </div>
       </div>
 
-      <!-- Default Overdrive Movement Speed -->
+      <!-- Default Game Speed Multiplier -->
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <span style="font-size: 13px; font-weight: 700;">⚡ DEFAULT OVERDRIVE SPEED</span>
+        <span style="font-size: 13px; font-weight: 700;">GAME SPEED</span>
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
           ${speeds
             .map(
@@ -451,9 +451,9 @@ export function renderOptionsModal({
               font-size: 12px;
               font-weight: 800;
               cursor: pointer;
-              background: ${options.playerSpeedDefault === spd ? '#7c3aed' : '#1e293b'};
+              background: ${options.playerSpeedDefault === spd ? '#2563eb' : '#1e293b'};
               color: #ffffff;
-              border: 1px solid ${options.playerSpeedDefault === spd ? '#a855f7' : '#475569'};
+              border: 1px solid ${options.playerSpeedDefault === spd ? '#60a5fa' : '#475569'};
             ">${spd}x</button>
           `
             )
