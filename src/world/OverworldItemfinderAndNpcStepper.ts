@@ -159,11 +159,16 @@ export class OverworldItemfinderAndNpcStepper {
   public static toggleLiveItemfinderRadar(ctx: {
     getGameState: () => string; isCutsceneLocked: () => boolean; overworldHUD: any;
     itemfinderHUD: any; mapManager: MapManager; overworldItemManager: any; storyFlags: Set<string>; player: GridEntity;
+    inventory?: { keyItems?: string[] };
   }): boolean {
-    const { getGameState, isCutsceneLocked, overworldHUD, itemfinderHUD } = ctx;
+    const { getGameState, isCutsceneLocked, overworldHUD, itemfinderHUD, inventory, storyFlags } = ctx;
 
     if (getGameState() !== 'OVERWORLD' || isCutsceneLocked() || overworldHUD.isDialogueOpen()) {
       return itemfinderHUD.isActive();
+    }
+    if (!ItemfinderRadar.hasItemfinder(inventory, storyFlags)) {
+      BattleAudio.playMenuSound('CANCEL');
+      return false;
     }
     const active = itemfinderHUD.toggle();
     overworldHUD.updateRadarDisplay(active);
@@ -188,6 +193,7 @@ export class OverworldItemfinderAndNpcStepper {
     overworldItemManager: any;
     storyFlags: Set<string>;
     player: GridEntity;
+    inventory?: { keyItems?: string[] };
   }): void {
     const {
       getGameState,
@@ -198,9 +204,11 @@ export class OverworldItemfinderAndNpcStepper {
       overworldItemManager,
       storyFlags,
       player,
+      inventory,
     } = ctx;
 
     if (getGameState() !== 'OVERWORLD' || isCutsceneLocked() || overworldHUD.isDialogueOpen()) return;
+    if (!ItemfinderRadar.hasItemfinder(inventory, storyFlags)) return;
     const currentMap = mapManager.getCurrentMap();
     if (!currentMap) return;
     itemfinderHUD.show();

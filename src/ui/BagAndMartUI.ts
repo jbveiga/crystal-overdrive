@@ -11,6 +11,7 @@ import type { PokemonInstance, SpeedMultiplier } from '../types/game';
 import type { FishingRod } from '../world/fishingData';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EvolutionManager } from '../world/EvolutionManager';
+import { ItemfinderRadar } from '../world/ItemfinderRadar';
 import {
   CARD_STYLE,
   MART_MEDICINE_CATALOG,
@@ -470,7 +471,13 @@ export class BagAndMartUI {
     const otherItems = Object.entries(this.inventory.items || {})
       .filter((entry): entry is [string, number] => (entry[1] ?? 0) > 0 && !CATALOG_RENDERED_ITEM_IDS.has(entry[0]))
       .sort(([a], [b]) => formatBagItemName(a).localeCompare(formatBagItemName(b)));
-    const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(this.inventory, Boolean(this.onUseItemfinder));
+    const showItemfinder = Boolean(
+      this.onUseItemfinder &&
+        (this.fieldHooks.hasItemfinder
+          ? this.fieldHooks.hasItemfinder()
+          : ItemfinderRadar.hasItemfinder(this.inventory))
+    );
+    const ownedKeyItems = BagPartyTargetRenderer.getUniqueKeyItems(this.inventory, showItemfinder);
     const hasBerries = Object.values(this.inventory.berries || {}).some((c) => (c ?? 0) > 0);
     if (
       ownedItems.length === 0 &&
@@ -478,7 +485,7 @@ export class BagAndMartUI {
       ownedStones.length === 0 &&
       otherItems.length === 0 &&
       ownedKeyItems.length === 0 &&
-      !this.onUseItemfinder &&
+      !showItemfinder &&
       !hasBerries
     ) {
       container.innerHTML += `<div style="text-align: center; color: #94a3b8; padding: 24px; font-family: 'Space Mono', monospace; font-size: 12px; background: #141E33; border: 1px dashed #22324F; border-radius: 10px; box-shadow: 0 3px 0 0 #070B14;">No medicine items in bag. Visit a Poké Mart to stock up!</div>`;
@@ -605,34 +612,8 @@ export class BagAndMartUI {
       container.appendChild(card);
     }
 
-    if (this.onUseItemfinder) {
-      const finderCard = document.createElement('div');
-      finderCard.style.cssText = CARD_STYLE;
-      finderCard.innerHTML = `
-        <div style="flex: 1;">
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <span style="font-weight: 800; color: #38BDF8; font-size: 14px;">📡 ITEMFINDER</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
-          </div>
-          <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">A high-tech dowsing machine that detects hidden items within 8 paces and casts a live directional radar beam toward their location.</div>
-        </div>
-        <button class="use-itemfinder-btn" style="
-          background: #0369A1;
-          color: white;
-          border: 1.5px solid #38BDF8;
-          border-radius: 6px;
-          padding: 8px 14px;
-          font-family: 'Space Mono', monospace;
-          font-weight: 800;
-          font-size: 11px;
-          cursor: pointer;
-          white-space: nowrap;
-          box-shadow: 0 3px 0 0 #070B14;
-        ">SCAN NEARBY</button>
-      `;
-      const scanBtn = finderCard.querySelector('.use-itemfinder-btn') as HTMLButtonElement;
-      scanBtn.addEventListener('click', () => { this.hide(); this.onUseItemfinder?.(); });
-      container.appendChild(finderCard);
+    if (showItemfinder && this.onUseItemfinder) {
+      BagPartyTargetRenderer.renderItemfinderCard(container, () => { this.hide(); this.onUseItemfinder?.(); });
     }
 
     BagPartyTargetRenderer.renderKeyItemCards(container, ownedKeyItems, { onUseFishingRod: this.onUseFishingRod, onHideBag: () => this.hide() });

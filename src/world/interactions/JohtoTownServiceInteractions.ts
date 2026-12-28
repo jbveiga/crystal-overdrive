@@ -13,8 +13,27 @@ import { martForClerk } from '../../core/martStock';
 import { DAY_SIBLINGS } from '../npcData';
 import { ModernHMHandler } from '../ModernHMHandler';
 import { walkOffThenRemove } from '../CutsceneWalkOff';
+import { ItemfinderRadar } from '../ItemfinderRadar';
 import type { Direction } from '../../types/game';
 import { getVioletAndAzaleaServiceInteractions } from './VioletAndAzaleaServiceInteractions';
+
+// Canon text from scripts/pokecrystal_raw/maps__EcruteakItemfinderHouse.asm
+const ITEMFINDER_ADVENTURE_TEXT = [
+  "Ah. You're on an adventure with your POKéMON?",
+  "Well, what's an adventure without treasure hunting?",
+  'Am I right, or am I right?',
+] as const;
+const ITEMFINDER_TRUE_SPIRIT_TEXT = [
+  'Good! You understand the true spirit of adventure.',
+  'I like that! Take this with you.',
+] as const;
+const ITEMFINDER_EXPLANATION_TEXT = [
+  "There are many items lying about that aren't obvious.",
+  'Use ITEMFINDER to check if there is an item on the ground near you.',
+  "It doesn't show the exact spot, so you'll have to look yourself.",
+  "Oh yeah--I heard there are items in ECRUTEAK's BURNED TOWER.",
+] as const;
+const ITEMFINDER_NO_TEXT = ['Oh… To each his own, I suppose…'] as const;
 
 /**
  * Exact exit paths for Jasmine in `maps__OlivineLighthouse6F.asm` after curing Amphy.
@@ -270,6 +289,53 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           });
         } else {
           grantGoodRod();
+        }
+        return true;
+      },
+    },
+
+    // Ecruteak Itemfinder House (`scripts/pokecrystal_raw/maps__EcruteakItemfinderHouse.asm`)
+    {
+      npcIds: ['item_man'],
+      handler: (targetNpc, _map, ctx) => {
+        const speaker = targetNpc.speaker || '🔍 ITEM COLLECTOR';
+        if (ItemfinderRadar.hasItemfinder(ctx.inventory, ctx.storyFlags)) {
+          ctx.openDialogue([...ITEMFINDER_EXPLANATION_TEXT], speaker);
+          return true;
+        }
+        const grantItemfinder = () => {
+          ctx.storyFlags.add(ItemfinderRadar.EVENT_FLAG);
+          if (ctx.addOverworldItemToInventory) {
+            ctx.addOverworldItemToInventory('itemfinder');
+          } else {
+            if (!ctx.inventory.keyItems) ctx.inventory.keyItems = [];
+            if (!ItemfinderRadar.hasItemfinder(ctx.inventory)) ctx.inventory.keyItems.push('itemfinder');
+          }
+          ctx.audioManager?.playSfx?.('sfx_badge_get');
+          BattleAudio.playOverworldSound('KEY_ITEM');
+          ctx.openDialogue(
+            [
+              ...ITEMFINDER_TRUE_SPIRIT_TEXT,
+              `${ctx.playerName} received ITEMFINDER!`,
+              ...ITEMFINDER_EXPLANATION_TEXT,
+            ],
+            speaker,
+            () => {
+              ctx.saveCurrentGame();
+              ctx.showToast('📡 Received ITEMFINDER!');
+            }
+          );
+        };
+        if (ctx.openChoiceDialogue) {
+          ctx.openChoiceDialogue([...ITEMFINDER_ADVENTURE_TEXT], speaker, (choice) => {
+            if (choice === 'YES') {
+              grantItemfinder();
+            } else {
+              ctx.openDialogue([...ITEMFINDER_NO_TEXT], speaker);
+            }
+          });
+        } else {
+          grantItemfinder();
         }
         return true;
       },

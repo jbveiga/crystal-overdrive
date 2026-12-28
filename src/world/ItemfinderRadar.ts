@@ -16,6 +16,23 @@ export interface HiddenItemTarget {
  */
 export class ItemfinderRadar {
   public static readonly SCAN_RADIUS: number = 8;
+  public static readonly EVENT_FLAG: string = 'EVENT_GOT_ITEMFINDER';
+
+  /**
+   * Returns true if the player has received the Itemfinder, recorded by either
+   * the Ecruteak gift flag (`EVENT_GOT_ITEMFINDER`) or the `itemfinder` key item.
+   */
+  public static hasItemfinder(
+    inventory?: { keyItems?: string[] },
+    storyFlags?: ReadonlySet<string>
+  ): boolean {
+    if (storyFlags?.has(this.EVENT_FLAG)) return true;
+    const rawItems = inventory?.keyItems;
+    if (!Array.isArray(rawItems)) return false;
+    return rawItems.some(
+      (raw) => typeof raw === 'string' && raw.trim().toLowerCase().replace(/[\s_-]+/g, '-') === 'itemfinder'
+    );
+  }
 
   /**
    * Computes dynamic WebAudio sonar pitch in Hz based on tile distance d in [0, 8]:

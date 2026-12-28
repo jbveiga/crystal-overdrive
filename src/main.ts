@@ -45,6 +45,7 @@ import { MissionLogUI } from './ui/MissionLogUI';
 import { MissionManager } from './world/MissionManager';
 import { OverworldItemManager } from './world/OverworldItemManager';
 import { ItemfinderHUD } from './ui/ItemfinderHUD';
+import { ItemfinderRadar } from './world/ItemfinderRadar';
 import { NamingModalUI } from './ui/NamingModalUI';
 import { BoxManager } from './world/StorageManager';
 import { DayCareManager } from './world/DayCareManager';
@@ -274,7 +275,7 @@ async function bootstrap() {
     mapManager.setRepelSteps(steps);
     if (overworldHUD) overworldHUD.showToast(`🛡️ ${itemName} active! Wild encounters warded off for ${steps} steps.`);
   });
-  bagUI.fieldHooks = { getTimeOfDay: () => gameClock.getTimeOfDay(), getCurrentMapId: () => mapManager.getCurrentMap()?.id, onUseEscapeRope: () => prepareEscapeRope(getTransitionContext()), onEvolved: (id) => { seenSpecies.add(id); caughtSpecies.add(id); } };
+  bagUI.fieldHooks = { getTimeOfDay: () => gameClock.getTimeOfDay(), getCurrentMapId: () => mapManager.getCurrentMap()?.id, onUseEscapeRope: () => prepareEscapeRope(getTransitionContext()), onEvolved: (id) => { seenSpecies.add(id); caughtSpecies.add(id); }, hasItemfinder: () => ItemfinderRadar.hasItemfinder(inventory, storyFlags) };
   bagUI.setOnUseFishingRod((rod) => handleFishingRodUse(rod, {
     player, currentMap: mapManager.getCurrentMap(), isSurfEnabled: () => mapManager.isSurfEnabled(), storyFlags,
     getTimeOfDay: () => gameClock.getTimeOfDay(), getSpeedMultiplier: () => gameClock.playerSpeed,

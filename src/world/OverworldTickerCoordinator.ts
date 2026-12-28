@@ -72,6 +72,7 @@ export class OverworldTickerCoordinator {
   public static toggleLiveItemfinderRadar(ctx: {
     getGameState: () => string; isCutsceneLocked: () => boolean; overworldHUD: any;
     itemfinderHUD: any; mapManager: MapManager; overworldItemManager: any; storyFlags: Set<string>; player: GridEntity;
+    inventory?: { keyItems?: string[] };
   }): boolean {
     return OverworldItemfinderAndNpcStepper.toggleLiveItemfinderRadar(ctx);
   }
@@ -79,6 +80,7 @@ export class OverworldTickerCoordinator {
   public static triggerItemfinderScan(ctx: {
     getGameState: () => string; isCutsceneLocked: () => boolean; overworldHUD: any;
     itemfinderHUD: any; mapManager: MapManager; overworldItemManager: any; storyFlags: Set<string>; player: GridEntity;
+    inventory?: { keyItems?: string[] };
   }): void {
     OverworldItemfinderAndNpcStepper.triggerItemfinderScan(ctx);
   }

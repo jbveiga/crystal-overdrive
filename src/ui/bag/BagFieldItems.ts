@@ -45,7 +45,10 @@ function button(className: string, label: string, onClick: () => void): HTMLButt
 }
 
 /** The parts of the context that come from the running game rather than the Bag. */
-export type FieldHooks = Pick<FieldItemContext, 'onUseEscapeRope' | 'getTimeOfDay' | 'getCurrentMapId' | 'onEvolved'>;
+export type FieldHooks = Pick<FieldItemContext, 'onUseEscapeRope' | 'getTimeOfDay' | 'getCurrentMapId' | 'onEvolved'> & {
+  /** Returns true when the player owns the Itemfinder (key item or Ecruteak gift flag). */
+  hasItemfinder?: () => boolean;
+};
 
 export class BagFieldItems {
   public static decorator(ctx: FieldItemContext): (card: HTMLElement, itemId: string) => void {

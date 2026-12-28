@@ -178,9 +178,8 @@ describe('New game inventory', () => {
 
       expectEmptyBag(inventory);
       const tabs = readBag(inventory);
-      // The one card left on ITEMS is the built-in Itemfinder (OPEN_ITEMS.md)
-      expect(tabs.items.match(/KEY ITEM/g)).not.toBeNull();
-      expect(tabs.items).toContain('ITEMFINDER');
+      expect(tabs.items).not.toContain('KEY ITEM');
+      expect(tabs.items).not.toContain('ITEMFINDER');
       expect(tabs.items).not.toMatch(/POTION|BICYCLE|MYSTERY EGG/i);
       for (const tab of Object.values(tabs)) expect(tab).not.toMatch(/>x\d|TM\d\d|HM\d\d/);
     }

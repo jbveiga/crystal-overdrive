@@ -728,7 +728,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Map script `giveitem` / `verbosegiveitem` parity audit, 2026-12-22
 - [ ] Implemented 5 plain-gift NPCs (canonical `scripts/pokecrystal_raw/` text, one-time grant, original event flag): `route_32` (`Route32RoarTMGuyScript`, `TM_ROAR`/`TM05`), `route_28_steel_wing_house` (`Celebrity`, `TM_STEEL_WING`/`TM47`), `viridian_city` (`ViridianCityDreamEaterFisher`, `TM_DREAM_EATER`/`TM42`), `route_2_nugget_house` (`Route2NuggetHouseFisherScript`, `NUGGET`), and `radio_tower_3f` (`RadioTower3FCooltrainerFScript`, `TM_SUNNY_DAY`/`TM11` gated by `radio_tower_liberated`).
 - [ ] Remaining unimplemented / divergent scripts (tracked in `ALLOW_LIST` of `tests/world/giveitemMapScriptParity.test.ts`):
-  - **Existing test contradiction:** `ecruteak_itemfinder_house` `EcruteakItemfinderGuy` (`ITEMFINDER`) — `tests/EcruteakCityAndMorty.test.ts:252` pins `item_man`'s upgraded Dowsing Machine dialogue rather than the original `verbosegiveitem ITEMFINDER` yes/no prompt.
+  - **Interactive handler added, `item_man.pages` retained:** `ecruteak_itemfinder_house` `item_man` now runs the canonical `maps__EcruteakItemfinderHouse.asm` yes/no gift script (`EVENT_GOT_ITEMFINDER`, `itemfinder` key item) in `JohtoTownServiceInteractions.ts`; static `item_man.pages` in `ecruteakToRoute39Npcs.ts` was left untouched because `tests/EcruteakCityAndMorty.test.ts:252` pins the Dowsing Machine radar text.
   - **Conditional / multi-step scripts:**
     - `bills_house` `BillsGrandpa` (`LEAF_STONE`, `FIRE_STONE`, `THUNDERSTONE`)
     - `dragons_den_b1f` `DragonsDenB1FDragonFangScript` (`DRAGON_FANG`, GS leftover scripted item ball)
@@ -918,7 +918,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the Route 40 Gate → Battle Tower Outside → Battle Tower Lobby walk has not been performed yet (verified via Vitest only).
 
 ## New game inventory, 2026-12-23
-- [ ] (2026-12-24, confirmed open: `BagAndMartUI.ts:606`.) The Bag's ITEMS tab shows an ITEMFINDER card whenever the game passes a scan handler (`BagAndMartUI.renderItemsTab`; `main.ts` always does), so a new game's Bag is not visually empty. The original gives it in `maps__EcruteakItemfinderHouse.asm` (`verbosegiveitem ITEMFINDER`); no such gift was found in `src/`. Fix both together, keeping it for existing saves.
+- [x] (2026-12-28) The Bag's ITEMS tab now shows the ITEMFINDER card (and allows radar toggle/scan) only when the player owns it (`EVENT_GOT_ITEMFINDER` story flag or `itemfinder` key item), keeping old saves with only one of the two working with exactly one card. The Ecruteak Itemfinder House gift script (`maps__EcruteakItemfinderHouse.asm`) is now wired in `JohtoTownServiceInteractions.ts`. Live browser check still pending.
 - [ ] ₽3000 and the empty starting Bag follow the task decision; the local `scripts/pokecrystal_raw/` subset searched has no new-game setup source to confirm them.
 - [ ] New Game has not been checked in a live browser (Vitest mock DOM only).
 
