@@ -499,7 +499,7 @@ async function bootstrap() {
     openMart: (id, s) => bagUI.openMart(id || mapManager.getCurrentMap()?.id, s),
     healPlayerParty,
     playHealingAnimation: (c) => overworldHUD.playHealingAnimation(c),
-    playFieldRestAnimation: () => overworldHUD.playFieldRestAnimation(),
+    playFieldRestAnimation: (cb) => overworldHUD.playFieldRestAnimation(cb),
     playFlashEffect: () => overworldRenderer.playFlashEffect(),
     playCutSlashEffect: (x, y) => overworldRenderer.playCutSlashEffect(x, y),
     addOverworldItemToInventory,
