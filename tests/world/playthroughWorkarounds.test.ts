@@ -9,6 +9,7 @@ const {
   STARTER_EVOS,
   CHECKPOINT_LEVELS,
   computeBoostedStats,
+  pickStrongestIndex,
   boostPartyToLevel,
   isWildBattle,
   needsCheckpointBoost,
@@ -131,6 +132,88 @@ describe('playthrough-workarounds helpers', () => {
       expect(needsCheckpointBoost({ party: [{ level: 20, hp: 10, maxHp: 50, totalPp: 40, isEgg: false }] }, 20)).toBe(true);
       expect(needsCheckpointBoost({ party: [{ level: 20, hp: 50, maxHp: 50, totalPp: 2, isEgg: false }] }, 20)).toBe(true);
       expect(needsCheckpointBoost({ party: [{ level: 20, hp: 50, maxHp: 50, totalPp: 40, isEgg: false }] }, 20)).toBe(false);
+    });
+
+    it('detects underleveled/hurt party members and non-leading strongest starter when boss checkpoint flags are set', () => {
+      const partyWithDratiniLead = {
+        party: [
+          { speciesId: 'dratini', level: 80, hp: 200, maxHp: 200, totalPp: 40, totalMaxPp: 40, isEgg: false },
+          { speciesId: 'typhlosion', level: 80, hp: 256, maxHp: 256, totalPp: 50, totalMaxPp: 50, isEgg: false },
+        ],
+      };
+      expect(pickStrongestIndex(partyWithDratiniLead.party)).toBe(1);
+      expect(needsCheckpointBoost(partyWithDratiniLead, 80, { checkAll: true, fullHeal: true, leadStrongest: true })).toBe(true);
+
+      const partyUnderleveledSecond = {
+        party: [
+          { speciesId: 'typhlosion', level: 80, hp: 256, maxHp: 256, totalPp: 50, totalMaxPp: 50, isEgg: false },
+          { speciesId: 'dratini', level: 15, hp: 39, maxHp: 39, totalPp: 40, totalMaxPp: 40, isEgg: false },
+        ],
+      };
+      expect(needsCheckpointBoost(partyUnderleveledSecond, 80)).toBe(false);
+      expect(needsCheckpointBoost(partyUnderleveledSecond, 80, { checkAll: true, fullHeal: true, leadStrongest: true })).toBe(true);
+
+      const partyNeedsHeal = {
+        party: [
+          { speciesId: 'typhlosion', level: 80, hp: 230, maxHp: 256, totalPp: 45, totalMaxPp: 50, isEgg: false },
+          { speciesId: 'dratini', level: 80, hp: 200, maxHp: 200, totalPp: 40, totalMaxPp: 40, isEgg: false },
+        ],
+      };
+      expect(needsCheckpointBoost(partyNeedsHeal, 80, { checkAll: true, fullHeal: true, leadStrongest: true })).toBe(true);
+
+      const partyReady = {
+        party: [
+          { speciesId: 'typhlosion', level: 80, hp: 256, maxHp: 256, totalPp: 50, totalMaxPp: 50, isEgg: false },
+          { speciesId: 'dratini', level: 80, hp: 200, maxHp: 200, totalPp: 40, totalMaxPp: 40, isEgg: false },
+        ],
+      };
+      expect(needsCheckpointBoost(partyReady, 80, { checkAll: true, fullHeal: true, leadStrongest: true })).toBe(false);
+    });
+
+    it('reorders strongest checkpoint-boosted starter to slot 0 and boosts whole party when leadStrongest is true', () => {
+      const save = {
+        version: 1,
+        timestamp: 1000,
+        player: { name: 'ASH', mapId: 'victory_road', x: 13, y: 12, direction: 'UP', speedMultiplier: 4, badges: [], money: 3000 },
+        party: [
+          {
+            uid: 'dratini-1',
+            speciesId: 'dratini',
+            nickname: 'Dratini',
+            level: 15,
+            types: ['Dragon'],
+            baseStats: { hp: 41, attack: 64, defense: 45, spAttack: 50, spDefense: 50, speed: 50 },
+            stats: { hp: 39, attack: 25, defense: 20, spAttack: 21, spDefense: 21, speed: 21 },
+            currentHp: 10,
+            status: 'PAR',
+            moves: [{ moveId: 'extremespeed', currentPp: 2, maxPp: 5 }],
+          },
+          {
+            uid: 'starter-1',
+            speciesId: 'typhlosion',
+            nickname: 'Typhlosion',
+            level: 80,
+            types: ['Fire'],
+            baseStats: { hp: 78, attack: 84, defense: 78, spAttack: 109, spDefense: 85, speed: 100 },
+            stats: { hp: 256, attack: 190, defense: 180, spAttack: 230, spDefense: 192, speed: 216 },
+            currentHp: 200,
+            status: 'NONE',
+            moves: [{ moveId: 'flamethrower', currentPp: 10, maxPp: 15 }],
+          },
+        ],
+        inventory: { balls: {}, items: {}, tms: [] },
+        options: {},
+      };
+
+      const next = boostPartyToLevel(save, 80, { leadStrongest: true, fullHeal: true, evolve: true, strongMoves: true });
+      expect(next.party[0].speciesId).toBe('typhlosion');
+      expect(next.party[0].level).toBe(80);
+      expect(next.party[0].currentHp).toBe(next.party[0].stats.hp);
+      expect(next.party[1].speciesId).toBe('dratini');
+      expect(next.party[1].level).toBe(80);
+      expect(next.party[1].currentHp).toBe(next.party[1].stats.hp);
+      expect(next.party[1].status).toBe('NONE');
+      expect(next.party[1].moves[0].currentPp).toBe(next.party[1].moves[0].maxPp);
     });
   });
 });

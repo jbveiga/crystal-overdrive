@@ -116,12 +116,53 @@ function computeBoostedStats(baseStats, level) {
   };
 }
 
+function getStatTotal(p) {
+  if (p && p.stats && typeof p.stats.hp === 'number') {
+    return (
+      (p.stats.hp || 0) +
+      (p.stats.attack || 0) +
+      (p.stats.defense || 0) +
+      (p.stats.spAttack || 0) +
+      (p.stats.spDefense || 0) +
+      (p.stats.speed || 0)
+    );
+  }
+  return p && typeof p.maxHp === 'number' ? p.maxHp : 0;
+}
+
+function pickStrongestIndex(party) {
+  let bestIdx = -1;
+  let bestStarter = -1;
+  let bestStat = -1;
+  let bestLevel = -1;
+  for (let i = 0; i < party.length; i++) {
+    const p = party[i];
+    if (!p || p.isEgg) continue;
+    const isStarter = getLineageKey(p.speciesId) ? 1 : 0;
+    const stat = getStatTotal(p);
+    const lv = Number.isFinite(p.level) ? p.level : 0;
+    if (
+      bestIdx < 0 ||
+      isStarter > bestStarter ||
+      (isStarter === bestStarter && stat > bestStat) ||
+      (isStarter === bestStarter && stat === bestStat && lv > bestLevel)
+    ) {
+      bestIdx = i;
+      bestStarter = isStarter;
+      bestStat = stat;
+      bestLevel = lv;
+    }
+  }
+  return bestIdx;
+}
+
 /**
  * Pure mutator that boosts every non-egg Pokémon in `save.party` to at least
  * `targetLevel`, heals HP/status/PP, evolves the Cyndaquil line if appropriate,
- * upgrades starter moves, and applies fast playthrough options.
+ * upgrades starter moves, optionally puts the strongest Pokémon first, and
+ * applies fast playthrough options.
  */
-function boostPartyToLevel(save, targetLevel, { evolve = true, fullHeal = true, strongMoves = true } = {}) {
+function boostPartyToLevel(save, targetLevel, { evolve = true, fullHeal = true, strongMoves = true, leadStrongest = false } = {}) {
   const next = JSON.parse(JSON.stringify(save));
   const lv = Math.max(1, Math.min(100, Math.floor(targetLevel)));
 
@@ -174,6 +215,14 @@ function boostPartyToLevel(save, targetLevel, { evolve = true, fullHeal = true, 
     }
   }
 
+  if (leadStrongest && next.party.length > 1) {
+    const bestIdx = pickStrongestIndex(next.party);
+    if (bestIdx > 0) {
+      const [strongest] = next.party.splice(bestIdx, 1);
+      next.party.unshift(strongest);
+    }
+  }
+
   // Fast playthrough options (purely in the saved options object)
   if (!next.options || typeof next.options !== 'object') next.options = {};
   next.options.battleSpeedMultiplier = 4;
@@ -209,12 +258,27 @@ function getLeadFromDebug(dbg) {
   return dbg.party.find((p) => !p.isEgg) || dbg.party[0] || null;
 }
 
-function needsCheckpointBoost(dbg, targetLevel) {
-  const lead = getLeadFromDebug(dbg);
-  if (!lead) return false;
-  if ((lead.level || 0) < targetLevel) return true;
-  if (lead.maxHp > 0 && lead.hp / lead.maxHp <= 0.5) return true;
-  if (typeof lead.totalPp === 'number' && lead.totalPp <= 5) return true;
+function pokemonNeedsBoost(p, targetLevel, { fullHeal = false } = {}) {
+  if (!p || p.isEgg) return false;
+  if ((p.level || 0) < targetLevel) return true;
+  if (p.maxHp > 0 && (fullHeal ? p.hp < p.maxHp : p.hp / p.maxHp <= 0.5)) return true;
+  if (fullHeal && typeof p.totalMaxPp === 'number' && typeof p.totalPp === 'number' && p.totalPp < p.totalMaxPp) {
+    return true;
+  }
+  if (!fullHeal && typeof p.totalPp === 'number' && p.totalPp <= 5) return true;
+  return false;
+}
+
+function needsCheckpointBoost(dbg, targetLevel, { checkAll = false, fullHeal = false, leadStrongest = false } = {}) {
+  const party = dbg && Array.isArray(dbg.party) ? dbg.party : [];
+  const nonEggs = party.filter((p) => p && !p.isEgg);
+  if (nonEggs.length === 0) return false;
+  const members = checkAll ? nonEggs : [nonEggs[0]];
+  if (members.some((p) => pokemonNeedsBoost(p, targetLevel, { fullHeal }))) return true;
+  if (leadStrongest && party.length > 1) {
+    const bestIdx = pickStrongestIndex(party);
+    if (bestIdx > 0) return true;
+  }
   return false;
 }
 
@@ -359,19 +423,21 @@ async function writeSaveAndReload(ctx, url, mutateFn, label = 'save-write') {
 
 /**
  * Applies a per-badge / boss checkpoint boost via save-write + reload if the
- * lead Pokémon is below `targetLevel` or low on HP/PP.
+ * party is below `targetLevel`, needs healing/PP, or (when `leadStrongest` is
+ * set) the strongest checkpoint-boosted Pokémon is not in slot 0.
  */
-async function applyCheckpointBoost(ctx, url, checkpointName, targetLevel) {
+async function applyCheckpointBoost(ctx, url, checkpointName, targetLevel, opts = {}) {
   const { page, readDebug } = ctx;
+  const { force = false, checkAll = false, fullHeal = false, leadStrongest = false } = opts;
   const dbg = await readDebug(page);
-  if (!needsCheckpointBoost(dbg, targetLevel)) {
+  if (!force && !needsCheckpointBoost(dbg, targetLevel, { checkAll, fullHeal, leadStrongest })) {
     return dbg;
   }
   const beforeLv = getLeadFromDebug(dbg)?.level ?? 0;
   const afterDbg = await writeSaveAndReload(
     ctx,
     url,
-    (save) => boostPartyToLevel(save, targetLevel, { evolve: true, fullHeal: true, strongMoves: true }),
+    (save) => boostPartyToLevel(save, targetLevel, { evolve: true, fullHeal: true, strongMoves: true, leadStrongest }),
     `checkpoint:${checkpointName} Lv.${beforeLv}->${targetLevel}`
   );
   const afterLead = getLeadFromDebug(afterDbg);
@@ -409,6 +475,7 @@ module.exports = {
   STARTER_MOVE_TIERS,
   CHECKPOINT_LEVELS,
   computeBoostedStats,
+  pickStrongestIndex,
   boostPartyToLevel,
   isWildBattle,
   needsCheckpointBoost,

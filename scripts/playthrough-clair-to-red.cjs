@@ -20,7 +20,8 @@
  * Surfing (same as the Dragon's Den stage).
  */
 
-const { CHECKPOINT_LEVELS } = require('./playthrough-workarounds.cjs');
+const { CHECKPOINT_LEVELS, applyCheckpointBoost } = require('./playthrough-workarounds.cjs');
+const { BlackoutError } = require('./playthrough-trainer.cjs');
 const { makeNav } = require('./playthrough-nav.cjs');
 
 const DIR_VEC = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
@@ -73,7 +74,27 @@ async function runClairToLeagueStages(ctx) {
   const nav = makeNav(ctx);
   const { here, flag, needFlag, hop } = nav;
   const { setWaterWalkable, startSurf } = makeSurf(ctx, nav);
-  const recover = async () => { await clearModalsAndBattles(60); };
+  const bossCheckpoint = (name, level) =>
+    applyCheckpointBoost(ctx, ctx.url, name, level, {
+      checkAll: true,
+      fullHeal: true,
+      leadStrongest: true,
+    });
+  const recover = async () => {
+    await clearModalsAndBattles(60);
+    await bossCheckpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+  };
+  const battleAndWin = async (room, npcId, defeatedFlag, label, maxBattleSteps) => {
+    await bossCheckpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    await talkToNpc(room, npcId, { maxBattleSteps });
+    if (!(await flag(defeatedFlag))) {
+      const now = await here();
+      if (now && now !== room) {
+        throw new BlackoutError(`blacked out to "${now}" during battle with ${npcId} in ${room}`);
+      }
+      await needFlag(defeatedFlag, label);
+    }
+  };
   const savedBadges = () => page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
 
   // ─── Stage 63: Dragon Shrine -> Blackthorn -> Route 45/46/29 -> New Bark Town ───────────────
@@ -227,8 +248,7 @@ async function runClairToLeagueStages(ctx) {
       await climb(23, 13, 31, 'Victory Road 2F warp (13,31)');
       // 3F (13,17) -> Rival Silver chokepoint at (12..14,8) -> exit warp (13,5)
       if (!(await flag('victory_road_rival_defeated'))) {
-        await talkToNpc('victory_road', 'victory_road_rival', { maxBattleSteps: 800 });
-        await needFlag('victory_road_rival_defeated', 'after beating Rival Silver in Victory Road');
+        await battleAndWin('victory_road', 'victory_road_rival', 'victory_road_rival_defeated', 'after beating Rival Silver in Victory Road', 800);
         await shot('66a-silver-victory-road.png');
       }
       await hop('route_23', { at: [13, 5] });
@@ -251,10 +271,9 @@ async function runClairToLeagueStages(ctx) {
   for (const [num, name, room, npc, defeated, prevRoom, warpAt] of eliteFour) {
     await runStage(`Elite Four: ${name}`, async () => {
       if (await flag(defeated)) return;
-      await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+      await bossCheckpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
       if ((await here()) === prevRoom) await hop(room, { at: warpAt });
-      await talkToNpc(room, npc, { maxBattleSteps: 900 });
-      await needFlag(defeated, `after beating ${npc}`);
+      await battleAndWin(room, npc, defeated, `after beating ${npc}`, 900);
       await shot(`${num}-${npc}.png`);
     }, log, { timeoutMs: 120_000, recover });
   }
@@ -262,11 +281,10 @@ async function runClairToLeagueStages(ctx) {
   // ─── Stage 71: Champion Lance + Hall of Fame ────────────────────────────────────────────────
   await runStage('Champion Lance and the Hall of Fame', async () => {
     if (await flag('hall_of_fame_inducted')) return;
-    await ctx.checkpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
+    await bossCheckpoint('elite_four', CHECKPOINT_LEVELS.elite_four);
     if ((await here()) === 'karens_room') await hop('lances_room', { at: [4, 2] });
     if (!(await flag('champion_defeated'))) {
-      await talkToNpc('lances_room', 'champion_lance', { maxBattleSteps: 1200 });
-      await needFlag('champion_defeated', 'after beating Champion Lance');
+      await battleAndWin('lances_room', 'champion_lance', 'champion_defeated', 'after beating Champion Lance', 1200);
       await shot('71a-lance-defeated.png');
     }
     await hop('hall_of_fame', { at: [4, 1] });
@@ -285,7 +303,14 @@ async function runClairToLeagueStages(ctx) {
 async function runKantoToRedStages(ctx) {
   const { stage, stageWithRetry, log, clearModalsAndBattles } = ctx;
   const runStage = stageWithRetry || stage;
-  const recover = async () => { await clearModalsAndBattles(60); };
+  const recover = async () => {
+    await clearModalsAndBattles(60);
+    await applyCheckpointBoost(ctx, ctx.url, 'red', CHECKPOINT_LEVELS.red, {
+      checkAll: true,
+      fullHeal: true,
+      leadStrongest: true,
+    });
+  };
   await runStage('Kanto and Red: not automated yet', async () => {
     const badges = await ctx.page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
     const kanto = ['boulder', 'cascade', 'thunder', 'rainbow', 'soul', 'marsh', 'volcano', 'earth'];
