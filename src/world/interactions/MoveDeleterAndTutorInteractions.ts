@@ -41,18 +41,22 @@ export function canLearnTutorMove(speciesId: string, moveId: TutorMoveId): boole
   return COMPAT.get(moveId)!.has(speciesId.toLowerCase().replace(/[^a-z0-9]/g, ''));
 }
 
+type TutorClock = { getDayOfWeek?: () => number; getDayKey?: () => string };
+
+/** The game clock's day (old real-date flags stay valid when no weekday is simulated). */
+const taughtFlag = (clock?: TutorClock): string =>
+  TAUGHT_FLAG_PREFIX + (clock?.getDayKey ? clock.getDayKey() : new Date().toDateString());
+
 /** GoldenrodCityMoveTutorCallback / GoldenrodGameCornerMoveTutorCallback, run on map entry. */
 export function syncMoveTutorPresence(
-  ctx: Pick<NpcInteractionContext, 'storyFlags' | 'inventory'> & {
-    gameClock?: { getDayOfWeek?: () => number };
-  }
+  ctx: Pick<NpcInteractionContext, 'storyFlags' | 'inventory'> & { gameClock?: TutorClock }
 ): void {
   const day = ctx.gameClock?.getDayOfWeek ? ctx.gameClock.getDayOfWeek() : new Date().getDay();
   const outside =
     ctx.storyFlags.has('champion_defeated') &&
     hasCoinCaseItem(ctx) &&
     (day === WEDNESDAY || day === SATURDAY) &&
-    !ctx.storyFlags.has(TAUGHT_FLAG_PREFIX + new Date().toDateString());
+    !ctx.storyFlags.has(taughtFlag(ctx.gameClock));
   if (outside) ctx.storyFlags.add(MOVE_TUTOR_OUTSIDE_FLAG);
   else ctx.storyFlags.delete(MOVE_TUTOR_OUTSIDE_FLAG);
 }
@@ -267,7 +271,7 @@ function runMoveTutor(npc: GridEntity, ctx: NpcInteractionContext): boolean {
     for (const flag of [...ctx.storyFlags]) {
       if (flag.startsWith(TAUGHT_FLAG_PREFIX)) ctx.storyFlags.delete(flag);
     }
-    ctx.storyFlags.add(TAUGHT_FLAG_PREFIX + new Date().toDateString());
+    ctx.storyFlags.add(taughtFlag(ctx.gameClock));
     ctx.saveCurrentGame();
     BattleAudio.playOverworldSound('KEY_ITEM');
     say(

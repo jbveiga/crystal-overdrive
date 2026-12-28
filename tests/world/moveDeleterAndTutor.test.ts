@@ -10,6 +10,7 @@ import {
   createDefaultNpcInteractionRouter,
 } from '../../src/world/interactions';
 import { OverworldWarpAndMapTransitionController } from '../../src/world/OverworldWarpAndMapTransitionController';
+import { GameClock } from '../../src/core/GameClock';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import { OverworldTrainerSightAndTourController } from '../../src/world/OverworldTrainerSightAndTourController';
 import { OverworldTouchAndKeyController } from '../../src/ui/hud/OverworldTouchAndKeyController';
@@ -47,6 +48,7 @@ let inventory: any;
 let storyFlags: Set<string>;
 let npcsByMap: ReturnType<typeof createNpcsByMap>;
 let save: ReturnType<typeof vi.fn>;
+let clock: GameClock | undefined;
 let player: any;
 const router = createDefaultNpcInteractionRouter();
 
@@ -92,6 +94,7 @@ function enter(mapId: string): void {
     {
       storyFlags,
       inventory,
+      gameClock: clock,
       detectChosenStarterSpecies: () => undefined,
       overworldItemManager: {
         getActiveItemBalls: () => [],
@@ -114,6 +117,7 @@ function talk(mapId: string, npcId: string): string[] {
     playerParty: party,
     inventory,
     storyFlags,
+    gameClock: clock,
     player,
     defeatedTrainers: new Set<string>(),
     openDialogue: (p: string[], s?: string, c?: () => void) => hud.openDialogue(p, s, c),
@@ -151,6 +155,7 @@ beforeEach(() => {
   storyFlags = new Set(['champion_defeated']);
   npcsByMap = createNpcsByMap();
   save = vi.fn();
+  clock = undefined;
   player = { x: 12, y: 23, direction: 'UP', isMoving: false, progress: 0 };
 });
 afterEach(() => {
@@ -229,6 +234,50 @@ describe('Move Deleter (maps__MoveDeletersHouse, move_deleter.asm)', () => {
 
     expect(JSON.stringify(party)).toBe(snapshot);
     expect(save).not.toHaveBeenCalled();
+  });
+});
+
+describe('Move Tutor once a day follows the game clock, not the real date', () => {
+  it('Wednesday, Saturday, then Wednesday again, with the real date frozen on a Thursday', () => {
+    vi.setSystemTime(THURSDAY);
+    clock = new GameClock();
+    party = [mon('mew', ['tackle'])];
+    const where = (): string => (visible('goldenrod_city').length ? 'city' : 'corner');
+    const teach = (): void => {
+      party[0].moves = [{ moveId: 'tackle', currentPp: 5, maxPp: 10 }];
+      expect(tutor().join(' ')).toContain('new move?');
+      yes();
+      yes();
+      pick(0);
+      expect(pick(0).join(' ')).toContain('learned');
+    };
+    const plan: Array<[number, string, boolean]> = [
+      [3, 'city', true], // Wednesday: appears, teaches
+      [3, 'corner', false], // same simulated day: gone
+      [6, 'city', true], // Saturday: a new day, appears again
+      [6, 'corner', false],
+      [4, 'corner', false], // Thursday: not a tutor day
+      [3, 'city', false], // Wednesday again: a new simulated day, appears
+    ];
+    for (const [day, expected, doTeach] of plan) {
+      clock.setSimulatedDayOfWeek(day);
+      enter('goldenrod_city');
+      enter('goldenrod_game_corner');
+      expect(where(), `day ${day}`).toBe(expected);
+      if (doTeach) teach();
+    }
+  });
+
+  it('an old real-date flag still works, and never crashes', () => {
+    clock = new GameClock();
+    clock.setSimulatedDayOfWeek(3);
+    storyFlags.add(`DAILY_MOVE_TUTOR_${WEDNESDAY.toDateString()}`);
+    enter('goldenrod_city');
+    expect(visible('goldenrod_city')).toHaveLength(1); // old date flag does not block simulated days
+    clock.setSimulatedDayOfWeek(undefined);
+    vi.setSystemTime(WEDNESDAY);
+    enter('goldenrod_city');
+    expect(visible('goldenrod_city')).toHaveLength(0); // real-date flag still blocks
   });
 });
 

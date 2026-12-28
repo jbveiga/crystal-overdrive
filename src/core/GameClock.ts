@@ -57,6 +57,16 @@ export class GameClock {
   }
 
   /**
+   * Identifies "today" for once-a-day flags. Equals `date.toDateString()` normally; while a
+   * weekday is simulated, each simulated weekday on each real date counts as its own day.
+   */
+  public getDayKey(date: Date = new Date()): string {
+    return this._simulatedDayOfWeek !== undefined
+      ? `${date.toDateString()}#sim${this._simulatedDayOfWeek}`
+      : date.toDateString();
+  }
+
+  /**
    * Returns Johto time of day (Morning 4:00-9:59, Day 10:00-17:59, Night 18:00-3:59)
    */
   public getTimeOfDay(date: Date = new Date()): TimeOfDay {
