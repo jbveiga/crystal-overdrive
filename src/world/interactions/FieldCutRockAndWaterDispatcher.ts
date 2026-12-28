@@ -217,10 +217,6 @@ export function handleOverworldItemsAndHMObstacles(
               ctx.storyFlags.add('cut_used_in_ilex');
               ctx.missionManager.checkStoryFlags(ctx.storyFlags);
             }
-            if (currentMap.id === 'vermilion_city' && facingX === 10 && facingY === 20) {
-              currentMap.collisionGrid[20 * currentMap.width + 10] = 0;
-              ctx.storyFlags.add('vermilion_cut_tree_cleared');
-            }
             if (currentMap.id === 'celadon_city' && facingX === 10 && facingY === 31) {
               currentMap.collisionGrid[31 * currentMap.width + 10] = 0;
               ctx.storyFlags.add('celadon_cut_tree_cleared');

@@ -288,12 +288,11 @@ async function runKantoPart1Stages(ctx) {
     if ((await badges()).includes('thunder')) return;
     if ((await here()) === 'vermilion_city') {
       // Original VermilionCity.blk: (13,18) is block 0x35 sub 1 (CUT_TREE, kt_2d_2e_3d_3e), reached on foot from (13,17).
-      // No Surf is needed. Cut the real tree at (13,18), plus the extra vermilion_city_cut_tree at (10,20) if present.
+      // No Surf is needed. Cut the real tree at (13,18); (10,20) is floor in the original.
       const s = await readDebug(page);
       if (!(s.x <= 13 && s.y >= 19)) {
         await cutTree('vermilion_city', 13, 18);
       }
-      await cutTree('vermilion_city', 10, 20);
       await hop('vermilion_gym', { at: [10, 19] });
     }
     if ((await here()) !== 'vermilion_gym') throw new Error(`expected vermilion_gym, got ${await here()}`);

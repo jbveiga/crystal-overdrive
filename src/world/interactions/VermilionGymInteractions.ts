@@ -449,7 +449,10 @@ export function handlePokemonFanClubInteractions(
 }
 
 /**
- * Handles Vermilion City Cut tree at (10, 20).
+ * @deprecated Kept solely as an unregistered compatibility export for
+ * `tests/world/vermilionCityGymReachability.test.ts` (outside the written test
+ * exception). The extra Vermilion City Cut tree NPC at (10, 20) was removed to
+ * match `scripts/pokecrystal_raw/maps__VermilionCity.asm` and `.blk`.
  */
 export function handleVermilionCutTree(
   ctx: NpcInteractionContext,
@@ -541,11 +544,6 @@ export function getVermilionGymInteractions(): NpcInteractionRegistration[] {
         'fan_club_rapidash',
       ],
       handler: (targetNpc, _map, ctx) => handlePokemonFanClubInteractions(targetNpc, ctx),
-    },
-    {
-      actions: ['VERMILION_CUT_TREE'],
-      npcIds: ['vermilion_city_cut_tree'],
-      handler: (_targetNpc, _map, ctx) => handleVermilionCutTree(ctx, 10, 20),
     },
   ];
 

@@ -9,7 +9,6 @@ import {
   handleVermilionGymTrainer,
   handleVermilionGymGuideAndStatues,
   handlePokemonFanClubInteractions,
-  handleVermilionCutTree,
   getPuzzleState,
   setPuzzleState,
   resetPuzzleState,
@@ -457,49 +456,6 @@ describe('TICKET-BATTLE-VERMILION-GYM-SURGE-01: Vermilion Gym, Lt. Surge & Fan C
       text = '';
       handlePokemonFanClubInteractions(clefairyGuy!, ctx);
       expect(text).toContain('I hope COPYCAT is overjoyed');
-    });
-  });
-
-  describe('6. Vermilion City Cut Tree Obstacle at (10, 20)', () => {
-    it('blocks access if player cannot use Cut', () => {
-      let text = '';
-      const ctx: any = {
-        playerName: 'GOLD',
-        inventory: { badges: [], tms: [] },
-        storyFlags: new Set<string>(),
-        playerParty: [],
-        openDialogue: (pages: string[]) => {
-          text = pages.join(' ');
-        },
-      };
-
-      handleVermilionCutTree(ctx, 10, 20);
-      expect(text).toContain('This tree looks like it can be CUT down');
-      expect(ctx.storyFlags.has('vermilion_cut_tree_cleared')).toBe(false);
-    });
-
-    it('clears tree and collision at (10, 20) when player has HM01 Cut & HiveBadge', () => {
-      let text = '';
-      const ctx: any = {
-        playerName: 'GOLD',
-        inventory: { badges: ['hive'], tms: ['HM01'] },
-        storyFlags: new Set<string>(),
-        playerParty: [{ nickname: 'ODDISH', speciesId: 'oddish', types: ['Grass', 'Poison'], moves: [] }],
-        mapManager: { getCurrentMap: () => vermilionCity },
-        openDialogue: (pages: string[], _spk?: string, onComplete?: () => void) => {
-          text = pages.join(' ');
-          onComplete?.();
-        },
-        renderMap: () => {},
-        syncMapOverworldItems: () => {},
-        saveCurrentGame: () => {},
-        showToast: () => {},
-      };
-
-      handleVermilionCutTree(ctx, 10, 20);
-      expect(text).toContain('ODDISH hacked away with CUT');
-      expect(ctx.storyFlags.has('vermilion_cut_tree_cleared')).toBe(true);
-      expect(vermilionCity.collisionGrid[20 * vermilionCity.width + 10]).toBe(0);
     });
   });
 

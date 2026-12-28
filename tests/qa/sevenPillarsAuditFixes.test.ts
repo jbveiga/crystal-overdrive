@@ -6,7 +6,6 @@ import { BattleController } from '../../src/battle/BattleController';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import { FieldObstacleDispatcher } from '../../src/world/interactions/FieldObstacleDispatcher';
 import { handleCeladonCutTree } from '../../src/world/interactions/CeladonAndGymErikaInteractions';
-import { handleVermilionCutTree } from '../../src/world/interactions/VermilionGymInteractions';
 import {
   handleMistyInteraction,
   handleSleepingSnorlaxAwakening,
@@ -403,7 +402,6 @@ describe('TICKET-QA-SEVEN-PILLARS-02: Universal Behavioral, Algorithmic BFS & DO
         },
         npcsByMap: {
           celadon_city: [{ id: 'celadon_city_cut_tree', x: 10, y: 31 }],
-          vermilion_city: [{ id: 'vermilion_city_cut_tree', x: 10, y: 20 }],
         },
         renderMap: vi.fn(),
         syncMapOverworldItems: vi.fn(),
@@ -412,11 +410,6 @@ describe('TICKET-QA-SEVEN-PILLARS-02: Universal Behavioral, Algorithmic BFS & DO
       handleCeladonCutTree(mockCtx, 10, 31);
       expect(mockCtx.npcsByMap.celadon_city.length).toBe(0);
       expect(mockCtx.storyFlags.has('celadon_cut_tree_cleared')).toBe(true);
-
-      mockCtx.mapManager.getCurrentMap = () => ({ id: 'vermilion_city', width: 40, height: 40, collisionGrid: new Array(1600).fill(1) });
-      handleVermilionCutTree(mockCtx, 10, 20);
-      expect(mockCtx.npcsByMap.vermilion_city.length).toBe(0);
-      expect(mockCtx.storyFlags.has('vermilion_cut_tree_cleared')).toBe(true);
     });
   });
 
