@@ -906,7 +906,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Not tried in the running game.
 
 ## Ho-Oh species id, 2026-12-23
-- [ ] `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. We keep it on the roof, and `tests/world/tinTowerHoOh.test.ts` test 15 asserts that.
+- [x] **EXTRA / decided (2026-12-28):** `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. User decided (2026-12-28): Ho-Oh stays on the Tin Tower roof if the player runs or loses. `tests/world/tinTowerHoOh.test.ts` test 15 is kept as is.
 - [ ] The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
 - [ ] Not tried in the running game.
 
@@ -1365,3 +1365,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] The Fog Badge sets no story flag (only `inventory.badges` 'fog' + `morty_defeated`); the script checks the saved badge list. Other gyms set `*_badge_received`.
 - Ecruteak Gym walker copies the invisible-floor safe tiles from `src/world/ecruteakGymMaze.ts` into the script's cached collision grid; update `safe` in the script if the maze path changes.
 - [ ] Buena: her phone-number offer (PHONE_BUENA, EVENT_BUENA_OFFERED_HER_PHONE_NUMBER) after the early/played/no-card lines is not implemented; the "heard today" flag is still cleared when the show goes off the air, as before.
+
+## Live playthrough Whitney stage flake (task 342), 2026-12-28
+- Full from-scratch run on this branch: stages 1-30 pass (Whitney passed first try, 58.0 s); stopped at stage 31 "Burned Tower": `unexpectedly warped to "ecruteak_city" while walking on "burned_tower_1f"` toward the rival trigger (11,9); the last keys were ArrowUp (into the tower) then ArrowDown, and the player was back at Ecruteak (5,6). Not diagnosed.
+- [ ] Find why the walker's first step on Burned Tower 1F (landing (9,15), a warp tile) goes DOWN out of the door; compare with `applyBurnedTower1FLayout` and PR #160's Burned Tower position changes.
+- Whitney stage: the earlier failure did not reproduce. Likely cause (not proved): losing to Miltank sends the player to the Goldenrod Pokémon Center and the script only noticed at the flag check. The stage now treats "no `whitney_defeated` and not on the gym map" as a blackout, so it heals and retries once.

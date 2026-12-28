@@ -100,6 +100,39 @@ describe('playthrough-diagnostics helpers', () => {
       diag.runWithHardTimeout('hung stage', () => new Promise(() => {}), 30)
     ).rejects.toThrow(/timed out/);
   });
+
+  it('wouldTriggerDisallowedWarp blocks stepping onto or exiting through disallowed warps', () => {
+    const bt = loadMap('burned_tower_1f');
+    const goal = (x: number, y: number) => x === 11 && y === 9;
+    // Standing on the entrance warp (9,15): DOWN leaves the tower; UP/LEFT are safe.
+    expect(diag.wouldTriggerDisallowedWarp(bt, 9, 15, 'DOWN', goal)).toBe(true);
+    expect(diag.wouldTriggerDisallowedWarp(bt, 9, 15, 'UP', goal)).toBe(false);
+    expect(diag.wouldTriggerDisallowedWarp(bt, 9, 15, 'LEFT', goal)).toBe(false);
+    // Stepping back onto (9,15) from (9,14) or onto hole (10,9) from (11,9) is blocked.
+    expect(diag.wouldTriggerDisallowedWarp(bt, 9, 14, 'DOWN', goal)).toBe(true);
+    expect(diag.wouldTriggerDisallowedWarp(bt, 11, 9, 'LEFT', (x: number, y: number) => x === 15 && y === 4)).toBe(true);
+    // Allowed when goalFn or allowWarpKeys permits it.
+    expect(diag.wouldTriggerDisallowedWarp(bt, 9, 14, 'DOWN', (x: number, y: number) => x === 9 && y === 15)).toBe(false);
+    expect(diag.wouldTriggerDisallowedWarp(bt, 9, 14, 'DOWN', goal, new Set(['9,15']))).toBe(false);
+
+    // Path from arrival (9,15) or (9,14) to rival trigger (11,9) never starts with DOWN or crosses any warp.
+    const blocked = new Set(['15,4', '12,12', '14,14', '8,9']);
+    const warpKeys = new Set(bt.warps.map((w: any) => `${w.x},${w.y}`));
+    for (const [sx, sy] of [[9, 15], [9, 14]]) {
+      const p = diag.findPath(bt, sx, sy, goal, blocked);
+      expect(p).not.toBeNull();
+      expect(p![0]).not.toBe('DOWN');
+      let cx = sx;
+      let cy = sy;
+      for (const dir of p!) {
+        const [dx, dy] = DIRS[dir];
+        cx += dx;
+        cy += dy;
+        expect(warpKeys.has(`${cx},${cy}`)).toBe(false);
+      }
+      expect([cx, cy]).toEqual([11, 9]);
+    }
+  });
 });
 
 describe('Sprout Tower layout & trainer sightlines vs pokecrystal_raw', () => {

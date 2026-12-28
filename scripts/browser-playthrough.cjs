@@ -40,6 +40,7 @@ const {
   WALK_HARD_TIMEOUT_MS,
   DIRS,
   findPath,
+  wouldTriggerDisallowedWarp,
   createKeyTracker,
   formatDiagnostics,
   checkDeadline,
@@ -354,6 +355,7 @@ async function main() {
     const walkTo = async (mapId, goalFn, { targetMapId = null, maxSteps = 200, label = 'target', allowWarpKeys = null, exitDir = null, walkTimeoutMs = WALK_HARD_TIMEOUT_MS } = {}) => {
       const walkDeadline = activeStageDeadline ? Math.min(Date.now() + walkTimeoutMs, activeStageDeadline) : Date.now() + walkTimeoutMs;
       let stuckCount = 0;
+      let noPathRetries = 0;
       for (let step = 0; step < maxSteps; step++) {
         checkDeadline(walkDeadline, `walkTo(${mapId} -> ${label})`);
         await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
@@ -385,9 +387,18 @@ async function main() {
         const blocked = new Set(s.npcs.map((n) => `${n.x},${n.y}`));
         const pathDirs = findPath(map, s.x, s.y, goalFn, blocked, { allowWarpKeys });
         if (!pathDirs || pathDirs.length === 0) {
+          if (noPathRetries < 5) {
+            noPathRetries += 1;
+            await page.waitForTimeout(450);
+            continue;
+          }
           throw new Error(`no BFS path on ${mapId} from (${s.x},${s.y}) to ${label} (blocked NPCs: ${Array.from(blocked).join(' ')})`);
         }
+        noPathRetries = 0;
         const nextDir = pathDirs[0];
+        if (wouldTriggerDisallowedWarp(map, s.x, s.y, nextDir, goalFn, allowWarpKeys)) {
+          throw new Error(`refusing step ${nextDir} on ${mapId} from (${s.x},${s.y}) toward ${label}: would trigger disallowed warp`);
+        }
         const moved = await stepDir(nextDir, 1200, walkDeadline);
         const postStep = await readDebug(page);
         if (postStep && (postStep.gameState === 'BATTLE' || postStep.isAnyModalOpen || postStep.isCutsceneLocked)) {

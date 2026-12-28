@@ -9,6 +9,7 @@
 
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { RADIO_TOWER_QUIZ_QUESTIONS, RADIO_TOWER_QUIZ_TEXT } from '../radio/radioQuizData';
 import { advanceGoldenrodDeptStoreB1FLayout } from '../goldenrodDeptStoreB1F';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { getRoute36AndNationalParkInteractions } from './Route36AndNationalParkInteractions';
@@ -312,7 +313,7 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
       },
     },
 
-    // 8. Goldenrod Radio Tower Quiz
+    // 8. Goldenrod Radio Tower Quiz (scripts/pokecrystal_raw/maps__RadioTower1F.asm)
     {
       npcIds: ['radio_rec'],
       handler: (targetNpc, _map, ctx) => {
@@ -321,14 +322,18 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
           ctx.storyFlags.has('ENGINE_RADIO_CARD') ||
           ctx.storyFlags.has('HAS_RADIO_CARD')
         ) {
-          ctx.openDialogue(
-            ["QUIZ RECEPTIONIST: You're all certified! Tune in to our broadcasts with your POKéGEAR's RADIO CARD anytime!"],
-            targetNpc.speaker
-          );
+          ctx.openDialogue([RADIO_TOWER_QUIZ_TEXT.tuneIn], targetNpc.speaker);
           return true;
         }
 
         const awardRadioCard = () => {
+          if (
+            ctx.storyFlags.has('has_radio_card') ||
+            ctx.storyFlags.has('ENGINE_RADIO_CARD') ||
+            ctx.storyFlags.has('HAS_RADIO_CARD')
+          ) {
+            return;
+          }
           ctx.storyFlags.add('has_radio_card');
           ctx.storyFlags.add('ENGINE_RADIO_CARD');
           ctx.storyFlags.add('HAS_RADIO_CARD');
@@ -337,9 +342,10 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
             [
-              'QUIZ RECEPTIONIST: Ding-ding-ding! You got all 5 questions right! Congratulations!',
-              `${ctx.playerName} received the RADIO CARD for the POKéGEAR!`,
-              'QUIZ RECEPTIONIST: You can now tune into music, news, and Pokémon talk shows anywhere across Johto!',
+              RADIO_TOWER_QUIZ_TEXT.youWin,
+              `${ctx.playerName} received the RADIO CARD.`,
+              RADIO_TOWER_QUIZ_TEXT.receivedCard(ctx.playerName),
+              RADIO_TOWER_QUIZ_TEXT.tuneIn,
             ],
             targetNpc.speaker,
             () => {
@@ -350,61 +356,24 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
         };
 
         if (!ctx.openChoiceDialogue) {
-          ctx.openDialogue(
-            [
-              'QUIZ RECEPTIONIST: Welcome to GOLDENROD RADIO TOWER!',
-              'We are running a special promotional campaign! Answer our 5-question radio certification quiz to earn the official RADIO CARD for your POKéGEAR!',
-            ],
-            targetNpc.speaker,
-            () => {
-              ctx.openRadioTowerQuizModal({ onComplete: awardRadioCard });
-            }
-          );
+          ctx.openRadioTowerQuizModal({ onComplete: awardRadioCard });
           return true;
         }
 
-        const quizQuestions: Array<{ question: string; expected: 'YES' | 'NO' }> = [
-          {
-            question: 'Question 1: Can you check the Town Map using your POKéGEAR?',
-            expected: 'YES',
-          },
-          {
-            question: 'Question 2: Is the POKéMON NIDORINA always female?',
-            expected: 'YES',
-          },
-          {
-            question: 'Question 3: Does KURT the POKé BALL creator use BERRIES to craft his custom balls?',
-            expected: 'NO',
-          },
-          {
-            question: 'Question 4: Is TM01 DynamicPunch effective against Normal-type POKéMON?',
-            expected: 'YES',
-          },
-          {
-            question: "Question 5: In PROF. OAK's POKéMON TALK, does he co-host the show alongside DJ BEN?",
-            expected: 'NO',
-          },
-        ];
-
         const askQuizQuestion = (idx: number) => {
-          const item = quizQuestions[idx];
+          const item = RADIO_TOWER_QUIZ_QUESTIONS[idx];
+          const expected: 'YES' | 'NO' = item.correctAnswer ? 'YES' : 'NO';
           ctx.openChoiceDialogue!(
-            [`QUIZ RECEPTIONIST: ${item.question}`],
+            [`${item.leadIn} ${item.prompt}`],
             targetNpc.speaker,
             (choice) => {
-              if (choice !== item.expected) {
-                BattleAudio.playMenuSound('CANCEL');
-                ctx.openDialogue(
-                  [
-                    'QUIZ RECEPTIONIST: Oh, dear! That was the wrong answer!',
-                    'Please try again anytime from the first question!',
-                  ],
-                  targetNpc.speaker
-                );
+              if (choice !== expected) {
+                BattleAudio.playOverworldSound('WRONG');
+                ctx.openDialogue([RADIO_TOWER_QUIZ_TEXT.wrongAnswer], targetNpc.speaker);
                 return;
               }
-              BattleAudio.playMenuSound('CONFIRM');
-              if (idx + 1 < quizQuestions.length) {
+              BattleAudio.playOverworldSound('ELEVATOR_END');
+              if (idx + 1 < RADIO_TOWER_QUIZ_QUESTIONS.length) {
                 askQuizQuestion(idx + 1);
               } else {
                 awardRadioCard();
@@ -414,17 +383,11 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
         };
 
         ctx.openChoiceDialogue(
-          [
-            'QUIZ RECEPTIONIST: Welcome to GOLDENROD RADIO TOWER!',
-            'We have a special quiz campaign! Answer 5 questions correctly to win a RADIO CARD! Would you like to take the quiz?',
-          ],
+          [RADIO_TOWER_QUIZ_TEXT.offer],
           targetNpc.speaker,
           (startChoice) => {
             if (startChoice === 'NO') {
-              ctx.openDialogue(
-                ['QUIZ RECEPTIONIST: Oh, I see. Please come back whenever you want to take the quiz!'],
-                targetNpc.speaker
-              );
+              ctx.openDialogue([RADIO_TOWER_QUIZ_TEXT.notTakingQuiz], targetNpc.speaker);
               return;
             }
             askQuizQuestion(0);

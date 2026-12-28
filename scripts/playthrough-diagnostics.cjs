@@ -137,6 +137,37 @@ function isStepWalled(sideWalls, width, x, y, dx, dy) {
 }
 
 /**
+ * Returns true if stepping from (x, y) in `dirName` would either step onto a warp tile
+ * not allowed by `goalFn`/`allowWarpKeys` OR trigger a doorway-threshold warp off the
+ * current tile when `goalFn(x, y)` is false.
+ */
+function wouldTriggerDisallowedWarp(map, x, y, dirName, goalFn, allowWarpKeys = null) {
+  const { width, height, warps = [] } = map;
+  const d = DIRS[dirName];
+  if (!d) return false;
+  const nx = x + d.dx;
+  const ny = y + d.dy;
+  const isAllowed = (tx, ty) => goalFn(tx, ty) || !!(allowWarpKeys && allowWarpKeys.has(`${tx},${ty}`));
+
+  // Stepping onto a disallowed warp tile
+  if (warps.some((w) => w.x === nx && w.y === ny) && !isAllowed(nx, ny)) {
+    return true;
+  }
+
+  // Already standing on a warp tile and pushing outward toward the map edge (doorway threshold)
+  const standingOnWarp = warps.some((w) => w.x === x && w.y === y);
+  if (standingOnWarp && !isAllowed(x, y)) {
+    if (nx < 0 || nx >= width || ny < 0 || ny >= height) return true;
+    const isBottomDoor = dirName === 'DOWN' && y >= height - 3;
+    const isTopDoor = dirName === 'UP' && y <= 1;
+    const isLeftDoor = dirName === 'LEFT' && x <= 1;
+    const isRightDoor = dirName === 'RIGHT' && x >= width - 2;
+    if (isBottomDoor || isTopDoor || isLeftDoor || isRightDoor) return true;
+  }
+  return false;
+}
+
+/**
  * Shortest-path Dijkstra on a map's collisionGrid (respecting map.sideWalls).
  * Prefers non-grass walkable tiles (cost 1) over grass tiles (cost 15) to reduce wild battles.
  */
@@ -156,6 +187,9 @@ function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = nul
     if (goalFn(cur.x, cur.y)) return cur.path;
 
     for (const [dirName, { dx, dy }] of Object.entries(DIRS)) {
+      if (cur.x === startX && cur.y === startY && wouldTriggerDisallowedWarp(map, cur.x, cur.y, dirName, goalFn, allowWarpKeys)) {
+        continue;
+      }
       let nx = cur.x + dx;
       let ny = cur.y + dy;
       if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
@@ -214,6 +248,7 @@ module.exports = {
   isWalkable,
   canJumpLedge,
   findPath,
+  wouldTriggerDisallowedWarp,
   createKeyTracker,
   findNearestNpcs,
   formatDiagnostics,
