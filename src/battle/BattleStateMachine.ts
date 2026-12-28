@@ -185,9 +185,12 @@ export class BattleStateMachine {
   }
 
   /**
-   * Authentic Gen 2 Run escape calculation:
-   * F = floor((PlayerSpeed * 128) / EnemySpeed) + 30 * escapeAttempts
-   * Always succeeds if PlayerSpeed >= EnemySpeed or F >= 255.
+   * Authentic Gen 2 Run escape calculation (engine/battle/core.asm TryToRunAwayFromBattle):
+   * dividend = (playerSpeed * 32) & 0xFFFF
+   * divisor = (enemySpeed >>> 2) & 0xFF (0 escapes immediately)
+   * quotient = floor(dividend / divisor) (>= 256 escapes immediately)
+   * chance = quotient + 30 * (escapeAttempts - 1) (> 255 escapes immediately)
+   * Escapes when random byte (0..255) <= chance.
    */
   public calculateEscapeSuccess(rng: () => number = Math.random): boolean {
     this.escapeAttempts++;
@@ -199,11 +202,20 @@ export class BattleStateMachine {
     if (playerSpeed >= enemySpeed) {
       return true;
     }
-    const f = Math.floor((playerSpeed * 128) / enemySpeed) + 30 * this.escapeAttempts;
-    if (f >= 255) {
+    const dividend = (playerSpeed * 32) & 0xffff;
+    const divisor = (enemySpeed >>> 2) & 0xff;
+    if (divisor === 0) {
       return true;
     }
-    return Math.floor(rng() * 256) < f;
+    const quotient = Math.floor(dividend / divisor);
+    if (quotient >= 256) {
+      return true;
+    }
+    const chance = quotient + 30 * (this.escapeAttempts - 1);
+    if (chance > 255) {
+      return true;
+    }
+    return Math.floor(rng() * 256) <= chance;
   }
 
   /**

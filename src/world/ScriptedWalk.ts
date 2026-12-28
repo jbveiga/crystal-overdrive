@@ -299,6 +299,7 @@ export class ScriptedWalk {
             follower.isMoving = false;
             follower.progress = 0;
           }
+          onComplete?.(false);
           return false;
         }
 
@@ -318,6 +319,7 @@ export class ScriptedWalk {
             follower.isMoving = false;
             follower.progress = 0;
           }
+          onComplete?.(false);
           return false;
         }
 
