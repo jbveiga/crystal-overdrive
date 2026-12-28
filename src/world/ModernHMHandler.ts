@@ -9,6 +9,7 @@
 
 import type { PokemonInstance } from '../types/game';
 import type { BagInventory } from '../ui/BagAndMartUI';
+import { HM_COMPAT, type CanonicalHMId } from '../core/hmCompat.generated';
 import { ModernHMFieldChecks } from './ModernHMFieldChecks';
 
 export type HMFieldMoveId = 'cut' | 'flash' | 'surf' | 'strength' | 'fly' | 'whirlpool' | 'waterfall' | 'rock_smash';
@@ -25,123 +26,22 @@ export interface HMFieldCheckResult {
   missingReason?: string;
 }
 
-/**
- * Canonical Gen 2 species families capable of using HM01 Cut in the field
- * without requiring the move to occupy one of the 4 active combat move slots.
- */
-const CUT_COMPATIBLE_SPECIES = new Set<string>([
-  // Johto & Kanto starters & evolutions
-  'chikorita', 'bayleef', 'meganium',
-  'cyndaquil', 'quilava', 'typhlosion',
-  'totodile', 'croconaw', 'feraligatr',
-  'bulbasaur', 'ivysaur', 'venusaur',
-  'charmander', 'charmeleon', 'charizard',
-  // Common Johto early/mid-game species
-  'sentret', 'furret',
-  'rattata', 'raticate',
-  'bellsprout', 'weepinbell', 'victreebel',
-  'oddish', 'gloom', 'vileplume', 'bellossom',
-  'paras', 'parasect',
-  'scyther', 'scizor',
-  'pinsir', 'heracross',
-  'farfetchd',
-  'krabby', 'kingler',
-  'sandshrew', 'sandslash',
-  'diglett', 'dugtrio',
-  'meowth', 'persian',
-  'gligar',
-  'teddiursa', 'ursaring',
-  'aipom',
-  'sneasel',
-  'skarmory',
-  'raikou', 'entei', 'suicune',
-  'mew', 'celebi',
-]);
+const buildCompatSet = (csv: string): Set<string> =>
+  new Set(csv ? csv.split(',') : []);
 
 /**
- * Canonical Gen 2 species families capable of using HM05 Flash in the field
- * without requiring the move to occupy one of the 4 active combat move slots.
+ * Canonical Gen 2 HM01-HM07 field-move compatibility sets generated from
+ * `scripts/pokecrystal_raw/data__pokemon__base_stats__tmhm.asm` (all 251 species).
  */
-const FLASH_COMPATIBLE_SPECIES = new Set<string>([
-  'chikorita', 'bayleef', 'meganium',
-  'bulbasaur', 'ivysaur', 'venusaur',
-  'pikachu', 'raichu', 'pichu',
-  'mareep', 'flaaffy', 'ampharos',
-  'magnemite', 'magneton',
-  'voltorb', 'electrode',
-  'jolteon', 'espeon', 'umbreon',
-  'hoothoot', 'noctowl',
-  'ledyba', 'ledian',
-  'spinarak', 'ariados',
-  'bellsprout', 'weepinbell', 'victreebel',
-  'oddish', 'gloom', 'vileplume', 'bellossom',
-  'paras', 'parasect',
-  'abra', 'kadabra', 'alakazam',
-  'drowzee', 'hypno',
-  'slowpoke', 'slowbro', 'slowking',
-  'staryu', 'starmie',
-  'clefairy', 'clefable', 'cleffa',
-  'jigglypuff', 'wigglytuff', 'igglybuff',
-  'togepi', 'togetic',
-  'natu', 'xatu',
-  'girafarig',
-  'dunsparce',
-  'snubbull', 'granbull',
-  'shuckle',
-  'wooper', 'quagsire',
-  'chinchou', 'lanturn',
-  'elekid', 'electabuzz',
-  'smoochum', 'jynx',
-  'porygon', 'porygon2',
-  'blissey', 'chansey',
-  'raikou', 'entei', 'suicune',
-  'mewtwo', 'mew', 'celebi',
-]);
-
-const SURF_COMPATIBLE_SPECIES = new Set<string>([
-  'totodile', 'croconaw', 'feraligatr', 'squirtle', 'wartortle', 'blastoise',
-  'poliwag', 'poliwhirl', 'poliwrath', 'politoed', 'psyduck', 'golduck',
-  'tentacool', 'tentacruel', 'slowpoke', 'slowbro', 'slowking', 'seel', 'dewgong',
-  'shellder', 'cloyster', 'krabby', 'kingler', 'horsea', 'seadra', 'kingdra',
-  'goldeen', 'seaking', 'staryu', 'starmie', 'gyarados', 'lapras', 'vaporeon',
-  'omanyte', 'omastar', 'kabuto', 'kabutops', 'snorlax', 'dratini', 'dragonair', 'dragonite',
-  'wooper', 'quagsire', 'qwilfish', 'corsola', 'remoraid', 'octillery', 'mantine',
-  'suicune', 'lugia', 'mewtwo', 'mew', 'furret', 'sentret', 'azumarill', 'marill', 'chinchou', 'lanturn',
-]);
-
-const STRENGTH_COMPATIBLE_SPECIES = new Set<string>([
-  'totodile', 'croconaw', 'feraligatr', 'meganium', 'typhlosion',
-  'geodude', 'graveler', 'golem', 'onix', 'steelix', 'machop', 'machoke', 'machamp',
-  'heracross', 'snorlax', 'ursaring', 'teddiursa', 'phanpy', 'donphan', 'tyranitar', 'pupitar', 'larvitar',
-  'rhyhorn', 'rhydon', 'tauros', 'miltank', 'kangaskhan', 'pinsir', 'scizor', 'gyarados', 'poliwrath',
-  'entei', 'raikou', 'suicune', 'mewtwo', 'mew',
-]);
-
-const FLY_COMPATIBLE_SPECIES = new Set<string>([
-  'pidgey', 'pidgeotto', 'pidgeot', 'spearow', 'fearow', 'zubat', 'golbat', 'crobat',
-  'farfetchd', 'doduo', 'dodrio', 'aerodactyl', 'dragonite', 'hoothoot', 'noctowl',
-  'togetic', 'xatu', 'natu', 'murkrow', 'skarmory', 'delibird', 'charizard',
-  'articuno', 'zapdos', 'moltres', 'lugia', 'ho-oh', 'hooh', 'mew',
-]);
-
-const WHIRLPOOL_COMPATIBLE_SPECIES = new Set<string>([
-  'squirtle', 'wartortle', 'blastoise', 'psyduck', 'golduck', 'poliwag', 'poliwhirl', 'poliwrath',
-  'tentacool', 'tentacruel', 'slowpoke', 'slowbro', 'seel', 'dewgong', 'shellder', 'cloyster',
-  'krabby', 'kingler', 'horsea', 'seadra', 'goldeen', 'seaking', 'staryu', 'starmie', 'gyarados',
-  'lapras', 'vaporeon', 'omanyte', 'omastar', 'kabuto', 'kabutops', 'totodile', 'croconaw',
-  'feraligatr', 'chinchou', 'lanturn', 'marill', 'azumarill', 'politoed', 'wooper', 'quagsire',
-  'slowking', 'qwilfish', 'corsola', 'remoraid', 'octillery', 'mantine', 'kingdra', 'suicune', 'lugia',
-]);
-
-/**
- * Species compatible with HM07 Waterfall.
- * Includes the exact pokecrystal Waterfall learners missing from WHIRLPOOL_COMPATIBLE_SPECIES
- * (`scripts/pokecrystal_raw/data__pokemon__base_stats__tmhm.asm`: dratini, dragonair, dragonite, mew).
- */
-const WATERFALL_COMPATIBLE_SPECIES = new Set<string>([
-  ...WHIRLPOOL_COMPATIBLE_SPECIES,
-  'dratini', 'dragonair', 'dragonite', 'mew',
-]);
+const HM_COMPAT_SETS: Record<CanonicalHMId, Set<string>> = {
+  cut: buildCompatSet(HM_COMPAT.cut),
+  fly: buildCompatSet(HM_COMPAT.fly),
+  surf: buildCompatSet(HM_COMPAT.surf),
+  strength: buildCompatSet(HM_COMPAT.strength),
+  flash: buildCompatSet(HM_COMPAT.flash),
+  whirlpool: buildCompatSet(HM_COMPAT.whirlpool),
+  waterfall: buildCompatSet(HM_COMPAT.waterfall),
+};
 
 export class ModernHMHandler {
   /**
@@ -150,28 +50,8 @@ export class ModernHMHandler {
   public static canSpeciesUseFieldHM(speciesId: string, moveId: HMFieldMoveId): boolean {
     const normalized = (speciesId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!normalized) return false;
-    if (moveId === 'cut') {
-      return CUT_COMPATIBLE_SPECIES.has(normalized);
-    }
-    if (moveId === 'flash') {
-      return FLASH_COMPATIBLE_SPECIES.has(normalized);
-    }
-    if (moveId === 'surf') {
-      return SURF_COMPATIBLE_SPECIES.has(normalized);
-    }
-    if (moveId === 'strength') {
-      return STRENGTH_COMPATIBLE_SPECIES.has(normalized);
-    }
-    if (moveId === 'fly') {
-      return FLY_COMPATIBLE_SPECIES.has(normalized);
-    }
-    if (moveId === 'whirlpool') {
-      return WHIRLPOOL_COMPATIBLE_SPECIES.has(normalized);
-    }
-    if (moveId === 'waterfall') {
-      return WATERFALL_COMPATIBLE_SPECIES.has(normalized);
-    }
-    return false;
+    if (moveId === 'rock_smash') return false;
+    return HM_COMPAT_SETS[moveId]?.has(normalized) ?? false;
   }
 
   private static makeResult(
