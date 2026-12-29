@@ -15,6 +15,58 @@ const DIR_EDGE = {
 const DIR_VEC = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
 const OPP = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' };
 
+/** Map of "x,y" -> [targetX, targetY] for self-warps (teleport pads) on a map, treated both ways. */
+function getSelfPads(m) {
+  const pads = new Map();
+  for (const w of m.warps || []) {
+    if (w.targetMapId !== m.id) continue;
+    const from = `${w.x},${w.y}`;
+    const to = `${w.targetX},${w.targetY}`;
+    if (!pads.has(from)) pads.set(from, [w.targetX, w.targetY]);
+    if (!pads.has(to)) pads.set(to, [w.x, w.y]);
+  }
+  return pads;
+}
+
+/**
+ * BFS over positions on `m` where stepping onto a self-warp pad moves you to its paired pad.
+ * Returns the list of step directions (['UP', ...]) from (startX, startY) to the first tile
+ * matching `goal(x, y)`, or null if unreachable.
+ */
+function planPadRoute(m, startX, startY, goal, blocked = new Set()) {
+  const pads = getSelfPads(m);
+  const free = (x, y) => {
+    if (x < 0 || y < 0 || x >= m.width || y >= m.height) return false;
+    const c = m.collisionGrid[y * m.width + x];
+    return c === 0 || c === 2;
+  };
+  const startKey = `${startX},${startY}`;
+  const seen = new Map([[startKey, null]]);
+  const q = [[startX, startY]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    if (goal(x, y)) {
+      const out = [];
+      for (let k = `${x},${y}`; seen.get(k); k = seen.get(k).from) out.unshift(seen.get(k).dir);
+      return out;
+    }
+    for (const [dir, [dx, dy]] of Object.entries(DIR_VEC)) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!free(nx, ny) || blocked.has(`${nx},${ny}`)) continue;
+      const padDest = pads.get(`${nx},${ny}`);
+      const usePad = padDest && !goal(nx, ny);
+      const dest = usePad ? padDest : [nx, ny];
+      if (usePad && blocked.has(`${dest[0]},${dest[1]}`)) continue;
+      const k = `${dest[0]},${dest[1]}`;
+      if (seen.has(k)) continue;
+      seen.set(k, { from: `${x},${y}`, dir });
+      q.push(dest);
+    }
+  }
+  return null;
+}
+
 function makeNav(ctx) {
   const { page, walkTo, waitFor, readDebug, clearModalsAndBattles, faceAndInteract, loadMap } = ctx;
   const here = async () => (await readDebug(page)).mapId;
@@ -38,6 +90,31 @@ function makeNav(ctx) {
     return w.x === 0 ? 'LEFT' : w.x === m.width - 1 ? 'RIGHT' : w.y === m.height - 1 ? 'DOWN' : 'UP';
   };
 
+  /** Walk on a map that contains self-warp pads using `planPadRoute`, stepping through `exitDir` if given. */
+  const walkViaPads = async (mapId, goal, { targetMapId = null, exitDir = null, maxSteps = 200, label = mapId } = {}) => {
+    const m = loadMap(mapId);
+    for (let guard = 0; guard < maxSteps; guard++) {
+      await clearModalsAndBattles(40, { maxBattleSteps: 600 });
+      const s = await readDebug(page);
+      if (targetMapId && s.mapId === targetMapId) return;
+      if (s.mapId !== mapId) throw new Error(`left ${mapId} unexpectedly while heading to ${label}: ${s.mapId}`);
+      if (goal(s.x, s.y)) {
+        if (!exitDir) return;
+        await ctx.stepDir(exitDir, 1200);
+        await clearModalsAndBattles(40, { maxBattleSteps: 600 });
+        const after = await readDebug(page);
+        if (!targetMapId || after.mapId === targetMapId) return;
+        if (after.mapId !== mapId) throw new Error(`left ${mapId} to ${after.mapId} instead of ${targetMapId} (${label})`);
+        continue;
+      }
+      const blocked = new Set((s.npcs || []).map((n) => `${n.x},${n.y}`));
+      const dirs = planPadRoute(m, s.x, s.y, goal, blocked);
+      if (!dirs || !dirs.length) throw new Error(`no pad-graph route from (${s.x},${s.y}) on ${mapId} to ${label}`);
+      await ctx.stepDir(dirs[0], 1500);
+    }
+    throw new Error(`timed out after ${maxSteps} pad-graph steps on ${mapId} to ${label}`);
+  };
+
   /** Move from the current map to the adjacent map `to` through a map-edge connection or a warp. */
   const hop = async (to, { at = null, maxSteps = 400, label = null } = {}) => {
     const from = await here();
@@ -48,9 +125,13 @@ function makeNav(ctx) {
     const name = label || `${from} -> ${to}`;
     if (at || !conn) {
       if (!warps.length) throw new Error(`no warp from ${from} to ${to}${at ? ` at ${at}` : ''}`);
-      await walkTo(from, (x, y) => warps.some((w) => w.x === x && w.y === y), {
-        targetMapId: to, exitDir: warpExitDir(m, warps[0]), maxSteps, label: name,
-      });
+      const goal = (x, y) => warps.some((w) => w.x === x && w.y === y);
+      const exitDir = warpExitDir(m, warps[0]);
+      if (getSelfPads(m).size > 0) {
+        await walkViaPads(from, goal, { targetMapId: to, exitDir, maxSteps, label: name });
+      } else {
+        await walkTo(from, goal, { targetMapId: to, exitDir, maxSteps, label: name });
+      }
     } else {
       const [side, c] = conn;
       const e = DIR_EDGE[side];
@@ -104,7 +185,7 @@ function makeNav(ctx) {
     await clearModalsAndBattles(80, { maxBattleSteps: 600 });
   };
 
-  return { here, flag, needFlag, hop, follow, useTile };
+  return { here, flag, needFlag, hop, follow, useTile, walkViaPads, planPadRoute };
 }
 
-module.exports = { makeNav };
+module.exports = { makeNav, getSelfPads, planPadRoute };
