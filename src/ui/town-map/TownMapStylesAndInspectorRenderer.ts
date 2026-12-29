@@ -85,7 +85,7 @@ export function injectTownMapStyles(): void {
     /* Floating Tactical YOU Sector Badge */
     .beacon-you-badge {
       position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%);
-      background: #FFD028; color: #080E1D; font-family: 'Space Mono', monospace; font-size: 8px;
+      background: #FFD028; color: #080E1D; font-family: 'Space Mono', monospace; font-size: 11px;
       font-weight: 900; letter-spacing: 0.5px; padding: 1px 5px; border-radius: 3px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 208, 40, 0.6);
       white-space: nowrap; display: flex; align-items: center; gap: 3px; z-index: 38; pointer-events: none;
@@ -131,7 +131,7 @@ export function injectTownMapStyles(): void {
         padding: 12px 16px !important; box-sizing: border-box !important; border-top: none !important;
       }
       #town-map-radar-toolbar { padding: 0 8px !important; }
-      .town-map-filter-btn { font-size: 8px !important; padding: 2px 5px !important; }
+      .town-map-filter-btn { font-size: 11px !important; padding: 2px 5px !important; }
       .town-map-node { min-width: 24px; min-height: 24px; }
       .town-map-node::before { content: ''; position: absolute; inset: -8px; cursor: pointer; }
       .town-map-header-title { font-size: 11px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -266,7 +266,7 @@ export function renderTacticalNodes({
           : '#22324F';
         nodeStyle = `left: ${leftPct}%; top: ${topPct}%; width: ${size}px; height: ${size}px; min-width: ${isMobile ? '24px' : 'auto'}; min-height: ${isMobile ? '24px' : 'auto'}; background: #141E33; border: 2px solid ${borderColor}; border-radius: 4px; box-shadow: 0 0 8px ${lm.gymLeader ? 'rgba(255, 208, 40, 0.4)' : 'rgba(56, 189, 248, 0.3)'}; display: flex; align-items: center; justify-content: center;`;
         if (lm.gymLeader) {
-          badgeHtml = `<span style="font-size: 9px; line-height: 1; pointer-events: none;">${lm.badgeIcon || '⚡'}</span>`;
+          badgeHtml = `<span style="font-size: 11px; line-height: 1; pointer-events: none;">${lm.badgeIcon || '⚡'}</span>`;
         }
       } else if (isLandmarkOrDungeon) {
         const isLake = lm.id === 'lake_of_rage';
@@ -298,7 +298,7 @@ export function renderTacticalNodes({
         </div>
         ${
           showLabel
-            ? `<div class="town-map-label" data-label-for="${lm.id}" data-label-anchor="${anchor}" style="position: absolute; ${labelPosStyle} font-size: 9px; font-weight: 800; font-family: 'Space Mono', monospace; color: #F6F8F3; background: rgba(13, 19, 34, 0.92); padding: 1px 5px; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 3px; white-space: nowrap; pointer-events: none; z-index: ${isSelected ? 32 : 22}; text-shadow: 0 1px 2px #000; box-shadow: 0 2px 4px rgba(0,0,0,0.5); opacity: ${isDimmed ? '0.22' : '1'}; transition: opacity 0.15s ease;">${lm.name.replace(/ City| Town/g, '')}</div>`
+            ? `<div class="town-map-label" data-label-for="${lm.id}" data-label-anchor="${anchor}" style="position: absolute; ${labelPosStyle} font-size: 11px; font-weight: 800; font-family: 'Space Mono', monospace; color: #F6F8F3; background: rgba(13, 19, 34, 0.92); padding: 1px 5px; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 3px; white-space: nowrap; pointer-events: none; z-index: ${isSelected ? 32 : 22}; text-shadow: 0 1px 2px #000; box-shadow: 0 2px 4px rgba(0,0,0,0.5); opacity: ${isDimmed ? '0.22' : '1'}; transition: opacity 0.15s ease;">${lm.name.replace(/ City| Town/g, '')}</div>`
             : ''
         }
         ${
@@ -353,20 +353,20 @@ export function renderInspectorCard({
       <div>
         <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
           <span>${sel.type}</span>
-          <span style="color: #8A9BA8; font-size: 10px;">GRID: E-${String(sel.gridX).padStart(2, '0')}/N-${String(sel.gridY).padStart(2, '0')}</span>
+          <span style="color: #8A9BA8; font-size: 11px;">GRID: E-${String(sel.gridX).padStart(2, '0')}/N-${String(sel.gridY).padStart(2, '0')}</span>
         </div>
         <div style="font-size: 20px; font-weight: 800; color: #F6F8F3;">${sel.name}</div>
         <div style="font-size: 13px; color: #8A9BA8; margin-top: 4px; line-height: 1.4;">"${sel.subtitle}"</div>
       </div>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 4px; background: ${isVisited ? 'rgba(72, 199, 116, 0.15)' : 'rgba(100, 116, 139, 0.2)'}; color: ${isVisited ? '#48C774' : '#94A3B8'}; border: 1px solid ${isVisited ? '#48C774' : '#64748B'};">
+        <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; background: ${isVisited ? 'rgba(72, 199, 116, 0.15)' : 'rgba(100, 116, 139, 0.2)'}; color: ${isVisited ? '#48C774' : '#94A3B8'}; border: 1px solid ${isVisited ? '#48C774' : '#64748B'};">
           ${isVisited ? '✓ VISITED LANDMARK' : '○ UNEXPLORED'}
         </span>
         ${
           sel.flyable && isVisited
             ? `
-          <button id="town-map-fly-btn" type="button" style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; padding: 4px 12px; border-radius: 4px; background: #FFD028; color: #080E1D; border: 1px solid #FFD028; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 0 10px rgba(255, 208, 40, 0.4); transition: transform 0.1s ease;">
+          <button id="town-map-fly-btn" type="button" style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 4px; background: #FFD028; color: #080E1D; border: 1px solid #FFD028; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 0 10px rgba(255, 208, 40, 0.4); transition: transform 0.1s ease;">
             <span>✈️</span>
             <span>FAST TRAVEL [HM-02]</span>
           </button>
@@ -417,7 +417,7 @@ export function renderInspectorCard({
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             ${sel.wildSpecies
               .map(
-                (sp) => `<span style="background: #141E33; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 2px 8px; font-family: 'Space Mono', monospace; font-size: 10px; color: #E2E8F0; text-transform: capitalize;">${PokemonFactory.formatSpeciesName(sp).toLowerCase()}</span>`
+                (sp) => `<span style="background: #141E33; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 2px 8px; font-family: 'Space Mono', monospace; font-size: 11px; color: #E2E8F0; text-transform: capitalize;">${PokemonFactory.formatSpeciesName(sp).toLowerCase()}</span>`
               )
               .join('')}
           </div>
@@ -430,7 +430,7 @@ export function renderInspectorCard({
         activeRoamers.length > 0 && !activeRoamers.some((r) => r.isAwakened)
           ? `
         <div id="town-map-roamer-radar-dormant" style="background: #141E33; border: 1px dashed #22324F; border-radius: 6px; padding: 10px 12px;">
-          <div style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #64748B;">
+          <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #64748B;">
             NO ROAMING POKéMON DETECTED IN JOHTO
           </div>
         </div>
@@ -444,7 +444,7 @@ export function renderInspectorCard({
         <div id="town-map-roamer-radar" style="background: #141E33; border: 1px solid #22324F; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
           <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; display: flex; justify-content: space-between; align-items: center;">
             <span>ROAMING POKéMON</span>
-            <span style="font-size: 9px; color: #38BDF8;">TRACKING</span>
+            <span style="font-size: 11px; color: #38BDF8;">TRACKING</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 6px;">
             ${activeRoamers
@@ -501,10 +501,10 @@ export function renderInspectorCard({
                       <span style="font-size: 13px;">${icon}</span>
                       <div>
                         <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #F6F8F3;">${name}</div>
-                        <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">${locationSubtitle}</div>
+                        <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">${locationSubtitle}</div>
                       </div>
                     </div>
-                    <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; color: ${proxColor}; background: rgba(15, 23, 42, 0.8); border: 1px solid ${proxColor}; padding: 2px 6px; border-radius: 4px;">${proxLabel}</span>
+                    <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: ${proxColor}; background: rgba(15, 23, 42, 0.8); border: 1px solid ${proxColor}; padding: 2px 6px; border-radius: 4px;">${proxLabel}</span>
                   </div>
                 `;
               })
@@ -515,7 +515,7 @@ export function renderInspectorCard({
           : ''
       }
 
-      <div style="margin-top: auto; border-top: 1px solid #22324F; padding-top: 12px; font-family: 'Space Mono', monospace; font-size: 10px; color: #64748B; line-height: 1.6;">
+      <div style="margin-top: auto; border-top: 1px solid #22324F; padding-top: 12px; font-family: 'Space Mono', monospace; font-size: 11px; color: #64748B; line-height: 1.6;">
         <div>• Use <strong>Arrow Keys</strong> or <strong>Click</strong> to inspect landmarks</div>
         <div>• Press <strong>1-4</strong> to switch category filters</div>
         <div>• Press <strong>Escape</strong>, <strong>X</strong>, or <strong>Backspace</strong> to go back</div>

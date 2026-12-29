@@ -197,10 +197,10 @@ export function renderStatusBadgesHtml(pkmn: any): string {
   let html = '';
   if (pkmn.status && pkmn.status !== 'NONE') {
     const bg = STATUS_COLORS[pkmn.status] || '#64748b';
-    html += `<span class="status-condition-badge" style="background: ${bg}; color: white; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 4px;">${pkmn.status}</span>`;
+    html += `<span class="status-condition-badge" style="background: ${bg}; color: white; font-size: 11px; font-weight: 800; padding: 2px 5px; border-radius: 4px;">${pkmn.status}</span>`;
   }
   if (pkmn.isTrapped) {
-    html += `<span style="background: #7c3aed; color: white; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 4px;">🔒 TRAPPED</span>`;
+    html += `<span style="background: #7c3aed; color: white; font-size: 11px; font-weight: 800; padding: 2px 5px; border-radius: 4px;">🔒 TRAPPED</span>`;
   }
   if (pkmn.statStages) {
     const shortLabels: Record<string, string> = {
@@ -220,7 +220,7 @@ export function renderStatusBadgesHtml(pkmn: any): string {
         const textCol = isBoost ? '#6ee7b7' : '#fda4af';
         const sign = isBoost ? `+${v}` : `${v}`;
         const arrow = isBoost ? '▲' : '▼';
-        html += `<span class="stat-stage-badge" data-stat="${k}" data-stage="${v}" title="${shortLabels[k]} Stage ${sign}" style="background: ${bg}; color: ${textCol}; border: 1px solid ${border}; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; font-family: monospace;">${shortLabels[k]}${sign}${arrow}</span>`;
+        html += `<span class="stat-stage-badge" data-stat="${k}" data-stage="${v}" title="${shortLabels[k]} Stage ${sign}" style="background: ${bg}; color: ${textCol}; border: 1px solid ${border}; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px; font-family: monospace;">${shortLabels[k]}${sign}${arrow}</span>`;
       }
     }
   }

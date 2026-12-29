@@ -90,7 +90,7 @@ export function injectNeoKantoEvolutionStyles(): void {
       background: #7F1D1D;
       border: 2px solid #DC2626;
       box-shadow: 3px 3px 0px #050811;
-      color: #F87171;
+      color: #FCA5A5;
       font-family: 'Space Mono', monospace;
       font-size: 11px;
       font-weight: 700;
@@ -109,7 +109,7 @@ export function injectNeoKantoEvolutionStyles(): void {
     .nk-evo-cancel-pill.is-locked {
       background: #1E293B;
       border-color: #334155;
-      color: #64748B;
+      color: #94A3B8;
       cursor: not-allowed;
       box-shadow: 2px 2px 0px #050811;
     }
@@ -122,7 +122,7 @@ export function injectNeoKantoEvolutionStyles(): void {
       height: 18px;
       background: #0F172A;
       border: 1px solid currentColor;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
     }
 
@@ -313,7 +313,7 @@ export function injectNeoKantoEvolutionStyles(): void {
 
     .nk-evo-evolved-tag {
       font-family: 'Space Mono', monospace;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       color: #00F5D4;
       letter-spacing: 0.1em;
@@ -335,7 +335,7 @@ export function injectNeoKantoEvolutionStyles(): void {
 
     .nk-evo-type-pill {
       font-family: 'Space Mono', monospace;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       color: #FFFFFF;
       padding: 3px 8px;
@@ -444,7 +444,7 @@ export function injectNeoKantoEvolutionStyles(): void {
 
     .nk-evo-confirm-btn.is-cancel {
       background: #475569;
-      border-color: #64748B;
+      border-color: #94A3B8;
       color: #F8FAFC;
     }
 

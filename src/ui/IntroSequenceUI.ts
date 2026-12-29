@@ -450,7 +450,7 @@ export class IntroSequenceUI {
 
     this.dialogueSpeakerElement = document.createElement('div');
     this.dialogueSpeakerElement.style.cssText = `
-      background: #0284c7;
+      background: #0369a1;
       border: 2px solid #f8fafc;
       color: #ffffff;
       font-size: 12px;

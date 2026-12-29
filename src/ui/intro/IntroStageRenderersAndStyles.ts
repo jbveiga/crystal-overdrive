@@ -182,7 +182,7 @@ export function renderGenderSelectStage({
         border-radius: 999px;
         font-size: 14px;
         font-weight: 900;
-        background: #16a34a;
+        background: #15803d;
         color: #ffffff;
         border: 2px solid #86efac;
         cursor: pointer;
@@ -395,7 +395,7 @@ export function renderNameInputStage({
             border-radius: 6px;
             font-size: clamp(11px, 2.6vw, 13px);
             font-weight: 900;
-            background: #16a34a;
+            background: #15803d;
             color: #ffffff;
             border: 1px solid #86efac;
             cursor: pointer;
@@ -489,7 +489,7 @@ export function renderClockSetupStage({
         border-radius: 999px;
         font-size: 14px;
         font-weight: 900;
-        background: #16a34a;
+        background: #15803d;
         color: #ffffff;
         border: 2px solid #86efac;
         cursor: pointer;

@@ -363,12 +363,12 @@ export class MissionLogUI {
 
   private getStatusBadgeHtml(mission: Mission): string {
     if (mission.status === 'COMPLETED') {
-      return `<span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #4ade80; background: rgba(34, 197, 94, 0.16); border: 1.5px solid #4ade80; padding: 2px 8px; border-radius: 999px;">✓ COMPLETED</span>`;
+      return `<span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #4ade80; background: rgba(34, 197, 94, 0.16); border: 1.5px solid #4ade80; padding: 2px 8px; border-radius: 999px;">✓ COMPLETED</span>`;
     }
     if (mission.status === 'ACTIVE') {
-      return `<span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.16); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 999px;">● ACTIVE</span>`;
+      return `<span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.16); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 999px;">● ACTIVE</span>`;
     }
-    return `<span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #94a3b8; background: #080E1D; border: 1.5px solid #22324F; padding: 2px 8px; border-radius: 999px;">🔒 LOCKED</span>`;
+    return `<span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #94a3b8; background: #080E1D; border: 1.5px solid #22324F; padding: 2px 8px; border-radius: 999px;">🔒 LOCKED</span>`;
   }
 
   private renderMissionList(): void {
@@ -413,7 +413,7 @@ export class MissionLogUI {
 
       card.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-          <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: ${catColor}; letter-spacing: 0.4px;">[${catLabel}]</span>
+          <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: ${catColor}; letter-spacing: 0.4px;">[${catLabel}]</span>
           ${this.getStatusBadgeHtml(m)}
         </div>
         <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 13.5px; font-weight: 700; color: ${isSelected ? '#ffffff' : '#e2e8f0'};">
@@ -502,7 +502,7 @@ export class MissionLogUI {
             border: 1px solid ${catBorder};
             color: ${catColor};
             font-family: 'Space Mono', monospace;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 700;
             padding: 3px 10px;
             border-radius: 999px;

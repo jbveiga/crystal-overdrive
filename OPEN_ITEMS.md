@@ -2,6 +2,13 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Accessibility floor follow-ups (contrast & reduced motion), 2026-12-29
+- **Done:** Fixed all 150 `font-size < 11px` declarations in `src/ui/` (bumped to `11px`), all 34 explicit text/background WCAG `< 4.5:1` pairs across 17 UI files, and added shared `src/render/reducedMotion.ts` (`prefersReducedMotion()`) wired into `BattleRenderer.ts` (`startIdleBreathing`, `animateDamage`), `BattlePokeballAndSwitchAnimations.ts` (`animateShake`), `OverworldParticleAndVfxPool.ts` (`playFlashEffect`, `showEmotionBubble`, `playDoorwayFade`), `HealMachineEffect.ts`, and `BattleHUD.ts` (`slideInHealthCard`, `updateExp`). Added `tests/ui/accessibilityFloor.test.ts`.
+- **Left open:**
+  - Dynamically interpolated template-literal color pairs (`background: ${...}`) and inherited foreground-on-ancestor-background contrast pairs (e.g. `#64748b` on `#0f172a` without an explicit `background` on the same rule) were not exhaustively evaluated in the static CSS parser; audit via real computed browser styles across every screen (including `DisplayThemeManager` palette modes: `VIBRANT`, `POCKET`, `DMG`, `NIGHT`).
+  - `BattleHUD.ts` HP bar inline transitions (lines ~345, ~551) remain guarded by CSS `@media (prefers-reduced-motion: reduce)` rather than JS `if (prefersReducedMotion())` because `tests/ui/reducedMotionWidthTransitions.test.ts` asserts the 3 dynamic `width ${drainSec}s ease` assignments.
+  - Other secondary GSAP animations in `BattleRenderer.ts` (attack lunge, particles, stat arrows) and `BattlePokeballAndSwitchAnimations.ts` (throw arc, switch burst, faint) still run at normal speed under reduced motion; consider snapping them to end states in a follow-up.
+
 ## Kanto part 2 + Mt. Silver + Red playthrough (PASS through Red), 2026-12-29
 - **Done (playthrough scripts only, no game code):**
   - `scripts/playthrough-kanto-part2.cjs`: fixed `Kanto 2: Viridian Gym (Blue)` to Surf from Cinnabar Island's reachable west shore `(4, 10..11)` facing `LEFT` (instead of the walled-off north shore `(14..17, 6)`), step onto land at Pallet Town `y=13` before turning water walkability off, and save `after-cinnabar.save.json`.

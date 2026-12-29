@@ -72,7 +72,7 @@ export class BattleLogUI {
     this.countBadge = document.createElement('span');
     this.countBadge.className = 'battle-log-count';
     this.countBadge.style.cssText =
-      'font-size: 10px; background: rgba(56, 189, 248, 0.18); border: 1px solid #38BDF8; padding: 1px 6px; border-radius: 999px; color: #38BDF8; font-family: \'Space Mono\', monospace; font-weight: 700;';
+      'font-size: 11px; background: rgba(56, 189, 248, 0.18); border: 1px solid #38BDF8; padding: 1px 6px; border-radius: 999px; color: #38BDF8; font-family: \'Space Mono\', monospace; font-weight: 700;';
     this.countBadge.textContent = '0';
 
     this.toggleButton.appendChild(iconSpan);
@@ -193,7 +193,7 @@ export class BattleLogUI {
 
     if (entry.type === 'turn') {
       item.style.cssText =
-        'border-top: 1px solid rgba(56, 189, 248, 0.25); padding-top: 6px; margin-top: 4px; text-align: center; font-family: \'Space Mono\', monospace; font-size: 10px; font-weight: 700; color: #38BDF8; letter-spacing: 1.5px;';
+        'border-top: 1px solid rgba(56, 189, 248, 0.25); padding-top: 6px; margin-top: 4px; text-align: center; font-family: \'Space Mono\', monospace; font-size: 11px; font-weight: 700; color: #38BDF8; letter-spacing: 1.5px;';
       item.innerHTML = `<span>⚔️ TURN ${entry.turn || ''}</span>`;
       this.logList.appendChild(item);
       return;
@@ -242,7 +242,7 @@ export class BattleLogUI {
 
     item.style.cssText = `display: flex; align-items: flex-start; gap: 6px; color: ${color}; font-size: 11.5px; line-height: 1.5; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 4px;`;
     item.innerHTML = `
-      <span style="font-size: 10px; opacity: 0.8; flex-shrink: 0; user-select: none;">${icon}</span>
+      <span style="font-size: 11px; opacity: 0.8; flex-shrink: 0; user-select: none;">${icon}</span>
       <span style="word-break: break-word; flex: 1;">${this.escapeHtml(entry.text)}</span>
     `;
 

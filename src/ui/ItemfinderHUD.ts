@@ -75,7 +75,7 @@ export class ItemfinderHUD {
       </div>
       <div style="display: flex; flex-direction: column; justify-content: center; line-height: 1.15;">
         <div id="itemfinder-radar-header" style="
-          font-size: 9px;
+          font-size: 11px;
           font-weight: 700;
           letter-spacing: 0.8px;
           color: #94a3b8;

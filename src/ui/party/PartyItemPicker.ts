@@ -70,7 +70,7 @@ export function renderPartyItemPicker(ctx: PartyItemPickerContext): void {
     yesBtn.type = 'button';
     yesBtn.className = 'party-item-swap-yes-btn party-tactile-btn';
     yesBtn.style.cssText = `
-      flex: 1; min-height: 44px; min-width: 100px; background: #16A34A; color: #FFFFFF;
+      flex: 1; min-height: 44px; min-width: 100px; background: #15803D; color: #FFFFFF;
       border: 1.5px solid #22C55E; border-radius: 6px; padding: 10px 14px;
       font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 900;
       cursor: pointer; pointer-events: auto; box-shadow: 0 3px 0 0 #070B14;
@@ -142,7 +142,7 @@ export function renderPartyItemPicker(ctx: PartyItemPickerContext): void {
       nameEl.textContent = displayName;
 
       const pocketEl = document.createElement('span');
-      pocketEl.style.cssText = `font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; background: ${badge.bg}; color: #FFFFFF; padding: 2px 6px; border-radius: 4px;`;
+      pocketEl.style.cssText = `font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; background: ${badge.bg}; color: #FFFFFF; padding: 2px 6px; border-radius: 4px;`;
       pocketEl.textContent = badge.label;
 
       const countEl = document.createElement('span');
@@ -217,7 +217,7 @@ export function createPartyHeldItemButtons(opts: {
   giveBtn.type = 'button';
   giveBtn.className = 'party-action-give-btn party-tactile-btn';
   giveBtn.style.cssText =
-    "flex: 1; min-height: 44px; background: #2A75D3; color: #FFFFFF; border: 1.5px solid #38BDF8; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; pointer-events: auto; box-shadow: 0 2px 0 0 #070B14;";
+    "flex: 1; min-height: 44px; background: #2A75D3; color: #FFFFFF; border: 1.5px solid #38BDF8; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; cursor: pointer; pointer-events: auto; box-shadow: 0 2px 0 0 #070B14;";
   giveBtn.innerText = 'GIVE';
   giveBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -229,7 +229,7 @@ export function createPartyHeldItemButtons(opts: {
   takeBtn.type = 'button';
   takeBtn.className = 'party-action-take-btn party-tactile-btn';
   takeBtn.style.cssText =
-    "flex: 1; min-height: 44px; background: #0F766E; color: #FFFFFF; border: 1.5px solid #2DD4BF; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; pointer-events: auto; box-shadow: 0 2px 0 0 #070B14;";
+    "flex: 1; min-height: 44px; background: #0F766E; color: #FFFFFF; border: 1.5px solid #2DD4BF; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; cursor: pointer; pointer-events: auto; box-shadow: 0 2px 0 0 #070B14;";
   takeBtn.innerText = 'TAKE';
   takeBtn.addEventListener('click', (e) => {
     e.stopPropagation();

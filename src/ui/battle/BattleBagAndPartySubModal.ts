@@ -245,7 +245,7 @@ export class BattleBagAndPartySubModal {
       targetWrap.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-wrap: wrap;';
       const lbl = document.createElement('span');
       lbl.style.cssText =
-        "font-size: 10px; font-weight: 800; color: #94a3b8; margin-right: 2px; font-family: 'Space Mono', monospace;";
+        "font-size: 11px; font-weight: 800; color: #94a3b8; margin-right: 2px; font-family: 'Space Mono', monospace;";
       lbl.innerText = 'TARGET:';
       targetWrap.appendChild(lbl);
 
@@ -261,7 +261,7 @@ export class BattleBagAndPartySubModal {
           border: 1px solid ${isSel ? '#10b981' : '#22324F'};
           border-radius: 5px;
           padding: 2px 7px;
-          font-size: 10px;
+          font-size: 11px;
           font-weight: 700;
           cursor: pointer;
           box-shadow: 0 2px 0 0 #070B14;
@@ -315,7 +315,7 @@ export class BattleBagAndPartySubModal {
             <span style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: ${item.color};">
               <span>${item.icon}</span>
               <span>${item.name}</span>
-              <span style="font-size: 9px; background: rgba(15, 23, 42, 0.85); color: #a7f3d0; padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.4); font-family: 'Space Mono', monospace;">${item.badge}</span>
+              <span style="font-size: 11px; background: rgba(15, 23, 42, 0.85); color: #a7f3d0; padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.4); font-family: 'Space Mono', monospace;">${item.badge}</span>
             </span>
             <span style="font-size: 12px; font-weight: 700; color: #facc15; font-family: 'Space Mono', monospace;">x${count}</span>
           </div>

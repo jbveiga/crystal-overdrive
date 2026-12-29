@@ -351,7 +351,7 @@ export function renderStorageGrid(
                 object-fit: contain;
                 image-rendering: pixelated;
               " onerror="this.onerror=null; this.src='${getBoxPokemonFrontSprite(pkmn)}';" />
-              <div style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #8A9BA8; margin-top: -2px;">
+              <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #8A9BA8; margin-top: -2px;">
                 Lv.${pkmn.level}
               </div>
             `
@@ -427,7 +427,7 @@ export function renderPartyList(
                   <span style="font-size: 12px; font-weight: 800; color: #F6F8F3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     ${pkmn.nickname || pkmn.speciesId.toUpperCase()}
                   </span>
-                  <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #FFD028;">
+                  <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #FFD028;">
                     Lv.${pkmn.level}
                   </span>
                 </div>
@@ -447,7 +447,7 @@ export function renderPartyList(
               </div>
             `
               : `
-              <div style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; width: 100%; text-align: center;">
+              <div style="color: #8A9BA8; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; width: 100%; text-align: center;">
                 EMPTY
               </div>
             `
@@ -493,7 +493,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
                 const textColor = DARK_TEXT_TYPES.has(key) ? '#0D1322' : '#F6F8F3';
                 return `
               <span style="
-                font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700;
+                font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
                 color: ${textColor}; background: ${TYPE_COLORS[key] || '#8A9BA8'};
                 border-radius: 3px; padding: 1px 5px; text-transform: uppercase;
               ">${t}</span>
@@ -505,7 +505,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
       </div>
 
       <div style="
-        font-family: 'Space Mono', monospace; font-size: 10px; color: #8A9BA8;
+        font-family: 'Space Mono', monospace; font-size: 11px; color: #8A9BA8;
         margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px 14px;
       ">
         <span>HP: <strong style="color: #F6F8F3;">${selectedPkmn.currentHp}/${selectedPkmn.stats.hp}</strong></span>
@@ -516,7 +516,7 @@ export function renderSelectedPokemonInspector(selectedPkmn: PokemonInstance | n
         <span>SPE: <strong style="color: #F6F8F3;">${selectedPkmn.stats.speed}</strong></span>
       </div>
 
-      <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #8A9BA8; margin-top: 3px;">
+      <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #8A9BA8; margin-top: 3px;">
         MOVES: <span style="color: #8A9BA8;">${selectedPkmn.moves.map((m) => m.moveId.toUpperCase()).join(', ')}</span>
       </div>
     </div>

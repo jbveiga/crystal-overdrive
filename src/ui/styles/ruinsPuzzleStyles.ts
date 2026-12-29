@@ -76,7 +76,7 @@ export const RUINS_PUZZLE_CSS: string = `
   }
 
   .ruins-status-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 4px;
@@ -92,7 +92,7 @@ export const RUINS_PUZZLE_CSS: string = `
 
   .ruins-status-badge.solved {
     background: #064e3b;
-    color: #10b981;
+    color: #34d399;
     border: 1px solid #047857;
   }
 
@@ -161,7 +161,7 @@ export const RUINS_PUZZLE_CSS: string = `
     position: absolute;
     bottom: 2px;
     right: 3px;
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.45);
     background: rgba(0, 0, 0, 0.45);
@@ -206,7 +206,7 @@ export const RUINS_PUZZLE_CSS: string = `
   }
 
   .ruins-btn-accent {
-    background: #0284c7;
+    background: #0369a1;
     color: #ffffff;
     border-color: #0369a1;
   }
@@ -217,7 +217,7 @@ export const RUINS_PUZZLE_CSS: string = `
 
   .ruins-btn-cancel {
     background: #334155;
-    color: #94a3b8;
+    color: #cbd5e1;
     border-color: #475569;
   }
 
@@ -227,7 +227,7 @@ export const RUINS_PUZZLE_CSS: string = `
   }
 
   .ruins-puzzle-footer-hints {
-    font-size: 10px;
+    font-size: 11px;
     color: #64748b;
     text-align: center;
     line-height: 1.3;
@@ -243,7 +243,7 @@ export const RUINS_PUZZLE_CSS: string = `
       gap: 4px;
     }
     .ruins-btn {
-      font-size: 10px;
+      font-size: 11px;
       padding: 6px 10px;
     }
   }

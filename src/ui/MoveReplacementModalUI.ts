@@ -175,7 +175,7 @@ export class MoveReplacementModalUI {
         ">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
             <div>
-              <div style="font-size: 10px; font-weight: 800; color: #FFD028; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">
+              <div style="font-size: 11px; font-weight: 800; color: #FFD028; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">
                 NEW MOVE TO LEARN:
               </div>
               <div style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 800; color: #F6F8F3;">
@@ -187,7 +187,7 @@ export class MoveReplacementModalUI {
                 background: ${newTypeColor};
                 color: #FFFFFF;
                 font-family: 'Space Mono', monospace;
-                font-size: 10px;
+                font-size: 11px;
                 font-weight: 800;
                 padding: 3px 8px;
                 border-radius: 4px;
@@ -196,7 +196,7 @@ export class MoveReplacementModalUI {
                 background: #22324F;
                 color: #CBD5E1;
                 font-family: 'Space Mono', monospace;
-                font-size: 10px;
+                font-size: 11px;
                 font-weight: 700;
                 padding: 3px 6px;
                 border-radius: 4px;
@@ -296,7 +296,7 @@ export class MoveReplacementModalUI {
               background: ${typeColor};
               color: white;
               font-family: 'Space Mono', monospace;
-              font-size: 9px;
+              font-size: 11px;
               font-weight: 800;
               padding: 2px 6px;
               border-radius: 3px;
@@ -308,7 +308,7 @@ export class MoveReplacementModalUI {
             flex-wrap: wrap;
             gap: 4px;
             font-family: 'Space Mono', monospace;
-            font-size: 10px;
+            font-size: 11px;
             color: #8A9BA8;
             margin-top: 2px;
           ">

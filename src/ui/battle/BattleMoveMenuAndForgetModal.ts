@@ -194,7 +194,7 @@ export class BattleMoveMenuAndForgetModal {
             border: 1px solid ${currentTargetSlot === 0 ? '#60a5fa' : '#334155'};
             border-radius: 4px;
             padding: 2px 7px;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
           ">FOE 1: ${ctx.enemyPokemon.nickname}</button>
@@ -206,7 +206,7 @@ export class BattleMoveMenuAndForgetModal {
                   border: 1px solid ${currentTargetSlot === 1 ? '#60a5fa' : '#334155'};
                   border-radius: 4px;
                   padding: 2px 7px;
-                  font-size: 10px;
+                  font-size: 11px;
                   font-weight: 800;
                   cursor: pointer;
                 ">FOE 2: ${ctx.enemyPartner.nickname}</button>`
@@ -258,8 +258,8 @@ export class BattleMoveMenuAndForgetModal {
       tooltipBar.innerHTML = `
         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
           <span style="font-weight: 800; color: #38bdf8;">${moveData.name}</span>
-          <span style="background: ${typeColor}; color: white; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 3px;">${moveData.type.toUpperCase()}</span>
-          <span style="font-size: 10px; color: #94a3b8; font-weight: 700;">${moveData.category} · PWR ${pwrStr} · ACC ${accStr} · PP ${currentPp}/${maxPp}</span>
+          <span style="background: ${typeColor}; color: white; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 3px;">${moveData.type.toUpperCase()}</span>
+          <span style="font-size: 11px; color: #94a3b8; font-weight: 700;">${moveData.category} · PWR ${pwrStr} · ACC ${accStr} · PP ${currentPp}/${maxPp}</span>
         </div>
         <div class="move-tooltip-effect" style="font-size: 11px; color: #f8fafc; font-weight: 600;">${effectText}</div>
       `;
@@ -321,22 +321,22 @@ export class BattleMoveMenuAndForgetModal {
       btn.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
           <div style="display: flex; align-items: center; gap: 6px;">
-            <span class="keyboard-hint" style="font-size: 10px; font-weight: 800; color: #94a3b8; background: #0f172a; border: 1px solid #334155; padding: 1px 5px; border-radius: 4px;">[${shortcutHint}]</span>
-            <span class="move-btn-name" style="font-weight: 800; font-size: 15px;">${moveData.name}</span>${isDisabled ? '<span class="move-disabled-tag" style="font-size: 9px; font-weight: 800; color: #ef4444;">DISABLED</span>' : ''}
+            <span class="keyboard-hint" style="font-size: 11px; font-weight: 800; color: #94a3b8; background: #0f172a; border: 1px solid #334155; padding: 1px 5px; border-radius: 4px;">[${shortcutHint}]</span>
+            <span class="move-btn-name" style="font-weight: 800; font-size: 15px;">${moveData.name}</span>${isDisabled ? '<span class="move-disabled-tag" style="font-size: 11px; font-weight: 800; color: #ef4444;">DISABLED</span>' : ''}
           </div>
           <span style="display: flex; align-items: center;">${categorySvg}</span>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; width: 100%; margin-top: 6px; gap: 4px 6px;">
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0;">
-            <span style="font-size: 10px; font-weight: 800; background: ${typeColor}; color: white; padding: 2px 6px; border-radius: 4px;">${moveData.type.toUpperCase()}</span>
+            <span style="font-size: 11px; font-weight: 800; background: ${typeColor}; color: white; padding: 2px 6px; border-radius: 4px;">${moveData.type.toUpperCase()}</span>
             <span style="font-size: 11px; font-weight: 700; color: ${isOutOfPp ? '#ef4444' : '#cbd5e1'};">PP ${moveSlot.currentPp}/${moveSlot.maxPp}</span>
-            <span class="move-pwr-acc" style="font-size: 10px; font-weight: 700; color: #94a3b8;">PWR ${pwrStr}</span>
-            <span class="move-pwr-acc" style="font-size: 10px; font-weight: 700; color: #94a3b8;">ACC ${accStr}</span>
+            <span class="move-pwr-acc" style="font-size: 11px; font-weight: 700; color: #94a3b8;">PWR ${pwrStr}</span>
+            <span class="move-pwr-acc" style="font-size: 11px; font-weight: 700; color: #94a3b8;">ACC ${accStr}</span>
           </div>
           <span class="${pill.pulse ? 'crystal-ultra-pill' : ''}" style="
             background: ${pill.background};
             color: white;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             padding: 2px 7px;
             border-radius: 4px;
@@ -448,7 +448,7 @@ export class BattleMoveMenuAndForgetModal {
         </div>
         <div style="background: #141E33; border: 1.5px solid ${newTypeColor}; border-radius: 8px; box-shadow: 0 3px 0 0 #070B14; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px;">
           <div>
-            <span style="font-size: 10px; font-weight: 800; background: ${newTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${newMove.type.toUpperCase()}</span>
+            <span style="font-size: 11px; font-weight: 800; background: ${newTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${newMove.type.toUpperCase()}</span>
             <strong style="font-size: 14px; color: #f8fafc;">${newMove.name}</strong>
             <span style="font-size: 11px; color: #94a3b8; margin-left: 6px;">[${newMove.category.toUpperCase()}]</span>
           </div>
@@ -537,8 +537,8 @@ export class BattleMoveMenuAndForgetModal {
         `;
         slotBtn.innerHTML = `
           <div>
-            <span class="keyboard-hint" style="font-size: 10px; font-weight: 800; color: #94a3b8; margin-right: 4px; font-family: 'Space Mono', monospace;">[${idx + 1}]</span>
-            <span style="font-size: 10px; font-weight: 800; background: ${slotTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${slotData.type.toUpperCase()}</span>
+            <span class="keyboard-hint" style="font-size: 11px; font-weight: 800; color: #94a3b8; margin-right: 4px; font-family: 'Space Mono', monospace;">[${idx + 1}]</span>
+            <span style="font-size: 11px; font-weight: 800; background: ${slotTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${slotData.type.toUpperCase()}</span>
             <strong style="font-size: 13px;">Forget ${slotData.name}</strong>
           </div>
           <div style="font-size: 11px; color: #94a3b8; font-weight: 600; font-family: 'Space Mono', monospace;">

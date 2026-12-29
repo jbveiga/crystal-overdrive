@@ -591,7 +591,7 @@ export class StartMenuUI {
           <span style="font-size: 14px;">${item.icon}</span>
           <span style="letter-spacing: 0.3px;">${item.label}</span>
         </span>
-        <span class="keyboard-hint" style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #94a3b8; background: #080E1D; border: 1px solid #22324F; padding: 1px 5px; border-radius: 4px;">[${item.shortcut}]</span>
+        <span class="keyboard-hint" style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #94a3b8; background: #080E1D; border: 1px solid #22324F; padding: 1px 5px; border-radius: 4px;">[${item.shortcut}]</span>
       `;
 
       btn.addEventListener('mouseenter', () => {

@@ -413,7 +413,7 @@ export class OverworldCutsceneAndPokegearModals {
       <div style="display: flex; gap: 12px; width: 100%; margin-top: 4px;">
         <button id="starter-confirm-yes" style="
           flex: 1;
-          background: #16a34a;
+          background: #15803d;
           color: #ffffff;
           border: 2px solid #86efac;
           border-radius: 8px;
@@ -550,7 +550,7 @@ export class OverworldCutsceneAndPokegearModals {
 
       let statusBadge = `<span style="background: #2563eb; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">ROAMING</span>`;
       if (r.isCaught) {
-        statusBadge = `<span style="background: #16a34a; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">CAUGHT</span>`;
+        statusBadge = `<span style="background: #15803d; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">CAUGHT</span>`;
       } else if (r.isDefeated || (r.pokemon?.currentHp ?? 1) <= 0) {
         statusBadge = `<span style="background: #dc2626; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">DEFEATED</span>`;
       }
@@ -559,7 +559,7 @@ export class OverworldCutsceneAndPokegearModals {
       const hpColor = hpPct > 50 ? '#22c55e' : hpPct > 20 ? '#eab308' : '#ef4444';
       const condBadge =
         r.pokemon.status && r.pokemon.status !== 'NONE'
-          ? `<span style="background: #eab308; color: #0f172a; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">${r.pokemon.status}</span>`
+          ? `<span style="background: #eab308; color: #0f172a; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">${r.pokemon.status}</span>`
           : '';
 
       card.innerHTML = `
@@ -574,7 +574,7 @@ export class OverworldCutsceneAndPokegearModals {
           <div>${statusBadge}</div>
         </div>
         <div>
-          <div style="display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-bottom: 3px; font-weight: 600;">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 3px; font-weight: 600;">
             <span>PERSISTENT HP</span>
             <span>${r.pokemon.currentHp} / ${r.pokemon.stats.hp}</span>
           </div>

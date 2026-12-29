@@ -189,14 +189,14 @@ export function createBattleHUDTemplateHtml(): string {
         <div id="enemy-partner-card" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(148, 163, 184, 0.35);">
           <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 10px; color: #38bdf8; font-weight: 800;">FOE 2</span>
+              <span style="font-size: 11px; color: #38bdf8; font-weight: 800;">FOE 2</span>
               <span id="enemy-partner-name">Partner</span>
               <span id="enemy-partner-status-badges" style="display: flex; gap: 4px;"></span>
             </div>
             <span id="enemy-partner-level" style="color: #facc15; font-size: 11px; font-weight: 800; font-family: 'Space Mono', monospace;">Lv. 30</span>
           </div>
           <div style="margin-top: 4px;">
-            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 3px; color: #94a3b8; font-weight: 700;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; color: #94a3b8; font-weight: 700;">
               <span style="color: #facc15;">HP</span>
               <span id="enemy-partner-hp-text" style="font-family: 'Space Mono', monospace;">50 / 50 HP</span>
             </div>
@@ -272,14 +272,14 @@ export function createBattleHUDTemplateHtml(): string {
         <div id="player-partner-card" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(148, 163, 184, 0.35);">
           <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 10px; color: #4ade80; font-weight: 800;">ALLY 2</span>
+              <span style="font-size: 11px; color: #4ade80; font-weight: 800;">ALLY 2</span>
               <span id="player-partner-name">Partner</span>
               <span id="player-partner-status-badges" style="display: flex; gap: 4px;"></span>
             </div>
             <span id="player-partner-level" style="color: #facc15; font-size: 11px; font-weight: 800; font-family: 'Space Mono', monospace;">Lv. 30</span>
           </div>
           <div style="margin-top: 4px;">
-            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 3px; color: #94a3b8; font-weight: 700;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; color: #94a3b8; font-weight: 700;">
               <span style="color: #facc15;">HP</span>
               <span id="player-partner-hp-text" style="color: #f8fafc; font-weight: 800; font-family: 'Space Mono', monospace;">50 / 50 HP</span>
             </div>
@@ -291,7 +291,7 @@ export function createBattleHUDTemplateHtml(): string {
         <!-- Cyan EXP Bar + 6-Dot Miniature Party Dock -->
         <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
           <div style="flex: 1; display: flex; align-items: center; gap: 6px;">
-            <span style="font-size: 9px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; font-family: 'Space Mono', monospace;">EXP</span>
+            <span style="font-size: 11px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; font-family: 'Space Mono', monospace;">EXP</span>
             <div style="flex: 1; height: 5px; background: #070B14; border: 1px solid #22324F; border-radius: 3px; overflow: hidden;">
               <div id="player-exp-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.35s ease;"></div>
             </div>
@@ -351,7 +351,7 @@ export function createBattleHUDTemplateHtml(): string {
           justify-content: space-between;
           gap: 6px;
           font-family: 'Plus Jakarta Sans', sans-serif;
-        "><span>FIGHT</span><span class="keyboard-hint" style="font-size: 10px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[F]</span></button>
+        "><span>FIGHT</span><span class="keyboard-hint" style="font-size: 11px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[F]</span></button>
         <button id="btn-bag" style="
           background: #b45309;
           color: white;
@@ -368,7 +368,7 @@ export function createBattleHUDTemplateHtml(): string {
           justify-content: space-between;
           gap: 6px;
           font-family: 'Plus Jakarta Sans', sans-serif;
-        "><span>BAG</span><span class="keyboard-hint" style="font-size: 10px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[B]</span></button>
+        "><span>BAG</span><span class="keyboard-hint" style="font-size: 11px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[B]</span></button>
         <button id="btn-pokemon" style="
           background: #047857;
           color: white;
@@ -385,7 +385,7 @@ export function createBattleHUDTemplateHtml(): string {
           justify-content: space-between;
           gap: 6px;
           font-family: 'Plus Jakarta Sans', sans-serif;
-        "><span>POKÉMON</span><span class="keyboard-hint" style="font-size: 10px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[P]</span></button>
+        "><span>POKÉMON</span><span class="keyboard-hint" style="font-size: 11px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[P]</span></button>
         <button id="btn-run" style="
           background: #2563eb;
           color: white;
@@ -402,7 +402,7 @@ export function createBattleHUDTemplateHtml(): string {
           justify-content: space-between;
           gap: 6px;
           font-family: 'Plus Jakarta Sans', sans-serif;
-        "><span>RUN</span><span class="keyboard-hint" style="font-size: 10px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[R]</span></button>
+        "><span>RUN</span><span class="keyboard-hint" style="font-size: 11px; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace;">[R]</span></button>
       </div>
 
       <!-- Fight Submenu (Unbound 2x2 Move Matrix + Tooltip) -->
@@ -464,7 +464,7 @@ export function renderFieldBadgesHtml(
   volatile?: Partial<BattleFieldBadgeVolatile>
 ): string {
   const badge = (key: string, label: string, color: string, turns?: number) =>
-    `<span class="field-badge" data-field="${key}"${turns !== undefined ? ` data-turns="${turns}"` : ''} style="background: ${color}; color: white; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">${label}${turns !== undefined ? ` ${turns}` : ''}</span>`;
+    `<span class="field-badge" data-field="${key}"${turns !== undefined ? ` data-turns="${turns}"` : ''} style="background: ${color}; color: white; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">${label}${turns !== undefined ? ` ${turns}` : ''}</span>`;
   let html = '';
   if (side) {
     if (side.reflectTurns > 0) html += badge('reflect', 'REFLECT', '#0369a1', side.reflectTurns);

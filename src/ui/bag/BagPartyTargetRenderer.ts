@@ -135,7 +135,7 @@ export class BagPartyTargetRenderer {
 
       const statusBadge =
         pkmn.status && pkmn.status !== 'NONE'
-          ?`<span style="background: #EE4238; color: #FFFFFF; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${pkmn.status}</span>`
+          ?`<span style="background: #C82820; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${pkmn.status}</span>`
           : '';
 
       const canAnyOwnedStoneEvolve =
@@ -150,12 +150,12 @@ export class BagPartyTargetRenderer {
 
       const stoneBadge =
         ownedStones.length > 0 && !pkmn.isEgg
-          ? `<span class="party-stone-compat-badge" style="background: ${canAnyOwnedStoneEvolve ? '#047857' : '#334155'}; color: ${canAnyOwnedStoneEvolve ? '#FFFFFF' : '#F8FAFC'}; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${canAnyOwnedStoneEvolve ? 'ABLE' : 'UNABLE'}</span>`
+          ? `<span class="party-stone-compat-badge" style="background: ${canAnyOwnedStoneEvolve ? '#047857' : '#334155'}; color: ${canAnyOwnedStoneEvolve ? '#FFFFFF' : '#F8FAFC'}; font-size: 11px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${canAnyOwnedStoneEvolve ? 'ABLE' : 'UNABLE'}</span>`
           : '';
 
       const heldBadge =
         !pkmn.isEgg && pkmn.heldItem
-          ? `<span class="party-held-badge" style="background: #1E293B; color: #FFD028; border: 1px solid #FFD028; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${formatBagItemName(pkmn.heldItem).toUpperCase()}</span>`
+          ? `<span class="party-held-badge" style="background: #1E293B; color: #FFD028; border: 1px solid #FFD028; font-size: 11px; font-weight: 800; padding: 1px 4px; border-radius: 3px; font-family: 'Space Mono', monospace;">${formatBagItemName(pkmn.heldItem).toUpperCase()}</span>`
           : '';
 
       pill.innerHTML = `
@@ -164,12 +164,12 @@ export class BagPartyTargetRenderer {
           ${statusBadge}
           ${stoneBadge}
           ${heldBadge}
-          <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #FFD028;">Lv.${pkmn.level}</span>
+          <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #FFD028;">Lv.${pkmn.level}</span>
         </div>
         <div style="width: 100%; height: 5px; background: #080E1D; border-radius: 3px; overflow: hidden; border: 1px solid #22324F;">
           <div style="width: ${pct}%; height: 100%; background: ${hpColor};"></div>
         </div>
-        <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">HP ${pkmn.currentHp}/${pkmn.stats.hp}</div>
+        <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">HP ${pkmn.currentHp}/${pkmn.stats.hp}</div>
       `;
 
       pill.addEventListener('click', () => {
@@ -422,7 +422,7 @@ export class BagPartyTargetRenderer {
       <div style="flex: 1;">
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <span style="font-weight: 800; color: #38BDF8; font-size: 14px;">📡 ITEMFINDER</span>
-          <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
+          <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">KEY ITEM</span>
         </div>
         <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">A high-tech dowsing machine that detects hidden items within 8 paces and casts a live directional radar beam toward their location.</div>
       </div>
@@ -472,7 +472,7 @@ export class BagPartyTargetRenderer {
       const badgeEl = document.createElement('span');
       badgeEl.className = 'key-item-badge';
       badgeEl.style.cssText =
-        'font-family: Space Mono, monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;';
+        'font-family: Space Mono, monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;';
       badgeEl.textContent = 'KEY ITEM';
 
       const descEl = document.createElement('div');
@@ -521,7 +521,7 @@ export class BagPartyTargetRenderer {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span class="bag-item-name" style="font-weight: 800; color: #F6F8F3; font-size: 14px;"></span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #475569; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ITEM</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #475569; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ITEM</span>
             <span class="bag-item-count" style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
         </div>
@@ -551,7 +551,7 @@ export class BagPartyTargetRenderer {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span class="bag-berry-name" style="font-weight: 800; color: #F43F5E; font-size: 14px;"></span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #BE123C; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">BERRY / APRICORN</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #BE123C; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">BERRY / APRICORN</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Picked fresh from a fruit-bearing tree in Johto or Kanto.</div>
         </div>

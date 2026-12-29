@@ -444,7 +444,7 @@ export class BoxManagementUI {
           </span>
           <div class="nk-pc-linked" style="display: flex; align-items: center; gap: 6px; margin-left: 6px; white-space: nowrap;">
             <span class="nk-pulse-dot"></span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #48C774; letter-spacing: 0.5px;">POKéMON STORAGE SYSTEM</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #48C774; letter-spacing: 0.5px;">POKéMON STORAGE SYSTEM</span>
           </div>
         </div>
 

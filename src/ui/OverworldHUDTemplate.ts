@@ -182,7 +182,7 @@ export function getOverworldHudTemplateHtml(): string {
         <div id="virtual-joystick-knob" style="display: none; position: absolute; top: 52px; left: 52px; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 55%, #0f172a 100%); border: 2px solid #bae6fd; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.45); pointer-events: none; transform: translate(0px, 0px);"></div>
       </div>
       <button id="virtual-btn-b" style="position: absolute; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: calc(68px + env(safe-area-inset-right, 0px)); width: 50px; height: 50px; border-radius: 50%; background: #dc2626; color: #ffffff; border: 2px solid #fca5a5; font-size: 18px; font-weight: 900; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.55); pointer-events: auto; touch-action: none; cursor: pointer;">B</button>
-      <button id="virtual-btn-a" style="position: absolute; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); width: 56px; height: 56px; border-radius: 50%; background: #16a34a; color: #ffffff; border: 2px solid #86efac; font-size: 20px; font-weight: 900; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.6); pointer-events: auto; touch-action: none; cursor: pointer;">A</button>
+      <button id="virtual-btn-a" style="position: absolute; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); width: 56px; height: 56px; border-radius: 50%; background: #15803d; color: #ffffff; border: 2px solid #86efac; font-size: 20px; font-weight: 900; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.6); pointer-events: auto; touch-action: none; cursor: pointer;">A</button>
     </div>
 
     <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; z-index: 40; margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px));">
@@ -202,7 +202,7 @@ export function getOverworldHudTemplateHtml(): string {
         position: relative;
         margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
       ">
-        <div id="dialogue-speaker" style="display: none; background: #0284c7; border: 2px solid #f8fafc; color: #ffffff; font-size: 12px; font-weight: 800; letter-spacing: 0.6px; padding: 3px 10px; border-radius: 6px; width: fit-content; margin-bottom: 8px; text-transform: uppercase;"></div>
+        <div id="dialogue-speaker" style="display: none; background: #0369a1; border: 2px solid #f8fafc; color: #ffffff; font-size: 12px; font-weight: 800; letter-spacing: 0.6px; padding: 3px 10px; border-radius: 6px; width: fit-content; margin-bottom: 8px; text-transform: uppercase;"></div>
         <div id="dialogue-text" style="font-size: 17px; font-weight: 600; line-height: 1.5; min-height: 52px; color: #f8fafc; letter-spacing: 0.2px; white-space: pre-wrap;"></div>
         <div id="dialogue-prompt" style="display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #38bdf8; margin-top: 6px;"></div>
         <div id="dialogue-choice-box" style="

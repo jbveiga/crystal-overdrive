@@ -172,7 +172,7 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
         <div><strong>2. Open issue:</strong> Tap the link to open GitHub, fill in details, and attach the image.</div>
         ${
           copiedToClipboard
-            ? '<div style="color: #38BDF8; font-size: 10.5px; font-family: \'Space Mono\', monospace;"><em>(Desktop: Also copied to clipboard)</em></div>'
+            ? '<div style="color: #38BDF8; font-size: 11px; font-family: \'Space Mono\', monospace;"><em>(Desktop: Also copied to clipboard)</em></div>'
             : ''
         }
       </div>
