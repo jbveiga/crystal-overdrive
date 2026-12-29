@@ -2,23 +2,24 @@
 
 > Generated 2026-12-25. Battle, Moves & Mechanics and Items, Marts, Gifts & Prizes MISSING rows re-checked 2026-12-28 against current code and `scripts/pokecrystal_raw/`.
 > World, Maps, NPCs & Puzzles, QA, Radio/Pokégear/Audio and UI/HUD MISSING rows re-checked 2026-12-28: 15 rows moved out (10 ALREADY FIXED, 2 EXTRA, 3 WON'T COPY); the rest were confirmed still open. Partly done: the "Missing single-player specials" row (Bank of Mom, Poké Seer, Bill's grandpa, swarms are built; decorations, `pokepic` still missing; DST is a hardware-clock flag, not copied).
+> Refreshed 2026-12-29: reconciled Summary Counts with actual table rows + task 240 overrides (`BLOCKER: 0`, `MISSING: 90`, `COSMETIC: 236`, `EXTRA: 24`, `ALREADY FIXED: 55`, `WON'T COPY: 13`, `Total: 418`). Audited every `OPEN_ITEMS.md` heading/item mentioning a blocker, softlock, stuck, or unreachable state against current code, tests, and `scripts/pokecrystal_raw/`; stale `BLOCKER` labels removed (S.S. Aqua cabin bed PR #178, Dragon's Den B1F whirlpool `(10,20)`, Azalea Rival 2 real-time `onComplete`, Rocket Hideout B3F item ball `(17,2)`, Route 46 gate, Lance's Room post-HoF save, Route 9/10 North Rock Tunnel door, Whirl Island B1F boulder `(23,26)`, Cianwood boulder replay, Underground switch doors, Tohjo Falls Waterfall). True game blockers left: **0**.
 > No game code or tests were modified.
 
 ## Summary Counts
 
 | Category | Count | Meaning |
 | :--- | ---: | :--- |
-| **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240): 6 of the 16 were fixed, 10 do not block (now MISSING/COSMETIC). See "Blocker re-check" at the end |
-| **MISSING** | 91 | Original content or mechanic absent (non-blocking) |
-| **COSMETIC** | 236 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene |
-| **EXTRA** | 23 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 55 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` |
+| **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240) and 2026-12-29: **0 true game blockers remain**. See "Blocker re-check" at the end |
+| **MISSING** | 90 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-29: 82 table rows + 8 task 240 overrides |
+| **COSMETIC** | 236 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2026-12-29: 234 table rows + 2 task 240 overrides |
+| **EXTRA** | 24 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
+| **ALREADY FIXED** | 55 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-29: 49 table rows + 6 task 240 overrides |
 | **WON'T COPY** | 13 | Original bug, link/hardware feature, or legacy save artifact not copied |
 | **Total** | 418 | |
 
 ## Counts by Area
 
-> Per-area columns are as of 2026-12-25; the totals above are current (task 240 moved all 16 BLOCKERs out, see the end of this file).
+> Per-area columns reflect the 418 raw table rows in this file (16 rows still carry legacy `BLOCKER` tags overridden to **0** by the task 240 + 2026-12-29 re-check tables below).
 
 | Area | BLOCKER | MISSING | COSMETIC | EXTRA | ALREADY FIXED | WON'T COPY | Total |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -27,7 +28,7 @@
 | QA, Hygiene, Saves & Verification | 6 | 18 | 49 | 3 | 3 | 0 | 79 |
 | Radio, Pokégear & Audio | 0 | 2 | 4 | 1 | 2 | 0 | 9 |
 | UI, HUD & Accessibility | 1 | 1 | 23 | 0 | 2 | 0 | 27 |
-| World, Maps, NPCs & Puzzles | 7 | 33 | 76 | 3 | 10 | 3 | 132 |
+| World, Maps, NPCs & Puzzles | 7 | 32 | 76 | 4 | 10 | 3 | 132 |
 
 ## Battle, Moves & Mechanics
 
@@ -500,4 +501,23 @@ Result: 16 BLOCKER lines → 6 fixed, 10 open but not blocking, **0 blockers**. 
 | 15 | Underground switches open nothing | Fixed | Task 227: `undergroundSwitchDoors.ts`, applied in `OverworldWarpAndMapTransitionController.ts:79`; `goldenrodSignsAndUnderground.test.ts` passes |
 | 16 | Tohjo Falls without WATERFALL | Fixed | Task 227: `route27AndTohjoFalls.test.ts` (HM07 + RISINGBADGE) and `playthroughBlackthornToHallOfFame.test.ts` pass |
 
-Moves: 6 → ALREADY FIXED (13 → 19), 8 → MISSING (138 → 146), 2 → COSMETIC (234 → 236).
+Moves: 6 → ALREADY FIXED (49 → 55), 8 → MISSING (82 → 90), 2 → COSMETIC (234 → 236).
+
+## Blocker & softlock re-check (`OPEN_ITEMS.md`, 2026-12-29)
+
+All newer `OPEN_ITEMS.md` headings and items mentioning blocker, softlock, stuck, or unreachable were verified against current code, map data, tests, and `scripts/pokecrystal_raw/`. **True game blockers left: 0.**
+
+| # | Map / Area | Item | Verdict | Evidence |
+| ---: | :--- | :--- | :--- | :--- |
+| 1 | `fast_ship_cabins_sw_ssw_nw` | S.S. Aqua cabin bed drops `onComplete` (PR #178) | Fixed | `src/main.ts:502` forwards `(cb) => overworldHUD.playFieldRestAnimation(cb)`; `tests/world/fieldRestCallbackWiring.test.ts`; Kanto part 1 Stage 2 passed live (67.3 s) |
+| 2 | `dragons_den_b1f` | `sideWalls` softlock | Not a game bug (fixed in script) | `sideWalls` match `maps__DragonsDenB1F.blk` & `johto_collision.asm`; tile `(10,20)` (`col=1, ground=3`) is the HM06 Whirlpool. `scripts/playthrough-pryce-to-clair.cjs` clears it and Stage 62 passed live |
+| 3 | `azalea_town` | Stage 23+ Azalea Rival 2 cutscene lock | Fixed | `src/world/ScriptedWalk.ts:297-318` calls `onComplete?.(false)` on early returns/blocked steps so `cleanupAzaleaRival()` + `setCutsceneLocked(false)` always run (`tests/world/cherrygroveRivalRealtime.test.ts`) |
+| 4 | `whirl_island_b1f` | Missing Strength boulder `(23,26)` | Added | Added in `src/world/npcs/seaRoutesNpcs.ts:315-323` (`STRENGTH_BOULDER`); 3 test-exception follow-ups remain (`badgeStageWarpReachability.test.ts`, `originalMapEventsBaseline.json`, `whirlSageCorridor.test.ts`) |
+| 5 | `team_rocket_base_b3f` | Walker stuck at `(16,2)` → `(17,2)` | Not a game bug (fixed in script) | `(17,2)` is `col=0` in map JSON, occupied by the Ice Heal item ball (`team_rocket_base_b3f_17_2_ice_heal` in `overworld_items.json`); walker now routes around uncollected item balls |
+| 6 | `route_46` | Stage 63 no path to Route 29 edge | Not a game bug (fixed in script) | `route_46.json` matches `maps__Route46.blk` (south edge is solid trees; real exit is gate warps `(7,33)`/`(8,33)` to `route_29_route_46_gate`) |
+| 7 | `lances_room` / E4 | Sealed door after Hall of Fame | Fixed | `EliteFourAndChampionInteractions.ts`, `OverworldWarpProgressionGuards.ts:203`, `SaveStateReconciler.ts`, `tests/world/indigoPlateauEliteFour.test.ts`; Kanto part 1 passed live |
+| 8 | `route_9` / `route_10_north` | Rock Tunnel door `(48,15)` unreachable on foot | Not a game bug | Matches original `scripts/pokecrystal_raw/maps__Route9.asm:210` and `maps__Route10North.blk`: reached via `route_9` → Surf `(55,4)` → `route_10_north`. Kanto part 2 passed live (58.1 s) |
+| 9 | `route_9` `(55,4)` | Kanto part 1 Surf initiation stop | Script-only, not a game bug | `(55,4)` is `col=0, ground=0` facing water `(56,4)` `col=3, ground=3`; `scripts/playthrough-kanto-part1.cjs:483` calls `startSurfFrom('route_9', 55, 4, 'RIGHT', ...)` |
+| 10 | `goldenrod_underground_switch_room_entrances` / `route_27` | Underground switches & Tohjo Falls Waterfall gates | Fixed | Task 227: `tests/world/goldenrodSignsAndUnderground.test.ts`, `tests/world/route27AndTohjoFalls.test.ts`, `tests/world/playthroughBlackthornToHallOfFame.test.ts` |
+| 11 | `cianwood_gym` | `playthroughMortyToClair.test.ts` boulder replay | Fixed | Task 205/231: `tests/world/playthroughMortyToClair.test.ts` passes |
+| 12 | `new_bark_town` | `fail-6.png` leave house door stop | Superseded | Script hard-coded key-hold durations; full playthrough now passes Stages 1–71, Kanto part 2, Mt. Silver, and Red |
