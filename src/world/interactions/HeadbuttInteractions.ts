@@ -20,6 +20,7 @@ import type { MapData, PokemonInstance } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { BattleAudio } from '../../audio/BattleAudio';
+import { GridPhysics } from '../GridPhysics';
 import {
   getHeadbuttEncounter,
   getHeadbuttSetForMap,
@@ -61,6 +62,7 @@ export const HEADBUTT_DIALOGUE = {
   ASK: 'A POKéMON could be in this tree. Want to HEADBUTT it?',
   useText: (pokemonName: string): string => `${pokemonName} did a HEADBUTT!`,
   NOTHING: 'Nope. Nothing…',
+  CANT_USE: "Can't use that here.",
 } as const;
 
 export interface HeadbuttRollOptions {
@@ -156,6 +158,62 @@ export function resolveHeadbuttOutcome(
   return getHeadbuttEncounter(mapId, rare, tableRoll);
 }
 
+function executeHeadbuttForUser(
+  headbuttUser: PokemonInstance,
+  ctx: FieldObstacleContext,
+  currentMap: MapData,
+  facingX: number,
+  facingY: number,
+  options?: HeadbuttRollOptions
+): void {
+  const userName = headbuttUser.nickname || headbuttUser.speciesId.toUpperCase();
+  BattleAudio.playOverworldSound('RUSTLE');
+  const effectiveOptions: HeadbuttRollOptions = {
+    ...options,
+    trainerId: options?.trainerId ?? ctx.playerTrainerId ?? 0,
+  };
+  const encounter = resolveHeadbuttOutcome(currentMap.id, facingX, facingY, effectiveOptions);
+  if (encounter) {
+    ctx.openDialogue(
+      [HEADBUTT_DIALOGUE.useText(userName)],
+      HEADBUTT_DIALOGUE.SPEAKER,
+      () => {
+        const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
+        void ctx.triggerBattle(wildPkmn, { isRoamer: false });
+      }
+    );
+  } else {
+    ctx.openDialogue(
+      [HEADBUTT_DIALOGUE.useText(userName), HEADBUTT_DIALOGUE.NOTHING],
+      HEADBUTT_DIALOGUE.SPEAKER
+    );
+  }
+}
+
+/**
+ * HEADBUTT chosen in the party menu (HeadbuttFunction / TryHeadbuttFromMenu in
+ * scripts/pokecrystal_raw/engine__events__overworld.asm).
+ * Returns "Can't use that here." if not facing a HEADBUTT_TREE tile, or null once started.
+ */
+export function useHeadbuttFromParty(
+  user: PokemonInstance,
+  ctx: FieldObstacleContext,
+  closeMenus: () => void,
+  options?: HeadbuttRollOptions
+): string | null {
+  const currentMap = ctx.mapManager.getCurrentMap();
+  if (!currentMap) return HEADBUTT_DIALOGUE.CANT_USE;
+  const { dx, dy } = GridPhysics.getDirectionDelta(ctx.player.direction);
+  const facingX = ctx.player.x + dx;
+  const facingY = ctx.player.y + dy;
+  if (!isHeadbuttTreeTile(currentMap, facingX, facingY)) {
+    return HEADBUTT_DIALOGUE.CANT_USE;
+  }
+  closeMenus();
+  executeHeadbuttForUser(user, ctx, currentMap, facingX, facingY, options);
+  return null;
+}
+
 /**
  * Handles interacting with a HEADBUTT_TREE tile the player is facing.
  * Returns true if the facing tile was a Headbutt tree and the interaction was handled.
@@ -178,28 +236,7 @@ export function handleHeadbuttTreeInteraction(
   }
 
   const executeHeadbutt = (): void => {
-    const userName = headbuttUser.nickname || headbuttUser.speciesId.toUpperCase();
-    BattleAudio.playOverworldSound('RUSTLE');
-    const effectiveOptions: HeadbuttRollOptions = {
-      ...options,
-      trainerId: options?.trainerId ?? ctx.playerTrainerId ?? 0,
-    };
-    const encounter = resolveHeadbuttOutcome(currentMap.id, facingX, facingY, effectiveOptions);
-    if (encounter) {
-      ctx.openDialogue(
-        [HEADBUTT_DIALOGUE.useText(userName)],
-        HEADBUTT_DIALOGUE.SPEAKER,
-        () => {
-          const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
-          void ctx.triggerBattle(wildPkmn, { isRoamer: false });
-        }
-      );
-    } else {
-      ctx.openDialogue(
-        [HEADBUTT_DIALOGUE.useText(userName), HEADBUTT_DIALOGUE.NOTHING],
-        HEADBUTT_DIALOGUE.SPEAKER
-      );
-    }
+    executeHeadbuttForUser(headbuttUser, ctx, currentMap, facingX, facingY, options);
   };
 
   if (ctx.openChoiceDialogue) {

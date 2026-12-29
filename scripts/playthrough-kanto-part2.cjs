@@ -549,17 +549,19 @@ async function runKantoPart2Stages(ctx) {
     await clearModalsAndBattles(40);
     await needFlag('blue_met_cinnabar', 'after meeting Blue on Cinnabar Island');
     await shot('k2-7-cinnabar-blue.png');
+    await ctx.saveProgress('after-cinnabar.save.json');
   }, log, { timeoutMs: 120_000, recover });
 
   // ─── 8. Viridian Gym: Blue (Earth Badge) ─────────────────────────────────────────────────────
   await runStage('Kanto 2: Viridian Gym (Blue)', async () => {
     if ((await badges()).includes('earth')) return;
     if ((await here()) === 'cinnabar_island') {
-      await startSurf('cinnabar_island', 'UP', (x, y) => y === 6 && x >= 14 && x <= 17, 'Cinnabar north shore');
+      await startSurf('cinnabar_island', 'LEFT', (x, y) => x === 4 && (y === 10 || y === 11), 'Cinnabar west shore');
       setWaterWalkable(['cinnabar_island', 'route_21', 'pallet_town'], true);
       try {
         await hop('route_21');
         await hop('pallet_town');
+        await walkTo('pallet_town', (x, y) => y === 13 && x >= 4 && x <= 7, { maxSteps: 30, label: 'Pallet Town south beach' });
       } finally {
         setWaterWalkable(['cinnabar_island', 'route_21', 'pallet_town'], false);
       }

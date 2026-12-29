@@ -2,7 +2,7 @@
  * @fileoverview Shared focus-trap and focus-restore helper for modal dialogs.
  * @module ui/dialogFocus
  * @role Dialog Focus Trap Helper
- * @exports DialogFocusTrap, trapDialogFocus, bindActivateKeys
+ * @exports DialogFocusTrap, DialogFocusScope, trapDialogFocus, bindActivateKeys
  * @layer ui
  */
 
@@ -88,13 +88,15 @@ export function bindActivateKeys(el: HTMLElement): void {
  * Moves focus into `dialog`, traps Tab/Shift+Tab inside it, and returns a handle
  * that removes the listener and restores focus to the previously active element.
  */
-export function trapDialogFocus(dialog: HTMLElement): DialogFocusTrap {
+export function trapDialogFocus(dialog: HTMLElement, options?: { moveFocus?: boolean }): DialogFocusTrap {
   const doc = typeof document !== 'undefined' ? document : null;
   const previousFocus = (doc?.activeElement as FocusableLike | null) ?? null;
 
   const dialogLike = dialog as unknown as FocusableLike;
   const initialFocusables = collectFocusableDescendants(dialogLike);
-  if (initialFocusables.length > 0) {
+  if (options?.moveFocus === false) {
+    // Re-render of an already focused dialog: keep focus where the player left it.
+  } else if (initialFocusables.length > 0) {
     safeFocus(initialFocusables[0]);
   } else {
     if (dialogLike.getAttribute?.('tabindex') === null) {
@@ -149,4 +151,39 @@ export function trapDialogFocus(dialog: HTMLElement): DialogFocusTrap {
       }
     },
   };
+}
+
+/**
+ * For modals that rebuild their DOM on every render: remembers the opener once,
+ * moves focus in on the first `attach`, keeps the Tab trap on the newest dialog
+ * element, and puts focus back on the opener at `close`.
+ */
+export class DialogFocusScope {
+  private opener: FocusableLike | null = null;
+  private trap: DialogFocusTrap | null = null;
+  private active = false;
+
+  /** Call before the first render, while the opener still has focus. */
+  begin(): void {
+    this.trap?.release({ restoreFocus: false });
+    this.trap = null;
+    this.opener = (typeof document !== 'undefined' ? (document.activeElement as FocusableLike | null) : null) ?? null;
+    this.active = false;
+  }
+
+  /** Call after each render with the freshly built dialog element. */
+  attach(dialog: HTMLElement): void {
+    this.trap?.release({ restoreFocus: false });
+    this.trap = trapDialogFocus(dialog, { moveFocus: !this.active });
+    this.active = true;
+  }
+
+  close(): void {
+    this.trap?.release({ restoreFocus: false });
+    this.trap = null;
+    this.active = false;
+    const opener = this.opener;
+    this.opener = null;
+    if (opener && (typeof opener.isConnected !== 'boolean' || opener.isConnected)) safeFocus(opener);
+  }
 }

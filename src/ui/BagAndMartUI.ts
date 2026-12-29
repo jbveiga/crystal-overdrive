@@ -503,7 +503,7 @@ export class BagAndMartUI {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${repel.icon} ${repel.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${repel.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${repel.badgeLabel}</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${repel.desc}</div>
@@ -542,14 +542,14 @@ export class BagAndMartUI {
       card.style.cssText = CARD_STYLE;
 
       const compatHtml = evoCandidate
-        ? `<span class="stone-compat-badge" data-compat="ABLE" style="font-family: 'Space Mono', monospace; font-size: 10px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ABLE → ${evoCandidate.targetSpeciesName.toUpperCase()}</span>`
-        : `<span class="stone-compat-badge" data-compat="UNABLE" style="font-family: 'Space Mono', monospace; font-size: 10px; background: #475569; color: #F8FAFC; padding: 2px 6px; border-radius: 4px; font-weight: 800;">UNABLE</span>`;
+        ? `<span class="stone-compat-badge" data-compat="ABLE" style="font-family: 'Space Mono', monospace; font-size: 11px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">ABLE → ${evoCandidate.targetSpeciesName.toUpperCase()}</span>`
+        : `<span class="stone-compat-badge" data-compat="UNABLE" style="font-family: 'Space Mono', monospace; font-size: 11px; background: #475569; color: #F8FAFC; padding: 2px 6px; border-radius: 4px; font-weight: 800;">UNABLE</span>`;
 
       card.innerHTML = `
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${stone.icon} ${stone.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: ${stone.isLinkStone ? '#7C3AED' : '#B45309'}; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${stone.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: ${stone.isLinkStone ? '#7C3AED' : '#B45309'}; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${stone.badgeLabel}</span>
             ${compatHtml}
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
@@ -586,7 +586,7 @@ export class BagAndMartUI {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${med.icon} ${med.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${med.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${med.badgeLabel}</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">x${count}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${med.desc}</div>

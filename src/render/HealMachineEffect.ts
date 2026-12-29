@@ -2,6 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { MapData } from '../types/map';
 import type { GridEntity } from '../world/GridPhysics';
 import { BattleAudio } from '../audio/BattleAudio';
+import { prefersReducedMotion } from './reducedMotion';
 
 /**
  * The Pokémon Center healing machine, drawn on the map as in the original
@@ -66,7 +67,7 @@ export function playHealMachine(
   const tile = findHealMachine(map);
   if (!tile) return false;
 
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reducedMotion = prefersReducedMotion();
   const count = Math.max(1, Math.min(6, partyCount || 1));
   const scale = map.tileSize / 16;
   const g = new Graphics();

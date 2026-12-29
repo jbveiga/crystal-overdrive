@@ -579,13 +579,13 @@ export function renderSaveDataModal({
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #22324f; padding-bottom: 8px;">
         <div>
           <div id="title-save-title" style="font-size: 15px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">💾 SAVE DATA MANAGEMENT</div>
-          <div style="font-size: 10px; color: #94a3b8;">Cross-Device Save Export & Import</div>
+          <div style="font-size: 11px; color: #94a3b8;">Cross-Device Save Export & Import</div>
         </div>
         <button id="title-close-save-modal-btn" class="neo-kanto-tactile-btn" style="background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;">← BACK</button>
       </div>
 
       <div style="background: #080e1d; border: 1.5px solid #22324f; border-radius: 8px; padding: 8px 10px; font-size: 11px;">
-        <div style="color: #94a3b8; font-size: 9px; margin-bottom: 2px; font-weight: 700;">CURRENT LOCAL SAVE STATUS</div>
+        <div style="color: #94a3b8; font-size: 11px; margin-bottom: 2px; font-weight: 700;">CURRENT LOCAL SAVE STATUS</div>
         <div style="color: ${hasSave ? '#4ade80' : '#facc15'}; font-weight: 700;">${currentSaveSummary}</div>
       </div>
 
@@ -594,7 +594,7 @@ export function renderSaveDataModal({
       <!-- Export Section -->
       <div style="background: #141e33; border: 1px solid #22324f; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px;">
         <div style="font-size: 12px; font-weight: 800; color: #38bdf8;">📤 EXPORT SAVE FILE</div>
-        <div style="font-size: 10px; color: #94a3b8;">Export your current adventure as a downloaded JSON file and copy save text.</div>
+        <div style="font-size: 11px; color: #94a3b8;">Export your current adventure as a downloaded JSON file and copy save text.</div>
         <button id="title-export-save-btn" class="neo-kanto-tactile-btn" style="background: #1e3a8a; color: #f8fafc; border: 1.5px solid #38bdf8; border-radius: 6px; padding: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">📤 EXPORT & DOWNLOAD SAVE JSON</button>
         <textarea id="title-save-export-textarea" rows="3" readonly inputmode="text" autocapitalize="none" spellcheck="false" aria-label="Exported save JSON" placeholder="Exported save JSON will appear here..." style="width: 100%; background: #080e1d; color: #cbd5e1; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-size: 16px; min-height: 44px; box-sizing: border-box; display: none;"></textarea>
       </div>
@@ -602,10 +602,10 @@ export function renderSaveDataModal({
       <!-- Import Section -->
       <div style="background: #141e33; border: 1px solid #22324f; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px;">
         <div style="font-size: 12px; font-weight: 800; color: #a78bfa;">📥 IMPORT SAVE FILE</div>
-        <div style="font-size: 10px; color: #94a3b8;">Choose a previously exported .json file or paste raw save JSON / CRYSTAL_SAVE_V1 code.</div>
+        <div style="font-size: 11px; color: #94a3b8;">Choose a previously exported .json file or paste raw save JSON / CRYSTAL_SAVE_V1 code.</div>
         <input id="title-import-file-input" type="file" accept=".json,application/json,text/plain" aria-label="Import save file" style="font-size: 11px; color: #94a3b8;" />
         <textarea id="title-save-import-textarea" rows="3" inputmode="text" autocapitalize="none" spellcheck="false" aria-label="Save data to import" placeholder="Paste exported save JSON or code here..." style="width: 100%; background: #080e1d; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-size: 16px; min-height: 44px; box-sizing: border-box;"></textarea>
-        <button id="title-confirm-import-btn" class="neo-kanto-tactile-btn" style="background: #059669; color: white; border: 1.5px solid #34d399; border-radius: 6px; padding: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">📥 LOAD & RESTORE SAVE</button>
+        <button id="title-confirm-import-btn" class="neo-kanto-tactile-btn" style="background: #047857; color: white; border: 1.5px solid #34d399; border-radius: 6px; padding: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">📥 LOAD & RESTORE SAVE</button>
       </div>
     </div>
   `;

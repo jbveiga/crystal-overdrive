@@ -83,14 +83,14 @@ export class TrainerCardAndSaveRenderer {
           style="background:${bg};border:1.5px solid ${border};box-shadow:${shadow};border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:${earned ? 1 : 0.55};"
         >
           <span style="font-size:22px;filter:${earned ? 'drop-shadow(0 0 6px #FFD028)' : 'grayscale(1)'};">${earned ? b.icon : '🔒'}</span>
-          <span style="font-family:'Space Mono',monospace;font-size:10px;font-weight:800;color:${col};">${bText}</span>
-          <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:8px;font-weight:700;color:${earned ? '#4ADE80' : '#475569'};">${statusText}</span>
+          <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:800;color:${col};">${bText}</span>
+          <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;color:${earned ? '#4ADE80' : '#475569'};">${statusText}</span>
         </div>
       `;
     }).join('');
 
     const cBg = 'background:#080E1D;border-radius:8px;padding:10px 12px;border:1px solid #22324F;box-shadow:0 2px 0 0 #070B14;';
-    const cLbl = 'font-family:\'Space Mono\',monospace;font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.5px;';
+    const cLbl = 'font-family:\'Space Mono\',monospace;font-size:11px;color:#94A3B8;font-weight:700;letter-spacing:0.5px;';
 
     this.trainerCardModal.innerHTML = `
       <!-- Top Bar -->
@@ -116,14 +116,14 @@ export class TrainerCardAndSaveRenderer {
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
               <div>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                  <span style="background: #FFD028; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px;">LEAGUE ID</span>
-                  <span style="font-family: 'Space Mono', monospace; font-size: 9px; color: #94A3B8; letter-spacing: 0.5px;">INDIGO PLATEAU REGISTRATION</span>
+                  <span style="background: #FFD028; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px;">LEAGUE ID</span>
+                  <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; letter-spacing: 0.5px;">INDIGO PLATEAU REGISTRATION</span>
                 </div>
                 <h1 id="trainer-card-title" style="font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 900; color: #FFD028; margin: 4px 0 0 0; letter-spacing: -0.5px;">TRAINER PASSPORT</h1>
               </div>
 
               <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
-                <span style="font-family: 'Space Mono', monospace; font-size: 9px; color: #94A3B8;">CLEARANCE RANK</span>
+                <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">CLEARANCE RANK</span>
                 <span style="font-family: 'Space Mono', monospace; font-size: 13px; color: #FFD028; letter-spacing: 2px;">${starsGlyphs}</span>
               </div>
             </div>
@@ -138,7 +138,7 @@ export class TrainerCardAndSaveRenderer {
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 600; color: #38BDF8;">JOHTO LEAGUE CHALLENGER</div>
               </div>
               <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 4px 8px; text-align: right;">
-                <div style="font-family: 'Space Mono', monospace; font-size: 8px; color: #94A3B8;">ID NO.</div>
+                <div style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">ID NO.</div>
                 <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028;">IDNo. 25199</div>
               </div>
             </div>
@@ -171,7 +171,7 @@ export class TrainerCardAndSaveRenderer {
         <div style="background: #141E33; border: 1px solid #22324F; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 0 0 #070B14;">
           <div style="${S.flexBetween}">
             <div>
-              <div style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">JOHTO LEAGUE SANCTION</div>
+              <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #FFD028; letter-spacing: 0.5px;">JOHTO LEAGUE SANCTION</div>
               <div style="font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 900; color: #F6F8F3;">GYM BADGE RACK</div>
             </div>
             <span style="background: #080E1D; border: 1.5px solid #FFD028; color: #FFD028; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; box-shadow: 0 2px 0 0 #070B14;">
@@ -307,8 +307,8 @@ export class TrainerCardAndSaveRenderer {
         >
           <div>
             <div style="${S.flexBetween} gap: 6px;">
-              <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 900; color: #FFD028; background: #141E33; border: 1px solid #FFD028; padding: 2px 6px; border-radius: 4px;">${weatherTag}</span>
-              <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #4ADE80;">+$${challenger.rewardMoney}</span>
+              <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; color: #FFD028; background: #141E33; border: 1px solid #FFD028; padding: 2px 6px; border-radius: 4px;">${weatherTag}</span>
+              <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #4ADE80;">+$${challenger.rewardMoney}</span>
             </div>
             <div style="font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 900; color: #F6F8F3; margin-top: 6px;">${challenger.name}</div>
             <div style="font-size: 11px; color: #94A3B8; margin-top: 2px;">${challenger.title} — ${challenger.rules.cupName || 'Stadium Rules'}</div>
@@ -332,7 +332,7 @@ export class TrainerCardAndSaveRenderer {
         <div style="display: flex; align-items: center; gap: 10px;">
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px #4ADE80;"></span>
           <div>
-            <div style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #4ADE80; letter-spacing: 0.8px;">NATIONAL PARK & GOLDENROD COLOSSEUM // OFFICIAL STANDINGS</div>
+            <div style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #4ADE80; letter-spacing: 0.8px;">NATIONAL PARK & GOLDENROD COLOSSEUM // OFFICIAL STANDINGS</div>
             <h2 id="bug-contest-leaderboard-title" style="font-family: 'Space Mono', monospace; margin: 2px 0 0 0; font-size: 18px; font-weight: 900; color: #F6F8F3;">🏆 BUG-CATCHING CONTEST & STADIUM ARENA</h2>
           </div>
         </div>
@@ -345,7 +345,7 @@ export class TrainerCardAndSaveRenderer {
         <div style="background: #141E33; border: 1px solid #22324F; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 0 0 #070B14;">
           <div style="${S.flexBetween}">
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 900; color: #FFD028;">🐞 NATIONAL PARK TOP 5 STANDINGS</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8;">TUE / THU / SAT</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">TUE / THU / SAT</span>
           </div>
 
           <div id="contest-personal-best-banner" style="background: #080E1D; border: 1.5px solid ${personalBest ? '#4ADE80' : '#22324F'}; border-radius: 8px; padding: 8px 12px; font-family: 'Space Mono', monospace; font-size: 11px; color: ${personalBest ? '#4ADE80' : '#94A3B8'};">
@@ -360,7 +360,7 @@ export class TrainerCardAndSaveRenderer {
             ${leaderboardRowsHtml}
           </div>
 
-          <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 8px 10px; font-size: 10px; color: #94A3B8; line-height: 1.4;">
+          <div style="background: #080E1D; border: 1px solid #22324F; border-radius: 6px; padding: 8px 10px; font-size: 11px; color: #94A3B8; line-height: 1.4;">
             <strong style="color: #FFD028; font-family: 'Space Mono', monospace;">JUDGE SCORING FORMULA:</strong>
             Base Species Score + (Level × 4) + (Current HP% × 100) + IV Total. Grade A+ / A awards a Sun Stone!
           </div>
@@ -370,7 +370,7 @@ export class TrainerCardAndSaveRenderer {
         <div id="stadium-arena-section" style="background: #141E33; border: 1px solid #22324F; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 0 0 #070B14;">
           <div style="${S.flexBetween}">
             <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 900; color: #38BDF8;">🏟️ JOHTO STADIUM CUP ARENA</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #FFD028;">1v1 & 2v2 MODES</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #FFD028;">1v1 & 2v2 MODES</span>
           </div>
 
           <div style="font-size: 11px; color: #94A3B8; line-height: 1.35;">
@@ -425,7 +425,7 @@ export class TrainerCardAndSaveRenderer {
           <span class="neo-kanto-pulse-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8;"></span>
           <span id="save-confirm-title">SAVE</span>
         </div>
-        <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #4ADE80; background: #080E1D; border: 1px solid #22324F; padding: 2px 6px; border-radius: 4px;">SLOT 1</span>
+        <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #4ADE80; background: #080E1D; border: 1px solid #22324F; padding: 2px 6px; border-radius: 4px;">SLOT 1</span>
       </div>
 
       <div class="nk-save-slot-card" style="background: #080E1D; border: 1.5px solid #22324F; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 7px; font-family: 'Space Mono', monospace; font-size: 12px;">
@@ -443,7 +443,7 @@ export class TrainerCardAndSaveRenderer {
       <div id="save-confirm-buttons" style="display: flex; gap: 10px;">
         <button id="confirm-save-yes-btn" class="neo-kanto-tactile-btn" style="
           flex: 1;
-          background: #059669;
+          background: #047857;
           color: white;
           border: 1.5px solid #34D399;
           box-shadow: 0 4px 0 0 #070B14;

@@ -221,7 +221,7 @@ export function buildStartMenuDrawerShellHtml(params: {
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">📍 ${mapName}</span>
-          <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #34d399;">BADGES: ${badgesCount}/8</span>
+          <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #34d399;">BADGES: ${badgesCount}/8</span>
         </div>
       </div>
 
@@ -237,7 +237,7 @@ export function buildStartMenuDrawerShellHtml(params: {
         justify-content: space-between;
         align-items: center;
         font-family: 'Space Mono', monospace;
-        font-size: 10px;
+        font-size: 11px;
         color: #64748b;
         font-weight: 700;
       ">

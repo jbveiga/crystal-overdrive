@@ -77,13 +77,13 @@ export class BagTMTabRenderer {
       `;
       headerBox.innerHTML = `
         <div style="flex: 1;">
-          <div style="font-size: 10px; font-weight: 800; color: #38BDF8; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">
+          <div style="font-size: 11px; font-weight: 800; color: #38BDF8; font-family: 'Space Mono', monospace; letter-spacing: 0.5px;">
             SELECT POKéMON TO TEACH:
           </div>
           <div style="font-size: 16px; font-weight: 800; color: #FFFFFF; display: flex; align-items: center; gap: 8px; margin-top: 2px; font-family: 'Space Mono', monospace;">
             <span>${tm.id}: ${tm.name}</span>
-            <span style="font-size: 10px; background: #22324F; padding: 2px 6px; border-radius: 4px; color: #CBD5E1;">${tm.type.toUpperCase()}</span>
-            <span style="font-size: 10px; background: #059669; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">INFINITE USE</span>
+            <span style="font-size: 11px; background: #22324F; padding: 2px 6px; border-radius: 4px; color: #CBD5E1;">${tm.type.toUpperCase()}</span>
+            <span style="font-size: 11px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">INFINITE USE</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">${tm.desc}</div>
         </div>
@@ -146,7 +146,7 @@ export class BagTMTabRenderer {
 
         const badgeHtml = alreadyKnows
           ? `<span class="compat-badge-learned" style="
-              background: #0284C7;
+              background: #0369A1;
               color: white;
               padding: 6px 12px;
               border-radius: 6px;
@@ -158,7 +158,7 @@ export class BagTMTabRenderer {
             ">LEARNED ✓</span>`
           : canLearn
             ? `<button class="teach-pokemon-btn" data-index="${i}" style="
-                background: #16A34A;
+                background: #15803D;
                 color: white;
                 border: 1.5px solid #22C55E;
                 border-radius: 6px;
@@ -254,7 +254,7 @@ export class BagTMTabRenderer {
 
       const isFieldHM = tm.id.startsWith('HM');
       const fieldBadgeHtml = isFieldHM
-        ? `<span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #D97706; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">FIELD READY (NO SLOT NEEDED)</span>`
+        ? `<span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #B45309; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">FIELD READY (NO SLOT NEEDED)</span>`
         : '';
 
       const card = document.createElement('div');
@@ -265,8 +265,8 @@ export class BagTMTabRenderer {
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-family: 'Space Mono', monospace; font-weight: 800; color: #38BDF8; font-size: 13px;">${tm.id}</span>
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${tm.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #22324F; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: #CBD5E1;">${tm.type.toUpperCase()}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #059669; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">INFINITE USE</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #22324F; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: #CBD5E1;">${tm.type.toUpperCase()}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">INFINITE USE</span>
             ${fieldBadgeHtml}
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${tm.desc}</div>

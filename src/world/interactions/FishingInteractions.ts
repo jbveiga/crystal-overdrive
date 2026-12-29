@@ -5,7 +5,8 @@
  * via `rollFishing`, showing original pokecrystal texts, and starting wild battles.
  *
  * Source of truth:
- * - scripts/pokecrystal_raw/engine__events__overworld.asm (FishFunction, Script_GotABite, Script_NotEvenANibble, Script_NotEvenANibble2, RodBiteText, RodNothingText, UnusedNothingHereText)
+ * - scripts/pokecrystal_raw/engine__events__fish.asm (Fish, .Fish, .TimeEncounter, GetFishGroupIndex)
+ * - scripts/pokecrystal_raw/data__text__common_2.asm (_RodBiteText, _RodNothingText, _UnusedNothingHereText)
  * - public/assets/data/fishing.json via src/world/fishingData.ts
  *
  * @module world/interactions/FishingInteractions
@@ -28,7 +29,7 @@ import { isSwarmActive } from '../swarms';
 export const FISHING_DIALOGUE = {
   SPEAKER: '🎣 FISHING',
   NOTHING_HERE: "Looks like there's nothing here.",
-  NO_BITE: 'Not even a nibble.',
+  NO_BITE: 'Not even a nibble!',
   BITE: 'Oh! A bite!',
 } as const;
 
@@ -104,9 +105,9 @@ export function isFacingWaterTile(
 /**
  * Handles using an Old, Good, or Super Rod from the Bag.
  * - Not facing water (or currently surfing): shows "Looks like there's nothing here."
- * - Facing water on a map with no fishing group (`none` or unlisted): after a short wait, shows "Not even a nibble."
+ * - Facing water on a map with no fishing group (`none` or unlisted): after a short wait, shows "Not even a nibble!"
  * - Facing water on a map with a fishing group: after a short wait, rolls `rollFishing` and either shows
- *   "Not even a nibble." or "Oh! A bite!" followed by a wild battle.
+ *   "Not even a nibble!" or "Oh! A bite!" followed by a wild battle.
  */
 export function handleFishingRodUse(
   rod: FishingRod,

@@ -54,6 +54,8 @@ export class PartyManagementUI {
   public onUseSweetScent?: (user: PokemonInstance) => string | null;
   /** STRENGTH from the party menu; returns why it cannot be used, or null once it has started. */
   public onUseStrength?: (user: PokemonInstance) => string | null;
+  /** HEADBUTT from the party menu; returns why it cannot be used, or null once it has started. */
+  public onUseHeadbutt?: (user: PokemonInstance) => string | null;
   /** Records an evolved species in the Pokédex (`evolve.asm` `SetSeenAndCaughtMon`). */
   public onEvolved?: (speciesId: string) => void;
 
@@ -269,33 +271,33 @@ export class PartyManagementUI {
       const typeBadgesHtml = (pkmn.types || [])
         .map((t) => {
           const col = TYPE_COLORS[t] || { bg: '#8A9BA8', text: '#0D1322' };
-          return `<span style="background: ${col.bg}; color: ${col.text}; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; box-shadow: 0 1px 0 0 #070B14;">${t.toUpperCase()}</span>`;
+          return `<span style="background: ${col.bg}; color: ${col.text}; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; box-shadow: 0 1px 0 0 #070B14;">${t.toUpperCase()}</span>`;
         })
         .join('');
 
       let statusHtml = '';
       if (pkmn.currentHp <= 0) {
-        statusHtml = `<span style="background: #DC2626; color: #F6F8F3; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;">FNT</span>`;
+        statusHtml = `<span style="background: #DC2626; color: #F6F8F3; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px;">FNT</span>`;
       } else if (pkmn.status && pkmn.status !== 'NONE') {
         const col = STATUS_COLORS[pkmn.status] || { bg: '#8A9BA8', text: '#0D1322' };
-        statusHtml = `<span style="background: ${col.bg}; color: ${col.text}; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;">${pkmn.status}</span>`;
+        statusHtml = `<span style="background: ${col.bg}; color: ${col.text}; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px;">${pkmn.status}</span>`;
       }
 
       const leadHtml = isLead
-        ? `<span style="background: #48C774; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; box-shadow: 0 1px 0 0 #070B14;">★ LEAD</span>`
+        ? `<span style="background: #48C774; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px; box-shadow: 0 1px 0 0 #070B14;">★ LEAD</span>`
         : '';
 
       const evoCandidate = !pkmn.isEgg
         ? EvolutionManager.canEvolve(pkmn, { trigger: 'LEVEL_UP', level: pkmn.level })
         : null;
       const evoBadgeHtml = evoCandidate
-        ? `<span style="background: #A855F7; color: #F6F8F3; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; box-shadow: 0 1px 0 0 #070B14;">✨ EVOLVE READY</span>`
+        ? `<span style="background: #7E22CE; color: #F6F8F3; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px; box-shadow: 0 1px 0 0 #070B14;">✨ EVOLVE READY</span>`
         : '';
 
       const isEgg = Boolean(pkmn.isEgg);
       const heldItemHtml =
         !isEgg && pkmn.heldItem
-          ? `<span class="party-held-item-badge" style="background: #1E293B; color: #FFD028; border: 1px solid #FFD028; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">HOLDING: ${formatBagItemName(pkmn.heldItem).toUpperCase()}</span>`
+          ? `<span class="party-held-item-badge" style="background: #1E293B; color: #FFD028; border: 1px solid #FFD028; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">HOLDING: ${formatBagItemName(pkmn.heldItem).toUpperCase()}</span>`
           : '';
       const avatarHtml = isEgg
         ? `<span style="font-size: 28px;" role="img" aria-label="EGG">🥚</span>`
@@ -317,9 +319,9 @@ export class PartyManagementUI {
               </div>
               <span style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 800; color: #FFD028;">${isEgg ? 'EGG' : `Lv.${pkmn.level}`}</span>
             </div>
-            <div style="display: flex; gap: 4px; margin-top: 4px;">${isEgg ? `<span style="background: #E0C068; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 3px;">MYSTERY EGG</span>` : typeBadgesHtml}</div>
+            <div style="display: flex; gap: 4px; margin-top: 4px;">${isEgg ? `<span style="background: #E0C068; color: #0D1322; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 3px;">MYSTERY EGG</span>` : typeBadgesHtml}</div>
             <div style="margin-top: 6px;">
-              <div style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 10px; color: #94A3B8; font-weight: 700; margin-bottom: 2px;">
+              <div style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8; font-weight: 700; margin-bottom: 2px;">
                 <span>${isEgg ? 'HATCH STEPS' : 'HP'}</span>
                 <span style="color: #F6F8F3;">${isEgg ? `${pkmn.eggSteps ?? 0} steps` : `${pkmn.currentHp} / ${pkmn.stats.hp}`}</span>
               </div>
@@ -336,7 +338,7 @@ export class PartyManagementUI {
         const actionRow = document.createElement('div');
         actionRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 1px solid #22324F;';
 
-        const summaryBtn = createActionButton('party-action-summary-btn party-tactile-btn', "flex: 1; background: #141E33; color: #38BDF8; border: 1.5px solid #2A75D3; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;", '📊 SUMMARY');
+        const summaryBtn = createActionButton('party-action-summary-btn party-tactile-btn', "flex: 1; background: #141E33; color: #38BDF8; border: 1.5px solid #2A75D3; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;", '📊 SUMMARY');
         summaryBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           BattleAudio.playMenuSound('CONFIRM');
@@ -345,7 +347,7 @@ export class PartyManagementUI {
           this.focusEl(this.modal.querySelector('#summary-back-btn'));
         });
 
-        const switchBtn = createActionButton('party-action-switch-btn party-tactile-btn', "flex: 1; background: #FFD028; color: #0D1322; border: 1.5px solid #FFD028; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #705900;", '🔄 SWITCH');
+        const switchBtn = createActionButton('party-action-switch-btn party-tactile-btn', "flex: 1; background: #FFD028; color: #0D1322; border: 1.5px solid #FFD028; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #705900;", '🔄 SWITCH');
         switchBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (this.party.length < 2) { BattleAudio.playMenuSound('CANCEL'); this.bannerEl.innerText = 'You need at least 2 Pokémon in your party to switch order!'; return; }
@@ -355,7 +357,7 @@ export class PartyManagementUI {
           this.render();
         });
 
-        const cancelBtn = createActionButton('party-action-cancel-btn party-tactile-btn', "background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;", 'CANCEL');
+        const cancelBtn = createActionButton('party-action-cancel-btn party-tactile-btn', "background: #1E293B; color: #F6F8F3; border: 1.5px solid #475569; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;", 'CANCEL');
         cancelBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           BattleAudio.playMenuSound('CANCEL');
@@ -382,9 +384,9 @@ export class PartyManagementUI {
           actionRow.appendChild(giveBtn);
           actionRow.appendChild(takeBtn);
         }
-        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent, this.onUseStrength);
+        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent, this.onUseStrength, this.onUseHeadbutt);
         if (evoCandidate) {
-          const evolveBtn = createActionButton('party-action-evolve-btn party-tactile-btn', "flex: 1; background: #A855F7; color: #F6F8F3; border: 1.5px solid #C084FC; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #581C87;", '✨ EVOLVE');
+          const evolveBtn = createActionButton('party-action-evolve-btn party-tactile-btn', "flex: 1; background: #7E22CE; color: #F6F8F3; border: 1.5px solid #C084FC; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #581C87;", '✨ EVOLVE');
           evolveBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
             BattleAudio.playMenuSound('CONFIRM');

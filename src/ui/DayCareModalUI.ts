@@ -10,6 +10,7 @@
 import type { PokemonInstance } from '../types/game';
 import { DayCareManager, type DayCareSlot } from '../world/DayCareManager';
 import { BattleAudio } from '../audio/BattleAudio';
+import { DialogFocusScope } from './dialogFocus';
 import { PokemonFactory } from '../battle/PokemonFactory';
 
 export interface DayCareModalCallbacks {
@@ -29,6 +30,7 @@ export class DayCareModalUI {
   private callbacks: DayCareModalCallbacks | null = null;
   private selectingDepositSlot: (0 | 1) | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(manager: DayCareManager, containerId: string = 'overworld-hud-container') {
     const el = document.getElementById(containerId) || document.body;
@@ -66,6 +68,7 @@ export class DayCareModalUI {
     this.callbacks = callbacks;
     this.active = true;
     this.selectingDepositSlot = null;
+    this.focusScope.begin();
     this.render();
     this.setupKeyboardShortcuts();
   }
@@ -73,6 +76,7 @@ export class DayCareModalUI {
   public close(): void {
     this.active = false;
     this.selectingDepositSlot = null;
+    this.focusScope.close();
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -187,7 +191,7 @@ export class DayCareModalUI {
           ₽ ${playerMoney.toLocaleString()}
         </div>
         <button id="daycare-close-btn" class="daycare-btn-active" style="
-          background: #EE4238;
+          background: #C82820;
           color: white;
           border: 1px solid #070B14;
           box-shadow: 0 3px 0 0 #070B14;
@@ -209,6 +213,7 @@ export class DayCareModalUI {
       overlay.appendChild(card);
       this.container.appendChild(overlay);
       this.modalElement = overlay;
+      this.focusScope.attach(card);
       return;
     }
 
@@ -298,7 +303,7 @@ export class DayCareModalUI {
       compatBox.innerHTML = `
         <span style="font-size: 20px; animation: bioHeartPulse 1.5s infinite ease-in-out;">${heartIcon}</span>
         <div style="flex: 1;">
-          <div style="font-size: 10px; color: #8A9DBF; font-weight: 700; letter-spacing: 0.05em;">COMPATIBILITY (TIER ${compat.tier})</div>
+          <div style="font-size: 11px; color: #8A9DBF; font-weight: 700; letter-spacing: 0.05em;">COMPATIBILITY (TIER ${compat.tier})</div>
           <div style="font-size: 13px; font-weight: 700; color: ${compat.color}; font-family: 'Plus Jakarta Sans', sans-serif;">
             "${compat.message}"
           </div>
@@ -328,6 +333,7 @@ export class DayCareModalUI {
     overlay.appendChild(card);
     this.container.appendChild(overlay);
     this.modalElement = overlay;
+    this.focusScope.attach(card);
   }
 
   private buildBayCard(slotIndex: 0 | 1, slot: DayCareSlot | null, playerMoney: number): HTMLElement {
@@ -420,7 +426,7 @@ export class DayCareModalUI {
 
       <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(7, 11, 20, 0.4); border: 1px solid #2A3A5E; border-radius: 4px; padding: 6px 10px; margin-top: 4px;">
         <span style="font-size: 11px; color: #8A9DBF;">RETRIEVAL FEE:</span>
-        <span style="font-size: 13px; font-weight: 700; color: ${canAfford ? '#FFD028' : '#EE4238'};">₽ ${fee.toLocaleString()}</span>
+        <span style="font-size: 13px; font-weight: 700; color: ${canAfford ? '#FFD028' : '#C82820'};">₽ ${fee.toLocaleString()}</span>
       </div>
 
       <button id="daycare-withdraw-slot-${slotIndex}-btn" class="daycare-btn-active" ${!canAfford || partyFull ? 'disabled' : ''} style="

@@ -8,6 +8,7 @@
  */
 
 import { Application, Container, Graphics, Text, TextStyle, Sprite, Texture } from 'pixi.js';
+import { prefersReducedMotion } from './reducedMotion';
 import type { Direction } from '../types/game';
 import type { GridEntity } from '../world/GridPhysics';
 import {
@@ -150,7 +151,7 @@ export class OverworldParticleAndVfxPool {
 
   public async playFlashEffect(durationMs: number = 380): Promise<void> {
     if (!this.fadeOverlay || !this.app) return;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
     const w = this.app.screen.width;
     const h = this.app.screen.height;
     this.fadeOverlay.clear().rect(0, 0, w, h).fill({ color: 0xfef08a });
@@ -224,13 +225,14 @@ export class OverworldParticleAndVfxPool {
     this.foregroundContainer.addChild(bubble);
     this.exclamationContainer = bubble;
 
+    const reducedMotion = prefersReducedMotion();
     await new Promise<void>((resolve) => {
       const start = performance.now();
       const step = (now: number) => {
         const elapsed = now - start;
         const t = Math.min(1, elapsed / durationMs);
-        // Quick pop bounce on entry
-        const bounce = t < 0.25 ? Math.sin((t / 0.25) * Math.PI) * 10 : 0;
+        // Quick pop bounce on entry (disabled under prefers-reduced-motion)
+        const bounce = !reducedMotion && t < 0.25 ? Math.sin((t / 0.25) * Math.PI) * 10 : 0;
         bubble.position.set(npcPxX, npcPxY - 102 - bounce);
         if (t < 1) {
           requestAnimationFrame(step);
@@ -255,6 +257,12 @@ export class OverworldParticleAndVfxPool {
   }
 
   public async playDoorwayFade(onMidpoint: () => void | Promise<void>, durationMs: number = 160): Promise<void> {
+    if (prefersReducedMotion()) {
+      await onMidpoint();
+      this.fadeOverlay.alpha = 0;
+      this.fadeOverlay.visible = false;
+      return;
+    }
     const w = this.app.screen.width;
     const h = this.app.screen.height;
     this.fadeOverlay.clear().rect(0, 0, w, h).fill({ color: 0x000000 });

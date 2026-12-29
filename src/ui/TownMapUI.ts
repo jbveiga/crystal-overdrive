@@ -21,6 +21,7 @@ import {
   renderInspectorCard,
 } from './town-map/TownMapStylesAndInspectorRenderer';
 import { isMenuBackKey } from './menuBackKeys';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface TownMapResponsiveMetrics {
   viewportWidth: number;
@@ -61,6 +62,7 @@ export class TownMapUI {
   private activeFilter: TownMapFilter = 'ALL';
   private options: TownMapUIOptions;
   private onCloseReturn: (() => void) | null = null;
+  private focusScope = new DialogFocusScope();
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(options: TownMapUIOptions = {}) {
@@ -125,6 +127,7 @@ export class TownMapUI {
     this.active = true;
 
     BattleAudio.playMenuSound('CONFIRM');
+    this.focusScope.begin();
     this.render();
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       if (this.boundKeyHandler && typeof window.removeEventListener === 'function') {
@@ -149,6 +152,7 @@ export class TownMapUI {
 
   private teardown(): void {
     this.active = false;
+    this.focusScope.close();
     if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -378,7 +382,7 @@ export class TownMapUI {
               display: inline-block;
               box-shadow: 0 0 6px #48C774;
             "></span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #8A9BA8;">
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #8A9BA8;">
               GPS: <strong style="color: #F6F8F3;">${playerLocName}</strong>
             </span>
           </div>
@@ -434,7 +438,7 @@ export class TownMapUI {
           ">
             <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
               <span style="color: #38BDF8; font-size: 12px; flex-shrink: 0;">📡</span>
-              <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; color: #F6F8F3; letter-spacing: 0.5px; white-space: nowrap;">
+              <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #F6F8F3; letter-spacing: 0.5px; white-space: nowrap;">
                 TOWN MAP
               </span>
               <span style="
@@ -442,7 +446,7 @@ export class TownMapUI {
                 border: 1px solid #22324F;
                 color: #FFD028;
                 font-family: 'Space Mono', monospace;
-                font-size: 9px;
+                font-size: 11px;
                 font-weight: 700;
                 padding: 1px 6px;
                 border-radius: 3px;
@@ -465,7 +469,7 @@ export class TownMapUI {
                     background: ${this.activeFilter === f ? '#FFD028' : 'transparent'};
                     color: ${this.activeFilter === f ? '#080E1D' : '#8A9BA8'};
                     font-family: 'Space Mono', monospace;
-                    font-size: 9px;
+                    font-size: 11px;
                     font-weight: ${this.activeFilter === f ? '900' : '700'};
                     padding: 3px 8px;
                     border: none;
@@ -512,7 +516,7 @@ export class TownMapUI {
             pointer-events: none;
           ">
             <span style="font-size: 11px;">🧭</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #8A9BA8;">
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #8A9BA8;">
               JOHTO & KANTO <strong style="color: #F6F8F3;">POKéGEAR</strong>
             </span>
           </div>
@@ -534,7 +538,7 @@ export class TownMapUI {
             pointer-events: none;
           ">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #48C774; box-shadow: 0 0 6px #48C774;"></span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 700; color: #48C774; letter-spacing: 0.5px;">
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: #48C774; letter-spacing: 0.5px;">
               POKéGEAR ACTIVE
             </span>
           </div>
@@ -604,5 +608,6 @@ export class TownMapUI {
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this.boundKeyHandler);
     }
+    this.focusScope.attach(card);
   }
 }

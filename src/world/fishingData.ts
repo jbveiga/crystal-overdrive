@@ -63,8 +63,8 @@ export function getFishingGroupForMap(mapId: string): string | null {
  * (128 for all standard pokecrystal groups: `50 percent + 1` = `floor(50 * 255 / 100) + 1`).
  * `biteRoll` is a random byte in `[0, 255]`.
  *
- * Note: `< chance` comparison (vs `<=`) is unverified because the original comparison
- * routine is not present in `scripts/pokecrystal_raw/`.
+ * Verified against `scripts/pokecrystal_raw/engine__events__fish.asm`:
+ * `cp [hl]` / `jr nc, .no_bite` misses when `biteRoll >= chance`, so bites hit when `biteRoll < chance`.
  */
 export function doesFishingBite(mapId: string, biteRoll: number): boolean {
   const groupName = getFishingGroupForMap(mapId);
@@ -97,8 +97,8 @@ export function resolveFishingEntry(
  * Threshold bytes (`upTo`) are exact rgbds `percent` byte values (`floor(N * 255 / 100) + offset`),
  * ending at `255` (`100 percent`).
  *
- * Note: `<= entry.upTo` comparison (vs `<`) is unverified because the original comparison
- * routine is not present in `scripts/pokecrystal_raw/`.
+ * Verified against `scripts/pokecrystal_raw/engine__events__fish.asm`:
+ * `cp [hl]` / `jr z, .ok` / `jr c, .ok` selects the first entry where `roll <= entry.upTo`.
  */
 export function pickFishingEntry(
   entries: readonly FishingEntry[],

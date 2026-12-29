@@ -105,7 +105,7 @@ export class DiplomaModalUI {
     overlay.innerHTML = `
       <div class="diploma-card" style="
         background:#fffdf2;
-        border:6px double #b08d2a;
+        border:6px double #856817;
         border-radius:6px;
         padding:24px 28px;
         max-width:420px;
@@ -119,7 +119,7 @@ export class DiplomaModalUI {
         <button id="diploma-action-btn" type="button" style="
           padding:8px 20px;
           min-height:44px;
-          background:#b08d2a;
+          background:#856817;
           color:#fffdf2;
           border:2px solid #6b4f1d;
           border-radius:4px;

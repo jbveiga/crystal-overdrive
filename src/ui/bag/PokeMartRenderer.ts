@@ -70,7 +70,7 @@ export class PokeMartRenderer {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">🔴 ${formattedName}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${mult}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${mult}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${desc}</div>
         </div>
@@ -121,13 +121,13 @@ export class PokeMartRenderer {
           <div style="flex: 1;">
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${med.icon} ${med.name}</span>
-              <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #059669; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${med.badgeLabel}</span>
+              <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #047857; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${med.badgeLabel}</span>
               <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">Owned: x${ownedCount}</span>
             </div>
             <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${med.desc}</div>
           </div>
           <button class="buy-med-btn" style="
-            background: #16A34A;
+            background: #15803D;
             color: white;
             border: 1.5px solid #22C55E;
             border-radius: 6px;
@@ -205,7 +205,7 @@ export class PokeMartRenderer {
           <div style="flex: 1;">
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">💿 ${tm.id}: ${tm.name}</span>
-              <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${tm.type.toUpperCase()}</span>
+              <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${tm.type.toUpperCase()}</span>
             </div>
             <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${tm.desc}</div>
           </div>
@@ -299,13 +299,13 @@ export class PokeMartRenderer {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">${repel.icon} ${repel.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${repel.badgeLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${repel.badgeLabel}</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">Owned: x${ownedCount}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${repel.desc}</div>
         </div>
         <button class="buy-repel-btn" style="
-          background: #16A34A;
+          background: #15803D;
           color: white;
           border: 1.5px solid #22C55E;
           border-radius: 6px;
@@ -359,13 +359,13 @@ export class PokeMartRenderer {
         <div style="flex: 1;">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span style="font-weight: 800; color: #F6F8F3; font-size: 14px;">🔴 ${item.name}</span>
-            <span style="font-family: 'Space Mono', monospace; font-size: 10px; background: #0284C7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${item.multiplierLabel}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #0369A1; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 800;">${item.multiplierLabel}</span>
             <span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #94A3B8;">Owned: x${ownedCount}</span>
           </div>
           <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.4;">${item.desc}</div>
         </div>
         <button class="buy-ball-btn" style="
-          background: #16A34A;
+          background: #15803D;
           color: white;
           border: 1.5px solid #22C55E;
           border-radius: 6px;

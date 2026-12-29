@@ -348,7 +348,7 @@ export class NamingModalUI {
             border-radius: 6px;
             font-size: clamp(11px, 2.6vw, 13px);
             font-weight: 900;
-            background: #ef4444;
+            background: #dc2626;
             color: #ffffff;
             border: 1.5px solid #fca5a5;
             box-shadow: 0 4px 0 0 #070B14;

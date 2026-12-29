@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "timestamp": 1700000000000,
+  "player": {
+    "mapId": "violet_city",
+    "x": 6,
+    "y": 3,
+    "direction": "DOWN",
+    "speedMultiplier": 2,
+    "badges": [
+      "zephyr"
+    ],
+    "money": 1234
+  },
+  "party": [
+    {
+      "uid": "cyndaquil-1798534360038-466-1",
+      "speciesId": "cyndaquil",
+      "nickname": "Cyndaquil",
+      "level": 12,
+      "types": [
+        "Fire"
+      ],
+      "baseStats": {
+        "hp": 39,
+        "attack": 52,
+        "defense": 43,
+        "spAttack": 60,
+        "spDefense": 50,
+        "speed": 65
+      },
+      "stats": {
+        "hp": 33,
+        "attack": 19,
+        "defense": 17,
+        "spAttack": 21,
+        "spDefense": 18,
+        "speed": 22
+      },
+      "currentHp": 33,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 1728,
+      "nextLevelExp": 2197,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "tackle",
+          "currentPp": 35,
+          "maxPp": 35
+        },
+        {
+          "moveId": "leer",
+          "currentPp": 30,
+          "maxPp": 30
+        },
+        {
+          "moveId": "smokescreen",
+          "currentPp": 20,
+          "maxPp": 20
+        },
+        {
+          "moveId": "ember",
+          "currentPp": 25,
+          "maxPp": 25
+        }
+      ],
+      "catchRate": 45
+    },
+    {
+      "uid": "pidgey-1798534360039-684-2",
+      "speciesId": "pidgey",
+      "nickname": "Pidgey",
+      "level": 7,
+      "types": [
+        "Normal",
+        "Flying"
+      ],
+      "baseStats": {
+        "hp": 40,
+        "attack": 45,
+        "defense": 40,
+        "spAttack": 35,
+        "spDefense": 35,
+        "speed": 56
+      },
+      "stats": {
+        "hp": 23,
+        "attack": 12,
+        "defense": 11,
+        "spAttack": 10,
+        "spDefense": 10,
+        "speed": 13
+      },
+      "currentHp": 23,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 343,
+      "nextLevelExp": 512,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "tackle",
+          "currentPp": 35,
+          "maxPp": 35
+        },
+        {
+          "moveId": "sandattack",
+          "currentPp": 15,
+          "maxPp": 15
+        }
+      ],
+      "catchRate": 255
+    }
+  ],
+  "box": [
+    {
+      "uid": "rattata-1798534360039-30-3",
+      "speciesId": "rattata",
+      "nickname": "Rattata",
+      "level": 4,
+      "types": [
+        "Normal"
+      ],
+      "baseStats": {
+        "hp": 30,
+        "attack": 56,
+        "defense": 35,
+        "spAttack": 25,
+        "spDefense": 35,
+        "speed": 72
+      },
+      "stats": {
+        "hp": 17,
+        "attack": 10,
+        "defense": 8,
+        "spAttack": 7,
+        "spDefense": 8,
+        "speed": 11
+      },
+      "currentHp": 17,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 64,
+      "nextLevelExp": 125,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "tackle",
+          "currentPp": 35,
+          "maxPp": 35
+        },
+        {
+          "moveId": "tailwhip",
+          "currentPp": 30,
+          "maxPp": 30
+        }
+      ],
+      "catchRate": 255
+    },
+    {
+      "uid": "hooh-1798534360039-614-4",
+      "speciesId": "hooh",
+      "nickname": "Ho-Oh",
+      "level": 30,
+      "types": [
+        "Fire",
+        "Flying"
+      ],
+      "baseStats": {
+        "hp": 106,
+        "attack": 130,
+        "defense": 90,
+        "spAttack": 110,
+        "spDefense": 154,
+        "speed": 90
+      },
+      "stats": {
+        "hp": 108,
+        "attack": 87,
+        "defense": 63,
+        "spAttack": 75,
+        "spDefense": 101,
+        "speed": 63
+      },
+      "currentHp": 108,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 27000,
+      "nextLevelExp": 29791,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "sacredfire",
+          "currentPp": 5,
+          "maxPp": 5
+        },
+        {
+          "moveId": "safeguard",
+          "currentPp": 25,
+          "maxPp": 25
+        },
+        {
+          "moveId": "gust",
+          "currentPp": 35,
+          "maxPp": 35
+        }
+      ],
+      "catchRate": 3
+    }
+  ],
+  "inventory": {
+    "balls": {
+      "poke-ball": 5,
+      "great-ball": 2
+    },
+    "tms": [
+      "TM01",
+      "TM31"
+    ]
+  },
+  "roamers": [],
+  "defeatedTrainers": [
+    "youngster_joey",
+    "bug_catcher_wade"
+  ]
+}

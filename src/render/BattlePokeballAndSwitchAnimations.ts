@@ -12,6 +12,7 @@ import gsap from 'gsap';
 import type { PokemonInstance, PokeballId } from '../types/game';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EffectivenessHelper } from '../battle/EffectivenessHelper';
+import { prefersReducedMotion } from './reducedMotion';
 
 export interface BattleAnimationHost {
   app: Application;
@@ -332,6 +333,19 @@ export function animateShake(
   caught: boolean
 ): Promise<void> {
   return new Promise((resolve) => {
+    if (prefersReducedMotion()) {
+      if (caught) {
+        BattleAudio.playBallEvent('CAUGHT');
+        ball.tint = 0x94a3b8;
+      } else {
+        BattleAudio.playBallEvent('BREAK');
+        host.arenaContainer.removeChild(ball);
+        host.enemyPokemonSprite.alpha = 1;
+        host.enemyPokemonSprite.scale.set(2.4, 2.4);
+      }
+      resolve();
+      return;
+    }
     const shakeDur = 0.26 / host.speedMultiplier;
     const tl = gsap.timeline({
       onComplete: () => {

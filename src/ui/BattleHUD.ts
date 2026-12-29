@@ -7,6 +7,7 @@
  * @sections L1-7: Micro-Header & Types | L8-359: Core Implementation | L360-718: Public Interface & Exports
  */
 
+import { prefersReducedMotion } from '../render/reducedMotion';
 import type { PokemonInstance, SpeedMultiplier, PokeballId, StatId, MoveData } from '../types/game';
 import { BattleAudio } from '../audio/BattleAudio';
 import { BattleLogUI } from './BattleLogUI';
@@ -436,6 +437,13 @@ export class BattleHUD {
     const card = this.rootElement.querySelector(cardSelector) as HTMLElement | null;
     if (!card) return;
 
+    if (prefersReducedMotion()) {
+      card.style.transition = 'none';
+      card.style.transform = 'translateX(0)';
+      card.style.opacity = '1';
+      return;
+    }
+
     const startOffset = isPlayer ? '100%' : '-100%';
     const durSec = (0.28 / this.speedMultiplier).toFixed(2);
     card.style.transition = 'none';
@@ -463,7 +471,11 @@ export class BattleHUD {
     const pct = Math.max(0, Math.min(100, ((currentExp - baseExp) / span) * 100));
 
     const drainSec = (0.35 / this.speedMultiplier).toFixed(2);
-    this.playerExpBar.style.transition = `width ${drainSec}s ease`;
+    if (prefersReducedMotion()) {
+      this.playerExpBar.style.transition = 'none';
+    } else {
+      this.playerExpBar.style.transition = `width ${drainSec}s ease`;
+    }
     this.playerExpBar.style.width = `${pct}%`;
     (this.rootElement.querySelector('#player-level') as HTMLElement).innerText = `Lv. ${pokemon.level}`;
   }

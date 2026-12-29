@@ -12,6 +12,7 @@ import gsap from 'gsap';
 import type { PokemonInstance, SpeedMultiplier, PokemonType, MoveCategory, PokeballId } from '../types/game';
 import { BattleAudio } from '../audio/BattleAudio';
 import { EffectivenessHelper } from '../battle/EffectivenessHelper';
+import { prefersReducedMotion } from './reducedMotion';
 import {
   animateSendOutNextPokemon as runSendOutNextPokemon,
   animateSwitchPlayerPokemon as runSwitchPlayerPokemon,
@@ -54,6 +55,12 @@ export class BattleRenderer {
   public startIdleBreathing(sprite: Sprite, baseScale: number, isPlayer: boolean): void {
     if (isPlayer && this.playerIdleTween) this.playerIdleTween.kill();
     else if (!isPlayer && this.enemyIdleTween) this.enemyIdleTween.kill();
+
+    if (prefersReducedMotion()) {
+      sprite.scale.set(baseScale, baseScale);
+      if (isPlayer) this.playerIdleTween = null; else this.enemyIdleTween = null;
+      return;
+    }
 
     const tween = gsap.to(sprite.scale, {
       x: baseScale * 1.03, y: baseScale * 0.96,
@@ -228,28 +235,10 @@ export class BattleRenderer {
         BattleAudio.playCry(enemyPokemon.speciesId);
       });
       // Crystal signature 2-frame sprite entry hop & landing compression
-      tl.to(this.enemyPokemonSprite, {
-        y: enemyPlatformY - 14,
-        scaleY: 2.6,
-        duration: 0.065 / this.speedMultiplier,
-        ease: 'power2.out',
-      });
-      tl.to(this.enemyPokemonSprite, {
-        y: enemyPlatformY,
-        scaleY: 2.4,
-        duration: 0.065 / this.speedMultiplier,
-        ease: 'power2.in',
-      });
-      tl.to(this.enemyPokemonSprite, {
-        y: enemyPlatformY - 7,
-        duration: 0.055 / this.speedMultiplier,
-        ease: 'power1.out',
-      });
-      tl.to(this.enemyPokemonSprite, {
-        y: enemyPlatformY,
-        duration: 0.055 / this.speedMultiplier,
-        ease: 'power1.in',
-      });
+      tl.to(this.enemyPokemonSprite, { y: enemyPlatformY - 14, scaleY: 2.6, duration: 0.065 / this.speedMultiplier, ease: 'power2.out' });
+      tl.to(this.enemyPokemonSprite, { y: enemyPlatformY, scaleY: 2.4, duration: 0.065 / this.speedMultiplier, ease: 'power2.in' });
+      tl.to(this.enemyPokemonSprite, { y: enemyPlatformY - 7, duration: 0.055 / this.speedMultiplier, ease: 'power1.out' });
+      tl.to(this.enemyPokemonSprite, { y: enemyPlatformY, duration: 0.055 / this.speedMultiplier, ease: 'power1.in' });
 
       if (enemyPokemon.isShiny) {
         tl.call(() => {
@@ -353,16 +342,9 @@ export class BattleRenderer {
       const endY = defender.y - 45;
 
       const colorMap: Partial<Record<PokemonType, number>> = {
-        Fire: 0xf97316,
-        Water: 0x38bdf8,
-        Electric: 0xfacc15,
-        Grass: 0x22c55e,
-        Ice: 0x67e8f9,
-        Psychic: 0xf472b6,
-        Poison: 0xa855f7,
-        Dark: 0x334155,
-        Flying: 0x93c5fd,
-        Normal: 0xf8fafc,
+        Fire: 0xf97316, Water: 0x38bdf8, Electric: 0xfacc15, Grass: 0x22c55e,
+        Ice: 0x67e8f9, Psychic: 0xf472b6, Poison: 0xa855f7, Dark: 0x334155,
+        Flying: 0x93c5fd, Normal: 0xf8fafc,
       };
       const fxColor = colorMap[moveType] ?? 0xf8fafc;
 
@@ -496,6 +478,13 @@ export class BattleRenderer {
 
     return new Promise((resolve) => {
       const sprite = targetIsPlayer ? this.playerPokemonSprite : this.enemyPokemonSprite;
+      if (prefersReducedMotion()) {
+        sprite.tint = 0xffffff;
+        sprite.alpha = 1;
+        this.arenaContainer.position.set(0, 0);
+        resolve();
+        return;
+      }
       const originX = sprite.x;
       const scaledShakeDur = spec.durationSec / this.speedMultiplier;
       const stepDur = scaledShakeDur / 4;

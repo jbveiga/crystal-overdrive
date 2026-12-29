@@ -5,6 +5,7 @@ import type { MapData, Direction, PokemonInstance } from '../../src/types/game';
 import type { FieldObstacleContext } from '../../src/types/gameContext';
 import { PokemonFactory } from '../../src/battle/PokemonFactory';
 import { OverworldHUD } from '../../src/ui/OverworldHUD';
+import { PartyManagementUI } from '../../src/ui/PartyManagementUI';
 import { GridPhysics } from '../../src/world/GridPhysics';
 import { OverworldItemManager } from '../../src/world/OverworldItemManager';
 import { MissionManager } from '../../src/world/MissionManager';
@@ -20,6 +21,7 @@ import {
   getTreeScore,
   isRareHeadbuttTree,
   resolveHeadbuttOutcome,
+  useHeadbuttFromParty,
 } from '../../src/world/interactions/HeadbuttInteractions';
 import { HEADBUTT_DATA, getHeadbuttSetForMap } from '../../src/world/headbuttData';
 import {
@@ -153,6 +155,10 @@ describe('Headbutt tree interactions (canonical pokecrystal)', () => {
     vi.useFakeTimers();
     const env = installMockDomGlobals();
     mockDoc = env.doc;
+    // PartyManagementUI writes element.dataset.slotIndex; MockElement omits dataset.
+    const baseCreate = mockDoc.createElement.bind(mockDoc);
+    mockDoc.createElement = ((tag: string) =>
+      Object.assign(baseCreate(tag), { dataset: {} })) as typeof mockDoc.createElement;
     resetDefaultContainers(mockDoc);
     hud = new OverworldHUD('overworld-hud-container', {
       onMenuToggle: () => {},
@@ -516,5 +522,149 @@ describe('Headbutt tree interactions (canonical pokecrystal)', () => {
       mockDoc.getElementById('dialogue-box')!.click();
       expect(missBattle, `${c.expectedScore} miss should not battle`).not.toHaveBeenCalled();
     }
+  });
+
+  it('uses Headbutt from the real PartyManagementUI across 6 maps (incl. rare tree, miss, and none set)', () => {
+    const cases: ReadonlyArray<{
+      mapId: string;
+      mode: 'common' | 'rare' | 'miss' | 'none';
+    }> = [
+      { mapId: 'azalea_town', mode: 'rare' },
+      { mapId: 'ilex_forest', mode: 'common' },
+      { mapId: 'route_29', mode: 'miss' },
+      { mapId: 'route_44', mode: 'common' },
+      { mapId: 'lake_of_rage', mode: 'common' },
+      { mapId: 'violet_city', mode: 'none' },
+    ];
+
+    for (const c of cases) {
+      const map = loadMapJson(c.mapId);
+      const spot = findReachableHeadbuttTree(map)!;
+      expect(spot, `${c.mapId} should have a reachable tree`).not.toBeNull();
+      const coordScore = Math.floor((spot.treeX * spot.treeY + spot.treeX + spot.treeY) / 5) % 10;
+      const trainerId =
+        c.mode === 'rare' ? coordScore % 10 : (coordScore - 1 + 10) % 10;
+      const expectedScore = getTreeScore(spot.treeX, spot.treeY, trainerId);
+      if (c.mode === 'rare') expect(expectedScore).toBe('RARE');
+      if (c.mode === 'common' || c.mode === 'miss') expect(expectedScore).toBe('GOOD');
+
+      const leadMon = PokemonFactory.create('cyndaquil', 12, ['tackle']);
+      const headbutter = PokemonFactory.create('aipom', 15, ['headbutt']);
+      headbutter.nickname = 'POMMY';
+      const egg = PokemonFactory.create('spearow', 10, ['headbutt']);
+      egg.isEgg = true;
+      const party = [leadMon, headbutter, egg];
+
+      const triggerBattle = vi.fn().mockResolvedValue(undefined);
+      const player = { x: spot.playerX, y: spot.playerY, direction: spot.direction };
+      const ctx = createFieldContext(hud, map, player, party, triggerBattle, trainerId);
+
+      const partyUI = new PartyManagementUI('modal-container', party);
+      const closeMenus = vi.fn(() => partyUI.hide());
+      partyUI.onUseHeadbutt = (user) => useHeadbuttFromParty(user, ctx, closeMenus);
+      partyUI.open();
+
+      const cards = mockDoc.getElementById('party-slot-grid')!.querySelectorAll('.party-slot-card');
+      expect(cards.length).toBe(3);
+
+      // Lead without Headbutt has no Headbutt button
+      cards[0].click();
+      expect(mockDoc.getElementById('party-slot-grid')!.querySelector('.party-action-headbutt-btn')).toBeNull();
+
+      // Egg knowing Headbutt has no Headbutt button
+      cards[2].click();
+      expect(mockDoc.getElementById('party-slot-grid')!.querySelector('.party-action-headbutt-btn')).toBeNull();
+
+      // Slot 2 (POMMY) shows Headbutt button
+      cards[1].click();
+      const headbuttBtn = mockDoc
+        .getElementById('party-slot-grid')!
+        .querySelector('.party-action-headbutt-btn') as HTMLElement | null;
+      expect(headbuttBtn, `${c.mapId} should show HEADBUTT button`).not.toBeNull();
+
+      const randSpy = vi.spyOn(Math, 'random');
+      if (c.mode === 'miss') {
+        randSpy.mockReturnValueOnce(HEADBUTT_ENCOUNTER_CHANCE[expectedScore]);
+      } else if (c.mode === 'rare') {
+        randSpy.mockReturnValueOnce(0.75).mockReturnValueOnce(0.55); // hits 80% rare roll, picks Heracross
+      } else {
+        randSpy.mockReturnValueOnce(0.05).mockReturnValueOnce(0.0);
+      }
+
+      headbuttBtn!.click();
+      expect(closeMenus).toHaveBeenCalledTimes(1);
+      expect(partyUI.isOpen()).toBe(false);
+      expect(hud.isDialogueOpen()).toBe(true);
+
+      // First page uses the SELECTED Pokémon's nickname ("POMMY"), not slot 1
+      mockDoc.getElementById('dialogue-box')!.click();
+      expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe('POMMY did a HEADBUTT!');
+
+      if (c.mode === 'miss' || c.mode === 'none') {
+        mockDoc.getElementById('dialogue-box')!.click();
+        mockDoc.getElementById('dialogue-box')!.click();
+        expect(mockDoc.getElementById('dialogue-text')!.innerText, c.mapId).toBe(
+          HEADBUTT_DIALOGUE.NOTHING
+        );
+        mockDoc.getElementById('dialogue-box')!.click();
+        expect(triggerBattle, c.mapId).not.toHaveBeenCalled();
+      } else {
+        mockDoc.getElementById('dialogue-box')!.click();
+        expect(triggerBattle, c.mapId).toHaveBeenCalledTimes(1);
+        const [wildMon] = triggerBattle.mock.calls[0];
+        const setName = getHeadbuttSetForMap(c.mapId)!;
+        const table = HEADBUTT_DATA.sets[setName];
+        if (c.mode === 'rare') {
+          expect(wildMon.speciesId).toBe('heracross');
+          expect(wildMon.level).toBe(10);
+        } else {
+          expect(
+            table.common.some((e) => e.speciesId === wildMon.speciesId && e.level === wildMon.level),
+            `${c.mapId} (${setName}) got ${wildMon.speciesId} Lv.${wildMon.level}`
+          ).toBe(true);
+        }
+      }
+      randSpy.mockRestore();
+      // Remove party modal before next iteration
+      mockDoc.getElementById('party-management-modal')?.remove();
+    }
+  });
+
+  it('refuses Headbutt from the party menu with "Can\'t use that here." when not facing a tree', () => {
+    const map = loadMapJson('azalea_town');
+    const spot = findReachableHeadbuttTree(map)!;
+    const opposite: Record<Direction, Direction> = {
+      UP: 'DOWN',
+      DOWN: 'UP',
+      LEFT: 'RIGHT',
+      RIGHT: 'LEFT',
+    };
+    const headbutter = PokemonFactory.create('aipom', 15, ['headbutt']);
+    const party = [headbutter];
+    const triggerBattle = vi.fn().mockResolvedValue(undefined);
+    const player = { x: spot.playerX, y: spot.playerY, direction: opposite[spot.direction] };
+    const ctx = createFieldContext(hud, map, player, party, triggerBattle);
+
+    const partyUI = new PartyManagementUI('modal-container', party);
+    const closeMenus = vi.fn(() => partyUI.hide());
+    partyUI.onUseHeadbutt = (user) => useHeadbuttFromParty(user, ctx, closeMenus);
+    partyUI.open();
+
+    const cards = mockDoc.getElementById('party-slot-grid')!.querySelectorAll('.party-slot-card');
+    cards[0].click();
+    const headbuttBtn = mockDoc
+      .getElementById('party-slot-grid')!
+      .querySelector('.party-action-headbutt-btn') as HTMLElement;
+    headbuttBtn.click();
+
+    expect(closeMenus).not.toHaveBeenCalled();
+    expect(partyUI.isOpen()).toBe(true);
+    expect(mockDoc.getElementById('party-prompt-banner')!.innerText).toBe(HEADBUTT_DIALOGUE.CANT_USE);
+    expect(triggerBattle).not.toHaveBeenCalled();
+  });
+
+  it('keeps lake_of_rage (5,4) solid HEADBUTT_TREE matching maps__LakeOfRage.blk', () => {
+    const map = loadMapJson('lake_of_rage');
+    expect(isHeadbuttTreeTile(map, 5, 4)).toBe(true);
   });
 });

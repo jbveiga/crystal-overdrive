@@ -498,7 +498,7 @@ export class DeptStoreElevatorUI {
         `;
         btn.innerHTML = `
           <span>${floor.shortName}</span>
-          <span style="font-size: 10px; opacity: 0.85;">${isSelected ? '◄' : ''}</span>
+          <span style="font-size: 11px; opacity: 0.85;">${isSelected ? '◄' : ''}</span>
         `;
         btn.addEventListener('click', () => {
           this.selectedIndex = idx;

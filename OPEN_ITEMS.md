@@ -1,6 +1,49 @@
 # Open items (noticed, not yet queued)
 
+## Bug-Catching Contest full flow & original parity check, 2026-12-29
+- **Done:** Added `src/world/bugContestWinners.ts` (pure data table mirroring all 10 contestants × 3 entries in `scripts/pokecrystal_raw/data__events__bug_contest_winners.asm`) and `tests/world/bugContestFullFlowAndParity.test.ts` (11 tests covering `data__wild__bug_contest_mons.asm` pool/level parity, `data__events__bug_contest_winners.asm` winner parity, all 7 weekday responses from `park_gate_officer`, grass encounter forwarding in `national_park`, specimen swap via `#btn-replace-catch`, and all 4 judge prize tiers: `sun_stone`, `everstone`, `goldberry`, `berry`).
+- **Left open (original gaps found, not changed here):**
+  - `BugContestManager.tick(...)` is never called in `src/` — the 20-minute (1200 s) contest timer does not count down during live gameplay.
+  - `BugContestManager.useBall()` is never called in `src/` — throwing a Poké Ball during an active contest does not decrement the 20 Park Balls or end the contest at 0.
+  - `gate_guard` in `route_36_national_park_gate` does not have `action: 'BUG_CONTEST_OFFICER_EVENT'` (only `park_gate_officer` in `route_35_national_park_gate` does). In original `maps__Route36NationalParkGate.asm`, both gates host the contest officer on Tuesday/Thursday/Saturday.
+  - `DEFAULT_NPC_CONTEST_RECORDS` (5 entries, scores 142–236) and `calculateJudgeScore` (`base + level*4 + ivTotal + round(hp/maxHp*100)`) differ from original `data__events__bug_contest_winners.asm` (10 contestants × 3 entries, scores 226–368) and `ContestScore` (`maxHP*4 + atk + def + spe + spa + spd + dvBonus + floor(hp/8) + heldItem?1:0`). Existing tests (`tests/BugContestTournaments.test.ts`, `tests/Route35NationalParkRoute36.test.ts`) pin the current 5-entry leaderboard and custom score formula, so they were left unchanged.
+  - No live browser run was executed in this session (servers are disallowed).
+
+## Old save fixtures, 2026-12-29
+- Done: `tests/core/oldSaveFixtures.test.ts` loads three older save shapes (original slice, profile era, 14-box storage era) from `tests/fixtures/saves/`; all load cleanly.
+- [ ] Fixtures are rebuilt from the `SaveData` interface in git history, not from real exported player saves; later fields (dayCare, kurtCraftingOrder, bugContestRecords, pokerusDay, digWarp) are simply absent in them.
+- [ ] Saves in the IndexedDB store (not localStorage) are not covered: the test environment has no IndexedDB.
+
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
+
+## Accessibility floor follow-ups (contrast & reduced motion), 2026-12-29
+- **Done:** Fixed all 150 `font-size < 11px` declarations in `src/ui/` (bumped to `11px`), all 34 explicit text/background WCAG `< 4.5:1` pairs across 17 UI files, and added shared `src/render/reducedMotion.ts` (`prefersReducedMotion()`) wired into `BattleRenderer.ts` (`startIdleBreathing`, `animateDamage`), `BattlePokeballAndSwitchAnimations.ts` (`animateShake`), `OverworldParticleAndVfxPool.ts` (`playFlashEffect`, `showEmotionBubble`, `playDoorwayFade`), `HealMachineEffect.ts`, and `BattleHUD.ts` (`slideInHealthCard`, `updateExp`). Added `tests/ui/accessibilityFloor.test.ts`.
+- **Left open:**
+  - Dynamically interpolated template-literal color pairs (`background: ${...}`) and inherited foreground-on-ancestor-background contrast pairs (e.g. `#64748b` on `#0f172a` without an explicit `background` on the same rule) were not exhaustively evaluated in the static CSS parser; audit via real computed browser styles across every screen (including `DisplayThemeManager` palette modes: `VIBRANT`, `POCKET`, `DMG`, `NIGHT`).
+  - `BattleHUD.ts` HP bar inline transitions (lines ~345, ~551) remain guarded by CSS `@media (prefers-reduced-motion: reduce)` rather than JS `if (prefersReducedMotion())` because `tests/ui/reducedMotionWidthTransitions.test.ts` asserts the 3 dynamic `width ${drainSec}s ease` assignments.
+  - Other secondary GSAP animations in `BattleRenderer.ts` (attack lunge, particles, stat arrows) and `BattlePokeballAndSwitchAnimations.ts` (throw arc, switch burst, faint) still run at normal speed under reduced motion; consider snapping them to end states in a follow-up.
+
+## Kanto part 2 + Mt. Silver + Red playthrough (PASS through Red), 2026-12-29
+- **Done (playthrough scripts only, no game code):**
+  - `scripts/playthrough-kanto-part2.cjs`: fixed `Kanto 2: Viridian Gym (Blue)` to Surf from Cinnabar Island's reachable west shore `(4, 10..11)` facing `LEFT` (instead of the walled-off north shore `(14..17, 6)`), step onto land at Pallet Town `y=13` before turning water walkability off, and save `after-cinnabar.save.json`.
+  - `scripts/playthrough-mt-silver.cjs` (new): added `Mt. Silver: Route 28` (`after-route-28.save.json`), `Mt. Silver: caves to summit` (`after-silver-cave.save.json`), and `Mt. Silver: defeat Red` (Lv. 100 checkpoint, `after-red.save.json`).
+  - `scripts/playthrough-clair-to-red.cjs` and `scripts/browser-playthrough.cjs`: wired `runMtSilverAndRedStages` and added resume prefixes for `after-cinnabar`, `after-route-28`, `after-silver-cave`, and `after-red`.
+- **Live browser run (`node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-kanto-part1.save.json`, 633.0 s, zero page errors, every stage < 120 s):**
+  - **PASS** `Kanto 2: ensure Power Plant generator is restored` (0.0 s)
+  - **PASS** `Kanto 2: Lavender Radio Tower EXPN Card` (58.1 s)
+  - **PASS** `Kanto 2: wake and defeat Snorlax with the Poké Flute channel` (47.0 s)
+  - **PASS** `Kanto 2: Pewter Gym (Brock)` (57.7 s)
+  - **PASS** `Kanto 2: return to Vermilion City (via Diglett's Cave)` (24.2 s)
+  - **PASS** `Kanto 2: reach Fuchsia City (Routes 11-15)` (118.8 s)
+  - **PASS** `Kanto 2: Fuchsia Gym (Janine)` (39.0 s)
+  - **PASS** `Kanto 2: Route 19/20 Surf to Seafoam Gym (Blaine)` (53.1 s)
+  - **PASS** `Kanto 2: Cinnabar Island (meet Blue)` (21.6 s)
+  - **PASS** `Kanto 2: Viridian Gym (Blue)` (66.9 s)
+  - **PASS** `Kanto 2: Oak permit for Mt. Silver (all 16 badges)` (27.3 s)
+  - **PASS** `Mt. Silver: Route 28` (37.8 s)
+  - **PASS** `Mt. Silver: caves to summit` (31.4 s)
+  - **PASS** `Mt. Silver: defeat Red` (42.6 s)
+- **Note:** `Kanto 2: reach Fuchsia City (Routes 11-15)` passed at 118.8 s (close to the 120 s limit). No game bugs were encountered.
 
 ## Kanto part 1 playthrough (Saffron pad-graph exit, Vermilion split, Erika PASS), 2026-12-29
 - **Done (playthrough scripts only, no game code):**
@@ -20,7 +63,7 @@
   - **PASS** `Saffron Gym: warp pads and Sabrina` (61.3 s)
   - **PASS** `Celadon Gym: Erika` (67.6 s)
   - **STOP** `Cerulean: Power Plant manager` at `route_9 (55,4)` facing `UP` (`stuck trying to step UP on route_9 from (55,4) toward route_9 -> route_10_north`). `goToPowerPlant()` did not assert that Surf actually started on `(55,4)` facing `RIGHT` into water `(56,4)` before calling `setWaterWalkable(['route_9', 'route_10_north'], true, saved)`.
-- **Still open:** Fix Surf initiation at `route_9 (55,4)` facing `RIGHT` (and assert movement onto `(56,4)` before enabling water walkability), then verify the three Cerulean stages and `Cerulean Gym: Misty` live (`< 120 s` each).
+- **Still open:** Verify `scripts/playthrough-kanto-part1.cjs` line 483 (`startSurfFrom('route_9', 55, 4, 'RIGHT', 'route_9 river')` — `(55,4)` is walkable land `col=0` facing water `(56,4)` `col=3`, so this is a script-only issue, not a game bug) and re-run the three Cerulean stages + `Cerulean Gym: Misty` live (`< 120 s` each). *(Kanto part 2 + Mt. Silver + Red already passed end-to-end in 633.0 s on 2026-12-29.)*
 
 ## Vermilion City extra Cut tree `(10,20)` removed, 2026-12-28
 - **Done:** Removed `vermilion_city_cut_tree` NPC (`kantoVermilionNpcs.ts`), `VERMILION_CUT_TREE` action (`GridPhysics.ts` and `VermilionGymInteractions.ts` registration), `vermilion_cut_tree_cleared` collision override (`OverworldWarpAndMapTransitionController.ts`), story visibility line (`npcStoryVisibility.ts`), `(10,20)` branch in `FieldCutRockAndWaterDispatcher.ts`, and extra `cutTree('vermilion_city', 10, 20)` in `scripts/playthrough-kanto-part1.cjs`. Updated the 3 allowed tests (`vermilionGymAndSurge.test.ts`, `playthroughHallOfFameToRed.test.ts`, `sevenPillarsAuditFixes.test.ts`) and added `tests/world/vermilionNoExtraCutTree.test.ts`.
@@ -45,8 +88,9 @@
 - **Existing tests whose setup needed `EVENT_FAST_SHIP_FIRST_TIME` (they rested on the first trip, which the original does not allow to arrive):** `fieldRestCallbackWiring.test.ts` voyageCases `initialFlags`; `ssAquaAndVermilion.test.ts` test 5 (one added line). Assertions unchanged.
 - **Still open:** our bed/arrival texts differ from the original ("A comfy bed! Time to sleep…", "Ah, refreshed and restored!", "FAST SHIP S.S.AQUA has arrived in VERMILION CITY."); existing tests pin ours. Live run of `--resume after-hall-of-fame.save.json` through Kanto part 1 not done.
 
-## BLOCKER (stale, see above) — S.S. Aqua cabin bed drops `onComplete` callback (Kanto part 1 Stage 2), 2026-12-28
-- **Real game bug (NOT modified here — script-only task):**
+## ~~BLOCKER~~ [FIXED] — S.S. Aqua cabin bed drops `onComplete` callback (Kanto part 1 Stage 2), 2026-12-28
+- **Resolved (PR #178 / `src/main.ts:502` + `tests/world/fieldRestCallbackWiring.test.ts`):** `src/main.ts:502` now forwards `(cb) => overworldHUD.playFieldRestAnimation(cb)` (matching `src/main.ts:526`). `Kanto part 1` Stage 2 **PASS**ed live on 2026-12-29 (67.3 s, zero page errors). Original report below kept for history:
+- ~~Real game bug (NOT modified here — script-only task):~~
   - **Map / tile:** `fast_ship_cabins_sw_ssw_nw`, player at `(6,1)` facing `RIGHT` into cabin bed bgEvent `(7,1)` (`action: 'FAST_SHIP_CABIN_REST'`).
   - **Root cause:** `src/main.ts:502` defines the field-dispatcher context with:
     `playFieldRestAnimation: () => overworldHUD.playFieldRestAnimation(),`
@@ -103,7 +147,7 @@
   - `tests/world/whirlIslandsCaverns.test.ts`: switched the whirlpool clear test from cave door `(12,17)` to real NW whirlpool `(22,12)`.
   - `tests/world/whirlpoolsMatchOriginal.test.ts`: updated cave door collision assertions for `(12,17)` and `(36,19)` from `1` to `0` (walkable `CAVE` warps, matching all 25 `jt_46_47_56_57` cave doors across the dataset).
 
-## BLOCKER — Browser playthrough (Pryce → Clair, Dragon's Den B1F `sideWalls` softlock), 2026-12-28
+## Resolved (not a game bug) — Browser playthrough (Pryce → Clair, Dragon's Den B1F `sideWalls` / whirlpool `(10,20)`), 2026-12-28
 - **Done (scripts only, no game code):** added `scripts/playthrough-pryce-to-clair.cjs` and wired it into `scripts/browser-playthrough.cjs` (including `--resume` from `after-pryce.save.json`). Stages 55–61 all pass with zero page errors:
   - Stage 55 (`Goldenrod City: return from Mahogany via Mt. Mortar and Ecruteak`): PASS (90.0 s in resume run from `after-pryce.save.json`).
   - Stage 56 (`Radio Tower infiltration: disguise, bluff 1F guard, beat Rival on 2F and Petrel on 5F`): PASS (51.6 s).
@@ -112,7 +156,7 @@
   - Stage 59 (`Route 44 and Ice Path 1F: return east, cross Route 44 and collect HM07 Waterfall`): PASS (97.1 s).
   - Stage 60 (`Ice Path: descend all floors with boulders and exit to Blackthorn City`): PASS (29.1 s).
   - Stage 61 (`Blackthorn Gym: push 2F boulders to lay lava bridges and defeat Clair`): PASS (80.4 s; pushes boulders `6 -> 3 -> 5 -> 1` in the original order, dropping boulders 3 and 1 into their holes to bridge 1F).
-- **Stopped at Stage 62 (`Dragon's Den and Shrine: Surf to the Elder, earn the Rising Badge and TM24`) — REAL GAME BUG:**
+- **Stopped at Stage 62 (`Dragon's Den and Shrine: Surf to the Elder, earn the Rising Badge and TM24`) — NOT A GAME BUG (script missed HM06 Whirlpool):**
   - **Map:** `dragons_den_b1f` (`public/assets/data/maps/dragons_den_b1f.json`).
   - **Where:** `pos=(22,8)` surfing south in `dragons_den_b1f` after entering from `dragons_den_1f` (`(20,3)`).
   - **Tiles:** The `jt_2c_2c_3c_3c` tiles carrying `sideWalls = 1` (UP blocked): `(35,26)`, `(27,30)`–`(33,30)`, `(17,32)`–`(25,32)`, `(8,28)`, `(10,30)`.
@@ -355,7 +399,7 @@
   - (Resolved) `tests/world/strengthMechanicAuthentic.test.ts` assumed boulder and player move together in 0.24 s. The original (`MovementFunction_Strength` slow step vector, `.CheckStrengthBoulder` `.no_bump`) slides 16 frames while the player holds still, so 3 timing spots were updated to match.
   - **Live browser screenshot sequence:** Not captured in this run (implementer is prohibited from starting servers).
 
-## Live browser playthrough with workarounds (Stage 22 Hive Badge reached; Stage 23 game blocker found), 2026-12-27
+## Live browser playthrough with workarounds (Stage 22 Hive Badge reached; Stage 23 lock FIXED), 2026-12-27
 - Added playthrough-only workarounds strictly in `scripts/` (zero shipped game code changes):
   - `scripts/playthrough-workarounds.cjs`: save-write party/level boost via the real Start Menu `SAVE` → `#confirm-save-yes-btn` flow followed by `localStorage` (`crystal-overdrive-save`) mutation + reload + real `CONTINUE` keypresses; per-badge `CHECKPOINT_LEVELS` (`post_starter` Lv.20, `zephyr_badge` Lv.25, `hive_badge` Lv.32, `plain_badge` Lv.38, up to `red` Lv.100); `isWildBattle(dbg)` detection so wild encounters use the real RUN command (`r`). Base stats for Cyndaquil/Quilava/Typhlosion verified against `scripts/pokecrystal_raw/data__pokemon__base_stats__{cyndaquil,quilava,typhlosion}.asm`.
   - Fixed `scripts/playthrough-diagnostics.cjs`: `findPath()` now enforces `map.sideWalls` (`isStepWalled` matching `GridPhysics.isStepWalled`, fixing the `union_cave_1f` `(16,3)→(16,4)` cliff block) and never walks onto occupied NPC tiles in `blockedSet` (fixing the `slowpoke_well_b1f` `(6,3)→(6,2)` Slowpoke block).
@@ -363,7 +407,7 @@
   - Added `tests/world/playthroughWorkarounds.test.ts` (8 tests, all passing).
 - **Live Chrome playthrough results (5 runs, `vite preview` + headless Chrome, 0 page errors):**
   - **Furthest stage passed:** **Stage 22 (`Hive Badge: enter Azalea Gym and defeat Bugsy`, 33.1 s)** — screenshots `01-title.png` through `22-hive-badge.png` (including `17-zephyr-badge.png`, `21-slowpoke-well-cleared.png`, `22-hive-badge.png`).
-  - **Real game bug found (blocker for Stage 23+):** On `azalea_town` at `(4,11)` (`fail-23.png`), **defeating Rival 2 (Silver) permanently cutscene-locks the player** (`gameState=OVERWORLD`, `map=azalea_town`, `pos=(4,11)`, `dir=LEFT`, `isAnyModalOpen=false`, `isCutsceneLocked=true`, `battle.active=false`). Both `azalea_rival_defeated` and `EVENT_BEAT_RIVAL_IN_AZALEA` are already set, yet `azalea_rival_cutscene` remains stuck at `(3,11)`. Suspect in `src/world/StoryCutscenes.ts:218-231`: `exitSteps: ['LEFT', 'LEFT', 'LEFT']` hits `ilex_forest_azalea_gate` at `(2,11)` / never invokes `onComplete` to call `setCutsceneLocked(false)`.
+  - **Stage 23+ Azalea Rival 2 cutscene lock — FIXED (`src/world/ScriptedWalk.ts:297-318`, `tests/world/cherrygroveRivalRealtime.test.ts`):** Previously on `azalea_town` at `(4,11)` (`fail-23.png`), defeating Rival 2 (Silver) permanently cutscene-locked the player (`isCutsceneLocked=true`) because `ScriptedWalk.walkPath`'s real-time branch did not invoke `onComplete(false)` when `exitSteps: ['LEFT', 'LEFT', 'LEFT']` hit a solid tile at `x=1`. `ScriptedWalk.walkPath` now always invokes `onComplete?.(false)` on early returns and blocked steps, so `cleanupAzaleaRival()` and `ctx.setCutsceneLocked(false)` always run. *(Non-blocking cosmetic note: `exitSteps` still stops short at `x=2` if triggered from `x=2` or `x=3`.)*
   - **Visual note (`fail-23.png`):** Bright pink/red patterned strip appears at the `ilex_forest_azalea_gate` doorway area `(2,10)`–`(2,11)` in `azalea_town`; verify against original gate tiles.
 - **Still open:**
   - Fix the `azalea_town` Rival 2 post-battle cutscene lock in `src/world/StoryCutscenes.ts` (deliberately untouched here per script-only mandate).
@@ -538,7 +582,7 @@
 > Of the 16 lines marked BLOCKER on 2026-12-25, **6 are fixed** (removed) and **10 are open but do not stop a player** (kept below). **Blockers left: 0.** Evidence: "Blocker re-check, task 240" in [`docs/open-items-triage.md`](docs/open-items-triage.md).
 
 - [ ] *(Mission log flags audit, 2026-12-24)* Older saves cannot be backfilled for `dark_cave_cleared` (FLASH resets on leaving the cave) or `kurt_crafted_ball` (a collected order leaves no record): use FLASH in Dark Cave / collect another order. A first place in the contest is only recovered from the flag or the saved top-10 records.
-- [ ] *(Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24)* `whirl_island_b1f` is missing the original Strength boulder at `(23,26)` (`maps__WhirlIslandB1F.asm:68`); it sits in the same corridor, so adding it needs a reachability check with Strength.
+- [x] *(Added 2026-12-28 in `src/world/npcs/seaRoutesNpcs.ts:315-323`)* *(Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24)* `whirl_island_b1f` Strength boulder at `(23,26)` (`maps__WhirlIslandB1F.asm:68`) has been added using `STRENGTH_BOULDER`. Follow-up test exceptions remain for `badgeStageWarpReachability.test.ts`, `originalMapEventsBaseline.json`, and `whirlSageCorridor.test.ts` (see "Strength boulders, 2026-12-26").
 - [ ] *(Johto map events pass 3, 2026-12-23)* `fast_ship_1f_sailor_0` is kept at `(24, 2)` (original `FastShip1F.asm:310` has `(25, 2)`) because our engine does not yet run `FastShip1FEnterShipScript` to move the sailor aside on boarding; placing him at `(25, 2)` would softlock the player at warp `(25, 1)` (asserted by `tests/world/ssAquaAndVermilion.test.ts`).
 - [ ] *(Start menu & BUG button layout, 2026-12-19)* Modals mounted outside `#modal-container` inside `#overworld-hud-container` (`z-index: 10` stacking context, below `#github-report-issue-btn`'s `z-index: 50`) are not covered by the `#modal-container:has(...) ~ #github-report-issue-btn` CSS rule: `#rival-naming-modal` (`NamingModalUI.ts`, `z-index: 1000` trapped in `z-index: 10`), `#pokegear-modal` (`OverworldHUDTemplate.ts`), and `#starter-choice-modal` / `#pokecenter-heal-overlay` / `#field-rest-overlay` / `#pokemon-trade-overlay` (`OverworldCutsceneAndPokegearModals.ts`). (`#kyle-trade-confirm-modal` at `z-index: 95` on `document.body` and `#github-report-modal-card` at `z-index: 99` on `#ui-overlay` already paint above the button.)
 - [ ] *(Bag item visibility, 2026-12-23)* A save made inside a cave before task 090 has no remembered entrance, so the rope is refused until a cave or dungeon is entered again.
@@ -1427,7 +1471,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] The PokéCom Center nurse wording (`PokeComNursePokerusText`) is unreachable in the original English game (`engine/events/std_scripts.asm`: `; EVENT_WELCOMED_TO_POKECOM_CENTER is never set`, and line 107 clears it before line 152 checks it). Left unbuilt to match the original.
 
 ## Cianwood & Blackthorn Gym Boulders (2026-12-24)
-- [ ] `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushing and save-load unstuck check inside Cianwood Gym remain to be completed and verified. (Blackthorn Gym 2F boulder push & StoneTable puzzle fixed and verified 2026-12-25.)
+- [x] *(Fixed in task 205/231; verified in `tests/world/playthroughMortyToClair.test.ts` and `docs/open-items-triage.md` Blocker re-check #14.)* `tests/world/playthroughMortyToClair.test.ts` Cianwood Gym boulder replay previously failed at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocked the corridor.
 - [ ] `ARCHITECTURE.md` test counts and live browser check of both gyms have not been performed.
 
 ## Lucky Number and Trainer House, 2026-12-24
@@ -1445,13 +1489,13 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser check of the moved boot wiring has not been performed.
 
 ## Playthrough check: Blackthorn to the Hall of Fame, 2026-12-24
-- [ ] Missing gate: the Underground switches open nothing; the walk to the warehouse never needs one. The original opens and shuts doors with them (`changeblock`s in `maps__GoldenrodUndergroundSwitchRoomEntrances.asm`).
-- [ ] Missing gate: Tohjo Falls is crossed with SURF alone; the original needs WATERFALL (HM07 and the RISINGBADGE). HM07 can be obtained but the route never asks for it.
+- [x] *(Fixed in task 227; `src/world/undergroundSwitchDoors.ts`, `tests/world/goldenrodSignsAndUnderground.test.ts`, `docs/open-items-triage.md` Blocker re-check #15.)* Missing gate: the Underground switches now open and shut doors matching `maps__GoldenrodUndergroundSwitchRoomEntrances.asm`.
+- [x] *(Fixed in task 227; `tests/world/route27AndTohjoFalls.test.ts`, `tests/world/playthroughBlackthornToHallOfFame.test.ts`, `docs/open-items-triage.md` Blocker re-check #16.)* Missing gate: Tohjo Falls now requires HM07 Waterfall and the Rising Badge.
 - [ ] The test harness files item balls differently from the game (`hm_waterfall` becomes `HM_WATERFALL`); the new replay uses the game's own function, the older replays do not.
 - [ ] The new replay seeds the end state of the Morty-to-Clair replay (same beaten trainers; no visit markers, trap flags, items or balls) instead of running it, forces battle wins, and has not been played in a live browser.
 
 ## Browser playthrough from New Game, 2026-12-25 (scripts/browser-playthrough.cjs)
-- [ ] Playthrough stops at "New Bark Town: leave the house by the front door" (screenshot `fail-6.png` in test-results/playthrough). Cause: the script's hard-coded walking (key-hold durations) does not reach the front door mat; no dead end seen in the game. Script weakness; fix by walking from map data or by a step-until-label loop.
+- [x] *(Superseded by live browser playthroughs passing Stages 1–71, Kanto part 2, Mt. Silver, and Red.)* Playthrough previously stopped at "New Bark Town: leave the house by the front door" (`fail-6.png`) due to hard-coded key-hold durations in the script; no dead end in the game.
 - [ ] Stages not yet scripted: Professor Elm's lab and the starter, Cherrygrove City, Violet City and the first badge, the Elite Four and Red. Nothing has been driven past the house exit yet.
 - [ ] The location label check reads the overworld HUD text; the house stage passed with it, the town stage did not reach it.
 
@@ -1538,7 +1582,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Live playthrough Jasmine to Pryce (task 352), 2026-12-28
 - Added `scripts/playthrough-jasmine-to-pryce.cjs` (stages 43-53) and wired it into `scripts/browser-playthrough.cjs` (`--resume after-jasmine*.save.json` skips the earlier stages; the run writes `after-pryce.save.json` only when every stage passes). Intermediate saves `after-jasmine-wip-*.save.json` are written inside the stages for quick resumes.
 - Passing on resume runs (each stage well under 120 s): Ecruteak, Route 42 (Mt. Mortar land crossing: Route 42 (10,5), Mortar outside (11,21), inside (29,47), outside (37,33), Route 42 east), Mahogany Town, Route 43 (grass maze; the Rocket toll gatehouse is walled off in the walker), Lake of Rage (Surf, Red Gyarados, Red Scale, Lance), Mahogany Mart staircase, Hideout B1F (security terminal), B3F password grunts.
-- [ ] **Stopped at "Rocket Hideout B3F: open the office door, beat Petrel":** the walker got stuck on B3F at (16,2) stepping RIGHT toward (17,2) on the way to the B3F (27,2) stairs. The map JSON says (17,2) is walkable (0), so either an NPC or collision in the game differs from the JSON (possible game bug, not yet checked in the browser). Not changed.
+- [x] *(Not a game bug; fixed in `scripts/browser-playthrough.cjs` and passed in live Jasmine → Pryce run.)* Previously stopped at "Rocket Hideout B3F: open the office door, beat Petrel" at `(16,2)` stepping RIGHT toward `(17,2)`. Verified against `public/assets/data/maps/team_rocket_base_b3f.json` (`col=0`) and `public/assets/data/overworld_items.json` (`team_rocket_base_b3f_17_2_ice_heal`, Ice Heal item ball at `(17,2)`, matching `maps__TeamRocketBaseB3F.asm`): the walker was blocked by the uncollected item ball and now routes around uncollected item balls.
 - [ ] Not reached (written, never run): office keypad, Petrel, Murkrow, B2F transmitter door, Ariana, three Electrodes with HM06, then Pryce and the Glacier Badge (the Pryce stage is not written yet).
 - [ ] No from-scratch run (about 25 minutes) was made; only resume runs.
 - Playthrough-only workarounds: `teachFieldMove` re-registered at stage 43 so checkpoint boosts keep Surf and Strength after `--resume`; walker-side copy of the lake grid with water walkable while surfing; walker-side walls on the Route 43 gatehouse doors; walker-side opening of the office and transmitter door tiles after the game's own flag is set.
@@ -1547,20 +1591,24 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Live playthrough Clair to Red (task 357), 2026-12-28
 - Stage 62 (Dragon's Den and Shrine) now passes live on `--resume after-pryce-wip-clair.save.json`: the Rising Badge and TM24 are in the save and `after-clair.save.json` is written. Cause of the earlier stop: in classic mode the game requires a party Pokémon that knows Whirlpool (`ModernHMFieldChecks.checkWhirlpool`, "A POKéMON in your party must know WHIRLPOOL"); the script now teaches it with `teachFieldMove` (replaces Return) before the stage. Not a game bug.
 - Added `scripts/playthrough-clair-to-red.cjs` (stages 63-67: Dragon's Den back to Blackthorn, Route 45/46/29, Surf over Route 27, Route 26, Victory Road Gate and Silver, Elite Four, Lance, Hall of Fame; `runKantoToRedStages` is only a stub that stops with the missing Kanto badges) and `scripts/playthrough-nav.cjs` (shared hop/follow/useTile helpers). `browser-playthrough.cjs` resumes from `after-clair*` / `after-league*` saves.
-- [ ] **Stopped at stage 63 on Route 46:** the player arrives from Route 45 at (18,6) and the walker finds no path to the Route 29 connection (blocked NPCs listed: 12,19 4,14 2,13 1,15 7,5 8,6). Not yet checked whether this is a ledge the walker does not hop, a trainer sight-line, or real map data; check `route_46.json` against `maps__Route46.asm` first. The Dragon's Den return (Surf from (14,31) past Clair at (14,30), ladder (5,13), exit (3,5)) and Blackthorn to Route 45 do pass.
+- [x] *(Not a game bug; fixed in `scripts/playthrough-clair-to-red.cjs`.)* Previously stopped at stage 63 on Route 46: `route_46.json` matches `scripts/pokecrystal_raw/maps__Route46.blk` (south edge is solid trees; exit is gate warps `(7,33)`/`(8,33)` to `route_29_route_46_gate`). Stage 63 now hops through `route_29_route_46_gate`.
 - [ ] Stages 64-67 (Surf New Bark Town to Route 27, Victory Road, Elite Four, Lance, Hall of Fame) are written but never run; warp coordinates come from the map JSONs, not from a live run.
 - [ ] Kanto (eight badges in an allowed order, Oak's permit, Mt. Silver, Red) is not automated; the headless `tests/world/playthroughClairToRed.test.ts` already holds a route to follow.
 - [ ] No from-scratch run was made.
 
 ## Kanto playthrough part 1 (2026-12-28)
-- [ ] `scripts/playthrough-kanto-part1.cjs` is written (S.S. Aqua, Vermilion Gym + trash cans, Saffron pads + Sabrina, Celadon Erika, Cerulean Power Plant / Machine Part / Misty) and wired into `runKantoToRedStages`, but only its first stage has run. Run with `--resume after-hall-of-fame.save.json` it stops at stage 1: the save rests in Lance's Room (5,23) and the door says "The door is sealed shut! You cannot turn back until the trial is complete!" after the Hall of Fame is done. `EliteFourAndChampionInteractions.ts` (~line 350) is meant to send the player home to New Bark Town after the induction, but a save written by the playthrough, and reloaded by a checkpoint, lands in Lance's room with no way out. Likely game bug (sealed-door check should not apply once `hall_of_fame_inducted` is set, or the home warp is lost on reload). Decide whether to fix the game or give the script a checkpoint that moves the player to New Bark Town.
+- [x] *(Fixed in `EliteFourAndChampionInteractions.ts`, `OverworldWarpProgressionGuards.ts:203`, `SaveStateReconciler.ts`, and `tests/world/indigoPlateauEliteFour.test.ts`; Kanto part 1 passed live on 2026-12-29.)* `scripts/playthrough-kanto-part1.cjs` previously stopped in Lance's Room after Hall of Fame because the save rested in `lances_room` and the sealed-door guard checked `!hall_of_fame_inducted` improperly; saves now happen after warping to `new_bark_town (13,6)`, south doors unlock when `hall_of_fame_inducted` is set, and Continue from any of the 6 E4/HoF maps lands in New Bark Town.
 - [ ] The original has Prof. Elm hand over the S.S. TICKET in his lab after the Hall of Fame (`maps__ElmsLab.asm`, `EVENT_GOT_SS_TICKET_FROM_ELM`); this game gives it at Lance. No Elm ticket scene exists.
 - [ ] The S.S. Aqua only sails from Olivine on Mon/Fri (game rule, real clock): the ship stage fails with a clear message on other days.
 
 - Kanto playthrough (part 1/2): the S.S. Aqua 1F stage was fixed in the walker only and has NOT been re-run in a browser (the implementer may not start servers). Re-run `--resume test-results/playthrough/after-hall-of-fame.save.json` and fix part 1 and part 2 stage by stage; per-stage timings are still unknown.
 
 
-- [ ] Kanto part 2 playthrough stops at "Lavender Radio Tower EXPN Card": the Route 9 Cut tree (5,8) is now cut for real and passed, but the Rock Tunnel door on Route 9 (48,15) has no on-foot or Surf path from (5,8) in `public/assets/data/maps/route_9.json` (BFS with the game's wall rules, also with water walkable). `route_10_north` top pocket (x4-14, rows 0-3) is sealed from Route 10 South by the UP_WALL row 4. Check against `maps__Route9.blk` / `maps__Route10North.blk` and the original wall rules (`home/map.asm` `.Down`) how the original player reaches the door (the door pocket x43-48 rows 11-15 joins the bottom strip rows 16-17 only), then fix the data with a test or the walker.
+- [x] *(Not a game bug; route matches original Pokémon Crystal `scripts/pokecrystal_raw/maps__Route9.asm:210` and `maps__Route10North.blk`.)* Kanto part 2 playthrough previously stopped at "Lavender Radio Tower EXPN Card" looking for an on-foot path to the Rock Tunnel door `route_9 (48,15)`. In the original game too, `route_9 (48,15)` is reached via `route_9` → Surf `(55,4)` → `route_10_north`, not across Route 9 on foot. Verified by live Kanto part 2 PASS (Lavender Radio Tower EXPN Card passed in 58.1 s, 2026-12-29).
 
 - Violet City south gate: attendants at (14,33),(15,33) block Route 32 until `route32_attendant_cleared`; not in the original VioletCity object list. Documented in `badgeStageWarpReachability.test.ts` as a story gate (opens at stage 1); decide whether to keep.
+
+## Modal keyboard floor (focus in, Escape, focus back), 2026-12-29
+- Done: `DialogFocusScope` in `src/ui/dialogFocus.ts`; Mission Log, Pokégear map, Day-Care and Kurt forge now move focus in, trap Tab and return focus to the opener. `tests/ui/modalEscapeAndFocusReturn.test.ts` covers Party, Bag, 4 Marts, PC, Mission Log, Pokégear map, Day-Care, Kurt.
+- [ ] Not yet checked for focus-in / Escape / focus-return in this style: Pokédex, Trainer Card, Save, Settings, Naming, Move Replacement, Radio Tower quiz, Dept. Store elevator, Slot Machine, Card Flip, Unown words, Diploma, Ruins puzzle, Bug Contest swap, battle bag/party/move menus, evolution, dialogue box. Several have role/name/trap tests only (`modalDialogRolesBatch1-4`).
 - [x] Checked 2026-12-28 (orchestrator): Saffron City's map-edge connections to Routes 5/6/7/8 match the original (`data/maps/attributes.asm`: Route6 north SaffronCity -5, SaffronCity south Route6 5, etc.; the `maps__*.asm` files never hold connections). Saffron's own walls stop the player at those edges, so the way in is the gate buildings; the playthrough now uses them. No change needed.

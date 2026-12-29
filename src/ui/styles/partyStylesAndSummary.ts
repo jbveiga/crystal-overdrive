@@ -109,7 +109,7 @@ export function renderPartyMemberSummaryHtml(
   const typeBadgesHtml = (pkmn.types || [])
     .map((t) => {
       const col = TYPE_COLORS[t] || { bg: '#8A9BA8', text: '#0D1322' };
-      return `<span style="background: ${col.bg}; color: ${col.text}; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; box-shadow: 0 2px 0 0 #070B14;">${t.toUpperCase()}</span>`;
+      return `<span style="background: ${col.bg}; color: ${col.text}; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px; box-shadow: 0 2px 0 0 #070B14;">${t.toUpperCase()}</span>`;
     })
     .join('');
 
@@ -165,7 +165,7 @@ export function renderPartyMemberSummaryHtml(
         <strong style="color: #DDE2F7;">ITEM:</strong> <span class="summary-held-item" style="color: ${pkmn.heldItem ? '#FFD028' : '#94A3B8'};">${pkmn.heldItem ? formatBagItemName(pkmn.heldItem).toUpperCase() : 'NONE'}</span>
       </div>
       <div>
-        <div style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 10px; color: #38BDF8; font-weight: 700; margin-bottom: 3px;">
+        <div style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 11px; color: #38BDF8; font-weight: 700; margin-bottom: 3px;">
           <span>EXP. POINTS: ${currentExp}</span>
           <span>NEXT LV: ${Math.max(0, nextExp - currentExp)} EXP</span>
         </div>
@@ -208,12 +208,12 @@ export function renderPartyMemberSummaryHtml(
   for (const s of statRows) {
     const barPct = Math.min(100, Math.round((s.base / 130) * 100));
     statsHtml += `
-      <div style="display: flex; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 11px;">
         <span style="width: 62px; font-weight: 700; color: #94A3B8;">${s.label}</span>
         <div style="flex: 1; height: 6px; background: #080E1D; border-radius: 3px; overflow: hidden; border: 1px solid #22324F;">
           <div style="width: ${barPct}%; height: 100%; background: ${s.color};"></div>
         </div>
-        <span style="width: 58px; text-align: right; font-weight: 800; color: #F6F8F3;">${s.val} <span style="color: #94A3B8; font-size: 9px;">(${s.base})</span></span>
+        <span style="width: 58px; text-align: right; font-weight: 800; color: #F6F8F3;">${s.val} <span style="color: #94A3B8; font-size: 11px;">(${s.base})</span></span>
       </div>
     `;
   }
@@ -243,9 +243,9 @@ export function renderPartyMemberSummaryHtml(
         <div style="min-width: 0;">
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-family: 'Space Mono', monospace; font-weight: 800; font-size: 12px; color: #F6F8F3;">${mData.name}</span>
-            <span style="background: ${tColor.bg}; color: ${tColor.text}; font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 3px;">${mData.type.toUpperCase()}</span>
+            <span style="background: ${tColor.bg}; color: ${tColor.text}; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 3px;">${mData.type.toUpperCase()}</span>
           </div>
-          <div style="font-size: 10px; color: #94A3B8; margin-top: 2px;">${mData.category} • Pow: ${mData.power || '—'} • Acc: ${mData.accuracy}%</div>
+          <div style="font-size: 11px; color: #94A3B8; margin-top: 2px;">${mData.category} • Pow: ${mData.power || '—'} • Acc: ${mData.accuracy}%</div>
         </div>
         <span style="font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 800; color: #38BDF8;">PP ${mSlot.currentPp}/${mSlot.maxPp}</span>
       </div>
