@@ -26,7 +26,7 @@ async function runFalknerToWhitneyStages(ctx) {
   const recoverGoldenrod = async () => { await clearModalsAndBattles(60); await healAtPokecenter(ctx, 'goldenrod_city'); };
 
   // ─── Stage 18: Violet Poké Center (Togepi Egg) + Route 32 Attendant ────────
-  await stage('Violet City: get the Togepi Egg and clear the Route 32 attendant', async () => {
+  await stage('Violet City: get the Togepi Egg', async () => {
     await walkTo('violet_gym', (x, y) => (x === 4 || x === 5) && y === 15, {
       targetMapId: 'violet_city',
       exitDir: 'DOWN',
@@ -56,11 +56,7 @@ async function runFalknerToWhitneyStages(ctx) {
     });
     await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'violet_city', 'violet_city', 10000, 200);
     await clearModalsAndBattles(40);
-    await talkToNpc('violet_city', 'violet_r32_attendant_w');
-    const afterAtt = await readDebug(ctx.page);
-    if (!afterAtt || !afterAtt.storyFlags.includes('route32_attendant_cleared')) {
-      throw new Error('route32_attendant_cleared not set after talking to Route 32 attendant');
-    }
+    // The Route 32 attendants were removed from the game (the way south is open from the start, as in the original).
     await shot('18-route-32-gate-cleared.png');
   }, log);
 
