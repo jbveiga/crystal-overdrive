@@ -121,10 +121,6 @@ export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
       ),
     ],
     violet_city: [
-      // Beside the road (never blocks): shown to players who are already past Route 32 but never got the Miracle Seed
-      makeNpc('violet_r32_attendant_side', 12, 31, 'RIGHT', 'officer', '🧑‍✈️ ATTENDANT',
-        ['ATTENDANT: Welcome back! Come see me when you have the ZEPHYR BADGE and the MYSTERY EGG.']
-      ),
       makeNpc('earl', 13, 16, 'DOWN', 'earl', '🎓 EARL DERVISH', 
         [
           'Twirl! Twirl! Did you beat FALKNER at the GYM? Magnificent!',

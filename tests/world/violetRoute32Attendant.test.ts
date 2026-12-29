@@ -4,7 +4,7 @@ import * as path from 'path';
 import { createNpcsByMap, isNpcActiveForStoryFlags } from '../../src/world/npcData';
 import { getVioletAndAzaleaServiceInteractions } from '../../src/world/interactions/VioletAndAzaleaServiceInteractions';
 
-const SIDE = 'violet_r32_attendant_side';
+const COOLTRAINER = 'route_32_cooltrainer_m_19_8';
 const flags = (...f: string[]) => new Set<string>(f);
 
 function runHandler(npcId: string, storyFlags: Set<string>) {
@@ -17,17 +17,17 @@ function runHandler(npcId: string, storyFlags: Set<string>) {
     showToast: vi.fn(),
     saveCurrentGame: vi.fn(),
   };
-  const handled = reg.handler({ id: npcId, speaker: 'ATTENDANT' } as any, {} as any, ctx);
+  const handled = reg.handler({ id: npcId, speaker: 'COOLTRAINER' } as any, {} as any, ctx);
   return { handled, ctx };
 }
 
-describe('Violet City south exit to Route 32 (open from start) & side Miracle Seed attendant', () => {
+describe('Violet City south exit to Route 32 (open from start) & Route 32 Miracle Seed giver', () => {
   it('has no blocking attendants at (14,33)/(15,33) and lets a fresh player walk south from Violet City to Route 32 with no event', () => {
     const f = flags();
     const violetNpcs = createNpcsByMap().violet_city;
     expect(violetNpcs.find((n: any) => n.id === 'violet_r32_attendant_w')).toBeUndefined();
     expect(violetNpcs.find((n: any) => n.id === 'violet_r32_attendant_e')).toBeUndefined();
-    expect(isNpcActiveForStoryFlags(SIDE, f)).toBe(false);
+    expect(violetNpcs.find((n: any) => n.id === 'violet_r32_attendant_side')).toBeUndefined();
 
     const activeNpcs = violetNpcs.filter((n: any) => isNpcActiveForStoryFlags(n.id, f));
     for (const [x, y] of [[14, 33], [15, 33]]) {
@@ -51,44 +51,41 @@ describe('Violet City south exit to Route 32 (open from start) & side Miracle Se
     }
   });
 
-  it('side attendant is placed off the south corridor on a walkable tile', () => {
-    const npcs = createNpcsByMap().violet_city;
-    const map = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/violet_city.json'), 'utf8'));
-    const side = npcs.find((n: any) => n.id === SIDE)!;
-    expect([14, 15]).not.toContain(side.x);
-    expect([0, 2]).toContain(map.collisionGrid[side.y * map.width + side.x]);
+  it('Route 32 CooltrainerM stands at the original position (19,8) on a walkable tile', () => {
+    const npcs = createNpcsByMap().route_32;
+    const map = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/assets/data/maps/route_32.json'), 'utf8'));
+    const giver = npcs.find((n: any) => n.id === COOLTRAINER)!;
+    expect(giver.x).toBe(19);
+    expect(giver.y).toBe(8);
+    expect([0, 2]).toContain(map.collisionGrid[giver.y * map.width + giver.x]);
   });
 
-  it('side attendant refuses and explains when badge or egg is missing, without giving the seed', () => {
+  it('Route 32 CooltrainerM refuses when badge or egg is missing, without giving the seed', () => {
     for (const f of [flags(), flags('falkner_defeated'), flags('togepi_egg_received')]) {
-      const { handled, ctx } = runHandler(SIDE, f);
+      const { handled, ctx } = runHandler(COOLTRAINER, f);
       expect(handled).toBe(true);
       expect(ctx.inventory.items.miracle_seed).toBeUndefined();
       expect(f.has('received_miracle_seed')).toBe(false);
     }
   });
 
-  it('side attendant with Zephyr Badge + Mystery Egg gives exactly one Miracle Seed without setting route32_attendant_cleared', () => {
+  it('Route 32 CooltrainerM with Zephyr Badge + Mystery Egg gives exactly one Miracle Seed', () => {
     const f = flags('route_32_entered', 'falkner_defeated', 'togepi_egg_received');
-    const { handled, ctx } = runHandler(SIDE, f);
+    const { handled, ctx } = runHandler(COOLTRAINER, f);
     expect(handled).toBe(true);
     expect(ctx.inventory.items.miracle_seed).toBe(1);
     expect(f.has('received_miracle_seed')).toBe(true);
-    expect(f.has('route32_attendant_cleared')).toBe(false);
-    expect(isNpcActiveForStoryFlags(SIDE, f)).toBe(false);
+    expect(f.has('EVENT_GOT_MIRACLE_SEED_IN_ROUTE_32')).toBe(true);
     // Spamming A afterwards never duplicates the item
-    const again = runHandler(SIDE, f);
+    const again = runHandler(COOLTRAINER, f);
     expect(again.ctx.inventory.items.miracle_seed).toBeUndefined();
   });
 
-  it('save safety: legacy saves with route32_attendant_cleared or past Route 32 can still claim the seed from the side attendant', () => {
-    for (const legacy of [flags('route32_attendant_cleared'), flags('route_32_entered'), flags('bugsy_defeated'), flags('slowpoke_well_cleared')]) {
-      expect(isNpcActiveForStoryFlags(SIDE, legacy)).toBe(true);
-    }
-    const f = flags('route32_attendant_cleared', 'falkner_defeated', 'togepi_egg_received');
-    const { ctx } = runHandler(SIDE, f);
-    expect(ctx.inventory.items.miracle_seed).toBe(1);
-    expect(isNpcActiveForStoryFlags(SIDE, f)).toBe(false);
+  it('save safety: legacy saves holding received_miracle_seed do not get a duplicate Miracle Seed', () => {
+    const f = flags('received_miracle_seed', 'falkner_defeated', 'togepi_egg_received');
+    const { handled, ctx } = runHandler(COOLTRAINER, f);
+    expect(handled).toBe(true);
+    expect(ctx.inventory.items.miracle_seed).toBeUndefined();
   });
 });
 

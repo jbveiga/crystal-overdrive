@@ -87,35 +87,63 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
         return true;
       },
     },
-    // 0. Violet City south exit: side attendant Miracle Seed gift
+    // 0. Route 32 CooltrainerM: original Miracle Seed giver (maps__Route32.asm)
     {
-      npcIds: ['violet_r32_attendant_side'],
+      npcIds: ['route_32_cooltrainer_m_19_8'],
       handler: (targetNpc, _map, ctx) => {
-        const hasBadge = ctx.storyFlags.has('falkner_defeated') || ctx.inventory.badges?.includes('zephyr');
-        const hasEgg = ctx.storyFlags.has('togepi_egg_received');
-        if (!hasBadge || !hasEgg) {
-          const missing = !hasBadge && !hasEgg ? 'the ZEPHYR BADGE and the MYSTERY EGG' : !hasBadge ? 'the ZEPHYR BADGE' : 'the MYSTERY EGG from PROF. ELM\'S AIDE';
+        const speaker = targetNpc.speaker || 'COOLTRAINER';
+        const alreadyGot =
+          ctx.storyFlags.has('EVENT_GOT_MIRACLE_SEED_IN_ROUTE_32') ||
+          ctx.storyFlags.has('received_miracle_seed');
+        if (alreadyGot) {
           ctx.openDialogue(
-            [
-              'ATTENDANT: The road south to ROUTE 32 is dangerous.',
-              `I can only give this gift to trainers who have ${missing}.`,
-            ],
-            targetNpc.speaker
+            ['Your experiences in VIOLET CITY should be useful for your journey.'],
+            speaker
           );
           return true;
         }
-        if (ctx.storyFlags.has('received_miracle_seed')) return false;
+        const hasBadge =
+          ctx.storyFlags.has('falkner_defeated') || ctx.inventory.badges?.includes('zephyr');
+        if (!hasBadge) {
+          ctx.openDialogue(
+            [
+              'Have you gone to the POKéMON GYM?',
+              'You can test your POKéMON and yourself there.',
+              "It's a rite of passage for all trainers!",
+            ],
+            speaker
+          );
+          return true;
+        }
+        const hasEgg =
+          ctx.storyFlags.has('togepi_egg_received') ||
+          ctx.storyFlags.has('EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE');
+        if (!hasEgg) {
+          ctx.openDialogue(
+            [
+              `${ctx.playerName}, right? Some guy wearing glasses was looking for you.`,
+              "See for yourself. He's waiting for you at the POKéMON CENTER.",
+            ],
+            speaker
+          );
+          return true;
+        }
+        ctx.storyFlags.add('EVENT_GOT_MIRACLE_SEED_IN_ROUTE_32');
         ctx.storyFlags.add('received_miracle_seed');
         if (!ctx.inventory.items) ctx.inventory.items = {};
         ctx.inventory.items['miracle_seed'] = (ctx.inventory.items['miracle_seed'] || 0) + 1;
         BattleAudio.playOverworldSound('FANFARE');
         ctx.openDialogue(
           [
-            'ATTENDANT: You have the ZEPHYR BADGE and a POKéMON EGG! You are ready for ROUTE 32.',
-            'Please take this MIRACLE SEED. It boosts Grass-type moves when held by a POKéMON.',
+            'You have some good POKéMON there.',
+            'It must be from the training you gave them around VIOLET CITY.',
+            'The training at the GYM must have been especially helpful.',
+            'As a souvenir of VIOLET CITY, take this.',
+            'It increases the power of grass-type moves.',
             `${ctx.playerName} received MIRACLE SEED!`,
+            'Your experiences in VIOLET CITY should be useful for your journey.',
           ],
-          targetNpc.speaker,
+          speaker,
           () => {
             ctx.saveCurrentGame();
             ctx.showToast('🌱 Received MIRACLE SEED!');

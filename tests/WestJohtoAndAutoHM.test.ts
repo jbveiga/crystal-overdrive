@@ -130,7 +130,7 @@ import { handleBlackthornEmyTrade } from '../src/world/interactions/BlackthornGy
 import { handleShutterSwitches } from '../src/world/interactions/GoldenrodTakeoverInteractions';
 
 describe('Goldenrod Underground, Radio Tower Inline Quiz & NPC Trade Prompts', () => {
-  it('6. configures radio_rec on radio_tower_1f with talkAcrossCounter: true and direction UP, and dept_elevator_b1f on goldenrod_underground_warehouse', () => {
+  it('6. configures radio_rec on radio_tower_1f with talkAcrossCounter: true and direction UP, and removes non-original dept_elevator_b1f on goldenrod_underground_warehouse', () => {
     const npcs = createGoldenrodBuildingsAndParkNpcs();
 
     const radioRec = npcs.radio_tower_1f.find((n: any) => n.id === 'radio_rec') as any;
@@ -139,10 +139,7 @@ describe('Goldenrod Underground, Radio Tower Inline Quiz & NPC Trade Prompts', (
     expect(radioRec.talkAcrossCounter).toBe(true);
 
     const b1fElevator = npcs.goldenrod_underground_warehouse.find((n: any) => n.id === 'dept_elevator_b1f') as any;
-    expect(b1fElevator).toBeDefined();
-    expect(b1fElevator.x).toBe(16);
-    expect(b1fElevator.y).toBe(1);
-    expect(b1fElevator.action).toBe('DEPT_ELEVATOR');
+    expect(b1fElevator).toBeUndefined();
   });
 
   it('7. runs the 5-question Radio Tower Quiz via inline YES/NO openChoiceDialogue and awards RADIO CARD on YES, YES, NO, YES, NO', () => {

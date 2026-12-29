@@ -69,17 +69,14 @@ describe('TICKET-WORLD-GOLDENROD-EXPANSION-AND-GATE-FIXES-01: Full Verification 
   });
 
   describe('2. Dept. Store Elevator Doorway Unblocking & Triggers', () => {
-    it('verifies elevator attendants and clerks relocated to walkable tiles', () => {
+    it('verifies no non-original elevator attendants remain and clerks are on walkable tiles', () => {
       const npcs = createGoldenrodBuildingsAndParkNpcs();
       for (const floor of ['1f', '2f', '3f', '4f', '5f', '6f']) {
         const elevatorNpc = npcs[`goldenrod_dept_store_${floor}`].find((n) => n.id === `dept_elevator_${floor}`);
-        expect(elevatorNpc).toBeDefined();
-        expect(elevatorNpc?.x).toBe(1);
-        expect(elevatorNpc?.y).toBe(1);
+        expect(elevatorNpc).toBeUndefined();
       }
       const roofElevator = npcs.goldenrod_dept_store_roof.find((n) => n.id === 'dept_elevator_roof');
-      expect(roofElevator?.x).toBe(12);
-      expect(roofElevator?.y).toBe(1);
+      expect(roofElevator).toBeUndefined();
 
       const clerk3f = npcs.goldenrod_dept_store_3f.find((n) => n.id === 'dept_clerk_3f');
       expect(clerk3f?.x).toBe(6);

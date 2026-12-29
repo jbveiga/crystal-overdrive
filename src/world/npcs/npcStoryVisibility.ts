@@ -139,17 +139,6 @@ export function isNpcActiveForStoryFlags(
     return !cleared && !alreadyPast;
   }
 
-  // Violet City side attendant (non-blocking Miracle Seed gift; Route 32 itself is open from the start)
-  if (npcId === 'violet_r32_attendant_side') {
-    const alreadyPast =
-      storyFlags.has('route32_attendant_cleared') ||
-      storyFlags.has('route_32_entered') ||
-      storyFlags.has('bugsy_defeated') ||
-      storyFlags.has('slowpoke_well_cleared') ||
-      storyFlags.has('EVENT_CLEARED_SLOWPOKE_WELL');
-    return alreadyPast && !storyFlags.has('received_miracle_seed');
-  }
-
   // EVENT_GOLDENROD_CITY_CIVILIANS: the original townspeople hide during the Rocket takeover
   if (npcId.startsWith('origciv_')) return !(storyFlags.has('pryce_defeated') && !storyFlags.has('radio_tower_liberated'));
   if (npcId === 'goldenrod_rocket_scout') return !storyFlags.has('radio_tower_liberated');

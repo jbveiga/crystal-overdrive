@@ -4,7 +4,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 
 - All entries were verified against the current code and data on 2026-12-25.
 - **Decided 2026-12-26 (removed from the game):** rows 1, 2, 5, 6, 125 and 127 below (Game Corner pay-for-coins offer, Goldenrod Director's Poké Flute channel, Stadium "Viridian Trainer House Ace", Giovanni's Master Ball, Victory Road boulders (4,28) and (16,33)). Everything else stays; nothing else is removed unless you say so.
-- **Decided 2026-12-29 (removed from the game):** rows 23 and 24 below (Violet City south-exit Route 32 blocking attendants at (14,33) and (15,33)). Route 32 is now open from the start as in `maps__VioletCity.asm`.
+- **Decided 2026-12-29 (removed from the game):** rows 23 and 24 below (Violet City south-exit Route 32 blocking attendants at (14,33) and (15,33)), plus rows 21, 63–68, 70, 73, and 77 (all remaining non-original attendants: Violet City side Miracle Seed attendant and Goldenrod Dept. Store / Elevator / Roof / Warehouse elevator attendants). Route 32 is open from the start as in `maps__VioletCity.asm`; the Miracle Seed is now given by `route_32_cooltrainer_m_19_8` as in `maps__Route32.asm`; the Dept. Store elevator runs via the elevator panel `bg_event` as in `maps__GoldenrodDeptStoreElevator.asm`.
 - Grouped by area. Each row describes **what the player sees** and **where**, in plain language.
 - Where a person or object exists in the original but stands on a different tile here, the **Note** column marks it as *(moved)* so you can tell genuine additions apart from position differences.
 
@@ -41,7 +41,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 18 | Route 31 (16, 7) | A readable fruit-tree sign saying a **Bitter Berry** is growing on the branches. | Extra sign on top of the fruit tree. |
 | 19 | Route 31 (28, 9) | A wandering boy (**Kenya Deliverer**) talking about catching a Pokémon in Dark Cave to challenge Falkner. | Extra NPC. |
 | 20 | Mr. Pokémon's House (5, 3) | **Prof. Oak** greeting you and talking about your starter. | *(moved)* Original Oak is at (6, 5). |
-| 21 | Violet City (12, 31) | A Route 32 **Attendant** standing beside the road who reminds you to get the Zephyr Badge and Mystery Egg and hands out the **Miracle Seed**. | Extra NPC (non-blocking helper). In the original (`maps__Route32.asm`), the Miracle Seed is given by `ROUTE32_COOLTRAINER_M` at Route 32 (19, 8) (`EVENT_GOT_MIRACLE_SEED_IN_ROUTE_32`); our `route_32_cooltrainer_m_19_8` currently only has static dialogue. Kept pending confirmation. |
+| 21 | Violet City (12, 31) | ~~A Route 32 **Attendant** standing beside the road who reminds you to get the Zephyr Badge and Mystery Egg and hands out the **Miracle Seed**.~~ | **REMOVED 2026-12-29.** Miracle Seed restored on the original giver `route_32_cooltrainer_m_19_8` (`maps__Route32.asm`, sets both `EVENT_GOT_MIRACLE_SEED_IN_ROUTE_32` and legacy `received_miracle_seed`). |
 | 22 | Violet City (14, 20) | A wandering **Violet Lass** talking about ghosts in Sprout Tower at night. | Extra NPC. |
 | 23 | Violet City (14, 33) | ~~A Route 32 **Attendant** blocking the south exit before you are ready.~~ | **REMOVED 2026-12-29.** |
 | 24 | Violet City (15, 33) | ~~A Route 32 **Attendant** blocking the south exit before you are ready.~~ | **REMOVED 2026-12-29.** |
@@ -97,21 +97,21 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 60 | Bill's House, Goldenrod (2, 4) | **Bill** offering the gift Eevee. | *(moved)* Original Bill is on a different tile. |
 | 61 | Goldenrod Game Corner (5, 8) | A **Slot Player** boy cheering for 7-7-7 at the machines. | Extra NPC. |
 | 62 | Goldenrod Game Corner (14, 6) | A **Prize Clerk** fat man talking about trading coins for TMs and Pokémon. | Extra NPC. |
-| 63 | Goldenrod Dept. Store 1F (1, 1) | An **Elevator Attendant** clerk letting you pick a floor. | Extra NPC (on every floor). |
-| 64 | Goldenrod Dept. Store 2F (1, 1) | An **Elevator Attendant** clerk letting you pick a floor. | Extra NPC. |
-| 65 | Goldenrod Dept. Store 3F (1, 1) | An **Elevator Attendant** clerk letting you pick a floor. | Extra NPC. |
-| 66 | Goldenrod Dept. Store 4F (1, 1) | An **Elevator Attendant** clerk letting you pick a floor. | Extra NPC. |
-| 67 | Goldenrod Dept. Store 5F (1, 1) | An **Elevator Attendant** clerk letting you pick a floor. | Extra NPC. |
-| 68 | Goldenrod Dept. Store 6F (1, 1) | An **Elevator Attendant** clerk letting you pick a floor. | Extra NPC. |
+| 63 | Goldenrod Dept. Store 1F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
+| 64 | Goldenrod Dept. Store 2F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
+| 65 | Goldenrod Dept. Store 3F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
+| 66 | Goldenrod Dept. Store 4F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
+| 67 | Goldenrod Dept. Store 5F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
+| 68 | Goldenrod Dept. Store 6F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
 | 69 | Goldenrod Dept. Store 6F (6, 2) | A **Vending Machine Fan** girl praising Fresh Water, Soda Pop, and Lemonade. | Extra NPC. |
-| 70 | Goldenrod Dept. Store Elevator (2, 1) | An **Elevator Attendant** receptionist inside the elevator. | Extra NPC. |
+| 70 | Goldenrod Dept. Store Elevator (2, 1) | ~~An **Elevator Attendant** receptionist inside the elevator.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
 | 71 | Goldenrod Dept. Store Roof (7, 4) | A **Rooftop Camper** admiring the Goldenrod skyline. | Extra NPC. |
 | 72 | Goldenrod Dept. Store Roof (8, 2) | A **Vending Machine** (placed using a `fat_man` NPC sprite). | Extra NPC-as-machine. |
-| 73 | Goldenrod Dept. Store Roof (12, 1) | An **Elevator Attendant** clerk on the roof. | Extra NPC. |
+| 73 | Goldenrod Dept. Store Roof (12, 1) | ~~An **Elevator Attendant** clerk on the roof.~~ | **REMOVED 2026-12-29.** Stairs at (13, 1) lead back to 6F. |
 | 74 | Goldenrod Underground (4, 3) | A **Photo Studio Operative** offering a Team Rocket uniform. | Extra NPC. |
 | 75 | Goldenrod Underground (24, 25) | The **Real Director** kidnapped underground. | *(moved)* Original is in the Warehouse. |
 | 76 | Goldenrod Underground Warehouse (8, 1) | A sign on cardboard boxes filled with radio broadcast schematics. | Extra readable sign. |
-| 77 | Goldenrod Underground Warehouse (16, 1) | A **Service Elevator Attendant** clerk. | Extra NPC. |
+| 77 | Goldenrod Underground Warehouse (16, 1) | ~~A **Service Elevator Attendant** clerk.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (17, 0). |
 | 78 | Goldenrod Underground Warehouse (17, 0) | An elevator panel: *"Goldenrod Dept. Store B1F Service Elevator."* | Extra readable sign. |
 | 79 | Radio Tower 1F (15, 1) | A **Rocket Guard** blocking the stairs during the takeover. | Extra NPC. |
 | 80 | Radio Tower 2F (15, 2) | **Rival Silver** inside the Radio Tower. | Extra/relocated story NPC. |
