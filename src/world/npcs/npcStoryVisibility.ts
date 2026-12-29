@@ -522,7 +522,6 @@ export function isNpcActiveForStoryFlags(
   }
 
   // Kanto Cut Trees
-  if (npcId === 'vermilion_city_cut_tree') return !storyFlags.has('vermilion_cut_tree_cleared');
   if (npcId === 'celadon_city_cut_tree') return !storyFlags.has('celadon_cut_tree_cleared');
 
   // Kanto Snorlax & Cerulean Questline NPCs

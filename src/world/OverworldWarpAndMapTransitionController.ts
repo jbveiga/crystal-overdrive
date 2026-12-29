@@ -140,8 +140,6 @@ export class OverworldWarpAndMapTransitionController {
     if (map.id === 'vermilion_gym') {
       const open = ctx.storyFlags.has('vermilion_gym_barrier_open') || ctx.storyFlags.has('surge_defeated');
       map.collisionGrid[4 * map.width + 4] = open ? 0 : 1; map.collisionGrid[4 * map.width + 5] = open ? 0 : 1;
-    } else if (map.id === 'vermilion_city') {
-      map.collisionGrid[20 * map.width + 10] = ctx.storyFlags.has('vermilion_cut_tree_cleared') ? 0 : 1;
     } else if (map.id === 'celadon_city') {
       map.collisionGrid[31 * map.width + 10] = ctx.storyFlags.has('celadon_cut_tree_cleared') ? 0 : 1;
     }

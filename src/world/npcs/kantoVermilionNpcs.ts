@@ -49,16 +49,6 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'SNORLAX_OBSTACLE' }
       ),
-      makeNpc(
-        'vermilion_city_cut_tree',
-        10,
-        20,
-        'DOWN',
-        'fruit_tree',
-        '🌳 CUTTABLE TREE',
-        ['This tree looks like it can be CUT down!'],
-        { action: 'VERMILION_CUT_TREE' }
-      ),
     ],
 
     vermilion_gym: [

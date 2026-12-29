@@ -151,7 +151,7 @@ describe('Playthrough: Hall of Fame to Red', () => {
       await go(h, 'vermilion_port_passage', 'vermilion_port_passage@3,2', 'vermilion_city');
 
       // 3. Vermilion Gym: Cut tree, the two trash-can switches, LT. SURGE
-      await talk(h, 'vermilion_city_cut_tree');
+      await useTile(h, 13, 18); // the original Cut tree that opens the way to the gym
       await go(h, 'vermilion_gym');
       for (const i of [getPuzzleState().firstSwitchIndex, getPuzzleState().secondSwitchIndex]) {
         await useTile(h, TRASH_CAN_COORDINATES[i].x, TRASH_CAN_COORDINATES[i].y);
