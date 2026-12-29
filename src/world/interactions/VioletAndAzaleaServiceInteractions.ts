@@ -87,9 +87,9 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
         return true;
       },
     },
-    // 0. Violet City south exit: Route 32 attendant checkpoint & Miracle Seed
+    // 0. Violet City south exit: side attendant Miracle Seed gift
     {
-      npcIds: ['violet_r32_attendant_w', 'violet_r32_attendant_e', 'violet_r32_attendant_side'],
+      npcIds: ['violet_r32_attendant_side'],
       handler: (targetNpc, _map, ctx) => {
         const hasBadge = ctx.storyFlags.has('falkner_defeated') || ctx.inventory.badges?.includes('zephyr');
         const hasEgg = ctx.storyFlags.has('togepi_egg_received');
@@ -98,7 +98,7 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           ctx.openDialogue(
             [
               'ATTENDANT: The road south to ROUTE 32 is dangerous.',
-              `I can only let trainers through once they have ${missing}.`,
+              `I can only give this gift to trainers who have ${missing}.`,
             ],
             targetNpc.speaker
           );
@@ -106,7 +106,6 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
         }
         if (ctx.storyFlags.has('received_miracle_seed')) return false;
         ctx.storyFlags.add('received_miracle_seed');
-        ctx.storyFlags.add('route32_attendant_cleared');
         if (!ctx.inventory.items) ctx.inventory.items = {};
         ctx.inventory.items['miracle_seed'] = (ctx.inventory.items['miracle_seed'] || 0) + 1;
         BattleAudio.playOverworldSound('FANFARE');
@@ -119,7 +118,7 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
           targetNpc.speaker,
           () => {
             ctx.saveCurrentGame();
-            ctx.showToast('🌱 Received MIRACLE SEED! The road to ROUTE 32 is open.');
+            ctx.showToast('🌱 Received MIRACLE SEED!');
           }
         );
         return true;

@@ -59,7 +59,6 @@ async function playToMorty(h: ReturnType<typeof createHarness>) {
   await h.warpTo('violet_poke_center');
   await h.talkToNpc('elms_aide');
   await h.warpTo('violet_city');
-  await h.talkToNpc('violet_r32_attendant_w');
   await h.crossBorder('SOUTH', 'route_32');
   await h.warpTo('union_cave_1f');
   await h.warpTo('route_33');

@@ -4,6 +4,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 
 - All entries were verified against the current code and data on 2026-12-25.
 - **Decided 2026-12-26 (removed from the game):** rows 1, 2, 5, 6, 125 and 127 below (Game Corner pay-for-coins offer, Goldenrod Director's Poké Flute channel, Stadium "Viridian Trainer House Ace", Giovanni's Master Ball, Victory Road boulders (4,28) and (16,33)). Everything else stays; nothing else is removed unless you say so.
+- **Decided 2026-12-29 (removed from the game):** rows 23 and 24 below (Violet City south-exit Route 32 blocking attendants at (14,33) and (15,33)). Route 32 is now open from the start as in `maps__VioletCity.asm`.
 - Grouped by area. Each row describes **what the player sees** and **where**, in plain language.
 - Where a person or object exists in the original but stands on a different tile here, the **Note** column marks it as *(moved)* so you can tell genuine additions apart from position differences.
 
@@ -40,10 +41,10 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 18 | Route 31 (16, 7) | A readable fruit-tree sign saying a **Bitter Berry** is growing on the branches. | Extra sign on top of the fruit tree. |
 | 19 | Route 31 (28, 9) | A wandering boy (**Kenya Deliverer**) talking about catching a Pokémon in Dark Cave to challenge Falkner. | Extra NPC. |
 | 20 | Mr. Pokémon's House (5, 3) | **Prof. Oak** greeting you and talking about your starter. | *(moved)* Original Oak is at (6, 5). |
-| 21 | Violet City (12, 31) | A Route 32 **Attendant** standing beside the road who reminds you to get the Zephyr Badge and Mystery Egg. | Extra NPC (non-blocking helper). |
+| 21 | Violet City (12, 31) | A Route 32 **Attendant** standing beside the road who reminds you to get the Zephyr Badge and Mystery Egg and hands out the **Miracle Seed**. | Extra NPC (non-blocking helper). In the original (`maps__Route32.asm`), the Miracle Seed is given by `ROUTE32_COOLTRAINER_M` at Route 32 (19, 8) (`EVENT_GOT_MIRACLE_SEED_IN_ROUTE_32`); our `route_32_cooltrainer_m_19_8` currently only has static dialogue. Kept pending confirmation. |
 | 22 | Violet City (14, 20) | A wandering **Violet Lass** talking about ghosts in Sprout Tower at night. | Extra NPC. |
-| 23 | Violet City (14, 33) | A Route 32 **Attendant** blocking the south exit before you are ready. | Extra gate NPC (west). |
-| 24 | Violet City (15, 33) | A Route 32 **Attendant** blocking the south exit before you are ready. | Extra gate NPC (east). |
+| 23 | Violet City (14, 33) | ~~A Route 32 **Attendant** blocking the south exit before you are ready.~~ | **REMOVED 2026-12-29.** |
+| 24 | Violet City (15, 33) | ~~A Route 32 **Attendant** blocking the south exit before you are ready.~~ | **REMOVED 2026-12-29.** |
 | 25 | Violet City (26, 25) | A **Bird Fan** comparing Pidgey and Spearow. | Extra NPC. |
 | 26 | Violet City (37, 14) | A sign/spot saying *"You found a hidden HYPER POTION!"* | Extra hidden-item sign text. |
 | 27 | Earl's Pokémon Academy (5, 5) | A **Student** girl giving a tip that Electric and Rock beat Flying-types. | Extra NPC. |

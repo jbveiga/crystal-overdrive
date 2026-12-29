@@ -35,7 +35,7 @@ type Cardinal = 'NORTH' | 'SOUTH' | 'EAST' | 'WEST';
 const SEED_FLAGS = `starter_chosen starter_totodile HAS_MYSTERY_EGG HAS_POKEDEX ELM_CALLED_ABOUT_THEFT
   EVENT_RIVAL_CHERRYGROVE_DEFEATED EVENT_RIVAL_NAMED EVENT_GAVE_MYSTERY_EGG_TO_ELM EVENT_ROUTE_30_BATTLE
   EVENT_DUDE_TALKED_TO_YOU route_31_entered falkner_defeated CAN_USE_FLASH ELM_CALLED_EGG_AIDE togepi_egg_received
-  EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE received_miracle_seed route32_attendant_cleared route_32_entered
+  EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE received_miracle_seed route_32_entered
   EVENT_KURT_LEFT_FOR_WELL slowpoke_well_proton_defeated slowpoke_well_cleared EVENT_KURT_GAVE_YOU_LURE_BALL
   APRICORN_CRAFTING_UNLOCKED bugsy_defeated CAN_USE_CUT azalea_rival_defeated EVENT_BEAT_RIVAL_IN_AZALEA
   EVENT_HERDED_FARFETCHD forest_farfetchd_herded has_hm01_cut EVENT_GOT_HM01_CUT ilex_tree_cut cut_used_in_ilex

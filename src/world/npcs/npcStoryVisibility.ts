@@ -132,7 +132,6 @@ export function isNpcActiveForStoryFlags(
     const alreadyPast =
       storyFlags.has('route_31_entered') ||
       storyFlags.has('route_32_entered') ||
-      storyFlags.has('route32_attendant_cleared') ||
       storyFlags.has('falkner_defeated') ||
       storyFlags.has('bugsy_defeated') ||
       storyFlags.has('slowpoke_well_cleared') ||
@@ -140,17 +139,15 @@ export function isNpcActiveForStoryFlags(
     return !cleared && !alreadyPast;
   }
 
-  // Violet City Route 32 checkpoint (attendants block the south corridor until Zephyr Badge + Mystery Egg)
-  if (npcId === 'violet_r32_attendant_w' || npcId === 'violet_r32_attendant_e' || npcId === 'violet_r32_attendant_side') {
-    const cleared = storyFlags.has('route32_attendant_cleared');
-    // Save safety: players who are already past the checkpoint are never blocked
+  // Violet City side attendant (non-blocking Miracle Seed gift; Route 32 itself is open from the start)
+  if (npcId === 'violet_r32_attendant_side') {
     const alreadyPast =
+      storyFlags.has('route32_attendant_cleared') ||
       storyFlags.has('route_32_entered') ||
       storyFlags.has('bugsy_defeated') ||
       storyFlags.has('slowpoke_well_cleared') ||
       storyFlags.has('EVENT_CLEARED_SLOWPOKE_WELL');
-    if (npcId === 'violet_r32_attendant_side') return (cleared || alreadyPast) && !storyFlags.has('received_miracle_seed');
-    return !cleared && !alreadyPast;
+    return alreadyPast && !storyFlags.has('received_miracle_seed');
   }
 
   // EVENT_GOLDENROD_CITY_CIVILIANS: the original townspeople hide during the Rocket takeover
