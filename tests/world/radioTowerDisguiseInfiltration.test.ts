@@ -27,12 +27,13 @@ function run(npcId: string, flags: Set<string>) {
 
 describe('Disguise infiltration (story 7.1)', () => {
   it('NPCs stand on walkable tiles; guard blocks the only approach to the 1F stairs', () => {
-    for (const [m, id] of [['goldenrod_underground', 'rocket_disguise_operative'], ['radio_tower_1f', 'radio_tower_1f_guard'], ['radio_tower_2f', 'rival_radio_2f']]) {
+    for (const [m, id] of [['goldenrod_underground', 'rocket_disguise_operative'], ['radio_tower_1f', 'radio_tower_1f_guard']]) {
       const n = find(m, id); const map = load(m);
       expect(n, id).toBeDefined();
       expect([0, 2]).toContain(map.collisionGrid[n.y * map.width + n.x]);
       expect(map.warps.some((w: any) => w.x === n.x && w.y === n.y)).toBe(false);
     }
+    expect(find('radio_tower_2f', 'rival_radio_2f')).toBeUndefined();
     const g = find('radio_tower_1f', 'radio_tower_1f_guard');
     expect([g.x, g.y]).toEqual([15, 1]);
   });
@@ -45,7 +46,8 @@ describe('Disguise infiltration (story 7.1)', () => {
     expect(isNpcActiveForStoryFlags('rival_radio_2f', takeover)).toBe(false);
     const bluffed = new Set([...takeover, 'rocket_guard_bluffed']);
     expect(isNpcActiveForStoryFlags('radio_tower_1f_guard', bluffed)).toBe(false);
-    expect(isNpcActiveForStoryFlags('rival_radio_2f', bluffed)).toBe(true);
+    // Removed from Radio Tower 2F per original maps__RadioTower2F.asm
+    expect(isNpcActiveForStoryFlags('rival_radio_2f', bluffed)).toBe(false);
     expect(isNpcActiveForStoryFlags('rival_radio_2f', new Set([...bluffed, 'rival_radio_defeated']))).toBe(false);
     // legacy saves that already got past Petrel are never blocked
     expect(isNpcActiveForStoryFlags('radio_tower_1f_guard', new Set([...takeover, 'fake_director_defeated']))).toBe(false);

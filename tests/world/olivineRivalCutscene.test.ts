@@ -294,7 +294,6 @@ describe('Olivine City Rival Confrontation (OlivineCity.asm parity)', () => {
       ['team_rocket_base_b2f', 'team_rocket_base_b2f_lance', 'lance'],
       ['elms_lab', 'elm_npc', 'prof_elm'],
       ['oaks_lab', 'oaks_lab_oak', 'oak'],
-      ['radio_tower_2f', 'rival_radio_2f', 'silver'],
       ['victory_road', 'victory_road_rival', 'silver'],
     ];
 

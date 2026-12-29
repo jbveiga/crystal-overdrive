@@ -155,6 +155,7 @@ const EXPECTED_STORY_GATED_MAPS: Record<string, string> = {
   route_36: '3_plain',
   route_5: '9_champion_kanto',
   route_6: '9_champion_kanto',
+  team_rocket_base_b2f: '7_glacier_takeover',
   vermilion_city: '9_champion_kanto',
   victory_road_gate: '9_champion_kanto',
   wise_trios_room: '8_rising',

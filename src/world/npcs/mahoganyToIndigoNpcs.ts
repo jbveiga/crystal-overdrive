@@ -199,7 +199,7 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
       makeNpc('team_rocket_base_b2f_lance', 5, 13, 'DOWN', 'lance', '🏆 CHAMPION LANCE', [
         "LANCE: Are your Pokémon holding up? Here, let me restore your team to full fighting strength!",
       ], { action: 'LANCE_BASE_HEAL' }),
-      makeNpc('team_rocket_base_b2f_ariana', 15, 10, 'DOWN', 'rocket_grunt_f', '⚡ EXECUTIVE ARIANA', [
+      makeNpc('team_rocket_base_b2f_ariana', 20, 16, 'UP', 'rocket_grunt_f', '⚡ EXECUTIVE ARIANA', [
         "ARIANA: You've meddled in TEAM ROCKET's affairs for the last time!",
       ], { action: 'ROCKET_BASE_ARIANA_EVENT' }),
       makeNpc('b2f_electrode_1', 7, 5, 'DOWN', 'voltorb', '⚡ ELECTRODE', [
@@ -258,8 +258,8 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     victory_road: [
-      // Rival Silver Ambush at exit chokepoint
-      makeNpc('victory_road_rival', 13, 7, 'DOWN', 'silver', '🔴 RIVAL SILVER', [
+      // Original maps__VictoryRoad.asm:263: Rival Silver stands at (18, 13) facing UP
+      makeNpc('victory_road_rival', 18, 13, 'UP', 'silver', '🔴 RIVAL SILVER', [
         "RIVAL: You really made it through VICTORY ROAD? Don't think for a second that you're stronger than me!",
       ], {
         action: 'VICTORY_ROAD_RIVAL_EVENT',

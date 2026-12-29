@@ -86,12 +86,12 @@ describe('TICKET-WORLD-VICTORY-ROAD-CAVERN-02: Victory Road 3-Tier Cavern & Riva
     }
   });
 
-  it('4. Rival Silver is located at (13, 7) facing DOWN with VICTORY_ROAD_RIVAL_EVENT action', () => {
+  it('4. Rival Silver is located at (18, 13) facing UP (original maps__VictoryRoad.asm:263) with VICTORY_ROAD_RIVAL_EVENT action', () => {
     const silver = npcs.victory_road.find((n) => n.id === 'victory_road_rival');
     expect(silver).toBeDefined();
-    expect(silver?.x).toBe(13);
-    expect(silver?.y).toBe(7);
-    expect(silver?.direction).toBe('DOWN');
+    expect(silver?.x).toBe(18);
+    expect(silver?.y).toBe(13);
+    expect(silver?.direction).toBe('UP');
     expect(silver?.spriteType).toBe('silver');
     expect(silver?.action).toBe('VICTORY_ROAD_RIVAL_EVENT');
     expect(silver?.trainerId).toBe('rival_victory_road');

@@ -470,6 +470,8 @@ describe('Playthrough: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Risi
           note(`8d. b1f -> b2f: ${b2}`);
           if (b2) {
             await h.talkToNpc('team_rocket_base_b2f_lance');
+            // Executive Ariana stands at (20,16) in the row-16 corridor (maps__TeamRocketBaseB2F.asm:957)
+            const ariana = await h.talkToNpc('team_rocket_base_b2f_ariana');
             const b3 = await h.warpTo('team_rocket_base_b3f');
             note(`8e. b2f -> b3f: ${b3} at=(${h.player.x},${h.player.y})`);
             if (b3) {
@@ -518,7 +520,6 @@ describe('Playthrough: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Risi
             } else {
               note(`8g0. Transmitter door (14,13) unreachable from (${h.player.x},${h.player.y})`);
             }
-            const ariana = await h.talkToNpc('team_rocket_base_b2f_ariana');
             const e1 = await h.talkToNpc('b2f_electrode_1');
             const e2 = await h.talkToNpc('b2f_electrode_2');
             const e3 = await h.talkToNpc('b2f_electrode_3');

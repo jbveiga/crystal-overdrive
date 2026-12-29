@@ -153,6 +153,12 @@ describe('Radio Tower card key shutter and east halves', () => {
     expect(here(h)).toBe('radio_tower_3f@17,1');
     await walk(h, 14, 3);
 
+    // Ariana & Archer are on 5F (original maps__RadioTower5F.asm:441-442)
+    await walk(h, 17, 0);
+    expect(here(h)).toBe('radio_tower_4f@17,1');
+    await walk(h, 12, 0);
+    expect(here(h)).toBe('radio_tower_5f@12,1');
+
     expect(await h.talkToNpc('executive_ariana_radio_3f')).toBe(true);
     expect(h.storyFlags.has('ariana_defeated')).toBe(true);
     expect(await h.talkToNpc('archer_radio_3f')).toBe(true);
@@ -160,6 +166,10 @@ describe('Radio Tower card key shutter and east halves', () => {
     expect(h.storyFlags.has('has_clear_bell')).toBe(true);
 
     // After liberation Ben (5F) and Meowth (4F) can be walked up to and talked to.
+    await walk(h, 12, 0);
+    expect(here(h)).toBe('radio_tower_4f@12,1');
+    await walk(h, 17, 0);
+    expect(here(h)).toBe('radio_tower_3f@17,1');
     await walk(h, 17, 0);
     expect(here(h)).toBe('radio_tower_4f@17,1');
     expect(await h.talkToNpc('radio_4f_meowth')).toBe(true);
@@ -194,6 +204,12 @@ describe('Radio Tower card key shutter and east halves', () => {
         await walk(h, 0, 0);
       }
       expect(h.mapManager.getCurrentMap()!.id).toBe(id);
+
+      // In original maps__RadioTower5F.asm:442, Ariana stands at (17, 2) in front of the (17, 1) bookshelf.
+      if (id === 'radio_tower_5f' && target.x === 17 && target.y === 1) {
+        expect(await h.talkToNpc('executive_ariana_radio_3f')).toBe(true);
+        h.activeNpcCache.invalidateAll();
+      }
 
       const sides: Array<[Direction, number, number]> = [['UP', 0, 1], ['LEFT', 1, 0], ['RIGHT', -1, 0], ['DOWN', 0, -1]];
       const side = sides.find(([, dx, dy]) => route(h, target.x + dx, target.y + dy) !== null);

@@ -7,16 +7,21 @@ const ARIANA = 'executive_ariana_radio_3f';
 const ARCHER = 'archer_radio_3f';
 const load = (m: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, `../../public/assets/data/maps/${m}.json`), 'utf8'));
 
-describe('Radio Tower executive layout: Ariana & Archer ambush behind the 3F Card Key shutter', () => {
+describe('Radio Tower executive layout: Ariana & Archer on 5F (original maps__RadioTower5F.asm)', () => {
   const npcs = createNpcsByMap();
 
-  it('both executives live on 3F (not 5F) on walkable tiles clear of warps and the shutter tile', () => {
-    expect(npcs.radio_tower_5f.some((n: any) => /ariana|archer/.test(n.id))).toBe(false);
-    const map = load('radio_tower_3f');
-    const occupied = new Set([...map.warps.map((w: any) => `${w.x},${w.y}`), '0,7']);
+  it('both executives live on 5F (not 3F) on original tiles and walkable positions clear of warps', () => {
+    expect(npcs.radio_tower_3f.some((n: any) => /ariana|archer/.test(n.id))).toBe(false);
+    const map = load('radio_tower_5f');
+    const occupied = new Set([...map.warps.map((w: any) => `${w.x},${w.y}`)]);
+    const expected: Record<string, [number, number, string]> = {
+      [ARIANA]: [17, 2, 'LEFT'],
+      [ARCHER]: [13, 5, 'LEFT'],
+    };
     for (const id of [ARIANA, ARCHER]) {
-      const n: any = npcs.radio_tower_3f.find((x: any) => x.id === id)!;
+      const n: any = npcs.radio_tower_5f.find((x: any) => x.id === id)!;
       expect(n).toBeDefined();
+      expect([n.x, n.y, n.direction]).toEqual(expected[id]);
       expect([0, 2]).toContain(map.collisionGrid[n.y * map.width + n.x]);
       expect(occupied.has(`${n.x},${n.y}`)).toBe(false);
     }
@@ -39,7 +44,7 @@ describe('Radio Tower executive layout: Ariana & Archer ambush behind the 3F Car
   });
 
   it('keeps canonical teams: Ariana (Arbok, Vileplume, Murkrow) and Archer (Houndour, Koffing, Houndoom)', () => {
-    const species = (id: string) => (npcs.radio_tower_3f.find((x: any) => x.id === id) as any).trainerTeam.map((p: any) => p.speciesId);
+    const species = (id: string) => (npcs.radio_tower_5f.find((x: any) => x.id === id) as any).trainerTeam.map((p: any) => p.speciesId);
     expect(species(ARIANA)).toEqual(['arbok', 'vileplume', 'murkrow']);
     expect(species(ARCHER)).toEqual(['houndour', 'koffing', 'houndoom']);
   });

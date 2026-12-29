@@ -344,7 +344,7 @@ export const handleRivalUnmask: NpcInteractionHandler = (targetNpc, _map, ctx) =
 };
 
 /**
- * 6. Executive Ariana (3F, behind the Card Key shutter)
+ * 6. Executive Ariana (5F, original maps__RadioTower5F.asm:442)
  */
 export const handleExecutiveAriana: NpcInteractionHandler = (targetNpc, _map, ctx) => {
   if (ctx.storyFlags.has('ariana_defeated')) {
@@ -381,7 +381,7 @@ export const handleExecutiveAriana: NpcInteractionHandler = (targetNpc, _map, ct
           targetNpc.speaker,
           () => {
             ctx.saveCurrentGame();
-            ctx.showToast('⚡ Defeated Executive Ariana on 3F!');
+            ctx.showToast('⚡ Defeated Executive Ariana on 5F!');
           }
         );
       },
@@ -391,7 +391,7 @@ export const handleExecutiveAriana: NpcInteractionHandler = (targetNpc, _map, ct
 };
 
 /**
- * 7. Executive Archer Boss (3F, behind the Card Key shutter)
+ * 7. Executive Archer Boss (5F, original maps__RadioTower5F.asm:441)
  */
 export const handleExecutiveArcherBoss: NpcInteractionHandler = (targetNpc, _map, ctx) => {
   if (ctx.storyFlags.has('radio_tower_liberated')) {

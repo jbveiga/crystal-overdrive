@@ -5,6 +5,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 - All entries were verified against the current code and data on 2026-12-25.
 - **Decided 2026-12-26 (removed from the game):** rows 1, 2, 5, 6, 125 and 127 below (Game Corner pay-for-coins offer, Goldenrod Director's Poké Flute channel, Stadium "Viridian Trainer House Ace", Giovanni's Master Ball, Victory Road boulders (4,28) and (16,33)). Everything else stays; nothing else is removed unless you say so.
 - **Decided 2026-12-29 (removed from the game):** rows 23 and 24 below (Violet City south-exit Route 32 blocking attendants at (14,33) and (15,33)), plus rows 21, 63–68, 70, 73, and 77 (all remaining non-original attendants: Violet City side Miracle Seed attendant and Goldenrod Dept. Store / Elevator / Roof / Warehouse elevator attendants). Route 32 is open from the start as in `maps__VioletCity.asm`; the Miracle Seed is now given by `route_32_cooltrainer_m_19_8` as in `maps__Route32.asm`; the Dept. Store elevator runs via the elevator panel `bg_event` as in `maps__GoldenrodDeptStoreElevator.asm`.
+- **Decided 2026-12-29 (Silver / Ariana / Archer made as original):** rows 80, 83, 84, 91, 117, and 126 below. Radio Tower 2F Rival Silver removed (original Goldenrod rival battle is in Underground Switch Room); Radio Tower 3F Ariana & Archer moved to Radio Tower 5F `(17,2) LEFT` and `(13,5) LEFT` (`maps__RadioTower5F.asm:441-442`); Burned Tower 1F Silver confirmed at original `(8,9) LEFT`; Team Rocket Base B2F Ariana moved to `(20,16) UP` (`maps__TeamRocketBaseB2F.asm:957`); Victory Road Silver moved to `(18,13) UP` (`maps__VictoryRoad.asm:263`).
 - Grouped by area. Each row describes **what the player sees** and **where**, in plain language.
 - Where a person or object exists in the original but stands on a different tile here, the **Note** column marks it as *(moved)* so you can tell genuine additions apart from position differences.
 
@@ -114,11 +115,11 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 77 | Goldenrod Underground Warehouse (16, 1) | ~~A **Service Elevator Attendant** clerk.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (17, 0). |
 | 78 | Goldenrod Underground Warehouse (17, 0) | An elevator panel: *"Goldenrod Dept. Store B1F Service Elevator."* | Extra readable sign. |
 | 79 | Radio Tower 1F (15, 1) | A **Rocket Guard** blocking the stairs during the takeover. | Extra NPC. |
-| 80 | Radio Tower 2F (15, 2) | **Rival Silver** inside the Radio Tower. | Extra/relocated story NPC. |
+| 80 | Radio Tower 2F (15, 2) | ~~**Rival Silver** inside the Radio Tower.~~ | **REMOVED 2026-12-29.** Original `maps__RadioTower2F.asm` has no Rival Silver; Goldenrod rival battle runs in `goldenrod_underground_switch_room_entrances`. |
 | 81 | Radio Tower 3F (0, 7) | A leftover security shutter sign: *"A heavy security shutter blocks the stairwell..."* | Stale extra sign (real Card Key slot is at 14, 2). |
 | 82 | Radio Tower 3F (6, 5) | A **Sound Engineer** talking about Pokémon March and Pokémon Lullaby. | Extra NPC. |
-| 83 | Radio Tower 3F (9, 3) | **Executive Ariana** guarding the 3F door. | Extra/relocated boss NPC. |
-| 84 | Radio Tower 3F (10, 3) | **Executive Archer** guarding the 3F door. | Extra/relocated boss NPC. |
+| 83 | Radio Tower 3F (9, 3) | ~~**Executive Ariana** guarding the 3F door.~~ | **MOVED 2026-12-29** to Radio Tower 5F `(17, 2) LEFT` (`maps__RadioTower5F.asm:442`). |
+| 84 | Radio Tower 3F (10, 3) | ~~**Executive Archer** guarding the 3F door.~~ | **MOVED 2026-12-29** to Radio Tower 5F `(13, 5) LEFT` (`maps__RadioTower5F.asm:441`). |
 | 85 | Radio Tower 4F (7, 4) | **DJ Mary** talking about Pokémon Talk and swarms. | *(moved)* Original is at a different tile. |
 | 86 | Radio Tower 5F (5, 4) | **Petrel** disguised as the Radio Director. | *(moved)* Original is at a different tile. |
 
@@ -132,7 +133,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 88 | Ecruteak City (10, 20) | A **Town Girl** talking about the Kimono Girls and their Eevee evolutions. | Extra NPC. |
 | 89 | Ecruteak City (22, 14) | An **Ecruteak Sage** telling the legend of Lugia and Ho-Oh. | Extra NPC. |
 | 90 | Ecruteak City (32, 26) | An **Elder Citizen** talking about Morty's Ghost-type powers. | Extra NPC. |
-| 91 | Burned Tower 1F (10, 10) | **Rival Silver** waiting near the hole. | *(moved)* Original Silver is at (8, 9). |
+| 91 | Burned Tower 1F (8, 9) | **Rival Silver** waiting near the hole. | **Already matches original (8, 9) LEFT** (`maps__BurnedTower1F.asm:307`). |
 | 92 | Burned Tower 1F (13, 11) | **Morty** telling the legend of the Burned Tower. | *(moved)* Original Morty is at (14, 14). |
 | 93 | Burned Tower B1F (10, 3) | A readable spot describing the three legendary beasts standing frozen like statues. | Extra readable sign. |
 | 94 | Tin Tower 1F (7, 6) | **Sage Gaku** of the Wise Trio. | *(moved)* Original Wise Trio positions differ. |
@@ -172,7 +173,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 114 | Team Rocket Base B1F (19, 11) | A **Security Terminal** (using a `super_nerd` sprite) that toggles the cameras. | Extra NPC-as-terminal. |
 | 115 | Team Rocket Base B1F (24, 14) | A readable security camera control terminal. | Extra readable spot. |
 | 116 | Team Rocket Base B1F (24, 15) | A readable security camera control terminal. | Extra readable spot. |
-| 117 | Team Rocket Base B2F (15, 10) | **Executive Ariana** waiting in B2F. | Extra/relocated boss NPC. |
+| 117 | Team Rocket Base B2F (20, 16) | **Executive Ariana** waiting in B2F. | **MOVED 2026-12-29** from `(15, 10) DOWN` to `(20, 16) UP` (`maps__TeamRocketBaseB2F.asm:957`). |
 | 118 | Team Rocket Base B3F (10, 8) | A sealed office door sign asking for two passwords. | Extra readable spot. |
 | 119 | Team Rocket Base B3F (11, 8) | A sealed office door sign asking for two passwords. | Extra readable spot. |
 | 120 | Route 45 (5, 27) | **Hiker Parry** trainer. | *(moved)* Original position differs. |
@@ -181,7 +182,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 123 | Blackthorn / Day-of-Week House (3, 3) | A readable notebook listing the seven siblings and where they appear. | Extra readable object (original has it as a book/object event). |
 | 124 | Dragon's Shrine (5, 3) | The **Dragon Master Elder** welcoming you for Clair's test. | *(moved)* |
 | 125 | Victory Road (4, 28) | ~~A **Strength Boulder** (not in original Victory Road).~~ | **REMOVED 2026-12-26.** |
-| 126 | Victory Road (13, 7) | **Rival Silver** waiting at Victory Road. | *(moved)* Original Silver is at (18, 13). |
+| 126 | Victory Road (18, 13) | **Rival Silver** waiting at Victory Road. | **MOVED 2026-12-29** from `(13, 7) DOWN` to `(18, 13) UP` (`maps__VictoryRoad.asm:263`). |
 | 127 | Victory Road (16, 33) | ~~A **Strength Boulder** (not in original Victory Road).~~ | **REMOVED 2026-12-26.** |
 | 128 | Indigo Plateau Pokémon Center (14, 4) | A **League Guard** officer beside the Elite Four door. | Extra NPC. |
 | 129 | Hall of Fame (4, 2) | **Champion Lance** greeting you at the induction machine. | Extra NPC. |

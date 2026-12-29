@@ -41,7 +41,6 @@ export const SKIPPED_EVENTS: SkippedEvent[] = [
   { mapId: 'radio_tower_2f', keys: npc('1,4', '10,5', '4,1', '8,4'), reason: 'Event: Rocket takeover (hidden at new game)' },
   { mapId: 'radio_tower_3f', keys: npc('16,6', '5,1', '6,2', '9,6'), reason: 'Event: Rocket takeover (hidden at new game)' },
   { mapId: 'radio_tower_4f', keys: npc('12,4', '4,2', '5,6'), reason: 'Event: Rocket takeover (hidden at new game)' },
-  { mapId: 'radio_tower_5f', keys: npc('17,2'), reason: 'Event: Rocket takeover (hidden at new game)' },
   { mapId: 'route_34', keys: npc('14,18', '15,16', '17,19'), reason: 'Event: Day-Care Pokemon and Day-Care man only with a deposit or egg' },
   { mapId: 'route_34_ilex_forest_gate', keys: npc('5,7'), reason: 'Event: teacher in the walkway (hidden at new game)' },
   { mapId: 'route_36', keys: npc('33,12'), reason: 'Event: Floria (hidden at new game)' },
@@ -60,5 +59,4 @@ export const SKIPPED_EVENTS: SkippedEvent[] = [
   { mapId: 'copycats_house_2f', keys: npc('6,1'), reason: 'Event: Clefairy doll, only after it is returned to Copycat (hidden at new game)' },
   { mapId: 'mount_moon', keys: npc('7,3'), reason: 'Event: Rival battle on first entry, then gone (the battle is not built)' },
   { mapId: 'mount_moon_square', keys: npc('6,6', '7,6'), reason: 'Time: Clefairy dance on Monday nights only (hidden at new game; not built)' },
-  { mapId: 'victory_road', keys: npc('18,13'), reason: 'Event: Rival cutscene object (hidden at new game)' },
 ];
