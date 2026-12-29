@@ -194,13 +194,30 @@ async function runKantoPart2Stages(ctx) {
   const goTo = async (to, avoid = []) => {
     await stepOffWarp();
     const from = await here();
-    // Route 9's connection to Route 10 North only reaches the Poké Center and the Power Plant (a
-    // ledge/wall row seals it off from Route 10 South); the way to Lavender is the Rock Tunnel door
-    // on Route 9, as in the original.
+    // Route 9's Rock Tunnel door pocket (x=43..48, y=12..15) is sealed off from the rest of Route 9
+    // by UP_WALL tiles at y=12, x=46..48 (original maps__Route9.blk blocks 0x3f/0x3b). The only
+    // authentic path from Route 9 (5,8) to Rock Tunnel (48,15) dips SOUTH onto Route 10 North
+    // (R9(54,17) -> R10N(14,0)), walks west past the Poké Center to R10N(9,0), and re-enters
+    // Route 9 at (49,17) right below the cave entrance. Route 10 North is still sealed from Route 10 South.
     const sealed = ['route_10_north', 'power_plant'];
     const withSeal = sealed.includes(to) || sealed.includes(from) ? avoid : [...avoid, 'route_10_north'];
     const route = mapPath(from, to, withSeal);
-    for (const next of route.slice(1)) {
+    for (let i = 1; i < route.length; i++) {
+      const prevMap = route[i - 1];
+      const next = route[i];
+      if (prevMap === 'route_9' && next === 'rock_tunnel_1f') {
+        const s = await readDebug(page);
+        if (s && s.mapId === 'route_9' && (s.y < 12 || s.x < 43 || s.x > 49)) {
+          await hop('route_10_north');
+          setRoute9Tree(1);
+          await walkTo(
+            'route_10_north',
+            (x, y) => y === 0 && (x === 8 || x === 9),
+            { targetMapId: 'route_9', exitDir: 'UP', maxSteps: 200, label: 'route_10_north -> route_9 (Rock Tunnel pocket)' }
+          );
+          await clearModalsAndBattles(60);
+        }
+      }
       await hop(next);
       if (next !== to) await stepOffWarp();
     }
