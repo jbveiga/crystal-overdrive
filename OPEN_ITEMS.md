@@ -1,5 +1,11 @@
 # Open items (noticed, not yet queued)
 
+## Route 42 / Mt. Mortar 1F outside (11,21) investigation, 2026-12-29
+- **Did not reproduce; no game or script code changed.**
+- Full unbroken run (`test-results/pt-407-check.log`, 1354.4 s, zero page errors): passed **53 stages**, including `Route 42: cross the west half, then Mt. Mortar to the east half` in **21.7 s**. Earlier runs in `test-results/pt-407-repro`, `test-results/playthrough-repro`, and `test-results/pt-fresh` also passed Stage 44.
+- Verified `public/assets/data/maps/mount_mortar_1f_outside.json` and `mount_mortar_1f_inside.json` warp tables 1:1 against `scripts/pokecrystal_raw/maps__MountMortar1FOutside.asm` and `maps__MountMortar1FInside.asm`. `mount_mortar_1f_outside` has zero NPCs, zero story mutations, and zero Cut/Strength/Rock Smash objects; `findPath` gives `(3,33)->(11,21)` = 20 steps, inside `(11,47)->(29,47)` = 20 steps (with or without boulder at `(21,43)`), outside `(29,21)->(37,33)` = 20 steps, and outside `(11,21)->(37,33)` = `null` (two halves separated by walls, as in the original). `learnedBlocked` in `scripts/browser-playthrough.cjs` is a local `new Set()` per `walkTo()` call and cannot leak across stages.
+- [ ] Unbroken run stopped later at Stage 50 (`Rocket Hideout B3F: get the two passwords from the grunts`): `no BFS path on team_rocket_base_b2f from (3,14) to team_rocket_base_b2f -> team_rocket_base_b3f`. `(20,16)` is a single blocker (along with `(21,14)`) in the corridor of `team_rocket_base_b2f` (`test-results/pt-407-check/after-jasmine-wip-b2f.save.json` saved just before). Separate from Route 42 / Mt. Mortar.
+
 ## Battle, Moves & Mechanics MISSING audit & fixes, 2026-12-29
 - **Re-checked all 15 MISSING rows in `docs/open-items-triage.md`:** 10 were already fixed/matching original (`trainerClass:` now 331 refs, `ppSpent: true` removed, Heavy Ball weight table, Goldenrod haircut tiers, `LevelUpHappinessMod` called once per EXP award before `.level_loop` per `engine__battle__core.asm:7292`, all 251/251 gender ratios match `.pokecrystal-ref/data/pokemon/base_stats/*.asm`, `npcTradeFlow.ts` checks `DRAGONAIR♀`, `applyBattleItemEffect` clears `toxicCount`/`nightmare`, `restoreBackupsIfBattleFinished()` preserves Transform/Mimic/Conversion across trainer faints, `StorageManager.withdrawPokemon` calls `recalculateMonStats`).
 - **Fixed (2):**
