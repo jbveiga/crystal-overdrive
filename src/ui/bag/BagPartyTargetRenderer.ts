@@ -21,6 +21,7 @@ import {
   CARD_STYLE,
   EVOLUTION_STONE_CATALOG,
   formatBagItemName,
+  ITEM_DISPLAY_NAMES,
   type BagInventory,
   type EvolutionStoneItemDef,
   type MedicineItemDef,
@@ -407,7 +408,7 @@ export class BagPartyTargetRenderer {
               : null;
       out.push({
         normId,
-        label: trimmed.replace(/[_-]+/g, ' ').toUpperCase(),
+        label: ITEM_DISPLAY_NAMES[normId] ?? trimmed.replace(/[_-]+/g, ' ').toUpperCase(),
         icon: isSilverWing ? '🪶' : rod ? '🎣' : '🔑',
         desc: isSilverWing
           ? 'A mystical silver feather found in Johto.'
