@@ -1290,3 +1290,5 @@ Every new map or regional zone delivered to the engine must be a **100% complete
      - Event sets `saveData.storyFlags.burnedTowerBeastsAwakened = true`, awakens the roamers in `RoamingManager`, and plays the signature beast cry sequence.
      - Unlocks the live radar matrix in `TownMapUI`, displaying real-time BFS hop proximity, route presence, and species icons.
 
+
+| `world/npcs/goldenrodBuildingsAndParkNpcs.ts` / `world/interactions/GoldenrodExpansionInteractions.ts` / `tests/world/originalMapEventsBaseline.json` | `tests/world/goldenrodDeptStoreOnlyOriginalNpcs.test.ts` | 12 | ✅ Covered | Dept. Store 1F-6F, B1F, Elevator, Roof (9 maps): every NPC stands on an original `object_event` tile of `maps__GoldenrodDeptStore*.asm`; 6F Vending Machine Fan, Roof Rooftop Camper and Roof NPC-as-vending-machine removed; every original 6F `GoldenrodVendingMachine` bg_event opens the drink shop through `FieldObstacleDispatcher`; the roof has no drink machine. Test files +1, tests +12. |

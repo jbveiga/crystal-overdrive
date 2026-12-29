@@ -104,10 +104,10 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 66 | Goldenrod Dept. Store 4F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
 | 67 | Goldenrod Dept. Store 5F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
 | 68 | Goldenrod Dept. Store 6F (1, 1) | ~~An **Elevator Attendant** clerk letting you pick a floor.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
-| 69 | Goldenrod Dept. Store 6F (6, 2) | A **Vending Machine Fan** girl praising Fresh Water, Soda Pop, and Lemonade. | Extra NPC. |
+| 69 | Goldenrod Dept. Store 6F (6, 2) | ~~A **Vending Machine Fan** girl praising Fresh Water, Soda Pop, and Lemonade.~~ | **REMOVED 2026-12-29.** Not an original object; the 6F vending machines are bg_events. |
 | 70 | Goldenrod Dept. Store Elevator (2, 1) | ~~An **Elevator Attendant** receptionist inside the elevator.~~ | **REMOVED 2026-12-29.** Use elevator panel `bg_event` at (3, 0). |
-| 71 | Goldenrod Dept. Store Roof (7, 4) | A **Rooftop Camper** admiring the Goldenrod skyline. | Extra NPC. |
-| 72 | Goldenrod Dept. Store Roof (8, 2) | A **Vending Machine** (placed using a `fat_man` NPC sprite). | Extra NPC-as-machine. |
+| 71 | Goldenrod Dept. Store Roof (7, 4) | ~~A **Rooftop Camper** admiring the Goldenrod skyline.~~ | **REMOVED 2026-12-29.** Not an original object of the roof. |
+| 72 | Goldenrod Dept. Store Roof (8, 2) | ~~A **Vending Machine** (placed using a `fat_man` NPC sprite).~~ | **REMOVED 2026-12-29.** The original roof has no drink machine (only the Poké Doll bg_event at (3, 0)). |
 | 73 | Goldenrod Dept. Store Roof (12, 1) | ~~An **Elevator Attendant** clerk on the roof.~~ | **REMOVED 2026-12-29.** Stairs at (13, 1) lead back to 6F. |
 | 74 | Goldenrod Underground (4, 3) | A **Photo Studio Operative** offering a Team Rocket uniform. | Extra NPC. |
 | 75 | Goldenrod Underground (24, 25) | The **Real Director** kidnapped underground. | *(moved)* Original is in the Warehouse. |

@@ -52,24 +52,10 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         { action: 'DEPT_STORE_TRADE_MIKE' }
       ),
     ],
-    goldenrod_dept_store_6f: [
-      makeNpc('dept_girl_6f', 6, 2, 'DOWN', 'girl', '👧 VENDING MACHINE FAN', 
-        [
-          'The rooftop vending machines dispense FRESH WATER, SODA POP, and LEMONADE! They restore more HP than regular POTIONS!',
-        ]
-      ),
-    ],
-    goldenrod_dept_store_roof: [
-      makeNpc('rooftop_camper', 7, 4, 'DOWN', 'boy', '⛺ ROOFTOP CAMPER', 
-        [
-          'You can see the entire skyline of GOLDENROD CITY and the RADIO TOWER from up here! It’s breathtaking!',
-        ]
-      ),
-      makeNpc('dept_vending_roof', 8, 2, 'DOWN', 'fat_man', '🥤 VENDING MACHINE', 
-        ['VENDING MACHINE: Clang! Refreshing drinks in stock!'],
-        { action: 'VENDING_MACHINE' }
-      ),
-    ],
+    // 6F / Roof: only the original objects remain (they live in the original*JohtoNpcs files);
+    // vending machines are bg_events in the map data.
+    goldenrod_dept_store_6f: [],
+    goldenrod_dept_store_roof: [],
     goldenrod_dept_store_b1f: [
       makeNpc(
         'dept_b1f_black_belt_1',
