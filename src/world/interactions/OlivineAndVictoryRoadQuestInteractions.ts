@@ -267,6 +267,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
         shuckie.nickname = 'SHUCKIE';
         shuckie.heldItem = 'berry';
         shuckie.originalTrainer = 'KIRK';
+        shuckie.otId = '518';
         if (ctx.playerParty && ctx.playerParty.length < 6) {
           ctx.playerParty.push(shuckie);
         } else if (ctx.boxManager) {

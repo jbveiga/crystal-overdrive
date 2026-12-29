@@ -10,10 +10,10 @@
 | Category | Count | Meaning |
 | :--- | ---: | :--- |
 | **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240) and 2026-12-29: **0 true game blockers remain**. See "Blocker re-check" at the end |
-| **MISSING** | 66 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-29: 63 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes rows resolved 2026-12-29) |
+| **MISSING** | 64 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-29: 61 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 2 World rows resolved 2026-12-29) |
 | **COSMETIC** | 236 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2026-12-29: 234 table rows + 2 task 240 overrides |
 | **EXTRA** | 25 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 78 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-29: 68 table rows + 6 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes rows resolved 2026-12-29) |
+| **ALREADY FIXED** | 80 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-29: 70 table rows + 6 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 2 World rows resolved 2026-12-29) |
 | **WON'T COPY** | 13 | Original bug, link/hardware feature, or legacy save artifact not copied |
 | **Total** | 418 | |
 
@@ -28,7 +28,7 @@
 | QA, Hygiene, Saves & Verification | 6 | 18 | 49 | 3 | 3 | 0 | 79 |
 | Radio, Pokégear & Audio | 0 | 2 | 4 | 1 | 2 | 0 | 9 |
 | UI, HUD & Accessibility | 1 | 1 | 23 | 0 | 2 | 0 | 27 |
-| World, Maps, NPCs & Puzzles | 7 | 27 | 76 | 5 | 14 | 3 | 132 |
+| World, Maps, NPCs & Puzzles | 7 | 25 | 76 | 5 | 16 | 3 | 132 |
 
 ## Battle, Moves & Mechanics
 
@@ -416,7 +416,7 @@
 | **COSMETIC** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | Still missing in these maps (255 entries in the baseline): | Visual, text, audio, animation, or repo/test hygiene |
 | **MISSING** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | Trainers added here use the level-up moves of `PokemonFactory` where the original party lists none, and give no phone number. | Original content or mechanic absent (non-blocking) |
 | **COSMETIC** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | Stand-in sprites: TWIN uses `girl`; ROCKER and GAMEBOY_KID use `boy`; SCIENTIST and PHARMACIST use `super_nerd`; GYM_GUIDE uses `fat_man`; FISHING_GURU uses `fisherman`. Wander ranges of the original were not carried … | Visual, text, audio, animation, or repo/test hygiene |
-| **MISSING** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | The level 23 Muk of the Switch Room gets only 3 moves from `PokemonFactory`'s learnset; check it against the original learnset. | Original content or mechanic absent (non-blocking) |
+| **ALREADY FIXED** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | The level 23 Muk of the Switch Room gets only 3 moves from `PokemonFactory`'s learnset; check it against the original learnset. | 2026-12-29: GruntM11 (Lv.23 Muk) and GruntM25 (Lv.24 Muk) now include `minimize` per `MukEvosAttacks` (`data__pokemon__evos_attacks.asm`); `tests/world/worldSecondHalfMissingParity.test.ts` |
 | **COSMETIC** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | `evo_speech_npc` (the lass in the Cherrygrove evolution house) says the youngster's text; the original lass says "#MON change? I would be shocked if one did that!". | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Early Johto map events (New Bark Town to Ecruteak City), 2026-12-23 | Live browser check of the added people and signs has not been performed yet (sprites, wandering, trainer sight and walk-up). | Verification pending (live browser / visual / a11y check) |
 | **COSMETIC** | Late Johto map events (Olivine City to Blackthorn City and Victory Road), 2026-12-23 | Still missing in these maps (51 entries in the baseline): | Visual, text, audio, animation, or repo/test hygiene |
@@ -450,7 +450,7 @@
 | **COSMETIC** | Johto map events pass 4, 2026-12-24 | **Misplaced or later-appearing, not done:** Tin Tower 1F Wise Trio, sages and Eusine (ours stand on other tiles); Lugia (9,5) (water tile); Route 30 battle Pokemon (5,24)/(5,25) (no sprite battle scene). | Visual, text, audio, animation, or repo/test hygiene |
 | **MISSING** | Johto map events pass 4, 2026-12-24 | **Blocked by existing tests that pin counts (no exception given):** Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F) (`tests/UnionCaveMapping.test.ts:222,234`); Goldenrod Undergro… | Original content or mechanic absent (non-blocking) |
 | **BLOCKER** | Johto map events pass 4, 2026-12-24 | **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Pr… | Potential traversal/reachability block or softlock |
-| **MISSING** | Johto map events pass 4, 2026-12-24 | **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Ecruteak Gym gramps, Radio Tower 2F Black Belt and Buena, Rocket Base B2F Voltorbs an… | Original content or mechanic absent (non-blocking) |
+| **MISSING** | Johto map events pass 4, 2026-12-24 | **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Ecruteak Gym gramps, Radio Tower 2F Black Belt and Buena, Rocket Base B2F Voltorbs and B3F Lance, Tin Tower 1F Raikou and Entei. | 2026-12-29: Meg & Peg, Dragon Fang, Buena, Voltorbs, Lance, Raikou/Entei, and both Radio Tower 2F Black Belts (`radio_tower_2f_black_belt_blocks_stairs` at `(0,1)` + `after_tower_black_belt` at `(1,1)`) now done; only Route 30 Joey & Ecruteak Gym gramps remain |
 | **COSMETIC** | Johto map events pass 4, 2026-12-24 | Kanto entries still in the baseline (out of this task): Copycat's dolls, Mt. Moon, Mt. Moon Square, Vermilion Port sailor, and the swimmers on Routes 19, 20 and 21. | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Johto map events pass 4, 2026-12-24 | Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman says one line (no quiz here). | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Johto map events pass 4, 2026-12-24 | Underground merchants keep facing RIGHT and Donald UP (original LEFT / RIGHT): `goldenrodSignsAndUnderground.test.ts` pins the facing. | Visual, text, audio, animation, or repo/test hygiene |
@@ -458,7 +458,7 @@
 | **COSMETIC** | Kanto map events pass 3, 2026-12-24 | No overworld Clefairy sprite (the two dancers use the Miltank stand-in) and no rival encounter/after music (the trainer battle track plays). | Visual, text, audio, animation, or repo/test hygiene |
 | **MISSING** | Kanto map events pass 3, 2026-12-24 | Jump steps in the dance are walked (as two tiles, not checked against `engine/overworld/movement.asm`) without a hop. | Original content or mechanic absent (non-blocking) |
 | **COSMETIC** | Kanto map events pass 3, 2026-12-24 | The original's rival loss line is spoken inside the battle; our battle screen has no trainer loss line, so it is not shown. | Visual, text, audio, animation, or repo/test hygiene |
-| **MISSING** | Kanto map events pass 3, 2026-12-24 | Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it. | Original content or mechanic absent (non-blocking) |
+| **ALREADY FIXED** | Kanto map events pass 3, 2026-12-24 | Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it. | Fixed 2026-12-28: `src/main.ts:434` calls `OverworldWarpAndMapTransitionController.runMapEntryScripts` on continue (`tests/world/mountMoonScenes.test.ts`) |
 | **COSMETIC** | Kanto map events pass 3, 2026-12-24 | The skip reasons for `mount_moon` and `mount_moon_square` in `tests/world/originalMapEventsSkips.ts` still say "not built" (test file not edited). | Visual, text, audio, animation, or repo/test hygiene |
 | **MISSING** | Kanto map events pass 3, 2026-12-24 | **11 Kanto people still missing:** | Original content or mechanic absent (non-blocking) |
 | **EXTRA** | Kanto map events pass 3, 2026-12-24 | **Extras to confirm, Kanto** (none removed): | Deliberate extra / awaiting confirmation in docs/extras-to-confirm.md |
@@ -472,7 +472,7 @@
 | **BLOCKER** | Cianwood & Blackthorn Gym Boulders (2026-12-24) | `tests/world/playthroughMortyToClair.test.ts` still fails at the Chuck battle step because pushing `cianwood_gym_boulder_3` once from `(4,7)` to `(4,6)` still blocks the 1-tile corridor; full multi-step boulder pushin… | Potential traversal/reachability block or softlock |
 | **COSMETIC** | Cianwood & Blackthorn Gym Boulders (2026-12-24) | `ARCHITECTURE.md` test counts and live browser check of both gyms have not been performed. | Verification pending (live browser / visual / a11y check) |
 | **COSMETIC** | Lucky Number and Trainer House, 2026-12-24 | The Lucky Number man does not walk to the PC and back (`RadioTower1FLuckyNumberManGoToPCMovement`); the place jingles are one stand-in sound. | Visual, text, audio, animation, or repo/test hygiene |
-| **MISSING** | Lucky Number and Trainer House, 2026-12-24 | Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/b… | Original content or mechanic absent (non-blocking) |
+| **MISSING** | Lucky Number and Trainer House, 2026-12-24 | Gift and trade OT numbers are looked up by OT name for the Lucky Number. Kyle's Onix has no OT name here, so it counts with the player's ID (original 48926). Goldenrod's Machop is stored as `25740` (pinned by `tests/b… | 2026-12-29: `luckyNumber.ts` `OT_IDS` now covers all 7 `data__events__npc_trades.asm` trades (added `CHRIS: 15616`, `KIM: 26491`); Shuckie (`518`) and Kenya (`1001`) now stamp `otId`; Kyle already calls `applyTradeIdentity('ROCKY')` (`48926`); Goldenrod Machop `25740` remains pinned by existing test |
 | **MISSING** | Lucky Number and Trainer House, 2026-12-24 | Trainer House: CAL2 (Mystery Gift) cannot happen. CAL's team uses this game's level-up moves and default stats, not the original trainer DVs. | Original content or mechanic absent (non-blocking) |
 | **ALREADY FIXED** | Lucky Number and Trainer House, 2026-12-24 | The `radio_tower_1f` `PP_UP` allow-list line in `tests/world/giveitemMapScriptParity.test.ts` is now stale. | Feature already implemented (2026-12-24); only stale allow-list entry in test remains |
 | **EXTRA** | Lucky Number and Trainer House, 2026-12-24 | Extra to confirm: the Stadium's "Viridian Trainer House Ace" (`StadiumArenaManager.ts`) is kept. | Deliberate extra / awaiting confirmation in docs/extras-to-confirm.md |

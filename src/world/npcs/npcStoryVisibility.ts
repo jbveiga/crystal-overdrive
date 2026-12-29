@@ -152,6 +152,10 @@ export function isNpcActiveForStoryFlags(
     );
   }
 
+  // EVENT_RADIO_TOWER_BLACKBELT_BLOCKS_STAIRS (engine/events/std_scripts.asm:300): set on takeover start
+  if (npcId === 'radio_tower_2f_black_belt_blocks_stairs') {
+    return !storyFlags.has('pryce_defeated') && !storyFlags.has('radio_tower_liberated');
+  }
   // Flags the original scripts clear once and leave cleared
   if (npcId.startsWith('after_tower_')) return storyFlags.has('radio_tower_liberated'); // RadioTower5F
   if (npcId.startsWith('after_well_')) return isWellCleared; // SlowpokeWellB1F
