@@ -515,9 +515,10 @@ async function main() {
       const resumeName = path.basename(RESUME_SAVE);
       const fromMorty = resumeName.startsWith('after-morty');
       const fromJasmine = resumeName.startsWith('after-jasmine');
-      const fromLeague = resumeName.startsWith('after-league') || resumeName.startsWith('after-hall-of-fame');
+      const fromLeague = resumeName.startsWith('after-league') || resumeName.startsWith('after-hall-of-fame') || resumeName.startsWith('after-kanto');
       const fromClair = fromLeague || resumeName.startsWith('after-clair');
       const fromPryce = fromClair || resumeName.startsWith('after-pryce');
+      playCtx.skipKantoPart1 = resumeName.startsWith('after-kanto-part1') || resumeName.startsWith('after-kanto-part2');
       if (!fromMorty && !fromJasmine && !fromPryce) {
         await runWhitneyToMortyStages(playCtx);
         await saveProgress('after-morty.save.json');

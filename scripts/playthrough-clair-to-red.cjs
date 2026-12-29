@@ -322,7 +322,7 @@ async function runKantoToRedStages(ctx) {
       leadStrongest: true,
     });
   };
-  await runKantoPart1Stages(ctx);
+  if (!ctx.skipKantoPart1) await runKantoPart1Stages(ctx);
   await runKantoPart2Stages(ctx);
   await runStage('Red: not automated yet', async () => {
     const badges = await ctx.page.evaluate(() => JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').player?.badges || []);
