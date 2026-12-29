@@ -515,10 +515,10 @@ async function main() {
       const resumeName = path.basename(RESUME_SAVE);
       const fromMorty = resumeName.startsWith('after-morty');
       const fromJasmine = resumeName.startsWith('after-jasmine');
-      const fromLeague = resumeName.startsWith('after-league') || resumeName.startsWith('after-hall-of-fame') || resumeName.startsWith('after-kanto');
+      const fromLeague = resumeName.startsWith('after-league') || resumeName.startsWith('after-hall-of-fame') || resumeName.startsWith('after-kanto') || resumeName.startsWith('after-cinnabar') || resumeName.startsWith('after-route-28') || resumeName.startsWith('after-silver-cave') || resumeName.startsWith('after-red');
       const fromClair = fromLeague || resumeName.startsWith('after-clair');
       const fromPryce = fromClair || resumeName.startsWith('after-pryce');
-      playCtx.skipKantoPart1 = resumeName.startsWith('after-kanto-part1') || resumeName.startsWith('after-kanto-part2');
+      playCtx.skipKantoPart1 = resumeName.startsWith('after-kanto-part1') || resumeName.startsWith('after-kanto-part2') || resumeName.startsWith('after-cinnabar') || resumeName.startsWith('after-route-28') || resumeName.startsWith('after-silver-cave') || resumeName.startsWith('after-red');
       if (!fromMorty && !fromJasmine && !fromPryce) {
         await runWhitneyToMortyStages(playCtx);
         await saveProgress('after-morty.save.json');

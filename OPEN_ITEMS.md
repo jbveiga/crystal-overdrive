@@ -2,6 +2,28 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Kanto part 2 + Mt. Silver + Red playthrough (PASS through Red), 2026-12-29
+- **Done (playthrough scripts only, no game code):**
+  - `scripts/playthrough-kanto-part2.cjs`: fixed `Kanto 2: Viridian Gym (Blue)` to Surf from Cinnabar Island's reachable west shore `(4, 10..11)` facing `LEFT` (instead of the walled-off north shore `(14..17, 6)`), step onto land at Pallet Town `y=13` before turning water walkability off, and save `after-cinnabar.save.json`.
+  - `scripts/playthrough-mt-silver.cjs` (new): added `Mt. Silver: Route 28` (`after-route-28.save.json`), `Mt. Silver: caves to summit` (`after-silver-cave.save.json`), and `Mt. Silver: defeat Red` (Lv. 100 checkpoint, `after-red.save.json`).
+  - `scripts/playthrough-clair-to-red.cjs` and `scripts/browser-playthrough.cjs`: wired `runMtSilverAndRedStages` and added resume prefixes for `after-cinnabar`, `after-route-28`, `after-silver-cave`, and `after-red`.
+- **Live browser run (`node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-kanto-part1.save.json`, 633.0 s, zero page errors, every stage < 120 s):**
+  - **PASS** `Kanto 2: ensure Power Plant generator is restored` (0.0 s)
+  - **PASS** `Kanto 2: Lavender Radio Tower EXPN Card` (58.1 s)
+  - **PASS** `Kanto 2: wake and defeat Snorlax with the Poké Flute channel` (47.0 s)
+  - **PASS** `Kanto 2: Pewter Gym (Brock)` (57.7 s)
+  - **PASS** `Kanto 2: return to Vermilion City (via Diglett's Cave)` (24.2 s)
+  - **PASS** `Kanto 2: reach Fuchsia City (Routes 11-15)` (118.8 s)
+  - **PASS** `Kanto 2: Fuchsia Gym (Janine)` (39.0 s)
+  - **PASS** `Kanto 2: Route 19/20 Surf to Seafoam Gym (Blaine)` (53.1 s)
+  - **PASS** `Kanto 2: Cinnabar Island (meet Blue)` (21.6 s)
+  - **PASS** `Kanto 2: Viridian Gym (Blue)` (66.9 s)
+  - **PASS** `Kanto 2: Oak permit for Mt. Silver (all 16 badges)` (27.3 s)
+  - **PASS** `Mt. Silver: Route 28` (37.8 s)
+  - **PASS** `Mt. Silver: caves to summit` (31.4 s)
+  - **PASS** `Mt. Silver: defeat Red` (42.6 s)
+- **Note:** `Kanto 2: reach Fuchsia City (Routes 11-15)` passed at 118.8 s (close to the 120 s limit). No game bugs were encountered.
+
 ## Kanto part 1 playthrough (Saffron pad-graph exit, Vermilion split, Erika PASS), 2026-12-29
 - **Done (playthrough scripts only, no game code):**
   - `scripts/playthrough-nav.cjs`: added reusable bidirectional self-warp pad graph helpers (`getSelfPads`, `planPadRoute`, `walkViaPads`) and wired `hop()` to use them whenever the current map has self-warps (verified against `scripts/pokecrystal_raw/maps__SaffronGym.asm` and `public/assets/data/maps/saffron_gym.json`: 30 pads, 16 steps from `(10,8)` to the front door `(8,17)`/`(9,17)`).
