@@ -13,6 +13,7 @@ import {
   handleRoute6Trainer,
   getSaffronAndRoute6Interactions,
 } from '../../src/world/interactions/SaffronAndRoute6Interactions';
+import { getRequiredWarpDirection } from '../../src/world/map/MapClassificationAndWarpRules';
 import { OverworldItemManager } from '../../src/world/OverworldItemManager';
 import { getNpcsForMap, isNpcActiveForStoryFlags } from '../../src/world/npcData';
 import type { NpcInteractionContext } from '../../src/types/worldContext';
@@ -126,6 +127,25 @@ describe('TICKET-WORLD-SAFFRON-AND-GYM-SABRINA-01: Saffron City, Saffron Gym & R
       for (const t of teleporters) {
         const destCollision = saffronGym.collisionGrid[t.targetY * saffronGym.width + t.targetX];
         expect([0, 2], `Teleport to (${t.targetX}, ${t.targetY}) must be walkable`).toContain(destCollision);
+      }
+    });
+
+    it('matches every pad pair of maps__SaffronGym.asm and fires on a step from any direction (edge-column and bottom-row pads included)', () => {
+      const asm = fs.readFileSync(path.resolve(__dirname, '../../scripts/pokecrystal_raw/maps__SaffronGym.asm'), 'utf8');
+      const orig = [...asm.matchAll(/warp_event\s+(\d+),\s*(\d+),\s*(\w+),\s*(\d+)/g)].map((a) => ({ x: +a[1], y: +a[2], map: a[3], n: +a[4] }));
+      let pads = 0;
+      for (const o of orig) {
+        if (o.map !== 'SAFFRON_GYM') continue;
+        const dest = orig[o.n - 1];
+        const ours = saffronGym.warps.find((w) => w.x === o.x && w.y === o.y)!;
+        expect([ours.targetX, ours.targetY], `pad (${o.x},${o.y})`).toEqual([dest.x, dest.y]);
+        expect(getRequiredWarpDirection(ours, saffronGym), `pad (${o.x},${o.y}) direction`).toBeNull();
+        pads++;
+      }
+      expect(pads).toBe(30);
+      // The two front doors still need the DOWN step out.
+      for (const w of saffronGym.warps.filter((q) => q.targetMapId === 'saffron_city')) {
+        expect(getRequiredWarpDirection(w, saffronGym)).toBe('DOWN');
       }
     });
   });

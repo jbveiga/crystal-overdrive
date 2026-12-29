@@ -162,6 +162,9 @@ export function getRequiredWarpDirection(warp: WarpEvent, currentMap: MapData): 
   // so the walk off the ship passes up through them.
   if (warp.direction) return warp.direction;
   if (isOutdoorMap(currentMap.id)) return null;
+  // Saffron Gym teleport pads (maps__SaffronGym.asm) fire on a step from any side, including the pads on the
+  // outer wall columns and bottom row that the doorway rules below would only open from one direction.
+  if (currentMap.id === 'saffron_gym' && warp.targetMapId === 'saffron_gym') return null;
 
   // Check lateral West/East doorway thresholds first when not on the top/bottom boundary row
   // Fixes Issue #50 & #61: horizontal gatehouses and day_care (10x8) have lateral warps at (0, 5) and (0, 6)
