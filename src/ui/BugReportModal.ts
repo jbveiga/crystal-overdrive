@@ -12,6 +12,7 @@ import type { MapManager } from '../world/MapManager';
 import type { PokemonInstance } from '../types/game';
 import type { BagInventory } from './BagAndMartUI';
 import { getBuildId } from './buildId';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface BugReportContext {
   uiOverlay: HTMLElement;
@@ -132,6 +133,8 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
 
     const existingCard = document.getElementById('github-report-modal-card');
     existingCard?.remove();
+    const focusScope = new DialogFocusScope();
+    focusScope.begin();
 
     const modalCard = document.createElement('div');
     modalCard.id = 'github-report-modal-card';
@@ -212,9 +215,23 @@ export function mountGitHubReportButton(ctx: BugReportContext): void {
       </div>
     `;
     uiOverlay.appendChild(modalCard);
+    focusScope.attach(modalCard);
+
+    const closeReportCard = () => {
+      window.removeEventListener('keydown', onEscape);
+      modalCard.remove();
+      focusScope.close();
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        e.preventDefault();
+        closeReportCard();
+      }
+    };
+    window.addEventListener('keydown', onEscape);
 
     modalCard.querySelector('#close-report-card-btn')?.addEventListener('click', () => {
-      modalCard.remove();
+      closeReportCard();
     });
   });
 

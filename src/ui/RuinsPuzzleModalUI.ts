@@ -9,6 +9,7 @@
 
 import { BattleAudio } from '../audio/BattleAudio';
 import { injectRuinsPuzzleStyles, renderRuinsBoardTilesHtml, RUINS_PUZZLE_INFO } from './styles/ruinsPuzzleStyles';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface RuinsPuzzleState {
   puzzleId: 'kabuto' | 'omanyte' | 'aerodactyl' | 'ho_oh';
@@ -36,6 +37,7 @@ export class RuinsPuzzleModalUI {
   private initialTiles: number[] = [];
   private callbacks: RuinsPuzzleModalCallbacks | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string = 'overworld-hud-container') {
     const el = document.getElementById(containerId) || document.body;
@@ -71,12 +73,14 @@ export class RuinsPuzzleModalUI {
     this.scrambleBoard();
     this.initialTiles = [...this.state.tiles];
 
+    this.focusScope.begin();
     this.render();
     this.bindEvents();
   }
 
   public close(): void {
     this.active = false;
+    this.focusScope.close();
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -365,6 +369,8 @@ export class RuinsPuzzleModalUI {
 
     this.container.appendChild(modal);
     this.modalElement = modal;
+    const card = (modal.querySelector('.ruins-puzzle-card') as HTMLElement | null) ?? modal;
+    this.focusScope.attach(card);
 
     const board = modal.querySelector('#ruins-puzzle-board');
     if (board) {

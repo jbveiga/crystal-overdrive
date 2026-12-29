@@ -14,6 +14,8 @@
  * Ticket: TICKET-WORLD-GOLDENROD-CITY-01
  */
 
+import { DialogFocusScope } from './dialogFocus';
+
 export interface DeptStoreFloor {
   id: string;
   name: string;
@@ -161,6 +163,7 @@ export class DeptStoreElevatorUI {
   private modalElement: HTMLElement | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
   private floors: DeptStoreFloor[] = DEPT_STORE_FLOORS;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string = 'modal-container') {
     this.containerId = containerId;
@@ -199,12 +202,14 @@ export class DeptStoreElevatorUI {
     const matchingIdx = this.floors.findIndex((f) => f.mapId === callbacks.currentMapId);
     this.selectedIndex = matchingIdx >= 0 ? matchingIdx : 0;
 
+    this.focusScope.begin();
     this.render();
     this.setupKeyboardShortcuts();
   }
 
   public close(): void {
     this.active = false;
+    this.focusScope.close();
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -578,5 +583,6 @@ export class DeptStoreElevatorUI {
     const host = document.getElementById(this.containerId) || document.body;
     host.appendChild(overlay);
     this.modalElement = overlay;
+    this.focusScope.attach(card);
   }
 }

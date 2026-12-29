@@ -9,6 +9,7 @@
 
 import { BattleAudio } from '../audio/BattleAudio';
 import { DIPLOMA_TEXT, formatDiplomaPlayTime } from '../core/diploma';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface DiplomaModalOptions {
   playerName: string;
@@ -24,6 +25,7 @@ export class DiplomaModalUI {
   private page: 1 | 2 = 1;
   private options: DiplomaModalOptions | null = null;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string = 'modal-container') {
     this.containerId = containerId;
@@ -42,6 +44,7 @@ export class DiplomaModalUI {
     this.active = true;
     this.options = options;
     this.page = 1;
+    this.focusScope.begin();
     this.render();
 
     this.keyHandler = (e: KeyboardEvent) => {
@@ -134,6 +137,7 @@ export class DiplomaModalUI {
 
     container.appendChild(overlay);
     this.modalEl = overlay;
+    this.focusScope.attach(overlay);
 
     const btn = overlay.querySelector<HTMLButtonElement>('#diploma-action-btn');
     btn?.addEventListener('click', (e) => {
@@ -166,6 +170,7 @@ export class DiplomaModalUI {
     this.active = false;
     this.options = null;
     this.page = 1;
+    this.focusScope.close();
     if (this.keyHandler) {
       window.removeEventListener('keydown', this.keyHandler);
       this.keyHandler = null;

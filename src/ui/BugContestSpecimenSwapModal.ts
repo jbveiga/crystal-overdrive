@@ -17,6 +17,7 @@
 import type { PokemonInstance } from '../types/game';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { calculateJudgeScore, getJudgeGrade } from '../world/BugContestManager';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface BugContestSpecimenSwapModalOptions {
   currentSpecimen: PokemonInstance;
@@ -32,6 +33,7 @@ export class BugContestSpecimenSwapModal {
   private rootElement: HTMLElement | null = null;
   private activeFocusIndex: number = 0; // 0 = Keep, 1 = Replace
   private keyListener: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string, options: BugContestSpecimenSwapModalOptions) {
     this.containerId = containerId;
@@ -280,7 +282,10 @@ export class BugContestSpecimenSwapModal {
       </div>
     `;
 
+    this.focusScope.begin();
     parent.appendChild(this.rootElement);
+    const card = (this.rootElement.querySelector('#bug-contest-swap-modal-container') as HTMLElement | null) ?? this.rootElement;
+    this.focusScope.attach(card);
     this.attachEventListeners();
     this.updateFocusStyles();
   }
@@ -341,6 +346,7 @@ export class BugContestSpecimenSwapModal {
   }
 
   public destroy(): void {
+    this.focusScope.close();
     if (this.keyListener) {
       window.removeEventListener('keydown', this.keyListener);
       this.keyListener = null;

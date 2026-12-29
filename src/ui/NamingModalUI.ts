@@ -9,6 +9,7 @@
 
 import { BattleAudio } from '../audio/BattleAudio';
 import { stripMarkupChars } from '../core/textSanitizer';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface NamingModalCallbacks {
   onConfirm: (name: string) => void;
@@ -36,6 +37,7 @@ export class NamingModalUI {
   private callbacks: NamingModalCallbacks | null = null;
   private active: boolean = false;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string = 'overworld-hud-container') {
     const el = document.getElementById(containerId) || document.body;
@@ -50,11 +52,13 @@ export class NamingModalUI {
     this.callbacks = callbacks;
     this.currentName = stripMarkupChars(defaultName).trim().toUpperCase() || 'SILVER';
     this.active = true;
+    this.focusScope.begin();
     this.render();
   }
 
   public close(): void {
     this.active = false;
+    this.focusScope.close();
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -378,6 +382,7 @@ export class NamingModalUI {
     backdrop.appendChild(card);
     this.container.appendChild(backdrop);
     this.modalElement = backdrop;
+    this.focusScope.attach(card);
 
     this.inputElement = card.querySelector('#rival-name-input') as HTMLInputElement;
     if (this.inputElement) {
