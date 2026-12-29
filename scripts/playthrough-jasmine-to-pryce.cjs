@@ -255,7 +255,17 @@ async function runJasmineToPryceStages(ctx) {
   // ─── Stage 50: Hideout B3F passwords ───────────────────────────────────────
   await runStage('Rocket Hideout B3F: get the two passwords from the grunts', async () => {
     if ((await flag('EVENT_LEARNED_SLOWPOKETAIL')) && (await flag('EVENT_LEARNED_RATICATETAIL'))) return;
-    if ((await here()) === 'team_rocket_base_b2f') await hop('team_rocket_base_b3f', { at: [27, 14] });
+    if ((await here()) === 'team_rocket_base_b2f') {
+      // In our current build Executive Ariana stands visible at (20,16), the sole 1-tile row-16 corridor
+      // between (3,14) and (27,14). Clear her first if undefeated (matches playthroughMortyToClair.test.ts:474).
+      // See OPEN_ITEMS.md: original pokecrystal hides her until the transmitter door cutscene.
+      if (!(await flag('EVENT_BEAT_ROCKET_EXECUTIVEF_2'))) {
+        await talkToNpc('team_rocket_base_b2f', 'team_rocket_base_b2f_ariana', { maxBattleSteps: 600 });
+        await clearModalsAndBattles(80);
+        await needFlag('EVENT_BEAT_ROCKET_EXECUTIVEF_2', 'after Ariana at (20,16)');
+      }
+      await hop('team_rocket_base_b3f', { at: [27, 14] });
+    }
     for (const id of ['team_rocket_base_b3f_grunt_f', 'team_rocket_base_b3f_grunt_m']) {
       await talkToNpc('team_rocket_base_b3f', id, { maxBattleSteps: 600 });
       await clearModalsAndBattles(80);
@@ -301,8 +311,10 @@ async function runJasmineToPryceStages(ctx) {
     await useTile('team_rocket_base_b2f', 14, 12, 'transmitter door (14,12)');
     await needFlag('EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER', 'after the voice door');
     openDoorTiles('team_rocket_base_b2f', [[14, 12], [15, 12]]);
-    await talkToNpc('team_rocket_base_b2f', 'team_rocket_base_b2f_ariana', { maxBattleSteps: 600 });
-    await clearModalsAndBattles(80);
+    if (!(await flag('EVENT_BEAT_ROCKET_EXECUTIVEF_2'))) {
+      await talkToNpc('team_rocket_base_b2f', 'team_rocket_base_b2f_ariana', { maxBattleSteps: 600 });
+      await clearModalsAndBattles(80);
+    }
     await needFlag('EVENT_BEAT_ROCKET_EXECUTIVEF_2', 'after Ariana');
     await shot('52-ariana.png');
     await ctx.saveProgress('after-jasmine-wip-ariana.save.json');
