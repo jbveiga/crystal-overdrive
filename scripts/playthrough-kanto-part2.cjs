@@ -75,7 +75,7 @@ async function runKantoPart2Stages(ctx) {
   const { page, stage, stageWithRetry, walkTo, readDebug, clearModalsAndBattles, talkToNpc, shot, log, loadMap, faceAndInteract } = ctx;
   const runStage = stageWithRetry || stage;
   const nav = makeNav(ctx);
-  const { here, flag, needFlag, hop, useTile } = nav;
+  const { here, flag, needFlag, hop: rawHop, useTile } = nav;
   const { setWaterWalkable, startSurf } = makeSurf(ctx);
 
   const bossCheckpoint = (name, level) =>
@@ -130,6 +130,44 @@ async function runKantoPart2Stages(ctx) {
     return out;
   };
 
+  /**
+   * Route 9's Cut tree at (5,8) is a map tile: the game puts it back every time Route 9 loads (the
+   * original does too), so the walker's cached copy must follow the game, not earlier stages. Reset
+   * the cached tile to the tree, cut it for real with the Cut interaction, and open the walker's copy
+   * only after the player has actually stepped onto (5,8).
+   */
+  const ROUTE9_TREE = [5, 8];
+  const setRoute9Tree = (value) => {
+    const m = loadMap('route_9');
+    m.collisionGrid[ROUTE9_TREE[1] * m.width + ROUTE9_TREE[0]] = value;
+  };
+  const ensureRoute9TreeCut = async () => {
+    const [tx, ty] = ROUTE9_TREE;
+    setRoute9Tree(1);
+    await useTile('route_9', tx, ty, 'Route 9 Cut tree (5,8)');
+    const at = await readDebug(page);
+    if (at.y !== ty || Math.abs(at.x - tx) !== 1) {
+      throw new Error(`expected to stand beside the Route 9 Cut tree (5,8), got (${at.x},${at.y})`);
+    }
+    await ctx.stepDir(at.x < tx ? 'RIGHT' : 'LEFT', 1200);
+    const after = await readDebug(page);
+    if (after.x !== tx || after.y !== ty) {
+      throw new Error(`Route 9 Cut tree still blocks (5,8) after Cut: player at (${after.x},${after.y})`);
+    }
+    setRoute9Tree(0);
+  };
+  const hop = async (to, opts) => {
+    if (to === 'route_9') setRoute9Tree(1);
+    if ((await here()) === 'route_9') {
+      const s = await readDebug(page);
+      const westSide = s.x < ROUTE9_TREE[0];
+      const needsWest = to === 'cerulean_city';
+      if (s.x === ROUTE9_TREE[0]) setRoute9Tree(0);
+      else if (westSide !== needsWest) await ensureRoute9TreeCut();
+    }
+    await rawHop(to, opts);
+  };
+
   /** A warp can land on a return-warp tile; step one tile off it or the next hop is a no-op. */
   const stepOffWarp = async () => {
     await clearModalsAndBattles(80);
@@ -155,7 +193,13 @@ async function runKantoPart2Stages(ctx) {
 
   const goTo = async (to, avoid = []) => {
     await stepOffWarp();
-    const route = mapPath(await here(), to, avoid);
+    const from = await here();
+    // Route 9's connection to Route 10 North only reaches the Poké Center and the Power Plant (a
+    // ledge/wall row seals it off from Route 10 South); the way to Lavender is the Rock Tunnel door
+    // on Route 9, as in the original.
+    const sealed = ['route_10_north', 'power_plant'];
+    const withSeal = sealed.includes(to) || sealed.includes(from) ? avoid : [...avoid, 'route_10_north'];
+    const route = mapPath(from, to, withSeal);
     for (const next of route.slice(1)) {
       await hop(next);
       if (next !== to) await stepOffWarp();
