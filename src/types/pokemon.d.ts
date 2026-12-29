@@ -21,7 +21,7 @@ export type PokeballId =
 export type MedicineId =
   | 'potion' | 'super-potion' | 'moomoo-milk' | 'antidote' | 'parlyz-heal' | 'awakening' | 'revive'
   | 'fresh-water' | 'soda-pop' | 'lemonade' | 'hp-up' | 'protein' | 'iron' | 'carbos' | 'calcium'
-  | 'x-attack' | 'x-defend' | 'x-speed' | 'x-special' | 'dire-hit' | 'guard-spec';
+  | 'x-attack' | 'x-defend' | 'x-speed' | 'x-special' | 'x-accuracy' | 'dire-hit' | 'guard-spec';
 
 export interface MoveData {
   id: string;

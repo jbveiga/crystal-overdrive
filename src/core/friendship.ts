@@ -1,7 +1,7 @@
 /**
  * @fileoverview Friendship gained and lost by levelling up, walking and fainting, pure logic.
  * @module core/friendship
- * @exports FRIENDSHIP_STEP_INTERVAL, HAIRCUT_TIERS, rollHaircutTier, applyHaircutFriendship, gainLevelFriendship, gainLearnMoveFriendship, gainGroomingFriendship, gainVitaminFriendship, applyGymLeaderFriendship, applyStepFriendship, applyFaintFriendship, applyPoisonFaintFriendship
+ * @exports FRIENDSHIP_STEP_INTERVAL, HAIRCUT_TIERS, rollHaircutTier, applyHaircutFriendship, gainLevelFriendship, gainLearnMoveFriendship, gainGroomingFriendship, gainVitaminFriendship, gainXItemFriendship, applyGymLeaderFriendship, applyStepFriendship, applyFaintFriendship, applyPoisonFaintFriendship
  * @layer core
  *
  * Follows Pokémon Crystal's data/events/happiness_changes.asm.
@@ -46,6 +46,11 @@ export function gainGroomingFriendship(pokemon: PokemonInstance): void {
 /** HAPPINESS_USEDITEM (a vitamin): +5, +3, +2. */
 export function gainVitaminFriendship(pokemon: PokemonInstance): void {
   change(pokemon, [5, 3, 2]);
+}
+
+/** HAPPINESS_USEDXITEM (X Attack, X Defend, X Speed, X Special, X Accuracy, Dire Hit, Guard Spec.): +1, +1, +0. */
+export function gainXItemFriendship(pokemon: PokemonInstance): void {
+  change(pokemon, [1, 1, 0]);
 }
 
 /** HAPPINESS_GYMBATTLE: +3, +2, +1 to every conscious non-egg party member. */

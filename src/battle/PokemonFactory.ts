@@ -308,7 +308,7 @@ export class PokemonFactory {
       };
       for (const [k, v] of Object.entries(dexMove.boosts)) {
         if (typeof v === 'number' && v !== 0 && statMap[k]) {
-          const isSelf = dexMove.target === 'self' || v > 0;
+          const isSelf = dexMove.target === 'self';
           statChanges = { target: isSelf ? 'self' : 'foe', stat: statMap[k], stages: v };
           break;
         }

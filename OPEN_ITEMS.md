@@ -1,5 +1,16 @@
 # Open items (noticed, not yet queued)
 
+## Battle, Moves & Mechanics MISSING audit & fixes, 2026-12-29
+- **Re-checked all 15 MISSING rows in `docs/open-items-triage.md`:** 10 were already fixed/matching original (`trainerClass:` now 331 refs, `ppSpent: true` removed, Heavy Ball weight table, Goldenrod haircut tiers, `LevelUpHappinessMod` called once per EXP award before `.level_loop` per `engine__battle__core.asm:7292`, all 251/251 gender ratios match `.pokecrystal-ref/data/pokemon/base_stats/*.asm`, `npcTradeFlow.ts` checks `DRAGONAIR♀`, `applyBattleItemEffect` clears `toxicCount`/`nightmare`, `restoreBackupsIfBattleFinished()` preserves Transform/Mimic/Conversion across trainer faints, `StorageManager.withdrawPokemon` calls `recalculateMonStats`).
+- **Fixed (2):**
+  - `src/core/friendship.ts` (`gainXItemFriendship`) + `src/ui/bag/BagPartyTargetRenderer.ts`: Bag X items (including `x-accuracy`) now apply `HAPPINESS_USEDXITEM` (`+1, +1, +0`, `data__events__happiness_changes.asm:5` / `engine__items__item_effects.asm:2155`) instead of flat `+5`.
+  - `src/battle/PokemonFactory.ts`: generic `dexMove.boosts` hydration now uses `const isSelf = dexMove.target === 'self';` instead of `dexMove.target === 'self' || v > 0`.
+  - Added `tests/battle/battleMechanicsAuditFixes.test.ts` (21 tests, 64 ms).
+- **Left open (3):**
+  - Post-battle evolution (`PostBattleEvolutionHelper.ts:66`): still checks conscious non-levelled-up party members. Original `engine__pokemon__evolve.asm:37-42` / `engine__battle__core.asm:7338` checks only `wEvolvableFlags`. **Contradicting existing test (left unchanged):** `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323` asserts `expect(playEvolutionScene).toHaveBeenCalledWith(benchReady, 'crobat')`.
+  - Day Care pre-gender-rule pending Egg: kept on load, matching original `HAS_EGG_F` (never cleared on load in `engine/events/daycare.asm`).
+  - Beat Up reads Gen 2 Dex base stats (`VariablePowerMoves.ts:135`), while the rest of the game uses modern stats (Unbound-style extra).
+
 ## Strength boulders as the original, 2026-12-29
 - Done: compared every `SPRITE_BOULDER` object of the 10 original maps (Blackthorn Gym 2F, Burned Tower B1F, Cianwood Gym, Ice Path B1F and B2F, Mt. Mortar 1F inside and B1F, Slowpoke Well B1F, Union Cave B1F, Whirl Island B1F) with ours: positions, counts, StoneTable holes, flags and respawn on map entry already matched. Fixed: Ice Path B2F boulders now say the original "It's immovably imbedded in ice."; the Strength flag is also cleared after a whiteout (original HandleNewMap). `tests/world/strengthBouldersAsOriginal.test.ts` guards all of it.
 - [ ] Extras to confirm: the "The boulder fell through" toast and autosave are our additions on top of the original; left unchanged.
