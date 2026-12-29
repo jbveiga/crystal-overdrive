@@ -10,9 +10,40 @@
  */
 
 import type { NpcInteractionRegistration } from '../../types/gameContext';
+import type { NpcInteractionContext } from '../../types/worldContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { isContestDay } from '../BugContestManager';
+
+/** Original BugContestResultsScript: judge the specimen, give the prize, set the contest flags. */
+export function runBugContestResults(ctx: NpcInteractionContext): void {
+  const result = ctx.bugContestManager.endContest(ctx.playerName);
+  ctx.destroyBugContestHUD?.();
+  BattleAudio.playOverworldSound('FANFARE');
+  ctx.addOverworldItemToInventory(result.prizeItem);
+  ctx.storyFlags.add('EVENT_BUG_CATCHING_CONTEST_COMPLETED');
+  if (result.rank === 1) {
+    ctx.storyFlags.add('EVENT_BUG_CATCHING_CONTEST_1ST_PRIZE');
+    ctx.storyFlags.add('won_bug_contest');
+    ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
+  }
+  ctx.saveCurrentGame();
+  ctx.showToast(
+    result.isNewPersonalBest
+      ? `🏆 New Personal Best (${result.score} pts)! Prize: ${result.prizeName}!`
+      : `Received Prize: ${result.prizeName}!`
+  );
+  ctx.openDialogue(
+    [
+      `CONTEST RESULTS: You placed Rank ${result.rank}!`,
+      `Evaluated Grade: ${result.grade} with ${result.score} Points!${
+        result.isNewPersonalBest ? ' (NEW PERSONAL RECORD!)' : ''
+      }`,
+      `Here is your prize: ${result.prizeName}! View the Top 5 standings anytime in START MENU → CONTESTS!`,
+    ],
+    '🎤 CONTEST JUDGE'
+  );
+}
 
 export function getRoute36AndNationalParkInteractions(): NpcInteractionRegistration[] {
   return [
@@ -173,10 +204,14 @@ export function getRoute36AndNationalParkInteractions(): NpcInteractionRegistrat
     // 13. National Park Gates: Bug-Catching Contest Officer
     {
       actions: ['BUG_CONTEST_OFFICER_EVENT'],
-      npcIds: ['park_gate_officer'],
-      handler: (_targetNpc, _map, ctx) => {
-        const dayIndex = ctx.gameClock.getDayOfWeek();
-        const isContestActiveToday = isContestDay(dayIndex);
+      npcIds: ['park_gate_officer', 'gate_guard'],
+      handler: (targetNpc, _map, ctx) => {
+        const isContestActiveToday = ctx.gameClock ? isContestDay(ctx.gameClock.getDayOfWeek()) : false;
+
+        // Route 36 gate: on other days the guard keeps his usual lines (original OFFICER2)
+        if (targetNpc.id === 'gate_guard' && !isContestActiveToday && !ctx.bugContestManager?.state.isActive) {
+          return false;
+        }
 
         if (!isContestActiveToday) {
           ctx.openDialogue(
@@ -196,34 +231,7 @@ export function getRoute36AndNationalParkInteractions(): NpcInteractionRegistrat
               'Would you like to conclude your contest and tally your score now?',
             ],
             '👮 PARK OFFICER',
-            () => {
-              const result = ctx.bugContestManager.endContest(ctx.playerName);
-              ctx.destroyBugContestHUD?.();
-              BattleAudio.playOverworldSound('FANFARE');
-              ctx.addOverworldItemToInventory(result.prizeItem);
-              ctx.storyFlags.add('EVENT_BUG_CATCHING_CONTEST_COMPLETED');
-              if (result.rank === 1) {
-                ctx.storyFlags.add('EVENT_BUG_CATCHING_CONTEST_1ST_PRIZE');
-                ctx.storyFlags.add('won_bug_contest');
-                ctx.missionManager?.checkStoryFlags?.(ctx.storyFlags);
-              }
-              ctx.saveCurrentGame();
-              ctx.showToast(
-                result.isNewPersonalBest
-                  ? `🏆 New Personal Best (${result.score} pts)! Prize: ${result.prizeName}!`
-                  : `Received Prize: ${result.prizeName}!`
-              );
-              ctx.openDialogue(
-                [
-                  `CONTEST RESULTS: You placed Rank ${result.rank}!`,
-                  `Evaluated Grade: ${result.grade} with ${result.score} Points!${
-                    result.isNewPersonalBest ? ' (NEW PERSONAL RECORD!)' : ''
-                  }`,
-                  `Here is your prize: ${result.prizeName}! View the Top 5 standings anytime in START MENU → CONTESTS!`,
-                ],
-                '🎤 CONTEST JUDGE'
-              );
-            }
+            () => runBugContestResults(ctx)
           );
           return true;
         }

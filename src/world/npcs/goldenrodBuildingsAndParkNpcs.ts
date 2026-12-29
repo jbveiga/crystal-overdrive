@@ -543,7 +543,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           'ROUTE 36 is straight ahead to the east.',
           'There’s an odd tree blocking the road intersection that wiggles whenever it rains!',
         ],
-        { talkAcrossCounter: true }
+        { action: 'BUG_CONTEST_OFFICER_EVENT', talkAcrossCounter: true }
       ),
     ],
     route_36: [

@@ -4,7 +4,7 @@
  * @role BugContestManager Component
  * @exports SudowoodoObstacle, getSudowoodoObstacle, BugContestState
  * @layer world
- * @sections L1-15: Micro-Header & Imports | L16-185: Implementation | L186-371: Handlers & Exports
+ * @sections L1-15: Micro-Header & Imports | L16-150: Scoring & Records | L150-400: Manager
  */
 
 /**
@@ -13,6 +13,7 @@
  * Zero DOM or PixiJS dependencies.
  */
 import type { PokemonInstance } from '../types/game';
+import { CANONICAL_BUG_CONTEST_WINNERS } from './bugContestWinners';
 
 export interface SudowoodoObstacle {
   x: number;
@@ -58,116 +59,73 @@ export interface BugContestLeaderboardEntry {
   isPlayer: boolean;
 }
 
-export const DEFAULT_NPC_CONTEST_RECORDS: BugContestLeaderboardEntry[] = [
-  {
-    id: 'npc_cooltrainer_nick',
-    trainerName: 'COOLTRAINER NICK',
-    speciesId: 'scyther',
-    level: 14,
-    score: 236,
-    grade: 'GRADE A',
-    rank: 1,
-    prizeName: 'SUN STONE',
-    timestamp: 1000000000000,
-    isPlayer: false,
-  },
-  {
-    id: 'npc_pokefan_william',
-    trainerName: 'POKéFAN WILLIAM',
-    speciesId: 'pinsir',
-    level: 13,
-    score: 214,
-    grade: 'GRADE B',
-    rank: 1,
-    prizeName: 'SUN STONE',
-    timestamp: 1000000000000,
-    isPlayer: false,
-  },
-  {
-    id: 'npc_bug_catcher_benny',
-    trainerName: 'BUG CATCHER BENNY',
-    speciesId: 'butterfree',
-    level: 14,
-    score: 196,
-    grade: 'GRADE B',
-    rank: 1,
-    prizeName: 'SUN STONE',
-    timestamp: 1000000000000,
-    isPlayer: false,
-  },
-  {
-    id: 'npc_camper_barry',
-    trainerName: 'CAMPER BARRY',
-    speciesId: 'venonat',
-    level: 13,
-    score: 168,
-    grade: 'GRADE C',
-    rank: 2,
-    prizeName: 'EVERSTONE',
-    timestamp: 1000000000000,
-    isPlayer: false,
-  },
-  {
-    id: 'npc_bug_catcher_don',
-    trainerName: 'BUG CATCHER DON',
-    speciesId: 'kakuna',
-    level: 12,
-    score: 142,
-    grade: 'GRADE C',
-    rank: 2,
-    prizeName: 'EVERSTONE',
-    timestamp: 1000000000000,
-    isPlayer: false,
-  },
-];
-
-export const BUG_CONTEST_BASE_SCORES: Record<string, number> = {
-  pinsir: 80,
-  scyther: 80,
-  butterfree: 70,
-  beedrill: 70,
-  venonat: 60,
-  paras: 60,
-  kakuna: 50,
-  metapod: 50,
-  weedle: 40,
-  caterpie: 40,
+const NPC_CLASS_LABELS: Record<string, string> = {
+  BUG_CATCHER: 'BUG CATCHER',
+  COOLTRAINERM: 'COOLTRAINER',
+  POKEFANM: 'POKéFAN',
+  CAMPER: 'CAMPER',
+  PICNICKER: 'PICNICKER',
+  YOUNGSTER: 'YOUNGSTER',
+  SCHOOLBOY: 'SCHOOLBOY',
 };
+const NPC_ENTRY_LEVEL = 12; // the original table stores no level; display only
 
 /**
- * Calculates authentic Gen 2 Bug-Catching Contest score:
- * Score = Base Species Score + (Level * 4) + IV Total + round((Current HP / Max HP) * 100)
+ * The original's NPC results: 10 contestants x 3 entries (`data__events__bug_contest_winners.asm`
+ * via `CANONICAL_BUG_CONTEST_WINNERS`), best score first.
  */
+export const DEFAULT_NPC_CONTEST_RECORDS: BugContestLeaderboardEntry[] = CANONICAL_BUG_CONTEST_WINNERS.flatMap(
+  (c) =>
+    c.entries.map((e, i) => ({
+      id: `npc_${c.label.replace('BugContestant_', '').toLowerCase()}_${i + 1}`,
+      trainerName: `${NPC_CLASS_LABELS[c.trainerClass] ?? c.trainerClass} ${c.trainerId.replace('BUG_CATCHER_', '')}`,
+      speciesId: e.speciesId,
+      level: NPC_ENTRY_LEVEL,
+      score: e.score,
+      grade: getJudgeGrade(e.score),
+      rank: 1,
+      prizeName: '',
+      timestamp: 1000000000000,
+      isPlayer: false,
+    }))
+).sort((x, y) => y.score - x.score);
+
+/** Original `ContestScore` for a Pokémon in `wContestMon*`; `ivs` hold twice the DV. */
 export function calculateJudgeScore(pkmn?: PokemonInstance): number {
-  if (!pkmn) return 0;
-  const baseScore = BUG_CONTEST_BASE_SCORES[pkmn.speciesId.toLowerCase()] ?? 40;
-  const levelScore = (pkmn.level || 1) * 4;
+  if (!pkmn?.speciesId) return 0;
+  const st = pkmn.stats;
+  const maxHp = st?.hp || pkmn.baseStats?.hp || 30;
+  const currentHp = Math.min(maxHp, Math.max(0, pkmn.currentHp ?? maxHp));
+  const dvBit1 = (iv: number | undefined): number => (((iv ?? 15) >> 1) & 2) >> 1;
+  const dvBonus =
+    16 * dvBit1(pkmn.ivs?.defense) + 8 * dvBit1(pkmn.ivs?.attack) +
+    4 * dvBit1(pkmn.ivs?.spAttack) + dvBit1(pkmn.ivs?.speed);
+  return (
+    maxHp * 4 + (st?.attack ?? 0) + (st?.defense ?? 0) + (st?.speed ?? 0) +
+    (st?.spAttack ?? 0) + (st?.spDefense ?? 0) + dvBonus + (currentHp >> 3) + (pkmn.heldItem ? 1 : 0)
+  );
+}
 
-  let ivTotal = 0;
-  if (pkmn.ivs) {
-    ivTotal =
-      (pkmn.ivs.hp ?? 8) +
-      (pkmn.ivs.attack ?? 8) +
-      (pkmn.ivs.defense ?? 8) +
-      (pkmn.ivs.spAttack ?? 8) +
-      (pkmn.ivs.spDefense ?? 8) +
-      (pkmn.ivs.speed ?? 8);
-  } else {
-    ivTotal = 40; // Default median DV score
+/**
+ * Original `ComputeAIContestantScores` + `DetermineContestWinners`: each of the 10 contestants
+ * scores a random one of its 3 entries plus 0-7; the player (inserted last) wins ties.
+ * Returns the player's place: 1-3 win a prize, 4 is the consolation.
+ */
+export function judgeContestRank(playerScore: number, rng: () => number = Math.random): number {
+  let ahead = 0;
+  for (const c of CANONICAL_BUG_CONTEST_WINNERS) {
+    const score = c.entries[Math.min(2, Math.floor(rng() * 3))].score + Math.min(7, Math.floor(rng() * 8));
+    if (score > playerScore) ahead++;
   }
-
-  const maxHp = pkmn.stats?.hp || pkmn.baseStats?.hp || 30;
-  const currentHp = Math.min(maxHp, Math.max(1, pkmn.currentHp ?? maxHp));
-  const hpBonus = Math.round((currentHp / maxHp) * 100);
-
-  return baseScore + levelScore + ivTotal + hpBonus;
+  return Math.min(4, ahead + 1);
 }
 
 export function getJudgeGrade(score: number): string {
-  if (score >= 260) return 'GRADE A+';
-  if (score >= 220) return 'GRADE A';
-  if (score >= 180) return 'GRADE B';
-  if (score >= 140) return 'GRADE C';
+  // Scaled to the original's score range (NPC entries run 226-368)
+  if (score >= 340) return 'GRADE A+';
+  if (score >= 300) return 'GRADE A';
+  if (score >= 260) return 'GRADE B';
+  if (score >= 220) return 'GRADE C';
   return 'GRADE D';
 }
 
@@ -183,6 +141,9 @@ export class BugContestManager {
   public static readonly INITIAL_TIME_SECONDS = 1200; // 20 minutes
 
   public state: BugContestState;
+  /** Why the contest just stopped (time up / out of balls) until the results run; null otherwise. */
+  public finishReason: 'time' | 'balls' | null = null;
+  private fracSec = 0;
   private leaderboard: BugContestLeaderboardEntry[];
   private personalBestScore: number = 0;
 
@@ -206,7 +167,14 @@ export class BugContestManager {
       bestCaughtPokemon: undefined,
       timeRemainingSec: BugContestManager.INITIAL_TIME_SECONDS,
     };
+    this.finishReason = null;
+    this.fracSec = 0;
     return { ...this.state };
+  }
+
+  /** True while a contest battle is in progress, including the catch made with the last ball. */
+  public isContestBattle(): boolean {
+    return this.state.isActive || this.finishReason !== null;
   }
 
   public useBall(): boolean {
@@ -215,20 +183,34 @@ export class BugContestManager {
     }
     this.state.ballsRemaining--;
     if (this.state.ballsRemaining <= 0) {
-      // Out of balls ends contest
+      // Out of balls ends contest (the catch of that last ball still counts)
       this.state.isActive = false;
+      this.finishReason = 'balls';
     }
     return true;
   }
 
+  /** Advances the 20-minute clock by real seconds (no allocation); true when time ran out. */
   public tick(seconds: number = 1): boolean {
     if (!this.state.isActive) return false;
-    this.state.timeRemainingSec = Math.max(0, this.state.timeRemainingSec - seconds);
+    this.fracSec += seconds;
+    const whole = Math.floor(this.fracSec);
+    if (whole < 1) return false;
+    this.fracSec -= whole;
+    this.state.timeRemainingSec = Math.max(0, this.state.timeRemainingSec - whole);
     if (this.state.timeRemainingSec <= 0) {
       this.state.isActive = false;
+      this.finishReason = 'time';
       return true; // Timer expired
     }
     return false;
+  }
+
+  /** Returns and clears the pending finish reason so the game loop starts the results once. */
+  public takeFinishReason(): 'time' | 'balls' | null {
+    const r = this.finishReason;
+    this.finishReason = null;
+    return r;
   }
 
   /**
@@ -237,7 +219,7 @@ export class BugContestManager {
    * If player already holds a specimen, signals that a swap decision is required.
    */
   public recordCatch(newCatch: PokemonInstance): { promptSwap: boolean; kept: boolean } {
-    if (!this.state.isActive) {
+    if (!this.isContestBattle()) {
       return { promptSwap: false, kept: false };
     }
 
@@ -251,7 +233,7 @@ export class BugContestManager {
   }
 
   public swapSpecimen(newCatch: PokemonInstance): void {
-    if (this.state.isActive) {
+    if (this.isContestBattle()) {
       this.state.bestCaughtPokemon = newCatch;
     }
   }
@@ -260,38 +242,24 @@ export class BugContestManager {
     // Current specimen is preserved, new catch is released back to the park
   }
 
-  public endContest(trainerName: string = 'GOLD'): BugContestJudgeResult {
+  public endContest(trainerName: string = 'GOLD', rng: () => number = Math.random): BugContestJudgeResult {
     this.state.isActive = false;
+    this.finishReason = null;
     const best = this.state.bestCaughtPokemon;
     const score = calculateJudgeScore(best);
     const grade = getJudgeGrade(score);
 
-    // Canonical Gen 2 Crystal tournament prizes:
-    // 1st Prize: Sun Stone (Score >= 180 or any valid bug specimen caught)
-    // 2nd Prize: Everstone
-    // 3rd Prize: Gold Berry
-    // Consolation: Berry
-    let rank = 1;
-    let prizeItem = 'sun_stone';
-    let prizeName = 'SUN STONE';
-
-    if (!best || score === 0) {
-      rank = 4;
-      prizeItem = 'berry';
-      prizeName = 'BERRY';
-    } else if (score < 140) {
-      rank = 3;
-      prizeItem = 'goldberry';
-      prizeName = 'GOLD BERRY';
-    } else if (score < 180) {
-      rank = 2;
-      prizeItem = 'everstone';
-      prizeName = 'EVERSTONE';
-    } else {
-      rank = 1;
-      prizeItem = 'sun_stone';
-      prizeName = 'SUN STONE';
-    }
+    // Original BugContestResultsScript: 1st SUN STONE, 2nd EVERSTONE, 3rd GOLD BERRY, else BERRY
+    const rank = judgeContestRank(score, rng);
+    const prize = [
+      { item: 'berry', name: 'BERRY' },
+      { item: 'sun_stone', name: 'SUN STONE' },
+      { item: 'everstone', name: 'EVERSTONE' },
+      { item: 'goldberry', name: 'GOLD BERRY' },
+      { item: 'berry', name: 'BERRY' },
+    ][rank];
+    const prizeItem = prize.item;
+    const prizeName = prize.name;
 
     let isNewPersonalBest = false;
     if (best && score > 0) {
@@ -327,9 +295,9 @@ export class BugContestManager {
   public recordLeaderboardEntry(entry: BugContestLeaderboardEntry): void {
     this.leaderboard.push(entry);
     this.leaderboard.sort((a, b) => b.score - a.score);
-    if (this.leaderboard.length > 10) {
-      this.leaderboard.length = 10;
-    }
+    // Keep every original NPC record; only the player's ten best entries are kept
+    let players = 0;
+    this.leaderboard = this.leaderboard.filter((e) => !e.isPlayer || ++players <= 10);
     const maxPlayer = this.leaderboard
       .filter((e) => e.isPlayer)
       .reduce((max, e) => Math.max(max, e.score), 0);
@@ -368,4 +336,3 @@ export class BugContestManager {
     }
   }
 }
-
