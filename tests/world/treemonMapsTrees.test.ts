@@ -137,7 +137,7 @@ describe('TreeMonMaps vs Headbutt trees placed on the maps', () => {
     blkByCompact[f.replace(/^maps__/, '').replace(/\.blk$/, '').toLowerCase()] = f;
   }
   const collisionRowsByTileset: Record<string, string[]> = {};
-  for (const ts of ['johto', 'johto_modern', 'forest']) {
+  for (const ts of ['johto', 'johto_modern', 'forest', 'battle_tower_outside']) {
     collisionRowsByTileset[ts] = fs
       .readFileSync(raw(`data__tilesets__${ts}_collision.asm`), 'utf8')
       .split('\n')
@@ -176,4 +176,55 @@ describe('TreeMonMaps vs Headbutt trees placed on the maps', () => {
       expect(actual, `${mapId} Headbutt tree coordinates`).toEqual(expected);
     }
   );
+
+  it('matches original .blk HEADBUTT_TREE coordinates on every map JSON (incl. non-TreeMon maps)', () => {
+    const mapsDir = path.join(root, 'public/assets/data/maps');
+    const mapIds = fs
+      .readdirSync(mapsDir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.replace(/\.json$/, ''))
+      .sort();
+
+    const mismatches: string[] = [];
+    let compared = 0;
+    const nonZeroMaps: Record<string, number> = {};
+
+    for (const mapId of mapIds) {
+      const compact = mapId.replace(/_/g, '');
+      const tsName = tilesets[compact];
+      const dim = dims[compact];
+      const blkFile = blkByCompact[compact];
+      const actual = ourTreeCoords(mapId);
+
+      if (!tsName || !dim || !blkFile) {
+        if (actual.length > 0) {
+          mismatches.push(`${mapId}: has ${actual.length} trees but missing original ref`);
+        }
+        continue;
+      }
+
+      compared++;
+      const expected = originalTreeCoords(
+        mapId,
+        tilesets,
+        dims,
+        blkByCompact,
+        collisionRowsByTileset
+      );
+      if (expected.length > 0) nonZeroMaps[mapId] = expected.length;
+      if (actual.length !== expected.length || actual.some((c, i) => c !== expected[i])) {
+        const expSet = new Set(expected);
+        const actSet = new Set(actual);
+        const missing = expected.filter((c) => !actSet.has(c)).length;
+        const extra = actual.filter((c) => !expSet.has(c)).length;
+        mismatches.push(`${mapId}: expected=${expected.length} actual=${actual.length} missing=${missing} extra=${extra}`);
+      }
+    }
+
+    expect(compared).toBeGreaterThanOrEqual(217);
+    expect(nonZeroMaps.battle_tower_outside).toBe(34);
+    expect(nonZeroMaps.dragons_den_b1f).toBe(4);
+    expect(Object.keys(nonZeroMaps).length).toBe(26);
+    expect(mismatches).toEqual([]);
+  });
 });

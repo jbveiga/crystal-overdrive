@@ -265,15 +265,9 @@ export function isNpcActiveForStoryFlags(
       !storyFlags.has('radio_tower_liberated')
     );
   }
-  if (npcId === 'rival_radio_2f') {
-    return (
-      storyFlags.has('rocket_guard_bluffed') &&
-      !storyFlags.has('rival_radio_defeated') &&
-      !storyFlags.has('fake_director_defeated') &&
-      !storyFlags.has('radio_tower_liberated')
-    );
-  }
-  // Executives Ariana & Archer ambush on 3F once the Card Key shutter has been opened
+  // Removed from Radio Tower 2F per original maps__RadioTower2F.asm (Goldenrod rival battle is in Underground Switch Room)
+  if (npcId === 'rival_radio_2f') return false;
+  // Executives Ariana & Archer on 5F (original maps__RadioTower5F.asm:441-442) once the Card Key shutter has been opened
   if (npcId === 'executive_ariana_radio_3f') return storyFlags.has('EVENT_USED_CARD_KEY') && !storyFlags.has('ariana_defeated') && !storyFlags.has('radio_tower_liberated');
   if (npcId === 'archer_radio_3f') return storyFlags.has('EVENT_USED_CARD_KEY') && !storyFlags.has('radio_tower_liberated');
   if (npcId === 'liberated_director_radio_5f' || npcId === 'radio_director') return !storyFlags.has('fake_director_defeated') || storyFlags.has('radio_tower_liberated');

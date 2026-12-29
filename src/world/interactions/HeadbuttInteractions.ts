@@ -6,7 +6,7 @@
  * Source of truth:
  * - scripts/pokecrystal_raw/engine__events__overworld.asm (HeadbuttFunction, HeadbuttScript, TryHeadbuttOW, AskHeadbuttScript)
  * - scripts/pokecrystal_raw/engine__events__treemons.asm (TreeMonEncounter, GetTreeMon, GetTreeScore)
- * - scripts/pokecrystal_raw/data__tilesets__{johto,johto_modern,forest}_collision.asm + *_metatiles.bin
+ * - scripts/pokecrystal_raw/data__tilesets__{johto,johto_modern,forest,battle_tower_outside}_collision.asm + *_metatiles.bin
  * - public/assets/data/headbutt.json via src/world/headbuttData.ts
  *
  * @module world/interactions/HeadbuttInteractions
@@ -29,15 +29,17 @@ import {
 
 /**
  * Exact 2x2 sub-tile names mapped to pokecrystal's HEADBUTT_TREE collision constant
- * across all three tilesets that define HEADBUTT_TREE:
+ * across all four tilesets that define HEADBUTT_TREE:
  * - johto (`data__tilesets__johto_collision.asm` + `johto_metatiles.bin`)
  * - johto_modern (`data__tilesets__johto_modern_collision.asm` + `johto_modern_metatiles.bin`)
  * - forest (`data__tilesets__forest_collision.asm` + `forest_metatiles.bin`)
+ * - battle_tower_outside (`data__tilesets__battle_tower_outside_collision.asm` + `battle_tower_outside_metatiles.bin`)
  */
 export const HEADBUTT_TREE_TILES: ReadonlySet<string> = new Set([
   'jt_1e_1f_3e_3f',
   'jt_m_1e_1f_3e_3f',
   'in_forest_26_27_36_37',
+  'bto_1e_1f_3e_3f',
 ]);
 
 export type TreeMonScore = 'BAD' | 'GOOD' | 'RARE';

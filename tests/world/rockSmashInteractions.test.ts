@@ -386,4 +386,46 @@ describe('Rock Smash field move and breakable rocks (canonical pokecrystal)', ()
     expect(isRockBroken(rock.id)).toBe(false);
     expect(isRockBroken(r40Rock.id)).toBe(true);
   });
+
+  it('has zero extra SMASHABLE_ROCK objects on any other map and handles dark_cave_violet_entrance RockMonMaps + stale broken-rock IDs', () => {
+    const asmRocks = parseAllAsmSmashableRocks();
+    const asmMapIds = Array.from(new Set(asmRocks.map((r) => r.mapId))).sort();
+    const npcsByMap = createNpcsByMap();
+
+    const ourRockEntries: Array<{ mapId: string; x: number; y: number }> = [];
+    const ourRockMapIds: string[] = [];
+    for (const [mapId, npcs] of Object.entries(npcsByMap)) {
+      const rocks = (npcs || []).filter((n) => n.action === 'SMASHABLE_ROCK');
+      if (rocks.length > 0) {
+        ourRockMapIds.push(mapId);
+        for (const r of rocks) {
+          ourRockEntries.push({ mapId, x: r.x, y: r.y });
+        }
+      }
+    }
+
+    expect(ourRockMapIds.sort()).toEqual(asmMapIds);
+    expect(ourRockEntries.length).toBe(asmRocks.length);
+
+    // Every map in RockMonMaps with smashable rocks (including dark_cave_violet_entrance) uses TreeMonSet_Rock at 40%
+    for (const mapId of ['cianwood_city', 'route_40', 'dark_cave_violet_entrance']) {
+      expect(getRockSmashSetForMap(mapId)).toBe('rock');
+      let call = 0;
+      expect(resolveRockSmashOutcome(mapId, { rng: () => [0.39, 0.0][call++] })).toEqual({
+        speciesId: 'krabby',
+        level: 15,
+      });
+      call = 0;
+      expect(resolveRockSmashOutcome(mapId, { rng: () => [0.39, 0.95][call++] })).toEqual({
+        speciesId: 'shuckle',
+        level: 15,
+      });
+      expect(resolveRockSmashOutcome(mapId, { rng: () => 0.4 })).toBeNull();
+    }
+
+    // Stale/removed broken-rock IDs or story flags from old saves are harmless
+    const staleFlags = new TrackedStoryFlagSet(['removed_map_rock_1_broken']);
+    expect(isNpcActiveForStoryFlags('cianwood_city_rock_1', staleFlags)).toBe(true);
+    expect(() => resetBrokenRocksForMap('removed_map')).not.toThrow();
+  });
 });

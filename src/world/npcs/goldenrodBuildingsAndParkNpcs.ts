@@ -52,24 +52,10 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         { action: 'DEPT_STORE_TRADE_MIKE' }
       ),
     ],
-    goldenrod_dept_store_6f: [
-      makeNpc('dept_girl_6f', 6, 2, 'DOWN', 'girl', '👧 VENDING MACHINE FAN', 
-        [
-          'The rooftop vending machines dispense FRESH WATER, SODA POP, and LEMONADE! They restore more HP than regular POTIONS!',
-        ]
-      ),
-    ],
-    goldenrod_dept_store_roof: [
-      makeNpc('rooftop_camper', 7, 4, 'DOWN', 'boy', '⛺ ROOFTOP CAMPER', 
-        [
-          'You can see the entire skyline of GOLDENROD CITY and the RADIO TOWER from up here! It’s breathtaking!',
-        ]
-      ),
-      makeNpc('dept_vending_roof', 8, 2, 'DOWN', 'fat_man', '🥤 VENDING MACHINE', 
-        ['VENDING MACHINE: Clang! Refreshing drinks in stock!'],
-        { action: 'VENDING_MACHINE' }
-      ),
-    ],
+    // 6F / Roof: only the original objects remain (they live in the original*JohtoNpcs files);
+    // vending machines are bg_events in the map data.
+    goldenrod_dept_store_6f: [],
+    goldenrod_dept_store_roof: [],
     goldenrod_dept_store_b1f: [
       makeNpc(
         'dept_b1f_black_belt_1',
@@ -148,23 +134,6 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     radio_tower_2f: [
-      // Rival unmasks the disguised player right after the 1F guard is bluffed
-      makeNpc('rival_radio_2f', 15, 2, 'DOWN', 'silver', '❓ RIVAL SILVER',
-        ['SILVER: …Hmph.'],
-        {
-          action: 'RIVAL_RADIO_UNMASK',
-          trainerId: 'rival_radio_2f',
-          trainerName: 'Rival Silver',
-          challengePages: ['SILVER: Did you really think a cheap uniform could fool me? Get ready!'],
-          trainerPokemon: { speciesId: 'sneasel', level: 30, moves: ['scratch', 'faintattack', 'screech', 'furycutter'] },
-          trainerTeam: [
-            { speciesId: 'haunter', level: 28, moves: ['nightshade', 'curse', 'spite', 'hypnosis'] },
-            { speciesId: 'magneton', level: 28, moves: ['thundershock', 'supersonic', 'sonicboom', 'thunderwave'] },
-            { speciesId: 'golbat', level: 28, moves: ['bite', 'confuseray', 'wingattack', 'supersonic'] },
-            { speciesId: 'sneasel', level: 30, moves: ['scratch', 'faintattack', 'screech', 'furycutter'] },
-          ],
-        }
-      ),
       makeNpc('buena', 14, 5, 'RIGHT','girl', '🎙️ BUENA', 
         [
           "I'm BUENA! Tune into BUENA'S PASSWORD every night on the radio to earn points on your BLUE CARD!",
@@ -196,41 +165,6 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           'Please save him!',
         ]
       ),
-      // Executives ambush behind the Card Key shutter (visible only after it opens)
-      makeNpc('executive_ariana_radio_3f', 9, 3, 'LEFT', 'rocket_grunt_f', '⚡ EXECUTIVE ARIANA',
-        ['ARIANA: I am ARIANA, one of TEAM ROCKET’s four EXECUTIVES!', 'You shall not pass this door!'],
-        {
-          action: 'EXECUTIVE_ARIANA_EVENT',
-          trainerId: 'ariana_radio',
-          trainerName: 'Executive Ariana',
-          challengePages: ['ARIANA: I will show you why I am an EXECUTIVE of TEAM ROCKET!'],
-          trainerPokemon: { speciesId: 'arbok', level: 32, moves: ['poisonsting', 'bite', 'glare', 'screech'] },
-          trainerTeam: [
-            { speciesId: 'arbok', level: 32, moves: ['poisonsting', 'bite', 'glare', 'screech'] },
-            { speciesId: 'vileplume', level: 32, moves: ['absorb', 'sweetscent', 'acid', 'stunspore'] },
-            { speciesId: 'murkrow', level: 32, moves: ['peck', 'pursuit', 'haze', 'nightshade'] },
-          ],
-        }
-      ),
-      makeNpc('archer_radio_3f', 10, 3, 'LEFT', 'rocket_grunt_m', '⚡ EXECUTIVE ARCHER', 
-        [
-          "ARCHER: It's no use! The broadcast has already reached maximum transmitter power!",
-        ],
-        {
-          action: 'EXECUTIVE_ARCHER_EVENT',
-          trainerId: 'archer_radio',
-          trainerName: 'Executive Archer',
-          challengePages: [
-            "ARCHER: Giovanni will answer our signal! TEAM ROCKET will never perish! I will crush you where you stand!",
-          ],
-          trainerPokemon: { speciesId: 'houndour', level: 33, moves: ['bite', 'ember', 'smog'] },
-          trainerTeam: [
-            { speciesId: 'houndour', level: 33, moves: ['bite', 'ember', 'smog'] },
-            { speciesId: 'koffing', level: 33, moves: ['sludge', 'smokescreen', 'poisongas'] },
-            { speciesId: 'houndoom', level: 35, moves: ['flamethrower', 'crunch', 'roar'] },
-          ],
-        }
-      ),
     ],
     radio_tower_4f: [
       makeNpc('dj_mary', 7, 4, 'DOWN', 'girl', '🎙️ DJ MARY',
@@ -254,6 +188,42 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     radio_tower_5f: [
+      // Original maps__RadioTower5F.asm:441-442: Ariana (EXECUTIVEF_1) at (17,2) LEFT, Archer (EXECUTIVEM_1) at (13,5) LEFT
+      makeNpc('executive_ariana_radio_3f', 17, 2, 'LEFT', 'rocket_grunt_f', '⚡ EXECUTIVE ARIANA',
+        ['ARIANA: I am ARIANA, one of TEAM ROCKET’s four EXECUTIVES!', 'You shall not pass this door!'],
+        {
+          action: 'EXECUTIVE_ARIANA_EVENT',
+          trainerId: 'ariana_radio',
+          trainerName: 'Executive Ariana',
+          visionRange: 1,
+          challengePages: ['ARIANA: I will show you why I am an EXECUTIVE of TEAM ROCKET!'],
+          trainerPokemon: { speciesId: 'arbok', level: 32, moves: ['poisonsting', 'bite', 'glare', 'screech'] },
+          trainerTeam: [
+            { speciesId: 'arbok', level: 32, moves: ['poisonsting', 'bite', 'glare', 'screech'] },
+            { speciesId: 'vileplume', level: 32, moves: ['absorb', 'sweetscent', 'acid', 'stunspore'] },
+            { speciesId: 'murkrow', level: 32, moves: ['peck', 'pursuit', 'haze', 'nightshade'] },
+          ],
+        }
+      ),
+      makeNpc('archer_radio_3f', 13, 5, 'LEFT', 'rocket_grunt_m', '⚡ EXECUTIVE ARCHER',
+        [
+          "ARCHER: It's no use! The broadcast has already reached maximum transmitter power!",
+        ],
+        {
+          action: 'EXECUTIVE_ARCHER_EVENT',
+          trainerId: 'archer_radio',
+          trainerName: 'Executive Archer',
+          challengePages: [
+            "ARCHER: Giovanni will answer our signal! TEAM ROCKET will never perish! I will crush you where you stand!",
+          ],
+          trainerPokemon: { speciesId: 'houndour', level: 33, moves: ['bite', 'ember', 'smog'] },
+          trainerTeam: [
+            { speciesId: 'houndour', level: 33, moves: ['bite', 'ember', 'smog'] },
+            { speciesId: 'koffing', level: 33, moves: ['sludge', 'smokescreen', 'poisongas'] },
+            { speciesId: 'houndoom', level: 35, moves: ['flamethrower', 'crunch', 'roar'] },
+          ],
+        }
+      ),
       makeNpc('petrel_radio_5f', 5, 4, 'DOWN', 'elder', '📻 RADIO DIRECTOR (PETREL)', 
         [
           "DIRECTOR: Y-you! You drove us out of the MAHOGANY hideout!",

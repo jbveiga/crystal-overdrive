@@ -10,10 +10,8 @@
  * - scripts/pokecrystal_raw/engine__events__treemons.asm (RockMonEncounter: 40% chance via RandomRange(10) < 4)
  * - scripts/pokecrystal_raw/data__wild__treemon_maps.asm (RockMonMaps)
  * - scripts/pokecrystal_raw/data__wild__treemons.asm (TreeMonSet_Rock: 90% Krabby Lv.15, 10% Shuckle Lv.15)
+ * - scripts/pokecrystal_raw/data__text__common_2.asm (_UseRockSmashText, _AskRockSmashText, _MaySmashText)
  * - public/assets/data/headbutt.json via src/world/headbuttData.ts
- *
- * Note: `_UseRockSmashText`, `_AskRockSmashText`, and `_MaySmashText` are referenced via `text_far`
- * in `engine__events__overworld.asm`; their text table file is not present in `scripts/pokecrystal_raw/`.
  *
  * @module world/interactions/RockSmashInteractions
  * @role Canonical Smashable Rock Interaction Handler

@@ -151,20 +151,11 @@
       "obj:npc@30,18"
     ]
   },
-  "goldenrod_dept_store_6f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@6,2"
-    ]
-  },
   "goldenrod_dept_store_roof": {
     "missing": [
       "obj:npc@14,6"
     ],
-    "extra": [
-      "obj:npc@7,4",
-      "obj:npc@8,2"
-    ]
+    "extra": []
   },
   "goldenrod_game_corner": {
     "missing": [
@@ -319,19 +310,11 @@
       "obj:npc@15,1"
     ]
   },
-  "radio_tower_2f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@15,2"
-    ]
-  },
   "radio_tower_3f": {
     "missing": [],
     "extra": [
       "bg:bg@0,7",
-      "obj:npc@10,3",
-      "obj:npc@6,5",
-      "obj:npc@9,3"
+      "obj:npc@6,5"
     ]
   },
   "radio_tower_4f": {
@@ -455,12 +438,6 @@
       "obj:npc@2,2"
     ]
   },
-  "team_rocket_base_b2f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@15,10"
-    ]
-  },
   "team_rocket_base_b3f": {
     "missing": [],
     "extra": [
@@ -514,12 +491,6 @@
     "missing": [],
     "extra": [
       "obj:npc@12,10"
-    ]
-  },
-  "victory_road": {
-    "missing": [],
-    "extra": [
-      "obj:npc@13,7"
     ]
   },
   "violet_city": {

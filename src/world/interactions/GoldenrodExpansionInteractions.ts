@@ -386,7 +386,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
     // 6. Dept. Store 6F & Roof Vending Machines
     {
       actions: ['VENDING_MACHINE'],
-      npcIds: ['dept_vending_6f', 'dept_vending_roof'],
+      npcIds: ['dept_vending_6f'],
       handler: (targetNpc, _map, ctx) => {
         ctx.openDialogue(
           ['VENDING MACHINE: Clang! Refreshing drinks in stock—Fresh Water (¥200), Soda Pop (¥300), and Lemonade (¥350)!'],

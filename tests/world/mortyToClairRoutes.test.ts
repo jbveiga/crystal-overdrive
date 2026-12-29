@@ -484,11 +484,12 @@ describe('Morty -> Clair: every route leads from the way in to the way out with 
       entry: { warp: [27, 2] },
       targets: () => [warpTo(27, 14)],
     },
-    // 17. Rocket Hideout B2F -> B3F
+    // 17. Rocket Hideout B2F -> B3F (after Ariana at (20,16) is defeated, matching maps__TeamRocketBaseB2F.asm)
     {
       map: 'team_rocket_base_b2f',
       label: 'B1F stairs (27,14) -> B3F stairs (3,14)',
       entry: { warp: [27, 14] },
+      opts: { extraFlags: ['EVENT_BEAT_ROCKET_EXECUTIVEF_2'] },
       targets: () => [warpTo(3, 14)],
     },
     // 18. Rocket Hideout B3F -> boss stairs (27,2) via B2F east stairs (27,14) & B3F west generator (3,6)

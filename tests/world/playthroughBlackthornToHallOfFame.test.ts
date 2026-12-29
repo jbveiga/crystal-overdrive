@@ -277,13 +277,12 @@ describe('Playthrough: Blackthorn City to the Hall of Fame', () => {
       await go(h,'route_36_national_park_gate', 'national_park', 'route_35_national_park_gate', 'route_35',
         'route_35_goldenrod_gate', 'goldenrod_city');
 
-      // 2. Disguise -> 1F guard -> Rival -> fake Director on 5F
+      // 2. Disguise -> 1F guard -> fake Director on 5F (no Rival Silver on 2F per original maps__RadioTower2F.asm)
       await go(h, 'goldenrod_underground@9,5');
       await talk(h, 'rocket_disguise_operative');
       await go(h, 'goldenrod_city', 'radio_tower_1f');
       await talk(h, 'radio_tower_1f_guard');
       await go(h, 'radio_tower_2f');
-      await talk(h, 'rival_radio_2f');
       await go(h, 'radio_tower_3f', 'radio_tower_4f@7,0', 'radio_tower_5f@0,0');
       await talk(h, 'petrel_radio_5f');
       expect(h.storyFlags.has('has_basement_key')).toBe(true);
@@ -300,16 +299,17 @@ describe('Playthrough: Blackthorn City to the Hall of Fame', () => {
       await talk(h, 'real_director_warehouse');
       expect(h.storyFlags.has('has_card_key')).toBe(true);
 
-      // 4. 3F shutter -> Ariana -> Archer
+      // 4. 3F shutter -> 5F Ariana -> Archer (original maps__RadioTower5F.asm:441-442)
       await go(h, 'goldenrod_underground_switch_room_entrances', 'goldenrod_underground@23,3', 'goldenrod_city@3,2',
         'radio_tower_1f', 'radio_tower_2f', 'radio_tower_3f');
       await useTile(h, 14, 2);
+      await go(h, 'radio_tower_4f@17,0', 'radio_tower_5f@12,0');
       await talk(h, 'executive_ariana_radio_3f');
       await talk(h, 'archer_radio_3f');
       expect(h.storyFlags.has('radio_tower_liberated')).toBe(true);
 
       // 5. Goldenrod -> Ecruteak -> Mahogany -> Ice Path (HM07) -> Blackthorn
-      await go(h, 'radio_tower_2f', 'radio_tower_1f', 'goldenrod_city', 'route_35_goldenrod_gate', 'route_35',
+      await go(h, 'radio_tower_4f@12,0', 'radio_tower_3f@17,0', 'radio_tower_2f', 'radio_tower_1f', 'goldenrod_city', 'route_35_goldenrod_gate', 'route_35',
         'route_35_national_park_gate', 'national_park', 'route_36_national_park_gate', 'route_36');
       await cross(h, 'NORTH', 'route_37');
       await cross(h, 'NORTH', 'ecruteak_city');
