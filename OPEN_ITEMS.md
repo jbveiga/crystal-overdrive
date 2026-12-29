@@ -636,7 +636,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Strength boulders, trainers and warehouse items, 2026-12-24
 - [ ] Cianwood Gym boulders `(5,1)`, `(3,7)`, `(4,7)`, `(5,7)`: they work (Chuck is reachable by pushing), but need a written test exception. `tests/world/cianwoodGymChuck.test.ts:55` pins 6 NPCs (would be 10), its line 72 sprite list has no `boulder`, and `tests/world/playthroughMortyToClair.test.ts:582` (story replay) fails because the replay does not push boulders.
-- [ ] Whirl Island B1F boulder `(23,26)`: on our layout it separates warp `(9,31)` from `(23,31)` and `(31,29)`, and Strength pushes do not restore the way from `(9,31)` (also with the added lore sage ignored). The layout must be fixed first.
+- [x] (2026-12-29, already fixed: `whirl_island_b1f_boulder` is at (23,26) in `seaRoutesNpcs.ts`) Whirl Island B1F boulder `(23,26)`: on our layout it separates warp `(9,31)` from `(23,31)` and `(31,29)`, and Strength pushes do not restore the way from `(9,31)` (also with the added lore sage ignored). The layout must be fixed first.
 
 ## Mission log flags audit, 2026-12-24
 - [ ] Older saves cannot be backfilled for `dark_cave_cleared` (FLASH resets on leaving the cave) or `kurt_crafted_ball` (a collected order leaves no record): use FLASH in Dark Cave / collect another order. A first place in the contest is only recovered from the flag or the saved top-10 records.
@@ -680,8 +680,8 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Live browser visual verification of the smooth walk animations and `!` bubbles has not been performed yet (verified via Vitest + `MockDomEnv` + mocked `requestAnimationFrame`).
 
 ## Burned Tower matched to the original, 2026-12-23
-- [ ] Silver stands at `(10,10)` and ambushes within 2 tiles; `maps/BurnedTower1F.asm` has him at `(8,9)` with one trigger at `(11,9)` and a one-step walk-up for both. Existing tests pin the radius.
-- [ ] Morty is at `(13,11)` (original `(14,14)`), and Eusine has no entry cutscene (`BurnedTower1FMeetEusineScript`).
+- [x] (2026-12-29, already fixed by task 337: Silver at (8,9), trigger (11,9), `tests/world/burnedTowerRivalTrigger.test.ts`) Silver stands at `(10,10)` and ambushes within 2 tiles; `maps/BurnedTower1F.asm` has him at `(8,9)` with one trigger at `(11,9)` and a one-step walk-up for both. Existing tests pin the radius.
+- [ ] (2026-12-29: Morty is already at `(14,14)`; only the Eusine part is still open, original `BurnedTower1FMeetEusineScript` walks him DOWN, LEFT x3, DOWN after an entry scene.) Morty is at `(13,11)` (original `(14,14)`), and Eusine has no entry cutscene (`BurnedTower1FMeetEusineScript`).
 - [ ] The hole is drawn open before the battle (original `changeblock 10, 8` opens it afterwards); the fall has no earthquake shake or falling animation (wiring the shake would push `src/main.ts` past the 42,000-byte limit of `AgentModularArchitectureSlice4`).
 - [ ] The live browser check of the fall has not been performed yet.
 
@@ -1119,7 +1119,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Ho-Oh species id, 2026-12-23
 - [x] **EXTRA / decided (2026-12-28):** `maps__TinTowerRoof.asm` sets `EVENT_FOUGHT_HO_OH` before `startbattle`, so in the original Ho-Oh is gone after fleeing or losing. User decided (2026-12-28): Ho-Oh stays on the Tin Tower roof if the player runs or loses. `tests/world/tinTowerHoOh.test.ts` test 15 is kept as is.
-- [ ] The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
+- [x] (2026-12-29, verified in `scripts/pokecrystal_raw/engine__events__unown_walls.asm` `HoOhChamber`: the original opens the wall on entering the chamber only when HO_OH is the FIRST party member; ours opens it from the inscription for any party Ho-Oh, Rainbow Wing or `caught_ho_oh` and grants vault items. Kept as an extra.) The original rule for opening the Ho-Oh Chamber wall is not vendored, so ours (Ho-Oh in the party or Rainbow Wing) is unverified.
 - [ ] Not tried in the running game.
 
 ## Friendship from level-ups, walking and fainting, 2026-12-23
