@@ -346,10 +346,11 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     ice_path_b2f_mahogany_side: [
-      makeNpc('ice_path_b2f_boulder_1', 11, 3, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
-      makeNpc('ice_path_b2f_boulder_2', 4, 7, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
-      makeNpc('ice_path_b2f_boulder_3', 3, 12, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
-      makeNpc('ice_path_b2f_boulder_4', 12, 13, 'DOWN', 'boulder', '🪨 BOULDER', ['A giant boulder that fell from the floor above!']),
+      // maps__IcePathB2FMahoganySide.asm: IcePathB2FMahoganySideBoulderText
+      makeNpc('ice_path_b2f_boulder_1', 11, 3, 'DOWN', 'boulder', '🪨 BOULDER', ["It's immovably imbedded in ice."]),
+      makeNpc('ice_path_b2f_boulder_2', 4, 7, 'DOWN', 'boulder', '🪨 BOULDER', ["It's immovably imbedded in ice."]),
+      makeNpc('ice_path_b2f_boulder_3', 3, 12, 'DOWN', 'boulder', '🪨 BOULDER', ["It's immovably imbedded in ice."]),
+      makeNpc('ice_path_b2f_boulder_4', 12, 13, 'DOWN', 'boulder', '🪨 BOULDER', ["It's immovably imbedded in ice."]),
     ],
 
     blackthorn_gym_2f: [

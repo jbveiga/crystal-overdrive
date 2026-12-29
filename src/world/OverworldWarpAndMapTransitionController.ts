@@ -671,6 +671,7 @@ export class OverworldWarpAndMapTransitionController {
       }
     }
     const respawnMap = mapManager.setCurrentMap(respawnMapId);
+    resetStrengthActive(ctx.storyFlags); // HandleNewMap → ResetBikeFlags also runs after a whiteout
     player.x = player.targetX = player.renderX = lastVisitedPokecenter.x;
     player.y = player.targetY = player.renderY = lastVisitedPokecenter.y;
     player.direction = 'DOWN';

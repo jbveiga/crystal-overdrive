@@ -1,5 +1,9 @@
 # Open items (noticed, not yet queued)
 
+## Strength boulders as the original, 2026-12-29
+- Done: compared every `SPRITE_BOULDER` object of the 10 original maps (Blackthorn Gym 2F, Burned Tower B1F, Cianwood Gym, Ice Path B1F and B2F, Mt. Mortar 1F inside and B1F, Slowpoke Well B1F, Union Cave B1F, Whirl Island B1F) with ours: positions, counts, StoneTable holes, flags and respawn on map entry already matched. Fixed: Ice Path B2F boulders now say the original "It's immovably imbedded in ice."; the Strength flag is also cleared after a whiteout (original HandleNewMap). `tests/world/strengthBouldersAsOriginal.test.ts` guards all of it.
+- [ ] Extras to confirm: the "The boulder fell through" toast and autosave are our additions on top of the original; left unchanged.
+
 ## Bug-Catching Contest full flow & original parity check, 2026-12-29
 - **Done:** Added `src/world/bugContestWinners.ts` (pure data table mirroring all 10 contestants × 3 entries in `scripts/pokecrystal_raw/data__events__bug_contest_winners.asm`) and `tests/world/bugContestFullFlowAndParity.test.ts` (11 tests covering `data__wild__bug_contest_mons.asm` pool/level parity, `data__events__bug_contest_winners.asm` winner parity, all 7 weekday responses from `park_gate_officer`, grass encounter forwarding in `national_park`, specimen swap via `#btn-replace-catch`, and all 4 judge prize tiers: `sun_stone`, `everstone`, `goldberry`, `berry`).
 - **Fixed 2026-12-29 (queue task 394):** contest clock ticks in the game loop, Park Balls are counted in the battle bag (time up / 0 balls send the player to the Route 36 gate for the judging), Route 36 `gate_guard` runs the contest, NPC records (30 entries) and judge score/ranking equal the original.
