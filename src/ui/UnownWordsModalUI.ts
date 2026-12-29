@@ -8,6 +8,7 @@
 
 import { BattleAudio } from '../audio/BattleAudio';
 import { splitUnownWordGlyphs } from '../core/unownWords';
+import { DialogFocusScope } from './dialogFocus';
 
 export class UnownWordsModalUI {
   private containerId: string;
@@ -15,6 +16,7 @@ export class UnownWordsModalUI {
   private active = false;
   private onCloseCb: (() => void) | null = null;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string = 'modal-container') {
     this.containerId = containerId;
@@ -26,6 +28,7 @@ export class UnownWordsModalUI {
 
   public open(word: string, onClose?: () => void): void {
     this.close();
+    this.focusScope.begin();
     this.active = true;
     this.onCloseCb = onClose ?? null;
 
@@ -91,6 +94,7 @@ export class UnownWordsModalUI {
 
     container.appendChild(overlay);
     this.modalEl = overlay;
+    this.focusScope.attach(overlay);
 
     const closeBtn = overlay.querySelector<HTMLButtonElement>('#unown-words-close-btn');
     closeBtn?.addEventListener('click', (e) => {
@@ -121,6 +125,7 @@ export class UnownWordsModalUI {
   public close(): void {
     this.active = false;
     this.onCloseCb = null;
+    this.focusScope.close();
     if (this.keyHandler) {
       window.removeEventListener('keydown', this.keyHandler);
       this.keyHandler = null;

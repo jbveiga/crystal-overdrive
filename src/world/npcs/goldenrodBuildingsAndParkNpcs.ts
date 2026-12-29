@@ -134,6 +134,12 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     radio_tower_2f: [
+      // EVENT_RADIO_TOWER_BLACKBELT_BLOCKS_STAIRS (maps/RadioTower2F.asm:737): blocks stairs before takeover.
+      makeNpc('radio_tower_2f_black_belt_blocks_stairs', 0, 1, 'DOWN', 'blackbelt', 'BLACK BELT', [
+        'Sorry. Authorized personnel only beyond this point.',
+        "It wasn't that way before.",
+        "There's something wrong with the DIRECTOR…",
+      ]),
       makeNpc('buena', 14, 5, 'RIGHT','girl', '🎙️ BUENA', 
         [
           "I'm BUENA! Tune into BUENA'S PASSWORD every night on the radio to earn points on your BLUE CARD!",

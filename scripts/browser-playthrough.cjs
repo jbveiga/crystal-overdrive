@@ -867,6 +867,7 @@ async function main() {
     await runClairToLeagueStages(playCtx);
     await saveProgress('after-hall-of-fame.save.json');
     await runKantoToRedStages(playCtx);
+    await saveProgress('after-red.save.json');
   } catch (err) {
     if (!(err instanceof StageFailure)) console.log(`PLAYTHROUGH: unexpected error: ${err.stack || err.message}`);
     failedAt = err instanceof StageFailure ? err.message : 'unexpected error';
@@ -874,6 +875,7 @@ async function main() {
     if (browser) await browser.close().catch(() => {});
     await server.close().catch(() => {});
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
+    for (const s of log) console.log(`PLAYTHROUGH: stage ${s.ok ? 'ok  ' : 'FAIL'} ${(s.ms / 1000).toFixed(1).padStart(6)} s  ${s.name}${s.ms > 120000 ? '  (OVER 120 s)' : ''}`);
     const last = [...log].reverse().find((s) => s.ok);
     console.log(`PLAYTHROUGH: last stage passed: ${last ? last.name : '(none)'}`);
     console.log(`PLAYTHROUGH: total time ${seconds} s; screenshots in ${path.relative(ROOT, OUT)}`);

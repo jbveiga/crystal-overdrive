@@ -17,6 +17,7 @@
  */
 
 import { BattleAudio } from '../audio/BattleAudio';
+import { DialogFocusScope } from './dialogFocus';
 import {
   type QuizQuestion,
   RADIO_TOWER_QUIZ_QUESTIONS,
@@ -46,6 +47,7 @@ export class RadioTowerQuizUI {
   private callbacks: RadioTowerQuizCallbacks | null = null;
   private modalElement: HTMLElement | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(containerId: string = 'modal-container') {
     this.containerId = containerId;
@@ -85,12 +87,14 @@ export class RadioTowerQuizUI {
     this.hasAwarded = false;
     this.playerName = callbacks.playerName || 'GOLD';
 
+    this.focusScope.begin();
     this.render();
     this.setupKeyboardShortcuts();
   }
 
   public close(): void {
     this.active = false;
+    this.focusScope.close();
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -509,6 +513,7 @@ export class RadioTowerQuizUI {
     const host = document.getElementById(this.containerId) || document.body;
     host.appendChild(overlay);
     this.modalElement = overlay;
+    this.focusScope.attach(card);
   }
 
   private buildYesNoButtons(isMobile: boolean, onSelect: (choice: boolean) => void): HTMLElement {

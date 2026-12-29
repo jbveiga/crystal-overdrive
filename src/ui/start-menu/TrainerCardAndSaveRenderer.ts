@@ -31,6 +31,7 @@ const S = {
 
 export class TrainerCardAndSaveRenderer {
   private contestLeaderboardReturnTarget: 'menu' | 'trainerCard' = 'menu';
+  private trainerCardFocusTrap: DialogFocusTrap | null = null;
   private contestLeaderboardFocusTrap: DialogFocusTrap | null = null;
   private saveConfirmFocusTrap: DialogFocusTrap | null = null;
 
@@ -199,9 +200,7 @@ export class TrainerCardAndSaveRenderer {
     `;
 
     this.trainerCardModal.querySelector('#close-trainer-card-btn')?.addEventListener('click', () => {
-      BattleAudio.playMenuSound('CANCEL');
-      this.trainerCardModal.style.display = 'none';
-      this.menuPanel.style.display = 'flex';
+      this.closeTrainerCard();
     });
 
     this.trainerCardModal
@@ -209,6 +208,17 @@ export class TrainerCardAndSaveRenderer {
       ?.addEventListener('click', () => {
         this.openBugContestLeaderboard('trainerCard');
       });
+
+    this.trainerCardFocusTrap?.release({ restoreFocus: false });
+    this.trainerCardFocusTrap = trapDialogFocus(this.trainerCardModal);
+  }
+
+  public closeTrainerCard(): void {
+    BattleAudio.playMenuSound('CANCEL');
+    this.trainerCardModal.style.display = 'none';
+    this.menuPanel.style.display = 'flex';
+    this.trainerCardFocusTrap?.release();
+    this.trainerCardFocusTrap = null;
   }
 
   public closeBugContestLeaderboard(): void {
@@ -234,6 +244,8 @@ export class TrainerCardAndSaveRenderer {
   }
 
   public releaseFocusTraps(): void {
+    this.trainerCardFocusTrap?.release({ restoreFocus: false });
+    this.trainerCardFocusTrap = null;
     this.contestLeaderboardFocusTrap?.release({ restoreFocus: false });
     this.contestLeaderboardFocusTrap = null;
     this.saveConfirmFocusTrap?.release({ restoreFocus: false });

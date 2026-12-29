@@ -13,7 +13,7 @@ export const LUCKY_WON_FLAG = 'LUCKY_NUMBER_SHOW_WON';
 
 /** OT numbers of the gift and trade Pokémon this game stores by OT name only (`data/events/npc_trades.asm`, gift constants). */
 const OT_IDS: Readonly<Record<string, number>> = {
-  MIKE: 37460, KYLE: 48926, TIM: 29189, EMY: 283, FOREST: 50082, KIRK: 518, RANDY: 1001,
+  MIKE: 37460, KYLE: 48926, TIM: 29189, EMY: 283, CHRIS: 15616, KIM: 26491, FOREST: 50082, KIRK: 518, RANDY: 1001,
 };
 
 export function luckyIdOf(mon: PokemonInstance, playerName: string, playerTrainerId: number): number {

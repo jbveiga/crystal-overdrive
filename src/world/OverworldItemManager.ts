@@ -288,28 +288,39 @@ export class OverworldItemManager {
       .toUpperCase();
   }
 
+  /** Canonical `KEY_ITEM` pocket entries from `scripts/pokecrystal_raw/data__items__attributes.asm`. */
+  private static readonly KEY_ITEM_IDS: ReadonlySet<string> = new Set([
+    'bicycle',
+    'coin-case',
+    'itemfinder',
+    'old-rod',
+    'good-rod',
+    'super-rod',
+    'red-scale',
+    'secretpotion',
+    's-s-ticket',
+    'ss-ticket',
+    'mystery-egg',
+    'clear-bell',
+    'silver-wing',
+    'gs-ball',
+    'blue-card',
+    'card-key',
+    'machine-part',
+    'egg-ticket',
+    'lost-item',
+    'basement-key',
+    'pass',
+    'squirtbottle',
+    'rainbow-wing',
+  ]);
+
   public static resolveItemPocket(itemId: string): ItemPocket {
     const norm = itemId.toLowerCase().replace(/_/g, '-');
     if (norm.startsWith('tm') || norm.startsWith('hm')) return 'TMS';
+    if (this.KEY_ITEM_IDS.has(norm)) return 'KEY_ITEMS';
     if (norm.endsWith('-ball') && norm !== 'smoke-ball') return 'BALLS'; // Smoke Ball is a held item (attributes.asm: ITEM)
     if (norm.includes('berry') || norm.includes('apricorn')) return 'BERRIES';
-    if (
-      norm === 'machine-part' ||
-      norm === 'lost-item' ||
-      norm === 'pass' ||
-      norm === 'clear-bell' ||
-      norm === 'rainbow-wing' ||
-      norm === 'silver-wing' ||
-      norm === 'red-scale' ||
-      norm === 'squirtbottle' ||
-      norm === 'secretpotion' ||
-      norm === 'itemfinder' ||
-      norm === 'old-rod' ||
-      norm === 'good-rod' ||
-      norm === 'super-rod'
-    ) {
-      return 'KEY_ITEMS';
-    }
     return 'ITEMS';
   }
 

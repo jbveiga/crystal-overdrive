@@ -14,12 +14,14 @@ import { EvolutionManager } from '../../world/EvolutionManager';
 import { EvolutionSceneUI } from '../EvolutionSceneUI';
 import type { FishingRod } from '../../world/fishingData';
 import { useVitamin, VITAMIN_STATS } from '../../world/vitamins';
+import { gainXItemFriendship } from '../../core/friendship';
 import { applyHealingItem, applySacredAsh, getHealingItem } from '../../core/healingItems';
 import { parseFishingRodKeyItem } from '../../world/interactions/FishingInteractions';
 import {
   CARD_STYLE,
   EVOLUTION_STONE_CATALOG,
   formatBagItemName,
+  ITEM_DISPLAY_NAMES,
   type BagInventory,
   type EvolutionStoneItemDef,
   type MedicineItemDef,
@@ -303,10 +305,11 @@ export class BagPartyTargetRenderer {
       med.id === 'x-defend' ||
       med.id === 'x-speed' ||
       med.id === 'x-special' ||
+      med.id === 'x-accuracy' ||
       med.id === 'dire-hit' ||
       med.id === 'guard-spec'
     ) {
-      target.friendship = Math.min(255, (target.friendship ?? 70) + 5);
+      gainXItemFriendship(target);
       inventory.items[med.id] = currentCount - 1;
       BattleAudio.playMenuSound('HEAL');
       showFeedback(`✨ Used ${med.name} on ${target.nickname}! Readiness and friendship rose.`);
@@ -405,7 +408,7 @@ export class BagPartyTargetRenderer {
               : null;
       out.push({
         normId,
-        label: trimmed.replace(/[_-]+/g, ' ').toUpperCase(),
+        label: ITEM_DISPLAY_NAMES[normId] ?? trimmed.replace(/[_-]+/g, ' ').toUpperCase(),
         icon: isSilverWing ? '🪶' : rod ? '🎣' : '🔑',
         desc: isSilverWing
           ? 'A mystical silver feather found in Johto.'

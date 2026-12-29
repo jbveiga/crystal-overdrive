@@ -306,7 +306,8 @@ describe('TICKET-WORLD-GOLDENROD-EXPANSION-AND-GATE-FIXES-01: Full Verification 
         reRender: () => {},
       });
 
-      expect(mon.friendship).toBe(initFriendship + 5);
+      // Original data/events/happiness_changes.asm: X Item is +1 below 200 friendship (not +5).
+      expect(mon.friendship).toBe(initFriendship + 1);
       expect(inv.items['x-attack']).toBe(0);
     });
   });

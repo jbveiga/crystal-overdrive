@@ -152,6 +152,7 @@ const EXPECTED_STORY_GATED_MAPS: Record<string, string> = {
   ecruteak_tin_tower_entrance: '8_rising',
   mahogany_town: '7_glacier_takeover',
   radio_tower_1f: '8_rising',
+  radio_tower_2f: '7_glacier_takeover',
   route_36: '3_plain',
   route_5: '9_champion_kanto',
   route_6: '9_champion_kanto',

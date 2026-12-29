@@ -130,6 +130,7 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
         kenya.nickname = 'KENYA';
         kenya.heldItem = 'flower-mail';
         kenya.originalTrainer = 'RANDY';
+        kenya.otId = '1001';
         if (ctx.playerParty.length < 6) {
           ctx.playerParty.push(kenya);
         } else if (ctx.boxManager) {

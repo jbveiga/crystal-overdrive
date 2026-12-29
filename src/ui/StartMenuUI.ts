@@ -355,16 +355,12 @@ export class StartMenuUI {
     if (this.trainerCardModal.style.display === 'flex') {
       if (isBack || e.code === 'KeyZ') {
         e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.trainerCardModal.style.display = 'none';
-        this.menuPanel.style.display = 'flex';
+        this.trainerCardAndSaveRenderer.closeTrainerCard();
         return true;
       }
       if ((e.code === 'Space' || e.code === 'Enter') && !this.isButtonFocusedInside(this.trainerCardModal)) {
         e.preventDefault();
-        BattleAudio.playMenuSound('CANCEL');
-        this.trainerCardModal.style.display = 'none';
-        this.menuPanel.style.display = 'flex';
+        this.trainerCardAndSaveRenderer.closeTrainerCard();
         return true;
       }
       return true;
