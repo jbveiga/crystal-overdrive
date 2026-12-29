@@ -158,6 +158,9 @@ const EXPECTED_STORY_GATED_MAPS: Record<string, string> = {
   route_6: '9_champion_kanto',
   vermilion_city: '9_champion_kanto',
   victory_road_gate: '9_champion_kanto',
+  // Route 32 south-gate attendants (violet_r32_attendant_w/e) fill the only 2-tile corridor until 'route32_attendant_cleared'.
+  // They are not in the original object list (maps__VioletCity.asm); kept as a deliberate gate and reported to the orchestrator.
+  violet_city: '1_zephyr',
   wise_trios_room: '8_rising',
 };
 
@@ -313,6 +316,27 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
       }
     }
   }
+  // Entry points that are not warp targets: the new-game spawn and every walkable tile on a connected edge.
+  const addEntry = (mapId: string, x: number, y: number) => {
+    let list = entriesByMap.get(mapId);
+    if (!list) {
+      list = [];
+      entriesByMap.set(mapId, list);
+    }
+    if (!list.some((e) => e.x === x && e.y === y)) list.push({ x, y });
+  };
+  addEntry('players_house_2f', 7, 1); // SaveManager new-game spawn
+  for (const m of maps.values()) {
+    for (const side of Object.keys(m.connections ?? {}) as Array<'NORTH' | 'SOUTH' | 'EAST' | 'WEST'>) {
+      const horizontal = side === 'NORTH' || side === 'SOUTH';
+      const n = horizontal ? m.width : m.height;
+      for (let a = 0; a < n; a++) {
+        const x = horizontal ? a : side === 'WEST' ? 0 : m.width - 1;
+        const y = horizontal ? (side === 'NORTH' ? 0 : m.height - 1) : a;
+        if (isWalkable(m, x, y, true, false)) addEntry(m.id, x, y);
+      }
+    }
+  }
 
   it('keeps Fast Ship B1F corridor mutually exclusive (only one sailor visible at any flag state)', () => {
     const cases = [
@@ -340,7 +364,7 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
       const stage = STAGES[si];
       for (const m of maps.values()) {
         const entries = entriesByMap.get(m.id);
-        if (!entries || m.warps.length <= 1) continue;
+        if (!entries) continue;
 
         const activeNpcs = getNpcsForMap(m.id, stage.flags);
         const blocked = new Set<string>();
@@ -352,6 +376,8 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
         }
 
         for (const entry of entries) {
+          // The player cannot arrive on a tile a solid NPC stands on (the neighbouring edge tile is used instead).
+          if (blocked.has(`${entry.x},${entry.y}`)) continue;
           const baseReach = bfs(m, entry.x, entry.y, stage.canSurf, null, stage.canWhirlpool);
           const npcReach = bfs(m, entry.x, entry.y, stage.canSurf, blocked, stage.canWhirlpool);
           for (const w of m.warps) {
@@ -382,6 +408,7 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
       const blocked = new Set(activeNpcs.map((n) => `${n.x},${n.y}`));
 
       for (const entry of entries) {
+        if (blocked.has(`${entry.x},${entry.y}`)) continue;
         const baseReach = bfs(m, entry.x, entry.y, stage.canSurf, null, stage.canWhirlpool);
         const npcReach = bfs(m, entry.x, entry.y, stage.canSurf, blocked, stage.canWhirlpool);
         for (const w of m.warps) {
@@ -437,7 +464,7 @@ describe('Badge-stage dataset-wide warp reachability with solid active NPCs', ()
     const unexpected: string[] = [];
     for (const m of maps.values()) {
       const entries = entriesByMap.get(m.id);
-      if (!entries || m.warps.length <= 1) continue;
+      if (!entries) continue;
       if (DOCUMENTED_STATIC_UNREACHABLE_WARPS.has(m.id)) continue;
 
       const reach = new Uint8Array(m.width * m.height);

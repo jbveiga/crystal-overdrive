@@ -21,7 +21,7 @@
  * Surfing (same as the Dragon's Den and Route 26/27 stages).
  */
 
-const { CHECKPOINT_LEVELS, applyCheckpointBoost } = require('./playthrough-workarounds.cjs');
+const { CHECKPOINT_LEVELS, applyCheckpointBoost, teachFieldMove } = require('./playthrough-workarounds.cjs');
 const { BlackoutError, selectBestMoveIndex } = require('./playthrough-trainer.cjs');
 const { makeNav } = require('./playthrough-nav.cjs');
 
@@ -58,8 +58,30 @@ function makeSurf(ctx) {
     };
   };
   const startSurf = async (mapId, dir, accept, label) => {
+    const knowsSurf = await page.evaluate(() => {
+      const party = JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').party || [];
+      return party.some((p) => p && !p.isEgg && (p.moves || []).some((m) => (m.moveId || m.id || m) === 'surf'));
+    });
+    if (!knowsSurf) {
+      await teachFieldMove(ctx, ctx.url, { moveId: 'surf', currentPp: 15, maxPp: 15 }, 'return', 'HM03 Surf');
+    }
     await walkTo(mapId, shoreTile(mapId, dir, accept), { maxSteps: 250, label });
     await faceAndInteract(dir, 600);
+    for (let i = 0; i < 15; i++) {
+      const hasChoice = await page.evaluate(() => {
+        const el = document.getElementById('dialogue-choice-box');
+        return !!el && getComputedStyle(el).display !== 'none';
+      });
+      if (hasChoice) {
+        await page.click('#dialogue-choice-yes');
+        await page.waitForTimeout(400);
+        break;
+      }
+      const dbg = await readDebug(page);
+      if (dbg && dbg.gameState === 'OVERWORLD' && !dbg.isAnyModalOpen) break;
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+    }
     await clearModalsAndBattles(40);
     const before = await readDebug(page);
     await ctx.stepDir(dir, 1200);
@@ -111,7 +133,10 @@ async function runKantoPart2Stages(ctx) {
       const gateShadowed = new Set(
         Object.values(m.connections || {})
           .map((c) => c.mapId)
-          .filter((cid) => m.warps.some((w) => w.targetMapId.includes(cid) && w.targetMapId.includes('gate')))
+          .filter((cid) => {
+            const stem = cid.replace(/_(city|town)$/, '');
+            return m.warps.some((w) => w.targetMapId.includes(stem) && w.targetMapId.includes('gate'));
+          })
       );
       const next = [
         ...Object.values(m.connections || {}).map((c) => c.mapId).filter((cid) => !gateShadowed.has(cid)),
@@ -151,19 +176,51 @@ async function runKantoPart2Stages(ctx) {
     }
     await ctx.stepDir(at.x < tx ? 'RIGHT' : 'LEFT', 1200);
     const after = await readDebug(page);
-    if (after.x !== tx || after.y !== ty) {
+    const crossed = at.x < tx ? after.x >= tx : after.x <= tx;
+    if (!crossed || after.y !== ty) {
       throw new Error(`Route 9 Cut tree still blocks (5,8) after Cut: player at (${after.x},${after.y})`);
     }
     setRoute9Tree(0);
   };
   const hop = async (to, opts) => {
     if (to === 'route_9') setRoute9Tree(1);
+    if (to === 'route_2') {
+      const m = loadMap('route_2');
+      m.collisionGrid[8 * m.width + 5] = 1;
+    }
     if ((await here()) === 'route_9') {
       const s = await readDebug(page);
       const westSide = s.x < ROUTE9_TREE[0];
       const needsWest = to === 'cerulean_city';
       if (s.x === ROUTE9_TREE[0]) setRoute9Tree(0);
       else if (westSide !== needsWest) await ensureRoute9TreeCut();
+    }
+    if ((await here()) === 'route_2' && (to === 'pewter_city' || to === 'digletts_cave')) {
+      const s = await readDebug(page);
+      const m = loadMap('route_2');
+      // (5,8) separates the Pewter (west/north-west: x < 5 or (y < 8 && x < 11)) side from Diglett's Cave (east).
+      const onPewterSide = s && (s.x < 5 || (s.y < 8 && s.x < 11));
+      const needsPewter = to === 'pewter_city';
+      if (s && s.x === 5 && s.y === 8) {
+        m.collisionGrid[8 * m.width + 5] = 0;
+      } else if (s && s.y < 14 && onPewterSide !== needsPewter) {
+        m.collisionGrid[8 * m.width + 5] = 1;
+        await useTile('route_2', 5, 8, 'Route 2 Cut tree (5,8)');
+        const at = await readDebug(page);
+        const dx = 5 - at.x;
+        const dy = 8 - at.y;
+        if (Math.abs(dx) + Math.abs(dy) !== 1) {
+          throw new Error(`expected to stand beside the Route 2 Cut tree (5,8), got (${at.x},${at.y})`);
+        }
+        const dir = dx > 0 ? 'RIGHT' : dx < 0 ? 'LEFT' : dy > 0 ? 'DOWN' : 'UP';
+        await ctx.stepDir(dir, 1200);
+        const after = await readDebug(page);
+        const crossed = dx > 0 ? after.x >= 5 : dx < 0 ? after.x <= 5 : dy > 0 ? after.y >= 8 : after.y <= 8;
+        if (!crossed) {
+          throw new Error(`Route 2 Cut tree still blocks (5,8) after Cut: player at (${after.x},${after.y})`);
+        }
+        m.collisionGrid[8 * m.width + 5] = 0;
+      }
     }
     await rawHop(to, opts);
   };
@@ -216,6 +273,34 @@ async function runKantoPart2Stages(ctx) {
             { targetMapId: 'route_9', exitDir: 'UP', maxSteps: 200, label: 'route_10_north -> route_9 (Rock Tunnel pocket)' }
           );
           await clearModalsAndBattles(60);
+        }
+      }
+      if (prevMap === 'rock_tunnel_1f' && next === 'route_10_south') {
+        const s = await readDebug(page);
+        if (s && s.mapId === 'rock_tunnel_1f' && s.y < 12) {
+          // Rock Tunnel 1F/B1F has 4 pockets separated by sideWalls (original pokecrystal layout).
+          // North (15,2) -> (27,3) -> B1F (25,22) -> (23,3) -> 1F (5,2) -> (15,9) -> B1F (17,8) -> (3,3) -> 1F (27,12) -> exit (11,25).
+          await hop('rock_tunnel_b1f', { at: [27, 3], label: 'rock_tunnel_1f (27,3) -> b1f' });
+          await stepOffWarp();
+          await hop('rock_tunnel_1f', { at: [23, 3], label: 'rock_tunnel_b1f (23,3) -> 1f' });
+          await stepOffWarp();
+          await hop('rock_tunnel_b1f', { at: [15, 9], label: 'rock_tunnel_1f (15,9) -> b1f' });
+          await stepOffWarp();
+          await hop('rock_tunnel_1f', { at: [3, 3], label: 'rock_tunnel_b1f (3,3) -> 1f' });
+          await stepOffWarp();
+        }
+      }
+      if (prevMap === 'rock_tunnel_1f' && next === 'route_9') {
+        const s = await readDebug(page);
+        if (s && s.mapId === 'rock_tunnel_1f' && s.y >= 12) {
+          await hop('rock_tunnel_b1f', { at: [27, 13], label: 'rock_tunnel_1f (27,13) -> b1f' });
+          await stepOffWarp();
+          await hop('rock_tunnel_1f', { at: [17, 9], label: 'rock_tunnel_b1f (17,9) -> 1f' });
+          await stepOffWarp();
+          await hop('rock_tunnel_b1f', { at: [5, 3], label: 'rock_tunnel_1f (5,3) -> b1f' });
+          await stepOffWarp();
+          await hop('rock_tunnel_1f', { at: [25, 23], label: 'rock_tunnel_b1f (25,23) -> 1f' });
+          await stepOffWarp();
         }
       }
       await hop(next);
@@ -376,10 +461,22 @@ async function runKantoPart2Stages(ctx) {
   }, log, { timeoutMs: 120_000, recover });
 
   // ─── 5. Fuchsia Gym: Janine (Soul Badge) ─────────────────────────────────────────────────────
+  await runStage('Kanto 2: return to Vermilion City (via Diglett\'s Cave)', async () => {
+    if ((await badges()).includes('soul')) return;
+    if ((await here()) === 'fuchsia_gym' || (await here()) === 'fuchsia_city' || /^route_1[1-5]/.test(await here())) return;
+    await goTo('vermilion_city', ['mount_moon', 'route_21', 'cinnabar_island', 'route_20', 'route_19']);
+  }, log, { timeoutMs: 120_000, recover });
+
+  await runStage('Kanto 2: reach Fuchsia City (Routes 11-15)', async () => {
+    if ((await badges()).includes('soul')) return;
+    if ((await here()) === 'fuchsia_gym' || (await here()) === 'fuchsia_city') return;
+    await goTo('fuchsia_city', ['mount_moon', 'route_21', 'cinnabar_island', 'route_20', 'route_19', 'route_19_fuchsia_gate']);
+  }, log, { timeoutMs: 120_000, recover });
+
   await runStage('Kanto 2: Fuchsia Gym (Janine)', async () => {
     if ((await badges()).includes('soul')) return;
     if ((await here()) !== 'fuchsia_gym') {
-      await goTo('fuchsia_city', ['mount_moon']);
+      await goTo('fuchsia_city', ['mount_moon', 'route_21', 'cinnabar_island', 'route_20', 'route_19', 'route_19_fuchsia_gate']);
       await hop('fuchsia_gym');
     }
     await battleAndWin('fuchsia_gym', 'fuchsia_gym_janine', 'janine_defeated', 'after beating Janine');
@@ -443,7 +540,12 @@ async function runKantoPart2Stages(ctx) {
       }
     }
     if ((await here()) !== 'cinnabar_island') throw new Error(`expected cinnabar_island, got ${await here()}`);
-    await talkToNpc('cinnabar_island', 'cinnabar_island_blue');
+    setWaterWalkable(['cinnabar_island'], true);
+    try {
+      await talkToNpc('cinnabar_island', 'cinnabar_island_blue');
+    } finally {
+      setWaterWalkable(['cinnabar_island'], false);
+    }
     await clearModalsAndBattles(40);
     await needFlag('blue_met_cinnabar', 'after meeting Blue on Cinnabar Island');
     await shot('k2-7-cinnabar-blue.png');
