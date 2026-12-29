@@ -277,6 +277,9 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'liberated_director_radio_5f' || npcId === 'radio_director') return !storyFlags.has('fake_director_defeated') || storyFlags.has('radio_tower_liberated');
   if (npcId === 'true_director' || npcId === 'real_director_warehouse') return storyFlags.has('fake_director_defeated') && !storyFlags.has('radio_tower_liberated');
 
+  // Seafoam Gym Guide appears only after Blaine is beaten (original maps__SeafoamGym.asm:26 `appear SEAFOAMGYM_GYM_GUIDE`).
+  if (npcId === 'seafoam_gym_boy_1') return storyFlags.has('blaine_defeated') || storyFlags.has('EVENT_BEAT_BLAINE');
+
   // Bill Lifecycle: In Ecruteak Poke Center until spoken to, then returns home to Goldenrod City
   if (npcId === 'bill_cameo') return !storyFlags.has('EVENT_MET_BILL_IN_ECRUTEAK') && !storyFlags.has('met_bill_ecruteak');
   if (npcId === 'goldenrod_bill') return storyFlags.has('EVENT_MET_BILL_IN_ECRUTEAK') || storyFlags.has('met_bill_ecruteak');

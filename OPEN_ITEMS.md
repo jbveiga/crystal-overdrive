@@ -621,7 +621,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Replay: Hall of Fame to Red, 2026-12-24 (task 223)
 `tests/world/playthroughHallOfFameToRed.test.ts` walks it with no teleports. Fixed: the S.S. Aqua B1F stairs `(30,14)` and Victory Road ladder `(1,35)` did nothing on the step (they asked for a press out of a wall); leaving the Seafoam Gym dropped the player behind the building at `(38,6)` with no way on; walking off the S.S. Aqua on a sailing day put the player back aboard. Battles are forced wins; live browser check not run.
-- [ ] Cerulean Gym's Rocket grunt is there before the Power Plant manager is met; the original unlocks him from `maps/PowerPlant.asm` (`clearevent EVENT_CERULEAN_GYM_ROCKET`).
+- [x] (already gated in `npcStoryVisibility.ts:516`, tested in `ceruleanPowerPlantAndMisty.test.ts:199`; re-checked 2026-12-29) Cerulean Gym's Rocket grunt is there before the Power Plant manager is met; the original unlocks him from `maps/PowerPlant.asm` (`clearevent EVENT_CERULEAN_GYM_ROCKET`).
 - [ ] Ice Path's exit to Route 44 lands at `(56,6)`, above its own door `(56,7)`. Not a dead end (checked: the walk to Mahogany works), but probably the wrong side of the door.
 - [x] *(Fixed 2026-12-27)* S.S. Aqua arrivals (`VermilionPortLeaveShipScript` / `OlivinePortLeaveShipScript`): disembarking from `fast_ship_1f` now lands on the ship door (`(7,17)` Vermilion / `(7,23)` Olivine, skipping the automatic `isDoorTile` offset in `resolveWarpTransition`) and walks 1 step `UP` onto the pier (`(7,16)` / `(7,22)`) with cutscene lock and canonical arrival flags (`tests/world/aideAndPortLeaveShipWalks.test.ts`). Live browser visual check and gangway sailor reappearing remain open.
 - [ ] `tests/world/playthroughClairToRed.test.ts` still teleports through Kanto and pushes `thunder`/`marsh`; the new replay covers that ground for real.
@@ -829,7 +829,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `src/ui/offline/OfflineManager.ts:60` (1 error, TS2556): appears only when `src` and `tests` are checked together; plain `tsc` is clean.
   - `tests/NpcPathAndSpriteAudit.test.ts:22` (1 error): `VALID_SPRITE_TYPES` holds names that are not in `NpcSpriteType` (e.g. `whirlpool`, `rattata`), so the test does not prove what its name says. Removing them (or adding them to the type) needs a written exception.
 - [ ] Dev dependency advisories; fixing needs a major Vitest upgrade.
-- [ ] Confirm two one-way warps: Goldenrod Underground switch room -> Goldenrod City; Underground warehouse -> Dept Store 1F.
+- [x] Confirm two one-way warps: Goldenrod Underground switch room -> Goldenrod City; Underground warehouse -> Dept Store 1F. (checked 2026-12-29: both match the original; the warehouse goes to Dept Store B1F)
 - [ ] Not audited: mobile layout, ticker allocations, algorithm efficiency.
 - [ ] (2026-12-24, confirmed open: line 5.) Hygiene: `metadata.json` Gemini capability.
 
@@ -1184,7 +1184,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Playthrough check: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Rising Badge), 2026-12-23
 - [ ] Door guards still use placeholder lines: the Super Nerds (`Text_ClairIsOut` / `Text_ClairIsIn` / after Clair), Gramps (`BlackthornGrampsRefusesEntryText`; after Clair he has our own pass message) and Route 6's Pokéfan do not say the original text.
 - [ ] (2026-12-24, confirmed open: `BlackthornGymAndDragonDenInteractions.ts:295`.) `handleDragonsDenGuard` checks only `clair_defeated`; a save with `has_rising_badge` alone would get the refusal line from the Gramps who has stepped aside. Current badge paths always set `clair_defeated`.
-- [ ] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit.
+- [x] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit. (fixed 2026-12-29: `tests/world/seafoamGymGuideAppears.test.ts`)
 - [ ] Movement is assigned by hashing the NPC id (`npcShared.ts` `resolveNpcMovement`), so other NPCs that stand still in the original can wander. Audit against `SPRITEMOVEDATA_*`, especially next to doorways and corridors.
 - [ ] `lake_of_rage_lance` on the shoreline was not reached in the test because the player is still on water after defeating Red Gyarados (non-blocking: Lance also waits in `mahogany_mart` once `red_gyarados_subdued` is set).
 - [ ] `tests/world/playthroughMortyToClair.test.ts` mocks `Math.random` to keep random NPC wandering deterministic, forces battles to a win, and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 8 has not been run yet.
