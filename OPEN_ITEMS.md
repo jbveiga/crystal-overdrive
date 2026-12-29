@@ -2,6 +2,26 @@
 
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
+## Kanto part 1 playthrough (Saffron pad-graph exit, Vermilion split, Erika PASS), 2026-12-29
+- **Done (playthrough scripts only, no game code):**
+  - `scripts/playthrough-nav.cjs`: added reusable bidirectional self-warp pad graph helpers (`getSelfPads`, `planPadRoute`, `walkViaPads`) and wired `hop()` to use them whenever the current map has self-warps (verified against `scripts/pokecrystal_raw/maps__SaffronGym.asm` and `public/assets/data/maps/saffron_gym.json`: 30 pads, 16 steps from `(10,8)` to the front door `(8,17)`/`(9,17)`).
+  - `scripts/playthrough-kanto-part1.cjs`:
+    - Reused `nav.planPadRoute` in the Saffron Gym stage.
+    - Split Vermilion Gym into `Vermilion Gym: Cut tree and trash-can switches` and `Vermilion Gym: Lt. Surge` (each `< 120 s`).
+    - Hardened `S.S. Aqua 2` captain's cabin `(3,33)` exit with `stepOffWarp()` + retry check and `fast_ship_1f` cabin SE exit loop.
+    - Stepped clear of `vermilion_magnet_train_house` (`(13,13)`) after cutting `(13,18)` on the way north to Saffron.
+    - Added the original `celadon_city` Cut tree `(28,35)` on entry and exit for Celadon Gym.
+    - Split the Cerulean / Power Plant stage into three `< 120 s` stages and added `goToPowerPlant()` / `leavePowerPlantToCerulean()` routing via `cerulean_city -> route_9` (Cut `(5,8)`, Surf `(55,4)`) `-> route_10_north -> power_plant` (avoiding `route_10_south` one-way ledges and `rock_tunnel_1f`).
+- **Live browser run (`node scripts/browser-playthrough.cjs --resume test-results/playthrough/after-hall-of-fame.save.json`, zero page errors):**
+  - **PASS** `S.S. Aqua 1: reach Olivine Port with the S.S. Ticket` (97.3 s)
+  - **PASS** `S.S. Aqua 2: sailor, ship, cabin bed, arrive in Vermilion` (67.3 s)
+  - **PASS** `Vermilion Gym: Cut tree and trash-can switches` (84.7 s)
+  - **PASS** `Vermilion Gym: Lt. Surge` (25.3 s)
+  - **PASS** `Saffron Gym: warp pads and Sabrina` (61.3 s)
+  - **PASS** `Celadon Gym: Erika` (67.6 s)
+  - **STOP** `Cerulean: Power Plant manager` at `route_9 (55,4)` facing `UP` (`stuck trying to step UP on route_9 from (55,4) toward route_9 -> route_10_north`). `goToPowerPlant()` did not assert that Surf actually started on `(55,4)` facing `RIGHT` into water `(56,4)` before calling `setWaterWalkable(['route_9', 'route_10_north'], true, saved)`.
+- **Still open:** Fix Surf initiation at `route_9 (55,4)` facing `RIGHT` (and assert movement onto `(56,4)` before enabling water walkability), then verify the three Cerulean stages and `Cerulean Gym: Misty` live (`< 120 s` each).
+
 ## Vermilion City extra Cut tree `(10,20)` removed, 2026-12-28
 - **Done:** Removed `vermilion_city_cut_tree` NPC (`kantoVermilionNpcs.ts`), `VERMILION_CUT_TREE` action (`GridPhysics.ts` and `VermilionGymInteractions.ts` registration), `vermilion_cut_tree_cleared` collision override (`OverworldWarpAndMapTransitionController.ts`), story visibility line (`npcStoryVisibility.ts`), `(10,20)` branch in `FieldCutRockAndWaterDispatcher.ts`, and extra `cutTree('vermilion_city', 10, 20)` in `scripts/playthrough-kanto-part1.cjs`. Updated the 3 allowed tests (`vermilionGymAndSurge.test.ts`, `playthroughHallOfFameToRed.test.ts`, `sevenPillarsAuditFixes.test.ts`) and added `tests/world/vermilionNoExtraCutTree.test.ts`.
 - **Left open:** `handleVermilionCutTree` remains as an unregistered `@deprecated` compatibility export in `src/world/interactions/VermilionGymInteractions.ts` solely because `tests/world/vermilionCityGymReachability.test.ts` (outside the written test exception) imports and calls it at lines 7 and 203. Once a written exception allows removing lines 7 and 196–205 of that test, delete the export.

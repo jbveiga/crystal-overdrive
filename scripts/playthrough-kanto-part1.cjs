@@ -238,7 +238,11 @@ async function runKantoPart1Stages(ctx) {
           await talkToNpc(cabin, `${cabin}_twin_2`);
           await needFlag('granddaughter_found', 'after talking to the girl in the captain\'s cabin');
           await hop('fast_ship_1f', { at: [3, 33] });
-          if ((await readDebug(page)).x === 3 && (await readDebug(page)).y === 13) await ctx.stepDir('DOWN', 1200);
+          await stepOffWarp();
+          if ((await here()) === cabin) {
+            await hop('fast_ship_1f', { at: [3, 33] });
+            await stepOffWarp();
+          }
         }
         await hop('fast_ship_b1f', { at: [6, 12] });
         await hop('fast_ship_1f', { at: [31, 13] });
@@ -258,17 +262,25 @@ async function runKantoPart1Stages(ctx) {
       }
       if ((await here()) === 'fast_ship_1f') {
         // Cabin SE/SW exits land on y=15 where y >= height-3 triggers the BFS doorway guard; step DOWN onto y=16.
-        if ((await readDebug(page)).y === 15) {
-          await ctx.stepDir('DOWN', 1200);
-          await clearModalsAndBattles(40);
-        }
-        // If stepDir somehow re-entered cabin SE, exit it once more before heading to the east corridor.
-        if ((await here()) === 'fast_ship_cabins_se_sse_captains_cabin') {
-          await hop('fast_ship_1f', { at: [2, 7] });
-          if ((await readDebug(page)).y === 15) await ctx.stepDir('DOWN', 1200);
+        // If a step or transition leaves the player back inside cabin SE, exit it again before walking east.
+        for (let tries = 0; tries < 3; tries++) {
+          if ((await here()) === 'fast_ship_cabins_se_sse_captains_cabin') {
+            await hop('fast_ship_1f', { at: [2, 7] });
+            await clearModalsAndBattles(40);
+          }
+          if ((await here()) === 'fast_ship_1f' && (await readDebug(page)).y === 15) {
+            await ctx.stepDir('DOWN', 1200);
+            await clearModalsAndBattles(40);
+          }
+          if ((await here()) === 'fast_ship_1f' && (await readDebug(page)).y !== 15) break;
         }
         // Walk to (31,6) so the BFS path stays clear of the B1F stairs warp at (30,14).
         await walkTo('fast_ship_1f', (x, y) => x === 31 && y === 6, { maxSteps: 80, label: 'fast_ship_1f east corridor to deck' });
+        if ((await here()) === 'fast_ship_cabins_se_sse_captains_cabin') {
+          await hop('fast_ship_1f', { at: [2, 7] });
+          await clearModalsAndBattles(40);
+          if ((await here()) === 'fast_ship_1f' && (await readDebug(page)).y === 15) await ctx.stepDir('DOWN', 1200);
+        }
         await hop('vermilion_port', { at: [25, 1] });
       }
       if ((await here()) === 'vermilion_port') {
@@ -284,8 +296,7 @@ async function runKantoPart1Stages(ctx) {
   }, log, { timeoutMs: 300_000, recover });
 
   // ─── 3. Vermilion Gym ────────────────────────────────────────────────────────────────────────
-  await runStage('Vermilion Gym: Cut tree, trash-can switches, Lt. Surge', async () => {
-    if ((await badges()).includes('thunder')) return;
+  const enterVermilionGym = async () => {
     if ((await here()) === 'vermilion_city') {
       // Original VermilionCity.blk: (13,18) is block 0x35 sub 1 (CUT_TREE, kt_2d_2e_3d_3e), reached on foot from (13,17).
       // No Surf is needed. Cut the real tree at (13,18); (10,20) is floor in the original.
@@ -296,6 +307,11 @@ async function runKantoPart1Stages(ctx) {
       await hop('vermilion_gym', { at: [10, 19] });
     }
     if ((await here()) !== 'vermilion_gym') throw new Error(`expected vermilion_gym, got ${await here()}`);
+  };
+  await runStage('Vermilion Gym: Cut tree and trash-can switches', async () => {
+    if ((await badges()).includes('thunder')) return;
+    if ((await here()) === 'vermilion_gym' && (await flag('vermilion_gym_barrier_open'))) return;
+    await enterVermilionGym();
     await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
     // Trash cans: scan for the first switch, then try only its neighbours (wrong second can resets both).
     const press = async (i) => {
@@ -327,10 +343,16 @@ async function runKantoPart1Stages(ctx) {
     }
     await needFlag('vermilion_gym_barrier_open', 'after the trash-can switches');
     await shot('k3a-surge-barrier-open.png');
+  }, log, { timeoutMs: 120_000, recover });
+
+  await runStage('Vermilion Gym: Lt. Surge', async () => {
+    if ((await badges()).includes('thunder')) return;
+    await enterVermilionGym();
+    await needFlag('vermilion_gym_barrier_open', 'before battling Lt. Surge');
     await battleAndWin('vermilion_gym', 'vermilion_gym_surge', 'surge_defeated', 'after beating Lt. Surge');
     if (!(await badges()).includes('thunder')) throw new Error('Thunder Badge not in the save after Surge');
     await shot('k3b-thunder-badge.png');
-  }, log, { timeoutMs: 600_000, recover });
+  }, log, { timeoutMs: 120_000, recover });
 
   // ─── 4. Saffron: Sabrina ─────────────────────────────────────────────────────────────────────
   await runStage('Saffron Gym: warp pads and Sabrina', async () => {
@@ -343,6 +365,7 @@ async function runKantoPart1Stages(ctx) {
         const s = await readDebug(page);
         if (s.x <= 13 && s.y >= 19) {
           await cutTree('vermilion_city', 13, 18);
+          await walkTo('vermilion_city', (x, y) => x >= 15 && y <= 17, { maxSteps: 40, label: 'vermilion_city clear of magnet train door' });
         }
       }
       await goTo('saffron_city');
@@ -350,31 +373,6 @@ async function runKantoPart1Stages(ctx) {
     }
     await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
     const m = loadMap('saffron_gym');
-    const pads = new Map(m.warps.filter((w) => w.targetMapId === 'saffron_gym').map((w) => [`${w.x},${w.y}`, [w.targetX, w.targetY]]));
-    const free = (x, y) => x >= 0 && y >= 0 && x < m.width && y < m.height && m.collisionGrid[y * m.width + x] === 0;
-    const plan = (sx, sy, goal, blocked) => {
-      const seen = new Map([[`${sx},${sy}`, null]]);
-      const q = [[sx, sy]];
-      while (q.length) {
-        const [x, y] = q.shift();
-        if (goal(x, y)) {
-          const out = [];
-          for (let k = `${x},${y}`; seen.get(k); k = seen.get(k).from) out.unshift(seen.get(k).dir);
-          return out;
-        }
-        for (const [dir, [dx, dy]] of Object.entries(DIRS4)) {
-          const nx = x + dx;
-          const ny = y + dy;
-          if (!free(nx, ny) || blocked.has(`${nx},${ny}`)) continue;
-          const dest = pads.get(`${nx},${ny}`) || [nx, ny];
-          const k = `${dest[0]},${dest[1]}`;
-          if (seen.has(k)) continue;
-          seen.set(k, { from: `${x},${y}`, dir });
-          q.push(dest);
-        }
-      }
-      return null;
-    };
     for (let guard = 0; guard < 120; guard++) {
       await clearModalsAndBattles(40, { maxBattleSteps: 600 });
       if ((await badges()).includes('marsh')) break;
@@ -387,7 +385,7 @@ async function runKantoPart1Stages(ctx) {
         break;
       }
       const blocked = new Set(s.npcs.map((n) => `${n.x},${n.y}`));
-      const dirs = plan(s.x, s.y, (x, y) => Math.abs(x - sab.x) + Math.abs(y - sab.y) === 1, blocked);
+      const dirs = nav.planPadRoute(m, s.x, s.y, (x, y) => Math.abs(x - sab.x) + Math.abs(y - sab.y) === 1, blocked);
       if (!dirs || !dirs.length) throw new Error(`no warp-pad route from (${s.x},${s.y}) to Sabrina (${sab.x},${sab.y})`);
       await ctx.stepDir(dirs[0], 1500);
     }
@@ -400,52 +398,147 @@ async function runKantoPart1Stages(ctx) {
     if ((await badges()).includes('rainbow')) return;
     if ((await here()) !== 'celadon_gym') {
       await goTo('celadon_city');
+      // Original CeladonCity.blk has a Cut tree at (28,35) blocking the southwest gym courtyard.
+      const s = await readDebug(page);
+      if (!(s.x < 28 && s.y >= 30)) {
+        await cutTree('celadon_city', 28, 35);
+      }
       await hop('celadon_gym');
     }
     await battleAndWin('celadon_gym', 'celadon_gym_erika', 'erika_defeated', 'after beating Erika');
     if (!(await badges()).includes('rainbow')) throw new Error('Rainbow Badge not in the save after Erika');
     await shot('k5-rainbow-badge.png');
-  }, log, { timeoutMs: 600_000, recover });
+  }, log, { timeoutMs: 120_000, recover });
 
   // ─── 6. Cerulean: Power Plant / Machine Part story, then Misty ───────────────────────────────
-  await runStage('Cerulean: Power Plant manager, Route 24 grunt, Machine Part, Route 25 Misty', async () => {
-    if ((await flag('EVENT_MET_MISTY_AT_CERULEAN_CAPE')) || (await badges()).includes('cascade')) return;
-    await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
-    if (!(await flag('EVENT_LEARNED_ABOUT_MACHINE_PART'))) {
-      await goTo('power_plant');
-      await talkToNpc('power_plant', 'power_plant_manager');
-      await needFlag('EVENT_LEARNED_ABOUT_MACHINE_PART', 'after the Power Plant manager');
+  const setWaterWalkable = (mapIds, on, saved) => {
+    for (const id of mapIds) {
+      const m = loadMap(id);
+      if (on) {
+        if (!saved.has(id)) saved.set(id, m.collisionGrid.slice());
+        for (let i = 0; i < m.collisionGrid.length; i++) if (m.collisionGrid[i] === 3) m.collisionGrid[i] = 0;
+      } else if (saved.has(id)) {
+        m.collisionGrid = saved.get(id).slice();
+        saved.delete(id);
+      }
     }
+  };
+  const goToPowerPlant = async () => {
+    if ((await here()) === 'power_plant') return;
+    if ((await here()) === 'celadon_gym') await hop('celadon_city');
+    if ((await here()) === 'celadon_city') {
+      const s = await readDebug(page);
+      if (s.x < 28 && s.y >= 30) await cutTree('celadon_city', 28, 35);
+    }
+    if (!['route_9', 'route_10_north'].includes(await here())) {
+      await goTo('cerulean_city', ['route_10_south', 'rock_tunnel_1f']);
+      await hop('route_9');
+    }
+    if ((await here()) === 'route_9') {
+      const s = await readDebug(page);
+      if (s.x <= 4) await cutTree('route_9', 5, 8);
+      const saved = new Map();
+      try {
+        await walkTo('route_9', (x, y) => x === 55 && y === 4, { maxSteps: 220, label: 'route_9 river shore (55,4)' });
+        await faceAndInteract('RIGHT', 600);
+        await clearModalsAndBattles(40);
+        await ctx.stepDir('RIGHT', 1200);
+        setWaterWalkable(['route_9', 'route_10_north'], true, saved);
+        await hop('route_10_north');
+      } finally {
+        setWaterWalkable(['route_9', 'route_10_north'], false, saved);
+      }
+    }
+    if ((await here()) === 'route_10_north') {
+      const saved = new Map();
+      setWaterWalkable(['route_10_north'], true, saved);
+      try {
+        await hop('power_plant', { at: [3, 9] });
+      } finally {
+        setWaterWalkable(['route_10_north'], false, saved);
+      }
+    }
+  };
+  const leavePowerPlantToCerulean = async () => {
+    if ((await here()) === 'power_plant') await hop('route_10_north');
+    if ((await here()) === 'route_10_north') {
+      const saved = new Map();
+      try {
+        await walkTo('route_10_north', (x, y) => x === 3 && y === 11, { maxSteps: 120, label: 'power_plant south shore (3,11)' });
+        await faceAndInteract('DOWN', 600);
+        await clearModalsAndBattles(40);
+        await ctx.stepDir('DOWN', 1200);
+        setWaterWalkable(['route_10_north', 'route_9'], true, saved);
+        await hop('route_9');
+      } finally {
+        setWaterWalkable(['route_10_north', 'route_9'], false, saved);
+      }
+    }
+    if ((await here()) === 'route_9') {
+      const s = await readDebug(page);
+      if (s.x >= 56) {
+        const saved = new Map();
+        setWaterWalkable(['route_9'], true, saved);
+        try {
+          await walkTo('route_9', (x, y) => x === 55 && y === 4, { maxSteps: 120, label: 'route_9 west bank landing (55,4)' });
+        } finally {
+          setWaterWalkable(['route_9'], false, saved);
+        }
+      }
+      const afterLand = await readDebug(page);
+      if (afterLand.x >= 6) await cutTree('route_9', 5, 8);
+      await hop('cerulean_city');
+    }
+  };
+
+  await runStage('Cerulean: Power Plant manager', async () => {
+    if ((await flag('EVENT_LEARNED_ABOUT_MACHINE_PART')) || (await badges()).includes('cascade')) return;
+    await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
+    await goToPowerPlant();
+    await talkToNpc('power_plant', 'power_plant_manager');
+    await needFlag('EVENT_LEARNED_ABOUT_MACHINE_PART', 'after the Power Plant manager');
+    await shot('k6a-power-plant-manager.png');
+  }, log, { timeoutMs: 120_000, recover });
+
+  await runStage('Cerulean: Route 24 grunt and Machine Part', async () => {
+    if ((await flag('EVENT_FOUND_MACHINE_PART')) || (await badges()).includes('cascade')) return;
+    await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
     if (!(await flag('EVENT_DEFEATED_ROUTE24_GRUNT'))) {
-      await goTo('route_24');
+      if (['power_plant', 'route_10_north', 'route_9'].includes(await here())) await leavePowerPlantToCerulean();
+      await goTo('route_24', ['route_10_south', 'rock_tunnel_1f']);
       await battleAndWin('route_24', 'route_24_rocket_grunt', 'EVENT_DEFEATED_ROUTE24_GRUNT', 'after the Route 24 grunt');
     }
-    if (!(await flag('EVENT_FOUND_MACHINE_PART'))) {
-      await goTo('cerulean_gym');
-      await talkToNpc('cerulean_gym', 'cerulean_gym_rocket_grunt');
-      await clearModalsAndBattles(80, { maxBattleSteps: 600 });
-      await needFlag('EVENT_FOUND_MACHINE_PART', 'after the Cerulean Gym grunt');
-    }
+    await goTo('cerulean_gym', ['route_10_south', 'rock_tunnel_1f']);
+    await talkToNpc('cerulean_gym', 'cerulean_gym_rocket_grunt');
+    await clearModalsAndBattles(80, { maxBattleSteps: 600 });
+    await needFlag('EVENT_FOUND_MACHINE_PART', 'after the Cerulean Gym grunt');
+    await shot('k6b-machine-part.png');
+  }, log, { timeoutMs: 120_000, recover });
+
+  await runStage('Cerulean: restore Power Plant and meet Misty on Route 25', async () => {
+    if ((await flag('EVENT_MET_MISTY_AT_CERULEAN_CAPE')) || (await badges()).includes('cascade')) return;
+    await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
     if (!(await flag('EVENT_RESTORED_POWER_TO_KANTO'))) {
-      await goTo('power_plant');
+      await goToPowerPlant();
       await talkToNpc('power_plant', 'power_plant_manager');
       await needFlag('EVENT_RESTORED_POWER_TO_KANTO', 'after returning the Machine Part');
     }
-    await goTo('route_25');
+    if (['power_plant', 'route_10_north', 'route_9'].includes(await here())) await leavePowerPlantToCerulean();
+    await goTo('route_25', ['route_10_south', 'rock_tunnel_1f']);
     await talkToNpc('route_25', 'route_25_misty');
     await clearModalsAndBattles(80, { maxBattleSteps: 600 });
     await needFlag('EVENT_MET_MISTY_AT_CERULEAN_CAPE', 'after meeting Misty on Route 25');
-    await shot('k6a-route-25-misty.png');
-  }, log, { timeoutMs: 600_000, recover });
+    await shot('k6c-route-25-misty.png');
+  }, log, { timeoutMs: 120_000, recover });
 
   await runStage('Cerulean Gym: Misty', async () => {
     if ((await badges()).includes('cascade')) return;
-    if ((await here()) !== 'cerulean_gym') await goTo('cerulean_gym');
+    if ((await here()) !== 'cerulean_gym') await goTo('cerulean_gym', ['route_10_south', 'rock_tunnel_1f']);
     await battleAndWin('cerulean_gym', 'cerulean_gym_misty', 'misty_defeated', 'after beating Misty');
     if (!(await badges()).includes('cascade')) throw new Error('Cascade Badge not in the save after Misty');
-    await shot('k6b-cascade-badge.png');
+    await shot('k6d-cascade-badge.png');
     await ctx.saveProgress('after-kanto-part1.save.json');
-  }, log, { timeoutMs: 600_000, recover });
+  }, log, { timeoutMs: 120_000, recover });
 }
 
 module.exports = { runKantoPart1Stages };
