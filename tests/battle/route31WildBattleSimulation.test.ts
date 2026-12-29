@@ -55,7 +55,10 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const tick = () => new Promise<void>((r) => setTimeout(r, 0));
+// Node clamps setTimeout(0) to >=1 ms, which dominates ~400 battles of message awaits.
+// setImmediate yields the same way without the 1 ms floor.
+const tick = () => new Promise<void>((r) => setImmediate(r));
+const realSetTimeout = globalThis.setTimeout;
 
 describe('Route 31 wild battles through real BattleHUD, OverworldHUD, and BattleSessionController', () => {
   let keydownListeners: Array<(e: any) => void> = [];
@@ -66,6 +69,9 @@ describe('Route 31 wild battles through real BattleHUD, OverworldHUD, and Battle
   beforeEach(() => {
     origRandom = Math.random;
     keydownListeners = [];
+    // Zero-delay HUD message waits (delays are mocked to 0 below) resolve via setImmediate.
+    globalThis.setTimeout = ((cb: (...a: any[]) => void, ms?: number, ...args: any[]) =>
+      (ms ?? 0) <= 0 ? (setImmediate(cb, ...args) as any) : realSetTimeout(cb, ms, ...args)) as typeof setTimeout;
     const { doc } = installMockDomGlobals();
     const win = globalThis.window as any;
     (MockElement.prototype as any).classList ??= { add() {}, remove() {}, toggle() {}, contains: () => false };
@@ -90,6 +96,7 @@ describe('Route 31 wild battles through real BattleHUD, OverworldHUD, and Battle
 
   afterEach(() => {
     Math.random = origRandom;
+    globalThis.setTimeout = realSetTimeout;
     vi.restoreAllMocks();
   });
 
