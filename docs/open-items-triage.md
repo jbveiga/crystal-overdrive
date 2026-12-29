@@ -10,10 +10,10 @@
 | Category | Count | Meaning |
 | :--- | ---: | :--- |
 | **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240) and 2026-12-29: **0 true game blockers remain**. See "Blocker re-check" at the end |
-| **MISSING** | 64 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-29: 61 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 2 World rows resolved 2026-12-29) |
-| **COSMETIC** | 236 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2026-12-29: 234 table rows + 2 task 240 overrides |
+| **MISSING** | 61 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-29: 61 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 2 World + 2 Radio/Pokégear + 1 UI/HUD row resolved/reclassified 2026-12-29) |
+| **COSMETIC** | 237 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2026-12-29: 235 table rows + 2 task 240 overrides |
 | **EXTRA** | 25 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 80 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-29: 70 table rows + 6 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 2 World rows resolved 2026-12-29) |
+| **ALREADY FIXED** | 82 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-29: 72 table rows + 6 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 2 World + 2 Radio/Pokégear rows resolved 2026-12-29) |
 | **WON'T COPY** | 13 | Original bug, link/hardware feature, or legacy save artifact not copied |
 | **Total** | 418 | |
 
@@ -26,8 +26,8 @@
 | Battle, Moves & Mechanics | 1 | 3 | 45 | 10 | 34 | 8 | 101 |
 | Items, Marts, Gifts & Prizes | 1 | 7 | 37 | 6 | 17 | 2 | 70 |
 | QA, Hygiene, Saves & Verification | 5 | 16 | 49 | 3 | 6 | 0 | 79 |
-| Radio, Pokégear & Audio | 0 | 2 | 4 | 1 | 2 | 0 | 9 |
-| UI, HUD & Accessibility | 1 | 1 | 23 | 0 | 2 | 0 | 27 |
+| Radio, Pokégear & Audio | 0 | 0 | 4 | 1 | 4 | 0 | 9 |
+| UI, HUD & Accessibility | 1 | 0 | 24 | 0 | 2 | 0 | 27 |
 | World, Maps, NPCs & Puzzles | 7 | 25 | 76 | 5 | 16 | 3 | 132 |
 
 ## Battle, Moves & Mechanics
@@ -302,8 +302,8 @@
 | **COSMETIC** | Radio broadcasts, 2026-12-24 (task 226) | No station music: none of the channel tracks exist in `public/assets/audio/`, so the map music keeps playing. | Visual, text, audio, animation, or repo/test hygiene |
 | **ALREADY FIXED** | Radio broadcasts, 2026-12-24 (task 226) | Radio effects on the world are missing: Pokémon March doubles and Lullaby halves wild encounters, Ruins of Alph radio doubles them; the Poké Flute channel does not wake Snorlax from the radio itself. | src/world/radio/radioEffects.ts:20 `getRadioEncounterMultiplier`, used at src/world/OverworldTickerCoordinator.ts:538; Poké Flute wakes Snorlax at src/main.ts:341 (re-checked 2026-12-28) |
 | **ALREADY FIXED** | Radio broadcasts, 2026-12-24 (task 226) | The radios in houses (`Radio1Script`, `Radio2Script`, map radios) still do not play a show. | src/world/radio/radioEffects.ts:74 `HOUSE_RADIO_MAPS`, wired at src/world/interactions/FieldObstacleDispatcher.ts:624-626 (re-checked 2026-12-28) |
-| **MISSING** | Radio broadcasts, 2026-12-24 (task 226) | Buena answers without the player having listened that day; the original says to tune in first (and is away before 18:00). Adding it contradicts `tests/world/buenaPointExchange.test.ts`, which answers without tuning, s… | Original content or mechanic absent (non-blocking) |
-| **MISSING** | Radio broadcasts, 2026-12-24 (task 226) | The Radio Tower quiz screen still lists invented frequencies (e.g. `105.7 MHz [PASSWORD]`). | Original content or mechanic absent (non-blocking) |
+| **ALREADY FIXED** | Radio broadcasts, 2026-12-24 (task 226) | Buena answers without the player having listened that day; the original says to tune in first (and is away before 18:00). Adding it contradicts `tests/world/buenaPointExchange.test.ts`, which answers without tuning, s… | 2026-12-29: `src/world/interactions/BuenaInteractions.ts:110-118` checks `hourNow(ctx) < NITE_HOUR` (18) and `!heardBuenaPasswordOn(ctx.storyFlags, today)` matching `maps__RadioTower2F.asm:101-117`; verified by `tests/world/buenaVisitOrder.test.ts` and `tests/world/buenaPointExchange.test.ts:69` |
+| **ALREADY FIXED** | Radio broadcasts, 2026-12-24 (task 226) | The Radio Tower quiz screen still lists invented frequencies (e.g. `105.7 MHz [PASSWORD]`). | 2026-12-29: `src/ui/RadioTowerQuizUI.ts` and `src/world/radio/radioQuizData.ts` contain no invented frequencies (questions match `maps__RadioTower1F.asm`); verified by `tests/ui/radioTowerQuiz.test.ts:138-140` |
 | **EXTRA** | Radio broadcasts, 2026-12-24 (task 226) | Extras to confirm: the Director's line about a "POKé FLUTE channel at frequency 20.0" handed over at the Radio Tower (`GoldenrodTakeoverInteractions.ts`); in the original that station only needs the EXPN Card, in Kant… | Deliberate extra / awaiting confirmation in docs/extras-to-confirm.md |
 | **COSMETIC** | Battle Tower Theme BGM, 2026-12-23 | (2026-12-24, confirmed open: `mapBgmTable.ts:69`.) `MUSIC_BATTLE_TOWER_LOBBY` (`battle_tower_lobby` / `BattleTower1F`) is not yet synthesized (still mapped to `bgm_violet_city`); `BattleTowerBattleRoom` and `BattleTow… | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Battle Tower Theme BGM, 2026-12-23 | `bgm_battle_tower_theme` playback has not been listened to in a live browser session yet (verified via `ffprobe` and Vitest). | Verification pending (live browser / visual / a11y check) |
@@ -338,7 +338,7 @@
 | **COSMETIC** | Modal dialog ARIA roles & focus trap (Batch 3), 2026-12-23 | Live browser / screen-reader announcement and keyboard Tab-loop verification has not been run yet (verified via Vitest mock-DOM tests only). | Verification pending (live browser / visual / a11y check) |
 | **ALREADY FIXED** | Modal dialog ARIA roles & focus trap (Batch 4), 2026-12-23 | `tests/ui/modalDialogRolesBatch2.test.ts` still lists `#release-confirm-card`, `#bug-contest-leaderboard-modal`, `#save-confirm-modal`, and `#title-overwrite-modal / #title-options-modal / #title-save-modal` inside `E… | role="dialog" now set: ui/box/BoxStylesAndReleaseModal.ts:226, ui/start-menu/StartMenuDomSetup.ts:164,174, ui/title/TitleScreenDomSetup.ts:36 (re-checked 2026-12-28) |
 | **COSMETIC** | Modal dialog ARIA roles & focus trap (Batch 4), 2026-12-23 | Live browser / screen-reader announcement and keyboard Tab-loop verification for these 6 dialogs has not been run yet (verified via Vitest mock-DOM tests only). | Verification pending (live browser / visual / a11y check) |
-| **MISSING** | `main.ts` headroom, 2026-12-24 | The HUD options `onMuteToggle`, `onSpeedCycle` (by button), `onPartyOpen`, `onBagOpen`, `onMartOpen` and `onSaveGame` are passed in, but `OverworldHUDTemplate.ts` has no speed, mute, Party, Bag, Mart or Save button (s… | Original content or mechanic absent (non-blocking) |
+| **COSMETIC** | `main.ts` headroom, 2026-12-24 | The HUD options `onMuteToggle`, `onSpeedCycle` (by button), `onPartyOpen`, `onBagOpen`, `onMartOpen` and `onSaveGame` are passed in, but `OverworldHUDTemplate.ts` has no speed, mute, Party, Bag, Mart or Save button (s… | 2026-12-29: Original Crystal has no overworld HUD buttons for these (all live in Start Menu/Settings). `tests/SettingsAndMartUI.test.ts:227-237` asserts `#mute-toggle-btn` and `#speed-toggle-btn` were deliberately removed from `#top-menu-capsule`; `onSpeedCycle` still works via `Shift`. Unused callback options are hygiene/cosmetic |
 | **COSMETIC** | `main.ts` headroom, 2026-12-24 | Live browser check of the moved boot wiring has not been performed. | Verification pending (live browser / visual / a11y check) |
 
 ## World, Maps, NPCs & Puzzles
