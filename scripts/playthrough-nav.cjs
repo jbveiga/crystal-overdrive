@@ -6,6 +6,8 @@
  * Real key input only; the BFS walker (ctx.walkTo) does the walking.
  */
 
+const { isStepWalled } = require('./playthrough-diagnostics.cjs');
+
 const DIR_EDGE = {
   NORTH: { dir: 'UP', on: (m, x, y) => y === 0, along: 'x' },
   SOUTH: { dir: 'DOWN', on: (m, x, y) => y === m.height - 1, along: 'x' },
@@ -54,6 +56,7 @@ function planPadRoute(m, startX, startY, goal, blocked = new Set()) {
       const nx = x + dx;
       const ny = y + dy;
       if (!free(nx, ny) || blocked.has(`${nx},${ny}`)) continue;
+      if (isStepWalled(m.sideWalls, m.width, x, y, dx, dy)) continue;
       const padDest = pads.get(`${nx},${ny}`);
       const usePad = padDest && !goal(nx, ny);
       const dest = usePad ? padDest : [nx, ny];
@@ -139,7 +142,11 @@ function makeNav(ctx) {
       await walkTo(from, (x, y) => {
         if (!e.on(m, x, y)) return false;
         const n = (e.along === 'x' ? x : y) - c.offset;
-        return n >= 0 && n < (e.along === 'x' ? other.width : other.height);
+        if (n < 0 || n >= (e.along === 'x' ? other.width : other.height)) return false;
+        const tx = e.along === 'x' ? n : side === 'WEST' ? other.width - 1 : 0;
+        const ty = e.along === 'y' ? n : side === 'NORTH' ? other.height - 1 : 0;
+        const tc = other.collisionGrid[ty * other.width + tx];
+        return tc === 0 || tc === 2;
       }, { targetMapId: to, exitDir: e.dir, maxSteps, label: name });
     }
     await waitFor(async () => (await here()) === to, to, 10000, 200);

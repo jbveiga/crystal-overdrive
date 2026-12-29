@@ -310,6 +310,7 @@ module.exports = {
   MAX_RECENT_KEYS,
   DIRS,
   isWalkable,
+  isStepWalled,
   canJumpLedge,
   findPath,
   wouldTriggerDisallowedWarp,
