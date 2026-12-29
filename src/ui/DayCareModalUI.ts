@@ -10,6 +10,7 @@
 import type { PokemonInstance } from '../types/game';
 import { DayCareManager, type DayCareSlot } from '../world/DayCareManager';
 import { BattleAudio } from '../audio/BattleAudio';
+import { DialogFocusScope } from './dialogFocus';
 import { PokemonFactory } from '../battle/PokemonFactory';
 
 export interface DayCareModalCallbacks {
@@ -29,6 +30,7 @@ export class DayCareModalUI {
   private callbacks: DayCareModalCallbacks | null = null;
   private selectingDepositSlot: (0 | 1) | null = null;
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   constructor(manager: DayCareManager, containerId: string = 'overworld-hud-container') {
     const el = document.getElementById(containerId) || document.body;
@@ -66,6 +68,7 @@ export class DayCareModalUI {
     this.callbacks = callbacks;
     this.active = true;
     this.selectingDepositSlot = null;
+    this.focusScope.begin();
     this.render();
     this.setupKeyboardShortcuts();
   }
@@ -73,6 +76,7 @@ export class DayCareModalUI {
   public close(): void {
     this.active = false;
     this.selectingDepositSlot = null;
+    this.focusScope.close();
     if (this.boundKeyHandler) {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -209,6 +213,7 @@ export class DayCareModalUI {
       overlay.appendChild(card);
       this.container.appendChild(overlay);
       this.modalElement = overlay;
+      this.focusScope.attach(card);
       return;
     }
 
@@ -328,6 +333,7 @@ export class DayCareModalUI {
     overlay.appendChild(card);
     this.container.appendChild(overlay);
     this.modalElement = overlay;
+    this.focusScope.attach(card);
   }
 
   private buildBayCard(slotIndex: 0 | 1, slot: DayCareSlot | null, playerMoney: number): HTMLElement {

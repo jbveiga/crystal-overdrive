@@ -11,6 +11,7 @@ import type { Mission, MissionFilter } from '../types/game';
 import type { MissionManager } from '../world/MissionManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { isMenuBackKey } from './menuBackKeys';
+import { DialogFocusScope } from './dialogFocus';
 
 const FILTER_TABS: MissionFilter[] = ['ALL', 'MAIN', 'SIDE', 'COMPLETED'];
 
@@ -18,6 +19,7 @@ export class MissionLogUI {
   private container: HTMLElement;
   private missionManager: MissionManager;
   private modalElement!: HTMLDivElement;
+  private focusScope = new DialogFocusScope();
   private listPane!: HTMLDivElement;
   private detailPane!: HTMLDivElement;
   private tabsBar!: HTMLDivElement;
@@ -189,9 +191,12 @@ export class MissionLogUI {
     this.activeFilter = filter;
     this.onCloseReturn = options?.onClose ?? null;
     this.updateCloseButtonLabel();
+    this.focusScope.begin();
     this.modalElement.style.display = 'flex';
     this.ensureValidSelection();
     this.render();
+    const card = this.modalElement.querySelector('#mission-log-card') as HTMLElement | null;
+    if (card) this.focusScope.attach(card);
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       if (this.boundKeyHandler && typeof window.removeEventListener === 'function') {
         window.removeEventListener('keydown', this.boundKeyHandler);
@@ -218,6 +223,7 @@ export class MissionLogUI {
     }
     this.onCloseReturn = null;
     this.modalElement.style.display = 'none';
+    this.focusScope.close();
   }
 
   private updateCloseButtonLabel(): void {

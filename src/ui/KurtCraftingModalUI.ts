@@ -15,6 +15,7 @@
  * - Mobile:  b73d76253cec444cb92426a774e8ec9c
  */
 import { APRICORN_BALL_MAPPINGS, type ApricornBallMapping } from '../world/KurtCraftingManager';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface KurtCraftingModalUIOptions {
   getApricornCount: (apricornId: string) => number;
@@ -29,6 +30,7 @@ export class KurtCraftingModalUI {
   private selectedIndex: number = 0;
   private currentQuantity: number = 1;
   private keyListener: ((e: KeyboardEvent) => void) | null = null;
+  private focusScope = new DialogFocusScope();
 
   private apricornKeys = [
     'red_apricorn',
@@ -74,6 +76,7 @@ export class KurtCraftingModalUI {
     `;
 
     parent.appendChild(this.rootElement);
+    this.focusScope.begin();
     this.render();
     this.attachEventListeners();
   }
@@ -333,6 +336,8 @@ export class KurtCraftingModalUI {
     `;
 
     this.attachDomHandlers();
+    const dialog = this.rootElement.querySelector('#kurt-crafting-container') as HTMLElement | null;
+    if (dialog) this.focusScope.attach(dialog);
   }
 
   private attachDomHandlers(): void {
@@ -447,6 +452,7 @@ export class KurtCraftingModalUI {
   }
 
   public destroy(): void {
+    this.focusScope.close();
     if (this.keyListener) {
       window.removeEventListener('keydown', this.keyListener);
       this.keyListener = null;

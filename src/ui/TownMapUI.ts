@@ -21,6 +21,7 @@ import {
   renderInspectorCard,
 } from './town-map/TownMapStylesAndInspectorRenderer';
 import { isMenuBackKey } from './menuBackKeys';
+import { DialogFocusScope } from './dialogFocus';
 
 export interface TownMapResponsiveMetrics {
   viewportWidth: number;
@@ -61,6 +62,7 @@ export class TownMapUI {
   private activeFilter: TownMapFilter = 'ALL';
   private options: TownMapUIOptions;
   private onCloseReturn: (() => void) | null = null;
+  private focusScope = new DialogFocusScope();
   private boundKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(options: TownMapUIOptions = {}) {
@@ -125,6 +127,7 @@ export class TownMapUI {
     this.active = true;
 
     BattleAudio.playMenuSound('CONFIRM');
+    this.focusScope.begin();
     this.render();
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       if (this.boundKeyHandler && typeof window.removeEventListener === 'function') {
@@ -149,6 +152,7 @@ export class TownMapUI {
 
   private teardown(): void {
     this.active = false;
+    this.focusScope.close();
     if (this.boundKeyHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
@@ -604,5 +608,6 @@ export class TownMapUI {
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this.boundKeyHandler);
     }
+    this.focusScope.attach(card);
   }
 }
