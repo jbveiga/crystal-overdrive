@@ -11,6 +11,7 @@ import { prepareEscapeRope } from './world/escapeRope';
 import { useFlashFromParty } from './world/caveLighting';
 import { useStrengthFromParty } from './world/strengthBoulders';
 import { useSweetScentFromParty } from './world/sweetScent';
+import { useHeadbuttFromParty } from './world/interactions/HeadbuttInteractions';
 import { eventBus } from './core/EventBus';
 import { AssetManifestQueue } from './core/AssetManifestQueue';
 import { MapManager } from './world/MapManager';
@@ -287,6 +288,7 @@ async function bootstrap() {
   partyUI.onEvolved = bagUI.fieldHooks.onEvolved;
   partyUI.onUseFlash = (u) => useFlashFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
   partyUI.onUseStrength = (u) => useStrengthFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
+  partyUI.onUseHeadbutt = (u) => useHeadbuttFromParty(u, getFieldObstacleContext(), () => modalRegistry.startMenuUI.closeAll());
   partyUI.onUseSweetScent = (u) => useSweetScentFromParty(u, {
     getCurrentMap: () => mapManager.getCurrentMap(), getPlayerTileType: () => mapManager.getTileType(player.x, player.y),
     getTimeOfDay: () => gameClock.getTimeOfDay(), storyFlags,

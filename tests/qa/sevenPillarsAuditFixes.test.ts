@@ -245,8 +245,16 @@ describe('TICKET-QA-SEVEN-PILLARS-02: Universal Behavioral, Algorithmic BFS & DO
 
     it('verifies all Lake of Rage items, Super Nerd, and Cooltrainer are reachable via BFS', () => {
       const lor = JSON.parse(fs.readFileSync(path.join(mapsDir, 'lake_of_rage.json'), 'utf8'));
-      const reachable = runBfsFromWarps(lor);
       const w = lor.width;
+      // Original maps__LakeOfRage.blk: the north-west Rare Candy pocket (4,4) is walled in by
+      // HEADBUTT_TREE at (5,4) and is entered only by cutting the CUT_TREEs at (6,21) and (5,14).
+      // Cut is a normal HM, so the player's reach includes those tiles once cut.
+      const withCutTreesCleared = { ...lor, collisionGrid: lor.collisionGrid.slice() };
+      for (const [cx, cy] of [[6, 21], [5, 14]]) {
+        expect(lor.tileMap[cy * w + cx]).toBe('jt_13_15_45_1d');
+        withCutTreesCleared.collisionGrid[cy * w + cx] = 0;
+      }
+      const reachable = runBfsFromWarps(withCutTreesCleared);
 
       expect(reachable.has(2 * w + 35) || reachable.has(2 * w + 34)).toBe(true);
       expect(reachable.has(4 * w + 4) || reachable.has(4 * w + 5)).toBe(true);

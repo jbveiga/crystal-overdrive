@@ -54,6 +54,8 @@ export class PartyManagementUI {
   public onUseSweetScent?: (user: PokemonInstance) => string | null;
   /** STRENGTH from the party menu; returns why it cannot be used, or null once it has started. */
   public onUseStrength?: (user: PokemonInstance) => string | null;
+  /** HEADBUTT from the party menu; returns why it cannot be used, or null once it has started. */
+  public onUseHeadbutt?: (user: PokemonInstance) => string | null;
   /** Records an evolved species in the Pokédex (`evolve.asm` `SetSeenAndCaughtMon`). */
   public onEvolved?: (speciesId: string) => void;
 
@@ -382,7 +384,7 @@ export class PartyManagementUI {
           actionRow.appendChild(giveBtn);
           actionRow.appendChild(takeBtn);
         }
-        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent, this.onUseStrength);
+        appendPartyFieldMoveButtons(actionRow, pkmn, switchBtn.style.cssText, this.bannerEl, () => this.hide(), this.onUseFlash, this.onUseSweetScent, this.onUseStrength, this.onUseHeadbutt);
         if (evoCandidate) {
           const evolveBtn = createActionButton('party-action-evolve-btn party-tactile-btn', "flex: 1; background: #7E22CE; color: #F6F8F3; border: 1.5px solid #C084FC; border-radius: 6px; padding: 6px 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 0 #581C87;", '✨ EVOLVE');
           evolveBtn.addEventListener('click', async (e) => {
