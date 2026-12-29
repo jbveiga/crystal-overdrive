@@ -188,6 +188,7 @@ describe('Headbutt tree interactions (canonical pokecrystal)', () => {
       { name: 'johto', prefix: 'jt' },
       { name: 'johto_modern', prefix: 'jt_m' },
       { name: 'forest', prefix: 'in_forest' },
+      { name: 'battle_tower_outside', prefix: 'bto' },
     ];
     const quads = [
       [0, 1, 4, 5],
@@ -666,5 +667,71 @@ describe('Headbutt tree interactions (canonical pokecrystal)', () => {
   it('keeps lake_of_rage (5,4) solid HEADBUTT_TREE matching maps__LakeOfRage.blk', () => {
     const map = loadMapJson('lake_of_rage');
     expect(isHeadbuttTreeTile(map, 5, 4)).toBe(true);
+  });
+
+  it('handles Headbutt trees on battle_tower_outside (unlisted in TreeMonMaps) via A and party menu', () => {
+    const map = loadMapJson('battle_tower_outside');
+    const spot = findReachableHeadbuttTree(map)!;
+    expect(spot).not.toBeNull();
+    expect(spot.tile).toBe('bto_1e_1f_3e_3f');
+    expect(isHeadbuttTreeTile(map, spot.treeX, spot.treeY)).toBe(true);
+
+    const player = { x: spot.playerX, y: spot.playerY, direction: spot.direction };
+
+    // 1) Facing tree, press A without Headbutt user -> NO_MOVE
+    const noMoveBattle = vi.fn().mockResolvedValue(undefined);
+    const noMoveCtx = createFieldContext(
+      hud,
+      map,
+      player,
+      [PokemonFactory.create('cyndaquil', 12, ['tackle'])],
+      noMoveBattle
+    );
+    expect(dispatchInteract(noMoveCtx, map, player)).toBe(true);
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe(HEADBUTT_DIALOGUE.NO_MOVE);
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(noMoveBattle).not.toHaveBeenCalled();
+
+    // 2) Facing tree, press A with Headbutt user + YES -> "Nope. Nothing…"
+    const headbutter = PokemonFactory.create('aipom', 15, ['headbutt']);
+    headbutter.nickname = 'TOWERY';
+    const withMoveBattle = vi.fn().mockResolvedValue(undefined);
+    const withMoveCtx = createFieldContext(hud, map, player, [headbutter], withMoveBattle);
+    expect(dispatchInteract(withMoveCtx, map, player)).toBe(true);
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe(HEADBUTT_DIALOGUE.ASK);
+    mockDoc.getElementById('dialogue-choice-yes')!.click();
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe('TOWERY did a HEADBUTT!');
+    mockDoc.getElementById('dialogue-box')!.click();
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe(HEADBUTT_DIALOGUE.NOTHING);
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(withMoveBattle).not.toHaveBeenCalled();
+
+    // 3) Facing tree, use Headbutt from real PartyManagementUI -> "Nope. Nothing…"
+    const party = [headbutter];
+    const partyCtx = createFieldContext(hud, map, player, party, withMoveBattle);
+    const partyUI = new PartyManagementUI('modal-container', party);
+    const closeMenus = vi.fn(() => partyUI.hide());
+    partyUI.onUseHeadbutt = (user) => useHeadbuttFromParty(user, partyCtx, closeMenus);
+    partyUI.open();
+
+    const cards = mockDoc.getElementById('party-slot-grid')!.querySelectorAll('.party-slot-card');
+    cards[0].click();
+    const headbuttBtn = mockDoc
+      .getElementById('party-slot-grid')!
+      .querySelector('.party-action-headbutt-btn') as HTMLElement;
+    headbuttBtn.click();
+
+    expect(closeMenus).toHaveBeenCalledTimes(1);
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe('TOWERY did a HEADBUTT!');
+    mockDoc.getElementById('dialogue-box')!.click();
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(mockDoc.getElementById('dialogue-text')!.innerText).toBe(HEADBUTT_DIALOGUE.NOTHING);
+    mockDoc.getElementById('dialogue-box')!.click();
+    expect(withMoveBattle).not.toHaveBeenCalled();
   });
 });
