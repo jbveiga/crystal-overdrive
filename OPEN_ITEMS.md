@@ -1,5 +1,10 @@
 # Open items (noticed, not yet queued)
 
+## Old save fixtures, 2026-12-29
+- Done: `tests/core/oldSaveFixtures.test.ts` loads three older save shapes (original slice, profile era, 14-box storage era) from `tests/fixtures/saves/`; all load cleanly.
+- [ ] Fixtures are rebuilt from the `SaveData` interface in git history, not from real exported player saves; later fields (dayCare, kurtCraftingOrder, bugContestRecords, pokerusDay, digWarp) are simply absent in them.
+- [ ] Saves in the IndexedDB store (not localStorage) are not covered: the test environment has no IndexedDB.
+
 > Cleaned up 2026-12-25: removed ticked, verified-stale, and 13 `ALREADY FIXED` entries (full triage in [`docs/open-items-triage.md`](docs/open-items-triage.md)). Blockers are listed first below. All extras awaiting your decision are now in [`docs/extras-to-confirm.md`](docs/extras-to-confirm.md) (146 baseline map events, 6 gameplay/feature extras, and Lavender Radio Tower 1F).
 
 ## Accessibility floor follow-ups (contrast & reduced motion), 2026-12-29
