@@ -13,10 +13,6 @@ import { makeNpc } from './npcShared';
 export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity[]> {
   return {
     goldenrod_dept_store_1f: [
-      makeNpc('dept_elevator_1f', 1, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('dept_rec', 10, 1, 'DOWN', 'teacher', '👩‍💼 RECEPTIONIST', 
         [
           'Welcome to GOLDENROD DEPT. STORE!',
@@ -26,40 +22,24 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     goldenrod_dept_store_2f: [
-      makeNpc('dept_elevator_2f', 1, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('dept_clerk_2f', 13, 5, 'DOWN', 'fat_man', '🏪 2F CLERK', 
         ['Welcome to the 2F TRAINER’S MARKET! Stock up on GREAT BALLS, SUPER POTIONS, and REVIVES!'],
         { talkAcrossCounter: true, action: 'OPEN_MART' }
       ),
     ],
     goldenrod_dept_store_3f: [
-      makeNpc('dept_elevator_3f', 1, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('dept_clerk_3f', 6, 1, 'DOWN', 'fat_man', '🏪 3F CLERK', 
         ['Welcome to the 3F BATTLE COLLECTION! X ATTACK, X DEFEND, and DIRE HIT give you the edge in GYM battles!'],
         { talkAcrossCounter: true, action: 'OPEN_MART' }
       ),
     ],
     goldenrod_dept_store_4f: [
-      makeNpc('dept_elevator_4f', 1, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('dept_clerk_4f', 13, 5, 'DOWN', 'fat_man', '🏪 4F CLERK', 
         ['Welcome to the 4F MEDICINE BOX! PROTEIN, IRON, CARBOS, and HP UP permanently boost your POKéMON stats!'],
         { talkAcrossCounter: true, action: 'OPEN_MART' }
       ),
     ],
     goldenrod_dept_store_5f: [
-      makeNpc('dept_elevator_5f', 1, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('dept_clerk_5f', 8, 5, 'UP', 'fat_man', '🏪 5F CLERK', 
         ['Welcome to the 5F TM CORNER! Teach your POKéMON game-changing moves like HEADBUTT, ROCK SMASH, and REFLECT!'],
         { talkAcrossCounter: true, action: 'OPEN_MART' }
@@ -73,10 +53,6 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     goldenrod_dept_store_6f: [
-      makeNpc('dept_elevator_6f', 1, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('dept_girl_6f', 6, 2, 'DOWN', 'girl', '👧 VENDING MACHINE FAN', 
         [
           'The rooftop vending machines dispense FRESH WATER, SODA POP, and LEMONADE! They restore more HP than regular POTIONS!',
@@ -84,10 +60,6 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     goldenrod_dept_store_roof: [
-      makeNpc('dept_elevator_roof', 12, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT', 
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
-      ),
       makeNpc('rooftop_camper', 7, 4, 'DOWN', 'boy', '⛺ ROOFTOP CAMPER', 
         [
           'You can see the entire skyline of GOLDENROD CITY and the RADIO TOWER from up here! It’s breathtaking!',
@@ -149,12 +121,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         ['MACHOKE: Maaacho!']
       ),
     ],
-    goldenrod_dept_store_elevator: [
-      makeNpc('dept_elevator_attendant', 2, 1, 'DOWN', 'receptionist', '🛗 ELEVATOR ATTENDANT', [
-        'Welcome to the GOLDENROD DEPT. STORE elevator!',
-        'Please press the floor button on the panel.',
-      ], { action: 'DEPT_ELEVATOR' }),
-    ],
+    goldenrod_dept_store_elevator: [],
     route_35_goldenrod_gate: [
       makeNpc('officer_randy', 0, 4, 'RIGHT', 'officer', '👮 OFFICER RANDY', 
         ['OFFICER RANDY: I have a favor to ask an energetic trainer!'],
@@ -331,10 +298,6 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           "Take this CARD KEY! It will unlock the 3F security shutters in the RADIO TOWER so you can stop them!",
         ],
         { action: 'UNDERGROUND_REAL_DIRECTOR' }
-      ),
-      makeNpc('dept_elevator_b1f', 16, 1, 'DOWN', 'clerk', '🛗 ELEVATOR ATTENDANT',
-        ['ELEVATOR ATTENDANT: Welcome to the GOLDENROD DEPT. STORE B1F service elevator! Which floor would you like to visit?'],
-        { action: 'DEPT_ELEVATOR' }
       ),
     ],
     route_35: [
@@ -580,7 +543,7 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           'ROUTE 36 is straight ahead to the east.',
           'There’s an odd tree blocking the road intersection that wiggles whenever it rains!',
         ],
-        { talkAcrossCounter: true }
+        { action: 'BUG_CONTEST_OFFICER_EVENT', talkAcrossCounter: true }
       ),
     ],
     route_36: [

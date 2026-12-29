@@ -434,7 +434,8 @@ describe('Route 35, National Park & Route 36 Complete Package (TICKET-WORLD-ROUT
       const caterpie = PokemonFactory.create('caterpie', 10);
       contest.recordCatch(caterpie);
 
-      const pinsir = PokemonFactory.create('pinsir', 14);
+      // Level 20: original ContestScore ~486 beats every contestant's best possible 375 whatever they roll
+      const pinsir = PokemonFactory.create('pinsir', 20);
       const res = contest.recordCatch(pinsir);
       expect(res.promptSwap).toBe(true);
       expect(res.kept).toBe(false);

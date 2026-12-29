@@ -51,6 +51,7 @@ import { NamingModalUI } from './ui/NamingModalUI';
 import { BoxManager } from './world/StorageManager';
 import { DayCareManager } from './world/DayCareManager';
 import { BugContestManager } from './world/BugContestManager';
+import { finishBugContest } from './world/bugContestFinish';
 import { BugContestHUDWidget } from './ui/BugContestHUDWidget';
 import { KurtCraftingManager } from './world/KurtCraftingManager';
 import { EvolutionSceneUI } from './ui/EvolutionSceneUI';
@@ -477,6 +478,11 @@ async function bootstrap() {
     triggerBattle, addPlayTimeDelta: (dtSec) => { playTimeSeconds += dtSec; },
     isSurfEnabled: () => mapManager.isSurfEnabled(), openDeptElevatorModal,
     dayCareManager, bugContestManager, inventory, playerParty, seenSpecies, defeatedTrainers,
+    onBugContestClock: () => bugContestHUD.update(bugContestManager.state.ballsRemaining, bugContestManager.state.timeRemainingSec, bugContestManager.state.bestCaughtPokemon),
+    onBugContestOver: (reason) => finishBugContest(reason, {
+      openDialogue: (p, s, cb) => overworldHUD.openDialogue(p, s, cb), executeWarpTransition,
+      getNpcContext: getNpcInteractionContext, destroyHud: () => bugContestHUD.destroy(),
+    }),
     buildTrainerTeamInstances, npcsByMap,
     lookupMap, invalidateNpcCache: (id: string) => activeNpcCache.invalidate(id),
   };

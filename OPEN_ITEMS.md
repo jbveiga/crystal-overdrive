@@ -2,11 +2,12 @@
 
 ## Bug-Catching Contest full flow & original parity check, 2026-12-29
 - **Done:** Added `src/world/bugContestWinners.ts` (pure data table mirroring all 10 contestants × 3 entries in `scripts/pokecrystal_raw/data__events__bug_contest_winners.asm`) and `tests/world/bugContestFullFlowAndParity.test.ts` (11 tests covering `data__wild__bug_contest_mons.asm` pool/level parity, `data__events__bug_contest_winners.asm` winner parity, all 7 weekday responses from `park_gate_officer`, grass encounter forwarding in `national_park`, specimen swap via `#btn-replace-catch`, and all 4 judge prize tiers: `sun_stone`, `everstone`, `goldberry`, `berry`).
-- **Left open (original gaps found, not changed here):**
-  - `BugContestManager.tick(...)` is never called in `src/` — the 20-minute (1200 s) contest timer does not count down during live gameplay.
-  - `BugContestManager.useBall()` is never called in `src/` — throwing a Poké Ball during an active contest does not decrement the 20 Park Balls or end the contest at 0.
-  - `gate_guard` in `route_36_national_park_gate` does not have `action: 'BUG_CONTEST_OFFICER_EVENT'` (only `park_gate_officer` in `route_35_national_park_gate` does). In original `maps__Route36NationalParkGate.asm`, both gates host the contest officer on Tuesday/Thursday/Saturday.
-  - `DEFAULT_NPC_CONTEST_RECORDS` (5 entries, scores 142–236) and `calculateJudgeScore` (`base + level*4 + ivTotal + round(hp/maxHp*100)`) differ from original `data__events__bug_contest_winners.asm` (10 contestants × 3 entries, scores 226–368) and `ContestScore` (`maxHP*4 + atk + def + spe + spa + spd + dvBonus + floor(hp/8) + heldItem?1:0`). Existing tests (`tests/BugContestTournaments.test.ts`, `tests/Route35NationalParkRoute36.test.ts`) pin the current 5-entry leaderboard and custom score formula, so they were left unchanged.
+- **Fixed 2026-12-29 (queue task 394):** contest clock ticks in the game loop, Park Balls are counted in the battle bag (time up / 0 balls send the player to the Route 36 gate for the judging), Route 36 `gate_guard` runs the contest, NPC records (30 entries) and judge score/ranking equal the original.
+- **Left open (original differences still in the game):**
+  - The original makes you leave your other Pokémon with the helper and use only the first one; the contest here lets you fight with the whole party.
+  - Only the contestants present that day take part in the original (`CheckBugContestContestantFlag`); here all 10 always judge. The judge also announces the top three; here only the player's rank is shown.
+  - The original timer counts game-clock minutes with the contest-minutes variable; ours counts real seconds (paused in dialogues/menus). The original walk-to-gate/contestants-waiting scene is a plain warp here.
+  - Grade labels (GRADE A+..D) are our own, rescaled to the original score range (226–368); NPC rows show a made-up Lv. 12 because the original table has no level.
   - No live browser run was executed in this session (servers are disallowed).
 
 ## Old save fixtures, 2026-12-29

@@ -174,12 +174,6 @@ describe('Playthrough: New Game through Badge 4 (Ecruteak / Fog Badge)', () => {
         note(`19. Talk to Violet Elm Aide: ${aide} egg=${h.storyFlags.has('togepi_egg_received')}`);
         await h.warpTo('violet_city');
       }
-
-      // Talk to Route 32 attendant to clear checkpoint
-      const att = await h.talkToNpc('violet_r32_attendant_w');
-      expect(att).toBe(true);
-      expect(h.storyFlags.has('route32_attendant_cleared')).toBe(true);
-      note(`20. Route 32 attendant: ${att} cleared=${h.storyFlags.has('route32_attendant_cleared')}`);
     }
 
     // 6. South: Route 32 -> Union Cave -> Route 33 -> Azalea Town
@@ -369,7 +363,6 @@ describe('Playthrough: New Game through Badge 4 (Ecruteak / Fog Badge)', () => {
     expect(h.storyFlags.has('EVENT_GAVE_MYSTERY_EGG_TO_ELM')).toBe(true);
     expect(h.storyFlags.has('falkner_defeated')).toBe(true);
     expect(h.storyFlags.has('togepi_egg_received')).toBe(true);
-    expect(h.storyFlags.has('route32_attendant_cleared')).toBe(true);
     expect(h.storyFlags.has('EVENT_KURT_LEFT_FOR_WELL')).toBe(true);
     expect(h.storyFlags.has('slowpoke_well_cleared')).toBe(true);
     expect(h.storyFlags.has('bugsy_defeated')).toBe(true);

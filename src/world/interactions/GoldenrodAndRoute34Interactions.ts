@@ -10,7 +10,6 @@
 import type { NpcInteractionRegistration } from '../../types/gameContext';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { RADIO_TOWER_QUIZ_QUESTIONS, RADIO_TOWER_QUIZ_TEXT } from '../radio/radioQuizData';
-import { advanceGoldenrodDeptStoreB1FLayout } from '../goldenrodDeptStoreB1F';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { getRoute36AndNationalParkInteractions } from './Route36AndNationalParkInteractions';
 
@@ -393,53 +392,6 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
             askQuizQuestion(0);
           }
         );
-        return true;
-      },
-    },
-
-    // 9. Goldenrod Dept. Store Elevator
-    {
-      actions: ['DEPT_ELEVATOR', 'DEPT_ELEVATOR_PANEL'],
-      idPrefixes: ['dept_elevator'],
-      handler: (targetNpc, _map, ctx) => {
-        const currentM = ctx.mapManager.getCurrentMap();
-        ctx.openDeptElevatorModal(currentM?.id || 'goldenrod_dept_store_1f', (targetMapId) => {
-          if (targetMapId === currentM?.id) {
-            ctx.openDialogue(
-              ['ELEVATOR ATTENDANT: You are already on this floor!'],
-              targetNpc.speaker
-            );
-            return;
-          }
-          if (
-            targetMapId.startsWith('goldenrod_dept_store_') ||
-            targetMapId === 'goldenrod_underground_warehouse'
-          ) {
-            advanceGoldenrodDeptStoreB1FLayout(ctx.storyFlags);
-          }
-          ctx.executeWarpTransition?.({
-            x: ctx.player.x,
-            y: ctx.player.y,
-            targetMapId,
-            targetX:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 13
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 9
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 17
-                    : 2,
-            targetY:
-              targetMapId === 'goldenrod_dept_store_roof'
-                ? 2
-                : targetMapId === 'goldenrod_dept_store_b1f'
-                  ? 5
-                  : targetMapId === 'goldenrod_underground_warehouse'
-                    ? 2
-                    : 1,
-            direction: 'DOWN',
-          });
-        });
         return true;
       },
     },

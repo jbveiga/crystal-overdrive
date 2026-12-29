@@ -234,20 +234,23 @@ describe('Goldenrod Dept. Store B1F changing box layouts', () => {
     rideElevator('b1f');
     expect(getGoldenrodDeptStoreB1FLayout(storyFlags)).toBe(2);
 
-    // B1F -> 1F (2 -> 3) via attendant NPC handler, then 1F -> B1F (3 -> 1) -> check blocked toggle
-    const attendant = getGoldenrodAndRoute34Interactions().find((i) => i.actions?.includes('DEPT_ELEVATOR'))!;
-    attendant.handler(
-      { id: 'dept_elevator_b1f', speaker: 'ATTENDANT' } as any,
-      b1f,
-      {
-        player: { x: 2, y: 1, direction: 'UP', isMoving: false },
-        storyFlags,
-        mapManager: { getCurrentMap: () => ({ id: 'goldenrod_dept_store_b1f' }) },
-        openDeptElevatorModal: (_id: string, onSelect: (mapId: string) => void) => onSelect('goldenrod_dept_store_2f'),
-        executeWarpTransition: vi.fn(),
-        openDialogue: vi.fn(),
-      } as any
-    );
+    // B1F -> 1F (2 -> 3) via elevator panel bg_event handler, then check blocked toggle
+    const elevatorMap: MapData = JSON.parse(read('public/assets/data/maps/goldenrod_dept_store_elevator.json'));
+    const panelHandler = (currentMapId: string, targetMapId: string) =>
+      FieldObstacleDispatcher.handleFieldAndBgInteraction(
+        {
+          player: { x: 3, y: 1, direction: 'UP', isMoving: false },
+          storyFlags,
+          mapManager: { getCurrentMap: () => ({ id: currentMapId }) },
+          openDeptElevatorModal: (_id: string, onSelect: (mapId: string) => void) => onSelect(targetMapId),
+          executeWarpTransition: vi.fn(),
+          openDialogue: vi.fn(),
+        } as any,
+        elevatorMap,
+        3,
+        0
+      );
+    panelHandler('goldenrod_dept_store_b1f', 'goldenrod_dept_store_2f');
     expect(getGoldenrodDeptStoreB1FLayout(storyFlags)).toBe(3);
     OverworldWarpAndMapTransitionController.applyMapStoryMutations({ storyFlags } as any, b1f);
     expect(canReachAdjacent(bfsReachable(b1f, 9, 5), 15, 15)).toBe(true);
@@ -260,36 +263,28 @@ describe('Goldenrod Dept. Store B1F changing box layouts', () => {
   it('respects EVENT_GOLDENROD_UNDERGROUND_WAREHOUSE_BLOCKED_OFF until entering B1F and ignores Celadon elevator', () => {
     const storyFlags = new Set<string>([B1F_LAYOUT_1_FLAG, B1F_BLOCKED_OFF_FLAG]);
     const b1f = loadB1F();
-    const attendant = getGoldenrodAndRoute34Interactions().find((i) => i.actions?.includes('DEPT_ELEVATOR'))!;
+    const elevatorMap: MapData = JSON.parse(read('public/assets/data/maps/goldenrod_dept_store_elevator.json'));
+    const panelHandler = (currentMapId: string, targetMapId: string) =>
+      FieldObstacleDispatcher.handleFieldAndBgInteraction(
+        {
+          player: { x: 3, y: 1, direction: 'UP', isMoving: false },
+          storyFlags,
+          mapManager: { getCurrentMap: () => ({ id: currentMapId }) },
+          openDeptElevatorModal: (_id: string, onSelect: (mapId: string) => void) => onSelect(targetMapId),
+          executeWarpTransition: vi.fn(),
+          openDialogue: vi.fn(),
+        } as any,
+        elevatorMap,
+        3,
+        0
+      );
 
     // Celadon ride does not change Goldenrod B1F
-    attendant.handler(
-      { id: 'dept_elevator_1f', speaker: 'ATTENDANT' } as any,
-      b1f,
-      {
-        player: { x: 2, y: 1, direction: 'UP', isMoving: false },
-        storyFlags,
-        mapManager: { getCurrentMap: () => ({ id: 'celadon_dept_store_1f' }) },
-        openDeptElevatorModal: (_id: string, onSelect: (mapId: string) => void) => onSelect('celadon_dept_store_2f'),
-        executeWarpTransition: vi.fn(),
-        openDialogue: vi.fn(),
-      } as any
-    );
+    panelHandler('celadon_dept_store_1f', 'celadon_dept_store_2f');
     expect(getGoldenrodDeptStoreB1FLayout(storyFlags)).toBe(1);
 
     // Goldenrod ride while BLOCKED_OFF stays at Layout 1
-    attendant.handler(
-      { id: 'dept_elevator_1f', speaker: 'ATTENDANT' } as any,
-      b1f,
-      {
-        player: { x: 2, y: 1, direction: 'UP', isMoving: false },
-        storyFlags,
-        mapManager: { getCurrentMap: () => ({ id: 'goldenrod_dept_store_1f' }) },
-        openDeptElevatorModal: (_id: string, onSelect: (mapId: string) => void) => onSelect('goldenrod_dept_store_b1f'),
-        executeWarpTransition: vi.fn(),
-        openDialogue: vi.fn(),
-      } as any
-    );
+    panelHandler('goldenrod_dept_store_1f', 'goldenrod_dept_store_b1f');
     expect(getGoldenrodDeptStoreB1FLayout(storyFlags)).toBe(1);
 
     // Entering B1F clears BLOCKED_OFF
@@ -297,18 +292,7 @@ describe('Goldenrod Dept. Store B1F changing box layouts', () => {
     expect(storyFlags.has(B1F_BLOCKED_OFF_FLAG)).toBe(false);
 
     // Next Goldenrod elevator ride advances to Layout 2
-    attendant.handler(
-      { id: 'dept_elevator_b1f', speaker: 'ATTENDANT' } as any,
-      b1f,
-      {
-        player: { x: 2, y: 1, direction: 'UP', isMoving: false },
-        storyFlags,
-        mapManager: { getCurrentMap: () => ({ id: 'goldenrod_dept_store_b1f' }) },
-        openDeptElevatorModal: (_id: string, onSelect: (mapId: string) => void) => onSelect('goldenrod_dept_store_1f'),
-        executeWarpTransition: vi.fn(),
-        openDialogue: vi.fn(),
-      } as any
-    );
+    panelHandler('goldenrod_dept_store_b1f', 'goldenrod_dept_store_1f');
     expect(getGoldenrodDeptStoreB1FLayout(storyFlags)).toBe(2);
   });
 

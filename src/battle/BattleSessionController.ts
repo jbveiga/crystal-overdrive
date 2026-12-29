@@ -98,6 +98,11 @@ export class BattleSessionController {
       ctx.seenSpecies.add(options.doubleConfig.enemyPartner.speciesId);
     }
 
+    // Wild battle inside an active Bug-Catching Contest: the bag offers only the Park Balls left
+    const contestBalls: Partial<Record<PokeballId, number>> | undefined =
+      !options.isTrainer && !options.doubleConfig && ctx.bugContestManager?.state?.isActive
+        ? { 'park-ball': ctx.bugContestManager.state.ballsRemaining }
+        : undefined;
     // Reset temporary trapping flag at the start of a new encounter while keeping persistent HP/Status
     opponentPokemon.isTrapped = false;
 
@@ -218,14 +223,20 @@ export class BattleSessionController {
             const result = battleSM.executeRound({ type: 'SWITCH', switchPokemon: targetPokemon });
             await playTurnEventsAndFinishCheck(result);
           },
-          onBagSelected: async (ballId: PokeballId) => {
+          onBagSelected: async (selectedBallId: PokeballId) => {
+            let ballId = selectedBallId;
             if (options.isTrainer) {
               await ctx.battleHUD.showMessage("The trainer blocked the ball! Don't be a thief!");
               ctx.battleHUD.showActionMenu();
               return;
             }
 
-            if (ctx.inventory.balls[ballId] && ctx.inventory.balls[ballId]! > 0) {
+            if (contestBalls) {
+              // Contest battle (BATTLETYPE_CONTEST): only PARK BALLS, counted by the contest
+              if (!ctx.bugContestManager.useBall()) { ctx.battleHUD.showActionMenu(); return; }
+              ballId = 'park-ball';
+              contestBalls['park-ball'] = ctx.bugContestManager.state.ballsRemaining;
+            } else if (ctx.inventory.balls[ballId] && ctx.inventory.balls[ballId]! > 0) {
               ctx.inventory.balls[ballId]!--;
             }
 
@@ -309,7 +320,7 @@ export class BattleSessionController {
             return ctx.cycleBattleSpeed();
           },
         }),
-        ctx.inventory.balls,
+        contestBalls ?? ctx.inventory.balls,
         ctx.playerParty,
         caughtSpeciesIds,
         ctx.inventory.items,
@@ -623,7 +634,7 @@ export class BattleSessionController {
 
         if (result.caught) {
           stampCaughtMetadata(ctx, opponentPokemon);
-          if (ctx.bugContestManager.state.isActive) {
+          if (ctx.bugContestManager.isContestBattle?.() ?? ctx.bugContestManager.state.isActive) {
             await ctx.promptBugContestSpecimenSwap(opponentPokemon);
           }
           recordSingleEncounterLegendaryResolution(true);

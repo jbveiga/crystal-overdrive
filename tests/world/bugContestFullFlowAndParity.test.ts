@@ -118,11 +118,13 @@ function parseContestWinnersAsm(asm: string): CanonicalBugContestant[] {
   });
 }
 
-function makeSpecimenWithScore(speciesId: string, level: number, hp: number, iv: number): PokemonInstance {
+/** A specimen whose original ContestScore is exactly 4*maxHp + floor(maxHp/8) (other stats 0, DVs 0). */
+function makeSpecimenWithScore(speciesId: string, level: number, maxHp: number, _iv: number): PokemonInstance {
   const mon = PokemonFactory.create(speciesId, level);
-  mon.ivs = { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv };
-  mon.stats.hp = Math.max(hp, 100);
-  mon.currentHp = hp;
+  mon.ivs = { hp: 0, attack: 0, defense: 0, spAttack: 0, spDefense: 0, speed: 0 };
+  mon.stats = { hp: maxHp, attack: 0, defense: 0, spAttack: 0, spDefense: 0, speed: 0 };
+  mon.currentHp = maxHp;
+  mon.heldItem = undefined;
   return mon;
 }
 
@@ -358,7 +360,7 @@ describe('Bug-Catching Contest full flow & canonical dataset parity', () => {
     }> = [
       {
         label: '1st place',
-        mon: makeSpecimenWithScore('scyther', 14, 100, 15), // 80 + 56 + 90 + 100 = 326
+        mon: makeSpecimenWithScore('scyther', 14, 92, 15), // 4*92 + 11 = 379
         expectedRank: 1,
         expectedItem: 'sun_stone',
         expectedName: 'SUN STONE',
@@ -366,7 +368,7 @@ describe('Bug-Catching Contest full flow & canonical dataset parity', () => {
       },
       {
         label: '2nd place',
-        mon: makeSpecimenWithScore('venonat', 10, 35, 3), // 60 + 40 + 18 + 35 = 153
+        mon: makeSpecimenWithScore('venonat', 10, 88, 3), // 4*88 + 11 = 363
         expectedRank: 2,
         expectedItem: 'everstone',
         expectedName: 'EVERSTONE',
@@ -374,7 +376,7 @@ describe('Bug-Catching Contest full flow & canonical dataset parity', () => {
       },
       {
         label: '3rd place',
-        mon: makeSpecimenWithScore('caterpie', 7, 1, 0), // 40 + 28 + 0 + 1 = 69
+        mon: makeSpecimenWithScore('caterpie', 7, 84, 0), // 4*84 + 10 = 346
         expectedRank: 3,
         expectedItem: 'goldberry',
         expectedName: 'GOLD BERRY',
@@ -398,20 +400,27 @@ describe('Bug-Catching Contest full flow & canonical dataset parity', () => {
       manager.startContest();
       hud.mount(20, 1200);
       if (tier.mon) {
+        // Original judging with rng 0: every contestant scores its 1st entry; top three are 366, 357, 341
         const s = calculateJudgeScore(tier.mon);
-        if (tier.expectedRank === 1) expect(s).toBeGreaterThanOrEqual(180);
+        if (tier.expectedRank === 1) expect(s).toBeGreaterThanOrEqual(366);
         if (tier.expectedRank === 2) {
-          expect(s).toBeGreaterThanOrEqual(140);
-          expect(s).toBeLessThan(180);
+          expect(s).toBeGreaterThanOrEqual(357);
+          expect(s).toBeLessThan(366);
         }
         if (tier.expectedRank === 3) {
-          expect(s).toBeGreaterThan(0);
-          expect(s).toBeLessThan(140);
+          expect(s).toBeGreaterThanOrEqual(341);
+          expect(s).toBeLessThan(357);
         }
         manager.recordCatch(tier.mon);
       }
 
-      officerReg.handler({ id: 'park_gate_officer' } as any, {} as any, makeCtx() as any);
+      const origRandom = Math.random;
+      Math.random = () => 0;
+      try {
+        officerReg.handler({ id: 'park_gate_officer' } as any, {} as any, makeCtx() as any);
+      } finally {
+        Math.random = origRandom;
+      }
 
       expect(manager.state.isActive, tier.label).toBe(false);
       expect(inventoryAdded, tier.label).toEqual([tier.expectedItem]);

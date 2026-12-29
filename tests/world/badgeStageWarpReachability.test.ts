@@ -29,7 +29,6 @@ const s1 = [
   'EVENT_GUIDE_GENT_IN_HIS_HOUSE',
   'falkner_defeated',
   'CAN_USE_FLASH',
-  'route32_attendant_cleared',
 ];
 const s2 = [
   ...s1,
@@ -158,9 +157,6 @@ const EXPECTED_STORY_GATED_MAPS: Record<string, string> = {
   route_6: '9_champion_kanto',
   vermilion_city: '9_champion_kanto',
   victory_road_gate: '9_champion_kanto',
-  // Route 32 south-gate attendants (violet_r32_attendant_w/e) fill the only 2-tile corridor until 'route32_attendant_cleared'.
-  // They are not in the original object list (maps__VioletCity.asm); kept as a deliberate gate and reported to the orchestrator.
-  violet_city: '1_zephyr',
   wise_trios_room: '8_rising',
 };
 

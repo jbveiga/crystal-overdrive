@@ -179,15 +179,16 @@ describe('TICKET-BUGFIX-GITHUB-ISSUES-27-THROUGH-34-01: GitHub Issues #27 - #34 
       expect(floorIds).not.toContain('roof');
     });
 
-    it('places Elevator Attendant NPC in goldenrod_dept_store_elevator at (2, 1)', () => {
+    it('has no non-original Elevator Attendant NPC in goldenrod_dept_store_elevator (uses panel bg_event at 3,0)', () => {
       const npcs = createGoldenrodBuildingsAndParkNpcs().goldenrod_dept_store_elevator;
       expect(npcs).toBeDefined();
       const attendant = npcs.find((n) => n.id === 'dept_elevator_attendant');
-      expect(attendant).toBeDefined();
-      expect(attendant?.x).toBe(2);
-      expect(attendant?.y).toBe(1);
-      expect(attendant?.direction).toBe('DOWN');
-      expect(attendant?.action).toBe('DEPT_ELEVATOR');
+      expect(attendant).toBeUndefined();
+      const elevatorMap: MapData = JSON.parse(
+        fs.readFileSync(path.join(mapsDir, 'goldenrod_dept_store_elevator.json'), 'utf8')
+      );
+      const panel = elevatorMap.bgEvents?.find((b) => b.x === 3 && b.y === 0);
+      expect(panel?.action).toBe('DEPT_ELEVATOR_PANEL');
     });
 
     it('asserts Dept Store floors 1F through 6F have elevator door warps at (2, 0)', () => {

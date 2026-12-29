@@ -170,7 +170,6 @@ describe('Route 30 battling youngster gate (YoungsterJoey_ImportantBattleScript)
     ['EVENT_ROUTE_30_BATTLE', 'original battle scene flag (ElmsLab.asm:345)'],
     ['route_31_entered', 'save safety: already entered Route 31'],
     ['route_32_entered', 'save safety: already entered Route 32'],
-    ['route32_attendant_cleared', 'save safety: already cleared Route 32 checkpoint'],
     ['falkner_defeated', 'save safety: already defeated Falkner'],
     ['bugsy_defeated', 'save safety: already defeated Bugsy'],
     ['slowpoke_well_cleared', 'save safety: already cleared Slowpoke Well'],

@@ -201,7 +201,7 @@ describe('StartMenuUI — Settings, Drawer & Submodals', () => {
     expect(contestModal?.style.display).toBe('flex');
     expect(contestModal?.innerHTML).toContain('BUG-CATCHING CONTEST & STADIUM ARENA');
     expect(contestModal?.innerHTML).toContain('SCYTHER');
-    expect(contestModal?.innerHTML).toContain('236 PTS');
+    expect(contestModal?.innerHTML).toContain('368 PTS');
   });
 
   it('verifies Neo-Kanto MissionLogUI and ItemfinderHUD faceted radar styling (TICKET-UI-NEO-KANTO-STITCH-SLICE-01)', () => {

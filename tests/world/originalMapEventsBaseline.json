@@ -151,47 +151,10 @@
       "obj:npc@30,18"
     ]
   },
-  "goldenrod_dept_store_1f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@1,1"
-    ]
-  },
-  "goldenrod_dept_store_2f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@1,1"
-    ]
-  },
-  "goldenrod_dept_store_3f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@1,1"
-    ]
-  },
-  "goldenrod_dept_store_4f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@1,1"
-    ]
-  },
-  "goldenrod_dept_store_5f": {
-    "missing": [],
-    "extra": [
-      "obj:npc@1,1"
-    ]
-  },
   "goldenrod_dept_store_6f": {
     "missing": [],
     "extra": [
-      "obj:npc@1,1",
       "obj:npc@6,2"
-    ]
-  },
-  "goldenrod_dept_store_elevator": {
-    "missing": [],
-    "extra": [
-      "obj:npc@2,1"
     ]
   },
   "goldenrod_dept_store_roof": {
@@ -199,7 +162,6 @@
       "obj:npc@14,6"
     ],
     "extra": [
-      "obj:npc@12,1",
       "obj:npc@7,4",
       "obj:npc@8,2"
     ]
@@ -261,8 +223,7 @@
     "missing": [],
     "extra": [
       "bg:bg@17,0",
-      "bg:bg@8,1",
-      "obj:npc@16,1"
+      "bg:bg@8,1"
     ]
   },
   "hall_of_fame": {
@@ -565,10 +526,7 @@
     "missing": [],
     "extra": [
       "bg:bg@37,14",
-      "obj:npc@12,31",
       "obj:npc@14,20",
-      "obj:npc@14,33",
-      "obj:npc@15,33",
       "obj:npc@26,25"
     ]
   },

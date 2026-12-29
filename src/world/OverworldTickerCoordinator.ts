@@ -121,6 +121,16 @@ export class OverworldTickerCoordinator {
     if (currentMap) overworldRenderer.setCaveLighting?.(getCaveLighting(currentMap.id, storyFlags));
 
     if (getGameState() === 'OVERWORLD') {
+      // Bug-Catching Contest: real-time 20-minute clock, paused while a dialogue or menu is up;
+      // time up / last ball hands over to the results (no per-frame allocation)
+      if (bugContestManager?.takeFinishReason && (bugContestManager.state.isActive || bugContestManager.finishReason !== null)
+          && !isCutsceneLocked() && !overworldHUD.isDialogueOpen() && !(ctx as any).isAnyModalOpen?.()) {
+        const secBefore = bugContestManager.state.timeRemainingSec;
+        if (bugContestManager.state.isActive) bugContestManager.tick(Math.min(rawDeltaSec, 0.25));
+        const finish = bugContestManager.takeFinishReason();
+        if (finish !== null) (ctx as any).onBugContestOver?.(finish);
+        else if (secBefore !== bugContestManager.state.timeRemainingSec) (ctx as any).onBugContestClock?.();
+      }
       // Active NPCs on this map retrieved via memoized cache (zero per-frame array allocation)
       const activeNpcs = currentMap ? getActiveMapNpcs(currentMap.id) : this.emptyNpcs;
       const prevPlayerDir = player.direction;
