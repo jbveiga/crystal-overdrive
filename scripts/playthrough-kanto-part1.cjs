@@ -18,7 +18,7 @@
  * this game already gives it at Lance's Hall of Fame scene, so the ticket is only asserted here.
  */
 
-const { CHECKPOINT_LEVELS, applyCheckpointBoost } = require('./playthrough-workarounds.cjs');
+const { CHECKPOINT_LEVELS, applyCheckpointBoost, teachFieldMove, writeSaveAndReload } = require('./playthrough-workarounds.cjs');
 const { BlackoutError } = require('./playthrough-trainer.cjs');
 const { makeNav } = require('./playthrough-nav.cjs');
 
@@ -208,7 +208,17 @@ async function runKantoPart1Stages(ctx) {
           if (blocker) {
             await talkToNpc('olivine_port', blocker.id);
           } else {
-            await walkTo('olivine_port', (x, y) => x === 7 && y === 15, { maxSteps: 30, label: 'olivine_port boarding tile (7,15)' });
+            try {
+              await walkTo('olivine_port', (x, y) => x === 7 && y === 15, { maxSteps: 30, label: 'olivine_port boarding tile (7,15)' });
+            } catch (err) {
+              const afterErr = await readDebug(page);
+              const lateBlocker = afterErr?.npcs?.find((n) => n.x === 7 && n.y === 15);
+              if (afterErr?.mapId === 'olivine_port' && lateBlocker) {
+                await talkToNpc('olivine_port', lateBlocker.id);
+              } else {
+                throw err;
+              }
+            }
           }
         }
         for (let i = 0; i < 60 && (await here()) === 'olivine_port'; i++) {
@@ -423,6 +433,37 @@ async function runKantoPart1Stages(ctx) {
       }
     }
   };
+  /** Start Surfing in `dirName` from (`shoreX`,`shoreY`) and verify the player actually stepped onto water. */
+  const ensurePartyKnowsSurf = async () => {
+    const hasSurf = await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}');
+      return (save.party || []).some((p) => !p.isEgg && (p.moves || []).some((m) => String(m.moveId || m.id || m).toLowerCase() === 'surf'));
+    });
+    if (!hasSurf) {
+      await teachFieldMove(ctx, ctx.url, { moveId: 'surf', currentPp: 15, maxPp: 15 }, 'earthquake', 'kanto-surf');
+    }
+  };
+  const startSurfFrom = async (mapId, shoreX, shoreY, faceDir, label) => {
+    await ensurePartyKnowsSurf();
+    await walkTo(mapId, (x, y) => x === shoreX && y === shoreY, { maxSteps: 220, label: `${label} shore (${shoreX},${shoreY})` });
+    let lastDlg = '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await faceAndInteract(faceDir, 600);
+      await page.waitForTimeout(250);
+      lastDlg = await dialogueText();
+      await clearModalsAndBattles(40);
+      const before = await readDebug(page);
+      await ctx.stepDir(faceDir, 1200);
+      const after = await readDebug(page);
+      if (after && (after.mapId !== before.mapId || after.x !== before.x || after.y !== before.y)) {
+        return;
+      }
+      log.push(`  [surf retry ${attempt + 1}] stuck at (${before?.x},${before?.y}) facing ${before?.direction} on ${before?.mapId} (dialogue=${JSON.stringify(lastDlg)})`);
+      console.log(`PLAYTHROUGH: [surf retry ${attempt + 1}] stuck at (${before?.x},${before?.y}) facing ${before?.direction} on ${before?.mapId} (dialogue=${JSON.stringify(lastDlg)})`);
+    }
+    const cur = await readDebug(page);
+    throw new Error(`surf did not start on ${mapId} at (${cur?.x},${cur?.y}) facing ${cur?.direction} toward ${faceDir} (dialogue=${JSON.stringify(lastDlg)})`);
+  };
   const goToPowerPlant = async () => {
     if ((await here()) === 'power_plant') return;
     if ((await here()) === 'celadon_gym') await hop('celadon_city');
@@ -439,10 +480,7 @@ async function runKantoPart1Stages(ctx) {
       if (s.x <= 4) await cutTree('route_9', 5, 8);
       const saved = new Map();
       try {
-        await walkTo('route_9', (x, y) => x === 55 && y === 4, { maxSteps: 220, label: 'route_9 river shore (55,4)' });
-        await faceAndInteract('RIGHT', 600);
-        await clearModalsAndBattles(40);
-        await ctx.stepDir('RIGHT', 1200);
+        await startSurfFrom('route_9', 55, 4, 'RIGHT', 'route_9 river');
         setWaterWalkable(['route_9', 'route_10_north'], true, saved);
         await hop('route_10_north');
       } finally {
@@ -464,10 +502,7 @@ async function runKantoPart1Stages(ctx) {
     if ((await here()) === 'route_10_north') {
       const saved = new Map();
       try {
-        await walkTo('route_10_north', (x, y) => x === 3 && y === 11, { maxSteps: 120, label: 'power_plant south shore (3,11)' });
-        await faceAndInteract('DOWN', 600);
-        await clearModalsAndBattles(40);
-        await ctx.stepDir('DOWN', 1200);
+        await startSurfFrom('route_10_north', 3, 11, 'DOWN', 'power_plant south');
         setWaterWalkable(['route_10_north', 'route_9'], true, saved);
         await hop('route_9');
       } finally {
@@ -494,6 +529,7 @@ async function runKantoPart1Stages(ctx) {
   await runStage('Cerulean: Power Plant manager', async () => {
     if ((await flag('EVENT_LEARNED_ABOUT_MACHINE_PART')) || (await badges()).includes('cascade')) return;
     await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
+    await ensurePartyKnowsSurf();
     await goToPowerPlant();
     await talkToNpc('power_plant', 'power_plant_manager');
     await needFlag('EVENT_LEARNED_ABOUT_MACHINE_PART', 'after the Power Plant manager');
@@ -503,15 +539,24 @@ async function runKantoPart1Stages(ctx) {
   await runStage('Cerulean: Route 24 grunt and Machine Part', async () => {
     if ((await flag('EVENT_FOUND_MACHINE_PART')) || (await badges()).includes('cascade')) return;
     await bossCheckpoint('kanto_badges', CHECKPOINT_LEVELS.kanto_badges);
+    if (['power_plant', 'route_10_north', 'route_9'].includes(await here())) await leavePowerPlantToCerulean();
+    if (!(await flag('EVENT_MET_ROCKET_GRUNT_AT_CERULEAN_GYM'))) {
+      await goTo('cerulean_gym', ['route_10_south', 'rock_tunnel_1f']);
+      await talkToNpc('cerulean_gym', 'cerulean_gym_rocket_grunt');
+      await clearModalsAndBattles(80, { maxBattleSteps: 600 });
+      await needFlag('EVENT_MET_ROCKET_GRUNT_AT_CERULEAN_GYM', 'after bumping into the Cerulean Gym grunt');
+      await page.waitForTimeout(800);
+    }
     if (!(await flag('EVENT_DEFEATED_ROUTE24_GRUNT'))) {
-      if (['power_plant', 'route_10_north', 'route_9'].includes(await here())) await leavePowerPlantToCerulean();
       await goTo('route_24', ['route_10_south', 'rock_tunnel_1f']);
       await battleAndWin('route_24', 'route_24_rocket_grunt', 'EVENT_DEFEATED_ROUTE24_GRUNT', 'after the Route 24 grunt');
     }
     await goTo('cerulean_gym', ['route_10_south', 'rock_tunnel_1f']);
-    await talkToNpc('cerulean_gym', 'cerulean_gym_rocket_grunt');
+    await writeSaveAndReload(ctx, ctx.url, (s) => s, 'dismount-surf-cerulean-gym');
+    await walkTo('cerulean_gym', (x, y) => x === 4 && y === 7, { maxSteps: 120, label: 'cerulean_gym pool shore (4,7)' });
+    await faceAndInteract('DOWN', 600);
     await clearModalsAndBattles(80, { maxBattleSteps: 600 });
-    await needFlag('EVENT_FOUND_MACHINE_PART', 'after the Cerulean Gym grunt');
+    await needFlag('EVENT_FOUND_MACHINE_PART', 'after checking the Cerulean Gym pool');
     await shot('k6b-machine-part.png');
   }, log, { timeoutMs: 120_000, recover });
 
