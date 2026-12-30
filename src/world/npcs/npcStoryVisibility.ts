@@ -187,14 +187,30 @@ export function isNpcActiveForStoryFlags(
       !storyFlags.has('rocket_base_generator_cleared') &&
       !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')
     );
-  if (npcId === 'mahogany_gym_blocker') return !storyFlags.has('rocket_base_generator_cleared') && !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT');
-  if (npcId === 'mahogany_town_rocket_1') {
+  // Removed non-original Mahogany grunts (maps__MahoganyTown.asm / maps__MahoganyMart1F.asm)
+  if (npcId === 'mahogany_town_rocket_1' || npcId === 'mahogany_mart_rocket') return false;
+  if (npcId === 'mahogany_gym_blocker') {
     return (
-      !isRedGyaradosSubdued &&
-      !storyFlags.has('lance_lake_talked') &&
-      !storyFlags.has('EVENT_DECIDED_TO_HELP_LANCE') &&
+      !storyFlags.has('EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_GYM') &&
       !storyFlags.has('rocket_base_generator_cleared') &&
       !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')
+    );
+  }
+  if (npcId === 'mahogany_rage_candy_bar_salesman') {
+    // Original maps__MahoganyTown.asm: hidden by EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_EAST
+    // (set in RadioTowerRocketsScript after Pryce's badge, std_scripts.asm:303).
+    return (
+      !storyFlags.has('EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_EAST') &&
+      !storyFlags.has('pryce_defeated')
+    );
+  }
+  if (npcId === 'mahogany_town_lass_3' || npcId === 'mahogany_mart_granny_2') {
+    // Original maps__MahoganyTown.asm / maps__MahoganyMart1F.asm: EVENT_MAHOGANY_MART_OWNERS.
+    // Aligned with src/core/martStock.ts:82 where Granny opens MART_MAHOGANY_2 after Rocket Hideout.
+    return (
+      storyFlags.has('radio_tower_liberated') ||
+      storyFlags.has('rocket_base_generator_cleared') ||
+      storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')
     );
   }
   if (npcId === 'mahogany_mart_lance') return (
@@ -208,7 +224,8 @@ export function isNpcActiveForStoryFlags(
     return false;
   }
   if (
-    npcId === 'mahogany_mart_rocket' ||
+    npcId === 'mahogany_mart_pharmacist_0' ||
+    npcId === 'mahogany_mart_black_belt_1' ||
     npcId.startsWith('team_rocket_base_b1f_') ||
     npcId === 'team_rocket_base_b3f_rocket_0' ||
     npcId === 'team_rocket_base_b3f_scientist_3' ||

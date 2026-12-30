@@ -1,5 +1,14 @@
 # Open items (noticed, not yet queued)
 
+## Mahogany Town & Mart original parity, 2026-12-30
+- Removed non-original `mahogany_town_rocket_1` `(11,8)` and `mahogany_mart_rocket` `(3,3)`, aligned town/mart sprites & dialogue where safe, and added `tests/world/mahoganyTownAndMartParity.test.ts` (7 tests).
+- **Left open:**
+  - `mahogany_gym_blocker` dialogue (`src/world/interactions/MahoganyTownAndLakeInteractions.ts:118-126`): kept mentioning Pryce because `tests/world/mahoganyTownAndLakeOfRage.test.ts:209` asserts `'Gym Leader Pryce went to the Lake of Rage'`, contradicting original `MahoganyTownFisherText` (`maps__MahoganyTown.asm:202-211`).
+  - `handleRageCandyBarSalesman` (`src/world/interactions/MahoganyTownAndLakeInteractions.ts:183-212`): direct ¥300 purchase kept because `tests/world/mahoganyTownAndLakeOfRage.test.ts:213-220` asserts immediate purchase without a yes/no prompt; original `RageCandyBarMerchantScript` uses `yesorno` and a step-left try-a-bar scene.
+  - `mahogany_mart_dragonite` at `(3,6)` (`maps__MahoganyMart1F.asm:237`): omitted because no `dragon`/`dragonite` overworld sprite exists in `src/render/OverworldNpcAndItemSprites.ts` (already skipped in `tests/world/originalMapEventsSkips.ts:37`).
+  - `mahogany_mart_pharmacist_0` (`maps__MahoganyMart1F.asm:234`): keeps `'teacher'` sprite because no `pharmacist` overworld sprite exists in `NPC_SHEET_PATHS`.
+  - `mahogany_town_lass_3` / `mahogany_mart_granny_2` (`EVENT_MAHOGANY_MART_OWNERS`): currently appear after Rocket Hideout clear (matching `src/core/martStock.ts:82` and `tests/world/perTownMarts.test.ts:76`) or `radio_tower_liberated`; original clears `EVENT_MAHOGANY_MART_OWNERS` in `RadioTower5F.asm:108` / `BlackthornGym1F.asm:53`.
+
 ## Periodic project health & optimization review, 2026-12-30
 - Report written to [`docs/project-health-report-2026-12-30.md`](docs/project-health-report-2026-12-30.md) (`npm run review` exited 0: 486 suites / 8,135 tests passed, 0 layer violations, 855/855 files under 800 lines & 42,000 bytes, `index.js` 392.41 kB < 500 kB).
 - Fixed: guarded `stepMovingBoulders(...)` in `src/world/OverworldTickerCoordinator.ts` with `hasMovingBoulder(activeNpcs)` extracted to `src/world/strengthBoulders.ts` so idle frames no longer allocate the context object, 2 `.bind()` calls, or 2 arrow functions (keeps `OverworldTickerCoordinator.ts` at 749 lines, <= 750).

@@ -244,18 +244,6 @@
       "obj:npc@14,4"
     ]
   },
-  "mahogany_mart": {
-    "missing": [],
-    "extra": [
-      "obj:npc@3,3"
-    ]
-  },
-  "mahogany_town": {
-    "missing": [],
-    "extra": [
-      "obj:npc@11,8"
-    ]
-  },
   "mr_pokemons_house": {
     "missing": [
       "obj:npc@6,5"

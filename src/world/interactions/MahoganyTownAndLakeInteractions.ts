@@ -175,7 +175,7 @@ export const handleRageCandyBarSalesman: NpcInteractionHandler = (_targetNpc, _m
 
   if (isHideoutCleared) {
     ctx.openDialogue(
-      ['RAGECANDYBAR is sold out. I am packing up to head out soon!'],
+      ["RAGECANDYBAR's sold out. I'm packing up. Don't bother me, kiddo."],
       '🍬 RAGECANDYBAR SALESMAN'
     );
     return true;

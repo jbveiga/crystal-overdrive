@@ -6,6 +6,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 - **Decided 2026-12-26 (removed from the game):** rows 1, 2, 5, 6, 125 and 127 below (Game Corner pay-for-coins offer, Goldenrod Director's Poké Flute channel, Stadium "Viridian Trainer House Ace", Giovanni's Master Ball, Victory Road boulders (4,28) and (16,33)). Everything else stays; nothing else is removed unless you say so.
 - **Decided 2026-12-29 (removed from the game):** rows 23 and 24 below (Violet City south-exit Route 32 blocking attendants at (14,33) and (15,33)), plus rows 21, 63–68, 70, 73, and 77 (all remaining non-original attendants: Violet City side Miracle Seed attendant and Goldenrod Dept. Store / Elevator / Roof / Warehouse elevator attendants). Route 32 is open from the start as in `maps__VioletCity.asm`; the Miracle Seed is now given by `route_32_cooltrainer_m_19_8` as in `maps__Route32.asm`; the Dept. Store elevator runs via the elevator panel `bg_event` as in `maps__GoldenrodDeptStoreElevator.asm`.
 - **Decided 2026-12-29 (Silver / Ariana / Archer made as original):** rows 80, 83, 84, 91, 117, and 126 below. Radio Tower 2F Rival Silver removed (original Goldenrod rival battle is in Underground Switch Room); Radio Tower 3F Ariana & Archer moved to Radio Tower 5F `(17,2) LEFT` and `(13,5) LEFT` (`maps__RadioTower5F.asm:441-442`); Burned Tower 1F Silver confirmed at original `(8,9) LEFT`; Team Rocket Base B2F Ariana moved to `(20,16) UP` (`maps__TeamRocketBaseB2F.asm:957`); Victory Road Silver moved to `(18,13) UP` (`maps__VictoryRoad.asm:263`).
+- **Decided 2026-12-30 (Mahogany Town & Mart made as original):** rows 110 and 111 below removed (`mahogany_town_rocket_1` at `(11,8)` and `mahogany_mart_rocket` at `(3,3)`). Mahogany Mart door `(11,7)` is open from the start; town NPC sprites/dialogue aligned with `maps__MahoganyTown.asm` and `maps__MahoganyMart1F.asm`.
 - Grouped by area. Each row describes **what the player sees** and **where**, in plain language.
 - Where a person or object exists in the original but stands on a different tile here, the **Note** column marks it as *(moved)* so you can tell genuine additions apart from position differences.
 
@@ -166,8 +167,8 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 
 | # | Map (tile) | What the player sees | Note |
 |---|---|---|---|
-| 110 | Mahogany Town (11, 8) | A **Rocket Grunt** standing in town. | Extra NPC. |
-| 111 | Mahogany Mart (3, 3) | A **Souvenir Clerk** Rocket grunt behind the counter. | Extra NPC. |
+| 110 | Mahogany Town (11, 8) | ~~A **Rocket Grunt** standing in town.~~ | **REMOVED 2026-12-30.** Not in original `maps__MahoganyTown.asm`; Mart door `(11, 7)` is now free to enter. |
+| 111 | Mahogany Mart (3, 3) | ~~A **Souvenir Clerk** Rocket grunt behind the counter.~~ | **REMOVED 2026-12-30.** Not in original `maps__MahoganyMart1F.asm`. |
 | 112 | Team Rocket Base B1F (2, 2) | A **Rocket Grunt** standing near the upper-left. | Extra NPC. |
 | 113 | Team Rocket Base B1F (17, 6) | A **Rocket Grunt** talking about the Persian statue cameras. | Extra NPC. |
 | 114 | Team Rocket Base B1F (19, 11) | A **Security Terminal** (using a `super_nerd` sprite) that toggles the cameras. | Extra NPC-as-terminal. |

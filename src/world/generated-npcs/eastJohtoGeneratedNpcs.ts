@@ -59,15 +59,15 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("mount_mortar_b1f_black_belt_0",16,4,"DOWN","fat_man","BLACK BELT",[D2]),
   ],
   "mahogany_town": [
-    n("mahogany_town_pokefan_m_0",19,8,"DOWN","fat_man","POKEFAN M",[D3]),
-    n("mahogany_town_gramps_1",6,9,"LEFT","fat_man","GRAMPS",[D4]),
-    n("mahogany_town_fisher_2",6,14,"DOWN","fisherman","FISHER",[D4]),
-    n("mahogany_town_lass_3",12,8,"DOWN","girl","LASS",[D5]),
+    n("mahogany_town_pokefan_m_0",19,8,"DOWN","pokefan_m","POKEFAN M",[D3]),
+    n("mahogany_town_gramps_1",6,9,"LEFT","gramps","GRAMPS",["Are you off to see the GYARADOS rampage at the LAKE?"]),
+    n("mahogany_town_fisher_2",6,14,"DOWN","fisherman","FISHER",["Since you came this far, take the time to do some sightseeing. You should head north and check out LAKE OF RAGE right now."]),
+    n("mahogany_town_lass_3",12,8,"DOWN","girl","LASS",["Visit Grandma's shop. She sells stuff that nobody else has."]),
   ],
   "mahogany_mart": [
     n("mahogany_mart_pharmacist_0",4,3,"DOWN","teacher","PHARMACIST",[D1]),
-    n("mahogany_mart_black_belt_1",1,6,"DOWN","fat_man","BLACK BELT",[D2]),
-    n("mahogany_mart_granny_2",1,3,"RIGHT","teacher","GRANNY",[D6]),
+    n("mahogany_mart_black_belt_1",1,6,"DOWN","black_belt","BLACK BELT",["Heheh! The experiment worked like a charm. MAGIKARP are just worthless, but GYARADOS are big moneymakers."]),
+    n("mahogany_mart_granny_2",1,3,"RIGHT","granny","GRANNY",[D6]),
   ],
   "mahogany_gym": [
     n("mahogany_gym_pryce_0",5,3,"DOWN","boy","🏆 LEADER PRYCE",[D3], {"action":"PRYCE_EVENT","trainerId":"pryce","trainerClass":"PRYCE","trainerName":"Leader Pryce","team":[{"speciesId":"seel","level":27,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"dewgong","level":29,"moves":["headbutt","icywind","aurorabeam","rest"]},{"speciesId":"piloswine","level":31,"moves":["icywind","furyattack","mist","blizzard"]}]}),
