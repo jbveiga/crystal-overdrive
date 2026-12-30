@@ -27,6 +27,8 @@ export interface ScriptedWalkOptions {
   schedule?: ScriptedWalkScheduler;
   /** Optional direction to face once all steps finish. */
   endDirection?: Direction;
+  /** Optional jump/hop flag for `jump_step` / `slow_jump_step` cutscene leaps (renders vertical arc via `entity.isJumping`). */
+  jump?: boolean;
   /** Optional synchronous completion callback (invoked before resolving the returned Promise in scheduler mode). */
   onComplete?: (completed: boolean) => void;
 }
@@ -203,13 +205,14 @@ export class ScriptedWalk {
     options: ScriptedWalkOptions = {}
   ): Promise<boolean> {
     const stepMs = this.getStepDurationMs(options.speed);
-    const { follower, isWalkable, shouldContinue, schedule, endDirection, onComplete } = options;
+    const { follower, isWalkable, shouldContinue, schedule, endDirection, jump, onComplete } = options;
 
     // Deterministic scheduler mode (one callback per tile step for fake-timer & manual-scheduler tests)
     if (schedule) {
       return new Promise<boolean>((resolve) => {
         const finish = (completed: boolean): void => {
           entity.isMoving = false;
+          entity.isJumping = false;
           entity.progress = 0;
           if (completed && endDirection) entity.direction = endDirection;
           if (follower) {
@@ -254,6 +257,7 @@ export class ScriptedWalk {
           entity.renderX = nextX;
           entity.renderY = nextY;
           entity.isMoving = true;
+          entity.isJumping = Boolean(jump);
           entity.progress = 0.5;
 
           if (follower) {
@@ -273,6 +277,7 @@ export class ScriptedWalk {
           schedule(() => {
             try {
               entity.isMoving = false;
+              entity.isJumping = false;
               entity.progress = 0;
               if (follower) {
                 follower.isMoving = false;
@@ -327,6 +332,7 @@ export class ScriptedWalk {
         entity.targetX = nextX;
         entity.targetY = nextY;
         entity.isMoving = true;
+        entity.isJumping = Boolean(jump);
         entity.progress = 0;
 
         const followerStartX = follower ? follower.x : 0;
@@ -357,6 +363,7 @@ export class ScriptedWalk {
               if (p < 1) {
                 requestAnimationFrame(animate);
               } else {
+                entity.isJumping = false;
                 this.snapToTile(entity, nextX, nextY, dir);
                 if (follower) {
                   this.snapToTile(follower, startX, startY, prevDir);
@@ -369,6 +376,7 @@ export class ScriptedWalk {
         } else {
           await new Promise<void>((resolve) => {
             setTimeout(() => {
+              entity.isJumping = false;
               this.snapToTile(entity, nextX, nextY, dir);
               if (follower) {
                 this.snapToTile(follower, startX, startY, prevDir);

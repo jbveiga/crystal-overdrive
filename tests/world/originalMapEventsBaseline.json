@@ -317,14 +317,6 @@
       "obj:npc@6,5"
     ]
   },
-  "radio_tower_4f": {
-    "missing": [
-      "obj:npc@14,6"
-    ],
-    "extra": [
-      "obj:npc@7,4"
-    ]
-  },
   "radio_tower_5f": {
     "missing": [],
     "extra": [
@@ -443,24 +435,6 @@
     "extra": [
       "bg:bg@10,8",
       "bg:bg@11,8"
-    ]
-  },
-  "tin_tower_1f": {
-    "missing": [
-      "obj:npc@11,11",
-      "obj:npc@14,2",
-      "obj:npc@14,6",
-      "obj:npc@4,2",
-      "obj:npc@5,9",
-      "obj:npc@8,3",
-      "obj:npc@9,1"
-    ],
-    "extra": [
-      "obj:npc@11,5",
-      "obj:npc@12,6",
-      "obj:npc@7,6",
-      "obj:npc@8,9",
-      "obj:npc@9,3"
     ]
   },
   "union_cave_b2f": {

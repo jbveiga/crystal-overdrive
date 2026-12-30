@@ -497,18 +497,19 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
         ],
         { action: 'SUICUNE_TIN_TOWER_EVENT' }
       ),
-      makeNpc('tin_tower_sage', 9, 3, 'DOWN', 'sage', '🏮 TOWER SAGE', 
+      makeNpc('tin_tower_sage', 9, 1, 'DOWN', 'sage', '🏮 TOWER SAGE', 
         [
           'Only those who carry the CLEAR BELL and RAINBOW WING may ascend the sacred staircase to the summit of TIN TOWER!',
         ],
-        { action: 'TIN_TOWER_SAGE_EVENT' }
+        { action: 'TIN_TOWER_SAGE_EVENT', movementType: 'STILL' }
       ),
-      makeNpc('wise_trio_gaku', 7, 6, 'RIGHT', 'sage', '🏮 SAGE GAKU',
+      makeNpc('wise_trio_gaku', 5, 9, 'DOWN', 'sage', '🏮 SAGE GAKU',
         ['GAKU: We three sages guard the sacred heights of TIN TOWER.'],
         {
           action: 'WISE_TRIO_SAGE_EVENT',
           trainerId: 'wise_trio_gaku',
           trainerName: 'Sage Gaku',
+          movementType: 'SPINRANDOM',
           challengePages: ['SAGE GAKU: According to legend, three nameless Pokémon perished in the burning tower! Prove your strength!'],
           trainerTeam: [
             { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
@@ -516,12 +517,13 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('wise_trio_masa', 11, 5, 'DOWN', 'sage', '🏮 SAGE MASA',
+      makeNpc('wise_trio_masa', 11, 11, 'DOWN', 'sage', '🏮 SAGE MASA',
         ['MASA: The crystal beast honors only those of tranquil, resolute purpose.'],
         {
           action: 'WISE_TRIO_SAGE_EVENT',
           trainerId: 'wise_trio_masa',
           trainerName: 'Sage Masa',
+          movementType: 'SPINRANDOM',
           challengePages: ['SAGE MASA: When lightning struck the tower, the legend of the beasts was born! Show me your spirit!'],
           trainerTeam: [
             { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
@@ -529,12 +531,13 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('wise_trio_koji', 12, 6, 'LEFT', 'sage', '🏮 SAGE KOJI',
+      makeNpc('wise_trio_koji', 14, 6, 'DOWN', 'sage', '🏮 SAGE KOJI',
         ['KOJI: Legends tell of the brass tower enveloped in storm, fire, and rain.'],
         {
           action: 'WISE_TRIO_SAGE_EVENT',
           trainerId: 'wise_trio_koji',
           trainerName: 'Sage Koji',
+          movementType: 'SPINRANDOM',
           challengePages: ['SAGE KOJI: SUICUNE is the reincarnation of northern winds that purifies the world! Face my trial!'],
           trainerTeam: [
             { speciesId: 'noctowl', level: 32, moves: ['hypnosis', 'confusion', 'tackle', 'reflect'] },
@@ -542,9 +545,18 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('tin_tower_eusine', 8, 9, 'RIGHT', 'eusine', '🎩 EUSINE',
+      makeNpc('tin_tower_eusine', 8, 3, 'DOWN', 'eusine', '🎩 EUSINE',
         ['EUSINE: Amazing, truly magnificent! You and SUICUNE have forged a mythic bond.'],
-        { action: 'TIN_TOWER_EUSINE_EVENT' }
+        { action: 'TIN_TOWER_EUSINE_EVENT', movementType: 'SPINRANDOM' }
+      ),
+      // TinTower1FSage4Script & TinTower1FSage6Script (`maps/TinTower1F.asm`, EVENT_TIN_TOWER_1F_WISE_TRIO_2).
+      makeNpc('tin_tower_1f_sage_4', 4, 2, 'DOWN', 'sage', 'SAGE',
+        ['HO-OH appears to have descended upon this, the TIN TOWER!'],
+        { movementType: 'WALK_UP_DOWN' }
+      ),
+      makeNpc('tin_tower_1f_sage_6', 14, 2, 'DOWN', 'sage', 'SAGE',
+        ['I believe you are being tested.', 'Free your mind from uncertainty, and advance.'],
+        { movementType: 'WALK_LEFT_RIGHT' }
       ),
     ],
 

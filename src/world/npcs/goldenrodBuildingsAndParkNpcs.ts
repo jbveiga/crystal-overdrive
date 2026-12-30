@@ -173,11 +173,11 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
       ),
     ],
     radio_tower_4f: [
-      makeNpc('dj_mary', 7, 4, 'DOWN', 'girl', '🎙️ DJ MARY',
+      makeNpc('dj_mary', 14, 6, 'DOWN', 'girl', '🎙️ DJ MARY',
         [
           'PROF. OAK and I host the POKéMON TALK radio show every day! We announce where rare POKéMON are swarming in Johto!',
         ],
-        { action: 'DJ_MARY_EVENT' }
+        { action: 'DJ_MARY_EVENT', movementType: 'SPINRANDOM' }
       ),
       makeNpc('executive_proton_radio_4f', 14, 1, 'LEFT', 'rocket_grunt_m', '⚡ EXECUTIVE PROTON',
         ['PROTON: You! You took down our team at the SLOWPOKE WELL!', 'I will not lose to you again!'],

@@ -480,7 +480,8 @@ export class OverworldNpcAndItemSprites {
         activeNpcSpriteList.push(sprite);
       }
       sprite.visible = true;
-      sprite.position.set(npcPxX, npcPxY);
+      const jumpArcOffset = npc.isJumping ? Math.sin(npc.progress * Math.PI) * 30 : 0;
+      sprite.position.set(npcPxX, npcPxY - jumpArcOffset);
 
       const npcTex = OverworldNpcAndItemSprites.getFrameForEntity(frames, npc.direction, npc.isMoving, npc.progress);
       sprite.texture = npcTex;
