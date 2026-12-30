@@ -35,7 +35,7 @@ import { applyPoisonStep, getPoisonFaintText, getPoisonWhiteoutPages } from '../
 import { getCaveLighting } from './caveLighting';
 import { getRadioEncounterMultiplier } from './radio/radioEffects';
 import { isBurnedTower1FWarpActive } from './burnedTower';
-import { isStrengthBoulder, resolveBoulderPushStep, stepMovingBoulders } from './strengthBoulders';
+import { hasMovingBoulder, isStrengthBoulder, resolveBoulderPushStep, stepMovingBoulders } from './strengthBoulders';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -627,14 +627,16 @@ export class OverworldTickerCoordinator {
       );
 
       // Advance smoothly-sliding Strength boulders at player speed (zero allocations when idle)
-      stepMovingBoulders(activeNpcs, dtPlayer, currentMap, {
-        storyFlags,
-        openDialogue: overworldHUD.openDialogue?.bind(overworldHUD),
-        showToast: overworldHUD.showToast?.bind(overworldHUD),
-        renderMap: (m) => overworldRenderer?.renderMap?.(m, (ctx as any).lookupMap),
-        saveCurrentGame,
-        invalidateNpcCache: (id) => (ctx as any).invalidateNpcCache?.(id) ?? (ctx as any).activeNpcCache?.invalidate?.(id),
-      });
+      if (hasMovingBoulder(activeNpcs)) {
+        stepMovingBoulders(activeNpcs, dtPlayer, currentMap, {
+          storyFlags,
+          openDialogue: overworldHUD.openDialogue?.bind(overworldHUD),
+          showToast: overworldHUD.showToast?.bind(overworldHUD),
+          renderMap: (m) => overworldRenderer?.renderMap?.(m, (ctx as any).lookupMap),
+          saveCurrentGame,
+          invalidateNpcCache: (id) => (ctx as any).invalidateNpcCache?.(id) ?? (ctx as any).activeNpcCache?.invalidate?.(id),
+        });
+      }
 
       // Refresh Itemfinder Radar if player rotated in place without stepping
       if (!wasPlayerMoving && !player.isMoving && player.direction !== prevPlayerDir && itemfinderHUD.isActive()) {

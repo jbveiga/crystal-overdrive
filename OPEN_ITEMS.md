@@ -1,5 +1,15 @@
 # Open items (noticed, not yet queued)
 
+## Periodic project health & optimization review, 2026-12-30
+- Report written to [`docs/project-health-report-2026-12-30.md`](docs/project-health-report-2026-12-30.md) (`npm run review` exited 0: 486 suites / 8,135 tests passed, 0 layer violations, 855/855 files under 800 lines & 42,000 bytes, `index.js` 392.41 kB < 500 kB).
+- Fixed: guarded `stepMovingBoulders(...)` in `src/world/OverworldTickerCoordinator.ts` with `hasMovingBoulder(activeNpcs)` extracted to `src/world/strengthBoulders.ts` so idle frames no longer allocate the context object, 2 `.bind()` calls, or 2 arrow functions (keeps `OverworldTickerCoordinator.ts` at 749 lines, <= 750).
+- **Left open:**
+  - `OverworldTickerCoordinator.updateOverworldTick` still creates per-frame arrow closures passed to `GridPhysics.updateEntity` (player + one per non-`STILL` NPC).
+  - `GridPhysics.updateEntity` allocates `{ x: entity.x, y: entity.y }` on tile-entry transitions (safe to keep unless callers stop retaining `coord`).
+  - `src/main.ts` is at **41,705 / 42,000 bytes** (295 B headroom before failing `npm run review`).
+  - `ui` bundle chunk is 1,443.77 kB raw (381.46 kB gzip); `world-data` is 495.20 kB raw.
+  - Mobile ergonomics / UI collision live browser check was not run (servers disallowed in this environment).
+
 ## QA, Hygiene, Saves & Verification MISSING audit, 2026-12-30
 - **Re-checked all 16 `MISSING` rows in `docs/open-items-triage.md`:**
   - **Already fixed / matches original (2):**
