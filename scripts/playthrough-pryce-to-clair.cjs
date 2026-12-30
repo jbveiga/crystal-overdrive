@@ -262,6 +262,8 @@ async function runPryceToClairStages(ctx) {
   };
 
   const goldenrodToMahogany = async () => {
+    if ((await here()) === 'radio_tower_5f') await hop('radio_tower_4f', { at: [12, 0] });
+    if ((await here()) === 'radio_tower_4f') await hop('radio_tower_3f', { at: [17, 0] });
     if ((await here()) === 'radio_tower_3f') await hop('radio_tower_2f', { at: [0, 0] });
     if ((await here()) === 'radio_tower_2f') await hop('radio_tower_1f', { at: [15, 0] });
     if ((await here()) === 'radio_tower_1f') await hop('goldenrod_city');
@@ -381,23 +383,23 @@ async function runPryceToClairStages(ctx) {
       await needFlag('EVENT_USED_CARD_KEY', 'after using the Card Key');
     }
     openRadioShutterCopy();
-    // Defeat Executive Proton on 4F (reachable behind the opened 3F shutter via warp (17,0)).
+    // East wing path verified against maps__RadioTower3F..5F.asm:
+    // 3F (17,0) -> 4F (17,1) [Proton at (14,1)] -> 4F (12,0) -> 5F (12,1) [Ariana at (17,2), Archer at (13,5)].
+    await hop('radio_tower_4f', { at: [17, 0] });
     if (!(await flag('radio_tower_proton_defeated'))) {
-      await hop('radio_tower_4f', { at: [17, 0] });
       const proton = (await readDebug(page))?.npcs?.find((n) => n.id === 'executive_proton_radio_4f');
       if (proton) {
         await talkToNpc('radio_tower_4f', 'executive_proton_radio_4f', { maxBattleSteps: 600 });
         await needFlag('radio_tower_proton_defeated', 'after defeating Executive Proton on 4F');
       }
-      await hop('radio_tower_3f', { at: [17, 0] });
-      openRadioShutterCopy();
     }
+    await hop('radio_tower_5f', { at: [12, 0] });
     if (!(await flag('ariana_defeated'))) {
-      await talkToNpc('radio_tower_3f', 'executive_ariana_radio_3f', { maxBattleSteps: 600 });
+      await talkToNpc('radio_tower_5f', 'executive_ariana_radio_3f', { maxBattleSteps: 600 });
       await needFlag('ariana_defeated', 'after defeating Executive Ariana');
       await shot('58a-ariana-radio.png');
     }
-    await talkToNpc('radio_tower_3f', 'archer_radio_3f', { maxBattleSteps: 600 });
+    await talkToNpc('radio_tower_5f', 'archer_radio_3f', { maxBattleSteps: 600 });
     await needFlag('radio_tower_liberated', 'after defeating Executive Archer');
     await needFlag('has_clear_bell', 'after liberating the Radio Tower');
     await shot('58b-clear-bell.png');
