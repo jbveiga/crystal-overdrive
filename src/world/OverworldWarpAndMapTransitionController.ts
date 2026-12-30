@@ -36,6 +36,7 @@ import {
   applyGoldenrodDeptStoreB1FLayout,
 } from './goldenrodDeptStoreB1F';
 import { hideMountMoonSquareRockAndStone, MT_MOON_RIVAL_FLAG } from './MountMoonCutscenes';
+import { shouldTriggerBurnedTowerEusineIntro } from './BurnedTowerEusineCutscene';
 import { applyBurnedTower1FLayout } from './burnedTower';
 import { resetStrengthActive } from './strengthBoulders';
 
@@ -47,6 +48,15 @@ export class OverworldWarpAndMapTransitionController {
     // maps/MountMoon.asm scene 0: the rival battle runs on map entry and on Continue until won.
     if (mapId === 'mount_moon' && !ctx.storyFlags.has(MT_MOON_RIVAL_FLAG) && ctx.triggerMountMoonRival) {
       ctx.triggerMountMoonRival();
+      return true;
+    }
+    // maps/BurnedTower1F.asm scene 0: Eusine walks over and introduces himself on first entry.
+    if (
+      mapId === 'burned_tower_1f' &&
+      shouldTriggerBurnedTowerEusineIntro(ctx.storyFlags) &&
+      ctx.triggerBurnedTowerEusineIntro
+    ) {
+      ctx.triggerBurnedTowerEusineIntro();
       return true;
     }
     return false;

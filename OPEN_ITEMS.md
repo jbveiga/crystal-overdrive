@@ -1,5 +1,62 @@
 # Open items (noticed, not yet queued)
 
+## Periodic project health & optimization review, 2026-12-30
+- Report written to [`docs/project-health-report-2026-12-30.md`](docs/project-health-report-2026-12-30.md) (`npm run review` exited 0: 486 suites / 8,135 tests passed, 0 layer violations, 855/855 files under 800 lines & 42,000 bytes, `index.js` 392.41 kB < 500 kB).
+- Fixed: guarded `stepMovingBoulders(...)` in `src/world/OverworldTickerCoordinator.ts` with `hasMovingBoulder(activeNpcs)` extracted to `src/world/strengthBoulders.ts` so idle frames no longer allocate the context object, 2 `.bind()` calls, or 2 arrow functions (keeps `OverworldTickerCoordinator.ts` at 749 lines, <= 750).
+- **Left open:**
+  - `OverworldTickerCoordinator.updateOverworldTick` still creates per-frame arrow closures passed to `GridPhysics.updateEntity` (player + one per non-`STILL` NPC).
+  - `GridPhysics.updateEntity` allocates `{ x: entity.x, y: entity.y }` on tile-entry transitions (safe to keep unless callers stop retaining `coord`).
+  - `src/main.ts` is at **41,705 / 42,000 bytes** (295 B headroom before failing `npm run review`).
+  - `ui` bundle chunk is 1,443.77 kB raw (381.46 kB gzip); `world-data` is 495.20 kB raw.
+  - Mobile ergonomics / UI collision live browser check was not run (servers disallowed in this environment).
+
+## QA, Hygiene, Saves & Verification MISSING audit, 2026-12-30
+- **Re-checked all 16 `MISSING` rows in `docs/open-items-triage.md`:**
+  - **Already fixed / matches original (2):**
+    - S.S. Aqua arrivals (`VermilionPortLeaveShipScript` / `OlivinePortLeaveShipScript`): already implemented in `src/world/interactions/FastShipAndVermilionInteractions.ts:466` (`runPortLeaveShipScript`) and `OverworldWarpAndMapTransitionController.ts:544` (lands at `(7,17)`/`(7,23)` and walks 1 step UP to `(7,16)`/`(7,22)`).
+    - `dark_cave_blackthorn_entrance` reachability from `(3,25)`: verified against `scripts/pokecrystal_raw/maps__DarkCaveBlackthornEntrance.blk` + `data__tilesets__cave_collision.asm` — exactly **26 land tiles** are reachable on foot in the original (does not reach `(23,3)`, `(7,22)`, or `(21,24)`).
+  - **Fixed (2 + new parity suite `tests/world/portLeaveShipAndLayoutAudit.test.ts`, 8 tests):**
+    - Copied missing `.blk` files from `.pokecrystal-ref/maps/` to `scripts/pokecrystal_raw/maps__GoldenrodUndergroundWarehouse.blk` (90 bytes, 10×9 blocks = 20×18 tiles) and `scripts/pokecrystal_raw/maps__PlayersHouse2F.blk` (12 bytes, 4×3 blocks = 8×6 tiles); verified both JSON dimensions match `constants__map_constants.asm`.
+    - Fixed `tests/world/playthroughHarness.ts` `addOverworldItemToInventory` to delegate directly to `OverworldTrainerSightAndTourController.addOverworldItemToInventory` (previously wrote `HM_WATERFALL` instead of `HM07` and skipped canonical pockets/progression flags).
+    - Added `tests/world/portLeaveShipAndLayoutAudit.test.ts` covering both ports' `runPortLeaveShipScript`, both newly vendored `.blk` layouts, `dark_cave_blackthorn_entrance` 26-tile reachability, and `playthroughHarness.ts` item filing.
+  - **Left open (non-original, pinned by existing tests, or larger/live-browser audits):**
+    - Town map wild species (`mareep`, `flaaffy`, `girafarig`, `vulpix`, `mankey`, `pinsir`, `scyther`): verified `.pokecrystal-ref/data/wild/` — the first 5 do **not** exist in any wild table in original Pokémon Crystal; only `scyther`/`pinsir` exist in `bug_contest_mons.asm` (cannot add to `townMapData.ts` without updating `tests/world/townMapWildSpecies.test.ts`).
+    - Unlisted static/gift species in `wildSpecies` (`celebi`, `suicune`/`ho-oh`, Odd Egg, Kenya `spearow`): blocked by `tests/world/townMapWildSpecies.test.ts:157,172` and `tests/world/tinTowerWildEncounters.test.ts:190`.
+    - `goldenrod_dept_store_elevator` size (`6×6` tiles / 3×3 blocks vs `2×2` in `constants__map_constants.asm`): resizing left out to avoid breaking existing elevator warp coordinates `(1,5)`/`(2,5)`.
+    - Remaining rows (umbrella specials/families, mobile/ticker/algorithm audit, `playthroughClairToRed.test.ts` teleports/Trash-can/Saffron/S.S. Aqua schedule, remaining WALL warps, 13 unmatched/alias-only trainer entries, outdoor tile pixel parity, live IndexedDB corrupt-save browser check) remain open.
+
+## Items, Marts, Gifts & Prizes + Battle, Moves & Mechanics MISSING audit, 2026-12-30
+- **Re-checked all 7 `MISSING` rows in `Items, Marts, Gifts & Prizes` and all 3 `MISSING` rows in `Battle, Moves & Mechanics`:**
+  - **Already fixed / matches original (2):**
+    - Day Care pre-gender-rule pending Egg: original `engine/events/daycare.asm` keeps `HAS_EGG_F` on save load and never clears a pending Egg retroactively.
+    - `#kyle-trade-confirm-modal` in `tests/ui/modalDialogRolesBatch2.test.ts:59`: already sets `role="dialog"` (`src/ui/OverworldModalRegistry.ts:415-416`) and is actively tested in `tests/ui/modalDialogRolesBatch3.test.ts:404` (only the stale Batch 2 exclusion note remains).
+  - **Fixed (1 — wild held items for all 61 Gen 2 species, resolving `big-mushroom`/`pearl`/`big-pearl` source gap + Ho-Oh `sacred-ash`):**
+    - Added `src/battle/wildHeldItems.ts` mirroring `LoadEnemyMon.WildItem` (`scripts/pokecrystal_raw/engine__battle__core.asm:6009-6039`: `cp 75 percent + 1` = `192/256`, `cp 8 percent` = `20/256`, and `BATTLETYPE_FORCEITEM`).
+    - Copied all 61 non-`NO_ITEM` `data/pokemon/base_stats/*.asm` files from `.pokecrystal-ref/` into `scripts/pokecrystal_raw/data__pokemon__base_stats__*.asm` (including `paras`/`parasect` `tiny-mushroom`/`big-mushroom`, `shellder`/`cloyster` `pearl`/`big-pearl`, `snorlax` `leftovers`, `ho-oh` `sacred-ash`).
+    - Wired `applyWildHeldItem` into `src/world/OverworldTickerCoordinator.ts` (grass/water/cave), `src/world/interactions/FishingInteractions.ts`, `src/world/interactions/HeadbuttInteractions.ts`, `src/world/interactions/RockSmashInteractions.ts`, and `hoOh.heldItem = 'sacred-ash'` in `src/world/interactions/TinTowerHoOhInteractions.ts`.
+    - Added `tests/battle/wildHeldItemsParity.test.ts` (4 tests, fast).
+  - **Left open (contradicting existing tests / design decisions, untouched):**
+    - Post-battle evolution check (`src/battle/state/PostBattleEvolutionHelper.ts:66`): blocked by `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323` (original `evolve.asm:37-42` checks `wEvolvableFlags` only).
+    - Beat Up reads Gen 2 Dex base stats (`src/battle/state/VariablePowerMoves.ts:135`): matches original Crystal; modern stats elsewhere are an Unbound-style extra.
+    - Kurt's Lure Ball given on the spot at Slowpoke Well (`src/world/interactions/AzaleaAndRuinsQuestInteractions.ts:40,50`): blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277`.
+    - Master Ball sellable ($0) and HMs listed/refused when selling (`engine__items__mart.asm:746-768`): blocked by `tests/ui/martSelling.test.ts:71,147-164`.
+    - Dead `MISTY_EVENT` in `src/world/interactions/KantoAndLeagueInteractions.ts:154,174`: pinned by `tests/MapDataEndgameAndDoors.test.ts:134` (overridden at runtime by `CeruleanPowerPlantAndMistyInteractions.ts:532`).
+    - `tests/world/GiftAndStaticEncountersAudit.test.ts:52-55`: doc-comment-only mismatch.
+
+## World, Maps, NPCs & Puzzles MISSING audit (first half, 13 rows), 2026-12-30
+- **Re-checked first 13 `MISSING` rows in `docs/open-items-triage.md`:**
+  - **Already fixed (1 full + 1 partial):** `vermilion_port` gangway sailor `(7,17)` (`src/world/interactions/PortBoardingInteractions.ts`, `tests/world/portBoardingScenes.test.ts`); Victory Road rival `(18,13)` (`src/world/npcs/mahoganyToIndigoNpcs.ts:262`).
+  - **Fixed (2):**
+    - Burned Tower 1F Eusine entry cutscene (`maps__BurnedTower1F.asm:37-47, 152-158, 226-248`): added `src/world/BurnedTowerEusineCutscene.ts`, wired into `OverworldWarpAndMapTransitionController.runMapEntryScripts`, `StoryCutscenes`, `worldContext.d.ts`, and `main.ts` (`DOWN, LEFT, LEFT, LEFT, DOWN` from `(12,12)` to `(9,14)` with `!` emote and canonical intro text).
+    - Indigo Plateau PokéCenter 1F Mon/Wed Rival (`maps__IndigoPlateauPokecenter1F.asm:44-137, 172-194, 211-269, 297-315`): added `indigo_plateau` stage (`RIVAL2 (4/5/6)` from `data__trainers__parties.asm:2226-2252`) in `src/battle/RivalTeams.ts` and `src/world/IndigoPlateauRivalCutscene.ts`, wired into `OverworldTickerCoordinator` coord events `(16,4)`/`(17,4)`, `StoryCutscenes`, `worldContext.d.ts`, and `main.ts`.
+    - Added `tests/world/burnedTowerEusineAndIndigoRival.test.ts` (12 tests, 18 ms).
+  - **Left open:**
+    - Cianwood City Eusine 4-step approach & depart (`CianwoodCity.asm:168-179`): blocked by contradicting existing test `tests/world/suicuneAndBeastsCutscenes.test.ts:64` (`expectedScheduledDelays: [600, 400, 500]`).
+    - `copycats_house_2f` dolls at `(6,1)` / `(7,1)` (`collisionGrid === 1`): blocked by `tests/NpcPathAndSpriteAudit.test.ts:377` solid-wall check (`(2,1)` is walkable and already placed).
+    - `union_cave_b2f (11,31)`: explicitly allowlisted in `tests/world/battleTowerOutsideArt.test.ts:50` for the Friday Lapras.
+    - Magikarp length filtering in `LoadEnemyMon` (`engine__battle__core.asm:6161-6217`): original has documented unit-conversion bugs (making Lake of Rage Magikarp shorter instead of longer); Fishing Guru measuring already exists in `src/world/magikarpLength.ts`.
+    - Dance Theater stage edge hop tiles, Azalea/Cherrygrove off-screen `big_step` approaches, and the 4 umbrella/test-contradiction rows remain open.
+
 ## Battle, Moves & Mechanics MISSING audit & fixes, 2026-12-29
 - **Re-checked all 15 MISSING rows in `docs/open-items-triage.md`:** 10 were already fixed/matching original (`trainerClass:` now 331 refs, `ppSpent: true` removed, Heavy Ball weight table, Goldenrod haircut tiers, `LevelUpHappinessMod` called once per EXP award before `.level_loop` per `engine__battle__core.asm:7292`, all 251/251 gender ratios match `.pokecrystal-ref/data/pokemon/base_stats/*.asm`, `npcTradeFlow.ts` checks `DRAGONAIR♀`, `applyBattleItemEffect` clears `toxicCount`/`nightmare`, `restoreBackupsIfBattleFinished()` preserves Transform/Mimic/Conversion across trainer faints, `StorageManager.withdrawPokemon` calls `recalculateMonStats`).
 - **Fixed (2):**
@@ -667,7 +724,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Card Flip presentation uses original `gfx/card_flip/` card portraits, board icons, and indicator lights (`public/assets/sprites/card_flip/`, extracted via `scripts/extract-card-flip-graphics.cjs`, 2026-12-24). Still open: coin-by-coin count, card flip sounds, and direct tap selection (the original only takes the swapping highlight). Not checked in a real browser.
 - [ ] The Goldenrod slot machines are served from code (`scriptedSlotMachine`), not the map file: listing them in the JSON needs their entries removed from `tests/world/originalMapEventsBaseline.json`, and the machines at (6,10) and (18,6), which an original person blocks, fail the reachability check in `tests/world/earlyJohtoOriginalEvents.test.ts`.
 - [ ] Slot machine presentation is simple: text symbols, no reel tiles, win flash, Golem/Chansey sprites or slot sound effects. Not checked in a real browser.
-- [ ] (2026-12-24, confirmed open: `kantoSaffronNpcs.ts:286` still says DODUO.) Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`). `copycats_doduo` still says DODUO; the original is DODRIO with a second line.
+- [x] (2026-12-30: `copycats_doduo` and `copycats_doll` updated to exact `CopycatsHouse2FDollText` / speaker `🧸 DOLL` per `maps__CopycatsHouse2F.asm:354-359,376-378`; `copycats_monster_doll` keeps single-space text pinned by `kantoThirdPassEvents.test.ts`; stand-in sprites still open.) Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`).
 
 ## Badge-stage dataset-wide warp reachability audit (366 maps), 2026-12-24
 - [ ] `whirl_island_b1f` is missing the original Strength boulder at `(23,26)` (`maps__WhirlIslandB1F.asm:68`); it sits in the same corridor, so adding it needs a reachability check with Strength.
@@ -726,7 +783,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - (Note, not an open item.) Chuck, the Mahogany Gym, the Underground merchants and Raikou were moved in pass 4 (2026-12-24).
 - [ ] **Remaining Johto items left open:**
   - `goldenrod_game_corner`: 30 machine `bg_event`s are not in the map file (the 18 slot machines and 12 card tables work from code).
-  - 5 Pokémon NPCs whose `NpcSpriteType` is not yet in `GridPhysics.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini, `dance_theater (6,8)` Rhydon, `radio_tower_2f (12,1)` Jigglypuff, `radio_tower_4f (12,7)` Meowth, `violet_nickname_speech_house (5,2)` Pidgey (`STRAWBERRY`).
+  - [x] (Verified 2026-12-30) All 5 Pokémon NPCs are placed in `src/world/npcs/originalFifthPassJohtoNpcs.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini (`dragon_speech_dratini`), `dance_theater (6,8)` Rhydon (`dance_theater_rhydon`), `radio_tower_2f (12,1)` Jigglypuff (`radio_2f_jigglypuff`), `radio_tower_4f (12,7)` Meowth (`radio_4f_meowth`), `violet_nickname_speech_house (5,2)` Pidgey (`nickname_house_pidgey`).
   - `fast_ship_cabins_se_sse_captains_cabin (4,25)` trash can has no adjacent walkable tile in the current cabin collision grid.
   - `mr_pokemons_house (6,5)` Prof. Oak and `whirl_island_lugia_chamber (9,5)` Lugia target non-walkable tiles (`col=1` and water `col=3`).
   - Story-flagged / conditional Johto NPCs (Radio Tower takeover, Slowpoke well/town flags, Tin Tower Wise Trio, Bug-Catching Contestants, Ruins of Alph tourists, Goldenrod civilians/sale toggle, Strength boulders) remain in the baseline.
@@ -854,7 +911,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `dark_cave_blackthorn_entrance`: walking from the `(3,25)` entrance reaches 26 cells and no other warp (items, signs and NPCs of the map are all reachable from one warp or the other). Not compared with the original.
 - [ ] Running `generate-authentic-tiles.cjs` again overwrites hand edits on `burned_tower_b1f`, `goldenrod_magnet_train_station`, `lake_of_rage`, `mahogany_town`, `route_32`, `route_41` and `saffron_magnet_train_station` (their wall data was applied to the committed files by hand).
 - [ ] Layout audit (2026-12-23, listed only): no vendored `.blk` for `goldenrod_underground_warehouse`, `players_house_2f`. Size differs from `constants__map_constants.asm`: `goldenrod_dept_store_elevator` 3x3 vs 2x2. Every generator entry has its layout file and its byte length equals its declared size. Maps built outside the generator whose name has no `_Blocks` label (shared house/gate layouts, `battle_tower_lobby`, some Ruins of Alph rooms) were not matched to a layout.
-- [ ] (2026-12-24, confirmed open: line 240.) `src/world/npcs/mahoganyToIndigoNpcs.ts` gives `santos_of_saturday` dialogue mentioning `SOFT SAND` (ground-type) while `maps__BlackthornCity.asm:242` and `daySiblingsAndElmDialogue.ts:138` use `SPELL TAG` (ghost-type).
+- [x] (2026-12-30: `santos_of_saturday` updated to exact `MeetSantosText`/`SantosGivesGiftText`/`SantosGaveGiftText` with `SPELL TAG` / Ghost-type; `tests/world/cosmeticTextParity.test.ts`.) `src/world/npcs/mahoganyToIndigoNpcs.ts` gives `santos_of_saturday` dialogue mentioning `SOFT SAND` (ground-type) while `maps__BlackthornCity.asm:242` and `daySiblingsAndElmDialogue.ts:138` use `SPELL TAG` (ghost-type).
 - [ ] `blackthorn_city` visual appearance (Gym/Dragon's Den moat water tiles, animation frames, and Santos at `(22, 20)`) has not been inspected in a live browser yet.
 - [ ] Unlisted static/gift species at landmarks with `wildSpecies` (`celebi` in `ilex_forest`, `suicune`/`ho-oh` in `tin_tower`, Odd Egg in `route_34`/`day_care`, Kenya `spearow` in `route_35`) are not in `wildSpecies`.
 
@@ -958,7 +1015,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `#kyle-trade-confirm-modal` in `src/ui/OverworldModalRegistry.ts`
   - `#title-overwrite-modal`, `#title-options-modal`, and `#title-save-modal` in `src/ui/TitleScreenUI.ts` / `src/ui/title/TitleScreenModalsAndStyles.ts`
 - [ ] `src/ui/NamingModalUI.ts`, `src/ui/RadioTowerQuizUI.ts`, and `src/ui/DeptStoreElevatorUI.ts` use `card.setAttribute?.(...)` solely because private `MockElement` stubs in `tests/ProgressionNarrative.test.ts` (`NamingModalUI.ts`) and `tests/GoldenrodCity.test.ts` (`RadioTowerQuizUI.ts`, `DeptStoreElevatorUI.ts`) omit `setAttribute` (left untouched to avoid editing existing tests); remove `?.` if those tests are migrated to `tests/helpers/MockDomEnv.ts`.
-- [ ] (2026-12-24, confirmed open: line 331.) `src/ui/DeptStoreElevatorUI.ts` displays the hardcoded title `GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY` even when opened inside Celadon Dept. Store (`currentMapId.includes('celadon')`); left unchanged since only ARIA attributes/IDs were in scope.
+- [x] (2026-12-30: `DeptStoreElevatorUI` now shows `CELADON DEPT. STORE — ELEVATOR DIRECTORY` in Celadon and `GOLDENROD DEPT. STORE — ELEVATOR DIRECTORY` in Goldenrod; verified across all 13 floors in `tests/world/cosmeticTextParity.test.ts`.) `src/ui/DeptStoreElevatorUI.ts` displays the hardcoded title `GOLDENROD DEPT. STORE // ELEVATOR DIRECTORY` even when opened inside Celadon Dept. Store (`currentMapId.includes('celadon')`); left unchanged since only ARIA attributes/IDs were in scope.
 - [ ] Live browser / screen-reader announcement verification of the 10 updated dialogs has not been performed yet (only Vitest DOM tests were run).
 
 ## Image alt text audit (task 036), 2026-12-22
@@ -1093,7 +1150,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `tests/world/mapEntityInvariants.test.ts:28-41`: replaced removed `goldenrod_underground_warehouse -> goldenrod_dept_store_1f` with `goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator` in `ONE_WAY_WARPS`.
 - [ ] **Missing systems noted in original `.asm` scripts:**
   - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).
-  - House `bg_event`s (`Radio2Script`, `DifficultBookshelfScript`, `MagazineBookshelfScript`) are not implemented as interactive radio/bookshelf overlays yet.
+  - [x] (Verified 2026-12-30) House `bg_event`s `Radio1Script`/`Radio2Script` are implemented in `src/world/radio/radioEffects.ts` & `src/world/interactions/FieldObstacleDispatcher.ts:624` (`tests/world/radioEffects.test.ts`), and `goldenrod_happiness_rater`/`goldenrod_name_rater`/`goldenrod_pp_speech_house` already contain canonical `DifficultBookshelfText`/`MagazineBookshelfText` strings from `.pokecrystal-ref/data/text/std_text.asm`.
 - [ ] Live browser visual verification of all 5 new maps, walking through their doors, and talking to the Happiness Rater has not been performed yet.
 
 ## Missing Kanto houses, 2026-12-23
@@ -1182,7 +1239,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Headless test forces battles to a win and mocks renderer/audio/dialogue completion; a live browser playthrough through Badge 4 has not been run yet.
 
 ## Playthrough check: Badge 4 (Morty / Fog Badge) through Badge 8 (Clair / Rising Badge), 2026-12-23
-- [ ] Door guards still use placeholder lines: the Super Nerds (`Text_ClairIsOut` / `Text_ClairIsIn` / after Clair), Gramps (`BlackthornGrampsRefusesEntryText`; after Clair he has our own pass message) and Route 6's Pokéfan do not say the original text.
+- [ ] Door guards: `blackthorn_city_super_nerd_0` (`Text_ClairIsOut`) and `blackthorn_city_super_nerd_1` (`Text_ClairIsIn`) updated 2026-12-30 (`tests/world/cosmeticTextParity.test.ts`). Gramps (`BlackthornGrampsRefusesEntryText`) is blocked by existing `tests/world/blackthornGymAndDragonDen.test.ts:416`; Route 6's Pokéfan still open.
 - [ ] (2026-12-24, confirmed open: `BlackthornGymAndDragonDenInteractions.ts:295`.) `handleDragonsDenGuard` checks only `clair_defeated`; a save with `has_rising_badge` alone would get the refusal line from the Gramps who has stepped aside. Current badge paths always set `clair_defeated`.
 - [x] `seafoam_gym_boy_1` (Gym Guide) is visible from the start; the original only shows him after Blaine (`SeafoamGym.asm:26`). He does not block the exit. (fixed 2026-12-29: `tests/world/seafoamGymGuideAppears.test.ts`)
 - [ ] Movement is assigned by hashing the NPC id (`npcShared.ts` `resolveNpcMovement`), so other NPCs that stand still in the original can wander. Audit against `SPRITEMOVEDATA_*`, especially next to doorways and corridors.
@@ -1237,7 +1294,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Trainers added here use the level-up moves of `PokemonFactory` where the original party lists none, and give no phone number.
 - [ ] Stand-in sprites: TWIN uses `girl`; ROCKER and GAMEBOY_KID use `boy`; SCIENTIST and PHARMACIST use `super_nerd`; GYM_GUIDE uses `fat_man`; FISHING_GURU uses `fisherman`. Wander ranges of the original were not carried over (all wanderers use radius 1).
 - [x] *(Fixed 2026-12-29: `GruntM11` Lv.23 Muk and `GruntM25` Lv.24 Muk in `src/world/npcs/originalEarlyJohtoNpcs.ts` now include `minimize` per `MukEvosAttacks` in `scripts/pokecrystal_raw/data__pokemon__evos_attacks.asm`; `tests/world/worldSecondHalfMissingParity.test.ts`.)* The level 23 Muk of the Switch Room gets only 3 moves from `PokemonFactory`'s learnset; check it against the original learnset.
-- [ ] `evo_speech_npc` (the lass in the Cherrygrove evolution house) says the youngster's text; the original lass says "#MON change? I would be shocked if one did that!".
+- [x] (2026-12-30: updated to exact `CherrygroveEvolutionSpeechHouseLassText` in `src/world/npcs/newBarkToSproutTowerNpcs.ts`; `tests/world/cosmeticTextParity.test.ts`.) `evo_speech_npc` (the lass in the Cherrygrove evolution house) says the youngster's text; the original lass says "#MON change? I would be shocked if one did that!".
 - [ ] Live browser check of the added people and signs has not been performed yet (sprites, wandering, trainer sight and walk-up).
   - `azalea_mart`: person 6,6
   - `azalea_poke_center`: sign 9,1, person 8,4
@@ -1422,7 +1479,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `lavender_radio_tower_1f`: person 2,3, person 9,2, person 15,3
 
 ## Second Johto map events pass, 2026-12-23
-- [ ] **Not moved or added: would leave something unreachable on our layouts**: Radio Tower 4F DJ Mary, Olivine Cafe fishing-guru tile, Dept. Store 6F lass, the captain's-cabin trash can (4,25; no walkable tile in front), Azalea Poke Center gentleman.
+- [x] **Not moved or added (2026-12-30 update):** `azalea_poke_center` gentleman `(9,6)`, `olivine_cafe` fishing guru `(7,3)`, `goldenrod_dept_store_6f` lass `(10,2)` are placed in `originalThirdPassJohtoNpcs.ts`; Radio Tower 4F DJ Mary moved to canonical `(14,6)` `SPINRANDOM`; captain's cabin trash can `(4,25)` is in `bgEvents`.
 - [ ] (2026-12-24, confirmed open: `npcStoryVisibility.ts:71`.) `azalea_kurt` (Azalea Town 9,6) is never shown (`npcStoryVisibility` returns false for it); left as it was.
 - [ ] Ruins of Alph wall patterns show their text only: no Unown-letter window, and Kabuto's right wall does not switch to the hole text after the wall opens.
 - [ ] Fast Ship beds use the original tiles; their rest text and heal are the game's own.
@@ -1436,7 +1493,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] **Misplaced or later-appearing, not done:** Tin Tower 1F Wise Trio, sages and Eusine (ours stand on other tiles); Lugia (9,5) (water tile); Route 30 battle Pokemon (5,24)/(5,25) (no sprite battle scene).
 - [ ] **Blocked by existing tests that pin counts (no exception given):** Union Cave trainers Russell, Firebreather Bill (1F), Leonard, Calvin (B1F), Emma (B2F) (`tests/UnionCaveMapping.test.ts:222,234`); Goldenrod Underground Warehouse item balls TM Sleep Talk (13,9), Max Ether (18,15), Ultra Ball (2,1) (`tests/OverworldItems.test.ts:92`); the players' room poster (6,0) (`tests/MapData.test.ts:251`).
 - [ ] **Blocked by our map layout or missing mechanics:** DJ Mary (14,6) and Goldenrod Poke Center woman (7,5) (sealed / wall tile); captain's cabin captain (3,25) (wall); Olivine Port sailor (7,23) (stands on our warp); Prof. Oak (6,5); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F: pushing is not verified, they could seal corridors); Game Corner card tables; Pokemon-sprite people (Dratini, Rhydon, Jigglypuff, Meowth, Persian, Pidgey); book/ball objects drawn as signs (Elm's Lab balls, Pokedex books); Ilex Forest group (our Farfetch'd route is built on other tiles); Burned Tower 1F Morty and Silver (cutscene positions).
-- [ ] **Still to do (no blocker checked):** Route 30 Joey (ours stands on Route 29), Ecruteak Gym gramps. *(Done 2026-12-29: Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Radio Tower 2F Buena & both Black Belts — `radio_tower_2f_black_belt_blocks_stairs` at `(0,1)` and `after_tower_black_belt` at `(1,1)` — Rocket Base B2F Voltorbs & B3F Lance, Tin Tower 1F Raikou & Entei.)*
+- [x] **Route 30 Joey** already at `(2, 28)` (`newBarkToSproutTowerNpcs.ts:90`). **Still blocked by contradicting test:** Ecruteak Gym gramps (`burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01). *(Done 2026-12-29: Fast Ship twins Meg & Peg, Dragon's Den Dragon Fang, Radio Tower 2F Buena & both Black Belts — `radio_tower_2f_black_belt_blocks_stairs` at `(0,1)` and `after_tower_black_belt` at `(1,1)` — Rocket Base B2F Voltorbs & B3F Lance, Tin Tower 1F Raikou & Entei.)*
 - [ ] Kanto entries still in the baseline (out of this task): Copycat's dolls, Mt. Moon, Mt. Moon Square, Vermilion Port sailor, and the swimmers on Routes 19, 20 and 21.
 - [ ] Simplified: Goldenrod Cooltrainer keeps her pre-takeover line after the tower is freed; the Rocket scout has one line; the Radio Card woman says one line (no quiz here).
 - [ ] Underground merchants keep facing RIGHT and Donald UP (original LEFT / RIGHT): `goldenrodSignsAndUnderground.test.ts` pins the facing.
@@ -1444,7 +1501,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Kanto map events pass 3, 2026-12-24
   - [ ] No overworld Clefairy sprite (the two dancers use the Miltank stand-in) and no rival encounter/after music (the trainer battle track plays).
-  - [ ] Jump steps in the dance are walked (as two tiles, not checked against `engine/overworld/movement.asm`) without a hop.
+  - [x] Jump steps in the dance now hop via `entity.isJumping` arc (`ScriptedWalk.walkPath` `jump` option, `MountMoonCutscenes.ts` `CLEFAIRY_DANCE_MOVES`/`CLEFAIRY_FLEE_MOVES`, `OverworldNpcAndItemSprites.ts`; verified against `scripts/pokecrystal_raw/maps__MountMoonSquare.asm` and `engine__overworld__movement.asm` in `tests/world/worldSecondHalfFixesParity.test.ts`). *(Fixed 2026-12-30.)*
   - [ ] The original's rival loss line is spoken inside the battle; our battle screen has no trainer loss line, so it is not shown.
   - [x] Continuing a save made inside Mt. Moon does not start the rival scene until the next warp into it. *(Fixed 2026-12-28 via `OverworldWarpAndMapTransitionController.runMapEntryScripts` called on both warp-in and `onContinue` in `src/main.ts`; verified by `tests/world/mountMoonScenes.test.ts`.)*
   - [ ] The skip reasons for `mount_moon` and `mount_moon_square` in `tests/world/originalMapEventsSkips.ts` still say "not built" (test file not edited).
@@ -1461,7 +1518,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Johto map events pass 5, 2026-12-24 (task 185)
 - [ ] **Still missing (94), by reason:** 30 Game Corner machine tiles (no games); 9 sea trainers (task 191); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Island B1F; pushing not verified); Union Cave trainers and 3 warehouse item balls (tests pin the counts); players' room poster (`MapData.test.ts`); objects on tiles our maps block (Elm's 3 balls, the Pokédex/notebook objects, National Park Persian, Goldenrod Poke Center woman, Prof. Oak, captain, Copycat's bird doll); gangway sailors on warps (Olivine, Vermilion); rooftop Super Nerd (takes the only tile to read a sign); plus the entries below.
 - [ ] **Not added or moved, contradicts an existing test:** Ecruteak Gym gramps (4,14): the original has Morty away and the gramps standing until the beasts are released, but `burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01 expects Morty reachable with no flags (its search failed with a RangeError); Morty on Burned Tower 1F (14,14) breaks the clear-rows-13/14 check in `NpcPathAndSpriteAudit.test.ts`; Ilex lass (3,24) is where Issue #18 moved her from.
-- [ ] **Not moved, needs more than a tile change:** Burned Tower Silver (8,9; cutscene), Route 30 Joey (ours is a Route 29 trainer), Ilex Forest charcoal group, DJ Mary (14,6; after the Radio Tower stairs task), Tin Tower 1F sages and Eusine, Lugia (9,5 is water), Fast Ship 1F sailor (arrival movement).
+- [ ] **Not moved, needs more than a tile change:** Ilex Forest charcoal group. *(Done 2026-12-30: Burned Tower Silver `(8,9)`, Route 30 Joey `(2,28)`, DJ Mary `(14,6)`, Tin Tower 1F Eusine/Tower Sage/Wise Trio + Sage 4/6, Lugia `(9,5)`, Fast Ship 1F sailor.)*
 - [ ] Cannot be walked up to: the three x=22 Electrodes, Raikou and Entei (walled off in our layout; the original layout was not compared); the second Route 30 Pokémon (hemmed in).
 - [ ] Simplified: no Pokémon cries; Pidgey does not pace; Lance now shows on B2F and B3F at once; the Pokémon use stand-in sprites; the original gives the Route 30 Pokémon, Electrodes, Raikou and Entei no line (ours shows "……"); Lance stands until the base is cleared (original: one cutscene, then gone) and his line has no player name; the second Route 30 Pokémon is hemmed in and cannot be talked to.
 - [ ] Live browser check of this pass has not been performed.

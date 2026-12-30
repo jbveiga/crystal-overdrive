@@ -316,6 +316,14 @@ export interface BoulderStepContext {
   invalidateNpcCache?: (mapId: string) => void;
 }
 
+/** Zero-allocation check for whether any Strength boulder is currently sliding. */
+export function hasMovingBoulder(activeNpcs: readonly GridEntity[]): boolean {
+  for (let i = 0; i < activeNpcs.length; i++) {
+    if (activeNpcs[i].isMoving && isStrengthBoulder(activeNpcs[i])) return true;
+  }
+  return false;
+}
+
 /**
  * Advances any smoothly-moving Strength boulders on the current map and handles StoneTable holes.
  * Zero allocations when no boulder is moving.

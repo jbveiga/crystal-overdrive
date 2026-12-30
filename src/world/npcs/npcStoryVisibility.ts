@@ -390,6 +390,9 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'tin_tower_1f_raikou') return storyFlags.has('has_clear_bell') && !isSuicuneResolved && !storyFlags.has('caught_raikou');
   if (npcId === 'tin_tower_1f_entei') return storyFlags.has('has_clear_bell') && !isSuicuneResolved && !storyFlags.has('caught_entei');
   if (npcId === 'tin_tower_eusine') return isSuicuneResolved;
+  if (npcId === 'tin_tower_1f_sage_4' || npcId === 'tin_tower_1f_sage_6') {
+    return isSuicuneResolved;
+  }
   if (npcId === 'ho_oh_boss') {
     return (
       !storyFlags.has('ho_oh_defeated') &&

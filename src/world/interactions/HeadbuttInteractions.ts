@@ -19,6 +19,7 @@
 import type { MapData, PokemonInstance } from '../../types/game';
 import type { FieldObstacleContext } from '../../types/gameContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { applyWildHeldItem } from '../../battle/wildHeldItems';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { GridPhysics } from '../GridPhysics';
 import {
@@ -180,7 +181,7 @@ function executeHeadbuttForUser(
       [HEADBUTT_DIALOGUE.useText(userName)],
       HEADBUTT_DIALOGUE.SPEAKER,
       () => {
-        const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
+        const wildPkmn = applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level));
         void ctx.triggerBattle(wildPkmn, { isRoamer: false });
       }
     );

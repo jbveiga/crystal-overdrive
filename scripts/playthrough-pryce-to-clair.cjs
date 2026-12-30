@@ -310,11 +310,8 @@ async function runPryceToClairStages(ctx) {
       await needFlag('rocket_guard_bluffed', 'after bluffing the 1F guard');
     }
     await hop('radio_tower_2f', { at: [15, 0] });
-    if (!(await flag('rival_radio_defeated'))) {
-      await talkToNpc('radio_tower_2f', 'rival_radio_2f', { maxBattleSteps: 600 });
-      await needFlag('rival_radio_defeated', 'after defeating Rival on 2F');
-      await shot('56a-rival-radio.png');
-    }
+    // Note: rival_radio_2f was removed per original maps__RadioTower2F.asm;
+    // the Goldenrod Rival battle is in goldenrod_underground_switch_room_entrances.
     await hop('radio_tower_3f', { at: [0, 0] });
     await hop('radio_tower_4f', { at: [7, 0] });
     await hop('radio_tower_5f', { at: [0, 0] });

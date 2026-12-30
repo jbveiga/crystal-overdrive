@@ -13,6 +13,7 @@ import { GridPhysics } from './GridPhysics';
 import { MapManager } from './MapManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
+import { applyWildHeldItem } from '../battle/wildHeldItems';
 import { partyHasCleanseTag } from '../battle/state/HeldItemEffects';
 import { ItemfinderRadar } from '../world/ItemfinderRadar';
 import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
@@ -24,6 +25,7 @@ import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteract
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
 import { handlePortWalkUpToShipStep } from './interactions/PortBoardingInteractions';
+import { canTriggerIndigoPlateauRival } from './IndigoPlateauRivalCutscene';
 import { handleTrainerHouseStep } from './interactions/TrainerHouseInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
@@ -33,7 +35,7 @@ import { applyPoisonStep, getPoisonFaintText, getPoisonWhiteoutPages } from '../
 import { getCaveLighting } from './caveLighting';
 import { getRadioEncounterMultiplier } from './radio/radioEffects';
 import { isBurnedTower1FWarpActive } from './burnedTower';
-import { isStrengthBoulder, resolveBoulderPushStep, stepMovingBoulders } from './strengthBoulders';
+import { hasMovingBoulder, isStrengthBoulder, resolveBoulderPushStep, stepMovingBoulders } from './strengthBoulders';
 
 export class OverworldTickerCoordinator {
   private static lastBumpSoundTime = 0;
@@ -104,7 +106,7 @@ export class OverworldTickerCoordinator {
       getGameState, isCutsceneLocked, player, mapManager, gameClock, overworldRenderer, overworldHUD,
       getActiveMapNpcs, populateWorldNpcs, handleMapTransition, executeWarpTransition, runTrainerSightSequence,
       triggerSlowpokeWellGruntIntercept, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle,
-      triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
+      triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation, triggerIndigoPlateauRival,
       triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune, saveCurrentGame, triggerWildEncounter,
       addPlayTimeDelta, overworldItemManager, storyFlags, itemfinderHUD, dayCareManager, playerParty,
       seenSpecies, defeatedTrainers, roamingManager, inventory, bugContestManager,
@@ -280,6 +282,19 @@ export class OverworldTickerCoordinator {
             triggerOlivineRivalConfrontation
           ) {
             triggerOlivineRivalConfrontation();
+            return;
+          }
+
+          // Indigo Plateau PokéCenter 1F Mon/Wed Rival Battle (coord_event 16,4 / 17,4)
+          if (
+            currentMap?.id === 'indigo_plateau_poke_center' &&
+            coord.y === 4 &&
+            (coord.x === 16 || coord.x === 17) &&
+            canTriggerIndigoPlateauRival(storyFlags) &&
+            triggerIndigoPlateauRival
+          ) {
+            player.isMoving = false; player.progress = 0;
+            triggerIndigoPlateauRival(coord.x);
             return;
           }
 
@@ -578,7 +593,7 @@ export class OverworldTickerCoordinator {
                 const wildPkmn =
                   encounter.isRoamer && roamer
                     ? roamer.pokemon
-                    : PokemonFactory.create(encounter.speciesId, encounter.level);
+                    : applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level));
                 void triggerWildEncounter(wildPkmn, { isRoamer: encounter.isRoamer });
               }
             }
@@ -612,14 +627,16 @@ export class OverworldTickerCoordinator {
       );
 
       // Advance smoothly-sliding Strength boulders at player speed (zero allocations when idle)
-      stepMovingBoulders(activeNpcs, dtPlayer, currentMap, {
-        storyFlags,
-        openDialogue: overworldHUD.openDialogue?.bind(overworldHUD),
-        showToast: overworldHUD.showToast?.bind(overworldHUD),
-        renderMap: (m) => overworldRenderer?.renderMap?.(m, (ctx as any).lookupMap),
-        saveCurrentGame,
-        invalidateNpcCache: (id) => (ctx as any).invalidateNpcCache?.(id) ?? (ctx as any).activeNpcCache?.invalidate?.(id),
-      });
+      if (hasMovingBoulder(activeNpcs)) {
+        stepMovingBoulders(activeNpcs, dtPlayer, currentMap, {
+          storyFlags,
+          openDialogue: overworldHUD.openDialogue?.bind(overworldHUD),
+          showToast: overworldHUD.showToast?.bind(overworldHUD),
+          renderMap: (m) => overworldRenderer?.renderMap?.(m, (ctx as any).lookupMap),
+          saveCurrentGame,
+          invalidateNpcCache: (id) => (ctx as any).invalidateNpcCache?.(id) ?? (ctx as any).activeNpcCache?.invalidate?.(id),
+        });
+      }
 
       // Refresh Itemfinder Radar if player rotated in place without stepping
       if (!wasPlayerMoving && !player.isMoving && player.direction !== prevPlayerDir && itemfinderHUD.isActive()) {

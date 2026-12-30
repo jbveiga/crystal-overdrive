@@ -333,6 +333,7 @@ export const handleHoOhBoss: NpcInteractionHandler = (_targetNpc, currentMap, ct
             'recover',
             'sunnyday',
           ]);
+          hoOh.heldItem = 'sacred-ash';
           ctx.triggerBattle(hoOh, {
             onBattleEnd: (result) => {
               if (result.winner === 'PLAYER' || result.caught) {

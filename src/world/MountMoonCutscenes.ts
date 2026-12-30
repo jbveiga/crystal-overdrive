@@ -146,25 +146,33 @@ export interface ClefairyDanceContext extends People {
   schedule?: StoryCutsceneContext['schedule'];
 }
 
-/** A leader movement: `jump_step` is two tiles, the others one. */
-type Move = [Direction, number];
-/** ClefairyDanceStep1-5, performed while the second Clefairy follows. */
-const DANCE: Move[][] = [
-  [['DOWN', 1], ['DOWN', 2]],
-  [['RIGHT', 2]],
-  [['UP', 1], ['UP', 2]],
-  [['LEFT', 2]],
-  [['DOWN', 1], ['DOWN', 2]],
+/** A leader movement: `jump_step` / `slow_jump_step` is two tiles with a hop, the others one. */
+type Move = [Direction, number, boolean?];
+/** ClefairyDanceStep1-5 (`maps/MountMoonSquare.asm`), performed while the second Clefairy follows. */
+export const CLEFAIRY_DANCE_MOVES: readonly (readonly Move[])[] = [
+  [['DOWN', 1, false], ['DOWN', 2, true]],
+  [['RIGHT', 2, true]],
+  [['UP', 1, false], ['UP', 2, true]],
+  [['LEFT', 2, true]],
+  [['DOWN', 1, false], ['DOWN', 2, true]],
 ];
-const FLEE: Move[] = [['RIGHT', 1], ['RIGHT', 1], ['RIGHT', 1], ['RIGHT', 2], ['RIGHT', 1], ['RIGHT', 1]];
+/** ClefairyFleeMovement (`maps/MountMoonSquare.asm`). */
+export const CLEFAIRY_FLEE_MOVES: readonly Move[] = [
+  ['RIGHT', 1, false],
+  ['RIGHT', 1, false],
+  ['RIGHT', 1, false],
+  ['RIGHT', 2, true],
+  ['RIGHT', 1, false],
+  ['RIGHT', 1, false],
+];
 
 /** `follow`: the second walks to where the first stood before each movement. No walkability check: the flight crosses walls. */
-async function lead(ctx: ClefairyDanceContext, first: GridEntity, second: GridEntity, moves: Move[]): Promise<void> {
+async function lead(ctx: ClefairyDanceContext, first: GridEntity, second: GridEntity, moves: readonly Move[]): Promise<void> {
   const opts = { speed: ctx.gameClock.playerSpeed, schedule: ctx.schedule };
-  for (const [dir, tiles] of moves) {
+  for (const [dir, tiles, hop] of moves) {
     const behind = ScriptedWalk.buildManhattanSteps(second.x, second.y, first.x, first.y);
     await Promise.all([
-      ScriptedWalk.walkPath(first, new Array<Direction>(tiles).fill(dir), opts),
+      ScriptedWalk.walkPath(first, new Array<Direction>(tiles).fill(dir), hop ? { ...opts, jump: true } : opts),
       ScriptedWalk.walkPath(second, behind, opts),
     ]);
   }
@@ -192,18 +200,18 @@ async function runClefairyDance(ctx: ClefairyDanceContext): Promise<void> {
     first.direction = 'RIGHT';
     cry();
     await pause(ctx, 500);
-    for (const movement of DANCE) {
+    for (const movement of CLEFAIRY_DANCE_MOVES) {
       cry();
       await lead(ctx, first, second, movement);
     }
     await ScriptedWalk.walkPath(second, ['DOWN'], opts);
-    await lead(ctx, first, second, [['RIGHT', 1]]);
+    await lead(ctx, first, second, [['RIGHT', 1, false]]);
     first.direction = 'DOWN';
     await pause(ctx, 170);
     await ScriptedWalk.showExclamation(first, ctx, 250);
     cry();
     await pause(ctx, 250);
-    await lead(ctx, first, second, FLEE);
+    await lead(ctx, first, second, CLEFAIRY_FLEE_MOVES);
 
     // `clearevent`: the Moon Stone under the rock can be found (again).
     ctx.overworldItemManager.uncollectItem(MOON_STONE_FLAG);

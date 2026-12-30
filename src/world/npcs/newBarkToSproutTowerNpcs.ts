@@ -387,8 +387,8 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
     ],
     cherrygrove_evolution_speech_house: [
       makeNpc('evo_speech_npc', 3, 5, 'LEFT', 'girl', '👧 LASS', [
-        'POKéMON gain experience in battle and change their form.',
-        'Their appearance changes, and sometimes even their type!',
+        'POKéMON change?',
+        'I would be shocked\nif one did that!',
       ]),
     ],
     sprout_tower_1f: [
