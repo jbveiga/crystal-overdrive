@@ -1,5 +1,21 @@
 # Open items (noticed, not yet queued)
 
+## Gifts, static encounters, trades & Poké Marts dataset-wide parity audit, 2026-12-30
+- Added `tests/world/giftsStaticsTradesMartsParity.test.ts` (6 tests) scanning every `scripts/pokecrystal_raw/maps__*.asm` snapshot plus `data__events__npc_trades.asm`, `data__items__marts.asm`, `data__items__bargain_shop.asm`, `data__items__buena_prizes.asm`, `data__items__rooftop_sale.asm`, and `engine__events__shuckle.asm` (reads strictly from `scripts/pokecrystal_raw/`).
+- Counts verified across all 362 `maps__*.asm` snapshots:
+  - **Gifts**: 13 `givepoke` + 1 `giveegg` + `special GiveOddEgg` + `special GiveShuckle` (16 total). Game Corner coin costs and species/levels match (`GOLDENROD_PRIZE_MONS`, `CELADON_PRIZE_MONS`).
+  - **Static encounters**: 17 `loadwildmon` calls across 11 maps (including `Route29` catching tutorial `RATTATA` Lv. 5 and all 22 `TeamRocketBaseB1F` floor traps: `VOLTORB` Lv. 23, `GEODUDE` Lv. 21, `KOFFING` Lv. 21). 0 missing, 0 wrong species/level.
+  - **In-game trades**: 7 `trade` map scripts and all 7 rows of `NPC_TRADES` (`src/core/npcTrades.ts`) match `data__events__npc_trades.asm` 100%.
+  - **Poké Marts**: 36 `pokemart` map scripts; all 34 `MART_*` lists match `MART_STOCK` (and `BITTER_HERB_SHOP_ITEMS` for `MART_UNDERGROUND`) item-for-item and in exact order. `BARGAIN_SHOP_ITEMS` (5 items) and `BUENA_PRIZES` (9 items) match original prices/costs.
+- **Contradicting existing tests (left untouched per policy):**
+  - **Shuckie (`GiveShuckle`)** (`maps__ManiasHouse.asm:19` / `engine__events__shuckle.asm`): original gives `SHUCKLE` **Lv. 15**, OT **`"MANIA"`**, OT ID `00518`, nickname `"SHUCKIE"`, holding `BERRY`. Ours (`src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts:266-270`) gives **Lv. 20**, OT **`"KIRK"`**. Pinned by `tests/world/cianwoodCityAndPharmacy.test.ts:262,265` and `tests/world/worldSecondHalfMissingParity.test.ts:167`.
+  - **`MUSCLE` trade** (`maps__GoldenrodDeptStore5F.asm:127`): original requests `ABRA`, gives `MACHOP` nicknamed `MUSCLE`, OT ID `37460`, OT `MIKE`, item `GOLD_BERRY`. Ours asks for `drowzee`, gives `machop` Lv. 15 nicknamed `CHRIS`, OT ID `'25740'`. Pinned by `tests/bugfixes/githubIssues27Through34.test.ts` and `tests/world/npcTrades.test.ts`.
+  - **`VOLTY` trade** (`maps__OlivineTimsHouse.asm:12`): original holds `PRZCUREBERRY`. Ours holds `'cheri-berry'`. Pinned by `tests/world/olivineComplete.test.ts:200` and `tests/world/npcTrades.test.ts`.
+- **Extras to confirm / left open:**
+  - **Missing**: `MARTTYPE_ROOFTOP` (`maps__GoldenrodDeptStoreRoof.asm:42`, stock in `data__items__rooftop_sale.asm`: `RooftopSaleMart1` & `RooftopSaleMart2`) — clerk NPC not implemented (skipped in `tests/world/originalMapEventsSkips.ts:23`).
+  - **Deliberate extras (kept)**: Standard marts (except `cianwood_pharmacy`, `mahogany_mart`, `mount_moon_gift_shop`) show badge-gated extra sections below the original `MART_STOCK` rows (`MART_MEDICINE_CATALOG`, `MART_REPEL_CATALOG`, `MART_POKEBALL_CATALOG`, `DEPT_STORE_5F_TM_CATALOG`).
+  - **Kenya (`maps__Route35GoldenrodGate.asm:31`)**: original uses `NO_ITEM` + `givepokemail GiftSpearowMail`; ours stores `'flower-mail'` directly as `heldItem` (no separate mail-data struct).
+
 ## Warps, connections & map signs dataset-wide parity audit, 2026-12-30
 - Added `tests/world/warpsConnectionsSignsParity.test.ts` (3 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots and `data__maps__attributes.asm` against `public/assets/data/maps/*.json` (reads strictly from `scripts/pokecrystal_raw/`).
 - Fixed:
