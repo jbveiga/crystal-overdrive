@@ -208,7 +208,7 @@
       "x": 19,
       "y": 8,
       "dir": "DOWN",
-      "sprite": "fat_man",
+      "sprite": "pokefan_m",
       "id": "mahogany_town_pokefan_m_0",
       "speaker": "POKEFAN M",
       "pages": [
@@ -219,11 +219,11 @@
       "x": 6,
       "y": 9,
       "dir": "LEFT",
-      "sprite": "fat_man",
+      "sprite": "gramps",
       "id": "mahogany_town_gramps_1",
       "speaker": "GRAMPS",
       "pages": [
-        "Training every day is the secret to a strong team!"
+        "Are you off to see the GYARADOS rampage at the LAKE?"
       ]
     },
     {
@@ -234,7 +234,7 @@
       "id": "mahogany_town_fisher_2",
       "speaker": "FISHER",
       "pages": [
-        "Training every day is the secret to a strong team!"
+        "Since you came this far, take the time to do some sightseeing. You should head north and check out LAKE OF RAGE right now."
       ]
     },
     {
@@ -245,7 +245,7 @@
       "id": "mahogany_town_lass_3",
       "speaker": "LASS",
       "pages": [
-        "The weather has been fierce lately, but the POKéMON here are tough!"
+        "Visit Grandma's shop. She sells stuff that nobody else has."
       ]
     }
   ],
@@ -265,18 +265,18 @@
       "x": 1,
       "y": 6,
       "dir": "DOWN",
-      "sprite": "fat_man",
+      "sprite": "black_belt",
       "id": "mahogany_mart_black_belt_1",
       "speaker": "BLACK BELT",
       "pages": [
-        "I heard strange rumors about a legendary POKéMON in this region…"
+        "Heheh! The experiment worked like a charm. MAGIKARP are just worthless, but GYARADOS are big moneymakers."
       ]
     },
     {
       "x": 1,
       "y": 3,
       "dir": "RIGHT",
-      "sprite": "teacher",
+      "sprite": "granny",
       "id": "mahogany_mart_granny_2",
       "speaker": "GRANNY",
       "pages": [

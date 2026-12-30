@@ -23,26 +23,16 @@ describe('GitHub Issues #69 through #71 & Red Gyarados Features Verification Sui
   const charDir = path.resolve(__dirname, '../../public/assets/sprites/characters');
   const pokeDir = path.resolve(__dirname, '../../public/assets/sprites/pokemon');
 
-  it('Issue #69: Mahogany Town Rocket Grunt is positioned at (11, 8) outside Souvenir Shop on a walkable tile', () => {
+  it('Issue #69: Mahogany Town removes the non-original Rocket Grunt so the Souvenir Shop door at (11, 7) is open', () => {
     const npcs = createNpcsByMap();
     const mtNpcs = npcs.mahogany_town || [];
     const rocket = mtNpcs.find((n) => n.id === 'mahogany_town_rocket_1');
 
-    expect(rocket).toBeDefined();
-    expect(rocket?.x).toBe(11);
-    expect(rocket?.y).toBe(8);
-    expect(rocket?.spriteType).toBe('rocket_grunt_m');
+    expect(rocket).toBeUndefined();
 
     // Verify tile at (11, 8) is walkable (0) in mahogany_town.json
     const mt: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'mahogany_town.json'), 'utf8'));
     expect(mt.collisionGrid[8 * mt.width + 11]).toBe(0);
-
-    // Verify grunt lifecycle: present before clearing base, disappears after
-    const flagsBefore = new Set<string>();
-    expect(isNpcActiveForStoryFlags('mahogany_town_rocket_1', flagsBefore)).toBe(true);
-
-    const flagsAfter = new Set<string>(['rocket_base_generator_cleared']);
-    expect(isNpcActiveForStoryFlags('mahogany_town_rocket_1', flagsAfter)).toBe(false);
   });
 
   it('Issue #70 & #71: Lake of Rage map is canonical Gen 2 layout with tree maze and no beta buildings', () => {

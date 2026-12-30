@@ -538,8 +538,8 @@ describe('TICKET-STORY-MAHOGANY-ROCKET-HIDEOUT-01: Verification Suite', () => {
     expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_lance', flagsActive)).toBe(true);
     expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_ariana', flagsActive)).toBe(false);
     expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_ariana', new Set<string>(['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER']))).toBe(true);
-    expect(isNpcActiveForStoryFlags('mahogany_town_rocket_1', flagsActive)).toBe(true);
-    expect(isNpcActiveForStoryFlags('mahogany_mart_rocket', flagsActive)).toBe(true);
+    expect(isNpcActiveForStoryFlags('mahogany_town_rocket_1', flagsActive)).toBe(false);
+    expect(isNpcActiveForStoryFlags('mahogany_mart_rocket', flagsActive)).toBe(false);
     expect(isNpcActiveForStoryFlags('route_43_gate_rocket_1', flagsActive)).toBe(true);
     expect(isNpcActiveForStoryFlags('route_43_gate_rocket_2', flagsActive)).toBe(true);
     expect(isNpcActiveForStoryFlags('mahogany_gym_blocker', flagsActive)).toBe(true);

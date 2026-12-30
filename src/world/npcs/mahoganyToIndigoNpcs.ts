@@ -154,16 +154,13 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
     ],
 
     mahogany_town: [
-      makeNpc('mahogany_gym_blocker', 6, 14, 'DOWN', 'fat_man', 'TOWN RESIDENT', [
+      makeNpc('mahogany_gym_blocker', 6, 14, 'DOWN', 'fisherman', 'TOWN RESIDENT', [
         "Gym Leader Pryce went up to the Lake of Rage to investigate the strange Pokémon disturbance.",
         "The Gym is closed until the emergency at the lake and the souvenir shop is resolved!",
       ], { action: 'MAHOGANY_GYM_BLOCKER' }),
       makeNpc('mahogany_rage_candy_bar_salesman', 19, 8, 'DOWN', 'pokefan_m', '🍬 RAGECANDYBAR SALESMAN', [
         'While visiting MAHOGANY TOWN, try a delicious RAGECANDYBAR!',
       ], { action: 'MAHOGANY_RAGECANDYBAR_SALESMAN' }),
-      makeNpc('mahogany_town_rocket_1', 11, 8, 'DOWN', 'rocket_grunt_m', '⚡ ROCKET GRUNT', [
-        "TEAM ROCKET: What are you looking at? Mind your own business, brat!",
-      ]),
     ],
 
     mahogany_mart: [
@@ -172,9 +169,6 @@ export function createMahoganyToIndigoNpcs(): Record<string, GridEntity[]> {
         "Lance moves the heavy cabinet to reveal a secret stairway descending underground!",
         "LANCE: Follow me down! We need to shut down the generator Electrodes powering their broadcast!",
       ], { action: 'LANCE_MART_EVENT' }),
-      makeNpc('mahogany_mart_rocket', 3, 3, 'DOWN', 'rocket_grunt_m', '⚡ SOUVENIR CLERK', [
-        "TEAM ROCKET: We only sell the finest souvenirs... Hey, don't snoop around back there!",
-      ]),
     ],
 
     route_43_gate: [
