@@ -1,5 +1,16 @@
 # Open items (noticed, not yet queued)
 
+## Overworld item balls & hidden items parity audit, 2026-12-30
+- Added `tests/world/itemBallsAndHiddenItemsParity.test.ts` (6 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots: 176 `OBJECTTYPE_ITEMBALL` (all qty 1) + 1 scripted `SPRITE_POKE_BALL` (`DragonsDenB1F` Dragon Fang at `(35,16)`) = 177 item balls, and 84 `BGEVENT_ITEM`/`hiddenitem` spots (0 missing, 0 extra, 0 moved, 0 wrong `itemId`, 0 wrong `eventFlag`).
+- Fixed two real player-facing bugs caught by walking every item through `FieldObstacleDispatcher.handleFieldAndBgInteraction`:
+  - Removed the stale `violet_city.json` `bgEvent` at `(37,14)` that shadowed the real hidden Hyper Potion (rebuilt `world_maps.json` and removed `bg:bg@37,14` from `tests/world/originalMapEventsBaseline.json`).
+  - Updated `handleCeruleanGymMachinePart` (`src/world/interactions/CeruleanPowerPlantAndMistyInteractions.ts`) to also mark `EVENT_FOUND_MACHINE_PART_IN_CERULEAN_GYM` collected so Itemfinder stops pinging after pickup.
+- **Extras to confirm / left open:**
+  - `olivine_lighthouse_5f` `(2,13)` stores `itemId: "TM34"` instead of `"tm_swagger"` (equivalent TM34 Swagger; kept to match `tests/world/glitterLighthouseDungeon.test.ts:260` and `tests/world/olivineComplete.test.ts:374`).
+  - The 4 overworld berry items (`berry`, `gold_berry`, `mysteryberry`, `psncureberry`) route into the separate Unbound-style `BERRIES` pocket instead of Crystal's `ITEM` pocket.
+  - `FieldCutRockAndWaterDispatcher.ts` calls `checkHiddenItemInteraction(...)` without forwarding `ctx.storyFlags` as the 6th argument (unlike `checkItemBall`), relying on `overworldItemManager` staying synced with `storyFlags` on save load.
+  - `NationalParkBugContest.asm` is not copied to `scripts/pokecrystal_raw/` (it has the exact same 2 item balls and 1 hidden item as `NationalPark.asm`).
+
 ## Bug-Catching Contest HUD layout & caught-mon evolution parity, 2026-12-30
 - Moved `#bug-contest-hud-widget` below the top-right MENU / SPEED / LOG / BUG stack (`BELOW_BUG_REPORT_BUTTON_TOP_CSS`) with responsive wrapping below 500px; excluded newly caught Pokémon UIDs from `runPostBattleEvolutions` so a caught Kakuna/Metapod never triggers an evolution prompt.
 - **Left open:**
