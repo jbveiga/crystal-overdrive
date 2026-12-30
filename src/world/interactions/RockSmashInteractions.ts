@@ -23,6 +23,7 @@ import type { MapData, PokemonInstance } from '../../types/game';
 import type { NpcInteractionContext, NpcInteractionRegistration } from '../../types/gameContext';
 import type { GridEntity } from '../GridPhysics';
 import { PokemonFactory } from '../../battle/PokemonFactory';
+import { applyWildHeldItem } from '../../battle/wildHeldItems';
 import { BattleAudio } from '../../audio/BattleAudio';
 import { ModernHMHandler } from '../ModernHMHandler';
 import {
@@ -115,7 +116,7 @@ export function handleRockSmashInteraction(
       ctx.openDialogue([ROCK_SMASH_DIALOGUE.useText(userName)], ROCK_SMASH_DIALOGUE.SPEAKER, () => {
         unlock();
         if (encounter) {
-          const wildPkmn = PokemonFactory.create(encounter.speciesId, encounter.level);
+          const wildPkmn = applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level));
           void ctx.triggerBattle(wildPkmn, { isRoamer: false });
         }
       });

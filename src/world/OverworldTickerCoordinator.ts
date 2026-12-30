@@ -13,6 +13,7 @@ import { GridPhysics } from './GridPhysics';
 import { MapManager } from './MapManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
+import { applyWildHeldItem } from '../battle/wildHeldItems';
 import { partyHasCleanseTag } from '../battle/state/HeldItemEffects';
 import { ItemfinderRadar } from '../world/ItemfinderRadar';
 import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
@@ -592,7 +593,7 @@ export class OverworldTickerCoordinator {
                 const wildPkmn =
                   encounter.isRoamer && roamer
                     ? roamer.pokemon
-                    : PokemonFactory.create(encounter.speciesId, encounter.level);
+                    : applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level));
                 void triggerWildEncounter(wildPkmn, { isRoamer: encounter.isRoamer });
               }
             }

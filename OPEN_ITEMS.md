@@ -1,5 +1,23 @@
 # Open items (noticed, not yet queued)
 
+## Items, Marts, Gifts & Prizes + Battle, Moves & Mechanics MISSING audit, 2026-12-30
+- **Re-checked all 7 `MISSING` rows in `Items, Marts, Gifts & Prizes` and all 3 `MISSING` rows in `Battle, Moves & Mechanics`:**
+  - **Already fixed / matches original (2):**
+    - Day Care pre-gender-rule pending Egg: original `engine/events/daycare.asm` keeps `HAS_EGG_F` on save load and never clears a pending Egg retroactively.
+    - `#kyle-trade-confirm-modal` in `tests/ui/modalDialogRolesBatch2.test.ts:59`: already sets `role="dialog"` (`src/ui/OverworldModalRegistry.ts:415-416`) and is actively tested in `tests/ui/modalDialogRolesBatch3.test.ts:404` (only the stale Batch 2 exclusion note remains).
+  - **Fixed (1 — wild held items for all 61 Gen 2 species, resolving `big-mushroom`/`pearl`/`big-pearl` source gap + Ho-Oh `sacred-ash`):**
+    - Added `src/battle/wildHeldItems.ts` mirroring `LoadEnemyMon.WildItem` (`scripts/pokecrystal_raw/engine__battle__core.asm:6009-6039`: `cp 75 percent + 1` = `192/256`, `cp 8 percent` = `20/256`, and `BATTLETYPE_FORCEITEM`).
+    - Copied all 61 non-`NO_ITEM` `data/pokemon/base_stats/*.asm` files from `.pokecrystal-ref/` into `scripts/pokecrystal_raw/data__pokemon__base_stats__*.asm` (including `paras`/`parasect` `tiny-mushroom`/`big-mushroom`, `shellder`/`cloyster` `pearl`/`big-pearl`, `snorlax` `leftovers`, `ho-oh` `sacred-ash`).
+    - Wired `applyWildHeldItem` into `src/world/OverworldTickerCoordinator.ts` (grass/water/cave), `src/world/interactions/FishingInteractions.ts`, `src/world/interactions/HeadbuttInteractions.ts`, `src/world/interactions/RockSmashInteractions.ts`, and `hoOh.heldItem = 'sacred-ash'` in `src/world/interactions/TinTowerHoOhInteractions.ts`.
+    - Added `tests/battle/wildHeldItemsParity.test.ts` (4 tests, fast).
+  - **Left open (contradicting existing tests / design decisions, untouched):**
+    - Post-battle evolution check (`src/battle/state/PostBattleEvolutionHelper.ts:66`): blocked by `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323` (original `evolve.asm:37-42` checks `wEvolvableFlags` only).
+    - Beat Up reads Gen 2 Dex base stats (`src/battle/state/VariablePowerMoves.ts:135`): matches original Crystal; modern stats elsewhere are an Unbound-style extra.
+    - Kurt's Lure Ball given on the spot at Slowpoke Well (`src/world/interactions/AzaleaAndRuinsQuestInteractions.ts:40,50`): blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277`.
+    - Master Ball sellable ($0) and HMs listed/refused when selling (`engine__items__mart.asm:746-768`): blocked by `tests/ui/martSelling.test.ts:71,147-164`.
+    - Dead `MISTY_EVENT` in `src/world/interactions/KantoAndLeagueInteractions.ts:154,174`: pinned by `tests/MapDataEndgameAndDoors.test.ts:134` (overridden at runtime by `CeruleanPowerPlantAndMistyInteractions.ts:532`).
+    - `tests/world/GiftAndStaticEncountersAudit.test.ts:52-55`: doc-comment-only mismatch.
+
 ## World, Maps, NPCs & Puzzles MISSING audit (first half, 13 rows), 2026-12-30
 - **Re-checked first 13 `MISSING` rows in `docs/open-items-triage.md`:**
   - **Already fixed (1 full + 1 partial):** `vermilion_port` gangway sailor `(7,17)` (`src/world/interactions/PortBoardingInteractions.ts`, `tests/world/portBoardingScenes.test.ts`); Victory Road rival `(18,13)` (`src/world/npcs/mahoganyToIndigoNpcs.ts:262`).
