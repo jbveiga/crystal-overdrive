@@ -534,9 +534,10 @@ describe('TICKET-STORY-MAHOGANY-ROCKET-HIDEOUT-01: Verification Suite', () => {
   it('15. World Despawn Invariant: All Team Rocket Grunts despawn once generator is cleared', () => {
     const flagsActive = new Set<string>();
 
-    // Before clearing: NPCs are active
+    // Before clearing: NPCs are active (Ariana stays hidden until transmitter door opens per InitializeEventsScript)
     expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_lance', flagsActive)).toBe(true);
-    expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_ariana', flagsActive)).toBe(true);
+    expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_ariana', flagsActive)).toBe(false);
+    expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_ariana', new Set<string>(['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER']))).toBe(true);
     expect(isNpcActiveForStoryFlags('mahogany_town_rocket_1', flagsActive)).toBe(true);
     expect(isNpcActiveForStoryFlags('mahogany_mart_rocket', flagsActive)).toBe(true);
     expect(isNpcActiveForStoryFlags('route_43_gate_rocket_1', flagsActive)).toBe(true);
@@ -698,6 +699,61 @@ describe('TICKET-STORY-MAHOGANY-ROCKET-HIDEOUT-01: Verification Suite', () => {
     expect(isNpcActiveForStoryFlags('team_rocket_base_b3f_grunt_m', brokenFlags)).toBe(true);
     expect(isNpcActiveForStoryFlags('team_rocket_base_b3f_petrel', brokenFlags)).toBe(true);
     expect(isNpcActiveForStoryFlags('b2f_electrode_1', brokenFlags)).toBe(true);
+  });
+
+  // 20. Real-path test: new-game flags allow walking from B1F stairs (3,14) through (20,16) to B3F warp (27,14)
+  it('20. B2F corridor at (20,16) is open at new game across all B2F NPC lists and Ariana appears only after the transmitter door opens', async () => {
+    const { EAST_JOHTO_GENERATED_NPCS } = await import('../../src/world/generated-npcs/eastJohtoGeneratedNpcs');
+    const { createOriginalLateJohtoNpcs } = await import('../../src/world/npcs/originalLateJohtoNpcs');
+
+    const b2f: MapData = JSON.parse(fs.readFileSync(path.join(mapsDir, 'team_rocket_base_b2f.json'), 'utf8'));
+    const allB2fNpcs = [
+      ...(createMahoganyToIndigoNpcs().team_rocket_base_b2f ?? []),
+      ...(EAST_JOHTO_GENERATED_NPCS.team_rocket_base_b2f ?? []),
+      ...(createOriginalLateJohtoNpcs().team_rocket_base_b2f ?? []),
+    ];
+
+    const newGameFlags = new Set<string>();
+    const visibilityTable: Array<[string[], boolean, boolean]> = [
+      [[], false, false],
+      [['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER'], false, true],
+      [['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER', 'EVENT_BEAT_ROCKET_EXECUTIVEF_2'], false, false],
+      [['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER', 'rocket_base_generator_cleared'], false, false],
+      [['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER', 'EVENT_CLEARED_ROCKET_HIDEOUT'], false, false],
+    ];
+    for (const [flags, gruntExpected, arianaExpected] of visibilityTable) {
+      const f = new Set(flags);
+      expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_rocket_0', f)).toBe(gruntExpected);
+      expect(isNpcActiveForStoryFlags('team_rocket_base_b2f_ariana', f)).toBe(arianaExpected);
+    }
+
+    // BFS from B1F stairs (3,14) to B3F warp (27,14) avoiding active NPCs at new game
+    const blocked = new Set<string>();
+    for (const npc of allB2fNpcs) {
+      if (isNpcActiveForStoryFlags(npc.id, newGameFlags)) {
+        blocked.add(`${npc.x},${npc.y}`);
+      }
+    }
+    expect(blocked.has('20,16')).toBe(false);
+
+    const visited = new Set<string>(['3,14']);
+    const queue: Array<[number, number]> = [[3, 14]];
+    while (queue.length > 0) {
+      const [cx, cy] = queue.shift()!;
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= b2f.width || ny >= b2f.height) continue;
+        const key = `${nx},${ny}`;
+        if (visited.has(key) || blocked.has(key)) continue;
+        if (b2f.collisionGrid[ny * b2f.width + nx] === 0) {
+          visited.add(key);
+          queue.push([nx, ny]);
+        }
+      }
+    }
+    expect(visited.has('20,16')).toBe(true);
+    expect(visited.has('27,14')).toBe(true);
   });
 });
 

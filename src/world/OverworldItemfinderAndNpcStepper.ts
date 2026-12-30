@@ -19,6 +19,7 @@ import { ItemfinderRadar } from './ItemfinderRadar';
 import type { OverworldTickerContext } from '../types/gameContext';
 
 import { isEcruteakGymSafeTile } from './ecruteakGymMaze';
+import { handleMahoganyExecutiveAriana } from './interactions/MahoganyRocketHideoutInteractions';
 
 export type TeamRocketBaseB1FTrapSpecies = 'voltorb' | 'geodude' | 'koffing';
 
@@ -443,6 +444,32 @@ export class OverworldItemfinderAndNpcStepper {
               '⚡ TEAM ROCKET'
             );
             return true;
+          }
+
+          // Team Rocket Hideout B2F Executive Ariana ambush (maps__TeamRocketBaseB2F.asm:46-119, 918-919)
+          if (
+            currentMap?.id === 'team_rocket_base_b2f' &&
+            (coord.x === 14 || coord.x === 15) &&
+            coord.y === 11 &&
+            storyFlags.has('EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER') &&
+            !storyFlags.has('EVENT_BEAT_ROCKET_EXECUTIVEF_2') &&
+            !storyFlags.has('rocket_base_generator_cleared') &&
+            !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')
+          ) {
+            if (typeof ctx.triggerBattle !== 'function') return false;
+            player.isMoving = false;
+            player.progress = 0;
+            const arianaNpc = (ctx.npcsByMap?.team_rocket_base_b2f ?? []).find(
+              (n) => n.id === 'team_rocket_base_b2f_ariana'
+            ) ?? ({ id: 'team_rocket_base_b2f_ariana', x: 20, y: 16 } as GridEntity);
+            const handled = handleMahoganyExecutiveAriana(arianaNpc, currentMap, {
+              ...ctx,
+              storyFlags,
+              openDialogue: overworldHUD.openDialogue.bind(overworldHUD),
+              showToast: overworldHUD.showToast.bind(overworldHUD),
+              saveCurrentGame: () => void saveCurrentGame(),
+            } as any);
+            return handled !== false;
           }
 
           // Team Rocket Hideout B1F Exploding Floor Traps (ExplodingTrap1..ExplodingTrap22)
