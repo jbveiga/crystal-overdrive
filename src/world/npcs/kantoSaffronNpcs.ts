@@ -32,7 +32,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Pokéfan Rex',
           challengePages: ['REX: My PHANPY is the cutest and toughest POKéMON in KANTO!'],
           trainerTeam: [
-            { speciesId: 'phanpy', level: 35, moves: ['rollout', 'flail', 'tackle', 'defensecurl'] },
+            { speciesId: 'phanpy', level: 35, moves: ['rollout', 'flail', 'tackle', 'defensecurl'], heldItem: 'berry' },
           ],
         }
       ),
@@ -51,7 +51,7 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
           trainerName: 'Pokéfan Allan',
           challengePages: ["ALLAN: My TEDDIURSA's crescent mark brings me endless good fortune!"],
           trainerTeam: [
-            { speciesId: 'teddiursa', level: 35, moves: ['furyswipes', 'feintattack', 'rest', 'snore'] },
+            { speciesId: 'teddiursa', level: 35, moves: ['furyswipes', 'feintattack', 'rest', 'snore'], heldItem: 'berry' },
           ],
         }
       ),

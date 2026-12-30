@@ -1,5 +1,22 @@
 # Open items (noticed, not yet queued)
 
+## Trainers dataset-wide parity audit, 2026-12-30
+- Added `tests/world/trainersFullParity.test.ts` (3 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots (332 `OBJECTTYPE_TRAINER` events, 67 trainer classes in `data__trainers__attributes.asm`, 28 trainer phone contacts in `data__phone__phone_contacts.asm`), plus vendored `data__phone__phone_contacts.asm` and `engine__battle__read_trainer_party.asm` into `scripts/pokecrystal_raw/`.
+- Fixed:
+  - `src/world/npcs/goldenrodBuildingsAndParkNpcs.ts`: added `trainerClass: 'EXECUTIVEF'` to `executive_ariana_radio_3f`, aligned Arbok (`wrap`, `poisonsting`, `bite`, `glare`) and Vileplume (`absorb`, `sweetscent`, `sleeppowder`, `acid`) moves to `EXECUTIVEF (1)`, and added `heldItem: 'berry'` to `pokefan_m_william` (Raichu) and `pokefan_f_beverly` (Snubbull).
+  - `src/world/npcs/kantoSaffronNpcs.ts`: added `heldItem: 'berry'` to `route_6_rex` (Phanpy) and `route_6_allan` (Teddiursa).
+  - `src/world/npcs/route26And27Npcs.ts`: reordered `cooltrainer_m_brian` Sandslash moves to `['sandattack', 'poisonsting', 'slash', 'swift']`.
+  - `src/world/generatedNpcs.ts`, `src/world/generated-npcs/centralJohtoGeneratedNpcs.ts`, `src/world/generated-npcs/westAndNorthJohtoGeneratedNpcs.ts`, and `scripts/generated-npcs.json`: added `heldItem: 'berry'` to all 18 Pokémon across `COLIN`, `JEREMY` (3× Meowth), `ROBERT`, `JOSHUA` (6× Pikachu), `ALEX` (3), `CARTER` (3), and `TREVOR`.
+- Verified with 0 diffs across matched trainers: position, facing direction, sight distance (`visionRange`), moves, held items (verified through `BattleController.buildTrainerTeamInstances`), and all 67 `baseReward` values in `TRAINER_CLASS_ATTRIBUTES`.
+- **Extras to confirm / left open:**
+  - **Prize money formula**: `src/battle/BattleSessionController.ts:377` uses `BattleStateMachine.calculateTrainerPayout(team)` (flat `40 * maxLevel`, min `200`). Original Crystal (`engine__battle__read_trainer_party.asm:307-325` + `engine__battle__core.asm:2455-2456`) computes `baseReward * 4 * lastMonLevel` (no 200 floor). `tests/battle/battleRoundsAndStatus.test.ts:63-66` pins the flat-40 / 200-min formula, so left untouched.
+  - **12 Radio Tower takeover trainers missing** (`radio_tower_1f..4f`, hidden at new game in `tests/world/originalMapEventsSkips.ts`).
+  - **3 Fast Ship alternate-voyage trainers missing** because they share tiles with first-trip trainers (`fast_ship_b1f (9,11)` Shirley, `fast_ship_cabins_nnw_nne_ne (1,5)` Ethan, `fast_ship_cabins_se_sse_captains_cabin (5,5)` Georgia).
+  - **2 overwritten tiles**: `route_32 (11,82)` Bird Keeper Peter (shadowed by `salesman`), `ruins_of_alph_outside (4,20)` Psychic Nathan (shadowed by `alph_youngster`).
+  - **2 Rocket Base B3F password grunts** (`team_rocket_base_b3f (21,7)` `GRUNTF_5`, `(5,14)` `GRUNTM_28`) use custom actions without `trainerTeam`.
+  - **3 HGSS/test-pinned overrides**: `slowpoke_well_b1f (5,2)` Executive Proton (missing `trainerClass: 'GRUNTM'`, adds Zubat Lv.9), `radio_tower_4f (14,1)` Executive Proton (`Weezing Lv.33` vs `Golbat Lv.36`), `route_37 (7,12)` Twins Ann & Anne (pinned to `TWINS (2)` by `tests/world/trainerPartiesCanon.test.ts:114`).
+  - **15 trainer phone contacts without periodic caller/rematch scripts** (`JACK`, `HUEY`, `GAVEN`, `BETH`, `REENA`, `JOEY`, `LIZ`, `TODD` [registered on defeat only], `IRWIN`, `CHAD`, `BRENT`, `VANCE`, `KENJI`, `PARRY`, `ERIN`) and no progressive rematch battle system (`ENGINE_*_READY_FOR_REMATCH`).
+
 ## Overworld item balls & hidden items parity audit, 2026-12-30
 - Added `tests/world/itemBallsAndHiddenItemsParity.test.ts` (6 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots: 176 `OBJECTTYPE_ITEMBALL` (all qty 1) + 1 scripted `SPRITE_POKE_BALL` (`DragonsDenB1F` Dragon Fang at `(35,16)`) = 177 item balls, and 84 `BGEVENT_ITEM`/`hiddenitem` spots (0 missing, 0 extra, 0 moved, 0 wrong `itemId`, 0 wrong `eventFlag`).
 - Fixed two real player-facing bugs caught by walking every item through `FieldObstacleDispatcher.handleFieldAndBgInteraction`:

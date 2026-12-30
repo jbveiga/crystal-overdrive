@@ -18,7 +18,7 @@ export interface GeneratedNpc {
   trainerClass?: string;
   vision?: number;
   challenge?: string[];
-  team?: { speciesId: string; level: number; moves?: string[] }[];
+  team?: { speciesId: string; level: number; moves?: string[]; heldItem?: string }[];
 }
 
 export const GENERATED_NPCS: Record<string, GeneratedNpc[]> = {

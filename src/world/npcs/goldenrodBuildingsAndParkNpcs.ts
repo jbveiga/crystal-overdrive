@@ -200,13 +200,14 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'EXECUTIVE_ARIANA_EVENT',
           trainerId: 'ariana_radio',
+          trainerClass: 'EXECUTIVEF',
           trainerName: 'Executive Ariana',
           visionRange: 1,
           challengePages: ['ARIANA: I will show you why I am an EXECUTIVE of TEAM ROCKET!'],
-          trainerPokemon: { speciesId: 'arbok', level: 32, moves: ['poisonsting', 'bite', 'glare', 'screech'] },
+          trainerPokemon: { speciesId: 'arbok', level: 32, moves: ['wrap', 'poisonsting', 'bite', 'glare'] },
           trainerTeam: [
-            { speciesId: 'arbok', level: 32, moves: ['poisonsting', 'bite', 'glare', 'screech'] },
-            { speciesId: 'vileplume', level: 32, moves: ['absorb', 'sweetscent', 'acid', 'stunspore'] },
+            { speciesId: 'arbok', level: 32, moves: ['wrap', 'poisonsting', 'bite', 'glare'] },
+            { speciesId: 'vileplume', level: 32, moves: ['absorb', 'sweetscent', 'sleeppowder', 'acid'] },
             { speciesId: 'murkrow', level: 32, moves: ['peck', 'pursuit', 'haze', 'nightshade'] },
           ],
         }
@@ -469,9 +470,9 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Pokéfan William',
           visionRange: 2,
           challengePages: ['POKéFAN WILLIAM: We take great pride in our beloved companions!'],
-          trainerPokemon: { speciesId: 'raichu', level: 14, moves: ['thundershock', 'tailwhip', 'quickattack'] },
+          trainerPokemon: { speciesId: 'raichu', level: 14, moves: ['thundershock', 'tailwhip', 'quickattack'], heldItem: 'berry' },
           trainerTeam: [
-            { speciesId: 'raichu', level: 14, moves: ['thundershock', 'tailwhip', 'quickattack'] },
+            { speciesId: 'raichu', level: 14, moves: ['thundershock', 'tailwhip', 'quickattack'], heldItem: 'berry' },
           ],
         }
       ),
@@ -484,9 +485,9 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Pokéfan Beverly',
           visionRange: 2,
           challengePages: ['POKéFAN BEVERLY: My darling POKéMON loves greeting new trainers!'],
-          trainerPokemon: { speciesId: 'snubbull', level: 14, moves: ['tackle', 'scaryface', 'charm'] },
+          trainerPokemon: { speciesId: 'snubbull', level: 14, moves: ['tackle', 'scaryface', 'charm'], heldItem: 'berry' },
           trainerTeam: [
-            { speciesId: 'snubbull', level: 14, moves: ['tackle', 'scaryface', 'charm', 'bite'] },
+            { speciesId: 'snubbull', level: 14, moves: ['tackle', 'scaryface', 'charm', 'bite'], heldItem: 'berry' },
           ],
         }
       ),

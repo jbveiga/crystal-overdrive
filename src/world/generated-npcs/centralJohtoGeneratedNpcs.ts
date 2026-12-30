@@ -24,7 +24,12 @@ const D13 = "We can heal your POKéMON to full health.";
 const D14 = "Welcome! How may I help you?";
 const D15 = "FISHING GURU";
 
-const m = (speciesId: string, level: number, moves?: string[]) => moves ? { speciesId, level, moves } : { speciesId, level };
+const m = (speciesId: string, level: number, moves?: string[], heldItem?: string) => ({
+  speciesId,
+  level,
+  ...(moves ? { moves } : {}),
+  ...(heldItem ? { heldItem } : {}),
+});
 const n = (id: string | undefined, x: number, y: number, dir: GeneratedNpc["dir"], sprite: GeneratedNpc["sprite"], speaker?: string, pages?: string[], extra?: Partial<GeneratedNpc>): GeneratedNpc => {
   const o: GeneratedNpc = { x, y, dir, sprite };
   if (id !== undefined) o.id = id;
@@ -179,9 +184,9 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("fast_ship_cabins_se_sse_captains_cabin_gentleman_0",2,17,"RIGHT","fat_man","GENTLEMAN",undefined),
     n("fast_ship_cabins_se_sse_captains_cabin_twin_1",3,17,"DOWN","girl","TWIN",undefined),
     n("fast_ship_cabins_se_sse_captains_cabin_twin_2",2,25,"DOWN","girl","TWIN",undefined),
-    t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_3",5,6,"LEFT","fat_man","⚔️ COLIN",["Colin: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_colin","Pokefanm Colin",5,["COLIN: Let's battle!"],[m("delibird",32)], { trainerClass: "POKEFANM" }),
+    t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_3",5,6,"LEFT","fat_man","⚔️ COLIN",["Colin: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_colin","Pokefanm Colin",5,["COLIN: Let's battle!"],[m("delibird",32,undefined,"berry")], { trainerClass: "POKEFANM" }),
     t("fast_ship_cabins_se_sse_captains_cabin_super_nerd_6",5,5,"LEFT","fat_man","⚔️ RODNEY",["Rodney: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_rodney","Psychic T Rodney",5,["RODNEY: Let's battle!"],[m("drowzee",29),m("hypno",33)], { trainerClass: "PSYCHIC_T" }),
-    t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_7",2,3,"DOWN","fat_man","⚔️ JEREMY",["Jeremy: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_jeremy","Pokefanm Jeremy",3,["JEREMY: Let's battle!"],[m("meowth",28),m("meowth",28),m("meowth",28)], { trainerClass: "POKEFANM" }),
+    t("fast_ship_cabins_se_sse_captains_cabin_pokefan_m_7",2,3,"DOWN","fat_man","⚔️ JEREMY",["Jeremy: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_jeremy","Pokefanm Jeremy",3,["JEREMY: Let's battle!"],[m("meowth",28,undefined,"berry"),m("meowth",28,undefined,"berry"),m("meowth",28,undefined,"berry")], { trainerClass: "POKEFANM" }),
     t("fast_ship_cabins_se_sse_captains_cabin_super_nerd_8",1,15,"DOWN","fat_man","⚔️ SHAWN",["Shawn: That was a great battle!"],"fast_ship_cabins_se_sse_captains_cabin_shawn","Super Nerd Shawn",2,["SHAWN: Let's battle!"],[m("magnemite",31),m("muk",33),m("magnemite",31)], { trainerClass: "SUPER_NERD" }),
   ],
   "fast_ship_b1f": [
@@ -228,7 +233,7 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
   ],
   "route_10_south": [
     t("route_10_south_pokefan_m_0",17,3,"LEFT","fat_man","⚔️ JIM",["Jim: That was a great battle!"],"route_10_south_jim","Hiker Jim",3,["JIM: Let's battle!"],[m("machamp",35)], { trainerClass: "HIKER" }),
-    t("route_10_south_pokefan_m_1",8,10,"DOWN","fat_man","⚔️ ROBERT",["Robert: That was a great battle!"],"route_10_south_robert","Pokefanm Robert",3,["ROBERT: Let's battle!"],[m("quagsire",33)], { trainerClass: "POKEFANM" }),
+    t("route_10_south_pokefan_m_1",8,10,"DOWN","fat_man","⚔️ ROBERT",["Robert: That was a great battle!"],"route_10_south_robert","Pokefanm Robert",3,["ROBERT: Let's battle!"],[m("quagsire",33,undefined,"berry")], { trainerClass: "POKEFANM" }),
   ],
   "route_10_poke_center": [
     n("route_10_poke_center_nurse_0",3,1,"DOWN","nurse",D11,[D12,D13], {"action":"HEAL_AND_SAVE","counter":true}),

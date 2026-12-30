@@ -80,14 +80,14 @@ export const WEST_AND_NORTH_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]>
   "route_13": [
     n(undefined,42,6,"DOWN","boy","⚔️ PERRY",undefined, {"trainerName":"Bird Keeper Perry","trainerClass":"BIRD_KEEPER","vision":2,"team":[{"speciesId":"farfetchd","level":34}]}),
     n(undefined,43,6,"DOWN","boy","⚔️ BRET",undefined, {"trainerName":"Bird Keeper Bret","trainerClass":"BIRD_KEEPER","vision":2,"team":[{"speciesId":"pidgeotto","level":32},{"speciesId":"fearow","level":32}]}),
-    n(undefined,32,8,"LEFT","fat_man","⚔️ JOSHUA",undefined, {"trainerName":"Pokefanm Joshua","trainerClass":"POKEFANM","vision":3,"team":[{"speciesId":"pikachu","level":23},{"speciesId":"pikachu","level":23},{"speciesId":"pikachu","level":23},{"speciesId":"pikachu","level":23},{"speciesId":"pikachu","level":23},{"speciesId":"pikachu","level":23}]}),
+    n(undefined,32,8,"LEFT","fat_man","⚔️ JOSHUA",undefined, {"trainerName":"Pokefanm Joshua","trainerClass":"POKEFANM","vision":3,"team":[{"speciesId":"pikachu","level":23,"heldItem":"berry"},{"speciesId":"pikachu","level":23,"heldItem":"berry"},{"speciesId":"pikachu","level":23,"heldItem":"berry"},{"speciesId":"pikachu","level":23,"heldItem":"berry"},{"speciesId":"pikachu","level":23,"heldItem":"berry"},{"speciesId":"pikachu","level":23,"heldItem":"berry"}]}),
     n(undefined,14,10,"LEFT","fat_man","⚔️ KENNY",undefined, {"trainerName":"Hiker Kenny","trainerClass":"HIKER","vision":4,"team":[{"speciesId":"sandslash","level":27},{"speciesId":"graveler","level":29},{"speciesId":"golem","level":31},{"speciesId":"graveler","level":29}]}),
-    n(undefined,25,6,"RIGHT","fat_man","⚔️ ALEX",undefined, {"trainerName":"Pokefanm Alex","trainerClass":"POKEFANM","vision":4,"team":[{"speciesId":"nidoking","level":29},{"speciesId":"slowking","level":29},{"speciesId":"seaking","level":29}]}),
+    n(undefined,25,6,"RIGHT","fat_man","⚔️ ALEX",undefined, {"trainerName":"Pokefanm Alex","trainerClass":"POKEFANM","vision":4,"team":[{"speciesId":"nidoking","level":29,"heldItem":"berry"},{"speciesId":"slowking","level":29,"heldItem":"berry"},{"speciesId":"seaking","level":29,"heldItem":"berry"}]}),
   ],
   "route_14": [
-    n(undefined,11,15,"RIGHT","fat_man","⚔️ CARTER",undefined, {"trainerName":"Pokefanm Carter","trainerClass":"POKEFANM","vision":3,"team":[{"speciesId":"bulbasaur","level":29},{"speciesId":"charmander","level":29},{"speciesId":"squirtle","level":29}]}),
+    n(undefined,11,15,"RIGHT","fat_man","⚔️ CARTER",undefined, {"trainerName":"Pokefanm Carter","trainerClass":"POKEFANM","vision":3,"team":[{"speciesId":"bulbasaur","level":29,"heldItem":"berry"},{"speciesId":"charmander","level":29,"heldItem":"berry"},{"speciesId":"squirtle","level":29,"heldItem":"berry"}]}),
     n(undefined,11,27,"DOWN","boy","⚔️ ROY",undefined, {"trainerName":"Bird Keeper Roy","trainerClass":"BIRD_KEEPER","vision":3,"team":[{"speciesId":"fearow","level":29},{"speciesId":"fearow","level":35}]}),
-    n(undefined,6,11,"DOWN","fat_man","⚔️ TREVOR",undefined, {"trainerName":"Pokefanm Trevor","trainerClass":"POKEFANM","vision":3,"team":[{"speciesId":"psyduck","level":33}]}),
+    n(undefined,6,11,"DOWN","fat_man","⚔️ TREVOR",undefined, {"trainerName":"Pokefanm Trevor","trainerClass":"POKEFANM","vision":3,"team":[{"speciesId":"psyduck","level":33,"heldItem":"berry"}]}),
     n(undefined,7,5,"LEFT","teacher",undefined,undefined),
   ],
   "route_15": [

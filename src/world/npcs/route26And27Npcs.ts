@@ -42,9 +42,9 @@ export function createRoute26And27Npcs(): Record<string, GridEntity[]> {
         trainerName: 'Cooltrainer Brian',
         visionRange: 4,
         challengePages: ['BRIAN: Only elite trainers make it past Tohjo Falls!'],
-        trainerPokemon: { speciesId: 'sandslash', level: 35, moves: ['slash', 'poisonsting', 'sandattack', 'swift'] },
+        trainerPokemon: { speciesId: 'sandslash', level: 35, moves: ['sandattack', 'poisonsting', 'slash', 'swift'] },
         trainerTeam: [
-          { speciesId: 'sandslash', level: 35, moves: ['slash', 'poisonsting', 'sandattack', 'swift'] },
+          { speciesId: 'sandslash', level: 35, moves: ['sandattack', 'poisonsting', 'slash', 'swift'] },
         ],
       }),
       makeNpc('cooltrainer_f_reena', 72, 10, 'UP', 'cooltrainer_f', '🌺 COOLTRAINER♀ REENA', [
