@@ -1,5 +1,19 @@
 # Open items (noticed, not yet queued)
 
+## World, Maps, NPCs & Puzzles MISSING audit (first half, 13 rows), 2026-12-30
+- **Re-checked first 13 `MISSING` rows in `docs/open-items-triage.md`:**
+  - **Already fixed (1 full + 1 partial):** `vermilion_port` gangway sailor `(7,17)` (`src/world/interactions/PortBoardingInteractions.ts`, `tests/world/portBoardingScenes.test.ts`); Victory Road rival `(18,13)` (`src/world/npcs/mahoganyToIndigoNpcs.ts:262`).
+  - **Fixed (2):**
+    - Burned Tower 1F Eusine entry cutscene (`maps__BurnedTower1F.asm:37-47, 152-158, 226-248`): added `src/world/BurnedTowerEusineCutscene.ts`, wired into `OverworldWarpAndMapTransitionController.runMapEntryScripts`, `StoryCutscenes`, `worldContext.d.ts`, and `main.ts` (`DOWN, LEFT, LEFT, LEFT, DOWN` from `(12,12)` to `(9,14)` with `!` emote and canonical intro text).
+    - Indigo Plateau PokéCenter 1F Mon/Wed Rival (`maps__IndigoPlateauPokecenter1F.asm:44-137, 172-194, 211-269, 297-315`): added `indigo_plateau` stage (`RIVAL2 (4/5/6)` from `data__trainers__parties.asm:2226-2252`) in `src/battle/RivalTeams.ts` and `src/world/IndigoPlateauRivalCutscene.ts`, wired into `OverworldTickerCoordinator` coord events `(16,4)`/`(17,4)`, `StoryCutscenes`, `worldContext.d.ts`, and `main.ts`.
+    - Added `tests/world/burnedTowerEusineAndIndigoRival.test.ts` (12 tests, 18 ms).
+  - **Left open:**
+    - Cianwood City Eusine 4-step approach & depart (`CianwoodCity.asm:168-179`): blocked by contradicting existing test `tests/world/suicuneAndBeastsCutscenes.test.ts:64` (`expectedScheduledDelays: [600, 400, 500]`).
+    - `copycats_house_2f` dolls at `(6,1)` / `(7,1)` (`collisionGrid === 1`): blocked by `tests/NpcPathAndSpriteAudit.test.ts:377` solid-wall check (`(2,1)` is walkable and already placed).
+    - `union_cave_b2f (11,31)`: explicitly allowlisted in `tests/world/battleTowerOutsideArt.test.ts:50` for the Friday Lapras.
+    - Magikarp length filtering in `LoadEnemyMon` (`engine__battle__core.asm:6161-6217`): original has documented unit-conversion bugs (making Lake of Rage Magikarp shorter instead of longer); Fishing Guru measuring already exists in `src/world/magikarpLength.ts`.
+    - Dance Theater stage edge hop tiles, Azalea/Cherrygrove off-screen `big_step` approaches, and the 4 umbrella/test-contradiction rows remain open.
+
 ## Battle, Moves & Mechanics MISSING audit & fixes, 2026-12-29
 - **Re-checked all 15 MISSING rows in `docs/open-items-triage.md`:** 10 were already fixed/matching original (`trainerClass:` now 331 refs, `ppSpent: true` removed, Heavy Ball weight table, Goldenrod haircut tiers, `LevelUpHappinessMod` called once per EXP award before `.level_loop` per `engine__battle__core.asm:7292`, all 251/251 gender ratios match `.pokecrystal-ref/data/pokemon/base_stats/*.asm`, `npcTradeFlow.ts` checks `DRAGONAIR♀`, `applyBattleItemEffect` clears `toxicCount`/`nightmare`, `restoreBackupsIfBattleFinished()` preserves Transform/Mimic/Conversion across trainer faints, `StorageManager.withdrawPokemon` calls `recalculateMonStats`).
 - **Fixed (2):**
@@ -726,7 +740,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - (Note, not an open item.) Chuck, the Mahogany Gym, the Underground merchants and Raikou were moved in pass 4 (2026-12-24).
 - [ ] **Remaining Johto items left open:**
   - `goldenrod_game_corner`: 30 machine `bg_event`s are not in the map file (the 18 slot machines and 12 card tables work from code).
-  - 5 Pokémon NPCs whose `NpcSpriteType` is not yet in `GridPhysics.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini, `dance_theater (6,8)` Rhydon, `radio_tower_2f (12,1)` Jigglypuff, `radio_tower_4f (12,7)` Meowth, `violet_nickname_speech_house (5,2)` Pidgey (`STRAWBERRY`).
+  - [x] (Verified 2026-12-30) All 5 Pokémon NPCs are placed in `src/world/npcs/originalFifthPassJohtoNpcs.ts`: `blackthorn_dragon_speech_house (5,5)` Dratini (`dragon_speech_dratini`), `dance_theater (6,8)` Rhydon (`dance_theater_rhydon`), `radio_tower_2f (12,1)` Jigglypuff (`radio_2f_jigglypuff`), `radio_tower_4f (12,7)` Meowth (`radio_4f_meowth`), `violet_nickname_speech_house (5,2)` Pidgey (`nickname_house_pidgey`).
   - `fast_ship_cabins_se_sse_captains_cabin (4,25)` trash can has no adjacent walkable tile in the current cabin collision grid.
   - `mr_pokemons_house (6,5)` Prof. Oak and `whirl_island_lugia_chamber (9,5)` Lugia target non-walkable tiles (`col=1` and water `col=3`).
   - Story-flagged / conditional Johto NPCs (Radio Tower takeover, Slowpoke well/town flags, Tin Tower Wise Trio, Bug-Catching Contestants, Ruins of Alph tourists, Goldenrod civilians/sale toggle, Strength boulders) remain in the baseline.
@@ -1093,7 +1107,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
   - `tests/world/mapEntityInvariants.test.ts:28-41`: replaced removed `goldenrod_underground_warehouse -> goldenrod_dept_store_1f` with `goldenrod_dept_store_b1f -> goldenrod_dept_store_elevator` in `ONE_WAY_WARPS`.
 - [ ] **Missing systems noted in original `.asm` scripts:**
   - `goldenrod_dept_store_b1f`: no `machop.png` or `machoke.png` character sprite exists in `public/assets/sprites/characters/`, so `dept_b1f_machop` reuses `black_belt` (same convention as `vermilion_city_machop`).
-  - House `bg_event`s (`Radio2Script`, `DifficultBookshelfScript`, `MagazineBookshelfScript`) are not implemented as interactive radio/bookshelf overlays yet.
+  - [x] (Verified 2026-12-30) House `bg_event`s `Radio1Script`/`Radio2Script` are implemented in `src/world/radio/radioEffects.ts` & `src/world/interactions/FieldObstacleDispatcher.ts:624` (`tests/world/radioEffects.test.ts`), and `goldenrod_happiness_rater`/`goldenrod_name_rater`/`goldenrod_pp_speech_house` already contain canonical `DifficultBookshelfText`/`MagazineBookshelfText` strings from `.pokecrystal-ref/data/text/std_text.asm`.
 - [ ] Live browser visual verification of all 5 new maps, walking through their doors, and talking to the Happiness Rater has not been performed yet.
 
 ## Missing Kanto houses, 2026-12-23

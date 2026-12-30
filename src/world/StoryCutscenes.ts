@@ -23,6 +23,8 @@ import { GUIDE_GENT_TOUR_LEGS, makeNpc, createNpcsByMap } from './npcData';
 import { OverworldTrainerSightAndTourController } from './OverworldTrainerSightAndTourController';
 import { SuicuneAndBeastsCutscenes } from './SuicuneAndBeastsCutscenes';
 import { triggerMountMoonRival } from './MountMoonCutscenes';
+import { triggerBurnedTowerEusineIntro } from './BurnedTowerEusineCutscene';
+import { triggerIndigoPlateauRival } from './IndigoPlateauRivalCutscene';
 import { eventBus } from '../core/EventBus';
 
 /** Optional timer scheduler injected by tests to replace default `setTimeout`. */
@@ -691,6 +693,16 @@ export class StoryCutscenes {
   /** Mt. Moon rival battle, started by the warp into `mount_moon`. */
   public static triggerMountMoonRival(ctx: StoryCutsceneContext): void {
     void triggerMountMoonRival(ctx);
+  }
+
+  /** Burned Tower 1F Eusine intro (`BurnedTower1FMeetEusineScript`), started on entering `burned_tower_1f`. */
+  public static triggerBurnedTowerEusineIntro(ctx: StoryCutsceneContext): void {
+    void triggerBurnedTowerEusineIntro(ctx);
+  }
+
+  /** Indigo Plateau PokéCenter 1F Mon/Wed rival battle (`PlateauRivalBattle1` / `PlateauRivalBattle2`). */
+  public static triggerIndigoPlateauRival(ctx: StoryCutsceneContext, coordX: number, now?: Date): void {
+    void triggerIndigoPlateauRival(ctx, coordX, now);
   }
 
   /**

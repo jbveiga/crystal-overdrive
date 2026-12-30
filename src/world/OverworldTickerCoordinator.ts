@@ -24,6 +24,7 @@ import { handleEliteFourStep } from './interactions/EliteFourAndChampionInteract
 import { handleRoute29TutorialStep } from './interactions/Route29TutorialInteractions';
 import { handleElmsAidePotionStep } from './interactions/ElmsLabAideInteractions';
 import { handlePortWalkUpToShipStep } from './interactions/PortBoardingInteractions';
+import { canTriggerIndigoPlateauRival } from './IndigoPlateauRivalCutscene';
 import { handleTrainerHouseStep } from './interactions/TrainerHouseInteractions';
 import type { OverworldTickerContext } from '../types/gameContext';
 import { OverworldItemfinderAndNpcStepper } from './OverworldItemfinderAndNpcStepper';
@@ -104,7 +105,7 @@ export class OverworldTickerCoordinator {
       getGameState, isCutsceneLocked, player, mapManager, gameClock, overworldRenderer, overworldHUD,
       getActiveMapNpcs, populateWorldNpcs, handleMapTransition, executeWarpTransition, runTrainerSightSequence,
       triggerSlowpokeWellGruntIntercept, triggerBeastsAwakeningCutscene, triggerBurnedTowerRivalBattle,
-      triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation,
+      triggerCherrygroveRivalAmbush, triggerAzaleaRivalAmbush, triggerOlivineRivalConfrontation, triggerIndigoPlateauRival,
       triggerCianwoodSuicuneAndEusine, triggerRoute42Suicune, triggerRoute36Suicune, triggerVermilionPortSuicune, saveCurrentGame, triggerWildEncounter,
       addPlayTimeDelta, overworldItemManager, storyFlags, itemfinderHUD, dayCareManager, playerParty,
       seenSpecies, defeatedTrainers, roamingManager, inventory, bugContestManager,
@@ -280,6 +281,19 @@ export class OverworldTickerCoordinator {
             triggerOlivineRivalConfrontation
           ) {
             triggerOlivineRivalConfrontation();
+            return;
+          }
+
+          // Indigo Plateau PokéCenter 1F Mon/Wed Rival Battle (coord_event 16,4 / 17,4)
+          if (
+            currentMap?.id === 'indigo_plateau_poke_center' &&
+            coord.y === 4 &&
+            (coord.x === 16 || coord.x === 17) &&
+            canTriggerIndigoPlateauRival(storyFlags) &&
+            triggerIndigoPlateauRival
+          ) {
+            player.isMoving = false; player.progress = 0;
+            triggerIndigoPlateauRival(coord.x);
             return;
           }
 

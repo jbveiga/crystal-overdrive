@@ -63,7 +63,7 @@ export interface OverworldTransitionContext {
   roamingManager: RoamingManager; eventBus: Pick<EventBus, 'emit'>;
   getLastVisitedPokecenter: () => { mapId: string; x: number; y: number };
   setLastVisitedPokecenter: (loc: { mapId: string; x: number; y: number }) => void;
-  triggerAzaleaRivalAmbush: () => void; triggerMountMoonRival?: () => void; triggerCanvasEarthquake?: () => void; adjacentMapPrefetcher?: AdjacentMapPrefetcher;
+  triggerAzaleaRivalAmbush: () => void; triggerMountMoonRival?: () => void; triggerBurnedTowerEusineIntro?: () => void; triggerCanvasEarthquake?: () => void; adjacentMapPrefetcher?: AdjacentMapPrefetcher;
   overworldItemManager: OverworldItemManager; detectChosenStarterSpecies: () => 'cyndaquil' | 'totodile' | 'chikorita' | undefined;
 }
 
@@ -100,7 +100,7 @@ export interface OverworldTickerContext {
   triggerBeastsAwakeningCutscene: () => void; triggerBurnedTowerRivalBattle: () => void; triggerCherrygroveRivalAmbush: () => void; triggerAzaleaRivalAmbush: () => void;
   saveCurrentGame: () => void | Promise<void>; triggerWildEncounter: (encounter: any, options?: any) => Promise<void>;
   respawnAtLastPokecenter?: () => Promise<void>; addPlayTimeDelta: (dtSec: number) => void; isSurfEnabled: () => boolean; openDeptElevatorModal?: (currentMapId: string, onSelectFloor: (targetMapId: string) => void) => void;
-  triggerOlivineRivalConfrontation?: () => void; triggerCianwoodSuicuneAndEusine?: () => void; triggerRoute42Suicune?: () => void; triggerRoute36Suicune?: () => void; triggerVermilionPortSuicune?: () => void; triggerBattle?: (opponentPokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>; inventory?: BagInventory;
+  triggerOlivineRivalConfrontation?: () => void; triggerIndigoPlateauRival?: (coordX: number) => void; triggerCianwoodSuicuneAndEusine?: () => void; triggerRoute42Suicune?: () => void; triggerRoute36Suicune?: () => void; triggerVermilionPortSuicune?: () => void; triggerBattle?: (opponentPokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>; inventory?: BagInventory;
   buildTrainerTeamInstances?: (entity: GridEntity) => PokemonInstance[]; npcsByMap?: Record<string, GridEntity[]>; setCutsceneLocked?: (locked: boolean) => void;
   playerParty?: PokemonInstance[]; defeatedTrainers?: Set<string>; rivalName?: string; playerName?: string;
   bugContestManager?: BugContestManager; onBugContestClock?: () => void; onBugContestOver?: (reason: 'time' | 'balls') => void;
