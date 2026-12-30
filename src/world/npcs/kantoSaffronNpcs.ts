@@ -294,11 +294,13 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
         ],
         { action: 'COPYCAT_EVENT' }
       ),
-      makeNpc('copycats_doduo', 6, 4,'LEFT', 'bird', '🐦 DODUO', [
-        'DODUO: Giga giga!',
+      makeNpc('copycats_doduo', 6, 4, 'LEFT', 'bird', '🧸 DOLL', [
+        'This is a rare\nPOKéMON! Huh?',
+        "It's only a doll…",
       ]),
-      makeNpc('copycats_doll', 1, 4, 'DOWN', 'fairy', '🧸 CLEFAIRY DOLL', [
-        "It's a rare and cuddly CLEFAIRY DOLL!",
+      makeNpc('copycats_doll', 1, 4, 'DOWN', 'fairy', '🧸 DOLL', [
+        'This is a rare\nPOKéMON! Huh?',
+        "It's only a doll…",
       ]),
       // CopycatsHouse2FDoll (SPRITE_MONSTER).
       makeNpc(

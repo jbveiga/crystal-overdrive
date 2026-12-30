@@ -328,12 +328,15 @@ export class DeptStoreElevatorUI {
       border-bottom: 2px solid #2A3A5E;
       padding-bottom: 12px;
     `;
+    const storeTitle = this.callbacks?.currentMapId.includes('celadon')
+      ? 'CELADON DEPT. STORE — ELEVATOR DIRECTORY'
+      : 'GOLDENROD DEPT. STORE — ELEVATOR DIRECTORY';
     header.innerHTML = `
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 18px;">🛗</span>
         <div>
           <div id="dept-store-elevator-title" style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFD028;">
-            GOLDENROD DEPT. STORE — ELEVATOR DIRECTORY
+            ${storeTitle}
           </div>
           <div style="font-size: 11px; color: #8A9DBF;">
             SELECT A FLOOR

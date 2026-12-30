@@ -123,8 +123,17 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     t("route_44_cooltrainer_f_6",31,14,"LEFT","girl","⚔️ CYBIL",["Cybil: That was a great battle!"],"route_44_cybil","Cooltrainerf Cybil",5,["CYBIL: Let's battle!"],[m("butterfree",25,["confusion","sleeppowder","whirlwind","gust"]),m("bellossom",25,["absorb","stunspore","acid","solarbeam"])], { trainerClass: "COOLTRAINERF" }),
   ],
   "blackthorn_city": [
-    n("blackthorn_city_super_nerd_0",18,12,"DOWN","fat_man","SUPER NERD",[D6]),
-    n("blackthorn_city_super_nerd_1",19,12,"DOWN","fat_man","SUPER NERD",[D2]),
+    n("blackthorn_city_super_nerd_0",18,12,"DOWN","fat_man","SUPER NERD",[
+      "I am sorry.",
+      "CLAIR, our GYM\nLEADER, entered",
+      "the DRAGON'S DEN\nbehind the GYM.",
+      "I have no idea\nwhen our LEADER\nwill return.",
+    ]),
+    n("blackthorn_city_super_nerd_1",19,12,"DOWN","fat_man","SUPER NERD",[
+      "CLAIR, our GYM\nLEADER, is waiting\nfor you.",
+      "However, it would\nbe impossible for",
+      "a run-of-the-mill\ntrainer to win.",
+    ]),
     n("blackthorn_city_gramps_2",20,2,"DOWN","fat_man","GRAMPS",[D6]),
     n("blackthorn_city_gramps_3",21,2,"LEFT","fat_man","GRAMPS",[D2]),
     n("blackthorn_city_black_belt_4",24,31,"LEFT","fat_man","BLACK BELT",[D5]),
