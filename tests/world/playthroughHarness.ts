@@ -195,15 +195,12 @@ export function createHarness() {
   };
 
   const addOverworldItemToInventory = (itemId: string) => {
-    const lower = itemId.toLowerCase();
-    if (lower.startsWith('tm') || lower.startsWith('hm')) {
-      if (!inventory.tms) inventory.tms = [];
-      const upper = itemId.toUpperCase();
-      if (!inventory.tms.includes(upper)) inventory.tms.push(upper);
-      return;
-    }
-    if (!inventory.items) inventory.items = {};
-    inventory.items[itemId] = (inventory.items[itemId] || 0) + 1;
+    OverworldTrainerSightAndTourController.addOverworldItemToInventory(
+      itemId,
+      inventory,
+      storyFlags,
+      missionManager
+    );
   };
 
   const healPlayerParty = () => {

@@ -1,5 +1,20 @@
 # Open items (noticed, not yet queued)
 
+## QA, Hygiene, Saves & Verification MISSING audit, 2026-12-30
+- **Re-checked all 16 `MISSING` rows in `docs/open-items-triage.md`:**
+  - **Already fixed / matches original (2):**
+    - S.S. Aqua arrivals (`VermilionPortLeaveShipScript` / `OlivinePortLeaveShipScript`): already implemented in `src/world/interactions/FastShipAndVermilionInteractions.ts:466` (`runPortLeaveShipScript`) and `OverworldWarpAndMapTransitionController.ts:544` (lands at `(7,17)`/`(7,23)` and walks 1 step UP to `(7,16)`/`(7,22)`).
+    - `dark_cave_blackthorn_entrance` reachability from `(3,25)`: verified against `scripts/pokecrystal_raw/maps__DarkCaveBlackthornEntrance.blk` + `data__tilesets__cave_collision.asm` — exactly **26 land tiles** are reachable on foot in the original (does not reach `(23,3)`, `(7,22)`, or `(21,24)`).
+  - **Fixed (2 + new parity suite `tests/world/portLeaveShipAndLayoutAudit.test.ts`, 8 tests):**
+    - Copied missing `.blk` files from `.pokecrystal-ref/maps/` to `scripts/pokecrystal_raw/maps__GoldenrodUndergroundWarehouse.blk` (90 bytes, 10×9 blocks = 20×18 tiles) and `scripts/pokecrystal_raw/maps__PlayersHouse2F.blk` (12 bytes, 4×3 blocks = 8×6 tiles); verified both JSON dimensions match `constants__map_constants.asm`.
+    - Fixed `tests/world/playthroughHarness.ts` `addOverworldItemToInventory` to delegate directly to `OverworldTrainerSightAndTourController.addOverworldItemToInventory` (previously wrote `HM_WATERFALL` instead of `HM07` and skipped canonical pockets/progression flags).
+    - Added `tests/world/portLeaveShipAndLayoutAudit.test.ts` covering both ports' `runPortLeaveShipScript`, both newly vendored `.blk` layouts, `dark_cave_blackthorn_entrance` 26-tile reachability, and `playthroughHarness.ts` item filing.
+  - **Left open (non-original, pinned by existing tests, or larger/live-browser audits):**
+    - Town map wild species (`mareep`, `flaaffy`, `girafarig`, `vulpix`, `mankey`, `pinsir`, `scyther`): verified `.pokecrystal-ref/data/wild/` — the first 5 do **not** exist in any wild table in original Pokémon Crystal; only `scyther`/`pinsir` exist in `bug_contest_mons.asm` (cannot add to `townMapData.ts` without updating `tests/world/townMapWildSpecies.test.ts`).
+    - Unlisted static/gift species in `wildSpecies` (`celebi`, `suicune`/`ho-oh`, Odd Egg, Kenya `spearow`): blocked by `tests/world/townMapWildSpecies.test.ts:157,172` and `tests/world/tinTowerWildEncounters.test.ts:190`.
+    - `goldenrod_dept_store_elevator` size (`6×6` tiles / 3×3 blocks vs `2×2` in `constants__map_constants.asm`): resizing left out to avoid breaking existing elevator warp coordinates `(1,5)`/`(2,5)`.
+    - Remaining rows (umbrella specials/families, mobile/ticker/algorithm audit, `playthroughClairToRed.test.ts` teleports/Trash-can/Saffron/S.S. Aqua schedule, remaining WALL warps, 13 unmatched/alias-only trainer entries, outdoor tile pixel parity, live IndexedDB corrupt-save browser check) remain open.
+
 ## Items, Marts, Gifts & Prizes + Battle, Moves & Mechanics MISSING audit, 2026-12-30
 - **Re-checked all 7 `MISSING` rows in `Items, Marts, Gifts & Prizes` and all 3 `MISSING` rows in `Battle, Moves & Mechanics`:**
   - **Already fixed / matches original (2):**
