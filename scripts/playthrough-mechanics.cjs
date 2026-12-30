@@ -434,6 +434,44 @@ async function runBugContestStage(ctx) {
       8000,
       150
     );
+
+    // Check and screenshot the Contest HUD at 360px and 448px widths (non-overlap with top-right controls)
+    for (const width of [360, 448]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.waitForTimeout(250);
+      const layout = await page.evaluate((vw) => {
+        const widget = document.getElementById('bug-contest-hud-widget');
+        if (!widget || getComputedStyle(widget).display === 'none') {
+          return { ok: false, reason: '#bug-contest-hud-widget not visible' };
+        }
+        const wr = widget.getBoundingClientRect();
+        const fits = wr.left >= -1 && wr.right <= vw + 1 && wr.top >= 0;
+        const blockers = [];
+        for (const id of ['overworld-menu-btn', 'overworld-speed-btn', 'overworld-mission-btn', 'bug-report-btn', 'btn-bug-report']) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const st = getComputedStyle(el);
+          if (st.display === 'none' || st.visibility === 'hidden') continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          const overlaps = wr.left < r.right - 0.5 && wr.right > r.left + 0.5 && wr.top < r.bottom - 0.5 && wr.bottom > r.top + 0.5;
+          if (overlaps) blockers.push({ id, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
+        }
+        return {
+          ok: fits && blockers.length === 0,
+          fits,
+          blockers,
+          widgetRect: { left: wr.left, top: wr.top, right: wr.right, bottom: wr.bottom, width: wr.width, height: wr.height },
+        };
+      }, width);
+      await shot(`m3-contest-hud-${width}.png`);
+      console.log(`MECHANICS: contest HUD @ ${width}px -> ${JSON.stringify(layout)}`);
+      if (!layout.ok) {
+        throw new Error(`Contest HUD layout issue at ${width}px: ${JSON.stringify(layout)}`);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(200);
     await shot('m3-contest-start.png');
 
     // 2. Walk north into National Park
@@ -555,16 +593,27 @@ async function runBugContestStage(ctx) {
       await page.waitForTimeout(80);
     }
 
-    // Dismiss any remaining contest announcement / judge dialogue
-    for (let i = 0; i < 30; i++) {
+    // Dismiss any remaining contest announcement / judge dialogue and capture the REAL judge results
+    let resultsShotTaken = false;
+    for (let i = 0; i < 40; i++) {
       const s = await readDebug(page);
       const dlg = await readDialogueText(page);
+      const evoVisible = await page.evaluate(() => {
+        const el = document.getElementById('evolution-scene-modal');
+        return !!el && getComputedStyle(el).display !== 'none';
+      });
+      if (evoVisible) {
+        throw new Error('Unexpected evolution modal appeared during Bug-Catching Contest results');
+      }
       if (s?.mapId === 'route_36_national_park_gate' && s?.storyFlags?.includes('EVENT_BUG_CATCHING_CONTEST_COMPLETED') && !dlg) {
         break;
       }
       if (dlg) {
-        if (/CONTEST RESULTS|out of PARK BALLS/i.test(dlg)) {
+        if (/CONTEST RESULTS/i.test(dlg) && !resultsShotTaken) {
+          await page.waitForTimeout(200);
           await shot('m3-contest-results.png');
+          resultsShotTaken = true;
+          console.log(`MECHANICS: contest judge results captured: "${dlg}"`);
         }
         await page.keyboard.press('Enter');
         await page.waitForTimeout(300);
@@ -574,20 +623,170 @@ async function runBugContestStage(ctx) {
     }
 
     const endDbg = await readDebug(page);
-    console.log(`MECHANICS: bug contest threw ${ballsThrown} Park Balls; end map=${endDbg?.mapId}; completed=${endDbg?.storyFlags?.includes('EVENT_BUG_CATCHING_CONTEST_COMPLETED')}`);
+    console.log(`MECHANICS: bug contest threw ${ballsThrown} Park Balls; end map=${endDbg?.mapId}; completed=${endDbg?.storyFlags?.includes('EVENT_BUG_CATCHING_CONTEST_COMPLETED')}; resultsShot=${resultsShotTaken}`);
     if (!endDbg?.storyFlags?.includes('EVENT_BUG_CATCHING_CONTEST_COMPLETED')) {
       throw new Error(`Bug-Catching Contest did not finish (ballsThrown=${ballsThrown}, map=${endDbg?.mapId})`);
     }
-    if (!fs.existsSync(path.join(path.dirname(path.join(ctx.outDir || 'test-results/mechanics', 'x')), 'm3-contest-results.png'))) {
-      await shot('m3-contest-results.png');
+    if (!resultsShotTaken) {
+      throw new Error('Did not observe judge "CONTEST RESULTS" dialogue screen during contest end');
     }
   }, log, 120_000);
 }
 
+async function runMahoganyMartDoorStage(ctx) {
+  const { page, stage, walkTo, waitFor, readDebug, shot, log } = ctx;
+  await stage('mechanics-mahogany-mart: enter Mart door with no blocker', async () => {
+    await loadPatchedSave(ctx, (save) => {
+      save.player.mapId = 'mahogany_town';
+      save.player.x = 9;
+      save.player.y = 2;
+      save.player.direction = 'DOWN';
+      save.storyFlags = (save.storyFlags || []).filter(
+        (f) =>
+          f !== 'rocket_base_generator_cleared' &&
+          f !== 'EVENT_CLEARED_ROCKET_HIDEOUT' &&
+          f !== 'red_gyarados_subdued' &&
+          f !== 'radio_tower_liberated'
+      );
+    });
+
+    const before = await readDebug(page);
+    const doorBlocker = (before?.npcs || []).find((n) => n.x === 11 && n.y === 8);
+    if (doorBlocker) {
+      throw new Error(`Unexpected blocker NPC on mahogany_town (11,8): ${doorBlocker.id}`);
+    }
+    if ((before?.npcs || []).some((n) => n.id === 'mahogany_town_rocket_1')) {
+      throw new Error('Non-original mahogany_town_rocket_1 is still present');
+    }
+
+    await walkTo('mahogany_town', (x, y) => x === 11 && y === 9, {
+      maxSteps: 60,
+      label: 'tile 2 steps south of Mahogany Mart door (11,9)',
+    });
+    await faceDirection(ctx, 'UP');
+    await shot('m4-mahogany-town-door.png');
+
+    await walkTo('mahogany_town', (x, y) => x === 11 && y === 7, {
+      targetMapId: 'mahogany_mart',
+      exitDir: 'UP',
+      maxSteps: 10,
+      label: 'Mahogany Mart door (11,7)',
+    });
+    await waitFor(async () => (await readDebug(page))?.mapId === 'mahogany_mart', 'mahogany_mart', 10000, 200);
+    const inside = await readDebug(page);
+    if ((inside?.npcs || []).some((n) => n.id === 'mahogany_mart_rocket')) {
+      throw new Error('Non-original mahogany_mart_rocket is still present inside Mart');
+    }
+    await page.waitForTimeout(300);
+    await shot('m4-mahogany-mart-inside.png');
+    console.log(`MECHANICS: entered mahogany_mart cleanly with no blocker; inside NPCs=${(inside?.npcs || []).map((n) => n.id).join(',')}`);
+  }, log, 60_000);
+}
+
+const LAKE_OF_RAGE_CUT_TREES = [
+  { x: 23, y: 4, standX: 23, standY: 5, face: 'UP', key: 'ArrowUp' },
+  { x: 18, y: 9, standX: 18, standY: 10, face: 'UP', key: 'ArrowUp' },
+  { x: 11, y: 12, standX: 11, standY: 11, face: 'DOWN', key: 'ArrowDown' },
+  { x: 5, y: 14, standX: 5, standY: 15, face: 'UP', key: 'ArrowUp' },
+  { x: 6, y: 21, standX: 6, standY: 20, face: 'DOWN', key: 'ArrowDown' },
+];
+
+async function runLakeOfRageCutTreesStage(ctx) {
+  const { page, stage, walkTo, waitFor, readDebug, clearModalsAndBattles, shot, log } = ctx;
+  await stage('mechanics-lake-cut-trees: cut all 5 original Lake of Rage trees', async () => {
+    await loadPatchedSave(ctx, (save) => {
+      save.player.mapId = 'lake_of_rage';
+      save.player.x = 23;
+      save.player.y = 5;
+      save.player.direction = 'UP';
+      save.options = { ...(save.options || {}), encounterRateMode: 'RELAXED' };
+      const flags = new Set(save.storyFlags || []);
+      flags.add('badge_hive');
+      save.storyFlags = Array.from(flags);
+      save.player.badges = Array.from(new Set([...(save.player.badges || []), 'hive']));
+      const tms = new Set(save.inventory?.tms || []);
+      tms.add('HM01');
+      save.inventory = { ...(save.inventory || {}), tms: Array.from(tms) };
+      if (Array.isArray(save.party) && save.party[0]) {
+        const lead = save.party[0];
+        if (!Array.isArray(lead.moves)) lead.moves = [];
+        if (!lead.moves.some((m) => m.moveId === 'cut')) {
+          lead.moves[lead.moves.length >= 4 ? 3 : lead.moves.length] = {
+            moveId: 'cut',
+            currentPp: 30,
+            maxPp: 30,
+          };
+        }
+        if (lead.stats?.hp) lead.currentHp = lead.stats.hp;
+        lead.status = null;
+      }
+    });
+
+    for (let i = 0; i < LAKE_OF_RAGE_CUT_TREES.length; i++) {
+      const { x: tx, y: ty, standX, standY, face, key } = LAKE_OF_RAGE_CUT_TREES[i];
+      await clearModalsAndBattles(20);
+      await walkTo('lake_of_rage', (x, y) => x === standX && y === standY, {
+        maxSteps: 180,
+        label: `Lake of Rage tree #${i + 1} approach (${standX},${standY})`,
+      });
+      await faceDirection(ctx, face);
+      if (i === 0) await shot('m5-lake-cut-before.png');
+
+      // Interact with the tree
+      await page.keyboard.press('Enter');
+      await waitFor(async () => (await readDialogueText(page)).length > 0, `Cut prompt for tree (${tx},${ty})`, 5000, 100);
+      const promptText = await readDialogueText(page);
+      if (!/CUT down/i.test(promptText)) {
+        throw new Error(`Tree (${tx},${ty}) prompt did not mention CUT down: "${promptText}"`);
+      }
+
+      // Confirm cutting and dismiss "hacked away with CUT" dialogue
+      let sawCutResult = false;
+      for (let step = 0; step < 15; step++) {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(250);
+        const dlg = await readDialogueText(page);
+        if (/hacked away with CUT/i.test(dlg)) sawCutResult = true;
+        if (!dlg && sawCutResult) break;
+      }
+      await clearModalsAndBattles(10);
+      if (!sawCutResult) {
+        throw new Error(`Tree (${tx},${ty}) did not display "hacked away with CUT" after confirmation`);
+      }
+
+      // Walk directly onto/through the cut tree tile to prove it disappeared in real movement
+      await page.keyboard.down(key);
+      await page.waitForTimeout(160);
+      await page.keyboard.up(key);
+      await page.waitForTimeout(200);
+      const after = await readDebug(page);
+      const walkedThrough =
+        face === 'UP' ? after?.x === tx && after?.y <= ty : after?.x === tx && after?.y >= ty;
+      if (!walkedThrough) {
+        throw new Error(`Tree (${tx},${ty}) did not become walkable after Cut (player at ${after?.x},${after?.y})`);
+      }
+      // Update the script's cached map collision grid so BFS can route through cut trees
+      const cachedMap = ctx.loadMap('lake_of_rage');
+      cachedMap.collisionGrid[ty * cachedMap.width + tx] = 0;
+      console.log(`MECHANICS: Lake of Rage Cut tree #${i + 1} (${tx},${ty}) cut and walked through (now at ${after.x},${after.y})`);
+    }
+
+    await shot('m5-lake-cut-after.png');
+  }, log, 120_000);
+}
+
 async function runMechanicsStages(ctx) {
-  await runFishingStage(ctx);
-  await runHeadbuttStage(ctx);
-  await runBugContestStage(ctx);
+  const filter = (process.env.MECHANICS_STAGES || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const wants = (name) => filter.length === 0 || filter.includes(name);
+
+  if (wants('fishing')) await runFishingStage(ctx);
+  if (wants('headbutt')) await runHeadbuttStage(ctx);
+  if (wants('contest')) await runBugContestStage(ctx);
+  if (wants('mahogany')) await runMahoganyMartDoorStage(ctx);
+  if (wants('lake')) await runLakeOfRageCutTreesStage(ctx);
 }
 
 module.exports = { runMechanicsStages };
