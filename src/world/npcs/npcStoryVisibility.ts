@@ -219,6 +219,10 @@ export function isNpcActiveForStoryFlags(
   }
   if (npcId === 'team_rocket_base_b2f_lance') return !storyFlags.has('rocket_base_generator_cleared') && !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT');
   if (npcId === 'team_rocket_base_b2f_ariana') return (
+      // Hidden at game start per InitializeEventsScript (EVENT_TEAM_ROCKET_BASE_B2F_EXECUTIVE,
+      // engine__events__std_scripts.asm:490) and TeamRocketBaseB2F.asm:957; only appears after
+      // the transmitter door is opened (RocketBaseBossFScript, TeamRocketBaseB2F.asm:46-119).
+      storyFlags.has('EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER') &&
       !storyFlags.has('EVENT_BEAT_ROCKET_EXECUTIVEF_2') &&
       !storyFlags.has('rocket_base_generator_cleared') &&
       !storyFlags.has('EVENT_CLEARED_ROCKET_HIDEOUT')

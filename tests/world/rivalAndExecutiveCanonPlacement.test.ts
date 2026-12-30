@@ -187,7 +187,7 @@ describe('Rival Silver, Executive Ariana, and Executive Archer canonical placeme
   });
 
   it('moved Team Rocket Base B2F Ariana at (20, 16) fights and clears the corridor on defeat', () => {
-    const flags = new Set<string>();
+    const flags = new Set<string>(['EVENT_OPENED_DOOR_TO_ROCKET_HIDEOUT_TRANSMITTER']);
     const ariana = npcsByMap.team_rocket_base_b2f.find((n) => n.id === 'team_rocket_base_b2f_ariana')!;
     expect([ariana.x, ariana.y, ariana.direction]).toEqual([20, 16, 'UP']);
     expect(isNpcActiveForStoryFlags(ariana.id, flags)).toBe(true);
