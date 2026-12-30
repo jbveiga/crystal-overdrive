@@ -7,11 +7,7 @@
  * @sections L1-7: Micro-Header & Types | L8-281: Core Implementation | L282-563: Public Interface & Exports
  */
 
-import type {
-  PokemonInstance,
-  PokeballId,
-  SpeedMultiplier,
-} from '../types/game';
+import type { PokemonInstance, PokeballId, SpeedMultiplier } from '../types/game';
 import type { BattleSessionContext, TriggerBattleOptions } from '../types/gameContext';
 import { BattleStateMachine, type BattleEvent, type BattleTurnResult } from './BattleStateMachine';
 import { PokemonFactory } from './PokemonFactory';
@@ -24,10 +20,7 @@ import { MOM_TEXTS, getMomMoney, setMomMoney, splitBattleRewardForMom } from '..
 import { MapManager } from '../world/MapManager';
 import { getHealingItemInventoryKeys } from '../core/healingItems';
 import { isDuskBallCave } from '../world/map/MapClassificationAndWarpRules';
-import {
-  recordLegendaryEncounterResolution,
-  runPostBattleEvolutions,
-} from './state/PostBattleEvolutionHelper';
+import { recordLegendaryEncounterResolution, runPostBattleEvolutions } from './state/PostBattleEvolutionHelper';
 import { getBattleForcedMove, isBattleMenuSkipped } from './state/MultiTurnMoves';
 import { applyTrainerClassGenders } from './TrainerFixedGenders';
 import { BattleSessionDebug } from './state/BattleSessionDebug';
@@ -252,6 +245,11 @@ export class BattleSessionController {
                 targetWeightTenthsLb: PokemonFactory.getWeightTenthsLb(opponentPokemon.speciesId),
               },
             });
+            // Original CheckContestBattleOver (engine/battle/core.asm): running out of Park Balls ends the battle.
+            if (contestBalls && ctx.bugContestManager.state.ballsRemaining <= 0 && !result.isBattleOver) {
+              await playTurnEventsAndFinishCheck({ ...result, isBattleOver: true, winner: 'NONE' });
+              return;
+            }
             await playTurnEventsAndFinishCheck(result);
           },
           onItemUsed: async (itemId: string, targetPokemon: PokemonInstance) => {
@@ -316,9 +314,7 @@ export class BattleSessionController {
               await options.onBattleEnd(runResult);
             }
           },
-          onSpeedToggle: () => {
-            return ctx.cycleBattleSpeed();
-          },
+          onSpeedToggle: () => ctx.cycleBattleSpeed(),
         }),
         contestBalls ?? ctx.inventory.balls,
         ctx.playerParty,

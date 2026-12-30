@@ -26,6 +26,7 @@ const { runMortyToJasmineStages } = require('./playthrough-morty-to-jasmine.cjs'
 const { runJasmineToPryceStages } = require('./playthrough-jasmine-to-pryce.cjs');
 const { runPryceToClairStages } = require('./playthrough-pryce-to-clair.cjs');
 const { runClairToLeagueStages, runKantoToRedStages } = require('./playthrough-clair-to-red.cjs');
+const { runMechanicsStages } = require('./playthrough-mechanics.cjs');
 const {
   BlackoutError,
   selectBestMoveIndex,
@@ -58,6 +59,7 @@ const STAGE_TIMEOUT_MS = 60000;
 const PLAYER_NAME = 'ASH';
 const ROOT = arg('--root', path.resolve(__dirname, '..'));
 const RESUME_SAVE = arg('--resume', null);
+const MECHANICS_ONLY = process.argv.includes('--mechanics');
 const OUT = arg('--out', path.join(ROOT, 'test-results', 'playthrough'));
 const MAPS_DIR = path.join(ROOT, 'public', 'assets', 'data', 'maps');
 
@@ -489,7 +491,7 @@ async function main() {
 
     const playCtx = {
       page, stage, stageWithRetry, walkTo, waitFor, readDebug, clearModalsAndBattles,
-      talkToNpc, faceAndInteract, stepDir, loadMap, shot, log, url, saveProgress: (file) => saveProgress(file),
+      talkToNpc, faceAndInteract, stepDir, loadMap, shot, log, url, outDir: OUT, saveProgress: (file) => saveProgress(file),
       checkpoint: (name, level) => applyCheckpointBoost(playCtx, url, name, level),
     };
 
@@ -510,6 +512,10 @@ async function main() {
       await press('Enter', 1200);
       await waitFor(async () => (await readDebug(page))?.gameState === 'OVERWORLD', 'overworld after resume', 20000, 200);
       await clearModalsAndBattles(20);
+      if (MECHANICS_ONLY) {
+        await runMechanicsStages(playCtx);
+        return;
+      }
       // A save written after Morty (after-morty.save.json) skips the Whitney-to-Morty stages;
       // after-jasmine.save.json skips Morty-to-Jasmine too; after-pryce.save.json skips Jasmine-to-Pryce too.
       const resumeName = path.basename(RESUME_SAVE);
