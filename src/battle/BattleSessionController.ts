@@ -416,7 +416,8 @@ export class BattleSessionController {
         if (options.isGymLeader && !options.doubleConfig?.stadiumRules) {
           applyGymLeaderFriendship(ctx.playerParty);
         }
-        await BattleSessionDebug.awaitStep('postBattle.evolutions', runPostBattleEvolutions(ctx, leveledUids));
+        const skipEvoUids = result.caught ? new Set([opponentPokemon.uid]) : undefined;
+        await BattleSessionDebug.awaitStep('postBattle.evolutions', runPostBattleEvolutions(ctx, leveledUids, skipEvoUids));
         convertBerriesToBerryJuice(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
         givePokerusAfterBattle(ctx.playerParty, ctx.storyFlags.has(REACHED_GOLDENROD_FLAG));
       }

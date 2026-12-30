@@ -1,5 +1,11 @@
 # Open items (noticed, not yet queued)
 
+## Bug-Catching Contest HUD layout & caught-mon evolution parity, 2026-12-30
+- Moved `#bug-contest-hud-widget` below the top-right MENU / SPEED / LOG / BUG stack (`BELOW_BUG_REPORT_BUTTON_TOP_CSS`) with responsive wrapping below 500px; excluded newly caught Pokémon UIDs from `runPostBattleEvolutions` so a caught Kakuna/Metapod never triggers an evolution prompt.
+- **Left open:**
+  - `runPostBattleEvolutions` (`src/battle/state/PostBattleEvolutionHelper.ts`) still checks conscious **pre-existing** party members not in `leveledUids` for `LEVEL_UP` evolutions (e.g., a pre-existing Lv. 14 Cyndaquil evolves after a catch battle without leveling up). Left untouched because `tests/ui/friendshipLocationsAndTriggers.test.ts:310` explicitly requires checking conscious party members for friendship evolution after winning a battle even with no level-up; narrowing the non-`leveledUids` path to friendship-only evolutions can be queued separately.
+  - Real browser screenshots at 360/448/768/1280px were not re-captured here (servers disallowed in this environment); verified via bounding-box calculation test against the real widget styles and `BugReportModal` constants.
+
 ## Mahogany Town & Mart original parity, 2026-12-30
 - Removed non-original `mahogany_town_rocket_1` `(11,8)` and `mahogany_mart_rocket` `(3,3)`, aligned town/mart sprites & dialogue where safe, and added `tests/world/mahoganyTownAndMartParity.test.ts` (7 tests).
 - **Left open:**
