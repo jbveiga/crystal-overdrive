@@ -1,5 +1,20 @@
 # Open items (noticed, not yet queued)
 
+## Warps, connections & map signs dataset-wide parity audit, 2026-12-30
+- Added `tests/world/warpsConnectionsSignsParity.test.ts` (3 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots and `data__maps__attributes.asm` against `public/assets/data/maps/*.json` (reads strictly from `scripts/pokecrystal_raw/`).
+- Fixed:
+  - `public/assets/data/maps/cherrygrove_city.json`: warp `(23,3) -> cherrygrove_mart` `targetX` `2 -> 3` (matches `CHERRYGROVE_MART, 2` X coordinate while keeping the 1-tile-north indoor landing `targetY: 6`).
+  - Updated 17 mismatched sign (`bg_event`) texts verbatim to `scripts/pokecrystal_raw/maps__*.asm`: `route_35@(11,31)`, `route_36@(29,1)`, `route_36@(21,7)`, `route_38@(5,13)`, `national_park@(27,31)`, `national_park@(12,4)`, `kurts_house@(4,1)`, `ruins_of_alph_aerodactyl_chamber@(4,2)`, `ruins_of_alph_ho_oh_chamber@(4,2)`, `ruins_of_alph_omanyte_chamber@(4,2)`, `azalea_town@(3,9)`, `celadon_city@(19,21)` (restored to international non-`_CRYSTAL_AU` text `"The Playground for Everybody--CELADON GAME CORNER"`), `ruins_of_alph_outside@(12,16)`, `ruins_of_alph_research_center@(3,4)`, `route_34@(10,13)`, `cianwood_city@(19,47)`, and `ecruteak_city@(2,10)`.
+  - Rebuilt `public/assets/data/world_maps.json` via `npm run build:maps` (364 maps).
+- **Contradicting existing tests (left untouched per policy):**
+  - `ruins_of_alph_outside` chamber warps cycled relative to `maps__RuinsOfAlphOutside.asm`: `(2,17) -> omanyte` (orig `ho_oh`), `(2,29) -> aerodactyl` (orig `omanyte`), `(16,33) -> ho_oh` (orig `aerodactyl`), plus reciprocal chamber exits. Asserted by `tests/qa/fiveGameplayBugsAudit.test.ts:113-115` and `tests/bugfixes/dungeonsAndInventoryFixes.test.ts:114-116`.
+  - `saffron_city` Route 7/8 gate warps at `(0,18..19)` and `(39,18..19)` (orig `maps__SaffronCity.asm`: `(0,24..25)` and `(39,22..23)` — map JSON gate doorway tiles sit at `y=18..19`). Asserted by `tests/world/celadonAndGymErika.test.ts:110-144`.
+  - `goldenrod_city@(9,5)` and `(11,29)` warp directly to `goldenrod_underground` (orig `goldenrod_underground_switch_room_entrances`). Asserted by `tests/world/goldenrodSignsAndUnderground.test.ts`.
+- **Extras to confirm / left open:**
+  - **Connections**: 138/138 present connections match target map and `origOffset * 2` tiles (0 extra, 0 wrong target, 0 wrong offset). 4 missing connections intentionally separated by gates/Ilex Forest: `azalea_town.WEST->route_34`, `route_34.EAST->azalea_town`, `route_31.WEST->violet_city`, `violet_city.EAST->route_31`.
+  - **Warps**: 721 exact matches, 123 missing (22 `pokecenter_2f` link stairs, 31 `ecruteak_gym` invisible pitfalls, 15 `burned_tower_1f/b1f` holes, 12 `olivine_lighthouse` drops, 16 `ruins_of_alph` holes, 4 `ice_path_b2f` holes, 3 `blackthorn_gym_1f` holes, 4 `magnet_train` warps, 4 `saffron_city` gate warps, 2 unused beta maps, 1 `goldenrod_poke_center` mobile admin room, 3 `goldenrod_underground`, 1 `team_rocket_base_b1f`, 1 `union_cave_b1f`, 1 `victory_road`), 22 extra, 14 wrong target (incl. renamed `battle_tower_lobby` / `lavender_radio_tower_1f` and `fast_ship_1f@(25,1) -> vermilion_port` gangplank), 369 intentional 1-tile door-step landing offsets, and 27 landing tiles >1 tile off (Ruins/Saffron/Goldenrod/elevator height).
+  - **Signs**: 655 matching coordinates, 32 missing (30 `goldenrod_game_corner` slot/card-flip machines, `players_house_2f@(6,0)` conditional poster, `ruins_of_alph_research_center@(7,1)` Game Boy Printer), 41 extra (starter Poké Balls, Poké Center Bill's PC, N64, fruit trees, plaques, security terminals).
+
 ## Trainers dataset-wide parity audit, 2026-12-30
 - Added `tests/world/trainersFullParity.test.ts` (3 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots (332 `OBJECTTYPE_TRAINER` events, 67 trainer classes in `data__trainers__attributes.asm`, 28 trainer phone contacts in `data__phone__phone_contacts.asm`), plus vendored `data__phone__phone_contacts.asm` and `engine__battle__read_trainer_party.asm` into `scripts/pokecrystal_raw/`.
 - Fixed:
