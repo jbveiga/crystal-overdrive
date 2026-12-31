@@ -304,15 +304,20 @@ export class BagPartyTargetRenderer {
       med.id === 'x-attack' ||
       med.id === 'x-defend' ||
       med.id === 'x-speed' ||
-      med.id === 'x-special' ||
-      med.id === 'x-accuracy' ||
-      med.id === 'dire-hit' ||
-      med.id === 'guard-spec'
+      med.id === 'x-special'
     ) {
       gainXItemFriendship(target);
       inventory.items[med.id] = currentCount - 1;
       BattleAudio.playMenuSound('HEAL');
       showFeedback(`✨ Used ${med.name} on ${target.nickname}! Readiness and friendship rose.`);
+    } else if (
+      med.id === 'x-accuracy' ||
+      med.id === 'dire-hit' ||
+      med.id === 'guard-spec'
+    ) {
+      inventory.items[med.id] = currentCount - 1;
+      BattleAudio.playMenuSound('HEAL');
+      showFeedback(`✨ Used ${med.name} on ${target.nickname}! Readiness rose.`);
     }
 
     reRender();
