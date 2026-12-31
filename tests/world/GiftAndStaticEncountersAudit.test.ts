@@ -51,8 +51,12 @@ function parseRawAsmGiftsAndStaticEncounters(): RawAsmEntry[] {
 
 /**
  * Explicit allow-list of ASM entries that are documented gaps in OPEN_ITEMS.md.
- * Every other givepoke / giveegg / loadwildmon entry in maps__*.asm must be
- * covered by the live interaction assertions below.
+ * Every other givepoke / giveegg / loadwildmon entry in maps__*.asm is listed in
+ * COVERED_KEYS and asserted either below or in its dedicated feature test file:
+ * - Celadon Game Corner prizes (PIKACHU, PORYGON, LARVITAR): tests/world/celadonGameCornerPrizeRoom.test.ts
+ * - Route 29 catching tutorial (RATTATA Lv. 5): tests/world/route29CatchingTutorial.test.ts
+ * - Team Rocket Base B1F traps (VOLTORB, GEODUDE, KOFFING): tests/world/teamRocketBaseB1FTraps.test.ts
+ * All 27 entries are also cross-checked in tests/world/giftsStaticsTradesMartsParity.test.ts.
  */
 const ALLOWED_GAPS = new Set<string>([]);
 

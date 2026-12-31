@@ -1,5 +1,17 @@
 # Open items (noticed, not yet queued)
 
+## Battle, Moves & Mechanics + Items, Marts, Gifts & Prizes MISSING re-check (2026-12-31)
+- **Fixed (1):**
+  - Updated the stale doc comment in `tests/world/GiftAndStaticEncountersAudit.test.ts:51-59` to cite the exact dedicated feature test files covering the 7 keys moved out of that file (`tests/world/celadonGameCornerPrizeRoom.test.ts`, `tests/world/route29CatchingTutorial.test.ts`, `tests/world/teamRocketBaseB1FTraps.test.ts`, and cross-check `tests/world/giftsStaticsTradesMartsParity.test.ts`).
+- **Left open — blocked by contradicting existing tests (left untouched per policy; require a narrow written test exception to change):**
+  - **Post-battle evolution check** (`src/battle/state/PostBattleEvolutionHelper.ts:66`): original `scripts/pokecrystal_raw/engine__pokemon__evolve.asm:37-42` checks `wEvolvableFlags` only. Blocked by `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323` (`checks every conscious party member for friendship evolution after winning a battle even with no level-up`).
+  - **Kurt's Lure Ball given on the spot at Slowpoke Well** (`src/world/interactions/AzaleaAndRuinsQuestInteractions.ts:40,50`): original `scripts/pokecrystal_raw/maps__SlowpokeWellB1F.asm:40-72` warps to Kurt's House without giving the ball in the well. Blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277` (`Well victory Lure Ball`, `gives one Lure Ball in total across the well victory and Kurt at home`).
+  - **Master Ball sellable ($0) at Poké Marts** (`engine__items__mart.asm:746-768`, `data__items__attributes.asm:11-12`): `MASTER_BALL` has no `CANT_TOSS`, so original allows selling it for $0. Blocked by `tests/ui/martSelling.test.ts:71,147-164`.
+  - **HMs listed and refused when selling at Poké Marts** (`engine__items__mart.asm:746-768`): original lists `TM_HM` pocket items and refuses `CANT_TOSS` HMs with `_MartCantBuyText`. Blocked by `tests/ui/martSelling.test.ts:147-164`.
+  - **Dead `MISTY_EVENT` in `KantoAndLeagueInteractions.ts:154,174`**: overridden at runtime by `CeruleanPowerPlantAndMistyInteractions.ts`. Pinned by `tests/MapDataEndgameAndDoors.test.ts:134` (`expect(mainSrc).toContain('MISTY_EVENT:')`).
+- **Extras to confirm / deliberate Unbound-style difference:**
+  - **Beat Up** (`src/battle/state/VariablePowerMoves.ts:135`): uses `Dex.forGen(2)` base Atk/Def matching original `engine__battle__move_effects__beat_up.asm`; modern stats and move data elsewhere in the game are deliberate Unbound-style extras.
+
 ## QA, Hygiene, Saves & Verification MISSING audit (2026-12-31)
 - **Fixed (4 rows across 3 subsystems):**
   - **`ReturnShuckie` (`engine__events__shuckle.asm` & `maps__ManiasHouse.asm`)**: added `evaluateReturnShuckie()` and the full return flow in `src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts` (same-day guard via `shuckie_got_day:<key>`/`ENGINE_GOT_SHUCKIE_TODAY`, Yes/No prompt via `ctx.openChoiceDialogue`, OT ID `518`, fainted quirk, last-mon softlock guard, `<150` return vs `>=150` keep, `EVENT_MANIA_TOOK_SHUCKIE_OR_LET_YOU_KEEP_HIM`). `GiveShuckle` kept at `Lv. 20` / OT `KIRK` (pinned by `cianwoodCityAndPharmacy.test.ts`). Verified in `tests/world/returnShuckieParity.test.ts` (9 tests).
