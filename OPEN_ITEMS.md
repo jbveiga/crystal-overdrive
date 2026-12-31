@@ -1837,3 +1837,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - Unbroken run 2 (no `--resume`): 28+ stages passed from boot to Route 36, then STOP at "Route 42: cross the west half, then Mt. Mortar to the east half" (player ended on Mt. Mortar 1F outside at (11,21), no path to the Route 42 door; party was 2 Pokémon). Total 1159 s. The same stage passes in 19.1 s when resumed from `after-jasmine.save.json`, so the difference is run state (possibly a trainer fight or position left by the earlier stages), not the map.
 - A resume from `after-jasmine.save.json` then stopped at "Rocket Hideout B3F: get the two passwords" (no BFS path on B2F from (3,14) to the B3F warp, many NPCs listed as blocked). Not investigated; may be a game change since the last passing piece run.
 - Next: find why the continuous run leaves the Mortar hop stuck; fix B2F routing; rerun the whole story in one go.
+
+## Overworld frame-time baseline (4x CPU throttle, SwiftShader), 2026-12-31
+- Done: Added `scripts/playthrough-perf.cjs` (`--perf` flag in `scripts/browser-playthrough.cjs`), recorded baseline in `docs/perf-baseline-2026-12-31.md`, and added `tests/OverworldTickerPerf.test.ts` (10,000 simulated frames under 1 ms/frame on real `goldenrod_city.json` and `route_32.json`).
+- [ ] Profile on a real mid-range phone with hardware WebGL (headless SwiftShader run showed `p95 = 33.4 ms` at the 2-vsync 60 Hz boundary with 4x CPU throttle) and investigate occasional single-frame max spikes (Goldenrod City hit `383.3 ms` once in run 2 vs `50.0 ms` in run 1).

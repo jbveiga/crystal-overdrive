@@ -60,6 +60,7 @@ const PLAYER_NAME = 'ASH';
 const ROOT = arg('--root', path.resolve(__dirname, '..'));
 const RESUME_SAVE = arg('--resume', null);
 const MECHANICS_ONLY = process.argv.includes('--mechanics');
+const PERF_ONLY = process.argv.includes('--perf');
 const OUT = arg('--out', path.join(ROOT, 'test-results', 'playthrough'));
 const MAPS_DIR = path.join(ROOT, 'public', 'assets', 'data', 'maps');
 
@@ -514,6 +515,11 @@ async function main() {
       await clearModalsAndBattles(20);
       if (MECHANICS_ONLY) {
         await runMechanicsStages(playCtx);
+        return;
+      }
+      if (PERF_ONLY) {
+        const { runPerfStages } = require('./playthrough-perf.cjs');
+        await runPerfStages(playCtx);
         return;
       }
       // A save written after Morty (after-morty.save.json) skips the Whitney-to-Morty stages;
