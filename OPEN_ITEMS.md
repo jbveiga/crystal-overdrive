@@ -1,5 +1,21 @@
 # Open items (noticed, not yet queued)
 
+## World, Maps, NPCs & Puzzles MISSING audit (first half re-check), 2026-12-30
+- Re-checked the first 10 `MISSING` rows of `docs/open-items-triage.md` "World, Maps, NPCs & Puzzles" against code and `scripts/pokecrystal_raw/`:
+  - **Fixed (`tests/world/worldMissingRowsAuditFixes.test.ts`, 5 tests, 26 ms):**
+    - `src/world/ScriptedWalk.ts`: added `fast?: boolean` option (`big_step` double-speed stride, half step duration) in both `schedule` and real-time modes.
+    - `src/world/StoryCutscenes.ts` (`triggerCherrygroveRivalAmbush`): enabled `fast: true` for `CherrygroveCity_RivalExitsStageLeft` (8 `big_step` moves in `maps__CherrygroveCity.asm:325-334`).
+    - `src/world/StoryCutscenes.ts` (`triggerAzaleaRivalAmbush`): updated rival spawn to `Math.min(11, ctx.player.x + 6)` matching `coord_event 5, 10/11` and `object_event 11, 10` in `maps__AzaleaTown.asm:469-470,489` (5-step LEFT approach to `x=6`).
+  - **Verified already fixed in earlier passes:** `copycats_monster_doll` at `(2,1)` (`kantoSaffronNpcs.ts:306`); all 5 pass-3 Pokémon NPCs (`blackthorn_dragon_speech_house`, `dance_theater`, `radio_tower_2f`, `radio_tower_4f`, `violet_nickname_speech_house`); Early Johto trainer moves (`trainersFullParity.test.ts`).
+  - **Left open (blocked by contradicting existing tests or layout constraints):**
+    - Dance Theater stage edge `(0..11, 3)` (`HOP_DOWN`): `tests/world/danceTheaterStage.test.ts` asserts columns `2..9` hop straight from `y=2` to `y=5` (only `1, 10` are walkable stairs via `STAIR_LEDGES`).
+    - `copycats_house_2f` bird doll `(7, 1)`: `collisionGrid[1*10+7] === 1` (wall tile); `tests/NpcPathAndSpriteAudit.test.ts:377` forbids non-obstacle NPCs in walls. Clefairy doll `(6, 1)` is hidden until returned.
+    - `union_cave_b2f (11, 31)`: allowlisted in `tests/world/battleTowerOutsideArt.test.ts:50` for the Friday Lapras.
+    - `CianwoodCity.asm` Eusine 4-step approach/depart: blocked by `tests/world/suicuneAndBeastsCutscenes.test.ts:64`.
+    - Magikarp length filtering in `LoadEnemyMon`: original `engine__battle__core.asm:6161-6217` has unit-conversion bugs making Lake of Rage Magikarp shorter; Guru measuring is in `src/world/magikarpLength.ts`.
+    - 15 trainer phone contacts without caller/rematch scripts (larger feature).
+    - `goldenrod_game_corner` map `bgEvents` (machines work from code) and captain's cabin trash can `(4,25)` (all adjacent tiles are `col=1`).
+
 ## Field obstacles, Fly points & Escape Rope dataset-wide parity audit, 2026-12-30
 - Added `tests/world/fieldObstaclesAndFlypointsParity.test.ts` (6 tests) scanning all 333 generated maps against `scripts/pokecrystal_raw/` (copied `data__maps__flypoints.asm`, `data__maps__spawn_points.asm`, and `constants__map_data_constants.asm` into `scripts/pokecrystal_raw/`).
 - **Counts per kind:**

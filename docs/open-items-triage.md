@@ -10,10 +10,10 @@
 | Category | Count | Meaning |
 | :--- | ---: | :--- |
 | **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240) and 2026-12-29: **0 true game blockers remain**. See "Blocker re-check" at the end |
-| **MISSING** | 50 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-30: 50 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 7 World + 2 Radio/Pokégear + 1 UI/HUD + 3 Items/Battle audit rows + 3 QA/Hygiene/Saves rows resolved/reclassified 2026-12-29–30) |
+| **MISSING** | 49 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-30: 49 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 8 World + 2 Radio/Pokégear + 1 UI/HUD + 3 Items/Battle audit rows + 3 QA/Hygiene/Saves rows resolved/reclassified 2026-12-29–30) |
 | **COSMETIC** | 233 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2026-12-30: 231 table rows + 2 task 240 overrides (4 text rows moved to ALREADY FIXED) |
 | **EXTRA** | 25 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 97 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-30: 87 table rows + 6 task 240 overrides (+4 COSMETIC text rows verified in `tests/world/cosmeticTextParity.test.ts`) |
+| **ALREADY FIXED** | 98 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-30: 88 table rows + 6 task 240 overrides (+4 COSMETIC text rows verified in `tests/world/cosmeticTextParity.test.ts`, +1 World rival `big_step`/Azalea approach row) |
 | **WON'T COPY** | 13 | Original bug, link/hardware feature, or legacy save artifact not copied |
 | **Total** | 418 | |
 
@@ -28,7 +28,7 @@
 | QA, Hygiene, Saves & Verification | 5 | 13 | 49 | 3 | 9 | 0 | 79 |
 | Radio, Pokégear & Audio | 0 | 0 | 4 | 1 | 4 | 0 | 9 |
 | UI, HUD & Accessibility | 1 | 0 | 23 | 0 | 3 | 0 | 27 |
-| World, Maps, NPCs & Puzzles | 7 | 20 | 74 | 5 | 23 | 3 | 132 |
+| World, Maps, NPCs & Puzzles | 7 | 19 | 74 | 5 | 24 | 3 | 132 |
 
 ## Battle, Moves & Mechanics
 
@@ -371,7 +371,7 @@
 | **ALREADY FIXED** | Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24 | The Saffron Gym statue sign at `(8,15)` has no "WINNING TRAINERS" variant after the badge. | src/world/interactions/SaffronAndRoute6Interactions.ts:191-192 adds the player name after the badge (re-checked 2026-12-28) |
 | **COSMETIC** | Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24 | (2026-12-24, confirmed open: `kantoSaffronNpcs.ts:286` still says DODUO.) Pokémon NPCs use stand-in sprites (`miltank`, `slowpoke`, `lapras`, `murkrow`, `farfetchd`). `copycats_doduo` still says DODUO; the original is… | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Shared scripted-walk helper & cutscene walk-ups, 2026-12-23 | `SuicuneAndBeastsCutscenes.ts` beast-leap animations and Eusine rush still use their existing `schedule` delay timings because `tests/world/suicuneAndBeastsCutscenes.test.ts` asserts the exact delay arrays verbatim (`… | Visual, text, audio, animation, or repo/test hygiene |
-| **MISSING** | Shared scripted-walk helper & cutscene walk-ups, 2026-12-23 | In `AzaleaTown.asm` and `CherrygroveCity.asm`, the rival uses `big_step` / longer off-screen approach distances; our paths start on adjacent in-bounds walkable tiles along the same corridor so Silver never spawns out … | Original content or mechanic absent (non-blocking) |
+| **ALREADY FIXED** | Shared scripted-walk helper & cutscene walk-ups, 2026-12-23 | In `AzaleaTown.asm` and `CherrygroveCity.asm`, the rival uses `big_step` / longer off-screen approach distances; our paths start on adjacent in-bounds walkable tiles along the same corridor so Silver never spawns out … | 2026-12-30: added `fast?: boolean` (`big_step` half-duration stride) in `src/world/ScriptedWalk.ts`, applied to `CherrygroveCity_RivalExitsStageLeft`, and updated `AzaleaTown` rival spawn to canonical `Math.min(11, player.x + 6)` per `maps__AzaleaTown.asm:469-470,489`; `tests/world/worldMissingRowsAuditFixes.test.ts` |
 | **COSMETIC** | Shared scripted-walk helper & cutscene walk-ups, 2026-12-23 | Live browser visual verification of the smooth walk animations and `!` bubbles has not been performed yet (verified via Vitest + `MockDomEnv` + mocked `requestAnimationFrame`). | Verification pending (live browser / visual / a11y check) |
 | **ALREADY FIXED** (re-checked 2026-12-29: `silver_burned` at (8,9), trigger (11,9), `tests/world/burnedTowerRivalTrigger.test.ts`, task 337) | Burned Tower matched to the original, 2026-12-23 | Silver stands at `(10,10)` and ambushes within 2 tiles; `maps/BurnedTower1F.asm` has him at `(8,9)` with one trigger at `(11,9)` and a one-step walk-up for both. Existing tests pin the radius. | Original content or mechanic absent (non-blocking) |
 | **ALREADY FIXED** | Burned Tower matched to the original, 2026-12-23 | (Morty is already at `(14,14)` since task 337; only the Eusine part is open.) Eusine has no entry cutscene (`BurnedTower1FMeetEusineScript`). | 2026-12-30: built in `src/world/BurnedTowerEusineCutscene.ts` (`runMapEntryScripts`, `DOWN,LEFT,LEFT,LEFT,DOWN` to `(9,14)`); `tests/world/burnedTowerEusineAndIndigoRival.test.ts` |
