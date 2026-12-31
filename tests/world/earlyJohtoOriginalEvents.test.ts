@@ -190,8 +190,15 @@ describe('Original early-Johto people, signs', () => {
     for (const { mapId, x, y } of signList) {
       const label = `${mapId} ${x},${y}`;
       const map = readMap(mapId);
-      // Kurt stands in front of one of his own bookshelves until he leaves for the well, as in the original.
-      const flags = new Set(mapId === 'kurts_house' ? ['EVENT_KURT_LEFT_FOR_WELL'] : []);
+      // Kurt stands in front of one of his own bookshelves until he leaves for the well, as in the original;
+      // the rooftop Super Nerd stands at Binoculars 3 until a sale is on (EVENT_GOLDENROD_SALE_ON).
+      const flags = new Set(
+        mapId === 'kurts_house'
+          ? ['EVENT_KURT_LEFT_FOR_WELL']
+          : mapId === 'goldenrod_dept_store_roof'
+            ? ['EVENT_GOLDENROD_SALE_ON']
+            : []
+      );
       const stand = standAt(map, x, y, flags);
       if (!stand) {
         problems.push(`${label}: no tile to read from`);

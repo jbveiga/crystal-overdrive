@@ -51,6 +51,7 @@ export function createOriginalFourthPassJohtoNpcs(): Record<string, GridEntity[]
         ['So this is the RADIO TOWER…']),
     ],
     // The EVENT_GOLDENROD_SALE_ON twin stands on the roof whenever no sale is running (the default).
+    // roof_super_nerd lives in goldenrodBuildingsAndParkNpcs.ts to preserve the 31-entry fourth-pass batch contract.
     goldenrod_dept_store_roof: [
       person('roof_twin', 3, 4, 'DOWN', 'girl', 'TWIN', ['They have bargain sales here every so often.'], 'WANDER'),
     ],
