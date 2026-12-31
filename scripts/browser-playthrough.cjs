@@ -217,29 +217,44 @@ async function main() {
     });
     const locationLabel = () => page.evaluate(() => document.getElementById('overworld-hud-container')?.textContent || '');
 
-    const isUiBlocking = () => page.evaluate(() => ['dialogue-box', 'starter-choice-modal', 'rival-naming-modal', 'move-learn-modal', 'evolution-scene-modal']
-      .some((id) => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; }));
-
-    const getBattleMenuState = async () => {
+    const readStateAndUi = async () => {
       const raw = await page.evaluate(() => {
         const isVisible = (id) => {
           const el = document.getElementById(id);
           return !!el && getComputedStyle(el).display !== 'none';
         };
-        const buttons = Array.from(document.querySelectorAll('#battle-fight-menu button')).map((btn) => ({
-          text: btn.textContent || '',
-          ariaDisabled: btn.getAttribute('aria-disabled') === 'true',
-        }));
+        const dbg = typeof window.__crystalDebug === 'function' ? window.__crystalDebug() : null;
+        const buttons = isVisible('battle-fight-menu')
+          ? Array.from(document.querySelectorAll('#battle-fight-menu button')).map((btn) => ({
+            text: btn.textContent || '',
+            ariaDisabled: btn.getAttribute('aria-disabled') === 'true',
+          }))
+          : [];
+        const rivalOpen = isVisible('rival-naming-modal');
+        const dialogueOpen = isVisible('dialogue-box');
+        const starterOpen = isVisible('starter-choice-modal');
+        const moveLearnOpen = isVisible('move-learn-modal');
+        const evoOpen = isVisible('evolution-scene-modal');
         return {
-          actionOpen: isVisible('battle-action-menu'),
-          fightOpen: isVisible('battle-fight-menu'),
-          partyOpen: isVisible('battle-party-menu'),
-          moveLearnOpen: isVisible('move-learn-modal'),
-          evoOpen: isVisible('evolution-scene-modal'),
-          buttons,
+          dbg,
+          rivalOpen,
+          blocking: dialogueOpen || starterOpen || rivalOpen || moveLearnOpen || evoOpen,
+          menu: {
+            actionOpen: isVisible('battle-action-menu'),
+            fightOpen: isVisible('battle-fight-menu'),
+            partyOpen: isVisible('battle-party-menu'),
+            moveLearnOpen,
+            evoOpen,
+            buttons,
+          },
         };
       });
-      return { ...raw, bestMoveKey: String(selectBestMoveIndex(raw.buttons) + 1) };
+      if (raw.menu.buttons.length > 0) {
+        raw.menu.bestMoveKey = String(selectBestMoveIndex(raw.menu.buttons) + 1);
+      } else {
+        raw.menu.bestMoveKey = '1';
+      }
+      return raw;
     };
 
     const handleForcedSwitch = async () => {
@@ -258,7 +273,7 @@ async function main() {
         return false;
       });
       if (focused) {
-        await press('Enter', 400);
+        await press('Enter', 180);
         return true;
       }
       return false;
@@ -268,60 +283,53 @@ async function main() {
       let runAttempts = 0;
       for (let i = 0; i < maxSteps; i++) {
         checkDeadline(deadlineMs, 'fightBattleToEnd');
-        const s = await readDebug(page);
+        const { dbg: s, menu } = await readStateAndUi();
         if (!s) return;
-        const menu = await getBattleMenuState();
         if (menu.moveLearnOpen) {
-          await press('Escape', 400);
+          await press('Escape', 150);
           continue;
         }
         if (menu.evoOpen) {
-          await press('Enter', 450);
+          await press('Enter', 200);
           continue;
         }
         if (s.gameState !== 'BATTLE' && !menu.actionOpen && !menu.fightOpen && !menu.partyOpen) return;
-        if (menu.partyOpen) { if (!(await handleForcedSwitch())) await press('Enter', 350); }
-        else if (menu.fightOpen) await press(menu.bestMoveKey, 450);
+        if (menu.partyOpen) { if (!(await handleForcedSwitch())) await press('Enter', 150); }
+        else if (menu.fightOpen) await press(menu.bestMoveKey, 160);
         else if (menu.actionOpen) {
-          if (runAttempts < 2 && isWildBattle(s)) { runAttempts += 1; await press('r', 350); }
-          else await press('f', 300);
-        } else await press('Enter', 350);
+          if (runAttempts < 2 && isWildBattle(s)) { runAttempts += 1; await press('r', 160); }
+          else await press('f', 120);
+        } else await press('Enter', 140);
       }
     };
 
     const clearModalsAndBattles = async (maxSteps = 120, { maxBattleSteps = 500, deadlineMs = activeStageDeadline } = {}) => {
       for (let i = 0; i < maxSteps; i++) {
         checkDeadline(deadlineMs, 'clearModalsAndBattles');
-        const s = await readDebug(page);
+        const { dbg: s, rivalOpen, blocking, menu } = await readStateAndUi();
         if (!s) return;
-        const rivalOpen = await page.evaluate(() => {
-          const m = document.getElementById('rival-naming-modal');
-          return !!m && getComputedStyle(m).display !== 'none';
-        });
         if (rivalOpen) {
           await page.evaluate(() => document.getElementById('rival-confirm-btn')?.click());
-          await page.waitForTimeout(450);
+          await page.waitForTimeout(250);
           continue;
         }
-        const menu = await getBattleMenuState();
         if (menu.moveLearnOpen) {
-          await press('Escape', 400);
+          await press('Escape', 150);
           continue;
         }
         if (menu.evoOpen) {
-          await press('Enter', 450);
+          await press('Enter', 200);
           continue;
         }
         if (s.gameState === 'BATTLE') {
           await fightBattleToEnd(maxBattleSteps, deadlineMs);
           continue;
         }
-        const blocking = await isUiBlocking();
         if (s.gameState === 'OVERWORLD' && !s.isAnyModalOpen && !s.isCutsceneLocked && !s.isMoving && !blocking) return;
         if (s.isAnyModalOpen || s.isCutsceneLocked || blocking) {
-          await press('Enter', 350);
+          await press('Enter', 140);
         } else {
-          await page.waitForTimeout(150);
+          await page.waitForTimeout(80);
         }
       }
     };
@@ -329,13 +337,21 @@ async function main() {
     const waitIdle = async (timeout = 5000, deadlineMs = activeStageDeadline) => {
       const ownEnd = Date.now() + timeout;
       const end = deadlineMs ? Math.min(ownEnd, deadlineMs) : ownEnd;
-      while (Date.now() < end) {
-        checkDeadline(deadlineMs, 'waitIdle');
-        const s = await readDebug(page);
-        if (s && !s.isMoving) return s;
-        await page.waitForTimeout(80);
-      }
-      return readDebug(page);
+      const remaining = Math.max(0, end - Date.now());
+      checkDeadline(deadlineMs, 'waitIdle');
+      return page.evaluate((maxMs) => new Promise((resolve) => {
+        const stopAt = performance.now() + maxMs;
+        const read = () => (typeof window.__crystalDebug === 'function' ? window.__crystalDebug() : null);
+        const tick = () => {
+          const s = read();
+          if (!s || !s.isMoving || performance.now() >= stopAt) {
+            resolve(s);
+            return;
+          }
+          requestAnimationFrame(tick);
+        };
+        tick();
+      }), remaining);
     };
 
     const stepDir = async (dirName, timeoutMs = 1200, deadlineMs = activeStageDeadline) => {
@@ -347,20 +363,32 @@ async function main() {
       await page.keyboard.down(key);
       const ownEnd = Date.now() + timeoutMs;
       const end = deadlineMs ? Math.min(ownEnd, deadlineMs) : ownEnd;
+      const remaining = Math.max(0, end - Date.now());
       let changed = false;
       try {
-        while (Date.now() < end) {
-          await page.waitForTimeout(20);
-          const now = await readDebug(page);
-          if (!now) continue;
-          if (now.isMoving || now.mapId !== before.mapId || now.x !== before.x || now.y !== before.y) {
-            changed = true;
-            break;
-          }
-          if (now.isAnyModalOpen || now.isCutsceneLocked || now.gameState === 'BATTLE') {
-            break;
-          }
-        }
+        changed = await page.evaluate(({ bMap, bX, bY, maxMs }) => new Promise((resolve) => {
+          const stopAt = performance.now() + maxMs;
+          const read = () => (typeof window.__crystalDebug === 'function' ? window.__crystalDebug() : null);
+          const tick = () => {
+            const now = read();
+            if (now) {
+              if (now.isMoving || now.mapId !== bMap || now.x !== bX || now.y !== bY) {
+                resolve(true);
+                return;
+              }
+              if (now.isAnyModalOpen || now.isCutsceneLocked || now.gameState === 'BATTLE') {
+                resolve(false);
+                return;
+              }
+            }
+            if (performance.now() >= stopAt) {
+              resolve(false);
+              return;
+            }
+            requestAnimationFrame(tick);
+          };
+          tick();
+        }), { bMap: before.mapId, bX: before.x, bY: before.y, maxMs: remaining });
       } finally {
         await page.keyboard.up(key);
       }
@@ -368,16 +396,120 @@ async function main() {
       return changed;
     };
 
+    /** Hold a direction key continuously across `count` straight non-ledge, non-warp tiles. */
+    const runStraight = async (dirName, count, before, timeoutMs = 4000, deadlineMs = activeStageDeadline) => {
+      if (count <= 1) {
+        const ok = await stepDir(dirName, 1200, deadlineMs);
+        return ok ? 'done' : 'stuck';
+      }
+      checkDeadline(deadlineMs, `runStraight(${dirName}x${count})`);
+      const d = DIRS[dirName];
+      const key = d.key;
+      const endX = before.x + d.dx * count;
+      const endY = before.y + d.dy * count;
+      const prevX = endX - d.dx;
+      const prevY = endY - d.dy;
+      const ownEnd = Date.now() + timeoutMs;
+      const end = deadlineMs ? Math.min(ownEnd, deadlineMs) : ownEnd;
+      const remaining = Math.max(0, end - Date.now());
+      keyTracker.record(`${key}x${count}`);
+      await page.keyboard.down(key);
+      let status = 'stuck';
+      try {
+        status = await page.evaluate(({ bMap, bX, bY, dx, dy, endX, endY, prevX, prevY, maxMs }) => new Promise((resolve) => {
+          const startedAt = performance.now();
+          const stopAt = startedAt + maxMs;
+          let lastX = bX;
+          let lastY = bY;
+          let lastMoving = false;
+          let lastProgressAt = startedAt;
+          const read = () => (typeof window.__crystalDebug === 'function' ? window.__crystalDebug() : null);
+          const tick = () => {
+            const now = read();
+            const t = performance.now();
+            if (now) {
+              if (now.mapId !== bMap) { resolve('warp'); return; }
+              if (now.gameState !== 'OVERWORLD' || now.isAnyModalOpen || now.isCutsceneLocked) { resolve('interrupt'); return; }
+              if (now.x === endX && now.y === endY) { resolve('done'); return; }
+              if (now.x === prevX && now.y === prevY && now.isMoving) { resolve('done'); return; }
+              // Guard against overshooting or unexpected deviation along the perpendicular axis.
+              const proj = (now.x - bX) * dx + (now.y - bY) * dy;
+              const perp = (now.x - bX) * dy + (now.y - bY) * dx;
+              const targetProj = (endX - bX) * dx + (endY - bY) * dy;
+              if (perp !== 0 || proj < 0 || proj >= targetProj) { resolve('done'); return; }
+              if (now.x !== lastX || now.y !== lastY || now.isMoving !== lastMoving) {
+                lastX = now.x;
+                lastY = now.y;
+                lastMoving = now.isMoving;
+                lastProgressAt = t;
+              } else if (!now.isMoving && t - lastProgressAt >= 450) {
+                resolve(now.x === bX && now.y === bY ? 'stuck' : 'done');
+                return;
+              }
+            }
+            if (t >= stopAt) {
+              resolve(lastX === bX && lastY === bY ? 'stuck' : 'done');
+              return;
+            }
+            requestAnimationFrame(tick);
+          };
+          tick();
+        }), { bMap: before.mapId, bX: before.x, bY: before.y, dx: d.dx, dy: d.dy, endX, endY, prevX, prevY, maxMs: remaining });
+      } finally {
+        await page.keyboard.up(key);
+      }
+      await waitIdle(2000, deadlineMs);
+      return status;
+    };
+
+    const countStraightSteps = (map, sx, sy, pathDirs, blocked, allowWarpKeys, goalFn) => {
+      if (!pathDirs || pathDirs.length === 0) return 0;
+      const dir = pathDirs[0];
+      const d = DIRS[dir];
+      const warpSet = new Set((map.warps || []).map((w) => `${w.x},${w.y}`));
+      let cx = sx;
+      let cy = sy;
+      let count = 0;
+      for (let i = 0; i < pathDirs.length && pathDirs[i] === dir; i++) {
+        const nx = cx + d.dx;
+        const ny = cy + d.dy;
+        if (nx < 0 || nx >= map.width || ny < 0 || ny >= map.height) break;
+        const col = map.collisionGrid[ny * map.width + nx];
+        // Ledges jump 2 tiles; let single stepDir handle them safely.
+        if (col !== 0 && col !== 2) break;
+        const key = `${nx},${ny}`;
+        if (blocked.has(key)) break;
+        if (i > 0 && (warpSet.has(key) || (allowWarpKeys && allowWarpKeys.has(key)))) break;
+        if (i === 0 && wouldTriggerDisallowedWarp(map, cx, cy, dir, goalFn, allowWarpKeys)) break;
+        count += 1;
+        cx = nx;
+        cy = ny;
+        if (goalFn(cx, cy) || warpSet.has(key)) break;
+      }
+      return count;
+    };
+
     const walkTo = async (mapId, goalFn, { targetMapId = null, maxSteps = 200, label = 'target', allowWarpKeys = null, exitDir = null, walkTimeoutMs = WALK_HARD_TIMEOUT_MS } = {}) => {
       const walkDeadline = activeStageDeadline ? Math.min(Date.now() + walkTimeoutMs, activeStageDeadline) : Date.now() + walkTimeoutMs;
       let stuckCount = 0;
       let noPathRetries = 0;
       const learnedBlocked = new Set(); // tiles a real step bounced off (objects the lists above do not know about)
+      let collected = null;
+      const refreshCollected = async () => {
+        collected = new Set(await page.evaluate(() => {
+          try { return JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').collectedItems || []; } catch { return []; }
+        }));
+      };
       for (let step = 0; step < maxSteps; step++) {
         checkDeadline(walkDeadline, `walkTo(${mapId} -> ${label})`);
-        await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
-        const s = await readDebug(page);
+        let { dbg: s, blocking } = await readStateAndUi();
         if (!s) throw new Error('missing debug hook');
+        if (s.gameState !== 'OVERWORLD' || s.isAnyModalOpen || s.isCutsceneLocked || s.isMoving || blocking) {
+          await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
+          collected = null;
+          ({ dbg: s } = await readStateAndUi());
+          if (!s) throw new Error('missing debug hook');
+        }
         if (targetMapId && s.mapId === targetMapId) return s;
         if (s.mapId !== mapId) {
           if (targetMapId) {
@@ -402,9 +534,7 @@ async function main() {
 
         const map = loadMap(mapId);
         const blocked = new Set(s.npcs.map((n) => `${n.x},${n.y}`));
-        const collected = new Set(await page.evaluate(() => {
-          try { return JSON.parse(localStorage.getItem('crystal-overdrive-save') || '{}').collectedItems || []; } catch { return []; }
-        }));
+        if (!collected) await refreshCollected();
         for (const t of solidObjectTiles(mapId, collected)) blocked.add(t);
         for (const t of learnedBlocked) blocked.add(t);
         const pathDirs = findPath(map, s.x, s.y, goalFn, blocked, { allowWarpKeys });
@@ -428,16 +558,26 @@ async function main() {
         if (wouldTriggerDisallowedWarp(map, s.x, s.y, nextDir, goalFn, allowWarpKeys)) {
           throw new Error(`refusing step ${nextDir} on ${mapId} from (${s.x},${s.y}) toward ${label}: would trigger disallowed warp`);
         }
-        const moved = await stepDir(nextDir, 1200, walkDeadline);
-        const postStep = await readDebug(page);
-        if (postStep && (postStep.gameState === 'BATTLE' || postStep.isAnyModalOpen || postStep.isCutsceneLocked)) {
+        const runLen = Math.max(1, countStraightSteps(map, s.x, s.y, pathDirs, blocked, allowWarpKeys, goalFn));
+        const runTimeout = Math.max(1500, 600 + runLen * 400);
+        const status = await runStraight(nextDir, runLen, s, runTimeout, walkDeadline);
+        if (status === 'interrupt') {
           await clearModalsAndBattles(120, { deadlineMs: walkDeadline });
+          collected = null;
           stuckCount = 0;
           continue;
         }
-        if (!moved) {
+        const postStep = await readDebug(page);
+        if (postStep && (postStep.gameState === 'BATTLE' || postStep.isAnyModalOpen || postStep.isCutsceneLocked)) {
+          await clearModalsAndBattles(120, { deadlineMs: walkDeadline });
+          collected = null;
+          stuckCount = 0;
+          continue;
+        }
+        if (status === 'stuck') {
           stuckCount += 1;
           await clearModalsAndBattles(40, { deadlineMs: walkDeadline });
+          collected = null;
           if (stuckCount === 2) {
             // Two failed steps in a row: something solid is there. Remember it and re-plan around it.
             learnedBlocked.add(`${s.x + (nextDir === 'LEFT' ? -1 : nextDir === 'RIGHT' ? 1 : 0)},${s.y + (nextDir === 'UP' ? -1 : nextDir === 'DOWN' ? 1 : 0)}`);

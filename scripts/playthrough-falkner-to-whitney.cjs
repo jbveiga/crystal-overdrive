@@ -143,20 +143,26 @@ async function runFalknerToWhitneyStages(ctx) {
       throw new Error('slowpoke_well_cleared not set after defeating Executive Proton');
     }
     await shot('21-slowpoke-well-cleared.png');
-    const postProton = await readDebug(ctx.page);
+    await clearModalsAndBattles(120);
+    let postProton = await readDebug(ctx.page);
+    if (postProton?.mapId === 'slowpoke_well_b1f') {
+      await walkTo('slowpoke_well_b1f', (x, y) => x === 17 && y === 15, {
+        targetMapId: 'azalea_town',
+        exitDir: 'DOWN',
+        maxSteps: 200,
+        label: 'Slowpoke Well exit (17,15)',
+      }).catch(async (err) => {
+        if (!/unexpectedly warped to "kurts_house"/.test(err.message)) throw err;
+        await clearModalsAndBattles(80);
+      });
+      postProton = await readDebug(ctx.page);
+    }
     if (postProton?.mapId === 'kurts_house') {
       await walkTo('kurts_house', (x, y) => (x === 3 || x === 4) && y === 7, {
         targetMapId: 'azalea_town',
         exitDir: 'DOWN',
         maxSteps: 60,
         label: 'Kurt\'s House exit',
-      });
-    } else if (postProton?.mapId === 'slowpoke_well_b1f') {
-      await walkTo('slowpoke_well_b1f', (x, y) => x === 17 && y === 15, {
-        targetMapId: 'azalea_town',
-        exitDir: 'DOWN',
-        maxSteps: 200,
-        label: 'Slowpoke Well exit (17,15)',
       });
     }
     await waitFor(async () => (await readDebug(ctx.page))?.mapId === 'azalea_town', 'azalea_town', 10000, 200);
@@ -219,7 +225,9 @@ async function runFalknerToWhitneyStages(ctx) {
     if (!afterBird || (!afterBird.storyFlags.includes('EVENT_HERDED_FARFETCHD') && !afterBird.storyFlags.includes('forest_farfetchd_herded'))) {
       throw new Error('Farfetch\'d was not herded in Ilex Forest');
     }
-    await talkToNpc('ilex_forest', 'cut_master');
+    if (!afterBird.storyFlags.includes('has_hm01_cut')) {
+      await talkToNpc('ilex_forest', 'cut_master');
+    }
     const afterCutMaster = await readDebug(ctx.page);
     if (!afterCutMaster || !afterCutMaster.storyFlags.includes('has_hm01_cut')) {
       throw new Error('has_hm01_cut not set after talking to Charcoal Master');

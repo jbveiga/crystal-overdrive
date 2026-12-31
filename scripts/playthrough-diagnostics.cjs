@@ -238,16 +238,54 @@ function wouldTriggerDisallowedWarp(map, x, y, dirName, goalFn, allowWarpKeys = 
 function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = null } = {}) {
   const { width, height, collisionGrid, sideWalls, warps = [] } = map;
   const warpSet = new Set(warps.map((w) => `${w.x},${w.y}`));
-  const startKey = `${startX},${startY}`;
+  const startKey = startY * width + startX;
   if (goalFn(startX, startY)) return [];
 
-  const queue = [{ x: startX, y: startY, cost: 0, path: [] }];
-  const bestCost = new Map([[startKey, 0]]);
+  // Binary min-heap keyed by node.cost so large maps stay O(V log V).
+  const heap = [{ x: startX, y: startY, cost: 0, path: [] }];
+  const heapPush = (node) => {
+    let i = heap.length;
+    heap.push(node);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p].cost <= heap[i].cost) break;
+      const tmp = heap[p];
+      heap[p] = heap[i];
+      heap[i] = tmp;
+      i = p;
+    }
+  };
+  const heapPop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      const n = heap.length;
+      while (true) {
+        let s = i;
+        const l = (i << 1) + 1;
+        const r = l + 1;
+        if (l < n && heap[l].cost < heap[s].cost) s = l;
+        if (r < n && heap[r].cost < heap[s].cost) s = r;
+        if (s === i) break;
+        const tmp = heap[i];
+        heap[i] = heap[s];
+        heap[s] = tmp;
+        i = s;
+      }
+    }
+    return top;
+  };
 
-  while (queue.length > 0) {
-    queue.sort((a, b) => a.cost - b.cost);
-    const cur = queue.shift();
-    if (cur.cost > (bestCost.get(`${cur.x},${cur.y}`) ?? Infinity)) continue;
+  const bestCost = new Float64Array(width * height);
+  bestCost.fill(Infinity);
+  bestCost[startKey] = 0;
+
+  while (heap.length > 0) {
+    const cur = heapPop();
+    const curIdx = cur.y * width + cur.x;
+    if (cur.cost > bestCost[curIdx]) continue;
     if (goalFn(cur.x, cur.y)) return cur.path;
 
     for (const [dirName, { dx, dy }] of Object.entries(DIRS)) {
@@ -281,9 +319,10 @@ function findPath(map, startX, startY, goalFn, blockedSet, { allowWarpKeys = nul
 
       const stepCost = col === 2 ? 15 : 1;
       const nextCost = cur.cost + stepCost;
-      if (nextCost >= (bestCost.get(key) ?? Infinity)) continue;
-      bestCost.set(key, nextCost);
-      queue.push({ x: nx, y: ny, cost: nextCost, path: cur.path.concat(dirName) });
+      const nextIdx = ny * width + nx;
+      if (nextCost >= bestCost[nextIdx]) continue;
+      bestCost[nextIdx] = nextCost;
+      heapPush({ x: nx, y: ny, cost: nextCost, path: cur.path.concat(dirName) });
     }
   }
   return null;

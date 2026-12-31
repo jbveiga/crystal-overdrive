@@ -88,9 +88,13 @@ function makeNav(ctx) {
       return c === 0 || c === 2;
     }).map(([d]) => d);
     if (open.length === 1) return OPP[open[0]];
+    if (w.x === 0) return 'LEFT';
+    if (w.x === m.width - 1) return 'RIGHT';
+    if (w.y === 0) return 'UP';
+    if (w.y === m.height - 1) return 'DOWN';
     const closed = ['UP', 'DOWN', 'LEFT', 'RIGHT'].filter((d) => !open.includes(d));
     if (open.length > 1 && closed.length) return closed[0];
-    return w.x === 0 ? 'LEFT' : w.x === m.width - 1 ? 'RIGHT' : w.y === m.height - 1 ? 'DOWN' : 'UP';
+    return 'UP';
   };
 
   /** Walk on a map that contains self-warp pads using `planPadRoute`, stepping through `exitDir` if given. */

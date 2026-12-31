@@ -1,5 +1,15 @@
 # Open items (noticed, not yet queued)
 
+## Single-run new-game-to-Red browser playthrough (2026-12-31)
+- **Done (scripts only, zero game-code edits):**
+  - `scripts/playthrough-diagnostics.cjs`: replaced `queue.sort()` + `shift()` in `findPath` with a binary min-heap backed by `Float64Array`.
+  - `scripts/browser-playthrough.cjs`: replaced per-tile IPC polling/sleeps with `requestAnimationFrame`-based `waitIdle`/`stepDir`, added `runStraight` (holds arrow key continuously across straight non-ledge, non-warp segments), cached `collectedItems` per `walkTo`, combined debug/modal/battle-menu reads into `readStateAndUi()` (fixing the `route_33` `#dialogue-box` exit miss), and tightened battle/dialogue `press` waits.
+  - `scripts/playthrough-falkner-to-whitney.cjs`: cleared pending modals and handled post-Proton warp to `kurts_house` cleanly; skipped re-talking to `cut_master` when `has_hm01_cut` is already set.
+  - `scripts/playthrough-jasmine-to-pryce.cjs` and `scripts/playthrough-nav.cjs`: fixed `warpExitDir` to check map boundaries (`x === 0`, `x === width - 1`, `y === 0`, `y === height - 1`) before falling back to `closed[0]` (fixed `mahogany_mart` east staircase `(7,3)` exit direction `DOWN` -> `RIGHT`).
+- **Left open:**
+  - `Vermilion Gym: Cut tree and trash-can switches` timed out after 120 s at `pos=(5,6) dir=DOWN` during the resumed tail run (`test-results/playthrough-fast/after-jasmine-wip-staircase.save.json` -> Vermilion Gym, 1041.8 s, zero page errors).
+  - Once `Vermilion Gym` (and any subsequent Kanto stages) pass, run one uninterrupted `node scripts/browser-playthrough.cjs` from New Game to defeating Red.
+
 ## Sell, toss, and field-use rules audit (2026-12-31)
 - **Fixed:**
   - Added Bag `TOSS` action (`src/ui/bag/BagTossAction.ts`) matching `scripts/pokecrystal_raw/engine__items__pack.asm` (`ItemBallsKey_LoadSubmenu`, `TossMenu`, `TMHMPocketMenu`), `engine__items__items.asm` (`_CheckTossableItem`), and `engine__items__buy_sell_toss.asm` (`SelectQuantityToToss`), wired into `BagAndMartUI.ts`, `BagPartyTargetRenderer.ts`, and `PokeMartRenderer.ts`.
