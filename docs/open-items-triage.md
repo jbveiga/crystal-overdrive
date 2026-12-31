@@ -10,10 +10,10 @@
 | Category | Count | Meaning |
 | :--- | ---: | :--- |
 | **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240) and 2026-12-29: **0 true game blockers remain**. See "Blocker re-check" at the end |
-| **MISSING** | 49 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-30: 49 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 8 World + 2 Radio/Pokégear + 1 UI/HUD + 3 Items/Battle audit rows + 3 QA/Hygiene/Saves rows resolved/reclassified 2026-12-29–30) |
+| **MISSING** | 48 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-31: 48 table rows + 8 task 240 overrides (12 Battle + 7 Items, Marts, Gifts & Prizes + 9 World + 2 Radio/Pokégear + 1 UI/HUD + 3 Items/Battle audit rows + 3 QA/Hygiene/Saves rows resolved/reclassified 2026-12-29–31) |
 | **COSMETIC** | 233 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2026-12-30: 231 table rows + 2 task 240 overrides (4 text rows moved to ALREADY FIXED) |
 | **EXTRA** | 25 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 98 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-30: 88 table rows + 6 task 240 overrides (+4 COSMETIC text rows verified in `tests/world/cosmeticTextParity.test.ts`, +1 World rival `big_step`/Azalea approach row) |
+| **ALREADY FIXED** | 99 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2026-12-31: 89 table rows + 6 task 240 overrides (+4 COSMETIC text rows verified in `tests/world/cosmeticTextParity.test.ts`, +1 World rival `big_step`/Azalea approach row, +1 Ilex Forest charcoal group row) |
 | **WON'T COPY** | 13 | Original bug, link/hardware feature, or legacy save artifact not copied |
 | **Total** | 418 | |
 
@@ -28,7 +28,7 @@
 | QA, Hygiene, Saves & Verification | 5 | 13 | 49 | 3 | 9 | 0 | 79 |
 | Radio, Pokégear & Audio | 0 | 0 | 4 | 1 | 4 | 0 | 9 |
 | UI, HUD & Accessibility | 1 | 0 | 23 | 0 | 3 | 0 | 27 |
-| World, Maps, NPCs & Puzzles | 7 | 19 | 74 | 5 | 24 | 3 | 132 |
+| World, Maps, NPCs & Puzzles | 7 | 18 | 74 | 5 | 25 | 3 | 132 |
 
 ## Battle, Moves & Mechanics
 
@@ -465,7 +465,7 @@
 | **COSMETIC** | Kanto map events pass 3, 2026-12-24 | Live browser check of the doll has not been performed. | Verification pending (live browser / visual / a11y check) |
 | **MISSING** | Johto map events pass 5, 2026-12-24 (task 185) | **Still missing (94), by reason:** 30 Game Corner machine tiles (no games); 9 sea trainers (task 191); Strength boulders (Blackthorn Gym 2F, Cianwood Gym, Burned Tower B1F, Union Cave B1F, Slowpoke Well B1F, Whirl Isl… | Original content or mechanic absent (non-blocking) |
 | **COSMETIC** | Johto map events pass 5, 2026-12-24 (task 185) | **Not added or moved, contradicts an existing test:** Ecruteak Gym gramps (4,14): the original has Morty away and the gramps standing until the beasts are released, but `burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01 … | Visual, text, audio, animation, or repo/test hygiene |
-| **MISSING** | Johto map events pass 5, 2026-12-24 (task 185) | **Not moved, needs more than a tile change:** Burned Tower Silver (8,9; cutscene), Route 30 Joey (ours is a Route 29 trainer), Ilex Forest charcoal group, DJ Mary (14,6; after the Radio Tower stairs task), Tin Tower 1… | 2026-12-30: Burned Tower Silver, Route 30 Joey `(2,28)`, Lugia `(9,5)`, Fast Ship sailor, DJ Mary `(14,6)`, and Tin Tower 1F Eusine/Tower Sage/Wise Trio + Sage 4/6 now done; only Ilex Forest charcoal group remains |
+| **ALREADY FIXED** | Johto map events pass 5, 2026-12-24 (task 185) | **Not moved, needs more than a tile change:** Burned Tower Silver (8,9; cutscene), Route 30 Joey (ours is a Route 29 trainer), Ilex Forest charcoal group, DJ Mary (14,6; after the Radio Tower stairs task), Tin Tower 1… | 2026-12-31: Burned Tower Silver, Route 30 Joey `(2,28)`, Lugia `(9,5)`, Fast Ship sailor, DJ Mary `(14,6)`, Tin Tower 1F Eusine/Tower Sage/Wise Trio + Sage 4/6, and Ilex Forest / Charcoal Kiln charcoal group lifecycle + canonical dialogues now done (`tests/world/worldSecondHalfAuditFixes.test.ts`; pre-well `forest_farfetchd` kept visible for `NpcMapLifecycleSync.test.ts:210`) |
 | **BLOCKER** | Johto map events pass 5, 2026-12-24 (task 185) | Cannot be walked up to: the three x=22 Electrodes, Raikou and Entei (walled off in our layout; the original layout was not compared); the second Route 30 Pokémon (hemmed in). | Progression, puzzle, save-state, or UI-blocking defect |
 | **COSMETIC** | Johto map events pass 5, 2026-12-24 (task 185) | Simplified: no Pokémon cries; Pidgey does not pace; Lance now shows on B2F and B3F at once; the Pokémon use stand-in sprites; the original gives the Route 30 Pokémon, Electrodes, Raikou and Entei no line (ours shows "… | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Johto map events pass 5, 2026-12-24 (task 185) | Live browser check of this pass has not been performed. | Verification pending (live browser / visual / a11y check) |

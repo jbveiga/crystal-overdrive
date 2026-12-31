@@ -1,5 +1,18 @@
 # Open items (noticed, not yet queued)
 
+## World, Maps, NPCs & Puzzles MISSING audit (second half re-check), 2026-12-31
+- Re-checked the second half of `MISSING` rows in `docs/open-items-triage.md` "World, Maps, NPCs & Puzzles" against code and `scripts/pokecrystal_raw/`:
+  - **Fixed (`tests/world/worldSecondHalfAuditFixes.test.ts`, 7 tests, 6 ms):**
+    - `src/world/npcs/npcStoryVisibility.ts`: Ilex Forest / Charcoal Kiln lifecycle now matches `maps__IlexForest.asm:306,357-362`, `maps__SlowpokeWellB1F.asm:59-62`, and `maps__CharcoalKiln.asm:164-166` — receiving `HM01 CUT` hides all three forest NPCs (`forest_farfetchd`, `forest_apprentice`, `cut_master`); `kiln_boss` leaves during `EVENT_HERDED_FARFETCHD` until `HM01 CUT`; `kiln_apprentice`/`kiln_farfetchd` show before Slowpoke Well clear or after `HM01 CUT`. (Pre-well `forest_farfetchd` stays visible when `storyFlags` is empty because `tests/NpcMapLifecycleSync.test.ts:210` pins it.)
+    - `src/world/interactions/VioletAndAzaleaServiceInteractions.ts` & `src/world/npcs/azaleaToIlexNpcs.ts`: canonical 3-state `CharcoalKilnBoss` and `CharcoalKilnApprentice` dialogues (`EVENT_GOT_CHARCOAL_IN_CHARCOAL_KILN` + `got_charcoal_from_kiln`) and `"FARFETCH'D: Kwaa!"` (`maps__CharcoalKiln.asm`).
+    - `src/world/interactions/IlexForestInteractions.ts`: `cut_master` and `forest_farfetchd` `grantCutReward()` now set `EVENT_ILEX_FOREST_FARFETCHD`, `EVENT_ILEX_FOREST_APPRENTICE`, and `EVENT_ILEX_FOREST_CHARCOAL_MASTER` on HM01 grant.
+    - `src/core/martStock.ts`: added `ROOFTOP_SALE_STOCK` (`RooftopSaleMart1`, `RooftopSaleMart2`) and `rooftopSaleForFlags()` matching `scripts/pokecrystal_raw/data__items__rooftop_sale.asm` and `engine__items__mart.asm:78-86` (kept separate from `MART_STOCK` so `MART_STOCK` remains 1:1 with `data__items__marts.asm`).
+  - **Left open (blocked by contradicting existing tests or dynamic map tile swap):**
+    - `celadon_game_corner_prize_room` gentleman at `(0,2)` (`action: 'CELADON_PRIZE_MON_VENDOR'`): pinned by `tests/world/celadonGameCornerPrizeRoom.test.ts:116`.
+    - `goldenrod_dept_store_roof` sale clerk NPC at `(1,4)`: tile `(1,4)` is `collisionGrid === 1` in the default non-sale JSON (requires dynamic `changeblock 0,4,$0f` callback; `tests/NpcPathAndSpriteAudit.test.ts:377` forbids non-obstacle NPCs on `col=1`).
+    - `goldenrod_dept_store_roof` Super Nerd `(14,6)`: blocks sign `(15,6)` (`tests/world/earlyJohtoOriginalEvents.test.ts`).
+    - Union Cave / Goldenrod Underground count-pinned trainers, Ecruteak Gym gramps (`burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01), Copycat bird doll `(7,1)` (wall tile), Goldenrod Machop OT ID `25740`, and Trainer House CAL2 (Mystery Gift).
+
 ## World, Maps, NPCs & Puzzles MISSING audit (first half re-check), 2026-12-30
 - Re-checked the first 10 `MISSING` rows of `docs/open-items-triage.md` "World, Maps, NPCs & Puzzles" against code and `scripts/pokecrystal_raw/`:
   - **Fixed (`tests/world/worldMissingRowsAuditFixes.test.ts`, 5 tests, 26 ms):**

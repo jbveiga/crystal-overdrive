@@ -194,15 +194,15 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
     ],
     charcoal_kiln: [
       makeNpc('kiln_boss', 2, 3, 'DOWN', 'fat_man', '🧔 KILN BOSS', 
-        ['The kiln burns day and night to cure authentic AZALEA CHARCOAL. It boosts the power of FIRE-type moves!'],
+        ['All the SLOWPOKE have disappeared from the town.', 'The forest\'s protector may be angry with us…', 'It may be a bad omen. We should stay in.'],
         { action: 'CHARCOAL_MASTER_EVENT' }
       ),
       makeNpc('kiln_apprentice', 5, 3, 'LEFT', 'youngster', '👦 APPRENTICE', 
-        ["Thank you so much for chasing down FARFETCH'D in ILEX FOREST! Please take this CHARCOAL that we made in the kiln!"],
+        ['Where have all the SLOWPOKE gone?', 'Are they out playing somewhere?'],
         { action: 'CHARCOAL_KILN_APPRENTICE_EVENT' }
       ),
       makeNpc('kiln_farfetchd', 5, 6, 'LEFT', 'farfetchd', '🦆 FARFETCH’D', 
-        ["FARFETCH'D: Kwaa! It looks happy to be back home at the kiln!"]
+        ["FARFETCH'D: Kwaa!"]
       ),
     ],
     slowpoke_well_b1f: [

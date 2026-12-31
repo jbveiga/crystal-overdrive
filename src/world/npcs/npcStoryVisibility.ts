@@ -114,14 +114,21 @@ export function isNpcActiveForStoryFlags(
   if (npcId === 'azalea_slowpoke' || npcId === 'azalea_slowpoke_2') return isWellCleared;
 
   // Charcoal Kiln & Ilex Forest Farfetch'd lifecycle
+  // Matches engine__events__std_scripts.asm:485-487, maps__SlowpokeWellB1F.asm:59-62,
+  // maps__IlexForest.asm:306,357-362, and maps__CharcoalKiln.asm:164-166.
   const isFarfetchdReturned =
     storyFlags.has('has_hm01_cut') || storyFlags.has('EVENT_GOT_HM01_CUT');
-  if (npcId === 'kiln_apprentice' || npcId === 'kiln_farfetchd') return (
-      isFarfetchdReturned ||
-      storyFlags.has('EVENT_HERDED_FARFETCHD') ||
-      storyFlags.has('forest_farfetchd_herded')
-    );
-  if (npcId === 'forest_farfetchd') return !isFarfetchdReturned;
+  const isFarfetchdHerded =
+    storyFlags.has('EVENT_HERDED_FARFETCHD') || storyFlags.has('forest_farfetchd_herded');
+  if (npcId === 'kiln_apprentice' || npcId === 'kiln_farfetchd') {
+    return isFarfetchdReturned || !isWellCleared;
+  }
+  if (npcId === 'kiln_boss') {
+    return isFarfetchdReturned || !isFarfetchdHerded;
+  }
+  if (npcId === 'forest_farfetchd' || npcId === 'forest_apprentice' || npcId === 'cut_master') {
+    return !isFarfetchdReturned;
+  }
 
   // Route 30 west fork battling youngster (blocks path to Route 31 until Mystery Egg is delivered; ElmsLab.asm:341-345)
   if (npcId === 'r30_battle_youngster' || npcId.startsWith('r30_battle_monster_')) {

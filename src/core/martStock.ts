@@ -104,3 +104,46 @@ const CLERKS: Record<string, ClerkStock> = {
 export function martForClerk(npcId: string | undefined, flags: ReadonlySet<string>): MartId | undefined {
   return npcId && Object.prototype.hasOwnProperty.call(CLERKS, npcId) ? CLERKS[npcId](flags) : undefined;
 }
+
+export interface RooftopSaleEntry {
+  itemId: string;
+  price: number;
+}
+
+/**
+ * Goldenrod Dept. Store Rooftop Sale stock and discounted prices from
+ * scripts/pokecrystal_raw/data__items__rooftop_sale.asm.
+ * Kept separate from MART_STOCK so MART_STOCK stays 1:1 with data__items__marts.asm.
+ */
+export const ROOFTOP_SALE_STOCK: Readonly<{
+  RooftopSaleMart1: ReadonlyArray<RooftopSaleEntry>;
+  RooftopSaleMart2: ReadonlyArray<RooftopSaleEntry>;
+}> = {
+  RooftopSaleMart1: [
+    { itemId: 'poke-ball', price: 150 },
+    { itemId: 'great-ball', price: 500 },
+    { itemId: 'super-potion', price: 500 },
+    { itemId: 'full-heal', price: 500 },
+    { itemId: 'revive', price: 1200 },
+  ],
+  RooftopSaleMart2: [
+    { itemId: 'hyper-potion', price: 1000 },
+    { itemId: 'full-restore', price: 2000 },
+    { itemId: 'full-heal', price: 500 },
+    { itemId: 'ultra-ball', price: 1000 },
+    { itemId: 'protein', price: 7800 },
+  ],
+};
+
+/**
+ * Matches engine__items__mart.asm RooftopSale (lines 78-86):
+ * uses RooftopSaleMart2 once STATUSFLAGS_HALL_OF_FAME_F is set, else RooftopSaleMart1.
+ */
+export function rooftopSaleForFlags(flags: ReadonlySet<string>): ReadonlyArray<RooftopSaleEntry> {
+  const isHallOfFame =
+    flags.has('hall_of_fame_entered') ||
+    flags.has('league_champion') ||
+    flags.has('STATUSFLAGS_HALL_OF_FAME') ||
+    flags.has('EVENT_BEAT_ELITE_FOUR');
+  return isHallOfFame ? ROOFTOP_SALE_STOCK.RooftopSaleMart2 : ROOFTOP_SALE_STOCK.RooftopSaleMart1;
+}
