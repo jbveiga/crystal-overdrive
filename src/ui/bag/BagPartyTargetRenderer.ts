@@ -518,7 +518,8 @@ export class BagPartyTargetRenderer {
     otherItems: Array<[string, number]>,
     heal?: HealButtonOptions,
     decorate?: (card: HTMLElement, itemId: string) => void,
-    giveButton?: (itemId: string) => HTMLButtonElement | null
+    giveButton?: (itemId: string) => HTMLButtonElement | null,
+    tossButton?: (itemId: string) => HTMLButtonElement | null
   ): void {
     for (const [itemId, count] of otherItems) {
       const itemCard = document.createElement('div');
@@ -540,6 +541,8 @@ export class BagPartyTargetRenderer {
       decorate?.(itemCard, itemId);
       const gBtn = giveButton?.(itemId);
       if (gBtn) itemCard.appendChild(gBtn);
+      const tBtn = tossButton?.(itemId);
+      if (tBtn) itemCard.appendChild(tBtn);
       container.appendChild(itemCard);
     }
   }
@@ -549,7 +552,8 @@ export class BagPartyTargetRenderer {
     berryEntries: Array<[string, number | undefined]>,
     heal?: HealButtonOptions,
     decorate?: (card: HTMLElement, itemId: string) => void,
-    giveButton?: (itemId: string) => HTMLButtonElement | null
+    giveButton?: (itemId: string) => HTMLButtonElement | null,
+    tossButton?: (itemId: string) => HTMLButtonElement | null
   ): void {
     for (const [berryId, count] of berryEntries) {
       const berryCard = document.createElement('div');
@@ -571,6 +575,8 @@ export class BagPartyTargetRenderer {
       decorate?.(berryCard, berryId);
       const gBtn = giveButton?.(berryId);
       if (gBtn) berryCard.appendChild(gBtn);
+      const tBtn = tossButton?.(berryId);
+      if (tBtn) berryCard.appendChild(tBtn);
       container.appendChild(berryCard);
     }
   }

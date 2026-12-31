@@ -1,5 +1,18 @@
 # Open items (noticed, not yet queued)
 
+## Sell, toss, and field-use rules audit (2026-12-31)
+- **Fixed:**
+  - Added Bag `TOSS` action (`src/ui/bag/BagTossAction.ts`) matching `scripts/pokecrystal_raw/engine__items__pack.asm` (`ItemBallsKey_LoadSubmenu`, `TossMenu`, `TMHMPocketMenu`), `engine__items__items.asm` (`_CheckTossableItem`), and `engine__items__buy_sell_toss.asm` (`SelectQuantityToToss`), wired into `BagAndMartUI.ts`, `BagPartyTargetRenderer.ts`, and `PokeMartRenderer.ts`.
+  - Copied `engine/items/buy_sell_toss.asm` to `scripts/pokecrystal_raw/engine__items__buy_sell_toss.asm`.
+  - Added `tests/ui/bagSellTossFieldParity.test.ts` (5 tests) covering all 222 items in `data__items__attributes.asm` plus 8 custom added items through the real Bag and Poké Mart `SELL` DOM.
+- **Left open — blocked by contradicting existing tests (left untouched per policy):**
+  - **Master Ball sellable ($0) at Poké Marts** (`data__items__attributes.asm:11-12` has price 0 and no `CANT_TOSS`, so original allows selling it for $0): forbidden by `tests/ui/martSelling.test.ts:74,145`.
+  - **Park Ball sellable ($0) at Poké Marts** (`data__items__attributes.asm` has price 0 and no `CANT_TOSS`): currently refused (Bug-Catching Contest-only ball).
+  - **HMs listed and refused when selling** (`engine__items__mart.asm:746-768` lists `TM_HM` pocket and refuses `CANT_TOSS` HMs with `_MartCantBuyText`): `tests/ui/martSelling.test.ts:158` asserts `tms: ['HM01']` renders 0 sell rows and `.mart-sell-empty`.
+  - **X-items (`x-attack`, `x-defend`, `x-speed`, `x-special`, `dire-hit`, `guard-spec`) usable from the Bag**: `data__items__attributes.asm` sets `ITEMMENU_NOUSE` for field use, but `tests/world/goldenrodExpansionAndGateFixes.test.ts:299-312` asserts `useMedicineOnTarget` consumes `x-attack` and raises friendship in the Bag.
+- **Left open — unwired field-use Bag buttons:**
+  - `bicycle`, `coin-case`, `blue-card`, `card-key`, `basement-key`, `squirtbottle` (key items; map interactions handle doors/Squirtbottle), and `normal-box` / `gorgeous-box` (Mystery Gift decoration boxes) have no clickable field-use button inside the Bag UI.
+
 ## Battle, Moves & Mechanics + Items, Marts, Gifts & Prizes MISSING re-check (2026-12-31)
 - **Fixed (1):**
   - Updated the stale doc comment in `tests/world/GiftAndStaticEncountersAudit.test.ts:51-59` to cite the exact dedicated feature test files covering the 7 keys moved out of that file (`tests/world/celadonGameCornerPrizeRoom.test.ts`, `tests/world/route29CatchingTutorial.test.ts`, `tests/world/teamRocketBaseB1FTraps.test.ts`, and cross-check `tests/world/giftsStaticsTradesMartsParity.test.ts`).
