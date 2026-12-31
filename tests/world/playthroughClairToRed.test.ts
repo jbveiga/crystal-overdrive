@@ -15,6 +15,11 @@ import type { Direction, MapData, PokemonInstance } from '../../src/types/game';
 import { BattleAudio } from '../../src/audio/BattleAudio';
 import { GridPhysics, type GridEntity } from '../../src/world/GridPhysics';
 import { FieldObstacleDispatcher } from '../../src/world/interactions/FieldObstacleDispatcher';
+import {
+  getPuzzleState,
+  resetPuzzleState,
+  TRASH_CAN_COORDINATES,
+} from '../../src/world/interactions/VermilionGymInteractions';
 import { createHarness } from './playthroughHarness';
 import { DIRS, DELTA } from './playthroughNavigator';
 
@@ -377,9 +382,50 @@ describe('Playthrough: Badge 8 (Clair / Rising Badge) through Elite Four, Kanto 
       expect(await h.talkToNpc('viridian_gym_blue_0')).toBe(true);
       expect(h.inventory.badges).toContain('earth');
 
-      // 7. Vermilion Gym (Lt. Surge -> thunder) & Saffron Gym (Sabrina -> marsh)
-      // (Note: trash-can puzzle and teleporter maze tested separately in their dedicated suites)
-      h.inventory.badges.push('thunder', 'marsh');
+      // 7. Vermilion Gym (trash-can puzzle + Lt. Surge -> thunder) & Saffron Gym (warp-pad chain + Sabrina -> marsh)
+      resetPuzzleState();
+      placePlayer(h, 'vermilion_city', 10, 20);
+      expect(await h.warpTo('vermilion_gym')).toBe(true);
+      const { firstSwitchIndex, secondSwitchIndex } = getPuzzleState();
+      for (const idx of [firstSwitchIndex, secondSwitchIndex]) {
+        const can = TRASH_CAN_COORDINATES[idx];
+        const m = h.mapManager.getCurrentMap()!;
+        FieldObstacleDispatcher.handleFieldAndBgInteraction(
+          { ...h.makeFieldCtx(), setSurfEnabled: (v: boolean) => h.mapManager.setSurfEnabled(v) },
+          m, can.x, can.y
+        );
+      }
+      expect(getPuzzleState().barrierOpen).toBe(true);
+      expect(await h.talkToNpc('vermilion_gym_surge')).toBe(true);
+      expect(h.inventory.badges).toContain('thunder');
+
+      placePlayer(h, 'saffron_city', 28, 8);
+      expect(await h.warpTo('saffron_gym')).toBe(true);
+      for (const pad of [
+        { x: 11, y: 15 },
+        { x: 15, y: 15 },
+        { x: 15, y: 5 },
+        { x: 1, y: 5 },
+      ]) {
+        const gym = h.mapManager.getCurrentMap()!;
+        const startX = h.player.x;
+        const startY = h.player.y;
+        const path = findSurfAwarePath(h, gym, startX, startY, (x, y) => x === pad.x && y === pad.y, true);
+        expect(path, `path to saffron_gym pad (${pad.x},${pad.y}) from (${startX},${startY})`).not.toBeNull();
+        for (const d of path!) {
+          await h.stepDir(d);
+          if (h.player.x !== startX || h.player.y !== startY) {
+            const w = gym.warps?.find((ww) => ww.x === pad.x && ww.y === pad.y);
+            if (w && h.player.x === w.targetX && h.player.y === w.targetY) break;
+          }
+        }
+        if (h.player.x === pad.x && h.player.y === pad.y) {
+          const w = gym.warps?.find((ww) => ww.x === pad.x && ww.y === pad.y);
+          if (w) await h.executeWarpTransition(w);
+        }
+      }
+      expect(await h.talkToNpc('saffron_gym_sabrina')).toBe(true);
+      expect(h.inventory.badges).toContain('marsh');
 
       // 8. Prof. Oak 16-badge verification in Pallet Town unlocks Mt. Silver Gate
       placePlayer(h, 'pallet_town', 12, 12);

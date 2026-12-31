@@ -1,5 +1,16 @@
 # Open items (noticed, not yet queued)
 
+## QA, Hygiene, Saves & Verification MISSING audit (2026-12-31)
+- **Fixed (4 rows across 3 subsystems):**
+  - **`ReturnShuckie` (`engine__events__shuckle.asm` & `maps__ManiasHouse.asm`)**: added `evaluateReturnShuckie()` and the full return flow in `src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts` (same-day guard via `shuckie_got_day:<key>`/`ENGINE_GOT_SHUCKIE_TODAY`, Yes/No prompt via `ctx.openChoiceDialogue`, OT ID `518`, fainted quirk, last-mon softlock guard, `<150` return vs `>=150` keep, `EVENT_MANIA_TOOK_SHUCKIE_OR_LET_YOU_KEEP_HIM`). `GiveShuckle` kept at `Lv. 20` / OT `KIRK` (pinned by `cianwoodCityAndPharmacy.test.ts`). Verified in `tests/world/returnShuckieParity.test.ts` (9 tests).
+  - **`tests/world/playthroughClairToRed.test.ts` (2 rows resolved)**: replaced `h.inventory.badges.push('thunder', 'marsh')` with the real Vermilion Gym trash-can puzzle (`TRASH_CAN_COORDINATES` + `FieldObstacleDispatcher`) → Lt. Surge battle and real Saffron Gym 4-pad warp chain → Sabrina battle.
+  - **Outdoor tile art parity**: added `tests/world/outdoorTileArtMatchesTileset.test.ts` (6 tests, 88 ms) verifying every outdoor tile (`jt`, `jt_m`, `kt`, `park`, `bto`) referenced by any map JSON is 64×64 and pixel-identical to the vendored original tilesets (`bg_tiles.pal` `; day` + `; overworld water`).
+- **Verified already matching original:**
+  - **Fast Ship S.S. Aqua schedule** (`src/world/interactions/FastShipAndVermilionInteractions.ts:43`): `olivine: [1, 5]` (Mon/Fri) and `vermilion: [0, 3]` (Sun/Wed) match `maps__OlivinePort.asm:86-90` and `maps__VermilionPort.asm:88-92`.
+- **Left open / extras to confirm:**
+  - **50 unused orphan `jt_*.png` tiles** in `public/assets/tiles/` (not referenced by any map JSON) do not match `johto_palette_map.asm` (left on disk untouched; e.g. `jt_01_01_01_01`, `jt_4f_4f_4f_4f`, `jt_3a_3b_4a_4b`).
+  - Remaining `QA, Hygiene, Saves & Verification` MISSING rows: remaining single-player specials (`ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `pokepic.asm`), partial specials follow-ups, `goldenrod_dept_store_elevator` 3×3 vs 2×2 size, pinned WALL warps, town map wild species / unlisted static species, 13 unmatched/alias-only trainer entries, and live browser IndexedDB corrupt-save verification.
+
 ## World, Maps, NPCs & Puzzles MISSING audit (second half re-check), 2026-12-31
 - Re-checked the second half of `MISSING` rows in `docs/open-items-triage.md` "World, Maps, NPCs & Puzzles" against code and `scripts/pokecrystal_raw/`:
   - **Fixed (`tests/world/worldSecondHalfAuditFixes.test.ts`, 7 tests, 6 ms):**
