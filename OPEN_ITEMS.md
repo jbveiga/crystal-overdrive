@@ -1,5 +1,25 @@
 # Open items (noticed, not yet queued)
 
+## Field obstacles, Fly points & Escape Rope dataset-wide parity audit, 2026-12-30
+- Added `tests/world/fieldObstaclesAndFlypointsParity.test.ts` (6 tests) scanning all 333 generated maps against `scripts/pokecrystal_raw/` (copied `data__maps__flypoints.asm`, `data__maps__spawn_points.asm`, and `constants__map_data_constants.asm` into `scripts/pokecrystal_raw/`).
+- **Counts per kind:**
+  - **Surf `WATER`/`WATER_21` tiles**: 13,738 original tiles scanned; 1 intentional override (`union_cave_b2f (11,31)` Friday Lapras cell set to `2`), 0 other missing, 0 non-waterfall extra.
+  - **Whirlpool**: 6/6 exact match (`route_41`: 4, `dragons_den_b1f`: 1, `route_27`: 1), all starting blocked (`1`).
+  - **Waterfall**: 4 maps / 164 tiles (`mount_mortar_1f_outside`: 48, `silver_cave_room_2`: 52, `tohjo_falls`: 40, `whirl_island_b2f`: 24).
+  - **Flash-needed (`PALETTE_DARK`)**: 13/13 exact match with `data__maps__maps.asm`.
+  - **One-way ledges (`HOP_*`)**: 0 invented, 0 lost across all generated maps.
+  - **Fly points (`flypoints.asm` + `spawn_points.asm`)**: 24 original (12 Johto + 12 Kanto); 13 Johto + Indigo Plateau matched in `JOHTO_LANDMARKS` / `FLY_LANDING_COORDS`, 11 Kanto left open (Town Map UI is Johto-only).
+  - **Dig / Teleport / Escape Rope return tables**: Escape Rope `CAVE`/`DUNGEON` and `TOWN`/`ROUTE` tables match `data__maps__maps.asm` 100%.
+- **Fixed:**
+  - Added `src/world/waterfalls.ts` (`WATERFALL_RECTS_BY_MAP`, `hasWaterfallTiles`, `isWaterfallTile`, `applyWaterfallGate`) and wired it in `src/world/OverworldWarpAndMapTransitionController.ts` so all 4 canonical `WATERFALL` maps (not just `tohjo_falls`) require HM07 + Rising Badge while keeping a save's occupied tile passable (`3`).
+  - `src/world/townMapData.ts`: added `flyable: true` to `lake_of_rage` and `silver_cave_outside`.
+  - `src/world/map/townMapResolvers.ts`: fixed `new_bark_town` Fly landing from `(6,4)` to canonical `(13,6)`; added `lake_of_rage` `(21,29)` and `silver_cave_outside` `(23,20)` (PC respawn `silver_cave_poke_center` `(3,6)`).
+- **Extras to confirm / left open:**
+  - `union_cave_b2f (11,31)` is `2` instead of `3` (intentional Friday Lapras cell, documented in `tests/world/battleTowerOutsideArt.test.ts`).
+  - `indigo_plateau` flies directly inside `indigo_plateau_poke_center (5,12)` instead of `route_23 (9,6)`.
+  - 11 Kanto flypoints (`pallet_town`, `viridian_city`, `pewter_city`, `cerulean_city`, `vermilion_city`, `rock_tunnel`/`route_10_north`, `lavender_town`, `celadon_city`, `saffron_city`, `fuchsia_city`, `cinnabar_island`) are not yet in the Johto-only `TownMapUI`.
+  - Field `Dig` and `Teleport` moves are not yet implemented in the Party menu / overworld (only Escape Rope uses `digWarp`).
+
 ## Gifts, static encounters, trades & Poké Marts dataset-wide parity audit, 2026-12-30
 - Added `tests/world/giftsStaticsTradesMartsParity.test.ts` (6 tests) scanning every `scripts/pokecrystal_raw/maps__*.asm` snapshot plus `data__events__npc_trades.asm`, `data__items__marts.asm`, `data__items__bargain_shop.asm`, `data__items__buena_prizes.asm`, `data__items__rooftop_sale.asm`, and `engine__events__shuckle.asm` (reads strictly from `scripts/pokecrystal_raw/`).
 - Counts verified across all 362 `maps__*.asm` snapshots:

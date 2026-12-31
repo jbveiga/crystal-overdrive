@@ -26,7 +26,7 @@ import { resolveCurrentLandmark } from './map/townMapResolvers';
 import { recordDigWarp } from './escapeRope';
 import { applyBlackthornGymBridges } from './blackthornGymBridges';
 import { openRadioTowerShutter } from './radioTowerShutter';
-import { applyTohjoFallsWaterfallGate } from './tohjoFalls';
+import { applyWaterfallGate, hasWaterfallTiles } from './waterfalls';
 import { applyUndergroundSwitchDoors } from './undergroundSwitchDoors';
 import { isWhirlpoolCleared, isWhirlpoolTileName } from './whirlpools';
 import { ModernHMHandler } from './ModernHMHandler';
@@ -104,13 +104,13 @@ export class OverworldWarpAndMapTransitionController {
     if (map.id === 'goldenrod_underground_switch_room_entrances') {
       applyUndergroundSwitchDoors(map, ctx.storyFlags);
     }
-    if (map.id === 'tohjo_falls') {
+    if (hasWaterfallTiles(map.id)) {
       const canWaterfall = ModernHMHandler.canUseWaterfall(
         ctx.playerParty ?? [],
         ctx.inventory ?? {},
         ctx.storyFlags
       ).canUse;
-      applyTohjoFallsWaterfallGate(map, canWaterfall, ctx.player?.x, ctx.player?.y);
+      applyWaterfallGate(map, canWaterfall, ctx.player?.x, ctx.player?.y);
     }
     if (map.id === 'goldenrod_city' || map.id === 'goldenrod_game_corner') syncMoveTutorPresence(ctx);
     if (map.id === 'route_31') ctx.storyFlags.add('route_31_entered');

@@ -350,6 +350,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
     gridX: 11,
     gridY: 1,
     type: 'landmark',
+    flyable: true,
     wildSpecies: ['magikarp', 'gyarados'],
   },
   route_44: {
@@ -455,7 +456,7 @@ export const JOHTO_LANDMARKS: Record<string, TownMapLandmark> = {
   },
   silver_cave_outside: {
     id: 'silver_cave_outside', name: 'Mt. Silver', subtitle: "Red's Final Battleground",
-    gridX: 13, gridY: 7, type: 'dungeon',
+    gridX: 13, gridY: 7, type: 'dungeon', flyable: true,
     wildSpecies: [
       'tangela', 'ponyta', 'arbok', 'rapidash', 'doduo', 'dodrio', 'poliwhirl', 'golbat', 'poliwag', 'graveler', 'ursaring',
       'onix', 'magmar', 'larvitar', 'golduck', 'machoke', 'parasect', 'misdreavus', 'seaking', 'goldeen', 'pupitar',
@@ -493,7 +494,5 @@ export const JOHTO_CONNECTIONS: TownMapConnection[] = [
   { from: 'victory_road', to: 'route_28' }, { from: 'route_28', to: 'silver_cave_outside' },
 ];
 
-/**
- * Resolves any game map ID (overworld or interior) to its parent regional landmark.
- */
+/** Resolves any game map ID (overworld or interior) to its parent regional landmark. */
 export * from './map/townMapResolvers';
