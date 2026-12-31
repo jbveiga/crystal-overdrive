@@ -132,7 +132,7 @@ export class StoryCutscenes {
 
     const rivalNpc = makeNpc(
       'azalea_rival_cutscene',
-      Math.min(11, ctx.player.x + 5),
+      Math.min(11, ctx.player.x + 6),
       ctx.player.y,
       'LEFT',
       'silver',
@@ -372,6 +372,7 @@ export class StoryCutscenes {
                   ];
                   void ScriptedWalk.walkPath(rivalNpc, exitSteps, {
                     speed,
+                    fast: true,
                     isWalkable,
                     schedule: ctx.schedule,
                     shouldContinue: () =>

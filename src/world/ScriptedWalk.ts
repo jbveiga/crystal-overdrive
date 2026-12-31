@@ -29,6 +29,8 @@ export interface ScriptedWalkOptions {
   endDirection?: Direction;
   /** Optional jump/hop flag for `jump_step` / `slow_jump_step` cutscene leaps (renders vertical arc via `entity.isJumping`). */
   jump?: boolean;
+  /** Optional double-speed stride for `big_step` cutscene movements (half step duration, matching pokecrystal). */
+  fast?: boolean;
   /** Optional synchronous completion callback (invoked before resolving the returned Promise in scheduler mode). */
   onComplete?: (completed: boolean) => void;
 }
@@ -204,7 +206,8 @@ export class ScriptedWalk {
     steps: readonly Direction[],
     options: ScriptedWalkOptions = {}
   ): Promise<boolean> {
-    const stepMs = this.getStepDurationMs(options.speed);
+    const baseStepMs = this.getStepDurationMs(options.speed);
+    const stepMs = options.fast ? Math.max(1, Math.round(baseStepMs / 2)) : baseStepMs;
     const { follower, isWalkable, shouldContinue, schedule, endDirection, jump, onComplete } = options;
 
     // Deterministic scheduler mode (one callback per tile step for fake-timer & manual-scheduler tests)

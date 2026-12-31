@@ -247,10 +247,11 @@ describe('TICKET-QA-SEVEN-PILLARS-02: Universal Behavioral, Algorithmic BFS & DO
       const lor = JSON.parse(fs.readFileSync(path.join(mapsDir, 'lake_of_rage.json'), 'utf8'));
       const w = lor.width;
       // Original maps__LakeOfRage.blk: the north-west Rare Candy pocket (4,4) is walled in by
-      // HEADBUTT_TREE at (5,4) and is entered only by cutting the CUT_TREEs at (6,21) and (5,14).
+      // HEADBUTT_TREE at (5,4) and is entered only by cutting the CUT_TREEs at (6,21) and (5,14),
+      // and the north-east pocket (35,2) is guarded by the CUT_TREE at (23,4).
       // Cut is a normal HM, so the player's reach includes those tiles once cut.
       const withCutTreesCleared = { ...lor, collisionGrid: lor.collisionGrid.slice() };
-      for (const [cx, cy] of [[6, 21], [5, 14]]) {
+      for (const [cx, cy] of [[6, 21], [5, 14], [23, 4]]) {
         expect(lor.tileMap[cy * w + cx]).toBe('jt_13_15_45_1d');
         withCutTreesCleared.collisionGrid[cy * w + cx] = 0;
       }

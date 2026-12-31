@@ -6537,8 +6537,9 @@
       "y": 31,
       "speaker": "🚏 BATTLE NOTICE",
       "pages": [
-        "BATTLE NOTICE",
-        "Please fight only in the grass!"
+        "What is this notice?",
+        "Please battle only in the grass.",
+        "NATIONAL PARK WARDEN'S OFFICE"
       ]
     },
     {
@@ -6547,7 +6548,7 @@
       "speaker": "📘 TRAINER TIPS",
       "pages": [
         "TRAINER TIPS",
-        "The Bug-Catching Contest is held on Tuesday, Thursday, and Saturday!"
+        "Print out MAIL by opening it then pressing START."
       ]
     }
   ],

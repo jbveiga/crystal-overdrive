@@ -189,6 +189,9 @@ export function getIlexForestInteractions(): NpcInteractionRegistration[] {
           ctx.storyFlags.add('forest_farfetchd_herded');
           ctx.storyFlags.add('has_hm01_cut');
           ctx.storyFlags.add('EVENT_GOT_HM01_CUT');
+          ctx.storyFlags.add('EVENT_ILEX_FOREST_FARFETCHD');
+          ctx.storyFlags.add('EVENT_ILEX_FOREST_APPRENTICE');
+          ctx.storyFlags.add('EVENT_ILEX_FOREST_CHARCOAL_MASTER');
           if (!ctx.inventory.tms) ctx.inventory.tms = [];
           if (!ctx.inventory.tms.includes('HM01')) ctx.inventory.tms.push('HM01');
           BattleAudio.playOverworldSound('KEY_ITEM');
@@ -293,6 +296,9 @@ export function getIlexForestInteractions(): NpcInteractionRegistration[] {
             () => {
               ctx.storyFlags.add('has_hm01_cut');
               ctx.storyFlags.add('EVENT_GOT_HM01_CUT');
+              ctx.storyFlags.add('EVENT_ILEX_FOREST_FARFETCHD');
+              ctx.storyFlags.add('EVENT_ILEX_FOREST_APPRENTICE');
+              ctx.storyFlags.add('EVENT_ILEX_FOREST_CHARCOAL_MASTER');
               if (!ctx.inventory.tms) ctx.inventory.tms = [];
               if (!ctx.inventory.tms.includes('HM01')) ctx.inventory.tms.push('HM01');
               BattleAudio.playOverworldSound('KEY_ITEM');

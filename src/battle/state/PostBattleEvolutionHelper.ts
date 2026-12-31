@@ -60,11 +60,15 @@ export function recordLegendaryEncounterResolution(
  */
 export async function runPostBattleEvolutions(
   ctx: BattleSessionContext,
-  leveledUids: ReadonlySet<string> = new Set()
+  leveledUids: ReadonlySet<string> = new Set(),
+  excludeUids: ReadonlySet<string> = new Set()
 ): Promise<void> {
   for (const member of ctx.playerParty) {
+    // A Pokémon just caught in this battle never levelled up (wEvolvableFlags is clear; in the
+    // Bug-Catching Contest wContestMon is held separately from the party until after judging).
+    if (member.isEgg || excludeUids.has(member.uid)) continue;
     // EvolveAfterBattle goes by who levelled up, so one that fainted afterwards still evolves
-    if (member.isEgg || (member.currentHp <= 0 && !leveledUids.has(member.uid))) continue;
+    if (member.currentHp <= 0 && !leveledUids.has(member.uid)) continue;
     const evoCandidate = EvolutionManager.canEvolve(member, {
       trigger: 'LEVEL_UP',
       level: member.level,

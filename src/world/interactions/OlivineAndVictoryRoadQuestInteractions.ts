@@ -16,6 +16,45 @@ import { npcTradeGender } from '../../core/fixedDvs';
 import { applyTradeIdentity, pickTradeMon, tradeLines } from './npcTradeFlow';
 import { handlePortSailorGuard } from './FastShipAndVermilionInteractions';
 
+/**
+ * Outcome codes matching `engine/events/shuckle.asm` (`ReturnShuckie`).
+ */
+export type ReturnShuckieResult =
+  | 'SHUCKIE_WRONG_MON'
+  | 'SHUCKIE_REFUSED'
+  | 'SHUCKIE_RETURNED'
+  | 'SHUCKIE_HAPPY'
+  | 'SHUCKIE_FAINTED'
+  | 'SHUCKIE_LAST_MON';
+
+/**
+ * Pure `ReturnShuckie` evaluation matching `scripts/pokecrystal_raw/engine__events__shuckle.asm`.
+ * Matches Shuckie by species, OT ID `518`, and OT (`KIRK` in this build or canon `MANIA`).
+ */
+export function evaluateReturnShuckie(
+  party: Array<{ speciesId: string; otId?: string; originalTrainer?: string; currentHp: number; friendship?: number }>
+): { result: ReturnShuckieResult; partyIndex: number } {
+  const partyIndex = party.findIndex(
+    (m) =>
+      m.speciesId === 'shuckle' &&
+      String(m.otId ?? '') === '518' &&
+      (m.originalTrainer === 'KIRK' || m.originalTrainer === 'MANIA')
+  );
+  if (partyIndex === -1) return { result: 'SHUCKIE_WRONG_MON', partyIndex: -1 };
+  const mon = party[partyIndex];
+  if (mon.currentHp <= 0) return { result: 'SHUCKIE_FAINTED', partyIndex };
+  if ((mon.friendship ?? 70) >= 150) return { result: 'SHUCKIE_HAPPY', partyIndex };
+  if (party.length <= 1) return { result: 'SHUCKIE_LAST_MON', partyIndex };
+  return { result: 'SHUCKIE_RETURNED', partyIndex };
+}
+
+function getShuckieDayKey(ctx: { gameClock?: { getDayKey?: () => string; getDayOfWeek?: () => number } }): string {
+  if (ctx.gameClock?.getDayKey) return ctx.gameClock.getDayKey();
+  if (ctx.gameClock?.getDayOfWeek) return `dow-${ctx.gameClock.getDayOfWeek()}`;
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
 export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegistration[] {
   return [
     // 13. Tin Tower: Legendary Suicune Altar Encounter
@@ -245,21 +284,95 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
       },
     },
 
-    // 23. Mania's House: Kirk Shuckie Gift
+    // 23. Mania's House: Kirk Shuckie Gift & ReturnShuckie (maps/ManiasHouse.asm, engine/events/shuckle.asm)
     {
       actions: ['MANIA_SHUCKLE_EVENT'],
       npcIds: ['cianwood_kirk'],
       handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('received_shuckie')) {
+        const speaker = targetNpc.speaker || '🐢 KIRK';
+        const todayTag = `shuckie_got_day:${getShuckieDayKey(ctx)}`;
+        const resolved = ctx.storyFlags.has('EVENT_MANIA_TOOK_SHUCKIE_OR_LET_YOU_KEEP_HIM');
+        const hasShuckie = ctx.storyFlags.has('received_shuckie') || ctx.storyFlags.has('EVENT_GOT_SHUCKIE');
+
+        if (resolved) {
           ctx.openDialogue(
-            ["KIRK: Hi, " + ctx.playerName + "! How is SHUCKIE doing? It seems to really like you! Why don't you keep it?"],
-            targetNpc.speaker
+            ['KIRK: For POKéMON, happiness is being with a person who treats them well.'],
+            speaker
           );
           return true;
         }
 
+        if (hasShuckie) {
+          const gotToday = ctx.storyFlags.has(todayTag) || ctx.storyFlags.has('ENGINE_GOT_SHUCKIE_TODAY');
+          if (gotToday) {
+            ctx.openDialogue(['KIRK: Oh, thank you! Take good care of it, please!'], speaker);
+            return true;
+          }
+
+          const handleReturnChoice = (choice: string | null) => {
+            if (choice !== 'YES') {
+              ctx.openDialogue(["KIRK: Oh, no, no… That's the same as being robbed."], speaker);
+              return;
+            }
+            const party = ctx.playerParty ?? [];
+            const { result, partyIndex } = evaluateReturnShuckie(party);
+            if (result === 'SHUCKIE_WRONG_MON') {
+              ctx.openDialogue(["KIRK: Hey, you don't have my POKéMON with you."], speaker);
+              return;
+            }
+            if (result === 'SHUCKIE_FAINTED') {
+              ctx.openDialogue(
+                ['KIRK: For POKéMON, happiness is being with a person who treats them well.'],
+                speaker
+              );
+              return;
+            }
+            if (result === 'SHUCKIE_LAST_MON') {
+              ctx.openDialogue(
+                ['KIRK: If I take my POKéMON back, what are you going to use in battle?'],
+                speaker
+              );
+              return;
+            }
+            if (result === 'SHUCKIE_HAPPY') {
+              ctx.storyFlags.add('EVENT_MANIA_TOOK_SHUCKIE_OR_LET_YOU_KEEP_HIM');
+              ctx.openDialogue(
+                [
+                  'KIRK: My POKéMON has come to like you.',
+                  'All right, you should keep it. But promise to be good to it!',
+                ],
+                speaker,
+                () => {
+                  void ctx.saveCurrentGame();
+                }
+              );
+              return;
+            }
+            party.splice(partyIndex, 1);
+            ctx.storyFlags.add('EVENT_MANIA_TOOK_SHUCKIE_OR_LET_YOU_KEEP_HIM');
+            ctx.storyFlags.add('returned_shuckie');
+            ctx.openDialogue(['KIRK: Thank you!'], speaker, () => {
+              void ctx.saveCurrentGame();
+            });
+          };
+
+          if (ctx.openChoiceDialogue) {
+            ctx.openChoiceDialogue(
+              ["KIRK: Hi! How's my POKéMON? I think I'm safe now, so may I have it back?"],
+              speaker,
+              handleReturnChoice
+            );
+          } else {
+            ctx.openDialogue(
+              ["KIRK: Hi, " + ctx.playerName + "! How is SHUCKIE doing? It seems to really like you! Why don't you keep it?"],
+              speaker
+            );
+          }
+          return true;
+        }
+
         if (ctx.playerParty && ctx.playerParty.length >= 6) {
-          ctx.openDialogue(['KIRK: Your party is full! Please make room in your party first!'], targetNpc.speaker);
+          ctx.openDialogue(['KIRK: Your party is full! Please make room in your party first!'], speaker);
           return true;
         }
 
@@ -280,6 +393,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
 
         ctx.storyFlags.add('received_shuckie');
         ctx.storyFlags.add('EVENT_GOT_SHUCKIE');
+        ctx.storyFlags.add(todayTag);
         BattleAudio.playOverworldSound('KEY_ITEM');
         ctx.openDialogue(
           [
@@ -288,7 +402,7 @@ export function getOlivineAndVictoryRoadQuestInteractions(): NpcInteractionRegis
             `${ctx.playerName} received SHUCKIE the SHUCKLE from KIRK!`,
             'KIRK: Its name is SHUCKIE. Treat it with lots of love!',
           ],
-          targetNpc.speaker,
+          speaker,
           () => {
             void ctx.saveCurrentGame();
             ctx.showToast('🐢 Received SHUCKIE from Kirk!');

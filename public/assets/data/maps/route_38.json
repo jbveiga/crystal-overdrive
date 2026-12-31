@@ -2211,10 +2211,11 @@
     {
       "x": 5,
       "y": 13,
-      "speaker": "📋 TRAINER TIPS",
+      "speaker": "📘 TRAINER TIPS",
       "pages": [
         "TRAINER TIPS",
-        "If a POKéMON is poisoned or paralyzed, use an item or visit a POKéMON CENTER immediately!"
+        "If a POKéMON is trying to evolve, you can stop it.",
+        "Press the B Button during evolution. That startles the POKéMON and stops its evolution."
       ]
     }
   ],

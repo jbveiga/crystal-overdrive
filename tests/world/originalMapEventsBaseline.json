@@ -458,7 +458,6 @@
   "violet_city": {
     "missing": [],
     "extra": [
-      "bg:bg@37,14",
       "obj:npc@14,20",
       "obj:npc@26,25"
     ]

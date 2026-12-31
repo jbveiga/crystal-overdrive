@@ -106,8 +106,8 @@ export interface FlyDestination {
 export const FLY_LANDING_COORDS: Record<string, FlyDestination> = {
   new_bark_town: {
     mapId: 'new_bark_town',
-    x: 6,
-    y: 4,
+    x: 13,
+    y: 6,
     pokecenterMapId: 'new_bark_town',
     pokecenterX: 13,
     pokecenterY: 6,
@@ -176,11 +176,27 @@ export const FLY_LANDING_COORDS: Record<string, FlyDestination> = {
     pokecenterX: 3,
     pokecenterY: 6,
   },
+  lake_of_rage: {
+    mapId: 'lake_of_rage',
+    x: 21,
+    y: 29,
+    pokecenterMapId: 'lake_of_rage',
+    pokecenterX: 21,
+    pokecenterY: 29,
+  },
   blackthorn_city: {
     mapId: 'blackthorn_city',
     x: 21,
     y: 30,
     pokecenterMapId: 'blackthorn_poke_center',
+    pokecenterX: 3,
+    pokecenterY: 6,
+  },
+  silver_cave_outside: {
+    mapId: 'silver_cave_outside',
+    x: 23,
+    y: 20,
+    pokecenterMapId: 'silver_cave_poke_center',
     pokecenterX: 3,
     pokecenterY: 6,
   },

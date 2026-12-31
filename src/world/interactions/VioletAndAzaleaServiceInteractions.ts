@@ -337,49 +337,87 @@ export function getVioletAndAzaleaServiceInteractions(): NpcInteractionRegistrat
       },
     },
 
-    // 12. Azalea Town: Charcoal Kiln Boss & Apprentice
+    // 12. Azalea Town: Charcoal Kiln Boss & Apprentice (maps__CharcoalKiln.asm)
     {
       npcIds: ['kiln_boss'],
       handler: (targetNpc, _map, ctx) => {
-        const isFarfetchdReturned =
-          ctx.storyFlags.has('EVENT_HERDED_FARFETCHD') ||
-          ctx.storyFlags.has('forest_farfetchd_herded') ||
-          ctx.storyFlags.has('has_hm01_cut') ||
-          ctx.storyFlags.has('EVENT_GOT_HM01_CUT');
-        if (!isFarfetchdReturned) {
+        const hasCut =
+          ctx.storyFlags.has('has_hm01_cut') || ctx.storyFlags.has('EVENT_GOT_HM01_CUT');
+        const isWellCleared =
+          ctx.storyFlags.has('slowpoke_well_cleared') ||
+          ctx.storyFlags.has('cleared_slowpoke_well') ||
+          ctx.storyFlags.has('EVENT_CLEARED_SLOWPOKE_WELL');
+        if (hasCut) {
           ctx.openDialogue(
             [
-              'KILN BOSS: All the SLOWPOKE have disappeared from the town... TEAM ROCKET must be up to no good.',
-              "And my apprentice went into ILEX FOREST to look for our runaway FARFETCH'D!",
+              'You chased off TEAM ROCKET and went to ILEX FOREST alone?',
+              'That takes guts! I like that. Come train with us.',
             ],
             targetNpc.speaker
           );
           return true;
         }
-        return false;
+        if (isWellCleared) {
+          ctx.openDialogue(
+            [
+              'The SLOWPOKE have returned…',
+              "But my APPRENTICE hasn't come back from ILEX FOREST.",
+              'Where in the world is that lazy guy?',
+            ],
+            targetNpc.speaker
+          );
+          return true;
+        }
+        ctx.openDialogue(
+          [
+            'All the SLOWPOKE have disappeared from the town.',
+            "The forest's protector may be angry with us…",
+            'It may be a bad omen. We should stay in.',
+          ],
+          targetNpc.speaker
+        );
+        return true;
       },
     },
     {
       actions: ['CHARCOAL_KILN_APPRENTICE_EVENT'],
       npcIds: ['kiln_apprentice'],
       handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('got_charcoal_from_kiln')) {
+        const hasCharcoal =
+          ctx.storyFlags.has('got_charcoal_from_kiln') ||
+          ctx.storyFlags.has('EVENT_GOT_CHARCOAL_IN_CHARCOAL_KILN');
+        const hasCut =
+          ctx.storyFlags.has('has_hm01_cut') || ctx.storyFlags.has('EVENT_GOT_HM01_CUT');
+        if (hasCharcoal) {
           ctx.openDialogue(
             [
-              "APPRENTICE: FARFETCH'D is back and our charcoal kiln is burning bright! Have a Pokémon hold CHARCOAL to boost FIRE-type moves!",
+              "The SLOWPOKE came back, and you even found FARFETCH'D.",
+              "You're the coolest, man!",
+            ],
+            targetNpc.speaker
+          );
+          return true;
+        }
+        if (!hasCut) {
+          ctx.openDialogue(
+            [
+              'Where have all the SLOWPOKE gone?',
+              'Are they out playing somewhere?',
             ],
             targetNpc.speaker
           );
           return true;
         }
         ctx.storyFlags.add('got_charcoal_from_kiln');
+        ctx.storyFlags.add('EVENT_GOT_CHARCOAL_IN_CHARCOAL_KILN');
         if (!ctx.inventory.items) ctx.inventory.items = {};
         ctx.inventory.items['charcoal'] = (ctx.inventory.items['charcoal'] || 0) + 1;
         BattleAudio.playOverworldSound('KEY_ITEM');
         ctx.openDialogue(
           [
-            "APPRENTICE: Thank you so much for chasing down FARFETCH'D in ILEX FOREST!",
-            'Please take this CHARCOAL that we cured in our kiln! Having a POKéMON hold it powers up FIRE-type moves!',
+            "I'm sorry--I forgot to thank you.",
+            'This is CHARCOAL that I made.',
+            'Fire-type POKéMON would be happy to hold that.',
             `${ctx.playerName} received CHARCOAL!`,
           ],
           targetNpc.speaker,

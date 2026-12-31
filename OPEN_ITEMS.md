@@ -1,5 +1,142 @@
 # Open items (noticed, not yet queued)
 
+## Battle, Moves & Mechanics + Items, Marts, Gifts & Prizes MISSING re-check (2026-12-31)
+- **Fixed (1):**
+  - Updated the stale doc comment in `tests/world/GiftAndStaticEncountersAudit.test.ts:51-59` to cite the exact dedicated feature test files covering the 7 keys moved out of that file (`tests/world/celadonGameCornerPrizeRoom.test.ts`, `tests/world/route29CatchingTutorial.test.ts`, `tests/world/teamRocketBaseB1FTraps.test.ts`, and cross-check `tests/world/giftsStaticsTradesMartsParity.test.ts`).
+- **Left open — blocked by contradicting existing tests (left untouched per policy; require a narrow written test exception to change):**
+  - **Post-battle evolution check** (`src/battle/state/PostBattleEvolutionHelper.ts:66`): original `scripts/pokecrystal_raw/engine__pokemon__evolve.asm:37-42` checks `wEvolvableFlags` only. Blocked by `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323` (`checks every conscious party member for friendship evolution after winning a battle even with no level-up`).
+  - **Kurt's Lure Ball given on the spot at Slowpoke Well** (`src/world/interactions/AzaleaAndRuinsQuestInteractions.ts:40,50`): original `scripts/pokecrystal_raw/maps__SlowpokeWellB1F.asm:40-72` warps to Kurt's House without giving the ball in the well. Blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277` (`Well victory Lure Ball`, `gives one Lure Ball in total across the well victory and Kurt at home`).
+  - **Master Ball sellable ($0) at Poké Marts** (`engine__items__mart.asm:746-768`, `data__items__attributes.asm:11-12`): `MASTER_BALL` has no `CANT_TOSS`, so original allows selling it for $0. Blocked by `tests/ui/martSelling.test.ts:71,147-164`.
+  - **HMs listed and refused when selling at Poké Marts** (`engine__items__mart.asm:746-768`): original lists `TM_HM` pocket items and refuses `CANT_TOSS` HMs with `_MartCantBuyText`. Blocked by `tests/ui/martSelling.test.ts:147-164`.
+  - **Dead `MISTY_EVENT` in `KantoAndLeagueInteractions.ts:154,174`**: overridden at runtime by `CeruleanPowerPlantAndMistyInteractions.ts`. Pinned by `tests/MapDataEndgameAndDoors.test.ts:134` (`expect(mainSrc).toContain('MISTY_EVENT:')`).
+- **Extras to confirm / deliberate Unbound-style difference:**
+  - **Beat Up** (`src/battle/state/VariablePowerMoves.ts:135`): uses `Dex.forGen(2)` base Atk/Def matching original `engine__battle__move_effects__beat_up.asm`; modern stats and move data elsewhere in the game are deliberate Unbound-style extras.
+
+## QA, Hygiene, Saves & Verification MISSING audit (2026-12-31)
+- **Fixed (4 rows across 3 subsystems):**
+  - **`ReturnShuckie` (`engine__events__shuckle.asm` & `maps__ManiasHouse.asm`)**: added `evaluateReturnShuckie()` and the full return flow in `src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts` (same-day guard via `shuckie_got_day:<key>`/`ENGINE_GOT_SHUCKIE_TODAY`, Yes/No prompt via `ctx.openChoiceDialogue`, OT ID `518`, fainted quirk, last-mon softlock guard, `<150` return vs `>=150` keep, `EVENT_MANIA_TOOK_SHUCKIE_OR_LET_YOU_KEEP_HIM`). `GiveShuckle` kept at `Lv. 20` / OT `KIRK` (pinned by `cianwoodCityAndPharmacy.test.ts`). Verified in `tests/world/returnShuckieParity.test.ts` (9 tests).
+  - **`tests/world/playthroughClairToRed.test.ts` (2 rows resolved)**: replaced `h.inventory.badges.push('thunder', 'marsh')` with the real Vermilion Gym trash-can puzzle (`TRASH_CAN_COORDINATES` + `FieldObstacleDispatcher`) → Lt. Surge battle and real Saffron Gym 4-pad warp chain → Sabrina battle.
+  - **Outdoor tile art parity**: added `tests/world/outdoorTileArtMatchesTileset.test.ts` (6 tests, 88 ms) verifying every outdoor tile (`jt`, `jt_m`, `kt`, `park`, `bto`) referenced by any map JSON is 64×64 and pixel-identical to the vendored original tilesets (`bg_tiles.pal` `; day` + `; overworld water`).
+- **Verified already matching original:**
+  - **Fast Ship S.S. Aqua schedule** (`src/world/interactions/FastShipAndVermilionInteractions.ts:43`): `olivine: [1, 5]` (Mon/Fri) and `vermilion: [0, 3]` (Sun/Wed) match `maps__OlivinePort.asm:86-90` and `maps__VermilionPort.asm:88-92`.
+- **Left open / extras to confirm:**
+  - **50 unused orphan `jt_*.png` tiles** in `public/assets/tiles/` (not referenced by any map JSON) do not match `johto_palette_map.asm` (left on disk untouched; e.g. `jt_01_01_01_01`, `jt_4f_4f_4f_4f`, `jt_3a_3b_4a_4b`).
+  - Remaining `QA, Hygiene, Saves & Verification` MISSING rows: remaining single-player specials (`ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `pokepic.asm`), partial specials follow-ups, `goldenrod_dept_store_elevator` 3×3 vs 2×2 size, pinned WALL warps, town map wild species / unlisted static species, 13 unmatched/alias-only trainer entries, and live browser IndexedDB corrupt-save verification.
+
+## World, Maps, NPCs & Puzzles MISSING audit (second half re-check), 2026-12-31
+- Re-checked the second half of `MISSING` rows in `docs/open-items-triage.md` "World, Maps, NPCs & Puzzles" against code and `scripts/pokecrystal_raw/`:
+  - **Fixed (`tests/world/worldSecondHalfAuditFixes.test.ts`, 7 tests, 6 ms):**
+    - `src/world/npcs/npcStoryVisibility.ts`: Ilex Forest / Charcoal Kiln lifecycle now matches `maps__IlexForest.asm:306,357-362`, `maps__SlowpokeWellB1F.asm:59-62`, and `maps__CharcoalKiln.asm:164-166` — receiving `HM01 CUT` hides all three forest NPCs (`forest_farfetchd`, `forest_apprentice`, `cut_master`); `kiln_boss` leaves during `EVENT_HERDED_FARFETCHD` until `HM01 CUT`; `kiln_apprentice`/`kiln_farfetchd` show before Slowpoke Well clear or after `HM01 CUT`. (Pre-well `forest_farfetchd` stays visible when `storyFlags` is empty because `tests/NpcMapLifecycleSync.test.ts:210` pins it.)
+    - `src/world/interactions/VioletAndAzaleaServiceInteractions.ts` & `src/world/npcs/azaleaToIlexNpcs.ts`: canonical 3-state `CharcoalKilnBoss` and `CharcoalKilnApprentice` dialogues (`EVENT_GOT_CHARCOAL_IN_CHARCOAL_KILN` + `got_charcoal_from_kiln`) and `"FARFETCH'D: Kwaa!"` (`maps__CharcoalKiln.asm`).
+    - `src/world/interactions/IlexForestInteractions.ts`: `cut_master` and `forest_farfetchd` `grantCutReward()` now set `EVENT_ILEX_FOREST_FARFETCHD`, `EVENT_ILEX_FOREST_APPRENTICE`, and `EVENT_ILEX_FOREST_CHARCOAL_MASTER` on HM01 grant.
+    - `src/core/martStock.ts`: added `ROOFTOP_SALE_STOCK` (`RooftopSaleMart1`, `RooftopSaleMart2`) and `rooftopSaleForFlags()` matching `scripts/pokecrystal_raw/data__items__rooftop_sale.asm` and `engine__items__mart.asm:78-86` (kept separate from `MART_STOCK` so `MART_STOCK` remains 1:1 with `data__items__marts.asm`).
+  - **Left open (blocked by contradicting existing tests or dynamic map tile swap):**
+    - `celadon_game_corner_prize_room` gentleman at `(0,2)` (`action: 'CELADON_PRIZE_MON_VENDOR'`): pinned by `tests/world/celadonGameCornerPrizeRoom.test.ts:116`.
+    - `goldenrod_dept_store_roof` sale clerk NPC at `(1,4)`: tile `(1,4)` is `collisionGrid === 1` in the default non-sale JSON (requires dynamic `changeblock 0,4,$0f` callback; `tests/NpcPathAndSpriteAudit.test.ts:377` forbids non-obstacle NPCs on `col=1`).
+    - `goldenrod_dept_store_roof` Super Nerd `(14,6)`: blocks sign `(15,6)` (`tests/world/earlyJohtoOriginalEvents.test.ts`).
+    - Union Cave / Goldenrod Underground count-pinned trainers, Ecruteak Gym gramps (`burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01), Copycat bird doll `(7,1)` (wall tile), Goldenrod Machop OT ID `25740`, and Trainer House CAL2 (Mystery Gift).
+
+## World, Maps, NPCs & Puzzles MISSING audit (first half re-check), 2026-12-30
+- Re-checked the first 10 `MISSING` rows of `docs/open-items-triage.md` "World, Maps, NPCs & Puzzles" against code and `scripts/pokecrystal_raw/`:
+  - **Fixed (`tests/world/worldMissingRowsAuditFixes.test.ts`, 5 tests, 26 ms):**
+    - `src/world/ScriptedWalk.ts`: added `fast?: boolean` option (`big_step` double-speed stride, half step duration) in both `schedule` and real-time modes.
+    - `src/world/StoryCutscenes.ts` (`triggerCherrygroveRivalAmbush`): enabled `fast: true` for `CherrygroveCity_RivalExitsStageLeft` (8 `big_step` moves in `maps__CherrygroveCity.asm:325-334`).
+    - `src/world/StoryCutscenes.ts` (`triggerAzaleaRivalAmbush`): updated rival spawn to `Math.min(11, ctx.player.x + 6)` matching `coord_event 5, 10/11` and `object_event 11, 10` in `maps__AzaleaTown.asm:469-470,489` (5-step LEFT approach to `x=6`).
+  - **Verified already fixed in earlier passes:** `copycats_monster_doll` at `(2,1)` (`kantoSaffronNpcs.ts:306`); all 5 pass-3 Pokémon NPCs (`blackthorn_dragon_speech_house`, `dance_theater`, `radio_tower_2f`, `radio_tower_4f`, `violet_nickname_speech_house`); Early Johto trainer moves (`trainersFullParity.test.ts`).
+  - **Left open (blocked by contradicting existing tests or layout constraints):**
+    - Dance Theater stage edge `(0..11, 3)` (`HOP_DOWN`): `tests/world/danceTheaterStage.test.ts` asserts columns `2..9` hop straight from `y=2` to `y=5` (only `1, 10` are walkable stairs via `STAIR_LEDGES`).
+    - `copycats_house_2f` bird doll `(7, 1)`: `collisionGrid[1*10+7] === 1` (wall tile); `tests/NpcPathAndSpriteAudit.test.ts:377` forbids non-obstacle NPCs in walls. Clefairy doll `(6, 1)` is hidden until returned.
+    - `union_cave_b2f (11, 31)`: allowlisted in `tests/world/battleTowerOutsideArt.test.ts:50` for the Friday Lapras.
+    - `CianwoodCity.asm` Eusine 4-step approach/depart: blocked by `tests/world/suicuneAndBeastsCutscenes.test.ts:64`.
+    - Magikarp length filtering in `LoadEnemyMon`: original `engine__battle__core.asm:6161-6217` has unit-conversion bugs making Lake of Rage Magikarp shorter; Guru measuring is in `src/world/magikarpLength.ts`.
+    - 15 trainer phone contacts without caller/rematch scripts (larger feature).
+    - `goldenrod_game_corner` map `bgEvents` (machines work from code) and captain's cabin trash can `(4,25)` (all adjacent tiles are `col=1`).
+
+## Field obstacles, Fly points & Escape Rope dataset-wide parity audit, 2026-12-30
+- Added `tests/world/fieldObstaclesAndFlypointsParity.test.ts` (6 tests) scanning all 333 generated maps against `scripts/pokecrystal_raw/` (copied `data__maps__flypoints.asm`, `data__maps__spawn_points.asm`, and `constants__map_data_constants.asm` into `scripts/pokecrystal_raw/`).
+- **Counts per kind:**
+  - **Surf `WATER`/`WATER_21` tiles**: 13,738 original tiles scanned; 1 intentional override (`union_cave_b2f (11,31)` Friday Lapras cell set to `2`), 0 other missing, 0 non-waterfall extra.
+  - **Whirlpool**: 6/6 exact match (`route_41`: 4, `dragons_den_b1f`: 1, `route_27`: 1), all starting blocked (`1`).
+  - **Waterfall**: 4 maps / 164 tiles (`mount_mortar_1f_outside`: 48, `silver_cave_room_2`: 52, `tohjo_falls`: 40, `whirl_island_b2f`: 24).
+  - **Flash-needed (`PALETTE_DARK`)**: 13/13 exact match with `data__maps__maps.asm`.
+  - **One-way ledges (`HOP_*`)**: 0 invented, 0 lost across all generated maps.
+  - **Fly points (`flypoints.asm` + `spawn_points.asm`)**: 24 original (12 Johto + 12 Kanto); 13 Johto + Indigo Plateau matched in `JOHTO_LANDMARKS` / `FLY_LANDING_COORDS`, 11 Kanto left open (Town Map UI is Johto-only).
+  - **Dig / Teleport / Escape Rope return tables**: Escape Rope `CAVE`/`DUNGEON` and `TOWN`/`ROUTE` tables match `data__maps__maps.asm` 100%.
+- **Fixed:**
+  - Added `src/world/waterfalls.ts` (`WATERFALL_RECTS_BY_MAP`, `hasWaterfallTiles`, `isWaterfallTile`, `applyWaterfallGate`) and wired it in `src/world/OverworldWarpAndMapTransitionController.ts` so all 4 canonical `WATERFALL` maps (not just `tohjo_falls`) require HM07 + Rising Badge while keeping a save's occupied tile passable (`3`).
+  - `src/world/townMapData.ts`: added `flyable: true` to `lake_of_rage` and `silver_cave_outside`.
+  - `src/world/map/townMapResolvers.ts`: fixed `new_bark_town` Fly landing from `(6,4)` to canonical `(13,6)`; added `lake_of_rage` `(21,29)` and `silver_cave_outside` `(23,20)` (PC respawn `silver_cave_poke_center` `(3,6)`).
+- **Extras to confirm / left open:**
+  - `union_cave_b2f (11,31)` is `2` instead of `3` (intentional Friday Lapras cell, documented in `tests/world/battleTowerOutsideArt.test.ts`).
+  - `indigo_plateau` flies directly inside `indigo_plateau_poke_center (5,12)` instead of `route_23 (9,6)`.
+  - 11 Kanto flypoints (`pallet_town`, `viridian_city`, `pewter_city`, `cerulean_city`, `vermilion_city`, `rock_tunnel`/`route_10_north`, `lavender_town`, `celadon_city`, `saffron_city`, `fuchsia_city`, `cinnabar_island`) are not yet in the Johto-only `TownMapUI`.
+  - Field `Dig` and `Teleport` moves are not yet implemented in the Party menu / overworld (only Escape Rope uses `digWarp`).
+
+## Gifts, static encounters, trades & Poké Marts dataset-wide parity audit, 2026-12-30
+- Added `tests/world/giftsStaticsTradesMartsParity.test.ts` (6 tests) scanning every `scripts/pokecrystal_raw/maps__*.asm` snapshot plus `data__events__npc_trades.asm`, `data__items__marts.asm`, `data__items__bargain_shop.asm`, `data__items__buena_prizes.asm`, `data__items__rooftop_sale.asm`, and `engine__events__shuckle.asm` (reads strictly from `scripts/pokecrystal_raw/`).
+- Counts verified across all 362 `maps__*.asm` snapshots:
+  - **Gifts**: 13 `givepoke` + 1 `giveegg` + `special GiveOddEgg` + `special GiveShuckle` (16 total). Game Corner coin costs and species/levels match (`GOLDENROD_PRIZE_MONS`, `CELADON_PRIZE_MONS`).
+  - **Static encounters**: 17 `loadwildmon` calls across 11 maps (including `Route29` catching tutorial `RATTATA` Lv. 5 and all 22 `TeamRocketBaseB1F` floor traps: `VOLTORB` Lv. 23, `GEODUDE` Lv. 21, `KOFFING` Lv. 21). 0 missing, 0 wrong species/level.
+  - **In-game trades**: 7 `trade` map scripts and all 7 rows of `NPC_TRADES` (`src/core/npcTrades.ts`) match `data__events__npc_trades.asm` 100%.
+  - **Poké Marts**: 36 `pokemart` map scripts; all 34 `MART_*` lists match `MART_STOCK` (and `BITTER_HERB_SHOP_ITEMS` for `MART_UNDERGROUND`) item-for-item and in exact order. `BARGAIN_SHOP_ITEMS` (5 items) and `BUENA_PRIZES` (9 items) match original prices/costs.
+- **Contradicting existing tests (left untouched per policy):**
+  - **Shuckie (`GiveShuckle`)** (`maps__ManiasHouse.asm:19` / `engine__events__shuckle.asm`): original gives `SHUCKLE` **Lv. 15**, OT **`"MANIA"`**, OT ID `00518`, nickname `"SHUCKIE"`, holding `BERRY`. Ours (`src/world/interactions/OlivineAndVictoryRoadQuestInteractions.ts:266-270`) gives **Lv. 20**, OT **`"KIRK"`**. Pinned by `tests/world/cianwoodCityAndPharmacy.test.ts:262,265` and `tests/world/worldSecondHalfMissingParity.test.ts:167`.
+  - **`MUSCLE` trade** (`maps__GoldenrodDeptStore5F.asm:127`): original requests `ABRA`, gives `MACHOP` nicknamed `MUSCLE`, OT ID `37460`, OT `MIKE`, item `GOLD_BERRY`. Ours asks for `drowzee`, gives `machop` Lv. 15 nicknamed `CHRIS`, OT ID `'25740'`. Pinned by `tests/bugfixes/githubIssues27Through34.test.ts` and `tests/world/npcTrades.test.ts`.
+  - **`VOLTY` trade** (`maps__OlivineTimsHouse.asm:12`): original holds `PRZCUREBERRY`. Ours holds `'cheri-berry'`. Pinned by `tests/world/olivineComplete.test.ts:200` and `tests/world/npcTrades.test.ts`.
+- **Extras to confirm / left open:**
+  - **Missing**: `MARTTYPE_ROOFTOP` (`maps__GoldenrodDeptStoreRoof.asm:42`, stock in `data__items__rooftop_sale.asm`: `RooftopSaleMart1` & `RooftopSaleMart2`) — clerk NPC not implemented (skipped in `tests/world/originalMapEventsSkips.ts:23`).
+  - **Deliberate extras (kept)**: Standard marts (except `cianwood_pharmacy`, `mahogany_mart`, `mount_moon_gift_shop`) show badge-gated extra sections below the original `MART_STOCK` rows (`MART_MEDICINE_CATALOG`, `MART_REPEL_CATALOG`, `MART_POKEBALL_CATALOG`, `DEPT_STORE_5F_TM_CATALOG`).
+  - **Kenya (`maps__Route35GoldenrodGate.asm:31`)**: original uses `NO_ITEM` + `givepokemail GiftSpearowMail`; ours stores `'flower-mail'` directly as `heldItem` (no separate mail-data struct).
+
+## Warps, connections & map signs dataset-wide parity audit, 2026-12-30
+- Added `tests/world/warpsConnectionsSignsParity.test.ts` (3 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots and `data__maps__attributes.asm` against `public/assets/data/maps/*.json` (reads strictly from `scripts/pokecrystal_raw/`).
+- Fixed:
+  - `public/assets/data/maps/cherrygrove_city.json`: warp `(23,3) -> cherrygrove_mart` `targetX` `2 -> 3` (matches `CHERRYGROVE_MART, 2` X coordinate while keeping the 1-tile-north indoor landing `targetY: 6`).
+  - Updated 17 mismatched sign (`bg_event`) texts verbatim to `scripts/pokecrystal_raw/maps__*.asm`: `route_35@(11,31)`, `route_36@(29,1)`, `route_36@(21,7)`, `route_38@(5,13)`, `national_park@(27,31)`, `national_park@(12,4)`, `kurts_house@(4,1)`, `ruins_of_alph_aerodactyl_chamber@(4,2)`, `ruins_of_alph_ho_oh_chamber@(4,2)`, `ruins_of_alph_omanyte_chamber@(4,2)`, `azalea_town@(3,9)`, `celadon_city@(19,21)` (restored to international non-`_CRYSTAL_AU` text `"The Playground for Everybody--CELADON GAME CORNER"`), `ruins_of_alph_outside@(12,16)`, `ruins_of_alph_research_center@(3,4)`, `route_34@(10,13)`, `cianwood_city@(19,47)`, and `ecruteak_city@(2,10)`.
+  - Rebuilt `public/assets/data/world_maps.json` via `npm run build:maps` (364 maps).
+- **Contradicting existing tests (left untouched per policy):**
+  - `ruins_of_alph_outside` chamber warps cycled relative to `maps__RuinsOfAlphOutside.asm`: `(2,17) -> omanyte` (orig `ho_oh`), `(2,29) -> aerodactyl` (orig `omanyte`), `(16,33) -> ho_oh` (orig `aerodactyl`), plus reciprocal chamber exits. Asserted by `tests/qa/fiveGameplayBugsAudit.test.ts:113-115` and `tests/bugfixes/dungeonsAndInventoryFixes.test.ts:114-116`.
+  - `saffron_city` Route 7/8 gate warps at `(0,18..19)` and `(39,18..19)` (orig `maps__SaffronCity.asm`: `(0,24..25)` and `(39,22..23)` — map JSON gate doorway tiles sit at `y=18..19`). Asserted by `tests/world/celadonAndGymErika.test.ts:110-144`.
+  - `goldenrod_city@(9,5)` and `(11,29)` warp directly to `goldenrod_underground` (orig `goldenrod_underground_switch_room_entrances`). Asserted by `tests/world/goldenrodSignsAndUnderground.test.ts`.
+- **Extras to confirm / left open:**
+  - **Connections**: 138/138 present connections match target map and `origOffset * 2` tiles (0 extra, 0 wrong target, 0 wrong offset). 4 missing connections intentionally separated by gates/Ilex Forest: `azalea_town.WEST->route_34`, `route_34.EAST->azalea_town`, `route_31.WEST->violet_city`, `violet_city.EAST->route_31`.
+  - **Warps**: 721 exact matches, 123 missing (22 `pokecenter_2f` link stairs, 31 `ecruteak_gym` invisible pitfalls, 15 `burned_tower_1f/b1f` holes, 12 `olivine_lighthouse` drops, 16 `ruins_of_alph` holes, 4 `ice_path_b2f` holes, 3 `blackthorn_gym_1f` holes, 4 `magnet_train` warps, 4 `saffron_city` gate warps, 2 unused beta maps, 1 `goldenrod_poke_center` mobile admin room, 3 `goldenrod_underground`, 1 `team_rocket_base_b1f`, 1 `union_cave_b1f`, 1 `victory_road`), 22 extra, 14 wrong target (incl. renamed `battle_tower_lobby` / `lavender_radio_tower_1f` and `fast_ship_1f@(25,1) -> vermilion_port` gangplank), 369 intentional 1-tile door-step landing offsets, and 27 landing tiles >1 tile off (Ruins/Saffron/Goldenrod/elevator height).
+  - **Signs**: 655 matching coordinates, 32 missing (30 `goldenrod_game_corner` slot/card-flip machines, `players_house_2f@(6,0)` conditional poster, `ruins_of_alph_research_center@(7,1)` Game Boy Printer), 41 extra (starter Poké Balls, Poké Center Bill's PC, N64, fruit trees, plaques, security terminals).
+
+## Trainers dataset-wide parity audit, 2026-12-30
+- Added `tests/world/trainersFullParity.test.ts` (3 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots (332 `OBJECTTYPE_TRAINER` events, 67 trainer classes in `data__trainers__attributes.asm`, 28 trainer phone contacts in `data__phone__phone_contacts.asm`), plus vendored `data__phone__phone_contacts.asm` and `engine__battle__read_trainer_party.asm` into `scripts/pokecrystal_raw/`.
+- Fixed:
+  - `src/world/npcs/goldenrodBuildingsAndParkNpcs.ts`: added `trainerClass: 'EXECUTIVEF'` to `executive_ariana_radio_3f`, aligned Arbok (`wrap`, `poisonsting`, `bite`, `glare`) and Vileplume (`absorb`, `sweetscent`, `sleeppowder`, `acid`) moves to `EXECUTIVEF (1)`, and added `heldItem: 'berry'` to `pokefan_m_william` (Raichu) and `pokefan_f_beverly` (Snubbull).
+  - `src/world/npcs/kantoSaffronNpcs.ts`: added `heldItem: 'berry'` to `route_6_rex` (Phanpy) and `route_6_allan` (Teddiursa).
+  - `src/world/npcs/route26And27Npcs.ts`: reordered `cooltrainer_m_brian` Sandslash moves to `['sandattack', 'poisonsting', 'slash', 'swift']`.
+  - `src/world/generatedNpcs.ts`, `src/world/generated-npcs/centralJohtoGeneratedNpcs.ts`, `src/world/generated-npcs/westAndNorthJohtoGeneratedNpcs.ts`, and `scripts/generated-npcs.json`: added `heldItem: 'berry'` to all 18 Pokémon across `COLIN`, `JEREMY` (3× Meowth), `ROBERT`, `JOSHUA` (6× Pikachu), `ALEX` (3), `CARTER` (3), and `TREVOR`.
+- Verified with 0 diffs across matched trainers: position, facing direction, sight distance (`visionRange`), moves, held items (verified through `BattleController.buildTrainerTeamInstances`), and all 67 `baseReward` values in `TRAINER_CLASS_ATTRIBUTES`.
+- **Extras to confirm / left open:**
+  - **Prize money formula**: `src/battle/BattleSessionController.ts:377` uses `BattleStateMachine.calculateTrainerPayout(team)` (flat `40 * maxLevel`, min `200`). Original Crystal (`engine__battle__read_trainer_party.asm:307-325` + `engine__battle__core.asm:2455-2456`) computes `baseReward * 4 * lastMonLevel` (no 200 floor). `tests/battle/battleRoundsAndStatus.test.ts:63-66` pins the flat-40 / 200-min formula, so left untouched.
+  - **12 Radio Tower takeover trainers missing** (`radio_tower_1f..4f`, hidden at new game in `tests/world/originalMapEventsSkips.ts`).
+  - **3 Fast Ship alternate-voyage trainers missing** because they share tiles with first-trip trainers (`fast_ship_b1f (9,11)` Shirley, `fast_ship_cabins_nnw_nne_ne (1,5)` Ethan, `fast_ship_cabins_se_sse_captains_cabin (5,5)` Georgia).
+  - **2 overwritten tiles**: `route_32 (11,82)` Bird Keeper Peter (shadowed by `salesman`), `ruins_of_alph_outside (4,20)` Psychic Nathan (shadowed by `alph_youngster`).
+  - **2 Rocket Base B3F password grunts** (`team_rocket_base_b3f (21,7)` `GRUNTF_5`, `(5,14)` `GRUNTM_28`) use custom actions without `trainerTeam`.
+  - **3 HGSS/test-pinned overrides**: `slowpoke_well_b1f (5,2)` Executive Proton (missing `trainerClass: 'GRUNTM'`, adds Zubat Lv.9), `radio_tower_4f (14,1)` Executive Proton (`Weezing Lv.33` vs `Golbat Lv.36`), `route_37 (7,12)` Twins Ann & Anne (pinned to `TWINS (2)` by `tests/world/trainerPartiesCanon.test.ts:114`).
+  - **15 trainer phone contacts without periodic caller/rematch scripts** (`JACK`, `HUEY`, `GAVEN`, `BETH`, `REENA`, `JOEY`, `LIZ`, `TODD` [registered on defeat only], `IRWIN`, `CHAD`, `BRENT`, `VANCE`, `KENJI`, `PARRY`, `ERIN`) and no progressive rematch battle system (`ENGINE_*_READY_FOR_REMATCH`).
+
+## Overworld item balls & hidden items parity audit, 2026-12-30
+- Added `tests/world/itemBallsAndHiddenItemsParity.test.ts` (6 tests) auditing all 362 `scripts/pokecrystal_raw/maps__*.asm` snapshots: 176 `OBJECTTYPE_ITEMBALL` (all qty 1) + 1 scripted `SPRITE_POKE_BALL` (`DragonsDenB1F` Dragon Fang at `(35,16)`) = 177 item balls, and 84 `BGEVENT_ITEM`/`hiddenitem` spots (0 missing, 0 extra, 0 moved, 0 wrong `itemId`, 0 wrong `eventFlag`).
+- Fixed two real player-facing bugs caught by walking every item through `FieldObstacleDispatcher.handleFieldAndBgInteraction`:
+  - Removed the stale `violet_city.json` `bgEvent` at `(37,14)` that shadowed the real hidden Hyper Potion (rebuilt `world_maps.json` and removed `bg:bg@37,14` from `tests/world/originalMapEventsBaseline.json`).
+  - Updated `handleCeruleanGymMachinePart` (`src/world/interactions/CeruleanPowerPlantAndMistyInteractions.ts`) to also mark `EVENT_FOUND_MACHINE_PART_IN_CERULEAN_GYM` collected so Itemfinder stops pinging after pickup.
+- **Extras to confirm / left open:**
+  - `olivine_lighthouse_5f` `(2,13)` stores `itemId: "TM34"` instead of `"tm_swagger"` (equivalent TM34 Swagger; kept to match `tests/world/glitterLighthouseDungeon.test.ts:260` and `tests/world/olivineComplete.test.ts:374`).
+  - The 4 overworld berry items (`berry`, `gold_berry`, `mysteryberry`, `psncureberry`) route into the separate Unbound-style `BERRIES` pocket instead of Crystal's `ITEM` pocket.
+  - `FieldCutRockAndWaterDispatcher.ts` calls `checkHiddenItemInteraction(...)` without forwarding `ctx.storyFlags` as the 6th argument (unlike `checkItemBall`), relying on `overworldItemManager` staying synced with `storyFlags` on save load.
+  - `NationalParkBugContest.asm` is not copied to `scripts/pokecrystal_raw/` (it has the exact same 2 item balls and 1 hidden item as `NationalPark.asm`).
+
+## Bug-Catching Contest HUD layout & caught-mon evolution parity, 2026-12-30
+- Moved `#bug-contest-hud-widget` below the top-right MENU / SPEED / LOG / BUG stack (`BELOW_BUG_REPORT_BUTTON_TOP_CSS`) with responsive wrapping below 500px; excluded newly caught Pokémon UIDs from `runPostBattleEvolutions` so a caught Kakuna/Metapod never triggers an evolution prompt.
+- **Left open:**
+  - `runPostBattleEvolutions` (`src/battle/state/PostBattleEvolutionHelper.ts`) still checks conscious **pre-existing** party members not in `leveledUids` for `LEVEL_UP` evolutions (e.g., a pre-existing Lv. 14 Cyndaquil evolves after a catch battle without leveling up). Left untouched because `tests/ui/friendshipLocationsAndTriggers.test.ts:310` explicitly requires checking conscious party members for friendship evolution after winning a battle even with no level-up; narrowing the non-`leveledUids` path to friendship-only evolutions can be queued separately.
+  - Real browser screenshots at 360/448/768/1280px were not re-captured here (servers disallowed in this environment); verified via bounding-box calculation test against the real widget styles and `BugReportModal` constants.
+
 ## Mahogany Town & Mart original parity, 2026-12-30
 - Removed non-original `mahogany_town_rocket_1` `(11,8)` and `mahogany_mart_rocket` `(3,3)`, aligned town/mart sprites & dialogue where safe, and added `tests/world/mahoganyTownAndMartParity.test.ts` (7 tests).
 - **Left open:**
@@ -1699,6 +1836,10 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - Unbroken run 2 (no `--resume`): 28+ stages passed from boot to Route 36, then STOP at "Route 42: cross the west half, then Mt. Mortar to the east half" (player ended on Mt. Mortar 1F outside at (11,21), no path to the Route 42 door; party was 2 Pokémon). Total 1159 s. The same stage passes in 19.1 s when resumed from `after-jasmine.save.json`, so the difference is run state (possibly a trainer fight or position left by the earlier stages), not the map.
 - A resume from `after-jasmine.save.json` then stopped at "Rocket Hideout B3F: get the two passwords" (no BFS path on B2F from (3,14) to the B3F warp, many NPCs listed as blocked). Not investigated; may be a game change since the last passing piece run.
 - Next: find why the continuous run leaves the Mortar hop stuck; fix B2F routing; rerun the whole story in one go.
+
+## Overworld frame-time baseline (4x CPU throttle, SwiftShader), 2026-12-31
+- Done: Added `scripts/playthrough-perf.cjs` (`--perf` flag in `scripts/browser-playthrough.cjs`), recorded baseline in `docs/perf-baseline-2026-12-31.md`, and added `tests/OverworldTickerPerf.test.ts` (10,000 simulated frames under 1 ms/frame on real `goldenrod_city.json` and `route_32.json`).
+- [ ] Profile on a real mid-range phone with hardware WebGL (headless SwiftShader run showed `p95 = 33.4 ms` at the 2-vsync 60 Hz boundary with 4x CPU throttle) and investigate occasional single-frame max spikes (Goldenrod City hit `383.3 ms` once in run 2 vs `50.0 ms` in run 1).
 - Done: `DialogFocusScope` in `src/ui/dialogFocus.ts`; Mission Log, Pokégear map, Day-Care and Kurt forge now move focus in, trap Tab and return focus to the opener. `tests/ui/modalEscapeAndFocusReturn.test.ts` covers Party, Bag, 4 Marts, PC, Mission Log, Pokégear map, Day-Care, Kurt.
 - [ ] Not yet checked for focus-in / Escape / focus-return in this style: Pokédex, Trainer Card, Save, Settings, Naming, Move Replacement, Radio Tower quiz, Dept. Store elevator, Slot Machine, Card Flip, Unown words, Diploma, Ruins puzzle, Bug Contest swap, battle bag/party/move menus, evolution, dialogue box. Several have role/name/trap tests only (`modalDialogRolesBatch1-4`).
 - [x] Checked 2026-12-28 (orchestrator): Saffron City's map-edge connections to Routes 5/6/7/8 match the original (`data/maps/attributes.asm`: Route6 north SaffronCity -5, SaffronCity south Route6 5, etc.; the `maps__*.asm` files never hold connections). Saffron's own walls stop the player at those edges, so the way in is the gate buildings; the playthrough now uses them. No change needed.

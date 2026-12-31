@@ -170,7 +170,9 @@ export function handleCeruleanGymMachinePart(
       }
 
       ctx.storyFlags.add('EVENT_FOUND_MACHINE_PART');
+      ctx.storyFlags.add('EVENT_FOUND_MACHINE_PART_IN_CERULEAN_GYM');
       ctx.storyFlags.add('got_machine_part');
+      (ctx as any).overworldItemManager?.collectItem?.('EVENT_FOUND_MACHINE_PART_IN_CERULEAN_GYM');
 
       BattleAudio.playOverworldSound('KEY_ITEM');
       ctx.showToast('⚙️ Retrieved the missing MACHINE PART from the gym pool!');

@@ -5124,7 +5124,8 @@
       "team": [
         {
           "speciesId": "delibird",
-          "level": 32
+          "level": 32,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
@@ -5178,15 +5179,18 @@
       "team": [
         {
           "speciesId": "meowth",
-          "level": 28
+          "level": 28,
+          "heldItem": "berry"
         },
         {
           "speciesId": "meowth",
-          "level": 28
+          "level": 28,
+          "heldItem": "berry"
         },
         {
           "speciesId": "meowth",
-          "level": 28
+          "level": 28,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
@@ -5942,7 +5946,8 @@
       "team": [
         {
           "speciesId": "quagsire",
-          "level": 33
+          "level": 33,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
@@ -6316,27 +6321,33 @@
       "team": [
         {
           "speciesId": "pikachu",
-          "level": 23
+          "level": 23,
+          "heldItem": "berry"
         },
         {
           "speciesId": "pikachu",
-          "level": 23
+          "level": 23,
+          "heldItem": "berry"
         },
         {
           "speciesId": "pikachu",
-          "level": 23
+          "level": 23,
+          "heldItem": "berry"
         },
         {
           "speciesId": "pikachu",
-          "level": 23
+          "level": 23,
+          "heldItem": "berry"
         },
         {
           "speciesId": "pikachu",
-          "level": 23
+          "level": 23,
+          "heldItem": "berry"
         },
         {
           "speciesId": "pikachu",
-          "level": 23
+          "level": 23,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
@@ -6380,15 +6391,18 @@
       "team": [
         {
           "speciesId": "nidoking",
-          "level": 29
+          "level": 29,
+          "heldItem": "berry"
         },
         {
           "speciesId": "slowking",
-          "level": 29
+          "level": 29,
+          "heldItem": "berry"
         },
         {
           "speciesId": "seaking",
-          "level": 29
+          "level": 29,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
@@ -6406,15 +6420,18 @@
       "team": [
         {
           "speciesId": "bulbasaur",
-          "level": 29
+          "level": 29,
+          "heldItem": "berry"
         },
         {
           "speciesId": "charmander",
-          "level": 29
+          "level": 29,
+          "heldItem": "berry"
         },
         {
           "speciesId": "squirtle",
-          "level": 29
+          "level": 29,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
@@ -6450,7 +6467,8 @@
       "team": [
         {
           "speciesId": "psyduck",
-          "level": 33
+          "level": 33,
+          "heldItem": "berry"
         }
       ],
       "trainerClass": "POKEFANM"
