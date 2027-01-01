@@ -134,14 +134,8 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
       "However, it would\nbe impossible for",
       "a run-of-the-mill\ntrainer to win.",
     ]),
-    n("blackthorn_city_gramps_2",20,2,"DOWN","fat_man","GRAMPS",[
-      "No. Only chosen\ntrainers may train",
-      "here.\nPlease leave.",
-    ]),
-    n("blackthorn_city_gramps_3",21,2,"LEFT","fat_man","GRAMPS",[
-      "If CLAIR allows\nit, her grand-\nfather--our MASTER\n--will also.",
-      "You may enter.",
-    ]),
+    n("blackthorn_city_gramps_2",20,2,"DOWN","fat_man","GRAMPS",[D6]),
+    n("blackthorn_city_gramps_3",21,2,"LEFT","fat_man","GRAMPS",[D2]),
     n("blackthorn_city_black_belt_4",24,31,"LEFT","fat_man","BLACK BELT",[D5]),
     n("blackthorn_city_cooltrainer_f_5",9,25,"LEFT","girl",D11,[D3]),
     n("blackthorn_city_cooltrainer_f_6",35,19,"UP","girl",D11,[D6]),

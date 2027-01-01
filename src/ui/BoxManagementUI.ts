@@ -612,9 +612,9 @@ export class BoxManagementUI {
           </button>
           <div style="width: 1px; height: 22px; background: rgba(100, 116, 139, 0.3); margin: 0 2px;"></div>
           <button id="box-release-btn" class="nk-btn-tertiary" style="
-            background: transparent;
-            color: #64748B;
-            border: 1px solid rgba(100, 116, 139, 0.3);
+            background: transparent !important;
+            color: #64748B !important;
+            border: 1px solid rgba(100, 116, 139, 0.3) !important;
             font-size: 11px !important;
             font-weight: 600 !important;
             height: 28px !important;

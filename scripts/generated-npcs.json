@@ -1106,8 +1106,7 @@
       "id": "blackthorn_city_gramps_2",
       "speaker": "GRAMPS",
       "pages": [
-        "No. Only chosen\ntrainers may train",
-        "here.\nPlease leave."
+        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
       ]
     },
     {
@@ -1118,8 +1117,7 @@
       "id": "blackthorn_city_gramps_3",
       "speaker": "GRAMPS",
       "pages": [
-        "If CLAIR allows\nit, her grand-\nfather--our MASTER\n--will also.",
-        "You may enter."
+        "I heard strange rumors about a legendary POKéMON in this region…"
       ]
     },
     {
@@ -4359,11 +4357,7 @@
       "dir": "DOWN",
       "sprite": "fat_man",
       "id": "route_6_pokefan_m_0",
-      "speaker": "POKEFAN M",
-      "pages": [
-        "The road is closed\nuntil the problem",
-        "at the POWER PLANT\nis solved."
-      ]
+      "speaker": "POKEFAN M"
     },
     {
       "id": "route_6_pokefan_m_1",
