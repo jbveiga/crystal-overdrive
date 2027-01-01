@@ -60,6 +60,9 @@ export class OverworldRenderer {
   private fruitTreeTexture: Texture | null = null;
   private lookupMapNpcs?: (mapId: string) => GridEntity[];
   private lastCullState = { camX: Number.NaN, camY: Number.NaN, screenW: 0, screenH: 0 };
+  private readonly boundEnsureNpcSpriteLoaded = (st: NpcSpriteType): Promise<void> => this.ensureNpcSpriteLoaded(st); private readonly boundIsEntityOnTallGrass = (e: GridEntity): boolean => this.isEntityOnTallGrass(e);
+  private cullFrustumOpts: Parameters<OverworldParticleAndVfxPool['cullFrustumTilesAndItems']>[0] | null = null;
+  private npcUpdateOpts: Parameters<typeof OverworldNpcAndItemSprites.updateNpcSprites>[0] | null = null;
   public async init(
     containerElement: HTMLElement,
     queueOptions?: ManifestQueueOptions
@@ -639,37 +642,52 @@ export class OverworldRenderer {
     const cameraTargetY = screenHeight / 2 - (player.renderY + 0.5) * this.tileSize * stageScale;
     this.stageContainer.position.set(cameraTargetX, cameraTargetY);
 
-    this.particlePoolAndVfx.cullFrustumTilesAndItems({
-      mapContainer: this.mapContainer,
-      itemBallContainer: this.itemBallContainer,
-      cameraTargetX,
-      cameraTargetY,
-      stageScale,
-      screenWidth,
-      screenHeight,
-      tileSize: this.tileSize,
-      lastCullState: this.lastCullState,
-    });
+    if (!this.cullFrustumOpts) {
+      this.cullFrustumOpts = {
+        mapContainer: this.mapContainer,
+        itemBallContainer: this.itemBallContainer,
+        cameraTargetX,
+        cameraTargetY,
+        stageScale,
+        screenWidth,
+        screenHeight,
+        tileSize: this.tileSize,
+        lastCullState: this.lastCullState,
+      };
+    } else {
+      const c = this.cullFrustumOpts; // containers and lastCullState are stable after init
+      c.cameraTargetX = cameraTargetX; c.cameraTargetY = cameraTargetY;
+      c.stageScale = stageScale; c.screenWidth = screenWidth; c.screenHeight = screenHeight; c.tileSize = this.tileSize;
+    }
+    this.particlePoolAndVfx.cullFrustumTilesAndItems(this.cullFrustumOpts);
 
-    OverworldNpcAndItemSprites.updateNpcSprites({
-      npcs,
-      cameraTargetX,
-      cameraTargetY,
-      stageScale,
-      screenWidth,
-      screenHeight,
-      tileSize: this.tileSize,
-      activeNpcSpriteList: this.activeNpcSpriteList,
-      activeNpcGrassMaskList: this.activeNpcGrassMaskList,
-      npcFrames: this.npcFrames,
-      playerFrames: this.playerFrames,
-      npcSprites: this.npcSprites,
-      npcGrassMasks: this.npcGrassMasks,
-      entityContainer: this.entityContainer,
-      foregroundContainer: this.foregroundContainer,
-      ensureNpcSpriteLoaded: (st) => this.ensureNpcSpriteLoaded(st),
-      isEntityOnTallGrass: (entity) => this.isEntityOnTallGrass(entity),
-    });
+    if (!this.npcUpdateOpts) {
+      this.npcUpdateOpts = {
+        npcs,
+        cameraTargetX,
+        cameraTargetY,
+        stageScale,
+        screenWidth,
+        screenHeight,
+        tileSize: this.tileSize,
+        activeNpcSpriteList: this.activeNpcSpriteList,
+        activeNpcGrassMaskList: this.activeNpcGrassMaskList,
+        npcFrames: this.npcFrames,
+        playerFrames: this.playerFrames,
+        npcSprites: this.npcSprites,
+        npcGrassMasks: this.npcGrassMasks,
+        entityContainer: this.entityContainer,
+        foregroundContainer: this.foregroundContainer,
+        ensureNpcSpriteLoaded: this.boundEnsureNpcSpriteLoaded,
+        isEntityOnTallGrass: this.boundIsEntityOnTallGrass,
+      };
+    } else {
+      const o = this.npcUpdateOpts; // lists, maps and containers are stable after init
+      o.npcs = npcs; o.cameraTargetX = cameraTargetX; o.cameraTargetY = cameraTargetY;
+      o.stageScale = stageScale; o.screenWidth = screenWidth; o.screenHeight = screenHeight;
+      o.tileSize = this.tileSize; o.playerFrames = this.playerFrames;
+    }
+    OverworldNpcAndItemSprites.updateNpcSprites(this.npcUpdateOpts);
   }
 
   /** Dark caves hide the map (people and item balls stay visible, as in the original); FLASH shows it in night colours. */

@@ -1,5 +1,20 @@
 # Open items (noticed, not yet queued)
 
+## Periodic Project Review 4 (2027-01-01)
+- **Fixed / added:**
+  - Wrote [docs/project-health-report-2027-01-01-review-4.md](docs/project-health-report-2027-01-01-review-4.md) from `npm run review` (exit 0: 521 suites / 8,458 tests, 0 boundary violations, 898/898 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).
+  - `src/render/OverworldRenderer.ts`: cached `cullFrustumOpts`, `npcUpdateOpts`, `boundEnsureNpcSpriteLoaded`, and `boundIsEntityOnTallGrass` in `update()` (eliminates 2 per-frame options objects and 2 arrow closures; closes the Review 3 open item).
+  - `src/ui/BoxManagementUI.ts`: removed inline `!important` from `#box-swap-btn` (`background`, `color`, `border`) so `.nk-btn-primary:hover` and `.nk-btn-danger:hover` apply.
+  - Added `tests/qa/review4Invariants.test.ts` (2 tests, 12 ms).
+- **Left open:**
+  - **54 directional `bg_event`s lack facing metadata** in map JSONs (`BGEVENT_UP`/`DOWN`/`LEFT`/`RIGHT` in `scripts/pokecrystal_raw/maps__*.asm`). Only the 5 `team_rocket_base_b1f` security cameras are guarded in code (`CosmeticBgEventGuards.ts`).
+  - **Leftover temporary test `tests/world/zz_tmp_pair.test.ts`** (writes `/tmp/me176b.txt`; restored by the revert of `451-cosmetic-rows-batch-c.md`).
+  - **Modals checking `Escape` directly instead of shared `isMenuBackKey(e)`** (`OverworldModalRegistry.ts`, `BugReportModal.ts`, `DiplomaModalUI.ts`, `BugContestSpecimenSwapModal.ts`, `DayCareModalUI.ts`, `BoxManagementUI.ts`, `RuinsPuzzleModalUI.ts`, `UnownWordsModalUI.ts`, `EvolutionSceneUI.ts`, `BoxStylesAndReleaseModal.ts`).
+  - **Tile-transition `{ x, y }` allocation** in `src/world/GridPhysics.ts:601`.
+  - **`src/main.ts` byte ceiling headroom:** 41,791 / 42,000 bytes (**209 bytes** remaining).
+  - **Bundle chunk monitoring:** `dist/assets/world-data-*.js` (498.90 kB raw — 1.10 kB under 500 kB) and `dist/assets/ui-*.js` (1,456.62 kB raw / 384.85 kB gzip).
+  - **Live browser check** for mobile ergonomics & UI collision (not run because servers are disallowed in this review).
+
 ## Remaining MISSING rows audit: Battle, Items & QA (2027-01-01)
 - **Fixed (3 — Radio Tower 4F/5F executive teams vs `scripts/pokecrystal_raw/data__trainers__parties.asm`, `maps__RadioTower4F.asm`, `maps__RadioTower5F.asm`):**
   - `src/world/npcs/goldenrodBuildingsAndParkNpcs.ts` & `src/world/interactions/GoldenrodTakeoverInteractions.ts`:

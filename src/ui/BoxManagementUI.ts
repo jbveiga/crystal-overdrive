@@ -584,13 +584,13 @@ export class BoxManagementUI {
         <!-- Actions -->
         <div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap;">
           <button id="box-swap-btn" class="nk-btn ${this.isSwapPending ? 'nk-btn-danger' : 'nk-btn-primary'}" style="
-            background: ${this.isSwapPending ? '#C82820 !important' : '#FFD028 !important'};
-            color: ${this.isSwapPending ? '#F6F8F3 !important' : '#0D1322 !important'};
+            background: ${this.isSwapPending ? '#C82820' : '#FFD028'};
+            color: ${this.isSwapPending ? '#F6F8F3' : '#0D1322'};
             font-weight: 800;
             font-size: 11px;
             height: 32px;
             padding: 0 12px;
-            border: 1px solid ${this.isSwapPending ? '#EE4238' : '#FFD028'} !important;
+            border: 1px solid ${this.isSwapPending ? '#EE4238' : '#FFD028'};
             border-radius: 4px;
             cursor: pointer;
             box-shadow: 0 2px 4px rgba(0,0,0,0.3);
