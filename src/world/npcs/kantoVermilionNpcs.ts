@@ -215,6 +215,21 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
       ),
     ],
 
+    vermilion_fishing_house: [
+      makeNpc(
+        'vermilion_fishing_dude',
+        2,
+        3,
+        'RIGHT',
+        'fisherman',
+        '🎣 FISHING DUDE',
+        [
+          'I am the FISHING DUDE, the oldest of the legendary FISHING BROTHERS!',
+          'The seas around KANTO are filled with magnificent aquatic POKéMON!',
+        ]
+      ),
+    ],
+
     vermilion_magnet_train_house: [
       makeNpc(
         'vermilion_magnet_train_fan',
@@ -226,6 +241,21 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         [
           'The MAGNET TRAIN connects Saffron City in KANTO to Goldenrod City in JOHTO!',
           'It travels faster than a Pidgeot in full dive!',
+        ]
+      ),
+    ],
+
+    vermilion_digletts_house: [
+      makeNpc(
+        'vermilion_digletts_fan',
+        2,
+        3,
+        'RIGHT',
+        'fat_man',
+        '⛏️ DIGLETT LOVER',
+        [
+          "DIGLETT'S CAVE connects Vermilion City to Route 2!",
+          'The DIGLETT dug that entire tunnel all by themselves!',
         ]
       ),
     ],

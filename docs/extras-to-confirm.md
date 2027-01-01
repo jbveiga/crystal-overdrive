@@ -227,3 +227,6 @@ These are intentionally kept per project policy and do **not** need approval:
 - Pokémon Unbound-style features: modern physical/special split, modern move data/stats/damage formulas, Exp. Share modes & level caps, 1x/2x/3x speed, reusable TMs, extra Poké Balls & Link Stone, Mission Log, Unbound-style battle HUD, 14-box storage, and effectiveness pills.
 - **Love Ball** boosts the opposite gender (decided, do not change).
 - **HM moves** remain forgettable (decided, do not change).
+
+## Kanto lore NPCs not in the original (found 2026-01-01, task 446)
+Power Plant officer, engineer and technician; Saffron Magnet Train station commuter; Vermilion fishing-house "Fishing Dude"; Vermilion Diglett's House fan. Kept until the user decides.

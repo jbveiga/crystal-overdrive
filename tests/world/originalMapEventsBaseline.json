@@ -278,6 +278,14 @@
       "obj:npc@7,4"
     ]
   },
+  "power_plant": {
+    "missing": [],
+    "extra": [
+      "obj:npc@0,3",
+      "obj:npc@18,13",
+      "obj:npc@8,9"
+    ]
+  },
   "radio_tower_1f": {
     "missing": [],
     "extra": [
@@ -373,6 +381,12 @@
       "obj:npc@7,16"
     ]
   },
+  "saffron_magnet_train_station": {
+    "missing": [],
+    "extra": [
+      "obj:npc@11,11"
+    ]
+  },
   "slowpoke_well_b1f": {
     "missing": [],
     "extra": [
@@ -409,6 +423,18 @@
     "missing": [],
     "extra": [
       "obj:npc@6,26"
+    ]
+  },
+  "vermilion_digletts_house": {
+    "missing": [],
+    "extra": [
+      "obj:npc@2,3"
+    ]
+  },
+  "vermilion_fishing_house": {
+    "missing": [],
+    "extra": [
+      "obj:npc@2,3"
     ]
   },
   "vermilion_gym": {

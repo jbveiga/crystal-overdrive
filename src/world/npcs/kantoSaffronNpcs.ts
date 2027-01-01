@@ -378,6 +378,9 @@ export function createKantoSaffronNpcs(): Record<string, GridEntity[]> {
       makeNpc('saffron_station_guide', 10, 14, 'DOWN', 'fat_man', '🏆 GYM GUIDE', [
         "The MAGNET TRAIN connects SAFFRON CITY with GOLDENROD CITY in JOHTO! It's marvelously fast!",
       ]),
+      makeNpc('saffron_station_passenger', 11, 11, 'LEFT', 'teacher', '👩 COMMUTER', [
+        'I commute between JOHTO and KANTO for work. The MAGNET TRAIN makes the trip a breeze!',
+      ]),
     ],
   };
 }
