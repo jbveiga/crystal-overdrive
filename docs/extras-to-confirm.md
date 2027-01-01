@@ -228,3 +228,4 @@ These are intentionally kept per project policy and do **not** need approval:
 - Pokémon Unbound-style features: modern physical/special split, modern move data/stats/damage formulas, Exp. Share modes & level caps, 1x/2x/3x speed, reusable TMs, extra Poké Balls & Link Stone, Mission Log, Unbound-style battle HUD, 14-box storage, and effectiveness pills.
 - **Love Ball** boosts the opposite gender (decided, do not change).
 - **HM moves** remain forgettable (decided, do not change).
+- **Weather-healing moves** (`synthesis`, `morningsun`, `moonlight`) use the modern weather scaling (`2/3` Sun, `1/4` Rain/Sandstorm, `1/2` None) instead of Crystal's time-of-day table (deliberate modern move rule).
