@@ -1,5 +1,16 @@
 # Open items (noticed, not yet queued)
 
+## Periodic Project Review (2027-01-01)
+- **Fixed / added:**
+  - Wrote [docs/project-health-report-2027-01-01.md](docs/project-health-report-2027-01-01.md) from `npm run review` (exit 0: 508 suites / 8,315 tests, 0 boundary violations, 880/880 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).
+  - Added `tests/world/npcReachabilityInvariants.test.ts` (3 tests, 10 ms) guarding the `talkAcrossCounter` bug class from `447-browser-verify-batch-and-menus.md` across all maps and NPCs.
+  - Fixed 3 counter NPCs missing `talkAcrossCounter: true` caught by the new test: `goldenrod_bike_shop_clerk` (`src/world/npcs/goldenrodCityNpcs.ts`), `celadon_dept_store_1f_receptionist`, and `celadon_game_corner_receptionist` (`src/world/npcs/kantoCeladonNpcs.ts`).
+- **Left open:**
+  - **Modals checking `Escape` directly instead of shared `isMenuBackKey(e)`** (`X`/`Backspace` back-key parity): `OverworldModalRegistry.ts`, `BugReportModal.ts`, `DiplomaModalUI.ts`, `BugContestSpecimenSwapModal.ts`, `DayCareModalUI.ts`, `BoxManagementUI.ts`, `RuinsPuzzleModalUI.ts`, `UnownWordsModalUI.ts`, `EvolutionSceneUI.ts`.
+  - **Minor per-frame allocations in `src/render/OverworldRenderer.ts:645-672`** (`cullFrustumTilesAndItems` / `updateNpcSprites` options objects + 2 arrow closures) and tile-transition `{ x, y }` allocation in `src/world/GridPhysics.ts:601`.
+  - **`src/main.ts` byte ceiling headroom:** 41,777 / 42,000 bytes (**223 bytes** remaining).
+  - **Bundle chunk monitoring:** `dist/assets/ui-*.js` (1,454.20 kB raw / 383.99 kB gzip) and `dist/assets/world-data-*.js` (495.37 kB raw / 125.46 kB gzip).
+
 ## Magikarp length filtering & remaining single-player specials (2027-01-01)
 - **Fixed / verified:**
   - `src/world/magikarpLength.ts`: ported `LoadEnemyMon.Magikarp` (`scripts/pokecrystal_raw/engine__battle__core.asm:6161-6217`, `percent` macro from `.pokecrystal-ref/macros/data.asm:23`) via `MAGIKARP_FILTER_CONSTANTS`, `dvWordToIvs`, `shouldRerollMagikarpLength`, and `applyWildMagikarpLengthFilter` — including the original unit-conversion bugs (`HIGH(1536)=6`, `LOW(1616)=80`, `LOW(1600)=64`, `HIGH(1024)=4`) and skipping the floor on `lake_of_rage`.

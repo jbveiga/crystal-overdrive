@@ -319,7 +319,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           'Welcome to MIRACLE CYCLE! I moved here from CERULEAN CITY, but nobody knows my bikes yet!',
           'Would you take one of our BICYCLES and ride it everywhere to advertise for me? It’ll double your travel speed!',
         ],
-        { action: 'BIKE_SHOP_CLERK' }
+        { action: 'BIKE_SHOP_CLERK', talkAcrossCounter: true }
       ),
     ],
     goldenrod_flower_shop: [
