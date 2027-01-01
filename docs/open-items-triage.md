@@ -11,9 +11,9 @@
 | :--- | ---: | :--- |
 | **BLOCKER** | 0 | Player can get stuck, lose progress, hit a puzzle/UI trap, or cannot finish the story. Re-checked 2026-12-26 (task 240) and 2026-12-29: **0 true game blockers remain**. See "Blocker re-check" at the end |
 | **MISSING** | 43 | Original content or mechanic absent (non-blocking). Reconciled 2026-12-31: 43 table rows + 8 task 240 overrides (12 Battle + 8 Items, Marts, Gifts & Prizes + 9 World + 2 Radio/Pokégear + 1 UI/HUD + 3 Items/Battle audit rows + 7 QA/Hygiene/Saves rows resolved/reclassified 2026-12-29–31) |
-| **COSMETIC** | 207 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2027-01-01 (batch B World + batch D Battle + batch F World + batch G QA): -8 World, -5 Battle (4 ALREADY FIXED, 1 EXTRA), -1 QA. |
+| **COSMETIC** | 205 | Visual, text, sprite/audio stand-in, animation, pending live browser check, or test/repo hygiene. Reconciled 2027-01-01 (batch B World + batch D Battle + batch F World + batch G QA + batch H UI): -8 World, -5 Battle (4 ALREADY FIXED, 1 EXTRA), -1 QA, -2 UI (2 ALREADY FIXED). |
 | **EXTRA** | 28 | Deliberate Crystal Overdrive / Unbound-style addition (keep; see `docs/extras-to-confirm.md`) |
-| **ALREADY FIXED** | 125 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2027-01-01 (batch B World + batch D Battle + batch F World + batch G QA): +8 World, +4 Battle, +1 QA verified in `tests/battle/cosmeticBattleBatchDParity.test.ts`, `tests/world/cosmeticWorldBatchFParity.test.ts`, and `tests/qa/cosmeticBatchGParity.test.ts`. |
+| **ALREADY FIXED** | 127 | Verified fixed in code/data; removed from `OPEN_ITEMS.md` or ticked `[x]`. Reconciled 2027-01-01 (batch B World + batch D Battle + batch F World + batch G QA): +8 World, +4 Battle, +1 QA verified in `tests/battle/cosmeticBattleBatchDParity.test.ts`, `tests/world/cosmeticWorldBatchFParity.test.ts`, and `tests/qa/cosmeticBatchGParity.test.ts`. |
 | **WON'T COPY** | 13 | Original bug, link/hardware feature, or legacy save artifact not copied |
 | **Total** | 418 | |
 
@@ -27,7 +27,7 @@
 | Items, Marts, Gifts & Prizes | 1 | 4 | 32 | 8 | 23 | 2 | 70 |
 | QA, Hygiene, Saves & Verification | 5 | 9 | 46 | 3 | 16 | 0 | 79 |
 | Radio, Pokégear & Audio | 0 | 0 | 4 | 1 | 4 | 0 | 9 |
-| UI, HUD & Accessibility | 1 | 0 | 23 | 0 | 3 | 0 | 27 |
+| UI, HUD & Accessibility | 1 | 0 | 21 | 0 | 5 | 0 | 27 |
 | World, Maps, NPCs & Puzzles | 7 | 18 | 66 | 5 | 33 | 3 | 132 |
 
 ## Battle, Moves & Mechanics
@@ -315,14 +315,14 @@
 | :--- | :--- | :--- | :--- |
 | **COSMETIC** | Noticed during triage, 2026-12-24 | Live browser visual verification of the new Party menu and Bag GIVE/TAKE buttons and swap confirmation prompts (touch layout at mobile viewport width and keyboard focus order) has not been performed yet. | Verification pending (live browser / visual / a11y check) |
 | **COSMETIC** | Pokédex roster typography & contrast, 2026-12-19 | Live browser visual verification at `1280x800` (actual rendered row count, scrolling, wrapping of long dual-types, and visual dimming of unseen rows without `opacity: 0.6`) and at `375px` (stacked 3-column layout, hea… | Verification pending (live browser / visual / a11y check) |
-| **COSMETIC** | Pokédex roster typography & contrast, 2026-12-19 | `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, and wild encounter files only (no Pokédex UI/engine asm files). | Visual, text, audio, animation, or repo/test hygiene |
+| **ALREADY FIXED** | Pokédex roster typography & contrast, 2026-12-19 | `scripts/pokecrystal_raw/` contains maps, tilesets, trainers, and wild encounter files only (no Pokédex UI/engine asm files). | 2027-01-01: `scripts/pokecrystal_raw/` now holds 251 `data__pokemon__dex_entries__*.asm` plus `data__events__pokedex_ratings.asm`; `tests/ui/cosmeticUiBatchHParity.test.ts` |
 | **COSMETIC** | Trainer Card & Save styles, 2026-12-19 | Visual appearance of the Trainer Card (including the `CONTEST SCORES` button, its 44px rendered height, and `:focus-visible` ring), Contest Leaderboard, and Save Confirm modals has not yet been inspected in a live bro… | Verification pending (live browser / visual / a11y check) |
 | **BLOCKER** | Start menu & BUG button layout, 2026-12-19 | Modals mounted outside `#modal-container` inside `#overworld-hud-container` (`z-index: 10` stacking context, below `#github-report-issue-btn`'s `z-index: 50`) are not covered by the `#modal-container:has(...) ~ #githu… | Progression, puzzle, save-state, or UI-blocking defect |
 | **COSMETIC** | Start menu & BUG button layout, 2026-12-19 | Start menu position below the BUG button and 9-row fit at `375x700` were proved by CSS/rect evaluation tests only; not yet visually verified in a live full-app browser session (the `#modal-container` hide rule was ver… | Verification pending (live browser / visual / a11y check) |
 | **COSMETIC** | Keyboard focus-visible styles, 2026-12-19 | Visual appearance of the `#FFD028` `:focus-visible` outline while tabbing through live buttons, inputs, and selects has not yet been inspected in a real browser. | Verification pending (live browser / visual / a11y check) |
 | **COSMETIC** | Reduced motion styles, 2026-12-19 | Reduced-motion rendering (including the 13 `transition: width` bars and the `#title-unlock-gate` prompt resting at `opacity: 1`) has not yet been visually inspected in a real browser with `prefers-reduced-motion: redu… | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | Explicit CSS transitions, 2026-12-19 | Live browser visual verification of the 14 converted transitions across the 8 screens has not been performed yet. | Verification pending (live browser / visual / a11y check) |
-| **COSMETIC** | Explicit CSS transitions, 2026-12-19 | `#box-release-btn` in `src/ui/BoxManagementUI.ts:587-598` sets `background`, `color`, and `border` with `!important` inline, overriding its JS `mouseenter`/`mouseleave` color/border hover changes in a real browser (le… | Visual, text, audio, animation, or repo/test hygiene |
+| **ALREADY FIXED** | Explicit CSS transitions, 2026-12-19 | `#box-release-btn` in `src/ui/BoxManagementUI.ts:587-598` sets `background`, `color`, and `border` with `!important` inline, overriding its JS `mouseenter`/`mouseleave` color/border hover changes in a real browser (le… | 2027-01-01: `!important` removed from those three inline properties in `src/ui/BoxManagementUI.ts` (release button); `tests/ui/cosmeticUiBatchHParity.test.ts`, `tests/ui/noTransitionAll.test.ts` hover check |
 | **COSMETIC** | Pokédex roster keyboard buttons, 2026-12-19 | Full-app live browser verification of the Pokédex modal (`npm run smoke` / interactive session) was not run in this task; only standalone headless Chrome DOM verification and Vitest suites were run. | Verification pending (live browser / visual / a11y check) |
 | **COSMETIC** | MockDomEnv attribute parser, 2026-12-19 | (2026-12-24, confirmed: the comments are still there.) 5 UI test files keep local quote-aware `parseHtmlTree` / tag-scanner helpers (also needed for nested DOM tree parsing) whose comments still reference the old `Moc… | Visual, text, audio, animation, or repo/test hygiene |
 | **COSMETIC** | MockDomEnv attribute parser, 2026-12-19 | `MockElement.innerHTML` still parses tags flatly with `/<([a-z0-9]+)([^>]*)>/gi` (it does not build a nested tree or allow literal `>` inside quoted attribute values). | Visual, text, audio, animation, or repo/test hygiene |
