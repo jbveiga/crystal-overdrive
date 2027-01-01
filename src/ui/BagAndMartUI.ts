@@ -37,6 +37,7 @@ import type { MartId } from '../core/martStock';
 import { BagTMTabRenderer } from './bag/BagTMTabRenderer';
 import { BagFieldItems, type FieldHooks } from './bag/BagFieldItems';
 import { appendBagGiveButton, createBagGiveButton, resolveStoneGiveKey, type BagGiveContext } from './bag/BagHeldItemActions';
+import { appendBagTossButton, createBagTossButton, type BagTossContext } from './bag/BagTossAction';
 import { isMenuBackKey, bindMenuBackKeyListener } from './menuBackKeys';
 import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
 
@@ -184,58 +185,10 @@ export class BagAndMartUI {
 
       <!-- Tab Buttons -->
       <div id="bag-tabs-bar" style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button id="tab-items" style="
-          flex: 1;
-          padding: 8px 10px;
-          border: 1.5px solid #FFD028;
-          border-radius: 6px;
-          background: #FFD028;
-          color: #070B14;
-          font-family: 'Space Mono', monospace;
-          font-weight: 800;
-          font-size: 11px;
-          cursor: pointer;
-          box-shadow: 0 3px 0 0 #070B14;
-        ">🧪 ITEMS</button>
-        <button id="tab-tms" style="
-          flex: 1;
-          padding: 8px 10px;
-          border: 1.5px solid #22324F;
-          border-radius: 6px;
-          background: #141E33;
-          color: #94a3b8;
-          font-family: 'Space Mono', monospace;
-          font-weight: 800;
-          font-size: 11px;
-          cursor: pointer;
-          box-shadow: 0 2px 0 0 #070B14;
-        ">💿 TMS & HMS</button>
-        <button id="tab-balls" style="
-          flex: 1;
-          padding: 8px 10px;
-          border: 1.5px solid #22324F;
-          border-radius: 6px;
-          background: #141E33;
-          color: #94a3b8;
-          font-family: 'Space Mono', monospace;
-          font-weight: 800;
-          font-size: 11px;
-          cursor: pointer;
-          box-shadow: 0 2px 0 0 #070B14;
-        ">🔴 MY BALLS</button>
-        <button id="tab-mart" style="
-          flex: 1;
-          padding: 8px 10px;
-          border: 1.5px solid #22324F;
-          border-radius: 6px;
-          background: #141E33;
-          color: #94a3b8;
-          font-family: 'Space Mono', monospace;
-          font-weight: 800;
-          font-size: 11px;
-          cursor: pointer;
-          box-shadow: 0 2px 0 0 #070B14;
-        ">🏪 POKÉ MART</button>
+        <button id="tab-items" style="flex: 1; padding: 8px 10px; border: 1.5px solid #FFD028; border-radius: 6px; background: #FFD028; color: #070B14; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 3px 0 0 #070B14;">🧪 ITEMS</button>
+        <button id="tab-tms" style="flex: 1; padding: 8px 10px; border: 1.5px solid #22324F; border-radius: 6px; background: #141E33; color: #94a3b8; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;">💿 TMS & HMS</button>
+        <button id="tab-balls" style="flex: 1; padding: 8px 10px; border: 1.5px solid #22324F; border-radius: 6px; background: #141E33; color: #94a3b8; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;">🔴 MY BALLS</button>
+        <button id="tab-mart" style="flex: 1; padding: 8px 10px; border: 1.5px solid #22324F; border-radius: 6px; background: #141E33; color: #94a3b8; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 2px 0 0 #070B14;">🏪 POKÉ MART</button>
       </div>
 
       <!-- Content Container -->
@@ -455,6 +408,14 @@ export class BagAndMartUI {
     };
   }
 
+  private makeTossContext(reRender: () => void): BagTossContext {
+    return {
+      inventory: this.inventory,
+      feedbackBanner: this.feedbackBanner, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr),
+      onInventoryChanged: this.onInventoryChanged, reRender,
+    };
+  }
+
   private renderItemsTab(): void {
     const container = this.bagModal.querySelector('#bag-content') as HTMLDivElement;
     container.innerHTML = '';
@@ -494,6 +455,7 @@ export class BagAndMartUI {
 
     const targetPkmn = this.party[this.selectedPartyIndex] || this.party[0];
     const itemsGiveCtx = this.makeGiveContext(() => this.renderItemsTab());
+    const itemsTossCtx = this.makeTossContext(() => this.renderItemsTab());
 
     for (const repel of ownedRepels) {
       const count = this.inventory.items[repel.id] ?? 0;
@@ -525,6 +487,7 @@ export class BagAndMartUI {
       const useRepelBtn = card.querySelector('.use-repel-btn') as HTMLButtonElement;
       useRepelBtn.addEventListener('click', () => { this.useRepelItem(repel); });
       appendBagGiveButton(card, repel.id, 'items', itemsGiveCtx);
+      appendBagTossButton(card, repel.id, 'items', itemsTossCtx);
       container.appendChild(card);
     }
 
@@ -572,7 +535,9 @@ export class BagAndMartUI {
 
       const useBtn = card.querySelector('.use-stone-btn') as HTMLButtonElement;
       useBtn.addEventListener('click', async () => { await this.useEvolutionStoneOnTarget(stone, targetPkmn); });
-      appendBagGiveButton(card, resolveStoneGiveKey(this.inventory, stone), 'items', itemsGiveCtx);
+      const stoneKey = resolveStoneGiveKey(this.inventory, stone);
+      appendBagGiveButton(card, stoneKey, 'items', itemsGiveCtx);
+      appendBagTossButton(card, stoneKey, 'items', itemsTossCtx);
       container.appendChild(card);
     }
 
@@ -609,6 +574,7 @@ export class BagAndMartUI {
       const useBtn = card.querySelector('.use-med-btn') as HTMLButtonElement;
       useBtn.addEventListener('click', () => { this.useMedicineOnTarget(med, targetPkmn); });
       appendBagGiveButton(card, med.id, 'items', itemsGiveCtx);
+      appendBagTossButton(card, med.id, 'items', itemsTossCtx);
       container.appendChild(card);
     }
 
@@ -620,9 +586,23 @@ export class BagAndMartUI {
     const healButton = (bucket: Partial<Record<string, number>>) => BagPartyTargetRenderer.healButtons({ bucket, party: this.party, target: targetPkmn, onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), reRender: () => this.renderItemsTab() });
     const fieldItems = (bucket: Partial<Record<string, number>>) => BagFieldItems.decorator({ ...this.fieldHooks, bucket, target: targetPkmn,
       onInventoryChanged: this.onInventoryChanged, showFeedback: (msg, isErr) => this.showFeedback(msg, isErr), hideBag: () => this.hide(), reRender: () => { if (this.isOpen()) this.renderItemsTab(); } });
-    BagPartyTargetRenderer.renderOtherItemCards(container, otherItems, healButton(this.inventory.items), fieldItems(this.inventory.items), (id) => createBagGiveButton(id, 'items', itemsGiveCtx));
+    BagPartyTargetRenderer.renderOtherItemCards(
+      container,
+      otherItems,
+      healButton(this.inventory.items),
+      fieldItems(this.inventory.items),
+      (id) => createBagGiveButton(id, 'items', itemsGiveCtx),
+      (id) => createBagTossButton(id, 'items', itemsTossCtx)
+    );
     const berries = (this.inventory.berries ||= {});
-    BagPartyTargetRenderer.renderBerryCards(container, Object.entries(berries).filter(([, c]) => (c ?? 0) > 0), healButton(berries), fieldItems(berries), (id) => createBagGiveButton(id, 'berries', itemsGiveCtx));
+    BagPartyTargetRenderer.renderBerryCards(
+      container,
+      Object.entries(berries).filter(([, c]) => (c ?? 0) > 0),
+      healButton(berries),
+      fieldItems(berries),
+      (id) => createBagGiveButton(id, 'berries', itemsGiveCtx),
+      (id) => createBagTossButton(id, 'berries', itemsTossCtx)
+    );
   }
 
   public setActiveTeachingTM(tm: TMDefinition | null): void {
@@ -650,7 +630,12 @@ export class BagAndMartUI {
   private renderBallsTab(): void {
     const container = this.bagModal.querySelector('#bag-content') as HTMLDivElement;
     const ballsGiveCtx = this.makeGiveContext(() => this.renderBallsTab());
-    PokeMartRenderer.renderBallsTab(container, this.inventory, { renderPartyTargetSelector: (c) => this.renderPartyTargetSelector(c, () => this.renderBallsTab()), giveButton: (id) => createBagGiveButton(id, 'balls', ballsGiveCtx) });
+    const ballsTossCtx = this.makeTossContext(() => this.renderBallsTab());
+    PokeMartRenderer.renderBallsTab(container, this.inventory, {
+      renderPartyTargetSelector: (c) => this.renderPartyTargetSelector(c, () => this.renderBallsTab()),
+      giveButton: (id) => createBagGiveButton(id, 'balls', ballsGiveCtx),
+      tossButton: (id) => createBagTossButton(id, 'balls', ballsTossCtx),
+    });
   }
 
   private renderMartTab(): void {

@@ -375,6 +375,85 @@ describe('Dataset-wide wild, swarm, contest, fishing & headbutt parity vs pokecr
       expect(findHabitatsForSpecies(sp)).toEqual([]);
     }
   });
+
+  it('matches data__wild__probabilities.asm weights and rockMaps set values', () => {
+    const probAsm = fs.readFileSync(path.join(rawDir, 'data__wild__probabilities.asm'), 'utf8');
+    const parseProbTable = (label: string): number[] => {
+      const m = probAsm.match(new RegExp(`${label}:[\\s\\S]*?assert_table_length`));
+      expect(m).toBeTruthy();
+      const cum = [...m![0].matchAll(/^\s*mon_prob\s+(\d+),\s*\d+/gm)].map((x) => Number(x[1]));
+      return cum.map((v, i) => (i === 0 ? v : v - cum[i - 1]));
+    };
+    expect(parseProbTable('GrassMonProbTable')).toEqual(GRASS_WEIGHTS);
+    expect(parseProbTable('WaterMonProbTable')).toEqual(WATER_WEIGHTS);
+
+    const hb = JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/assets/data/headbutt.json'), 'utf8')) as {
+      rockMaps: Record<string, string>;
+    };
+    expect(Object.values(hb.rockMaps).every((v) => v === 'rock')).toBe(true);
+  });
+
+  it('matches per-map fishing groups in fishing.json against data__maps__maps.asm across all 364 maps', () => {
+    const mapsAsm = fs.readFileSync(path.join(rawDir, 'data__maps__maps.asm'), 'utf8');
+    const aliases: Record<string, string> = {
+      battle_tower_lobby: 'battletower1f',
+      cerulean_badge_house: 'ceruleangymbadgespeechhouse',
+      cerulean_trade_house: 'ceruleantradespeechhouse',
+      goldenrod_bill_house: 'billshouse',
+      lavender_radio_tower_1f: 'lavradiotower1f',
+      mahogany_mart: 'mahoganymart1f',
+      pewter_nidoran_house: 'pewternidoranspeechhouse',
+      pewter_snooze_house: 'pewtersnoozespeechhouse',
+      route_5_underground_entrance: 'route5undergroundpathentrance',
+      route_6_underground_entrance: 'route6undergroundpathentrance',
+      vermilion_digletts_house: 'vermiliondiglettscavespeechhouse',
+      vermilion_fishing_house: 'vermilionfishingspeechhouse',
+      vermilion_magnet_train_house: 'vermilionmagnettrainspeechhouse',
+      viridian_nickname_house: 'viridiannicknamespeechhouse',
+    };
+    const normMap = (s: string) => s.toLowerCase().replace(/_/g, '').replace(/pokecenter1f$/, 'pokecenter');
+    const origFishGroup = new Map<string, string>();
+    for (const line of mapsAsm.split(/\r?\n/)) {
+      const m = line.match(/^\s*map\s+(\w+),\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*FISHGROUP_(\w+)/);
+      if (m) origFishGroup.set(normMap(m[1]), m[2].toLowerCase());
+    }
+    const diffs: string[] = [];
+    for (const [mapId, group] of Object.entries(FISHING_DATA.maps)) {
+      const key = aliases[mapId] ?? normMap(mapId);
+      const expected = origFishGroup.get(key);
+      if (!expected) diffs.push(`${mapId}: no matching map in data__maps__maps.asm`);
+      else if (expected !== group) diffs.push(`${mapId}: ${group} != ${expected}`);
+    }
+    expect(Object.keys(FISHING_DATA.maps).length).toBe(ourMaps.size);
+    expect(diffs).toEqual([]);
+  });
+
+  it('keeps world_maps.json wild tables and rates in sync with all individual map JSON files and constants__map_constants.asm', () => {
+    const mc = fs.readFileSync(path.join(rawDir, 'constants__map_constants.asm'), 'utf8');
+    const allConsts = new Set([...mc.matchAll(/^\s*map_const\s+([A-Z0-9_]+),/gm)].map((m) => m[1].toLowerCase()));
+    for (const id of [...Object.keys(origGrass), ...Object.keys(origWater)]) {
+      expect(allConsts.has(id), `${id} in constants__map_constants.asm`).toBe(true);
+    }
+
+    const worldRaw = JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/assets/data/world_maps.json'), 'utf8')) as
+      | MapData[]
+      | Record<string, MapData>;
+    const worldList = Array.isArray(worldRaw) ? worldRaw : Object.values(worldRaw);
+    const worldById = new Map(worldList.map((m) => [m.id, m]));
+    const diffs: string[] = [];
+    for (const [id, data] of ourMaps.entries()) {
+      const wm = worldById.get(id);
+      if (!wm) {
+        diffs.push(`${id}: missing in world_maps.json`);
+        continue;
+      }
+      if (JSON.stringify(wm.grassEncounters) !== JSON.stringify(data.grassEncounters)) diffs.push(`${id}: grassEncounters`);
+      if (JSON.stringify(wm.waterEncounters) !== JSON.stringify(data.waterEncounters)) diffs.push(`${id}: waterEncounters`);
+      if (JSON.stringify(wm.encounterRates) !== JSON.stringify(data.encounterRates)) diffs.push(`${id}: encounterRates`);
+    }
+    expect(worldById.size).toBe(ourMaps.size);
+    expect(diffs).toEqual([]);
+  });
 });
 
 describe('Real-input encounter proofs (Scyther, Pinsir & Ruins of Alph Unown)', () => {

@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "timestamp": 1710000000000,
+  "playTimeSeconds": 7200,
+  "player": {
+    "name": "KRIS",
+    "gender": "GIRL",
+    "mapId": "azalea_town",
+    "x": 6,
+    "y": 3,
+    "direction": "LEFT",
+    "speedMultiplier": 2,
+    "battleSpeedMultiplier": 1,
+    "badges": [
+      "zephyr",
+      "hive"
+    ],
+    "money": 9000,
+    "rivalName": "BLUE"
+  },
+  "rivalName": "BLUE",
+  "party": [
+    {
+      "uid": "totodile-1798534360039-425-5",
+      "speciesId": "totodile",
+      "nickname": "Totodile",
+      "level": 18,
+      "types": [
+        "Water"
+      ],
+      "baseStats": {
+        "hp": 50,
+        "attack": 65,
+        "defense": 64,
+        "spAttack": 44,
+        "spDefense": 48,
+        "speed": 43
+      },
+      "stats": {
+        "hp": 48,
+        "attack": 31,
+        "defense": 30,
+        "spAttack": 23,
+        "spDefense": 24,
+        "speed": 23
+      },
+      "currentHp": 48,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 5832,
+      "nextLevelExp": 6859,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "scratch",
+          "currentPp": 35,
+          "maxPp": 35
+        },
+        {
+          "moveId": "leer",
+          "currentPp": 30,
+          "maxPp": 30
+        },
+        {
+          "moveId": "rage",
+          "currentPp": 20,
+          "maxPp": 20
+        },
+        {
+          "moveId": "watergun",
+          "currentPp": 25,
+          "maxPp": 25
+        }
+      ],
+      "catchRate": 45
+    },
+    {
+      "uid": "hoothoot-1798534360040-538-6",
+      "speciesId": "hoothoot",
+      "nickname": "Hoothoot",
+      "level": 9,
+      "types": [
+        "Normal",
+        "Flying"
+      ],
+      "baseStats": {
+        "hp": 60,
+        "attack": 30,
+        "defense": 30,
+        "spAttack": 36,
+        "spDefense": 56,
+        "speed": 50
+      },
+      "stats": {
+        "hp": 31,
+        "attack": 11,
+        "defense": 11,
+        "spAttack": 12,
+        "spDefense": 16,
+        "speed": 15
+      },
+      "currentHp": 31,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 729,
+      "nextLevelExp": 1000,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "tackle",
+          "currentPp": 35,
+          "maxPp": 35
+        },
+        {
+          "moveId": "growl",
+          "currentPp": 40,
+          "maxPp": 40
+        },
+        {
+          "moveId": "foresight",
+          "currentPp": 40,
+          "maxPp": 40
+        }
+      ],
+      "catchRate": 255
+    }
+  ],
+  "box": [
+    {
+      "uid": "sentret-1798534360040-332-7",
+      "speciesId": "sentret",
+      "nickname": "Sentret",
+      "level": 3,
+      "types": [
+        "Normal"
+      ],
+      "baseStats": {
+        "hp": 35,
+        "attack": 46,
+        "defense": 34,
+        "spAttack": 35,
+        "spDefense": 45,
+        "speed": 20
+      },
+      "stats": {
+        "hp": 15,
+        "attack": 8,
+        "defense": 7,
+        "spAttack": 7,
+        "spDefense": 8,
+        "speed": 6
+      },
+      "currentHp": 15,
+      "status": "NONE",
+      "statStages": {
+        "atk": 0,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "exp": 27,
+      "nextLevelExp": 64,
+      "isTrapped": false,
+      "moves": [
+        {
+          "moveId": "tackle",
+          "currentPp": 35,
+          "maxPp": 35
+        }
+      ],
+      "catchRate": 255
+    }
+  ],
+  "inventory": {
+    "balls": {
+      "poke-ball": 10
+    },
+    "items": {
+      "potion": 3,
+      "antidote": 1
+    },
+    "tms": [
+      "TM01",
+      "HM01"
+    ],
+    "berries": {
+      "oran": 2
+    },
+    "keyItems": [
+      "bicycle"
+    ]
+  },
+  "roamers": [],
+  "defeatedTrainers": [
+    "youngster_joey",
+    "falkner",
+    "bugsy"
+  ],
+  "storyFlags": [
+    "starter_chosen",
+    "starter_totodile",
+    "falkner_defeated",
+    "bugsy_defeated"
+  ],
+  "seenSpecies": [
+    "totodile",
+    "hoothoot",
+    "sentret"
+  ],
+  "options": {
+    "playerSpeedDefault": 2
+  },
+  "missions": {},
+  "collectedItems": [
+    "route_29_potion"
+  ]
+}

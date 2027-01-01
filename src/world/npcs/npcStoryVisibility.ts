@@ -159,6 +159,11 @@ export function isNpcActiveForStoryFlags(
     );
   }
 
+  // Goldenrod Dept Store Roof: twin & super nerd leave during bargain sales (maps__GoldenrodDeptStoreRoof.asm)
+  if (npcId === 'roof_twin' || npcId === 'roof_super_nerd') {
+    return !storyFlags.has('EVENT_GOLDENROD_SALE_ON');
+  }
+
   // EVENT_RADIO_TOWER_BLACKBELT_BLOCKS_STAIRS (engine/events/std_scripts.asm:300): set on takeover start
   if (npcId === 'radio_tower_2f_black_belt_blocks_stairs') {
     return !storyFlags.has('pryce_defeated') && !storyFlags.has('radio_tower_liberated');

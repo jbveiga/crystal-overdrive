@@ -52,10 +52,21 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         { action: 'DEPT_STORE_TRADE_MIKE' }
       ),
     ],
-    // 6F / Roof: only the original objects remain (they live in the original*JohtoNpcs files);
-    // vending machines are bg_events in the map data.
+    // 6F / Roof: vending machines are bg_events in the map data.
+    // roof_super_nerd stands at Binoculars 3 (14,6) when no bargain sale is on (EVENT_GOLDENROD_SALE_ON).
     goldenrod_dept_store_6f: [],
-    goldenrod_dept_store_roof: [],
+    goldenrod_dept_store_roof: [
+      makeNpc(
+        'roof_super_nerd',
+        14,
+        6,
+        'RIGHT',
+        'super_nerd',
+        'SUPER NERD',
+        ['Oh, wow!', 'Will you quit bothering me?'],
+        { movementType: 'STILL' }
+      ),
+    ],
     goldenrod_dept_store_b1f: [
       makeNpc(
         'dept_b1f_black_belt_1',

@@ -151,12 +151,6 @@
       "obj:npc@30,18"
     ]
   },
-  "goldenrod_dept_store_roof": {
-    "missing": [
-      "obj:npc@14,6"
-    ],
-    "extra": []
-  },
   "goldenrod_game_corner": {
     "missing": [
       "bg:bg@12,10",

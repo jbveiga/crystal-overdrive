@@ -48,7 +48,7 @@ export function gainVitaminFriendship(pokemon: PokemonInstance): void {
   change(pokemon, [5, 3, 2]);
 }
 
-/** HAPPINESS_USEDXITEM (X Attack, X Defend, X Speed, X Special, X Accuracy, Dire Hit, Guard Spec.): +1, +1, +0. */
+/** HAPPINESS_USEDXITEM (X Attack, X Defend, X Speed, X Special): +1, +1, +0. */
 export function gainXItemFriendship(pokemon: PokemonInstance): void {
   change(pokemon, [1, 1, 0]);
 }

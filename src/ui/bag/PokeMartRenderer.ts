@@ -42,6 +42,7 @@ export class PokeMartRenderer {
     options?: {
       renderPartyTargetSelector?: (container: HTMLElement) => void;
       giveButton?: (ballId: string) => HTMLButtonElement | null;
+      tossButton?: (ballId: string) => HTMLButtonElement | null;
     }
   ): void {
     container.innerHTML = '';
@@ -79,6 +80,8 @@ export class PokeMartRenderer {
 
       const gBtn = options?.giveButton?.(ballId);
       if (gBtn) card.appendChild(gBtn);
+      const tBtn = options?.tossButton?.(ballId);
+      if (tBtn) card.appendChild(tBtn);
       container.appendChild(card);
     }
   }
