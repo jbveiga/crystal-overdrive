@@ -1485,7 +1485,7 @@
       "x": 2,
       "y": 3,
       "dir": "DOWN",
-      "sprite": "fat_man",
+      "sprite": "super_nerd",
       "id": "move_deleters_house_super_nerd_0",
       "speaker": "SUPER NERD",
       "pages": [

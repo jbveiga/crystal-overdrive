@@ -169,7 +169,7 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("blackthorn_poke_center_cooltrainer_m_3",7,6,"LEFT","boy",D14,[D4]),
   ],
   "move_deleters_house": [
-    n("move_deleters_house_super_nerd_0",2,3,"DOWN","fat_man","SUPER NERD",[D5]),
+    n("move_deleters_house_super_nerd_0",2,3,"DOWN","super_nerd","SUPER NERD",[D5]),
   ],
   "dragons_den_b1f": [
     n("dragons_den_b1f_clair_0",14,30,"UP","boy",D12,[D2], {"action":"CLAIR_EVENT","trainerId":"clair","trainerName":"Leader Clair","team":[{"speciesId":"dragonair","level":37,"moves":["thunderwave","surf","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","thunderbolt","slam","dragonbreath"]},{"speciesId":"dragonair","level":37,"moves":["thunderwave","icebeam","slam","dragonbreath"]},{"speciesId":"kingdra","level":40,"moves":["smokescreen","surf","hyperbeam","dragonbreath"]}]}),
