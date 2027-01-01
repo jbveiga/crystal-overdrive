@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Post-battle evolution checks parity (2027-01-01)
+- **Fixed:**
+  - `src/battle/state/PostBattleEvolutionHelper.ts`: narrowed non-`leveledUids` conscious party checks from `trigger: 'LEVEL_UP'` to `trigger: 'FRIENDSHIP'` so `EVOLVE_LEVEL` and `EVOLVE_STAT` (Tyrogue) evolutions run **only** for Pokémon in `leveledUids` (`wEvolvableFlags` in `scripts/pokecrystal_raw/engine__battle__start_battle.asm:171`, `engine__battle__core.asm:7338`, `engine__pokemon__evolve.asm:37-42`), including ones that fainted after leveling up.
+  - Added `tests/battle/postBattleEvolutionParity.test.ts` (6 tests): ASM control-flow assertions, table tests over all 86 `EVOLVE_LEVEL` / `EVOLVE_STAT` entries and all `EVOLVE_ITEM` / `EVOLVE_TRADE` entries in `data__pokemon__evos_attacks.asm` (plus Everstone), and an end-to-end `BattleSessionController.runBattleSession` DOM click test.
+- **Left open — blocked by contradicting existing test (left untouched per policy; requires a narrow written exception to remove):**
+  - Conscious non-`leveledUids` party members are still checked with `trigger: 'FRIENDSHIP'` after a won battle because `tests/ui/friendshipLocationsAndTriggers.test.ts` lines 310-323 (`checks every conscious party member for friendship evolution after winning a battle even with no level-up`) asserts `benchReady` (Golbat, friendship 220, no level-up) evolves into Crobat.
+
 ## Single-run new-game-to-Red browser playthrough (2026-12-31)
 - **Done (scripts only, zero game-code edits):**
   - `scripts/playthrough-diagnostics.cjs`: replaced `queue.sort()` + `shift()` in `findPath` with a binary min-heap backed by `Float64Array`.

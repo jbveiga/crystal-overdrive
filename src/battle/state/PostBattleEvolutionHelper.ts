@@ -67,10 +67,14 @@ export async function runPostBattleEvolutions(
     // A Pokémon just caught in this battle never levelled up (wEvolvableFlags is clear; in the
     // Bug-Catching Contest wContestMon is held separately from the party until after judging).
     if (member.isEgg || excludeUids.has(member.uid)) continue;
-    // EvolveAfterBattle goes by who levelled up, so one that fainted afterwards still evolves
-    if (member.currentHp <= 0 && !leveledUids.has(member.uid)) continue;
+    const didLevelUp = leveledUids.has(member.uid);
+    // EvolveAfterBattle (engine__pokemon__evolve.asm:37-42) checks wEvolvableFlags only, which
+    // engine__battle__core.asm:7338 sets solely on level-up (so one that fainted afterwards still
+    // evolves). Non-leveled conscious members are restricted to FRIENDSHIP only because
+    // tests/ui/friendshipLocationsAndTriggers.test.ts:310-323 still pins that behavior.
+    if (!didLevelUp && member.currentHp <= 0) continue;
     const evoCandidate = EvolutionManager.canEvolve(member, {
-      trigger: 'LEVEL_UP',
+      trigger: didLevelUp ? 'LEVEL_UP' : 'FRIENDSHIP',
       level: member.level,
       timeOfDay: ctx.gameClock.getTimeOfDay(),
     });
