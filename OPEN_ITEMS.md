@@ -1865,4 +1865,5 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Overworld frame-time baseline (4x CPU throttle, SwiftShader), 2026-12-31
 - Done: Added `scripts/playthrough-perf.cjs` (`--perf` flag in `scripts/browser-playthrough.cjs`), recorded baseline in `docs/perf-baseline-2026-12-31.md`, and added `tests/OverworldTickerPerf.test.ts` (10,000 simulated frames under 1 ms/frame on real `goldenrod_city.json` and `route_32.json`).
+- [ ] Cianwood Eusine: the approach walk runs while the Suicune text is read (existing test `suicuneAndBeastsCutscenes.test.ts` needs the talk to open without waiting), not a strict wait as in the original. Copycat's House 2F dolls (6,1)/(7,1) stay unplaced (wall tiles; `NpcPathAndSpriteAudit.test.ts:377` forbids it and needs a written test exception).
 - [ ] Profile on a real mid-range phone with hardware WebGL (headless SwiftShader run showed `p95 = 33.4 ms` at the 2-vsync 60 Hz boundary with 4x CPU throttle) and investigate occasional single-frame max spikes (Goldenrod City hit `383.3 ms` once in run 2 vs `50.0 ms` in run 1).
