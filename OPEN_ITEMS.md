@@ -1,5 +1,19 @@
 # Open items (noticed, not yet queued)
 
+## COSMETIC World batch f (2027-01-01)
+- **Fixed (3):**
+  - `src/world/interactions/FieldObstacleDispatcher.ts`: all 5 `team_rocket_base_b1f` Persian statue security cameras (`(24,1)`, `(6,1)`, `(8,15)`, `(22,15)`, `(24,5)`) now enforce `BGEVENT_UP` (`direction === 'UP'`) per `maps__TeamRocketBaseB1F.asm:774-778`.
+  - `src/world/interactions/FieldObstacleDispatcher.ts`: `ruins_of_alph_kabuto_chamber` right wall `(4,0)` now shows `RuinsOfAlphKabutoChamberWallHoleText` (`"There's a big hole\nin the wall!"`) once `EVENT_WALL_OPENED_IN_KABUTO_CHAMBER` or `ruins_kabuto_vault_opened` is set per `maps__RuinsOfAlphKabutoChamber.asm:139,235-238`.
+  - `src/world/interactions/GoldenrodAndRoute34Interactions.ts`: `origciv_goldenrod_cooltrainer_f_2` now uses `GoldenrodCityCooltrainerF2Text_GotRadioCard` (`"Oh, your POKéGEAR\nworks as a radio!"`) once the player has the Radio Card per `maps__GoldenrodCity.asm:190-194,333-336`.
+- **Verified already matching original:** all 10 `tin_tower_1f` NPCs (`suicune_altar`, `raikou`, `entei`, `eusine`, `wise_trio_gaku/masa/koji`, `sage_4`, `tin_tower_sage`, `sage_6`) and `whirl_island_lugia` `(9,5)`.
+- **Left open — blocked by contradicting existing tests / missing sprites / repo hygiene:**
+  - `DifficultBookshelfText` (`data__text__std_text.asm:117-120`): blocked by `tests/world/missingKantoHouses.test.ts:176`.
+  - Pewter/Viridian gym statue text (`maps__PewterGym.asm`, newly vendored `maps__ViridianGym.asm`): blocked by `tests/world/kantoWestOriginalEvents.test.ts:228-229` pinning `WINNING TRAINERS: SILVER`.
+  - Forest's trade (`power_plant` 5,5, Magneton "MAGGIE"): blocked by `tests/ui/imgAltText.test.ts:492` (`expect(trades).toHaveLength(5)`).
+  - Underground merchant facings: pinned by `tests/world/goldenrodSignsAndUnderground.test.ts`.
+  - `tests/world/zz_tmp_pair.test.ts`: leftover temporary test writing to `/tmp/me176b.txt`.
+  - Unown-letter wall window, Route 30 battle Pokémon sprite scene, Rocket scout & Radio Card woman multi-line/quiz, and missing stand-in character sprites.
+
 ## Remaining World MISSING rows audit (2027-01-01)
 - **Fixed (1 — Oak's Lab assistants movement & canonical text):**
   - `src/world/generatedNpcs.ts` & `src/world/npcData.ts`: added optional `movementType` and `wanderRadius` to `GeneratedNpc` and forwarded them in `buildGeneratedNpcsForMap`.

@@ -396,6 +396,23 @@ export function getGoldenrodAndRoute34Interactions(): NpcInteractionRegistration
       },
     },
 
+    // 9. Goldenrod City Cooltrainer F2 (`maps__GoldenrodCity.asm:190-194,333-336`)
+    {
+      npcIds: ['origciv_goldenrod_cooltrainer_f_2'],
+      handler: (targetNpc, _map, ctx) => {
+        if (
+          ctx.storyFlags.has('has_radio_card') ||
+          ctx.storyFlags.has('ENGINE_RADIO_CARD') ||
+          ctx.storyFlags.has('HAS_RADIO_CARD')
+        ) {
+          ctx.openDialogue(['Oh, your POKéGEAR\nworks as a radio!'], targetNpc.speaker);
+          return true;
+        }
+        ctx.openDialogue(targetNpc.pages ?? [], targetNpc.speaker);
+        return true;
+      },
+    },
+
     // 10-13. Route 36 Sudowoodo, Rock Smash TM08, Quick Claw & Bug-Catching Contest (bug POKéMON you catch!)
     ...getRoute36AndNationalParkInteractions(),
   ];

@@ -17,6 +17,7 @@ import { handleLugiaShrineOrBoss } from './WhirlIslandsInteractions';
 import { handleFastShipCabinRest } from './FastShipAndVermilionInteractions';
 import { handleVermilionGymTrashCan } from './VermilionGymInteractions';
 import { handleCeladonCafeTrashCan, handleCeladonGymGuideAndStatues } from './CeladonAndGymErikaInteractions';
+import { isBlockedB1FCameraFacing, handleKabutoWallHole } from './CosmeticBgEventGuards';
 import { scriptedSlotMachine } from '../slotMachine';
 import { scriptedCardFlipTable } from '../cardFlip';
 import { handleCeladonPrizeMonVendor, handleCeladonPrizeTmVendor, handleGameCornerMachine } from './CeladonPrizeRoomInteractions';
@@ -81,6 +82,8 @@ export class FieldObstacleDispatcher {
       ? (ctx.mapManager.checkBgEvent(facingX, facingY) ?? currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY))
       : currentMap.bgEvents?.find((b: any) => b.x === facingX && b.y === facingY)) ?? scriptedSlotMachine(currentMap.id, facingX, facingY) ?? scriptedCardFlipTable(currentMap.id, facingX, facingY);
     if (bgEvent && bgEvent.pages && bgEvent.pages.length > 0) {
+      if (isBlockedB1FCameraFacing(currentMap.id, facingX, facingY, ctx.player?.direction)) return false;
+      if (handleKabutoWallHole(currentMap.id, facingX, facingY, ctx, bgEvent.speaker)) return true;
       if (bgEvent.action === 'CELADON_PRIZE_TM_VENDOR') {
         return handleCeladonPrizeTmVendor(bgEvent.speaker || '🎩 PRIZE CLERK', ctx);
       }
