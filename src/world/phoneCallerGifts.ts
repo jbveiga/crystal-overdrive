@@ -37,6 +37,18 @@ export interface PhoneCallerGiftDef {
   firstGiftChance: number;
   /** Repeat gift chance after gaveOnceFlag is set (when present). */
   repeatGiftChance?: number;
+  /**
+   * Original quirk (gina/alan/dana/tully/tiffany scripts): before the first gift a missed 1/2 roll falls
+   * through to the 1/11 roll, so the first-gift chance is 1/2 + 1/2 * 1/11.
+   */
+  retryRepeatRollOnMiss?: boolean;
+  /**
+   * Original "wants to battle" roll made before the gift roll (ENGINE_*_READY_FOR_REMATCH). On a hit the call is
+   * a rematch call and no gift is found. Rematch battles are not built (OPEN_ITEMS.md), so a hit rings nothing.
+   */
+  wantsBattleChance?: number;
+  /** Original roll made first (Tiffany's 1/4 "family member / poor Clefairy" call): no gift on a hit. */
+  familyCallChance?: number;
   items: PhoneCallerGiftItem[];
   foundItemPages: string[];
   registerPages: string[];
@@ -88,6 +100,7 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneFlag: 'PHONE_BIRDKEEPER_JOSE',
     hasItemFlag: 'ENGINE_JOSE_HAS_STAR_PIECE',
     firstGiftChance: 1 / 3,
+    wantsBattleChance: 1 / 3,
     items: [{ itemId: 'star-piece', label: 'STAR PIECE', pocket: 'items', weight: 1 }],
     foundItemPages: [
       RING,
@@ -139,6 +152,7 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneFlag: 'PHONE_PICNICKER_GINA',
     hasItemFlag: 'ENGINE_GINA_HAS_LEAF_STONE',
     gaveOnceFlag: 'EVENT_GINA_GAVE_LEAF_STONE',
+    retryRepeatRollOnMiss: true,
     firstGiftChance: 1 / 2,
     repeatGiftChance: 1 / 11,
     items: [{ itemId: 'leaf-stone', label: 'LEAF STONE', pocket: 'items', weight: 1 }],
@@ -164,6 +178,8 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneFlag: 'PHONE_SCHOOLBOY_ALAN',
     hasItemFlag: 'ENGINE_ALAN_HAS_FIRE_STONE',
     gaveOnceFlag: 'EVENT_ALAN_GAVE_FIRE_STONE',
+    retryRepeatRollOnMiss: true,
+    wantsBattleChance: 1 / 3,
     firstGiftChance: 1 / 2,
     repeatGiftChance: 1 / 11,
     items: [{ itemId: 'fire-stone', label: 'FIRE STONE', pocket: 'items', weight: 1 }],
@@ -189,6 +205,8 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneFlag: 'PHONE_LASS_DANA',
     hasItemFlag: 'ENGINE_DANA_HAS_THUNDERSTONE',
     gaveOnceFlag: 'EVENT_DANA_GAVE_THUNDERSTONE',
+    retryRepeatRollOnMiss: true,
+    wantsBattleChance: 1 / 3,
     firstGiftChance: 1 / 2,
     repeatGiftChance: 1 / 11,
     items: [{ itemId: 'thunder-stone', label: 'THUNDERSTONE', pocket: 'items', weight: 1 }],
@@ -241,6 +259,8 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneFlag: 'PHONE_FISHER_TULLY',
     hasItemFlag: 'ENGINE_TULLY_HAS_WATER_STONE',
     gaveOnceFlag: 'EVENT_TULLY_GAVE_WATER_STONE',
+    retryRepeatRollOnMiss: true,
+    wantsBattleChance: 1 / 3,
     firstGiftChance: 1 / 2,
     repeatGiftChance: 1 / 11,
     items: [{ itemId: 'water-stone', label: 'WATER STONE', pocket: 'items', weight: 1 }],
@@ -266,6 +286,9 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneFlag: 'PHONE_PICNICKER_TIFFANY',
     hasItemFlag: 'ENGINE_TIFFANY_HAS_PINK_BOW',
     gaveOnceFlag: 'EVENT_TIFFANY_GAVE_PINK_BOW',
+    retryRepeatRollOnMiss: true,
+    wantsBattleChance: 1 / 3,
+    familyCallChance: 1 / 4,
     firstGiftChance: 1 / 2,
     repeatGiftChance: 1 / 11,
     items: [{ itemId: 'pink-bow', label: 'PINK BOW', pocket: 'items', weight: 1 }],
@@ -290,6 +313,7 @@ export const PHONE_CALLER_GIFTS: readonly PhoneCallerGiftDef[] = [
     phoneSpeaker: '📻 WILTON (POKéGEAR)',
     phoneFlag: 'PHONE_FISHER_WILTON',
     hasItemFlag: 'ENGINE_WILTON_HAS_ITEM',
+    wantsBattleChance: 1 / 2,
     firstGiftChance: 1 / 2,
     // Matches engine/phone/scripts/wilton.asm: 1/5 Ultra Ball, 4/5 * 1/3 = 4/15 Great Ball, 8/15 Poke Ball
     items: [
