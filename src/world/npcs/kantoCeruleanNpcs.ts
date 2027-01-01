@@ -21,6 +21,15 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       makeNpc('power_plant_officer_1', 2, 9, 'DOWN', 'officer', '👮 OFFICER', [
         'I am on guard duty. A shady character was seen lurking around the generator recently!',
       ]),
+      makeNpc('power_plant_officer_2', 0, 3, 'RIGHT', 'officer', '👮 OFFICER', [
+        'All generator systems are under tight surveillance.',
+      ]),
+      makeNpc('power_plant_worker_1', 8, 9, 'UP', 'super_nerd', '⚡ ENGINEER', [
+        'The generator produces enough electricity for the entire KANTO region!',
+      ]),
+      makeNpc('power_plant_worker_2', 18, 13, 'LEFT', 'super_nerd', '⚡ TECHNICIAN', [
+        'Without the generator, the MAGNET TRAIN cannot run at all!',
+      ]),
     ],
 
     cerulean_city: [
