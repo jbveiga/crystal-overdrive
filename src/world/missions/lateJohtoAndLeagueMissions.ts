@@ -17,7 +17,7 @@ export const LATE_JOHTO_AND_LEAGUE_MISSIONS: ReadonlyArray<Mission> = [
     act: 2,
     giver: 'Dark Cave Spelunker',
     location: 'Route 31 (Dark Cave Entrance)',
-    summary: 'Use HM05 Flash to illuminate Dark Cave and locate the elusive Dunsparce.',
+    summary: 'Use HM05 Flash to illuminate Dark Cave.',
     status: 'LOCKED',
     currentStepIndex: 0,
     unlockedAtStoryFlag: 'EVENT_GOT_HM05_FLASH',
@@ -201,7 +201,7 @@ export const LATE_JOHTO_AND_LEAGUE_MISSIONS: ReadonlyArray<Mission> = [
     act: 4,
     giver: 'Cherrygrove Island Fisherman',
     location: 'Cherrygrove City',
-    summary: 'Use HM03 Surf to reach the solitary offshore island in Cherrygrove Bay.',
+    summary: 'Speak with the fisherman in Cherrygrove City to receive Mystic Water.',
     status: 'LOCKED',
     currentStepIndex: 0,
     unlockedAtStoryFlag: 'has_hm03_surf',
@@ -209,7 +209,7 @@ export const LATE_JOHTO_AND_LEAGUE_MISSIONS: ReadonlyArray<Mission> = [
     steps: [
       {
         id: 's14_step_1',
-        description: 'Surf to the island fisherman in Cherrygrove City.',
+        description: 'Talk to the fisherman in Cherrygrove City for Mystic Water.',
         completed: false,
         targetMapId: 'cherrygrove_city',
         storyFlag: 'EVENT_GOT_MYSTIC_WATER',
@@ -224,7 +224,7 @@ export const LATE_JOHTO_AND_LEAGUE_MISSIONS: ReadonlyArray<Mission> = [
     act: 4,
     giver: 'Union Cave Explorer',
     location: 'Union Cave B2F',
-    summary: 'Venture into the deepest subterranean pool of Union Cave B2F to encounter a wild Lapras.',
+    summary: 'Venture into the deepest subterranean pool of Union Cave B2F to battle or catch Lapras.',
     status: 'LOCKED',
     currentStepIndex: 0,
     unlockedAtStoryFlag: 'has_hm03_surf',
@@ -232,7 +232,7 @@ export const LATE_JOHTO_AND_LEAGUE_MISSIONS: ReadonlyArray<Mission> = [
     steps: [
       {
         id: 's15_step_1',
-        description: 'Encounter Lapras in the deepest chamber of Union Cave B2F.',
+        description: 'Battle or catch Lapras in the deepest chamber of Union Cave B2F.',
         completed: false,
         targetMapId: 'union_cave_b2f',
         storyFlag: 'caught_friday_lapras',

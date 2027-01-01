@@ -114,7 +114,10 @@ export const CENTRAL_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     t("route_4_lass_1",9,8,"LEFT","girl","⚔️ HOPE",["Hope: That was a great battle!"],"route_4_hope","Picnicker Hope",4,["HOPE: Let's battle!"],[m("flaaffy",34)], { trainerClass: "PICNICKER" }),
   ],
   "route_6": [
-    n("route_6_pokefan_m_0",17,4,"DOWN","fat_man","POKEFAN M",undefined),
+    n("route_6_pokefan_m_0",17,4,"DOWN","fat_man","POKEFAN M",[
+      "The road is closed\nuntil the problem",
+      "at the POWER PLANT\nis solved.",
+    ]),
     t("route_6_pokefan_m_1",9,12,"RIGHT","fat_man","⚔️ REX",["Rex: That was a great battle!"],"route_6_rex","Pokefanm Rex",2,["REX: Let's battle!"],[m("phanpy",35)]),
     t("route_6_pokefan_m_2",10,12,"LEFT","fat_man","⚔️ ALLAN",["Allan: That was a great battle!"],"route_6_allan","Pokefanm Allan",2,["ALLAN: Let's battle!"],[m("teddiursa",35)]),
   ],

@@ -298,7 +298,7 @@ export const handleBlackthornGymBoulderDrop: NpcInteractionHandler = handleStren
  * 4. Blackthorn City: Dragon's Den Guard
  */
 export const handleDragonsDenGuard: NpcInteractionHandler = (targetNpc: GridEntity, _map: MapData, ctx: NpcInteractionContext) => {
-  if (ctx.storyFlags.has('clair_defeated')) {
+  if (ctx.storyFlags.has('clair_defeated') || ctx.storyFlags.has('has_rising_badge')) {
     ctx.openDialogue(
       [
         'GRAMPS: CLAIR has instructed me to let you pass.',
