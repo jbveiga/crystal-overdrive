@@ -1,5 +1,27 @@
 # Open items (noticed, not yet queued)
 
+## Remaining World MISSING rows audit (2027-01-01)
+- **Fixed (1 — Oak's Lab assistants movement & canonical text):**
+  - `src/world/generatedNpcs.ts` & `src/world/npcData.ts`: added optional `movementType` and `wanderRadius` to `GeneratedNpc` and forwarded them in `buildGeneratedNpcsForMap`.
+  - `src/world/generated-npcs/eastJohtoGeneratedNpcs.ts`: set `oaks_lab_scientist_0` to `WALK_LEFT_RIGHT` (`wanderRadius: 1`) with canonical `OaksAssistant1Text`, `oaks_lab_scientist_1` to `WALK_UP_DOWN` (`wanderRadius: 1`) with `OaksAssistant2Text`, and `oaks_lab_scientist_2` to `WANDER` (`wanderRadius: 1`) with `OaksAssistant3Text` (`scripts/pokecrystal_raw/maps__OaksLab.asm:286-288`).
+  - Added `tests/world/oaksLabAssistantParity.test.ts` (4 tests, 3 ms).
+- **Verified already fixed in code:**
+  - All 19 original `SPRITEMOVEDATA_STRENGTH_BOULDER` objects across 9 maps in `scripts/pokecrystal_raw/maps__*.asm` are present in `src/world/npcs/`.
+  - `olivine_port_sailor_0` `(7,23)` is present and gated by `EVENT_OLIVINE_PORT_SAILOR_AT_GANGWAY`.
+  - `fast_ship_cabins_se_sse_captains_cabin` trash can `(4,25)` is in `bgEvents` (surrounding `(3,25)`, `(3,26)`, `(4,26)` are all `col=1`).
+- **Left open — blocked by contradicting existing tests / wall tiles / hardware-only features:**
+  - Dance Theater stage edge `(0..11,3)` (`HOP_DOWN` walked sideways): blocked by `tests/world/danceTheaterStage.test.ts:116-120`.
+  - `copycats_house_2f` dolls `(6,1)` / `(7,1)` (and `goldenrod_poke_center (7,5)`, `captains_cabin (3,25)`): `collisionGrid === 1` wall tiles, blocked by `tests/NpcPathAndSpriteAudit.test.ts:377`.
+  - `CianwoodCity.asm` Eusine 4-step approach/depart: blocked by `tests/world/suicuneAndBeastsCutscenes.test.ts:64`.
+  - `goldenrod_dept_store_roof` Super Nerd `(14,6)`: blocks sign `(15,6)` (`tests/world/earlyJohtoOriginalEvents.test.ts`).
+  - `goldenrod_dept_store_roof` sale clerk `(1,4)`: `col=1` in non-sale JSON (requires dynamic `changeblock`).
+  - Union Cave / Goldenrod Underground count-pinned trainers: `tests/UnionCaveMapping.test.ts:222,234`.
+  - Ecruteak Gym gramps `(4,14)`: blocked by `tests/world/burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01.
+  - Ruins of Alph chamber warp ordering: blocked by `tests/qa/fiveGameplayBugsAudit.test.ts:113-115` and `tests/bugfixes/dungeonsAndInventoryFixes.test.ts:114-116`.
+  - `fast_ship_1f_sailor_0` `(24,2)`: pinned by `tests/world/ssAquaAndVermilion.test.ts`.
+  - Goldenrod Machop OT ID `25740`: pinned by `tests/bugfixes/githubIssues27Through34.test.ts` and `tests/world/npcTrades.test.ts`.
+  - 15 trainer phone contacts without caller/rematch scripts, 30 Game Corner machine map `bgEvents` (machines work from code), CAL2 (Mystery Gift), `azalea_kurt` (cutscene-only in original).
+
 ## Periodic Project Review (2027-01-01)
 - **Fixed / added:**
   - Wrote [docs/project-health-report-2027-01-01.md](docs/project-health-report-2027-01-01.md) from `npm run review` (exit 0: 508 suites / 8,315 tests, 0 boundary violations, 880/880 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).

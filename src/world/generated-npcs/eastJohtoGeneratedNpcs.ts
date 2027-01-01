@@ -277,9 +277,9 @@ export const EAST_JOHTO_GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
     n("pallet_town_fisher_1",12,14,"LEFT","fisherman","FISHER",[D3]),
   ],
   "oaks_lab": [
-    n("oaks_lab_scientist_0",1,8,"LEFT","boy","SCIENTIST",[D3]),
-    n("oaks_lab_scientist_1",8,9,"UP","boy","SCIENTIST",[D6]),
-    n("oaks_lab_scientist_2",1,4,"DOWN","boy","SCIENTIST",[D1]),
+    n("oaks_lab_scientist_0",1,8,"LEFT","boy","SCIENTIST",["The PROF's POKéMON TALK radio program isn't aired here in KANTO.","It's a shame--I'd like to hear it."],{"movementType":"WALK_LEFT_RIGHT","wanderRadius":1}),
+    n("oaks_lab_scientist_1",8,9,"UP","boy","SCIENTIST",["Thanks to your work on the POKéDEX, the PROF's research is coming along great."],{"movementType":"WALK_UP_DOWN","wanderRadius":1}),
+    n("oaks_lab_scientist_2",1,4,"DOWN","boy","SCIENTIST",["Don't tell anyone, but PROF.OAK'S POKéMON TALK isn't a live broadcast."],{"movementType":"WANDER","wanderRadius":1}),
   ],
   "route_1": [
     t("route_1_youngster_0",4,12,"RIGHT","boy","⚔️ DANNY",["Danny: That was a great battle!"],"route_1_danny","Schoolboy Danny",4,["DANNY: Let's battle!"],[m("jynx",31),m("electabuzz",31),m("magmar",31)], { trainerClass: "SCHOOLBOY" }),

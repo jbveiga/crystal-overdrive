@@ -19,6 +19,8 @@ export interface GeneratedNpc {
   vision?: number;
   challenge?: string[];
   team?: { speciesId: string; level: number; moves?: string[]; heldItem?: string }[];
+  movementType?: 'STILL' | 'WANDER' | 'WALK_LEFT_RIGHT' | 'WALK_UP_DOWN' | 'SPINRANDOM';
+  wanderRadius?: number;
 }
 
 export const GENERATED_NPCS: Record<string, GeneratedNpc[]> = {
