@@ -100,7 +100,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
           { speciesId: 'seadra', level: 35, moves: ['surf', 'watergun', 'twister', 'dragonbreath'] },
         ],
       }),
-      makeNpc('cerulean_gym_guide', 7, 13, 'DOWN', 'boy', '🏋️ GYM GUIDE', [
+      makeNpc('cerulean_gym_guide', 7, 13, 'DOWN', 'gym_guide', '🏋️ GYM GUIDE', [
         'Yo! CHAMP in making!',
         'Since MISTY was away, I went out for some fun too. He-he-he.',
       ], { action: 'CERULEAN_GYM_GUIDE' }),
@@ -112,6 +112,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
         'If win you do versus me, a man I be and mine secret to you I tell.',
       ], {
         action: 'ROUTE_24_ROCKET_GRUNT',
+        movementType: 'SPINRANDOM',
         trainerId: 'route_24_rocket_grunt',
         trainerClass: 'GRUNTM',
         trainerName: 'Rocket Grunt',
@@ -284,7 +285,7 @@ export function createKantoCeruleanNpcs(): Record<string, GridEntity[]> {
       makeNpc('cerulean_poke_center_super_nerd', 8, 4, 'LEFT', 'super_nerd', '👓 SUPER NERD', [
         "For battles, I'd much rather use POKéMON I've been raising, even if they're weaker than some newly caught POKéMON.",
       ]),
-      makeNpc('cerulean_poke_center_gym_guide', 1, 5, 'DOWN', 'boy', '🏆 GYM GUIDE', [
+      makeNpc('cerulean_poke_center_gym_guide', 1, 5, 'DOWN', 'gym_guide', '🏆 GYM GUIDE', [
         'The MAGNET TRAIN travels at over 340 mph. It goes between KANTO and JOHTO in almost no time at all.',
       ]),
     ],

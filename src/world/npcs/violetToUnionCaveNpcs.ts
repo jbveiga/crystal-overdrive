@@ -13,7 +13,7 @@ import { makeNpc } from './npcShared';
 export function createVioletToUnionCaveNpcs(): Record<string, GridEntity[]> {
   return {
     violet_gym: [
-      makeNpc('gym_guide', 7, 13, 'DOWN', 'fat_man', '🕶️ GYM GUIDE', 
+      makeNpc('gym_guide', 7, 13, 'DOWN', 'gym_guide', '🕶️ GYM GUIDE', 
         [
           "Yo! I'm no trainer, but I can give some advice! Believe me! If you believe, a championship dream can come true. You believe? Then listen.",
           'The grass-type is weak against the flying-type. Keep this in mind.',

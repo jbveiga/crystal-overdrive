@@ -288,7 +288,7 @@ export function createGoldenrodCityNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('goldenrod_gym_guide', 5, 15, 'DOWN', 'fat_man', '🥊 GYM GUIDE', 
+      makeNpc('goldenrod_gym_guide', 5, 15, 'DOWN', 'gym_guide', '🥊 GYM GUIDE', 
         [
           'Yo! CHAMP in the making!',
           'WHITNEY uses NORMAL-type POKéMON! FIGHTING-type moves are super effective against them!',

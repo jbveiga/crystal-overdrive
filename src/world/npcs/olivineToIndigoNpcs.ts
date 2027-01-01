@@ -67,7 +67,7 @@ export function createOlivineToIndigoNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('olivine_gym_guide', 7, 13, 'DOWN', 'boy', '🏆 GYM GUIDE', 
+      makeNpc('olivine_gym_guide', 7, 13, 'DOWN', 'gym_guide', '🏆 GYM GUIDE', 
         [
           'Yo! CHAMP in the making!',
           'Jasmine specializes in the newly discovered STEEL type!',

@@ -525,7 +525,7 @@ async function bootstrap() {
     getRadioContext,
   });
   const getNpcInteractionContext = (): NpcInteractionContext => ({
-    playerName, playerTrainerId, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
+    playerName, playerGender, playerTrainerId, seenSpecies, caughtSpecies, playerBox, playerParty, inventory, storyFlags, defeatedTrainers,
     player, npcsByMap, mapManager, gameClock, audioManager, missionManager, bugContestManager, dayCareManager,
     kurtCraftingManager, boxManager, lastVisitedPokecenter,
     getRivalName: () => rivalName, setRivalName: (name: string) => { rivalName = name; }, setLastVisitedPokecenter: (loc) => { lastVisitedPokecenter = loc; },

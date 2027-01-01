@@ -200,7 +200,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('ecruteak_gym_guide', 7, 15, 'DOWN', 'fat_man', '🥊 GYM GUIDE', 
+      makeNpc('ecruteak_gym_guide', 7, 15, 'DOWN', 'gym_guide', '🥊 GYM GUIDE', 
         [
           'Yo! CHAMP in the making!',
           'MORTY uses GHOST-type POKéMON! NORMAL and FIGHTING moves cannot damage them at all!',
@@ -216,6 +216,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerId: 'kimono_naoko', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Naoko',
           visionRange: 0,
+          movementType: 'SPINRANDOM',
           challengePages: ['KIMONO NAOKO: Welcome to our stage! Watch our traditional dance of fire!'],
           trainerPokemon: { speciesId: 'flareon', level: 17, moves: ['ember', 'quickattack', 'sandattack'] },
           trainerTeam: [
@@ -230,6 +231,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerId: 'kimono_sayo', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Sayo',
           visionRange: 0,
+          movementType: 'SPINRANDOM',
           challengePages: ['KIMONO SAYO: Psychic power and graceful steps flow together!'],
           trainerPokemon: { speciesId: 'espeon', level: 17, moves: ['confusion', 'quickattack', 'tailwhip'] },
           trainerTeam: [
@@ -244,6 +246,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerId: 'kimono_zuki', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Zuki',
           visionRange: 0,
+          movementType: 'SPINRANDOM',
           challengePages: ['KIMONO ZUKI: Moonlight reveals the true bond of friendship!'],
           trainerPokemon: { speciesId: 'umbreon', level: 17, moves: ['pursuit', 'quickattack', 'sandattack'] },
           trainerTeam: [
@@ -258,6 +261,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerId: 'kimono_kuni', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Kuni',
           visionRange: 0,
+          movementType: 'SPINRANDOM',
           challengePages: ['KIMONO KUNI: Flow gracefully like a sparkling stream!'],
           trainerPokemon: { speciesId: 'vaporeon', level: 17, moves: ['watergun', 'quickattack', 'sandattack'] },
           trainerTeam: [
@@ -272,6 +276,7 @@ export function createEcruteakToRoute39Npcs(): Record<string, GridEntity[]> {
           trainerId: 'kimono_miki', trainerClass: 'KIMONO_GIRL',
           trainerName: 'Kimono Girl Miki',
           visionRange: 0,
+          movementType: 'SPINRANDOM',
           challengePages: ['KIMONO MIKI: Feel the electric pulse of our sacred dance!'],
           trainerPokemon: { speciesId: 'jolteon', level: 17, moves: ['thundershock', 'quickattack', 'sandattack'] },
           trainerTeam: [

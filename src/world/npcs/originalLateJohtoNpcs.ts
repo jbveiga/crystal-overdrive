@@ -51,7 +51,7 @@ export function createOriginalLateJohtoNpcs(): Record<string, GridEntity[]> {
     ],
     cianwood_poke_center: [
       makeNpc('cianwood_poke_center_lass_1_5', 1, 5, 'DOWN', 'lass', 'LASS', ['Did you meet the POKéMANIAC?', "He's always bragging about his rare POKéMON."], { movementType: 'WALK_UP_DOWN' }), // CianwoodPokecenter1FLassScript
-      makeNpc('cianwood_poke_center_gym_guide_5_3', 5, 3, 'DOWN', 'fat_man', 'GYM GUIDE', [
+      makeNpc('cianwood_poke_center_gym_guide_5_3', 5, 3, 'DOWN', 'gym_guide', 'GYM GUIDE', [
         'The POKéMON GYM trainers here are macho bullies.',
         'If I stick around, they might come after me.',
         "Here's some advice: the GYM LEADER uses the fighting-type.",

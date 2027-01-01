@@ -209,7 +209,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc( 'celadon_gym_guide', 3, 16, 'UP', 'fat_man', '🏆 GYM GUIDE', [ "Yo! CHAMP in making!", "CELADON GYM is full of graceful Grass-type Pokémon users.", "Fire, Flying, and Ice attacks will wither their floral defenses!", ], { action: 'CELADON_GYM_GUIDE' }
+      makeNpc( 'celadon_gym_guide', 3, 16, 'UP', 'gym_guide', '🏆 GYM GUIDE', [ "Yo! CHAMP in making!", "CELADON GYM is full of graceful Grass-type Pokémon users.", "Fire, Flying, and Ice attacks will wither their floral defenses!", ], { action: 'CELADON_GYM_GUIDE' }
       ),
     ],
 

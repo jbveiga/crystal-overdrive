@@ -175,7 +175,7 @@ export function createAzaleaToIlexNpcs(): Record<string, GridEntity[]> {
           ],
         }
       ),
-      makeNpc('azalea_gym_guide', 7, 13, 'UP', 'fat_man', '🥊 GYM GUIDE', 
+      makeNpc('azalea_gym_guide', 7, 13, 'UP', 'gym_guide', '🥊 GYM GUIDE', 
         [
           "Yo, challenger! BUGSY's young, but his knowledge of bug POKéMON is for real. Let's see… Bug POKéMON don't like fire. Flying-type moves are super-effective too.",
         ]

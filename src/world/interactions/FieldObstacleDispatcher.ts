@@ -359,6 +359,11 @@ export class FieldObstacleDispatcher {
           ctx.openDialogue([`${gym.city} POKéMON GYM`, `LEADER: ${gym.leader}`, winner], bgEvent.speaker);
           return true;
         }
+        if (currentMap.id === 'blackthorn_gym_1f') {
+          const won = ctx.storyFlags.has('has_rising_badge');
+          ctx.openDialogue(won ? ['BLACKTHORN CITY\nPOKéMON GYM', 'LEADER: CLAIR', `WINNING TRAINERS:\n${ctx.playerName}`] : ['BLACKTHORN CITY\nPOKéMON GYM'], bgEvent.speaker || '🏆 GYM STATUE');
+          return true;
+        }
       }
 
       // Ruins of Alph Chambers Altar & Inscription Interaction (Kabuto, Omanyte, Aerodactyl, Ho-Oh)
