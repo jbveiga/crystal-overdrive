@@ -4,10 +4,10 @@
  * @exports PpItemDef, getPpItem, applyPpItem
  * @layer core
  *
- * Restore amounts are the parameters in scripts/pokecrystal_raw/pending/data__items__attributes.asm
+ * Restore amounts are the parameters in scripts/pokecrystal_raw/data__items__attributes.asm
  * (10, or -1 for full), except MysteryBerry: its parameter there is -1, but it restores 5. That
- * 5, and PP Up's step (a fifth of base PP, at most 7, three times), follow
- * engine/items/item_effects.asm, which is not vendored, so both are written from memory.
+ * 5 follows RestorePPEffect (c=5) in scripts/pokecrystal_raw/engine__items__item_effects.asm;
+ * PP Up's step (a fifth of base PP, at most 7, three times) is from the same file.
  */
 
 import type { PokemonInstance } from '../types/game';
