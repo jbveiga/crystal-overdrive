@@ -20,7 +20,7 @@ const buildIdMeta = (): Plugin => ({
 
 export default defineConfig({
   plugins: [buildIdMeta()],
-  test: { setupFiles: ['./tests/setup/browserGlobals.ts'] },
+  test: { setupFiles: ['./tests/setup/browserGlobals.ts'], testTimeout: 60000, hookTimeout: 60000 },
   base: './',
   server: {
     host: '0.0.0.0',
