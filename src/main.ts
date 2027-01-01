@@ -279,7 +279,7 @@ async function bootstrap() {
   });
   bagUI.fieldHooks = { getTimeOfDay: () => gameClock.getTimeOfDay(), getCurrentMapId: () => mapManager.getCurrentMap()?.id, onUseEscapeRope: () => prepareEscapeRope(getTransitionContext()), onEvolved: (id) => { seenSpecies.add(id); caughtSpecies.add(id); }, hasItemfinder: () => ItemfinderRadar.hasItemfinder(inventory, storyFlags) };
   bagUI.setOnUseFishingRod((rod) => handleFishingRodUse(rod, {
-    player, currentMap: mapManager.getCurrentMap(), isSurfEnabled: () => mapManager.isSurfEnabled(), storyFlags,
+    player, playerTrainerId, currentMap: mapManager.getCurrentMap(), isSurfEnabled: () => mapManager.isSurfEnabled(), storyFlags,
     getTimeOfDay: () => gameClock.getTimeOfDay(), getSpeedMultiplier: () => gameClock.playerSpeed,
     isCutsceneLocked: () => isCutsceneLocked,
     setCutsceneLocked: (v) => { isCutsceneLocked = v; },
@@ -488,7 +488,7 @@ async function bootstrap() {
     lookupMap, invalidateNpcCache: (id: string) => activeNpcCache.invalidate(id),
   };
   const getTickerContext = (): typeof cachedTickerContext => {
-    cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty; cachedTickerContext.playerName = playerName;
+    cachedTickerContext.player = player; cachedTickerContext.inventory = inventory; cachedTickerContext.playerParty = playerParty; cachedTickerContext.playerName = playerName; cachedTickerContext.playerTrainerId = playerTrainerId;
     return cachedTickerContext;
   };
   overworldRenderer.attachHealMachine(overworldHUD, mapManager, npcsByMap);

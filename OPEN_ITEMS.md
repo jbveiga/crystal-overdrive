@@ -1,5 +1,16 @@
 # Open items (noticed, not yet queued)
 
+## Magikarp length filtering & remaining single-player specials (2027-01-01)
+- **Fixed / verified:**
+  - `src/world/magikarpLength.ts`: ported `LoadEnemyMon.Magikarp` (`scripts/pokecrystal_raw/engine__battle__core.asm:6161-6217`, `percent` macro from `.pokecrystal-ref/macros/data.asm:23`) via `MAGIKARP_FILTER_CONSTANTS`, `dvWordToIvs`, `shouldRerollMagikarpLength`, and `applyWildMagikarpLengthFilter` — including the original unit-conversion bugs (`HIGH(1536)=6`, `LOW(1616)=80`, `LOW(1600)=64`, `HIGH(1024)=4`) and skipping the floor on `lake_of_rage`.
+  - Wired `applyWildMagikarpLengthFilter` into `src/world/interactions/FishingInteractions.ts` and `src/world/OverworldTickerCoordinator.ts` (passing `playerTrainerId` through `src/types/worldContext.d.ts` and `src/main.ts`).
+  - Verified all three `pokepic` calls in `scripts/pokecrystal_raw/maps__ElmsLab.asm` (`cyndaquil`, `totodile`, `chikorita`) — the only `pokepic` usages in the entire original game — already render the verified front PNG sprites inside `#starter-choice-modal` (`src/ui/hud/OverworldCutsceneAndPokegearModals.ts`).
+  - Verified remaining single-player specials in the list are already complete: `BankOfMom` (`src/core/bankOfMom.ts`), `BillsGrandfather`, `PokeSeer` (`src/core/pokeSeer.ts`, `src/world/interactions/PokeSeerInteractions.ts`), `ActivateFishingSwarm`, and `ReturnShuckie` (`tests/world/returnShuckieParity.test.ts`).
+  - Added `tests/world/magikarpFilterAndPokepicParity.test.ts` (18 tests, 12 ms).
+- **Left open:**
+  - `ToggleMaptileDecorations` / `ToggleDecorationsVisibility` (bedroom decorations menu & visual display, `engine/overworld/decorations.asm`, 1,189 lines): no decoration tile/doll sprites exist in `public/assets/`, and `players_house_2f.json` `bgEvents` is pinned to 4 (`tests/MapData.test.ts`) with `(4,2)` occupied by the N64 and `(0,1)` by the PC fallback. Mom's doll purchases still set `DECO_*_DOLL` flags in `src/core/bankOfMom.ts`.
+  - `InitialSetDSTFlag` / `InitialClearDSTFlag`: hardware clock DST flag, intentionally not copied.
+
 ## Post-battle evolution checks parity (2027-01-01)
 - **Fixed:**
   - `src/battle/state/PostBattleEvolutionHelper.ts`: narrowed non-`leveledUids` conscious party checks from `trigger: 'LEVEL_UP'` to `trigger: 'FRIENDSHIP'` so `EVOLVE_LEVEL` and `EVOLVE_STAT` (Tyrogue) evolutions run **only** for Pokémon in `leveledUids` (`wEvolvableFlags` in `scripts/pokecrystal_raw/engine__battle__start_battle.asm:171`, `engine__battle__core.asm:7338`, `engine__pokemon__evolve.asm:37-42`), including ones that fainted after leveling up.
@@ -883,7 +894,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Rest-of-Kanto events, 2026-12-24
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
 - [ ] Story scenes not built as standing people: rival at Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`). (Mt. Moon rival and Clefairy dance built 2026-12-24 as temporary scene people.)
-- [ ] Magikarp measuring: `CheckMagikarpLength` and `MagikarpHouseSign` are built and verified against `scripts/pokecrystal_raw/engine__events__magikarp.asm` and `data__events__magikarp_lengths.asm`. Still open: wild Magikarp length filtering in `LoadEnemyMon`, bag-full `EVENT_LAKE_OF_RAGE_ELIXIR_ON_STANDBY` retry (bags have no item cap), and fallback to `uid` hash when a Pokémon has no `ivs`.
+- [ ] Magikarp measuring: `CheckMagikarpLength`, `MagikarpHouseSign`, and wild `LoadEnemyMon.Magikarp` length filtering (`applyWildMagikarpLengthFilter`, wired into fishing and overworld wild encounters) are built and verified against `scripts/pokecrystal_raw/engine__events__magikarp.asm`, `data__events__magikarp_lengths.asm`, and `engine__battle__core.asm:6161-6217`. Still open: bag-full `EVENT_LAKE_OF_RAGE_ELIXIR_ON_STANDBY` retry (bags have no item cap), and fallback to `uid` hash when a Pokémon has no `ivs`.
 - [ ] *(NPC trades, 2026-12-26)* All 7 trades of `npc_trades.asm` now exist (Chris at Pewter and Kim on Route 14 added) and have the original fixed DVs, OT name and OT ID, held item, received level and the party picker (`core/npcTrades.ts`, `npcTradeFlow.ts`, `tests/world/npcTrades.test.ts`). Still different because existing tests pin the old behaviour (each needs a written test exception):
   - **Mike (Goldenrod Dept. Store 5F):** asks for DROWZEE instead of ABRA, names the MACHOP `CHRIS` instead of `MUSCLE`, OT ID `25740` instead of `37460`, gives Lv15 with 4 fixed moves instead of the traded Pokémon's level; no party picker (`tests/bugfixes/githubIssues27Through34.test.ts` lines 289-320, `tests/world/goldenrodExpansionAndGateFixes.test.ts` 369-381, `tests/WestJohtoAndAutoHM.test.ts` 259-264).
   - **Kyle (Violet):** no party picker (finds the first BELLSPROUT in party or boxes, with its own confirm text and level `max(5, level)`) (`tests/ui/kyleTradeAndBugContestModalLock.test.ts`, `tests/WestJohtoAndAutoHM.test.ts` 252-257).
@@ -990,7 +1001,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Original feature audit (169 specials / 55 event families), 2026-12-23
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
-  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `pokepic.asm`.
+  - `ToggleMaptileDecorations` / `ToggleDecorationsVisibility` (bedroom decoration menu/display; Mom's doll purchases already set `DECO_*_DOLL` flags; needs decoration sprite/tile assets and `players_house_2f` PC menu refactor).
+  - *(Excluded — hardware clock flag: `InitialSetDSTFlag` / `InitialClearDSTFlag`.)*
+  - *(Completed 2026-12-26 / 2026-12-31 / 2027-01-01: `BankOfMom`, `BillsGrandfather`, `PokeSeer`, `ActivateFishingSwarm`, `ReturnShuckie`, `pokepic.asm` [all 3 Elm's Lab starters verified in `tests/world/magikarpFilterAndPokepicParity.test.ts`].)*
   - *(Completed 2026-12-24, verified in `tests/world/cardFlip.test.ts` + `tests/ui/cardFlipScreen.test.ts`: `CardFlip`. Live browser check still open.)*
   - *(Completed 2026-12-26, verified in `tests/world/originalSpecialsParity.test.ts` + `tests/world/daisyForestMagikarp.test.ts`: `DaisysGrooming`, `DisplayUnownWords`, `Diploma`, `ProfOaksPCBoot`, `PlaySlowCry`. Live browser check still open.)*
 - [ ] **Partial specials/families needing parity follow-ups**:
