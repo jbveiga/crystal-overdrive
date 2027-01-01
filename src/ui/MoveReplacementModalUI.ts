@@ -14,6 +14,18 @@ import { BattleAudio } from '../audio/BattleAudio';
 import { isMenuBackKey } from './menuBackKeys';
 import { trapDialogFocus, type DialogFocusTrap } from './dialogFocus';
 
+function badgeTextColor(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#FFFFFF';
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const r = toLinear(parseInt(clean.slice(0, 2), 16) / 255);
+  const g = toLinear(parseInt(clean.slice(2, 4), 16) / 255);
+  const b = toLinear(parseInt(clean.slice(4, 6), 16) / 255);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const whiteContrast = 1.05 / (lum + 0.05);
+  return whiteContrast >= 4.5 ? '#FFFFFF' : '#0D1322';
+}
+
 const TYPE_COLORS: Record<string, string> = {
   Normal: '#A8A878',
   Fire: '#EE4238',
@@ -185,7 +197,7 @@ export class MoveReplacementModalUI {
             <div style="display: flex; gap: 6px; align-items: center;">
               <span style="
                 background: ${newTypeColor};
-                color: #FFFFFF;
+                color: ${badgeTextColor(newTypeColor)};
                 font-family: 'Space Mono', monospace;
                 font-size: 11px;
                 font-weight: 800;
@@ -294,7 +306,7 @@ export class MoveReplacementModalUI {
             </span>
             <span style="
               background: ${typeColor};
-              color: white;
+              color: ${badgeTextColor(typeColor)};
               font-family: 'Space Mono', monospace;
               font-size: 11px;
               font-weight: 800;

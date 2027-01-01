@@ -48,8 +48,8 @@ export function getBattleSpeedBorder(spd: SpeedMultiplier): string {
 
 export function getTextSpeedBg(spd: 'SLOW' | 'MID' | 'FAST' | 'INSTANT'): string {
   if (spd === 'SLOW') return '#475569';
-  if (spd === 'MID') return '#0284c7';
-  if (spd === 'FAST') return '#059669';
+  if (spd === 'MID') return '#0369a1';
+  if (spd === 'FAST') return '#047857';
   return '#7c3aed';
 }
 
@@ -72,7 +72,7 @@ export function getExpShareButtonLabel(mode: ExpShareMode, currentLevelCap: numb
 
 export function getExpShareButtonBg(mode: ExpShareMode): string {
   if (mode === 'OFF') return '#475569';
-  if (mode === 'ALL') return '#059669';
+  if (mode === 'ALL') return '#047857';
   return '#7c3aed';
 }
 
@@ -89,9 +89,9 @@ export function getEncounterRateLabel(mode: EncounterRateMode): string {
 }
 
 export function getEncounterRateBg(mode: EncounterRateMode): string {
-  if (mode === 'RELAXED') return '#059669';
+  if (mode === 'RELAXED') return '#047857';
   if (mode === 'CLASSIC') return '#d97706';
-  return '#0284c7';
+  return '#0369a1';
 }
 
 export function getEncounterRateBorder(mode: EncounterRateMode): string {
@@ -187,7 +187,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">Background music & battle SFX</div>
           </div>
           <button id="settings-sound-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isMuted ? '#7f1d1d' : '#0284c7'};
+            background: ${isMuted ? '#7f1d1d' : '#0369a1'};
             color: #ffffff;
             border: 1.5px solid ${isMuted ? '#ef4444' : '#38bdf8'};
             ${S.btnBase}
@@ -219,7 +219,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">4-channel Game Boy APU vs Studio BGM</div>
           </div>
           <button id="settings-chiptune-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isChiptuneMode ? '#7c3aed' : '#0284c7'};
+            background: ${isChiptuneMode ? '#7c3aed' : '#0369a1'};
             color: #ffffff;
             border: 1.5px solid ${isChiptuneMode ? '#c084fc' : '#38bdf8'};
             ${S.btnBase}
@@ -233,7 +233,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">Two-tone battle alarm when HP ≤ 20%</div>
           </div>
           <button id="settings-lowhp-beep-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isLowHpBeep ? '#059669' : '#334155'};
+            background: ${isLowHpBeep ? '#047857' : '#334155'};
             color: #ffffff;
             border: 1.5px solid ${isLowHpBeep ? '#34d399' : '#64748b'};
             ${S.btnBase}
@@ -289,7 +289,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">Move VFX & combat battle scene effects</div>
           </div>
           <button id="settings-battle-anim-btn" class="neo-kanto-tactile-btn" style="
-            background: ${battleAnimations ? '#059669' : '#334155'};
+            background: ${battleAnimations ? '#047857' : '#334155'};
             color: #ffffff;
             border: 1.5px solid ${battleAnimations ? '#34d399' : '#64748b'};
             ${S.btnBase}
@@ -317,7 +317,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">On-screen virtual D-Pad & A/B</div>
           </div>
           <button id="settings-gamepad-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isGamepad ? '#059669' : '#334155'};
+            background: ${isGamepad ? '#047857' : '#334155'};
             color: #ffffff;
             border: 1.5px solid ${isGamepad ? '#34d399' : '#64748b'};
             ${S.btnBase}
@@ -331,7 +331,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">D-Pad buttons or analog joystick</div>
           </div>
           <button id="settings-control-style-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isJoystick ? '#7c3aed' : '#0284c7'};
+            background: ${isJoystick ? '#7c3aed' : '#0369a1'};
             color: #ffffff;
             border: 1.5px solid ${isJoystick ? '#c084fc' : '#38bdf8'};
             ${S.btnBase}
@@ -345,7 +345,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">Retro CRT horizontal scanlines & bezel vignette</div>
           </div>
           <button id="settings-crt-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isCrtScanlines ? '#059669' : '#334155'};
+            background: ${isCrtScanlines ? '#047857' : '#334155'};
             color: #ffffff;
             border: 1.5px solid ${isCrtScanlines ? '#34d399' : '#64748b'};
             ${S.btnBase}
@@ -401,7 +401,7 @@ export function buildSettingsModalHtml(
             <div style="${subLabelStyle}">Use Surf, Cut & Strength automatically</div>
           </div>
           <button id="settings-autohm-btn" class="neo-kanto-tactile-btn" style="
-            background: ${isAutoHm ? '#059669' : '#334155'};
+            background: ${isAutoHm ? '#047857' : '#334155'};
             color: #ffffff;
             border: 1.5px solid ${isAutoHm ? '#34d399' : '#64748b'};
             ${S.btnBase}

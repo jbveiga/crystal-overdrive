@@ -1,0 +1,102 @@
+/**
+ * @fileoverview Canonical stand-in track for every MUSIC_* constant used in the original
+ * game's map table (scripts/pokecrystal_raw/data__maps__maps.asm).
+ * @module audio/originalMusicTracks
+ * @role Data contract: original song -> the closest of our bundled BGM tracks.
+ * @layer audio
+ *
+ * We ship 17 tracks, the original has ~45 songs in use on maps. Every map whose original
+ * song is the same plays the same one of our tracks (tests/audio/originalMapMusicParity.test.ts).
+ */
+import type { BgmTrackId } from './mapBgmTable';
+
+export const ORIGINAL_MUSIC_TRACK: Record<string, BgmTrackId> = {
+  MUSIC_NEW_BARK_TOWN: 'bgm_new_bark_town',
+  MUSIC_PALLET_TOWN: 'bgm_new_bark_town',
+  MUSIC_PROF_ELM: 'bgm_elms_lab',
+  MUSIC_POKEMON_TALK: 'bgm_elms_lab',
+  MUSIC_ROUTE_1: 'bgm_route_29',
+  MUSIC_ROUTE_2: 'bgm_route_29',
+  MUSIC_ROUTE_3: 'bgm_route_29',
+  MUSIC_ROUTE_12: 'bgm_route_29',
+  MUSIC_ROUTE_26: 'bgm_route_29',
+  MUSIC_ROUTE_29: 'bgm_route_29',
+  MUSIC_ROUTE_30: 'bgm_route_29',
+  MUSIC_ROUTE_36: 'bgm_route_29',
+  MUSIC_ROUTE_37: 'bgm_route_29',
+  MUSIC_LAKE_OF_RAGE: 'bgm_route_29',
+  MUSIC_CHERRYGROVE_CITY: 'bgm_cherrygrove_city',
+  MUSIC_AZALEA_TOWN: 'bgm_cherrygrove_city',
+  MUSIC_VERMILION_CITY: 'bgm_cherrygrove_city',
+  MUSIC_POKEMON_CENTER: 'bgm_cherrygrove_city',
+  MUSIC_VIOLET_CITY: 'bgm_violet_city',
+  MUSIC_VIRIDIAN_CITY: 'bgm_violet_city',
+  MUSIC_GOLDENROD_CITY: 'bgm_goldenrod_city',
+  MUSIC_CELADON_CITY: 'bgm_goldenrod_city',
+  MUSIC_SS_AQUA: 'bgm_goldenrod_city',
+  MUSIC_ECRUTEAK_CITY: 'bgm_ecruteak_city',
+  MUSIC_LAVENDER_TOWN: 'bgm_ecruteak_city',
+  MUSIC_DANCING_HALL: 'bgm_ecruteak_city',
+  MUSIC_NATIONAL_PARK: 'bgm_national_park',
+  MUSIC_MT_MOON_SQUARE: 'bgm_national_park',
+  MUSIC_GAME_CORNER: 'bgm_game_corner',
+  MUSIC_GYM: 'bgm_gym',
+  MUSIC_INDIGO_PLATEAU: 'bgm_gym',
+  MUSIC_BATTLE_TOWER_THEME: 'bgm_battle_tower_theme',
+  MUSIC_SPROUT_TOWER: 'bgm_sprout_tower',
+  MUSIC_TIN_TOWER: 'bgm_sprout_tower',
+  MUSIC_BURNED_TOWER: 'bgm_sprout_tower',
+  MUSIC_LIGHTHOUSE: 'bgm_sprout_tower',
+  MUSIC_UNION_CAVE: 'bgm_sprout_tower',
+  MUSIC_DARK_CAVE: 'bgm_sprout_tower',
+  MUSIC_MT_MOON: 'bgm_sprout_tower',
+  MUSIC_RUINS_OF_ALPH_INTERIOR: 'bgm_sprout_tower',
+  MUSIC_ROCKET_HIDEOUT: 'bgm_sprout_tower',
+  MUSIC_DRAGONS_DEN: 'bgm_sprout_tower',
+  MUSIC_VICTORY_ROAD: 'bgm_sprout_tower',
+  // Not on any of our maps (no matching map or no music); listed so the dataset test is total.
+  MUSIC_MAHOGANY_MART: 'bgm_cherrygrove_city',
+  MUSIC_BATTLE_TOWER_LOBBY: 'bgm_violet_city',
+  MUSIC_BUG_CATCHING_CONTEST: 'bgm_national_park',
+  MUSIC_EVOLUTION: 'bgm_evolution',
+};
+
+/** Our map ids whose original map is named differently (ours -> original id in toId form). */
+export const OUR_MAP_TO_ORIGINAL: Record<string, string> = {
+  azalea_poke_center: 'azalea_pokecenter_1f',
+  blackthorn_poke_center: 'blackthorn_pokecenter_1f',
+  celadon_poke_center: 'celadon_pokecenter_1f',
+  cerulean_poke_center: 'cerulean_pokecenter_1f',
+  cherrygrove_poke_center: 'cherrygrove_pokecenter_1f',
+  cianwood_poke_center: 'cianwood_pokecenter_1f',
+  cinnabar_poke_center: 'cinnabar_pokecenter_1f',
+  ecruteak_poke_center: 'ecruteak_pokecenter_1f',
+  fuchsia_poke_center: 'fuchsia_pokecenter_1f',
+  goldenrod_poke_center: 'goldenrod_pokecenter_1f',
+  indigo_plateau_poke_center: 'indigo_plateau_pokecenter_1f',
+  lavender_poke_center: 'lavender_pokecenter_1f',
+  mahogany_poke_center: 'mahogany_pokecenter_1f',
+  olivine_poke_center: 'olivine_pokecenter_1f',
+  pewter_poke_center: 'pewter_pokecenter_1f',
+  route_10_poke_center: 'route_10_pokecenter_1f',
+  route_32_poke_center: 'route_32_pokecenter_1f',
+  saffron_poke_center: 'saffron_pokecenter_1f',
+  silver_cave_poke_center: 'silver_cave_pokecenter_1f',
+  vermilion_poke_center: 'vermilion_pokecenter_1f',
+  violet_poke_center: 'violet_pokecenter_1f',
+  viridian_poke_center: 'viridian_pokecenter_1f',
+  mahogany_mart: 'mahogany_mart_1f',
+  battle_tower_lobby: 'battle_tower_1f',
+  cerulean_badge_house: 'cerulean_gym_badge_speech_house',
+  cerulean_trade_house: 'cerulean_trade_speech_house',
+  goldenrod_bill_house: 'bills_familys_house',
+  lavender_radio_tower_1f: 'lav_radio_tower_1f',
+  pewter_nidoran_house: 'pewter_nidoran_speech_house',
+  pewter_snooze_house: 'pewter_snooze_speech_house',
+  route_5_underground_entrance: 'route_5_underground_path_entrance',
+  route_6_underground_entrance: 'route_6_underground_path_entrance',
+  vermilion_digletts_house: 'vermilion_digletts_cave_speech_house',
+  vermilion_fishing_house: 'vermilion_fishing_speech_house',
+  vermilion_magnet_train_house: 'vermilion_magnet_train_speech_house',
+  viridian_nickname_house: 'viridian_nickname_speech_house',
+};

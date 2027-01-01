@@ -1485,7 +1485,7 @@
       "x": 2,
       "y": 3,
       "dir": "DOWN",
-      "sprite": "fat_man",
+      "sprite": "super_nerd",
       "id": "move_deleters_house_super_nerd_0",
       "speaker": "SUPER NERD",
       "pages": [
@@ -3368,8 +3368,11 @@
       "id": "oaks_lab_scientist_0",
       "speaker": "SCIENTIST",
       "pages": [
-        "Have you filled your POKéDEX yet? Keep exploring!"
-      ]
+        "The PROF's POKéMON TALK radio program isn't aired here in KANTO.",
+        "It's a shame--I'd like to hear it."
+      ],
+      "movementType": "WALK_LEFT_RIGHT",
+      "wanderRadius": 1
     },
     {
       "x": 8,
@@ -3379,8 +3382,10 @@
       "id": "oaks_lab_scientist_1",
       "speaker": "SCIENTIST",
       "pages": [
-        "Trainers from all over pass through here on their way to the POKéMON LEAGUE."
-      ]
+        "Thanks to your work on the POKéDEX, the PROF's research is coming along great."
+      ],
+      "movementType": "WALK_UP_DOWN",
+      "wanderRadius": 1
     },
     {
       "x": 1,
@@ -3390,8 +3395,10 @@
       "id": "oaks_lab_scientist_2",
       "speaker": "SCIENTIST",
       "pages": [
-        "If your POKéMON gets hurt, head to the nearest POKéMON CENTER."
-      ]
+        "Don't tell anyone, but PROF.OAK'S POKéMON TALK isn't a live broadcast."
+      ],
+      "movementType": "WANDER",
+      "wanderRadius": 1
     }
   ],
   "route_1": [

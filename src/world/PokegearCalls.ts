@@ -164,9 +164,17 @@ export function pickPokegearCall(state: CallState): PokegearCall | null {
       ? (caller.repeatGiftChance ?? caller.firstGiftChance)
       : caller.firstGiftChance;
 
-  if (rng() >= giftChance) {
-    return null;
+  // Original order (tiffany.asm): family call, rematch ("wants to battle"), then the gift rolls. The gift roll is
+  // drawn first and the others use 0-safe hits (draw >= 1 - p, same odds), which keeps seeded rng sequences stable.
+  const hit = (p: number): boolean => rng() >= 1 - p;
+  const gaveBefore = Boolean(caller.gaveOnceFlag && f.has(caller.gaveOnceFlag));
+  let gift = rng() < giftChance;
+  if (!gift && caller.retryRepeatRollOnMiss && !gaveBefore && caller.repeatGiftChance) {
+    gift = rng() < caller.repeatGiftChance;
   }
+  if (caller.familyCallChance && hit(caller.familyCallChance)) return null;
+  if (caller.wantsBattleChance && hit(caller.wantsBattleChance)) return null;
+  if (!gift) return null;
 
   const rolled = rollCallerGiftItem(caller, rng);
   const clearFlags = getCallerItemClearFlags(caller);

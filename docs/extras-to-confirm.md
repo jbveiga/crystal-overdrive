@@ -217,6 +217,7 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 150 | Vermilion Gym (5, 12) | **Guitarist Vincent** trainer. | Extra/relocated trainer. |
 | 151 | Vermilion Port (8, 11) | A **Sailor** welcoming you to Vermilion Port. | Extra NPC. |
 | 152 | Vermilion Port (12, 10) | **Suicune** looking out across the ocean from the port. | Extra NPC / event spot. |
+| 154 | Celadon Game Corner Prize Room (0, 2) | The **Gentleman** is a second Pokémon prize vendor (`CELADON_PRIZE_MON_VENDOR`); in the original he only talks and the Pokémon counter is the bg_event at (4,1) (`maps__CeladonGameCornerPrizeRoom.asm:287-291`). Kept, not removed. | Extra vendor, awaiting decision. |
 | 153 | Lavender Radio Tower 1F (2, 3; 9, 2; 15, 3) | Not yet in the automated baseline scan (`LavRadioTower1F.asm` is not copied into `scripts/pokecrystal_raw/`). The game has a **Receptionist** (2, 3), **Director** (9, 2), and **Super Nerd** (15, 3) on different tiles from the original (`(6,6)`, `(9,1)`, `(14,6)`), alongside the **Officer** (15, 1) and **Super Nerd** (1, 3). | Manual comparison against `.pokecrystal-ref/maps/LavRadioTower1F.asm`. |
 
 ---

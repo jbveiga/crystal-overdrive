@@ -181,7 +181,7 @@ export class NamingModalUI {
         font-family: 'Space Mono', monospace;
         font-size: clamp(13px, 3.6vw, 16px);
         font-weight: 700;
-        color: ${isFilled ? '#fef08a' : '#64748b'};
+        color: ${isFilled ? '#fef08a' : '#94a3b8'};
       ">${ch}</span>`;
     }).join('');
 
@@ -240,7 +240,7 @@ export class NamingModalUI {
             font-weight: 700;
             cursor: pointer;
             background: ${preset === this.currentName ? '#ef4444' : '#141E33'};
-            color: #ffffff;
+            color: ${preset === this.currentName ? '#070B14' : '#ffffff'};
             border: 1.5px solid ${preset === this.currentName ? '#fca5a5' : '#22324F'};
             box-shadow: 0 3px 0 0 #070B14;
             font-family: 'Space Mono', monospace;
@@ -464,7 +464,7 @@ export class NamingModalUI {
       const isFilled = idx < this.currentName.length;
       (el as HTMLElement).textContent = ch;
       (el as HTMLElement).style.borderBottomColor = isFilled ? '#ef4444' : '#22324F';
-      (el as HTMLElement).style.color = isFilled ? '#fef08a' : '#64748b';
+      (el as HTMLElement).style.color = isFilled ? '#fef08a' : '#94a3b8';
     });
   }
 
@@ -475,7 +475,7 @@ export class NamingModalUI {
       const name = (btn as HTMLElement).getAttribute('data-name');
       const isSelected = name === this.currentName;
       (btn as HTMLElement).style.background = isSelected ? '#ef4444' : '#141E33';
-      (btn as HTMLElement).style.color = isSelected ? '#ffffff' : '#e2e8f0';
+      (btn as HTMLElement).style.color = isSelected ? '#070B14' : '#e2e8f0';
       (btn as HTMLElement).style.borderColor = isSelected ? '#fca5a5' : '#22324F';
     });
   }

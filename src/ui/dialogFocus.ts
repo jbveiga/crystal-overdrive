@@ -105,7 +105,9 @@ export function trapDialogFocus(dialog: HTMLElement, options?: { moveFocus?: boo
     safeFocus(dialogLike);
   }
 
+  let released = false;
   const onKeyDown = (e: KeyboardEvent) => {
+    if (released) return;
     if (e.key !== 'Tab' && e.code !== 'Tab') return;
     const focusables = collectFocusableDescendants(dialogLike);
     if (focusables.length === 0) {
@@ -137,7 +139,6 @@ export function trapDialogFocus(dialog: HTMLElement, options?: { moveFocus?: boo
     window.addEventListener('keydown', onKeyDown);
   }
 
-  let released = false;
   return {
     release(options?: { restoreFocus?: boolean }): void {
       if (released) return;

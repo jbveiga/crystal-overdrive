@@ -109,6 +109,8 @@ export function createNpcsByMap(): Record<string, GridEntity[]> {
           challengePages: n.challenge || (n.team ? [`${n.speaker || 'TRAINER'}: Let's battle!`] : undefined),
           trainerPokemon: n.team?.[0],
           trainerTeam: n.team,
+          movementType: n.movementType,
+          wanderRadius: n.wanderRadius,
         }
       );
     });

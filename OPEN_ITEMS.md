@@ -1,5 +1,27 @@
 # Open items (noticed, not yet queued)
 
+## Remaining World MISSING rows audit (2027-01-01)
+- **Fixed (1 — Oak's Lab assistants movement & canonical text):**
+  - `src/world/generatedNpcs.ts` & `src/world/npcData.ts`: added optional `movementType` and `wanderRadius` to `GeneratedNpc` and forwarded them in `buildGeneratedNpcsForMap`.
+  - `src/world/generated-npcs/eastJohtoGeneratedNpcs.ts`: set `oaks_lab_scientist_0` to `WALK_LEFT_RIGHT` (`wanderRadius: 1`) with canonical `OaksAssistant1Text`, `oaks_lab_scientist_1` to `WALK_UP_DOWN` (`wanderRadius: 1`) with `OaksAssistant2Text`, and `oaks_lab_scientist_2` to `WANDER` (`wanderRadius: 1`) with `OaksAssistant3Text` (`scripts/pokecrystal_raw/maps__OaksLab.asm:286-288`).
+  - Added `tests/world/oaksLabAssistantParity.test.ts` (4 tests, 3 ms).
+- **Verified already fixed in code:**
+  - All 19 original `SPRITEMOVEDATA_STRENGTH_BOULDER` objects across 9 maps in `scripts/pokecrystal_raw/maps__*.asm` are present in `src/world/npcs/`.
+  - `olivine_port_sailor_0` `(7,23)` is present and gated by `EVENT_OLIVINE_PORT_SAILOR_AT_GANGWAY`.
+  - `fast_ship_cabins_se_sse_captains_cabin` trash can `(4,25)` is in `bgEvents` (surrounding `(3,25)`, `(3,26)`, `(4,26)` are all `col=1`).
+- **Left open — blocked by contradicting existing tests / wall tiles / hardware-only features:**
+  - Dance Theater stage edge `(0..11,3)` (`HOP_DOWN` walked sideways): blocked by `tests/world/danceTheaterStage.test.ts:116-120`.
+  - `copycats_house_2f` dolls `(6,1)` / `(7,1)` (and `goldenrod_poke_center (7,5)`, `captains_cabin (3,25)`): `collisionGrid === 1` wall tiles, blocked by `tests/NpcPathAndSpriteAudit.test.ts:377`.
+  - `CianwoodCity.asm` Eusine 4-step approach/depart: blocked by `tests/world/suicuneAndBeastsCutscenes.test.ts:64`.
+  - `goldenrod_dept_store_roof` Super Nerd `(14,6)`: blocks sign `(15,6)` (`tests/world/earlyJohtoOriginalEvents.test.ts`).
+  - `goldenrod_dept_store_roof` sale clerk `(1,4)`: `col=1` in non-sale JSON (requires dynamic `changeblock`).
+  - Union Cave / Goldenrod Underground count-pinned trainers: `tests/UnionCaveMapping.test.ts:222,234`.
+  - Ecruteak Gym gramps `(4,14)`: blocked by `tests/world/burnedTowerAndEcruteakGym20Bugs.test.ts` EG-01.
+  - Ruins of Alph chamber warp ordering: blocked by `tests/qa/fiveGameplayBugsAudit.test.ts:113-115` and `tests/bugfixes/dungeonsAndInventoryFixes.test.ts:114-116`.
+  - `fast_ship_1f_sailor_0` `(24,2)`: pinned by `tests/world/ssAquaAndVermilion.test.ts`.
+  - Goldenrod Machop OT ID `25740`: pinned by `tests/bugfixes/githubIssues27Through34.test.ts` and `tests/world/npcTrades.test.ts`.
+  - 15 trainer phone contacts without caller/rematch scripts, 30 Game Corner machine map `bgEvents` (machines work from code), CAL2 (Mystery Gift), `azalea_kurt` (cutscene-only in original).
+
 ## Periodic Project Review (2027-01-01)
 - **Fixed / added:**
   - Wrote [docs/project-health-report-2027-01-01.md](docs/project-health-report-2027-01-01.md) from `npm run review` (exit 0: 508 suites / 8,315 tests, 0 boundary violations, 880/880 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).
@@ -1899,6 +1921,12 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] Cianwood Eusine: the approach walk runs while the Suicune text is read (existing test `suicuneAndBeastsCutscenes.test.ts` needs the talk to open without waiting), not a strict wait as in the original. Copycat's House 2F dolls (6,1)/(7,1) stay unplaced (wall tiles; `NpcPathAndSpriteAudit.test.ts:377` forbids it and needs a written test exception).
 - [ ] Profile on a real mid-range phone with hardware WebGL (headless SwiftShader run showed `p95 = 33.4 ms` at the 2-vsync 60 Hz boundary with 4x CPU throttle) and investigate occasional single-frame max spikes (Goldenrod City hit `383.3 ms` once in run 2 vs `50.0 ms` in run 1).
 - [ ] Shop SELL quantity confirm: Escape/B closes the whole shop, but the original (`engine/items/mart.asm` SellMenu loop) returns to the sell list. `tests/ui/martSelling.test.ts` ("changes nothing on CANCEL or Escape") pins the close, so fixing it needs a written test exception.
+- [ ] (2027-01-01, cosmetic batch A) Three battle texts still differ from the original but are pinned by existing tests, so not changed: `Hit 1 times!` (tests/battle/multiHitMoves.test.ts:204), Present on a full-HP target `refused the gift!` (tests/battle/variablePowerMoves.test.ts:104), and `<TARGET>'s unaffected!` (tests/battle/ohkoAndCounterMoves.test.ts:97). Needs a written test exception.
+- [ ] (2027-01-01, cosmetic batch B) `cianwood_gym_guide` should use the original SPRITE_GYM_GUIDE (`gym_guide`), but `tests/world/cianwoodGymChuck.test.ts` (fixed sprite-file table: fat_man/boy/teacher/boulder) rejects it, so it stays `boy`. Needs a written exception to add `gym_guide` to that table.
+- [ ] (2027-01-01, audio/radio/Pokégear parity) Eight maps keep a BGM track that differs from their original song because older tests pin it: `mr_pokemons_house`, `route_30_berry_house` (original Cherrygrove song; test pins route_29: tests/AudioManager.test.ts:31-32), `day_care`, `day_of_week_siblings_house` (Azalea song; tests/Route34DayCare.test.ts:449, tests/world/dayOfWeekSiblingsHouse.test.ts:83), `saffron_city` (Viridian song; tests/AudioManager.test.ts:56), `route_35_national_park_gate`, `route_36_national_park_gate` (Goldenrod song; tests/Route35NationalParkRoute36.test.ts:525-526), `route_34_ilex_forest_gate` (Route 36 song; tests/AzaleaAndIlexCompletenessAudit.test.ts:300). Listed in tests/audio/originalMapMusicParity.test.ts.
+- [ ] (2027-01-01, audio/radio/Pokégear parity) Only 17 BGM tracks exist for ~45 original songs (no separate Pokémon Center, Lake of Rage, Union Cave, Lighthouse, Tin Tower... songs); same original song now always plays the same stand-in. Real per-song tracks need new audio.
+- [ ] (2027-01-01, audio/radio/Pokégear parity) Pokégear phone book: only the 10 gift callers plus Mom/Elm/Bill/Buena calls exist; the other original contacts (Jack, Huey, Gaven, Beth, Reena, Joey, Ralph, Liz, Anthony, Todd, Irwin, Arnie, Chad, Brent, Vance, Kenji, Parry, Erin, Bike Shop) have no number/call/rematch feature. That is a feature, not a data fix.
+- [ ] (2027-01-01, phone callers) Gift callers now roll like the original caller scripts, but rematches are not built: where the original rings "wants to battle" (`ENGINE_*_READY_FOR_REMATCH`; Jose, Alan, Dana, Tully, Tiffany 1/3, Wilton 1/2) we ring nothing. Also missing: the weekday/time "ready" flags from calling a trainer yourself (Jose Sat night, Alan Wed day, Dana Thu night, Tully Sun night, Tiffany Tue day, Wilton Thu morning, Gina Sun day, Wade Tue night), Bug-Catching-Contest reminder calls (Wade, Derek, Beverly), "found a rare POKéMON" calls, and the other 19 contacts (see the entry above).
 - Done: `DialogFocusScope` in `src/ui/dialogFocus.ts`; Mission Log, Pokégear map, Day-Care and Kurt forge now move focus in, trap Tab and return focus to the opener. `tests/ui/modalEscapeAndFocusReturn.test.ts` covers Party, Bag, 4 Marts, PC, Mission Log, Pokégear map, Day-Care, Kurt.
 - [ ] Not yet checked for focus-in / Escape / focus-return in this style: Pokédex, Trainer Card, Save, Settings, Naming, Move Replacement, Radio Tower quiz, Dept. Store elevator, Slot Machine, Card Flip, Unown words, Diploma, Ruins puzzle, Bug Contest swap, battle bag/party/move menus, evolution, dialogue box. Several have role/name/trap tests only (`modalDialogRolesBatch1-4`).
 - [x] Checked 2026-12-28 (orchestrator): Saffron City's map-edge connections to Routes 5/6/7/8 match the original (`data/maps/attributes.asm`: Route6 north SaffronCity -5, SaffronCity south Route6 5, etc.; the `maps__*.asm` files never hold connections). Saffron's own walls stop the player at those edges, so the way in is the gate buildings; the playthrough now uses them. No change needed.

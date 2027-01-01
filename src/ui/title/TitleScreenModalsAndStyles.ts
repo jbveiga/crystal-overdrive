@@ -251,7 +251,7 @@ export function renderOverwriteModal({
           font-size: 13px;
           font-weight: 800;
           cursor: pointer;
-          background: ${noFocused ? '#0284c7' : '#1e293b'};
+          background: ${noFocused ? '#0369a1' : '#1e293b'};
           color: #ffffff;
           border: 1px solid ${noFocused ? '#7dd3fc' : '#475569'};
         ">${noFocused ? '▶ ' : ''}CANCEL</button>
@@ -360,7 +360,7 @@ export function renderOptionsModal({
               font-size: 12px;
               font-weight: 800;
               cursor: pointer;
-              background: ${options.textSpeed === ts ? '#0284c7' : '#1e293b'};
+              background: ${options.textSpeed === ts ? '#0369a1' : '#1e293b'};
               color: #ffffff;
               border: 1px solid ${options.textSpeed === ts ? '#7dd3fc' : '#475569'};
             ">${ts}</button>
@@ -379,7 +379,7 @@ export function renderOptionsModal({
           font-size: 12px;
           font-weight: 800;
           cursor: pointer;
-          background: ${options.battleAnimations ? '#059669' : '#1e293b'};
+          background: ${options.battleAnimations ? '#047857' : '#1e293b'};
           color: #ffffff;
           border: 1px solid ${options.battleAnimations ? '#34d399' : '#475569'};
         ">${options.battleAnimations ? 'ON' : 'OFF'}</button>
@@ -409,7 +409,7 @@ export function renderOptionsModal({
           font-size: 12px;
           font-weight: 800;
           cursor: pointer;
-          background: ${(options.lowHpBeepEnabled ?? true) ? '#059669' : '#1e293b'};
+          background: ${(options.lowHpBeepEnabled ?? true) ? '#047857' : '#1e293b'};
           color: #ffffff;
           border: 1px solid ${(options.lowHpBeepEnabled ?? true) ? '#34d399' : '#475569'};
         ">${(options.lowHpBeepEnabled ?? true) ? 'ON' : 'OFF'}</button>

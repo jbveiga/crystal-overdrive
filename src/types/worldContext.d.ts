@@ -110,7 +110,7 @@ export type NpcInteractionHandler = (targetNpc: GridEntity, currentMap: MapData,
 export interface NpcInteractionRegistration { actions?: string[]; npcIds?: string[]; idPrefixes?: string[]; handler: NpcInteractionHandler; }
 
 export interface NpcInteractionContext {
-  playerName: string; playerTrainerId?: number; seenSpecies?: Set<string>; caughtSpecies?: Set<string>; playerBox?: PokemonInstance[]; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
+  playerName: string; playerGender?: import('./optionsAndSave').PlayerGender; playerTrainerId?: number; seenSpecies?: Set<string>; caughtSpecies?: Set<string>; playerBox?: PokemonInstance[]; playerParty: PokemonInstance[]; inventory: BagInventory; storyFlags: Set<string>;
   defeatedTrainers: Set<string>; player: GridEntity; npcsByMap: Record<string, GridEntity[]>;
   mapManager: MapManager; gameClock: GameClock;
   getRivalName?: () => string; setRivalName?: (name: string) => void;

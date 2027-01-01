@@ -51,6 +51,18 @@ export interface BattleMoveMenuContext {
   readonly batonPassCandidates?: PokemonInstance[];
 }
 
+function badgeTextColor(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#FFFFFF';
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const r = toLinear(parseInt(clean.slice(0, 2), 16) / 255);
+  const g = toLinear(parseInt(clean.slice(2, 4), 16) / 255);
+  const b = toLinear(parseInt(clean.slice(4, 6), 16) / 255);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const whiteContrast = 1.05 / (lum + 0.05);
+  return whiteContrast >= 4.5 ? '#FFFFFF' : '#0D1322';
+}
+
 export class BattleMoveMenuAndForgetModal {
   public static selectMoveSlot(ctx: BattleMoveMenuContext, index: number): void {
     const activeBattler = ctx.getOrderingCombatant();
@@ -448,7 +460,7 @@ export class BattleMoveMenuAndForgetModal {
         </div>
         <div style="background: #141E33; border: 1.5px solid ${newTypeColor}; border-radius: 8px; box-shadow: 0 3px 0 0 #070B14; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px;">
           <div>
-            <span style="font-size: 11px; font-weight: 800; background: ${newTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${newMove.type.toUpperCase()}</span>
+            <span style="font-size: 11px; font-weight: 800; background: ${newTypeColor}; color: ${badgeTextColor(newTypeColor)}; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${newMove.type.toUpperCase()}</span>
             <strong style="font-size: 14px; color: #f8fafc;">${newMove.name}</strong>
             <span style="font-size: 11px; color: #94a3b8; margin-left: 6px;">[${newMove.category.toUpperCase()}]</span>
           </div>
@@ -538,7 +550,7 @@ export class BattleMoveMenuAndForgetModal {
         slotBtn.innerHTML = `
           <div>
             <span class="keyboard-hint" style="font-size: 11px; font-weight: 800; color: #94a3b8; margin-right: 4px; font-family: 'Space Mono', monospace;">[${idx + 1}]</span>
-            <span style="font-size: 11px; font-weight: 800; background: ${slotTypeColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${slotData.type.toUpperCase()}</span>
+            <span style="font-size: 11px; font-weight: 800; background: ${slotTypeColor}; color: ${badgeTextColor(slotTypeColor)}; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${slotData.type.toUpperCase()}</span>
             <strong style="font-size: 13px;">Forget ${slotData.name}</strong>
           </div>
           <div style="font-size: 11px; color: #94a3b8; font-weight: 600; font-family: 'Space Mono', monospace;">

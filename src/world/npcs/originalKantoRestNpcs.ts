@@ -33,8 +33,8 @@ export function createOriginalKantoRestNpcs(): Record<string, GridEntity[]> {
     power_plant: [
       makeNpc('power_plant_officer_4_14', 4, 14, 'DOWN', 'officer', 'OFFICER', ['A thief broke into the POWER PLANT…', 'What is the world coming to?'], { movementType: 'STILL' }), // PowerPlantOfficerScript
       makeNpc('power_plant_officer_9_3', 9, 3, 'LEFT', 'officer', 'OFFICER', ["The POWER PLANT's MANAGER is up ahead.", "But since someone wrecked the generator, he's been both sad and furious…"], { movementType: 'STILL' }), // PowerPlantOfficer2Script
-      makeNpc('power_plant_gym_guide_6_11', 6, 11, 'UP', 'fat_man', 'GYM GUIDE', ['This POWER PLANT had been abandoned in the past.', 'We got it back up and running to', 'provide power to the MAGNET TRAIN.'], { movementType: 'STILL' }), // PowerPlantGymGuide2Script
-      makeNpc('power_plant_gym_guide_7_2', 7, 2, 'DOWN', 'fat_man', 'GYM GUIDE', ['The MAGNET TRAIN consumes a lot of electricity.', "It can't move if the new generator isn't operating."], { movementType: 'WALK_LEFT_RIGHT' }), // PowerPlantGymGuide4Script
+      makeNpc('power_plant_gym_guide_6_11', 6, 11, 'UP', 'gym_guide', 'GYM GUIDE', ['This POWER PLANT had been abandoned in the past.', 'We got it back up and running to', 'provide power to the MAGNET TRAIN.'], { movementType: 'STILL' }), // PowerPlantGymGuide2Script
+      makeNpc('power_plant_gym_guide_7_2', 7, 2, 'DOWN', 'gym_guide', 'GYM GUIDE', ['The MAGNET TRAIN consumes a lot of electricity.', "It can't move if the new generator isn't operating."], { movementType: 'WALK_LEFT_RIGHT' }), // PowerPlantGymGuide4Script
     ],
     lavender_radio_tower_1f: [
       makeNpc('lavender_radio_tower_officer_15_1', 15, 1, 'DOWN', 'officer', 'OFFICER', ['Sorry, but you can only tour the ground floor.', "Ever since JOHTO's RADIO TOWER was", 'taken over by a criminal gang, we', 'have had to step up our security.'], { movementType: 'STILL' }), // LavRadioTower1FOfficerScript

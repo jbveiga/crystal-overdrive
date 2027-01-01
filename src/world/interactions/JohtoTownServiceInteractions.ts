@@ -130,11 +130,17 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           kimonoIds.every((id) => ctx.defeatedTrainers.has(id));
 
         if (!allKimonoDefeated) {
-          const remaining = kimonoIds.filter((id) => !ctx.defeatedTrainers.has(id)).length;
+          const giftPages =
+            ctx.playerGender === 'GIRL'
+              ? ['Lassie, if you can\ndefeat all the', "KIMONO GIRLS, I'll\ngive you a gift."]
+              : ['Lad! If you can\ndefeat all the', "KIMONO GIRLS, I'll\ngive you a gift."];
           ctx.openDialogue(
             [
-              'ADMIRER: The KIMONO GIRLS are so graceful, yet so strong in battle!',
-              `If you can defeat all five KIMONO GIRLS on stage (${5 - remaining}/5 defeated), I will give you a marvelous gift!`,
+              'Not only are the\nKIMONO GIRLS great',
+              "dancers, they're\nalso skilled at\nPOKéMON.",
+              "I always challenge\nthem, but I've",
+              'never even left a\nscratch…',
+              ...giftPages,
             ],
             targetNpc.speaker
           );
@@ -151,9 +157,11 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
           BattleAudio.playOverworldSound('KEY_ITEM');
           ctx.openDialogue(
             [
-              'ADMIRER: Bravo! Magnificent! The way you battled all five KIMONO GIRLS, it was like watching a dance!',
-              'I want you to have this... Take HM03 SURF!',
-              'With the FOGBADGE from Ecruteak Gym, your POKéMON can carry you across oceans and lakes!',
+              'The way you bat-\ntled, it was like\nwatching a dance.',
+              'It was a rare\ntreat to see!',
+              "I want you to have\nthis. Don't worry\n--take it!",
+              "That's SURF.",
+              "It's a move that\nlets POKéMON swim\nacross water.",
             ],
             targetNpc.speaker,
             () => {
@@ -169,7 +177,7 @@ export function getJohtoTownServiceInteractions(): NpcInteractionRegistration[] 
         }
 
         ctx.openDialogue(
-          ['ADMIRER: That HM03 is SURF! With the FOGBADGE, your POKéMON can glide across any body of water!'],
+          ['I wish my POKéMON\nwere as elegant as\nthe KIMONO GIRLS…'],
           targetNpc.speaker
         );
         return true;

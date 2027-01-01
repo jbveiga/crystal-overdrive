@@ -269,7 +269,20 @@ export function showReleaseConfirmModal({
   const focusTrap = trapDialogFocus(card);
   activeReleaseFocusTrap = focusTrap;
 
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' || e.code === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      BattleAudio.playMenuSound('CANCEL');
+      closeConfirm();
+      onCancel?.();
+    }
+  };
+
   const closeConfirm = () => {
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('keydown', onKeyDown);
+    }
     focusTrap.release();
     if (activeReleaseFocusTrap === focusTrap) {
       activeReleaseFocusTrap = null;
@@ -277,6 +290,10 @@ export function showReleaseConfirmModal({
     if ((modal as any).remove) (modal as any).remove();
     else if (modal.parentNode) modal.parentNode.removeChild(modal);
   };
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('keydown', onKeyDown);
+  }
 
   const keepBtn = card.querySelector('#btn-keep-pokemon') as HTMLButtonElement;
   keepBtn?.focus?.();
