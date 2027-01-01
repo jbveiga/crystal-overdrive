@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "screen": "Pokégear (with map-card)",
+      "ui": [
+        "town-map-modal",
+        "town-map-card"
+      ],
+      "afterEsc": [
+        "start-menu-panel"
+      ]
+    },
+    {
+      "screen": "Party Summary",
+      "ui": [
+        "party-management-modal"
+      ],
+      "afterEsc": [
+        "party-management-modal"
+      ]
+    },
+    {
+      "screen": "Shop SELL confirm",
+      "afterEsc": [],
+      "stillConfirm": true
+    },
+    {
+      "screen": "Shop BUY & SELL",
+      "status": "opened"
+    },
+    {
+      "screen": "PC Box",
+      "ui": [
+        "box-management-modal",
+        "box-management-card"
+      ],
+      "afterEsc": []
+    }
+  ],
+  "pageErrors": []
+}

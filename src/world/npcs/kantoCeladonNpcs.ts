@@ -242,7 +242,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
     ],
 
     celadon_dept_store_1f: [
-      makeNpc( 'celadon_dept_store_1f_receptionist', 10, 1, 'DOWN', 'receptionist', '💁 RECEPTIONIST', [ "Welcome to CELADON DEPT. STORE!", "1F: SERVICE COUNTER\n2F: TRAINER'S MARKET\n3F: TM SHOP\n4F: WISE MAN GIFTS\n5F: DRUG STORE\n6F: ROOFTOP SQUARE", ] ),
+      makeNpc( 'celadon_dept_store_1f_receptionist', 10, 1, 'DOWN', 'receptionist', '💁 RECEPTIONIST', [ "Welcome to CELADON DEPT. STORE!", "1F: SERVICE COUNTER\n2F: TRAINER'S MARKET\n3F: TM SHOP\n4F: WISE MAN GIFTS\n5F: DRUG STORE\n6F: ROOFTOP SQUARE", ], { talkAcrossCounter: true } ),
       makeNpc( 'celadon_dept_store_1f_gentleman', 11, 4, 'DOWN', 'gentleman', '🎩 GENTLEMAN', [ "This department store has everything you could ever need on an adventure.", ] ),
       makeNpc( 'celadon_dept_store_1f_shopper', 5, 3, 'LEFT', 'teacher', '👩 SHOPPER', [ "I come here every weekend to check out the latest inventory!", ] ),
     ],
@@ -295,7 +295,7 @@ export function createKantoCeladonNpcs(): Record<string, GridEntity[]> {
 
     celadon_game_corner: [
       makeNpc('celadon_game_corner_clerk', 5, 2, 'DOWN', 'clerk', '🏪 COIN CLERK', ["Welcome to the CELADON GAME CORNER!"], { action: 'OPEN_MART', talkAcrossCounter: true }),
-      makeNpc('celadon_game_corner_receptionist', 3, 2, 'DOWN', 'receptionist', '💁 ATTENDANT', ["Play the slot machines and exchange coins for fabulous prizes next door!"]),
+      makeNpc('celadon_game_corner_receptionist', 3, 2, 'DOWN', 'receptionist', '💁 ATTENDANT', ["Play the slot machines and exchange coins for fabulous prizes next door!"], { talkAcrossCounter: true }),
       makeNpc('celadon_game_corner_pokefan_m', 14, 10, 'LEFT', 'pokefan_m', '🧢 POKéFAN', ["I'm on a roll! Just one more spin!"]),
       makeNpc('celadon_game_corner_teacher', 17, 7, 'RIGHT', 'teacher', '👩 TEACHER', ["The bright lights and music here are so exciting!"]),
       makeNpc('celadon_game_corner_guru', 11, 7, 'RIGHT', 'fisherman', '🎣 FISHING GURU', ["I won a whole bucket of coins today!"]),

@@ -1,5 +1,34 @@
 # Open items (noticed, not yet queued)
 
+## Periodic Project Review (2027-01-01)
+- **Fixed / added:**
+  - Wrote [docs/project-health-report-2027-01-01.md](docs/project-health-report-2027-01-01.md) from `npm run review` (exit 0: 508 suites / 8,315 tests, 0 boundary violations, 880/880 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).
+  - Added `tests/world/npcReachabilityInvariants.test.ts` (3 tests, 10 ms) guarding the `talkAcrossCounter` bug class from `447-browser-verify-batch-and-menus.md` across all maps and NPCs.
+  - Fixed 3 counter NPCs missing `talkAcrossCounter: true` caught by the new test: `goldenrod_bike_shop_clerk` (`src/world/npcs/goldenrodCityNpcs.ts`), `celadon_dept_store_1f_receptionist`, and `celadon_game_corner_receptionist` (`src/world/npcs/kantoCeladonNpcs.ts`).
+- **Left open:**
+  - **Modals checking `Escape` directly instead of shared `isMenuBackKey(e)`** (`X`/`Backspace` back-key parity): `OverworldModalRegistry.ts`, `BugReportModal.ts`, `DiplomaModalUI.ts`, `BugContestSpecimenSwapModal.ts`, `DayCareModalUI.ts`, `BoxManagementUI.ts`, `RuinsPuzzleModalUI.ts`, `UnownWordsModalUI.ts`, `EvolutionSceneUI.ts`.
+  - **Minor per-frame allocations in `src/render/OverworldRenderer.ts:645-672`** (`cullFrustumTilesAndItems` / `updateNpcSprites` options objects + 2 arrow closures) and tile-transition `{ x, y }` allocation in `src/world/GridPhysics.ts:601`.
+  - **`src/main.ts` byte ceiling headroom:** 41,777 / 42,000 bytes (**223 bytes** remaining).
+  - **Bundle chunk monitoring:** `dist/assets/ui-*.js` (1,454.20 kB raw / 383.99 kB gzip) and `dist/assets/world-data-*.js` (495.37 kB raw / 125.46 kB gzip).
+
+## Magikarp length filtering & remaining single-player specials (2027-01-01)
+- **Fixed / verified:**
+  - `src/world/magikarpLength.ts`: ported `LoadEnemyMon.Magikarp` (`scripts/pokecrystal_raw/engine__battle__core.asm:6161-6217`, `percent` macro from `.pokecrystal-ref/macros/data.asm:23`) via `MAGIKARP_FILTER_CONSTANTS`, `dvWordToIvs`, `shouldRerollMagikarpLength`, and `applyWildMagikarpLengthFilter` — including the original unit-conversion bugs (`HIGH(1536)=6`, `LOW(1616)=80`, `LOW(1600)=64`, `HIGH(1024)=4`) and skipping the floor on `lake_of_rage`.
+  - Wired `applyWildMagikarpLengthFilter` into `src/world/interactions/FishingInteractions.ts` and `src/world/OverworldTickerCoordinator.ts` (passing `playerTrainerId` through `src/types/worldContext.d.ts` and `src/main.ts`).
+  - Verified all three `pokepic` calls in `scripts/pokecrystal_raw/maps__ElmsLab.asm` (`cyndaquil`, `totodile`, `chikorita`) — the only `pokepic` usages in the entire original game — already render the verified front PNG sprites inside `#starter-choice-modal` (`src/ui/hud/OverworldCutsceneAndPokegearModals.ts`).
+  - Verified remaining single-player specials in the list are already complete: `BankOfMom` (`src/core/bankOfMom.ts`), `BillsGrandfather`, `PokeSeer` (`src/core/pokeSeer.ts`, `src/world/interactions/PokeSeerInteractions.ts`), `ActivateFishingSwarm`, and `ReturnShuckie` (`tests/world/returnShuckieParity.test.ts`).
+  - Added `tests/world/magikarpFilterAndPokepicParity.test.ts` (18 tests, 12 ms).
+- **Left open:**
+  - `ToggleMaptileDecorations` / `ToggleDecorationsVisibility` (bedroom decorations menu & visual display, `engine/overworld/decorations.asm`, 1,189 lines): no decoration tile/doll sprites exist in `public/assets/`, and `players_house_2f.json` `bgEvents` is pinned to 4 (`tests/MapData.test.ts`) with `(4,2)` occupied by the N64 and `(0,1)` by the PC fallback. Mom's doll purchases still set `DECO_*_DOLL` flags in `src/core/bankOfMom.ts`.
+  - `InitialSetDSTFlag` / `InitialClearDSTFlag`: hardware clock DST flag, intentionally not copied.
+
+## Post-battle evolution checks parity (2027-01-01)
+- **Fixed:**
+  - `src/battle/state/PostBattleEvolutionHelper.ts`: narrowed non-`leveledUids` conscious party checks from `trigger: 'LEVEL_UP'` to `trigger: 'FRIENDSHIP'` so `EVOLVE_LEVEL` and `EVOLVE_STAT` (Tyrogue) evolutions run **only** for Pokémon in `leveledUids` (`wEvolvableFlags` in `scripts/pokecrystal_raw/engine__battle__start_battle.asm:171`, `engine__battle__core.asm:7338`, `engine__pokemon__evolve.asm:37-42`), including ones that fainted after leveling up.
+  - Added `tests/battle/postBattleEvolutionParity.test.ts` (6 tests): ASM control-flow assertions, table tests over all 86 `EVOLVE_LEVEL` / `EVOLVE_STAT` entries and all `EVOLVE_ITEM` / `EVOLVE_TRADE` entries in `data__pokemon__evos_attacks.asm` (plus Everstone), and an end-to-end `BattleSessionController.runBattleSession` DOM click test.
+- **Left open — blocked by contradicting existing test (left untouched per policy; requires a narrow written exception to remove):**
+  - Conscious non-`leveledUids` party members are still checked with `trigger: 'FRIENDSHIP'` after a won battle because `tests/ui/friendshipLocationsAndTriggers.test.ts` lines 310-323 (`checks every conscious party member for friendship evolution after winning a battle even with no level-up`) asserts `benchReady` (Golbat, friendship 220, no level-up) evolves into Crobat.
+
 ## Single-run new-game-to-Red browser playthrough (2026-12-31)
 - **Done (scripts only, zero game-code edits):**
   - `scripts/playthrough-diagnostics.cjs`: replaced `queue.sort()` + `shift()` in `findPath` with a binary min-heap backed by `Float64Array`.
@@ -876,7 +905,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 ## Rest-of-Kanto events, 2026-12-24
 - [ ] `vermilion_port` gangway sailor `(7,17)`: the tile is a warp; needs the arrival script that moves him aside.
 - [ ] Story scenes not built as standing people: rival at Indigo Plateau `(16,9)` (Mon/Wed) and Victory Road `(18,13)` (ours waits at `(13,7)`). (Mt. Moon rival and Clefairy dance built 2026-12-24 as temporary scene people.)
-- [ ] Magikarp measuring: `CheckMagikarpLength` and `MagikarpHouseSign` are built and verified against `scripts/pokecrystal_raw/engine__events__magikarp.asm` and `data__events__magikarp_lengths.asm`. Still open: wild Magikarp length filtering in `LoadEnemyMon`, bag-full `EVENT_LAKE_OF_RAGE_ELIXIR_ON_STANDBY` retry (bags have no item cap), and fallback to `uid` hash when a Pokémon has no `ivs`.
+- [ ] Magikarp measuring: `CheckMagikarpLength`, `MagikarpHouseSign`, and wild `LoadEnemyMon.Magikarp` length filtering (`applyWildMagikarpLengthFilter`, wired into fishing and overworld wild encounters) are built and verified against `scripts/pokecrystal_raw/engine__events__magikarp.asm`, `data__events__magikarp_lengths.asm`, and `engine__battle__core.asm:6161-6217`. Still open: bag-full `EVENT_LAKE_OF_RAGE_ELIXIR_ON_STANDBY` retry (bags have no item cap), and fallback to `uid` hash when a Pokémon has no `ivs`.
 - [ ] *(NPC trades, 2026-12-26)* All 7 trades of `npc_trades.asm` now exist (Chris at Pewter and Kim on Route 14 added) and have the original fixed DVs, OT name and OT ID, held item, received level and the party picker (`core/npcTrades.ts`, `npcTradeFlow.ts`, `tests/world/npcTrades.test.ts`). Still different because existing tests pin the old behaviour (each needs a written test exception):
   - **Mike (Goldenrod Dept. Store 5F):** asks for DROWZEE instead of ABRA, names the MACHOP `CHRIS` instead of `MUSCLE`, OT ID `25740` instead of `37460`, gives Lv15 with 4 fixed moves instead of the traded Pokémon's level; no party picker (`tests/bugfixes/githubIssues27Through34.test.ts` lines 289-320, `tests/world/goldenrodExpansionAndGateFixes.test.ts` 369-381, `tests/WestJohtoAndAutoHM.test.ts` 259-264).
   - **Kyle (Violet):** no party picker (finds the first BELLSPROUT in party or boxes, with its own confirm text and level `max(5, level)`) (`tests/ui/kyleTradeAndBugContestModalLock.test.ts`, `tests/WestJohtoAndAutoHM.test.ts` 252-257).
@@ -886,6 +915,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites remaining (see above): Bayleef, Psyduck, Nidorino, Trainer House opponent.
 - [ ] Ho-Oh and Lugia stand still: the original (`SPRITEMOVEDATA_POKEMON`) keeps alternating the two icon frames. The second frame is in the sheet (walk frames), but the renderer has no idle animation for NPCs.
+- [ ] *(Kanto dataset pass, 2026-12-31)* Invented lore people the original does not have (Power Plant officer/engineer/technician, Saffron station commuter, Vermilion fishing-house Fishing Dude, Diglett's House fan) were KEPT: extras are removed only once the user confirms. See docs/extras-to-confirm.md.
 - [ ] Live browser check not performed.
 
 ## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24
@@ -983,7 +1013,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Original feature audit (169 specials / 55 event families), 2026-12-23
 - [ ] **Missing single-player gameplay specials/families** (excluding Link/Mobile Adapter/Game Boy Printer/hardware/unused):
-  - `BankOfMom` (`mom.asm` / `mom_phone.asm`), `BillsGrandfather`, `PokeSeer` (`poke_seer.asm`), `ActivateFishingSwarm`, `ReturnShuckie` (`shuckle.asm`), `ToggleMaptileDecorations` / `ToggleDecorationsVisibility`, `InitialSetDSTFlag` / `InitialClearDSTFlag`, `pokepic.asm`.
+  - `ToggleMaptileDecorations` / `ToggleDecorationsVisibility` (bedroom decoration menu/display; Mom's doll purchases already set `DECO_*_DOLL` flags; needs decoration sprite/tile assets and `players_house_2f` PC menu refactor).
+  - *(Excluded — hardware clock flag: `InitialSetDSTFlag` / `InitialClearDSTFlag`.)*
+  - *(Completed 2026-12-26 / 2026-12-31 / 2027-01-01: `BankOfMom`, `BillsGrandfather`, `PokeSeer`, `ActivateFishingSwarm`, `ReturnShuckie`, `pokepic.asm` [all 3 Elm's Lab starters verified in `tests/world/magikarpFilterAndPokepicParity.test.ts`].)*
   - *(Completed 2026-12-24, verified in `tests/world/cardFlip.test.ts` + `tests/ui/cardFlipScreen.test.ts`: `CardFlip`. Live browser check still open.)*
   - *(Completed 2026-12-26, verified in `tests/world/originalSpecialsParity.test.ts` + `tests/world/daisyForestMagikarp.test.ts`: `DaisysGrooming`, `DisplayUnownWords`, `Diploma`, `ProfOaksPCBoot`, `PlaySlowCry`. Live browser check still open.)*
 - [ ] **Partial specials/families needing parity follow-ups**:
@@ -1136,8 +1168,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] (2026-12-24, confirmed open: `OverworldTrainerSightAndTourController.ts:510`, `GoldenrodExpansionInteractions.ts:56`.) Kate's Soft Sand is stored as `soft_sand` when given on defeat and `soft-sand` when given on talking (only one of the two happens); existing tests pin both spellings.
 - [x] *(Fixed 2026-12-27)* The aide walks right (`AideWalksRight1/2`), gives the Potion with the original texts, and walks back left (`AideWalksLeft1/2`) using `ScriptedWalk.walkPath` with speed-scaled timing and cutscene lock (`src/world/interactions/ElmsLabAideInteractions.ts`, `tests/world/aideAndPortLeaveShipWalks.test.ts`). Live browser visual check not performed here.
 - [x] Decided 2026-12-26: Giovanni's Master Ball (Celebi memory) removed. Saves that already got one keep it. (The RAINBOW WING hand-out at the Radio Tower was removed on 2026-12-23; see below.)
-- [ ] Talking to the aide always shows the same two pages; `ElmsAideScript` in `maps__ElmsLab.asm` picks its text from the egg/theft events.
-- [ ] (2026-12-24, confirmed open: `AzaleaAndRuinsQuestInteractions.ts:32`.) The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house.
+- [x] *(Fixed 2027-01-01)* Talking to Elm's aide in the lab now follows `ElmsAideScript` (`scripts/pokecrystal_raw/maps__ElmsLab.asm:516-546`) using `resolveElmsAideDialogue` in `ElmsLabAideInteractions.ts` registered for `elm_aide` in `EarlyJohtoQuestInteractions.ts` (`AideText_AlwaysBusy` / `AideText_TheftTestimony` / `AideText_ExplainBalls` / `AideText_AfterTheft`), and fallback text in `newBarkToSproutTowerNpcs.ts` updated to `AideText_AlwaysBusy`. Verified in `tests/world/elmsAideDialogueAndSingleGiftGuards.test.ts`.
+- [x] *(Fixed 2027-01-01)* Guarded `OverworldTrainerSightAndTourController.completeSlowpokeWellProtonVictory` with `if (!storyFlags.has('EVENT_KURT_GAVE_YOU_LURE_BALL'))` so it can never grant a duplicate Lure Ball if the flag is already set. Verified in `tests/world/elmsAideDialogueAndSingleGiftGuards.test.ts`.
+- [ ] (2026-12-24, confirmed open: `AzaleaAndRuinsQuestInteractions.ts:32`.) The well victory reached through the interaction router still hands out Kurt's LURE BALL on the spot (now once); `maps__KurtsHouse.asm` gives it at Kurt's house. Blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277` (requires a narrow written test exception).
 
 ## Buena's password points and prize exchange, 2026-12-23
 - [ ] Not done from `maps__RadioTower2F.asm`: Buena only from 18:00, the "HELP" line and hidden receptionist during the Rocket takeover, forgetting the Blue Card, and her phone number at 30 points. Buena stands at (6, 6); the original is (14, 5).
@@ -1863,7 +1896,9 @@ The nine original stations, their places and times, Rocket Radio and every show'
 
 ## Overworld frame-time baseline (4x CPU throttle, SwiftShader), 2026-12-31
 - Done: Added `scripts/playthrough-perf.cjs` (`--perf` flag in `scripts/browser-playthrough.cjs`), recorded baseline in `docs/perf-baseline-2026-12-31.md`, and added `tests/OverworldTickerPerf.test.ts` (10,000 simulated frames under 1 ms/frame on real `goldenrod_city.json` and `route_32.json`).
+- [ ] Cianwood Eusine: the approach walk runs while the Suicune text is read (existing test `suicuneAndBeastsCutscenes.test.ts` needs the talk to open without waiting), not a strict wait as in the original. Copycat's House 2F dolls (6,1)/(7,1) stay unplaced (wall tiles; `NpcPathAndSpriteAudit.test.ts:377` forbids it and needs a written test exception).
 - [ ] Profile on a real mid-range phone with hardware WebGL (headless SwiftShader run showed `p95 = 33.4 ms` at the 2-vsync 60 Hz boundary with 4x CPU throttle) and investigate occasional single-frame max spikes (Goldenrod City hit `383.3 ms` once in run 2 vs `50.0 ms` in run 1).
+- [ ] Shop SELL quantity confirm: Escape/B closes the whole shop, but the original (`engine/items/mart.asm` SellMenu loop) returns to the sell list. `tests/ui/martSelling.test.ts` ("changes nothing on CANCEL or Escape") pins the close, so fixing it needs a written test exception.
 - Done: `DialogFocusScope` in `src/ui/dialogFocus.ts`; Mission Log, Pokégear map, Day-Care and Kurt forge now move focus in, trap Tab and return focus to the opener. `tests/ui/modalEscapeAndFocusReturn.test.ts` covers Party, Bag, 4 Marts, PC, Mission Log, Pokégear map, Day-Care, Kurt.
 - [ ] Not yet checked for focus-in / Escape / focus-return in this style: Pokédex, Trainer Card, Save, Settings, Naming, Move Replacement, Radio Tower quiz, Dept. Store elevator, Slot Machine, Card Flip, Unown words, Diploma, Ruins puzzle, Bug Contest swap, battle bag/party/move menus, evolution, dialogue box. Several have role/name/trap tests only (`modalDialogRolesBatch1-4`).
 - [x] Checked 2026-12-28 (orchestrator): Saffron City's map-edge connections to Routes 5/6/7/8 match the original (`data/maps/attributes.asm`: Route6 north SaffronCity -5, SaffronCity south Route6 5, etc.; the `maps__*.asm` files never hold connections). Saffron's own walls stop the player at those edges, so the way in is the gate buildings; the playthrough now uses them. No change needed.

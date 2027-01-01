@@ -3,7 +3,7 @@
  * Canonical source: scripts/pokecrystal_raw/maps__ElmsLab.asm (AideScript_WalkPotion1/2, AideScript_GivePotion)
  * @module world/interactions/ElmsLabAideInteractions
  * @role Elm Lab Aide Coordinate Trigger
- * @exports handleElmsAidePotionStep, ELMS_AIDE_POTION_FLAG, getElmsAideWalkSteps
+ * @exports handleElmsAidePotionStep, ELMS_AIDE_POTION_FLAG, getElmsAideWalkSteps, resolveElmsAideDialogue
  * @layer world
  */
 
@@ -23,6 +23,48 @@ const AIDE_ROW_Y = 9;
 export interface ElmsAideWalkSteps {
   approach: readonly Direction[];
   retreat: readonly Direction[];
+}
+
+/**
+ * Returns the canonical `ElmsAideScript` dialogue from
+ * `scripts/pokecrystal_raw/maps__ElmsLab.asm:516-546` based on story flags.
+ */
+export function resolveElmsAideDialogue(storyFlags: Set<string>): string[] {
+  if (
+    storyFlags.has('EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE') ||
+    storyFlags.has('togepi_egg_received')
+  ) {
+    // AideText_AfterTheft
+    return [
+      '…sigh… That stolen POKéMON.',
+      "I wonder how it's doing.",
+      'They say a POKéMON raised by a bad person turns bad itself.',
+    ];
+  }
+  if (storyFlags.has('EVENT_GAVE_MYSTERY_EGG_TO_ELM')) {
+    // AideText_ExplainBalls
+    return [
+      'To add to your POKéDEX, you have to catch POKéMON.',
+      'Throw POKé BALLS at wild POKéMON to get them.',
+    ];
+  }
+  if (
+    storyFlags.has('EVENT_GOT_MYSTERY_EGG_FROM_MR_POKEMON') ||
+    storyFlags.has('HAS_MYSTERY_EGG') ||
+    storyFlags.has('mystery_egg_received')
+  ) {
+    // AideText_TheftTestimony
+    return [
+      'There was a loud noise outside…',
+      'When we went to look, someone stole a POKéMON.',
+      "It's unbelievable that anyone would do that!",
+      '…sigh… That stolen POKéMON.',
+      "I wonder how it's doing.",
+      'They say a POKéMON raised by a bad person turns bad itself.',
+    ];
+  }
+  // AideText_AlwaysBusy
+  return ["There are only two of us, so we're always busy."];
 }
 
 /**

@@ -13,6 +13,12 @@ import { eventBus } from '../core/EventBus';
 import { makeNpc } from './npcs/npcShared';
 import type { CutsceneScheduler, StoryCutsceneContext } from './StoryCutscenes';
 import type { GridEntity } from './GridPhysics';
+import { ScriptedWalk } from './ScriptedWalk';
+import { walkOffThenRemove } from './CutsceneWalkOff';
+import type { Direction } from '../types/game';
+
+const EUSINE_APPROACH_STEPS: readonly Direction[] = ['UP', 'UP', 'UP', 'UP'];
+const EUSINE_DEPART_STEPS: readonly Direction[] = ['DOWN', 'DOWN', 'DOWN', 'DOWN'];
 
 
 const defaultSchedule: CutsceneScheduler = (callback, delayMs) => setTimeout(callback, delayMs);
@@ -292,22 +298,16 @@ export class SuicuneAndBeastsCutscenes {
     }
 
     const onSuicuneFinished = () => {
-      // Bring Eusine up to stand right in front of the player while speaking
-      const cianwoodNpcs = ctx.npcsByMap?.['cianwood_city'];
-      if (cianwoodNpcs) {
-        const eusine = cianwoodNpcs.find((n) => n.id === 'cianwood_eusine');
-        if (eusine) {
-          const targetY = (ctx.player.y || 16) + 1;
-          eusine.x = 11;
-          eusine.y = targetY;
-          eusine.gridX = 11;
-          eusine.gridY = targetY;
-          eusine.targetX = 11;
-          eusine.targetY = targetY;
-          eusine.renderX = 11;
-          eusine.renderY = targetY;
-          eusine.direction = 'UP';
-        }
+      // Original CianwoodCityEusineApproachMovement: 4 steps UP from (11, 21) to the tile below the player.
+      // Walks while the Suicune text is read (passes ctx.schedule when injected so manual-scheduler tests flush it).
+      const eusine = ctx.npcsByMap?.['cianwood_city']?.find((n) => n.id === 'cianwood_eusine');
+      if (eusine) {
+        eusine.direction = 'UP';
+        void ScriptedWalk.walkPath(eusine, EUSINE_APPROACH_STEPS, {
+          speed: ctx.gameClock?.playerSpeed ?? 1,
+          endDirection: 'UP',
+          schedule: ctx.schedule,
+        });
       }
       // Eusine arrives
       ctx.overworldHUD.openDialogue(
@@ -354,10 +354,15 @@ export class SuicuneAndBeastsCutscenes {
                     ],
                     '🎩 MYSTICALMAN EUSINE',
                     () => {
-                      ctx.setCutsceneLocked(false);
                       ctx.audioManager?.restoreOverworldBgm?.();
                       void ctx.saveCurrentGame();
                       ctx.overworldHUD.showToast('🌊 Eusine acknowledged your strength and set off after Suicune!');
+                      // Original CianwoodCityEusineDepartMovement: 4 steps DOWN, then disappear (unlocks when done).
+                      if (eusine) {
+                        void walkOffThenRemove(ctx, 'cianwood_city', [{ npc: eusine, steps: EUSINE_DEPART_STEPS }]);
+                      } else {
+                        ctx.setCutsceneLocked(false);
+                      }
                     }
                   );
                 },

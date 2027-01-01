@@ -19,6 +19,7 @@ import type { Direction, MapData, PokemonInstance } from '../../types/game';
 import type { TriggerBattleOptions } from '../../types/battleContext';
 import { PokemonFactory } from '../../battle/PokemonFactory';
 import { applyWildHeldItem } from '../../battle/wildHeldItems';
+import { applyWildMagikarpLengthFilter } from '../magikarpLength';
 import {
   getFishingGroupForMap,
   rollFishing,
@@ -44,6 +45,7 @@ export const FISHING_ROD_KEY_ITEMS: Readonly<Record<string, FishingRod>> = {
 
 export interface FishingUseContext {
   player: { x: number; y: number; direction: Direction };
+  playerTrainerId?: number;
   currentMap: MapData | null;
   isSurfEnabled?: () => boolean;
   getTimeOfDay: () => FishingTimeOfDay;
@@ -155,7 +157,12 @@ export function handleFishingRodUse(
       }
 
       ctx.openDialogue([FISHING_DIALOGUE.BITE], FISHING_DIALOGUE.SPEAKER, () => {
-        const wildPkmn = applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level));
+        const wildPkmn = applyWildMagikarpLengthFilter(
+          applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level)),
+          map.id,
+          ctx.playerTrainerId ?? 0,
+          rng
+        );
         void ctx.triggerBattle(wildPkmn, { isRoamer: false, isFishing: true });
       });
     } finally {

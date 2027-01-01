@@ -102,7 +102,7 @@ export interface OverworldTickerContext {
   respawnAtLastPokecenter?: () => Promise<void>; addPlayTimeDelta: (dtSec: number) => void; isSurfEnabled: () => boolean; openDeptElevatorModal?: (currentMapId: string, onSelectFloor: (targetMapId: string) => void) => void;
   triggerOlivineRivalConfrontation?: () => void; triggerIndigoPlateauRival?: (coordX: number) => void; triggerCianwoodSuicuneAndEusine?: () => void; triggerRoute42Suicune?: () => void; triggerRoute36Suicune?: () => void; triggerVermilionPortSuicune?: () => void; triggerBattle?: (opponentPokemon: PokemonInstance, options?: TriggerBattleOptions) => Promise<void>; inventory?: BagInventory;
   buildTrainerTeamInstances?: (entity: GridEntity) => PokemonInstance[]; npcsByMap?: Record<string, GridEntity[]>; setCutsceneLocked?: (locked: boolean) => void;
-  playerParty?: PokemonInstance[]; defeatedTrainers?: Set<string>; rivalName?: string; playerName?: string;
+  playerParty?: PokemonInstance[]; defeatedTrainers?: Set<string>; rivalName?: string; playerName?: string; playerTrainerId?: number;
   bugContestManager?: BugContestManager; onBugContestClock?: () => void; onBugContestOver?: (reason: 'time' | 'balls') => void;
 }
 

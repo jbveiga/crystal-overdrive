@@ -18,6 +18,7 @@ import {
   getAzaleaAndRuinsQuestInteractions,
 } from './AzaleaAndRuinsQuestInteractions';
 import { runBankOfMom } from './BankOfMomInteractions';
+import { resolveElmsAideDialogue } from './ElmsLabAideInteractions';
 
 export { completeSlowpokeWellProtonVictory };
 
@@ -587,6 +588,15 @@ export function getEarlyJohtoQuestInteractions(): NpcInteractionRegistration[] {
             ctx.playFieldRestAnimation();
           }
         });
+        return true;
+      },
+    },
+
+    // Elm's Lab Aide: canonical state-dependent dialogue (maps__ElmsLab.asm ElmsAideScript)
+    {
+      npcIds: ['elm_aide'],
+      handler: (targetNpc, _map, ctx) => {
+        ctx.openDialogue(resolveElmsAideDialogue(ctx.storyFlags), targetNpc.speaker);
         return true;
       },
     },

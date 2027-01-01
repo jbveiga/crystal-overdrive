@@ -298,8 +298,7 @@ export function createNewBarkToSproutTowerNpcs(): Record<string, GridEntity[]> {
         { action: 'HEAL_AND_SAVE' }
       ),
       makeNpc('elm_aide', 2, 9, 'UP', 'boy', '🥼 LAB AIDE', [
-        'There was a loud noise outside…',
-        'To add to your POKéDEX, you have to catch POKéMON. Throw POKé BALLS at wild POKéMON to get them!',
+        "There are only two of us, so we're always busy.",
       ]),
       makeNpc('lab_police_officer', 5, 3, 'UP', 'officer', '👮 POLICE OFFICER', 
         [

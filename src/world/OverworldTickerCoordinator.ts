@@ -14,6 +14,7 @@ import { MapManager } from './MapManager';
 import { BattleAudio } from '../audio/BattleAudio';
 import { PokemonFactory } from '../battle/PokemonFactory';
 import { applyWildHeldItem } from '../battle/wildHeldItems';
+import { applyWildMagikarpLengthFilter } from './magikarpLength';
 import { partyHasCleanseTag } from '../battle/state/HeldItemEffects';
 import { isEcruteakGymSafeTile, ECRUTEAK_GYM_RESPAWN } from './ecruteakGymMaze';
 import { handleVictoryRoadGateStep } from './interactions/VictoryRoadGateInteractions';
@@ -399,7 +400,11 @@ export class OverworldTickerCoordinator {
           const wildPkmn =
             encounter.isRoamer && roamer
               ? roamer.pokemon
-              : applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level));
+              : applyWildMagikarpLengthFilter(
+                  applyWildHeldItem(PokemonFactory.create(encounter.speciesId, encounter.level)),
+                  currentMap?.id,
+                  ctx.playerTrainerId ?? 0
+                );
           void triggerWildEncounter(wildPkmn, { isRoamer: encounter.isRoamer });
         }
       }

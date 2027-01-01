@@ -16,6 +16,7 @@
  */
 import { APRICORN_BALL_MAPPINGS, type ApricornBallMapping } from '../world/KurtCraftingManager';
 import { DialogFocusScope } from './dialogFocus';
+import { isMenuBackKey } from './menuBackKeys';
 
 export interface KurtCraftingModalUIOptions {
   getApricornCount: (apricornId: string) => number;
@@ -442,7 +443,8 @@ export class KurtCraftingModalUI {
           this.destroy();
           this.options.onSubmitOrder(selectedKey, qty);
         }
-      } else if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') {
+      } else if (isMenuBackKey(e) || e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
         this.destroy();
         this.options.onClose();
       }

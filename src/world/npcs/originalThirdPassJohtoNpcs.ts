@@ -73,7 +73,7 @@ export function createOriginalThirdPassJohtoNpcs(): Record<string, GridEntity[]>
         'clerk',
         'CLERK',
         ['Welcome! What can I do for you?'],
-        { movementType: 'STILL', action: 'OPEN_MART' }
+        { movementType: 'STILL', action: 'OPEN_MART', talkAcrossCounter: true }
       ), // GoldenrodDeptStore2FClerk2Script
     ],
     goldenrod_dept_store_6f: [
