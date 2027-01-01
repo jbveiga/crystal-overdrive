@@ -374,22 +374,38 @@ export class OverworldTrainerSightAndTourController {
           overworldHUD.updateRouteName(kurtMap.name);
           audioManager.playMapBgm(kurtMap.id, 0.8);
 
-          inventory.balls['lure-ball'] = (inventory.balls['lure-ball'] || 0) + 1;
-          storyFlags.add('EVENT_KURT_GAVE_YOU_LURE_BALL');
+          const gaveLureBallNow = !storyFlags.has('EVENT_KURT_GAVE_YOU_LURE_BALL');
+          if (gaveLureBallNow) {
+            if (!inventory.balls) inventory.balls = {};
+            inventory.balls['lure-ball'] = (inventory.balls['lure-ball'] || 0) + 1;
+            storyFlags.add('EVENT_KURT_GAVE_YOU_LURE_BALL');
+          }
           storyFlags.add('APRICORN_CRAFTING_UNLOCKED');
           missionManager.checkStoryFlags(storyFlags);
-          BattleAudio.playOverworldSound('KEY_ITEM');
+          if (gaveLureBallNow) {
+            BattleAudio.playOverworldSound('KEY_ITEM');
+          }
+          const kurtPages = gaveLureBallNow
+            ? [
+                "KURT: You drove off TEAM ROCKET from SLOWPOKE WELL? You're a wonderful trainer!",
+                'Take this LURE BALL as a token of my gratitude!',
+                `${playerName} received a LURE BALL from KURT!`,
+                "KURT: Bring me any APRICORNS you find on trees, and I'll gladly craft custom POKé BALLS for you free of charge!",
+              ]
+            : [
+                "KURT: You drove off TEAM ROCKET from SLOWPOKE WELL? You're a wonderful trainer!",
+                "Bring me any APRICORNS you find on trees, and I'll gladly craft custom POKé BALLS for you free of charge!",
+              ];
           overworldHUD.openDialogue(
-            [
-              "KURT: You drove off TEAM ROCKET from SLOWPOKE WELL? You're a wonderful trainer!",
-              'Take this LURE BALL as a token of my gratitude!',
-              `${playerName} received a LURE BALL from KURT!`,
-              "KURT: Bring me any APRICORNS you find on trees, and I'll gladly craft custom POKé BALLS for you free of charge!",
-            ],
+            kurtPages,
             '👴 KURT',
             () => {
               saveCurrentGame();
-              overworldHUD.showToast('⚡ Rescued the Slowpoke & received LURE BALL from Kurt!');
+              overworldHUD.showToast(
+                gaveLureBallNow
+                  ? '⚡ Rescued the Slowpoke & received LURE BALL from Kurt!'
+                  : '⚡ Rescued the Slowpoke! Team Rocket fled Azalea Town!'
+              );
             }
           );
         });
