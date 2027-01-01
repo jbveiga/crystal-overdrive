@@ -1,0 +1,112 @@
+{
+  "results": [
+    {
+      "screen": "Pokégear (with map-card)",
+      "ui": [],
+      "afterEsc": [
+        "start-menu-panel"
+      ]
+    },
+    {
+      "screen": "Shop",
+      "status": "not opened",
+      "dbg": {
+        "gameState": "OVERWORLD",
+        "mapId": "goldenrod_dept_store_2f",
+        "x": 11,
+        "y": 6,
+        "direction": "RIGHT",
+        "isMoving": false,
+        "isCutsceneLocked": false,
+        "isAnyModalOpen": false,
+        "partyCount": 2,
+        "party": [
+          {
+            "speciesId": "typhlosion",
+            "level": 38,
+            "hp": 116,
+            "maxHp": 127,
+            "isEgg": false,
+            "totalPp": 51,
+            "totalMaxPp": 60
+          },
+          {
+            "speciesId": "togepi",
+            "level": 38,
+            "hp": 94,
+            "maxHp": 94,
+            "isEgg": false,
+            "totalPp": 60,
+            "totalMaxPp": 60
+          }
+        ],
+        "storyFlags": [
+          "starter_chosen",
+          "starter_cyndaquil",
+          "proton_defeated",
+          "slowpoke_well_cleared",
+          "EVENT_KURT_GAVE_YOU_LURE_BALL",
+          "APRICORN_CRAFTING_UNLOCKED",
+          "falkner_defeated",
+          "CAN_USE_FLASH",
+          "bugsy_defeated",
+          "CAN_USE_CUT",
+          "entered_goldenrod_dept_store_2f"
+        ],
+        "battle": {
+          "active": false,
+          "turn": 0,
+          "lastMessages": [],
+          "awaiting": null,
+          "lastError": null
+        },
+        "npcs": [
+          {
+            "id": "dept_clerk_2f",
+            "x": 13,
+            "y": 5
+          },
+          {
+            "id": "goldenrod_dept_store_2f_youngster_9_6",
+            "x": 9,
+            "y": 6
+          },
+          {
+            "id": "goldenrod_dept_store_2f_cooltrainer_f_6_2",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "id": "goldenrod_dept_store_2f_gentleman_2_6",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "id": "goldenrod_dept_store_2f_clerk_13_6",
+            "x": 13,
+            "y": 6
+          }
+        ]
+      }
+    },
+    {
+      "screen": "Kurt Crafting Modal",
+      "afterX": [
+        "kurt-crafting-modal-overlay",
+        "kurt-crafting-container"
+      ],
+      "afterEsc": []
+    },
+    {
+      "screen": "PC Box",
+      "pcUi": [],
+      "note": "PC modal not opened at tested coords"
+    },
+    {
+      "screen": "Battle Menus",
+      "status": "captured"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": []
+}

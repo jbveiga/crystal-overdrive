@@ -328,7 +328,16 @@ export class BagAndMartUI {
     this.focusTrap = trapDialogFocus(this.bagModal);
     this.detachBackKey?.();
     this.detachBackKey = bindMenuBackKeyListener((e: KeyboardEvent) => {
-      if (this.isOpen() && isMenuBackKey(e)) { e.preventDefault(); this.close(); }
+      if (!this.isOpen() || !isMenuBackKey(e)) return;
+      e.preventDefault();
+      // Match original Crystal: B cancels Toss confirmation back to the Bag list
+      // (engine/items/pack.asm TossMenu) before exiting. Sell-confirm Escape still closes the
+      // mart because tests/ui/martSelling.test.ts pins it (the original returns to the list).
+      if (this.feedbackBanner.style.display !== 'none') {
+        const tossCancel = this.feedbackBanner.querySelector('.toss-cancel-btn') as HTMLButtonElement | null;
+        if (tossCancel) { tossCancel.click(); return; }
+      }
+      this.close();
     });
   }
 
