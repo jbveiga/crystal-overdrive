@@ -121,6 +121,8 @@ export class RadioTowerQuizUI {
         e.preventDefault();
         this.focusedChoice = !this.focusedChoice;
         this.render();
+        const targetId = this.focusedChoice ? '#radio-quiz-btn-yes' : '#radio-quiz-btn-no';
+        (this.modalElement?.querySelector(targetId) as HTMLElement | null)?.focus?.();
       } else if (key === 'enter' || key === ' ') {
         e.stopPropagation();
         e.preventDefault();
@@ -559,7 +561,7 @@ export class RadioTowerQuizUI {
     const isNoFocused = this.focusedChoice === false;
     noBtn.style.cssText = `
       background: ${isNoFocused ? '#EE4238' : '#141E33'};
-      color: ${isNoFocused ? '#070B14' : '#EE4238'};
+      color: ${isNoFocused ? '#070B14' : '#FF6B63'};
       border: 2px solid #EE4238;
       box-shadow: 0 4px 0 0 #070B14;
       font-family: 'Space Mono', monospace;

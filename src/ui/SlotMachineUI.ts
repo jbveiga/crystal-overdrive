@@ -97,9 +97,8 @@ export class SlotMachineUI {
     this.overlay.appendChild(this.dialog);
     (document.getElementById(this.containerId) || document.body).appendChild(this.overlay);
 
+    this.focusTrap = trapDialogFocus(this.dialog, { moveFocus: false });
     this.askBet();
-    this.focusTrap = trapDialogFocus(this.dialog);
-    this.focusSelected();
     this.keyListener = (e) => this.handleKey(e);
     // Attached on the next tick so the press that closed the machine's text does not place a bet.
     this.later(() => window.addEventListener('keydown', this.keyListener!), 0);
