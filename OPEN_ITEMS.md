@@ -1,5 +1,26 @@
 # Open items (noticed, not yet queued)
 
+## Remaining MISSING rows audit: Battle, Items & QA (2027-01-01)
+- **Fixed (3 — Radio Tower 4F/5F executive teams vs `scripts/pokecrystal_raw/data__trainers__parties.asm`, `maps__RadioTower4F.asm`, `maps__RadioTower5F.asm`):**
+  - `src/world/npcs/goldenrodBuildingsAndParkNpcs.ts` & `src/world/interactions/GoldenrodTakeoverInteractions.ts`:
+    - `executive_proton_radio_4f` (`EXECUTIVEM_2`): changed Lv 33 Weezing → canonical Lv 36 Golbat (`leechlife`, `bite`, `confuseray`, `wingattack`).
+    - `archer_radio_3f` (`EXECUTIVEM_1`): added `trainerClass: 'EXECUTIVEM'` and fixed all 3 movesets (`houndour` 33, `koffing` 33, `houndoom` 35) in NPC data and handler fallback.
+    - `petrel_radio_5f` (`EXECUTIVEM_3`): added `trainerClass: 'EXECUTIVEM'` and restored full 6-mon team (`koffing` 30 ×4 with `selfdestruct`, `weezing` 32 with `explosion`, `koffing` 30 with `smog`).
+  - Added `tests/world/radioTowerExecutivesParity.test.ts` (5 tests).
+- **Reclassified / verified already matching:**
+  - Beat Up Gen 2 base stats (`VariablePowerMoves.ts:135`): reclassified `MISSING` → `EXTRA` in `docs/open-items-triage.md` (Beat Up matches original; modern stats/move data elsewhere are deliberate Unbound-style extras).
+  - `executive_ariana_radio_3f` (`EXECUTIVEF_1`), `route_24_rocket_grunt` (`GRUNTM_31`), `rocket_grunt_1/2/3` (`GRUNTM_29/2`, `GRUNTF_1`): verified exact match to `data__trainers__parties.asm`.
+  - `pokepic.asm`: already completed (2027-01-01); `firebreather_richard` already replaced by `psychic_richard`; `route_6_debby` already listed in `docs/extras-to-confirm.md` row 140.
+- **Left open — blocked by contradicting existing tests / missing assets / live browser only:**
+  - Post-battle evolution check (`PostBattleEvolutionHelper.ts:66`): blocked by `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323`.
+  - Kurt's Lure Ball given on the spot at Slowpoke Well (`AzaleaAndRuinsQuestInteractions.ts:40,50`): blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277`.
+  - Master Ball sellable ($0) and HMs listed/refused when selling: blocked by `tests/ui/martSelling.test.ts:71,147-164`.
+  - Unreachable `MISTY_EVENT` in `KantoAndLeagueInteractions.ts:154,174`: pinned by `tests/MapDataEndgameAndDoors.test.ts:134`.
+  - Remaining walkable warps on original `WALL` tiles (Goldenrod `(20,1)`, Mahogany `(3,13)`, Saffron edges): pinned by existing tests.
+  - `goldenrod_dept_store_elevator` 3×3 blocks (6×6 tiles) vs 2×2: pinned by `tests/bugfixes/githubIssues27Through34.test.ts:153`.
+  - Town map wild species (`mareep`/`flaaffy`/`girafarig`/`vulpix`/`mankey` omitted in Crystal; `scyther`/`pinsir` Bug Contest) and unlisted static/gift species (`celebi`, `suicune`/`ho-oh`, Odd Egg, Kenya `spearow`): pinned by `tests/world/townMapWildSpecies.test.ts` and `tests/world/tinTowerWildEncounters.test.ts:190`.
+  - `ToggleMaptileDecorations`/`ToggleDecorationsVisibility`, partial specials/families follow-ups, 2026-11-28 review note (mobile/ticker/algorithm audit), and live browser/IndexedDB corrupt save verification.
+
 ## COSMETIC World batch f (2027-01-01)
 - **Fixed (3):**
   - `src/world/interactions/FieldObstacleDispatcher.ts`: all 5 `team_rocket_base_b1f` Persian statue security cameras (`(24,1)`, `(6,1)`, `(8,15)`, `(22,15)`, `(24,5)`) now enforce `BGEVENT_UP` (`direction === 'UP'`) per `maps__TeamRocketBaseB1F.asm:774-778`.

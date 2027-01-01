@@ -213,7 +213,7 @@ export const handleExecutiveProton: NpcInteractionHandler = (targetNpc, _map, ct
   ctx.openDialogue(challenge, targetNpc.speaker, () => {
     const team = ctx.buildTrainerTeamInstances
       ? ctx.buildTrainerTeamInstances(targetNpc)
-      : [PokemonFactory.create('weezing', 33, ['sludge', 'smokescreen', 'tackle', 'toxic'])];
+      : [PokemonFactory.create('golbat', 36, ['leechlife', 'bite', 'confuseray', 'wingattack'])];
 
     ctx.triggerBattle(team[0], {
       isTrainer: true,
@@ -419,9 +419,9 @@ export const handleExecutiveArcherBoss: NpcInteractionHandler = (targetNpc, _map
     const team = ctx.buildTrainerTeamInstances
       ? ctx.buildTrainerTeamInstances(targetNpc)
       : [
-          PokemonFactory.create('houndour', 33, ['bite', 'ember', 'smog']),
-          PokemonFactory.create('koffing', 33, ['sludge', 'smokescreen', 'poisongas']),
-          PokemonFactory.create('houndoom', 35, ['flamethrower', 'crunch', 'roar']),
+          PokemonFactory.create('houndour', 33, ['ember', 'roar', 'bite', 'feintattack']),
+          PokemonFactory.create('koffing', 33, ['tackle', 'sludge', 'smokescreen', 'haze']),
+          PokemonFactory.create('houndoom', 35, ['ember', 'smog', 'bite', 'feintattack']),
         ];
 
     ctx.triggerBattle(team[0], {

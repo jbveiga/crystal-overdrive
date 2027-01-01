@@ -199,8 +199,8 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
           trainerName: 'Executive Proton',
           visionRange: 2,
           challengePages: ['PROTON: We are reclaiming JOHTO for GIOVANNI! Out of my way!'],
-          trainerPokemon: { speciesId: 'weezing', level: 33, moves: ['sludge', 'smokescreen', 'tackle', 'toxic'] },
-          trainerTeam: [{ speciesId: 'weezing', level: 33, moves: ['sludge', 'smokescreen', 'tackle', 'toxic'] }],
+          trainerPokemon: { speciesId: 'golbat', level: 36, moves: ['leechlife', 'bite', 'confuseray', 'wingattack'] },
+          trainerTeam: [{ speciesId: 'golbat', level: 36, moves: ['leechlife', 'bite', 'confuseray', 'wingattack'] }],
         }
       ),
     ],
@@ -230,15 +230,16 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'EXECUTIVE_ARCHER_EVENT',
           trainerId: 'archer_radio',
+          trainerClass: 'EXECUTIVEM',
           trainerName: 'Executive Archer',
           challengePages: [
             "ARCHER: Giovanni will answer our signal! TEAM ROCKET will never perish! I will crush you where you stand!",
           ],
-          trainerPokemon: { speciesId: 'houndour', level: 33, moves: ['bite', 'ember', 'smog'] },
+          trainerPokemon: { speciesId: 'houndour', level: 33, moves: ['ember', 'roar', 'bite', 'feintattack'] },
           trainerTeam: [
-            { speciesId: 'houndour', level: 33, moves: ['bite', 'ember', 'smog'] },
-            { speciesId: 'koffing', level: 33, moves: ['sludge', 'smokescreen', 'poisongas'] },
-            { speciesId: 'houndoom', level: 35, moves: ['flamethrower', 'crunch', 'roar'] },
+            { speciesId: 'houndour', level: 33, moves: ['ember', 'roar', 'bite', 'feintattack'] },
+            { speciesId: 'koffing', level: 33, moves: ['tackle', 'sludge', 'smokescreen', 'haze'] },
+            { speciesId: 'houndoom', level: 35, moves: ['ember', 'smog', 'bite', 'feintattack'] },
           ],
         }
       ),
@@ -251,16 +252,19 @@ export function createGoldenrodBuildingsAndParkNpcs(): Record<string, GridEntity
         {
           action: 'FAKE_DIRECTOR_EVENT',
           trainerId: 'petrel_fake_director',
+          trainerClass: 'EXECUTIVEM',
           trainerName: 'Executive Petrel',
           challengePages: [
             "PETREL: Hahaha! You fell right into my trap! I'm disguised as the DIRECTOR! Prepare to feel TEAM ROCKET's wrath!",
           ],
-          trainerPokemon: { speciesId: 'koffing', level: 30, moves: ['sludge', 'smokescreen', 'tackle'] },
+          trainerPokemon: { speciesId: 'koffing', level: 30, moves: ['tackle', 'selfdestruct', 'sludge', 'smokescreen'] },
           trainerTeam: [
-            { speciesId: 'koffing', level: 30, moves: ['sludge', 'smokescreen', 'tackle'] },
-            { speciesId: 'koffing', level: 30, moves: ['sludge', 'smokescreen', 'tackle'] },
-            { speciesId: 'koffing', level: 30, moves: ['sludge', 'smokescreen', 'tackle'] },
-            { speciesId: 'weezing', level: 32, moves: ['sludge', 'explosion', 'tackle'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'selfdestruct', 'sludge', 'smokescreen'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'selfdestruct', 'sludge', 'smokescreen'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'selfdestruct', 'sludge', 'smokescreen'] },
+            { speciesId: 'weezing', level: 32, moves: ['tackle', 'explosion', 'sludge', 'smokescreen'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'selfdestruct', 'sludge', 'smokescreen'] },
+            { speciesId: 'koffing', level: 30, moves: ['tackle', 'smog', 'sludge', 'smokescreen'] },
           ],
         }
       ),
