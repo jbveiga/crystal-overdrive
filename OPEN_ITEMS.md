@@ -937,7 +937,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] `route_24` rocket does not spin and Misty's date on Route 25 is started by talking to her, not by the original step trigger.
 - [ ] Stand-in sprites remaining (see above): Bayleef, Psyduck, Nidorino, Trainer House opponent.
 - [ ] Ho-Oh and Lugia stand still: the original (`SPRITEMOVEDATA_POKEMON`) keeps alternating the two icon frames. The second frame is in the sheet (walk frames), but the renderer has no idle animation for NPCs.
-- [ ] *(Kanto dataset pass, 2026-12-31)* Invented lore people the original does not have (Power Plant officer/engineer/technician, Saffron station commuter, Vermilion fishing-house Fishing Dude, Diglett's House fan) were KEPT: extras are removed only once the user confirms. See docs/extras-to-confirm.md.
+- [x] *(Kanto dataset pass, 2026-12-31)* Invented lore people the original lacks (Power Plant officer/engineer/technician, Saffron station commuter, Vermilion Fishing Dude, Diglett fan) removed 2027-01-01 at the owner's request.
 - [ ] Live browser check not performed.
 
 ## Kanto town events (Pallet, Viridian, Pewter, Cerulean, Saffron, Celadon areas), 2026-12-24

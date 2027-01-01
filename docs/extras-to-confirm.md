@@ -229,5 +229,5 @@ These are intentionally kept per project policy and do **not** need approval:
 - **Love Ball** boosts the opposite gender (decided, do not change).
 - **HM moves** remain forgettable (decided, do not change).
 
-## Kanto lore NPCs not in the original (found 2026-01-01, task 446)
-Power Plant officer, engineer and technician; Saffron Magnet Train station commuter; Vermilion fishing-house "Fishing Dude"; Vermilion Diglett's House fan. Kept until the user decides.
+## Kanto lore NPCs not in the original
+Removed 2027-01-01 at the owner's request (Power Plant officer/engineer/technician, Saffron station commuter, Vermilion Fishing Dude and Diglett fan).
