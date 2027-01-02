@@ -81,7 +81,8 @@ export interface StartMenuCallbacks {
   onOpenTownMapAtLandmark?: (landmarkId: string) => void;
   onOpenMissions?: () => void;
   onLaunchStadiumBattle?: (challengerId: string, cupId: string) => void;
-  onSaveGame: () => Promise<void>;
+  canSaveGame?: () => boolean;
+  onSaveGame: () => Promise<boolean | void>;
   onExportSave?: () => Promise<string>;
   onImportSave?: (rawJsonOrCode: string) => Promise<boolean>;
   onToggleMute?: () => boolean;

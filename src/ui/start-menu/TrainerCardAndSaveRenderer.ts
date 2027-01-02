@@ -488,10 +488,21 @@ export class TrainerCardAndSaveRenderer {
     const btnsRow = this.saveConfirmModal.querySelector('#save-confirm-buttons') as HTMLDivElement;
 
     yesBtn.addEventListener('click', async () => {
+      if (this.callbacks.canSaveGame && !this.callbacks.canSaveGame()) {
+        statusText.style.color = '#fbbf24';
+        statusText.innerText = 'Cannot save right now.';
+        return;
+      }
       btnsRow.style.display = 'none';
       statusText.style.color = '#38bdf8';
       statusText.innerText = "SAVING... DON'T TURN OFF THE POWER.";
-      await this.callbacks.onSaveGame();
+      const result = await this.callbacks.onSaveGame();
+      if (result === false) {
+        statusText.style.color = '#fbbf24';
+        statusText.innerText = 'Cannot save right now.';
+        btnsRow.style.display = 'flex';
+        return;
+      }
       BattleAudio.playMenuSound('SAVE');
       statusText.style.color = '#4ade80';
       statusText.innerText = `💾 ${name} saved the game!`;

@@ -41,6 +41,8 @@ export interface OverworldHudDeps {
   onInteract: () => void;
   onRadarToggle: () => boolean;
   isModalOpen: () => boolean;
+  getGameState?: () => 'TITLE' | 'OVERWORLD' | 'BATTLE';
+  isCutsceneLocked?: () => boolean;
 }
 
 /** Builds the overworld HUD (hidden) and returns it with the one-shot boot repair toast. */
@@ -51,6 +53,11 @@ export function mountOverworldHud(deps: OverworldHudDeps) {
   const {
     boxManagementUI, townMapUI, ruinsPuzzleModalUI, dayCareModalUI, deptStoreElevatorUI, radioTowerQuizUI, startMenuUI,
   } = modalRegistry;
+
+  const canOpenMenuOrSave = () =>
+    (deps.getGameState ? deps.getGameState() === 'OVERWORLD' : true) &&
+    !(deps.isCutsceneLocked?.() ?? false) &&
+    !overworldHUD.isDialogueOpen();
 
   const overworldHUD = new OverworldHUD('overworld-hud-container', {
     onSpeedCycle: () => deps.cyclePlayerSpeed(),
@@ -72,12 +79,26 @@ export function mountOverworldHud(deps: OverworldHudDeps) {
       if (missionLogUI.isOpen()) return missionLogUI.close();
       if (partyUI.isOpen()) return partyUI.close();
       if (bagUI.isOpen()) return bagUI.close();
-      startMenuUI.toggle();
+      if (startMenuUI.isOpen()) return startMenuUI.closeAll();
+      if (!canOpenMenuOrSave()) return;
+      startMenuUI.open();
     },
-    onPartyOpen: () => { startMenuUI.closeAll(); bagUI.hide(); partyUI.open(); },
-    onBagOpen: () => { startMenuUI.closeAll(); partyUI.hide(); bagUI.open('ITEMS'); },
-    onMartOpen: () => { startMenuUI.closeAll(); partyUI.hide(); bagUI.openMart(); },
-    onSaveGame: () => { saveCurrentGame(); },
+    onPartyOpen: () => {
+      if (!canOpenMenuOrSave()) return;
+      startMenuUI.closeAll(); bagUI.hide(); partyUI.open();
+    },
+    onBagOpen: () => {
+      if (!canOpenMenuOrSave()) return;
+      startMenuUI.closeAll(); partyUI.hide(); bagUI.open('ITEMS');
+    },
+    onMartOpen: () => {
+      if (!canOpenMenuOrSave()) return;
+      startMenuUI.closeAll(); partyUI.hide(); bagUI.openMart();
+    },
+    onSaveGame: () => {
+      if (!canOpenMenuOrSave()) return;
+      void saveCurrentGame();
+    },
     onInteract: deps.onInteract,
     onRadarToggle: deps.onRadarToggle,
     isModalOpen: deps.isModalOpen,
