@@ -1,5 +1,12 @@
 # Open items (noticed, not yet queued)
 
+## Story gate reachability audit (2027-01-02)
+- **Done:** `tests/world/storyGateReachability.test.ts` (8 tests, ~0.14 s): 28 gates and 44 events walked from a new game reach all 364 maps with no cycle; every row is pinned to its source text. Table: [docs/story-gate-reachability.md](docs/story-gate-reachability.md). No unreachable or cyclic gate was found, so no game code changed.
+- **Left open:**
+  - Obstacles inside one map (single Cut trees, Strength boulders, Rock Smash rocks, Whirlpool and Waterfall tiles, Flash caves, invisible floors) are not modelled tile by tile; only the Radio Tower 3F shutter is flood-filled on the real collision grid. A tile-level pass over all maps is the next step.
+  - `OverworldWarpProgressionGuards.ts` guards `azalea_town -> ilex_forest`, but no such warp exists in `world_maps.json` (the path goes through `ilex_forest_azalea_gate`), so that guard never fires; the Rival ambush there runs from `OverworldStoryStepEvents.ts` instead.
+  - `EVENT_CLEARED_RADIO_TOWER` is read by the Tin Tower guard but never set (`radio_tower_liberated` does the same job).
+
 ## TM/HM obtainability audit (2027-01-02)
 - **Fixed:**
   - `src/world/interactions/GoldenrodExpansionInteractions.ts`: `dept_5f_receptionist` now tracks per-TM flags (`got_dept_5f_tm21_frustration` / `got_dept_5f_tm27_return`) alongside `ENGINE_GOLDENROD_DEPT_STORE_TM27_RETURN`, so players can obtain both TM21 (Frustration) and TM27 (Return) on the same save while still preventing re-grants of an already-received TM.
