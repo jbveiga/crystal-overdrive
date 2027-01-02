@@ -36,6 +36,7 @@ To eliminate exploratory agent searches (`grep`, `find`, directory walking) and 
 | **Save State Manager** | IndexedDB / localStorage state persistence & backup slots | `src/core/SaveManager.ts` | < 750 lines |
 | **Main Application Bootstrapper** | Core engine initialization, state coordination, input dispatch | `src/main.ts` | < 750 lines |
 | **Overworld HUD & Input Boot** | HUD construction and buttons, mission toasts, boot save-repair toast, A button (`createInteractHandler`) and overworld keyboard shortcuts | `src/ui/overworldHudBoot.ts` | < 250 lines |
+| **Boot Helpers (extracted from main.ts, 2027-01-02)** | `window.__crystalDebug` smoke snapshot and `Window` loader typings; shared HUD/mart/town-map adapters, `shakeScreen`, caught-species set; Sweet Scent party binding; story cutscene trigger wrappers; Pokégear radio context getter | `src/ui/crystalDebug.ts`, `src/ui/overworldContextAdapters.ts`, `src/ui/sweetScentBinding.ts`, `src/world/storyCutsceneTriggers.ts`, `src/world/radio/radioContextFactory.ts` | < 100 lines each |
 | **Game Speed & Option Controls** | Player, battle and text speed cycling; applying title-screen options | `src/ui/gameSettingsControls.ts` | < 150 lines |
 | **GitHub Cloud Sync Engine** | Dev-only GitHub issues/sync client (`window.syncGitHubIssues` guarded by `import.meta.env.DEV` in `src/main.ts`, stripped from production builds) | `src/sync/githubSync.ts` | < 350 lines |
 | **Battle Controller Engine** | High-level battle workflow dispatch and action scheduling | `src/battle/BattleController.ts` | < 200 lines |
