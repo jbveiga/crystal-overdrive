@@ -1828,9 +1828,12 @@ buildMapFromBlk({
   ],
   bgEvents: [],
   grassEncounters: [
-    { speciesId: 'lapras', minLevel: 20, maxLevel: 20, weight: 20 },
-    { speciesId: 'quagsire', minLevel: 20, maxLevel: 24, weight: 25 },
-    { speciesId: 'golbat', minLevel: 20, maxLevel: 22, weight: 20 },
+    { speciesId: 'zubat', minLevel: 22, maxLevel: 22, weight: 50 },
+    { speciesId: 'golbat', minLevel: 22, maxLevel: 22, weight: 30 },
+    { speciesId: 'quagsire', minLevel: 22, maxLevel: 22, weight: 10 },
+    { speciesId: 'raticate', minLevel: 21, maxLevel: 21, weight: 10 },
+    { speciesId: 'geodude', minLevel: 20, maxLevel: 20, weight: 5 },
+    { speciesId: 'onix', minLevel: 23, maxLevel: 23, weight: 5 },
   ],
 });
 

@@ -37,6 +37,7 @@ import { createOriginalFifthPassJohtoNpcs } from './npcs/originalFifthPassJohtoN
 import { createOriginalKantoTownNpcs }from './npcs/originalKantoTownNpcs';
 import { createOriginalKantoEastNpcs } from './npcs/originalKantoEastNpcs';
 import { createOriginalKantoSeaNpcs } from './npcs/originalKantoSeaNpcs';
+import { applyOriginalStillNpcs } from './npcs/originalStillNpcs';
 
 // Re-export shared entities, types, and functions for 100% backward compatibility
 export {
@@ -141,6 +142,7 @@ export function createNpcsByMap(): Record<string, GridEntity[]> {
           base[mapId] = generatedList;
         }
       }
+      if (base[mapId]) applyOriginalStillNpcs(mapId, base[mapId]);
     }
   };
 

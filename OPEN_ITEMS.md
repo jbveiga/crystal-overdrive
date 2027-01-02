@@ -1,5 +1,55 @@
 # Open items (noticed, not yet queued)
 
+## Periodic Project Review 4 (2027-01-01)
+- **Fixed / added:**
+  - Wrote [docs/project-health-report-2027-01-01-review-4.md](docs/project-health-report-2027-01-01-review-4.md) from `npm run review` (exit 0: 521 suites / 8,458 tests, 0 boundary violations, 898/898 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).
+  - `src/render/OverworldRenderer.ts`: cached `cullFrustumOpts`, `npcUpdateOpts`, `boundEnsureNpcSpriteLoaded`, and `boundIsEntityOnTallGrass` in `update()` (eliminates 2 per-frame options objects and 2 arrow closures; closes the Review 3 open item).
+  - `src/ui/BoxManagementUI.ts`: removed inline `!important` from `#box-swap-btn` (`background`, `color`, `border`) so `.nk-btn-primary:hover` and `.nk-btn-danger:hover` apply.
+  - Added `tests/qa/review4Invariants.test.ts` (2 tests, 12 ms).
+- **Left open:**
+  - **54 directional `bg_event`s lack facing metadata** in map JSONs (`BGEVENT_UP`/`DOWN`/`LEFT`/`RIGHT` in `scripts/pokecrystal_raw/maps__*.asm`). Only the 5 `team_rocket_base_b1f` security cameras are guarded in code (`CosmeticBgEventGuards.ts`).
+  - **Leftover temporary test `tests/world/zz_tmp_pair.test.ts`** (writes `/tmp/me176b.txt`; restored by the revert of `451-cosmetic-rows-batch-c.md`).
+  - **Modals checking `Escape` directly instead of shared `isMenuBackKey(e)`** (`OverworldModalRegistry.ts`, `BugReportModal.ts`, `DiplomaModalUI.ts`, `BugContestSpecimenSwapModal.ts`, `DayCareModalUI.ts`, `BoxManagementUI.ts`, `RuinsPuzzleModalUI.ts`, `UnownWordsModalUI.ts`, `EvolutionSceneUI.ts`, `BoxStylesAndReleaseModal.ts`).
+  - **Tile-transition `{ x, y }` allocation** in `src/world/GridPhysics.ts:601`.
+  - **`src/main.ts` byte ceiling headroom:** 41,791 / 42,000 bytes (**209 bytes** remaining).
+  - **Bundle chunk monitoring:** `dist/assets/world-data-*.js` (498.90 kB raw — 1.10 kB under 500 kB) and `dist/assets/ui-*.js` (1,456.62 kB raw / 384.85 kB gzip).
+  - **Live browser check** for mobile ergonomics & UI collision (not run because servers are disallowed in this review).
+
+## Remaining MISSING rows audit: Battle, Items & QA (2027-01-01)
+- **Fixed (3 — Radio Tower 4F/5F executive teams vs `scripts/pokecrystal_raw/data__trainers__parties.asm`, `maps__RadioTower4F.asm`, `maps__RadioTower5F.asm`):**
+  - `src/world/npcs/goldenrodBuildingsAndParkNpcs.ts` & `src/world/interactions/GoldenrodTakeoverInteractions.ts`:
+    - `executive_proton_radio_4f` (`EXECUTIVEM_2`): changed Lv 33 Weezing → canonical Lv 36 Golbat (`leechlife`, `bite`, `confuseray`, `wingattack`).
+    - `archer_radio_3f` (`EXECUTIVEM_1`): added `trainerClass: 'EXECUTIVEM'` and fixed all 3 movesets (`houndour` 33, `koffing` 33, `houndoom` 35) in NPC data and handler fallback.
+    - `petrel_radio_5f` (`EXECUTIVEM_3`): added `trainerClass: 'EXECUTIVEM'` and restored full 6-mon team (`koffing` 30 ×4 with `selfdestruct`, `weezing` 32 with `explosion`, `koffing` 30 with `smog`).
+  - Added `tests/world/radioTowerExecutivesParity.test.ts` (5 tests).
+- **Reclassified / verified already matching:**
+  - Beat Up Gen 2 base stats (`VariablePowerMoves.ts:135`): reclassified `MISSING` → `EXTRA` in `docs/open-items-triage.md` (Beat Up matches original; modern stats/move data elsewhere are deliberate Unbound-style extras).
+  - `executive_ariana_radio_3f` (`EXECUTIVEF_1`), `route_24_rocket_grunt` (`GRUNTM_31`), `rocket_grunt_1/2/3` (`GRUNTM_29/2`, `GRUNTF_1`): verified exact match to `data__trainers__parties.asm`.
+  - `pokepic.asm`: already completed (2027-01-01); `firebreather_richard` already replaced by `psychic_richard`; `route_6_debby` already listed in `docs/extras-to-confirm.md` row 140.
+- **Left open — blocked by contradicting existing tests / missing assets / live browser only:**
+  - Post-battle evolution check (`PostBattleEvolutionHelper.ts:66`): blocked by `tests/ui/friendshipLocationsAndTriggers.test.ts:310-323`.
+  - Kurt's Lure Ball given on the spot at Slowpoke Well (`AzaleaAndRuinsQuestInteractions.ts:40,50`): blocked by `tests/world/aidePotionAndSingleGifts.test.ts:227,269-277`.
+  - Master Ball sellable ($0) and HMs listed/refused when selling: blocked by `tests/ui/martSelling.test.ts:71,147-164`.
+  - Unreachable `MISTY_EVENT` in `KantoAndLeagueInteractions.ts:154,174`: pinned by `tests/MapDataEndgameAndDoors.test.ts:134`.
+  - Remaining walkable warps on original `WALL` tiles (Goldenrod `(20,1)`, Mahogany `(3,13)`, Saffron edges): pinned by existing tests.
+  - `goldenrod_dept_store_elevator` 3×3 blocks (6×6 tiles) vs 2×2: pinned by `tests/bugfixes/githubIssues27Through34.test.ts:153`.
+  - Town map wild species (`mareep`/`flaaffy`/`girafarig`/`vulpix`/`mankey` omitted in Crystal; `scyther`/`pinsir` Bug Contest) and unlisted static/gift species (`celebi`, `suicune`/`ho-oh`, Odd Egg, Kenya `spearow`): pinned by `tests/world/townMapWildSpecies.test.ts` and `tests/world/tinTowerWildEncounters.test.ts:190`.
+  - `ToggleMaptileDecorations`/`ToggleDecorationsVisibility`, partial specials/families follow-ups, 2026-11-28 review note (mobile/ticker/algorithm audit), and live browser/IndexedDB corrupt save verification.
+
+## COSMETIC World batch f (2027-01-01)
+- **Fixed (3):**
+  - `src/world/interactions/FieldObstacleDispatcher.ts`: all 5 `team_rocket_base_b1f` Persian statue security cameras (`(24,1)`, `(6,1)`, `(8,15)`, `(22,15)`, `(24,5)`) now enforce `BGEVENT_UP` (`direction === 'UP'`) per `maps__TeamRocketBaseB1F.asm:774-778`.
+  - `src/world/interactions/FieldObstacleDispatcher.ts`: `ruins_of_alph_kabuto_chamber` right wall `(4,0)` now shows `RuinsOfAlphKabutoChamberWallHoleText` (`"There's a big hole\nin the wall!"`) once `EVENT_WALL_OPENED_IN_KABUTO_CHAMBER` or `ruins_kabuto_vault_opened` is set per `maps__RuinsOfAlphKabutoChamber.asm:139,235-238`.
+  - `src/world/interactions/GoldenrodAndRoute34Interactions.ts`: `origciv_goldenrod_cooltrainer_f_2` now uses `GoldenrodCityCooltrainerF2Text_GotRadioCard` (`"Oh, your POKéGEAR\nworks as a radio!"`) once the player has the Radio Card per `maps__GoldenrodCity.asm:190-194,333-336`.
+- **Verified already matching original:** all 10 `tin_tower_1f` NPCs (`suicune_altar`, `raikou`, `entei`, `eusine`, `wise_trio_gaku/masa/koji`, `sage_4`, `tin_tower_sage`, `sage_6`) and `whirl_island_lugia` `(9,5)`.
+- **Left open — blocked by contradicting existing tests / missing sprites / repo hygiene:**
+  - `DifficultBookshelfText` (`data__text__std_text.asm:117-120`): blocked by `tests/world/missingKantoHouses.test.ts:176`.
+  - Pewter/Viridian gym statue text (`maps__PewterGym.asm`, newly vendored `maps__ViridianGym.asm`): blocked by `tests/world/kantoWestOriginalEvents.test.ts:228-229` pinning `WINNING TRAINERS: SILVER`.
+  - Forest's trade (`power_plant` 5,5, Magneton "MAGGIE"): blocked by `tests/ui/imgAltText.test.ts:492` (`expect(trades).toHaveLength(5)`).
+  - Underground merchant facings: pinned by `tests/world/goldenrodSignsAndUnderground.test.ts`.
+  - `tests/world/zz_tmp_pair.test.ts`: leftover temporary test writing to `/tmp/me176b.txt`.
+  - Unown-letter wall window, Route 30 battle Pokémon sprite scene, Rocket scout & Radio Card woman multi-line/quiz, and missing stand-in character sprites.
+
 ## Remaining World MISSING rows audit (2027-01-01)
 - **Fixed (1 — Oak's Lab assistants movement & canonical text):**
   - `src/world/generatedNpcs.ts` & `src/world/npcData.ts`: added optional `movementType` and `wanderRadius` to `GeneratedNpc` and forwarded them in `buildGeneratedNpcsForMap`.
@@ -1927,6 +1977,7 @@ The nine original stations, their places and times, Rocket Radio and every show'
 - [ ] (2027-01-01, audio/radio/Pokégear parity) Only 17 BGM tracks exist for ~45 original songs (no separate Pokémon Center, Lake of Rage, Union Cave, Lighthouse, Tin Tower... songs); same original song now always plays the same stand-in. Real per-song tracks need new audio.
 - [ ] (2027-01-01, audio/radio/Pokégear parity) Pokégear phone book: only the 10 gift callers plus Mom/Elm/Bill/Buena calls exist; the other original contacts (Jack, Huey, Gaven, Beth, Reena, Joey, Ralph, Liz, Anthony, Todd, Irwin, Arnie, Chad, Brent, Vance, Kenji, Parry, Erin, Bike Shop) have no number/call/rematch feature. That is a feature, not a data fix.
 - [ ] (2027-01-01, phone callers) Gift callers now roll like the original caller scripts, but rematches are not built: where the original rings "wants to battle" (`ENGINE_*_READY_FOR_REMATCH`; Jose, Alan, Dana, Tully, Tiffany 1/3, Wilton 1/2) we ring nothing. Also missing: the weekday/time "ready" flags from calling a trainer yourself (Jose Sat night, Alan Wed day, Dana Thu night, Tully Sun night, Tiffany Tue day, Wilton Thu morning, Gina Sun day, Wade Tue night), Bug-Catching-Contest reminder calls (Wade, Derek, Beverly), "found a rare POKéMON" calls, and the other 19 contacts (see the entry above).
+- [ ] (2027-01-01, cosmetic batch G) Left COSMETIC on purpose: the Ice Path exit lands at `(56,6)` (pinned by `tests/world/route44AndIcePath.test.ts:158`; the original lands on the door tile `(56,7)`); `victory_road_gate_kanto_guard` disappears on `champion_defeated` (original: `EVENT_FOUGHT_SNORLAX`, `maps__VictoryRoadGate.asm:119`), pinned by `tests/world/playthroughClairToRed.test.ts:333`; NPCs that move in the original but stand still here were not audited (only the STILL/STANDING direction was). The other QA rows are live-browser checks, tooling/dependency hygiene or licence notes that data cannot settle.
 - Done: `DialogFocusScope` in `src/ui/dialogFocus.ts`; Mission Log, Pokégear map, Day-Care and Kurt forge now move focus in, trap Tab and return focus to the opener. `tests/ui/modalEscapeAndFocusReturn.test.ts` covers Party, Bag, 4 Marts, PC, Mission Log, Pokégear map, Day-Care, Kurt.
 - [ ] Not yet checked for focus-in / Escape / focus-return in this style: Pokédex, Trainer Card, Save, Settings, Naming, Move Replacement, Radio Tower quiz, Dept. Store elevator, Slot Machine, Card Flip, Unown words, Diploma, Ruins puzzle, Bug Contest swap, battle bag/party/move menus, evolution, dialogue box. Several have role/name/trap tests only (`modalDialogRolesBatch1-4`).
 - [x] Checked 2026-12-28 (orchestrator): Saffron City's map-edge connections to Routes 5/6/7/8 match the original (`data/maps/attributes.asm`: Route6 north SaffronCity -5, SaffronCity south Route6 5, etc.; the `maps__*.asm` files never hold connections). Saffron's own walls stop the player at those edges, so the way in is the gate buildings; the playthrough now uses them. No change needed.

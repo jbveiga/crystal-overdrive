@@ -114,6 +114,12 @@ export function executeMultiHitMove(
 
     if (result.effectiveness === 0) break;
 
+    // BuildOpponentRage (effect_commands.asm:2422-2450; inside loop for MultiHit/PoisonMultiHit/TripleKick)
+    if (defenderVolatile?.rageActive && defender.currentHp > 0 && defenderVolatile.rageCounter < 255) {
+      defenderVolatile.rageCounter++;
+      events.push({ type: 'MESSAGE', text: `${defender.nickname}'s RAGE is building!` });
+    }
+
     hitsLanded++;
   }
 
