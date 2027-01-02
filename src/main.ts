@@ -315,7 +315,9 @@ async function bootstrap() {
     getPlayerName: () => playerName, getPlayerTrainerId: () => playerTrainerId,
     getPlayTimeSeconds: () => playTimeSeconds, getOverworldHUD: () => overworldHUD,
     getPartyUI: () => partyUI, getBagUI: () => bagUI, getMissionLogUI: () => missionLogUI,
-    getNamingModalUI: () => namingModalUI, saveCurrentGame, saveManager, launchStadiumChallenge,
+    getNamingModalUI: () => namingModalUI,
+    canSaveGame: () => gameState === 'OVERWORLD' && !isCutsceneLocked && !overworldHUD?.isDialogueOpen(),
+    saveCurrentGame, saveManager, launchStadiumChallenge,
     onFlyToLandmark: async (landmark, pokemonName) => {
       const dest = resolveFlyDestination(landmark.id);
       if (!dest) return;
@@ -336,6 +338,8 @@ async function bootstrap() {
     onInteract: () => { handleInteract(); },
     onRadarToggle: () => OverworldTickerCoordinator.toggleLiveItemfinderRadar(getTickerContext()),
     isModalOpen: isAnyOverworldModalOpen,
+    getGameState: () => gameState,
+    isCutsceneLocked: () => isCutsceneLocked,
   });
   overworldHUD = hud.overworldHUD;
   const getRadioContext = () => ({

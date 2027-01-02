@@ -64,6 +64,7 @@ export interface OverworldModalRegistryParams {
   getBagUI: () => any;
   getMissionLogUI: () => any;
   getNamingModalUI: () => any;
+  canSaveGame?: () => boolean;
   saveCurrentGame: () => Promise<void> | void;
   saveManager?: any;
   launchStadiumChallenge: (challengerId: string, cupId: string) => void;
@@ -298,9 +299,13 @@ export class OverworldModalRegistry {
       Boolean(this._radioTowerQuizUI?.isOpen()) ||
       this.slotMachineUI.isOpen() ||
       this.cardFlipUI.isOpen() ||
+      this.unownWordsModalUI.isOpen() ||
+      this.diplomaModalUI.isOpen() ||
       Boolean(this._kurtCraftingModalUI?.isOpen()) ||
       Boolean(typeof document !== 'undefined' && document.getElementById('bug-contest-swap-modal-overlay')) ||
-      Boolean(typeof document !== 'undefined' && document.getElementById('kyle-trade-confirm-modal'))
+      Boolean(typeof document !== 'undefined' && document.getElementById('kyle-trade-confirm-modal')) ||
+      Boolean(typeof document !== 'undefined' && document.getElementById('evolution-scene-modal')) ||
+      Boolean(typeof document !== 'undefined' && document.getElementById('move-replacement-modal'))
     );
   }
 
@@ -585,8 +590,11 @@ export class OverworldModalRegistry {
         onLaunchStadiumBattle: (challengerId: string, cupId: string) => {
           launchStadiumChallenge(challengerId, cupId);
         },
+        canSaveGame: this.params.canSaveGame,
         onSaveGame: async () => {
+          if (this.params.canSaveGame && !this.params.canSaveGame()) return false;
           await saveCurrentGame();
+          return true;
         },
         onExportSave: async () => {
           return (await this.params.saveManager?.exportSaveJson()) || '';
