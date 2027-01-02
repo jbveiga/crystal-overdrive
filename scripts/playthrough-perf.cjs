@@ -41,6 +41,17 @@ const PERF_SCENARIOS = [
     maxCoord: 52,
     screenshot: 'perf-route-32.png',
   },
+  {
+    mapId: 'national_park',
+    label: 'National Park (40x54, largest walkable town map)',
+    startX: 17,
+    startY: 26,
+    startDir: 'DOWN',
+    axis: 'vertical',
+    minCoord: 25,
+    maxCoord: 45,
+    screenshot: 'perf-national-park.png',
+  },
 ];
 
 function percentile(sorted, p) {
