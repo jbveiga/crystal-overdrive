@@ -215,6 +215,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
       ),
     ],
 
+
     vermilion_magnet_train_house: [
       makeNpc(
         'vermilion_magnet_train_fan',
@@ -229,6 +230,7 @@ export function createKantoVermilionNpcs(): Record<string, GridEntity[]> {
         ]
       ),
     ],
+
 
     vermilion_port: [
       makeNpc(
