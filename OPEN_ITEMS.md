@@ -1,5 +1,14 @@
 # Open items (noticed, not yet queued)
 
+## Definition of Done audit (2027-01-02)
+- **Done:** Wrote [docs/definition-of-done-audit-2027-01-02.md](docs/definition-of-done-audit-2027-01-02.md) across all six prompt areas (**Story**, **Content**, **Mechanics**, **Quality**, **Open items**, **Accessibility**) and added `tests/qa/definitionOfDoneInvariants.test.ts` (3 tests, 35 ms).
+- **Note:** `AGENTS.md` in this worktree ends at section 9 (`## 9. Queue workflow`); section 10.3 is absent from `AGENTS.md` here, so items were audited against the six named areas rather than invented 10.3 text.
+- **Left open:**
+  - **Live-browser mechanics verification (`unproven`):** Run `node scripts/browser-playthrough.cjs --mechanics` (Fishing, Headbutt trees, Bug-Catching Contest) against a built `dist/` bundle and record the report.
+  - **Uninterrupted New Game → Red browser playthrough (`partly`):** Resolve the `Vermilion Gym: Cut tree and trash-can switches` timeout in `scripts/browser-playthrough.cjs` and run end-to-end.
+  - **Mobile viewport checks (`partly`):** Re-verify touch targets (`>= 44×44px`), screen layout, and real-device frame times (hardware WebGL) in a live mobile browser.
+  - **Leftover temp test & baseline diffs (`partly`):** Remove `tests/world/zz_tmp_pair.test.ts`, add facing metadata for the 54 remaining directional `bg_event`s, migrate the 10 remaining modals from raw `Escape` to `isMenuBackKey(e)`, and resolve remaining `MISSING` rows blocked by existing tests (see full table in `docs/definition-of-done-audit-2027-01-02.md`).
+
 ## Story gate reachability audit (2027-01-02)
 - **Done:** `tests/world/storyGateReachability.test.ts` (8 tests, ~0.14 s): 28 gates and 44 events walked from a new game reach all 364 maps with no cycle; every row is pinned to its source text. Table: [docs/story-gate-reachability.md](docs/story-gate-reachability.md). No unreachable or cyclic gate was found, so no game code changed.
 - **Left open:**
