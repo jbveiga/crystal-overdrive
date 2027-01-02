@@ -35,6 +35,8 @@ export type CompatibilityTier = 0 | 1 | 2 | 3;
 
 export interface CompatibilityInfo {
   tier: CompatibilityTier;
+  /** wBreedingCompatibility of engine/pokemon/breeding.asm: 0, 51, 128, 177 or 254. */
+  score: number;
   message: string;
   color: string;
 }
@@ -198,6 +200,7 @@ export class DayCareManager {
     if (g1.includes('Undiscovered') || g2.includes('Undiscovered')) {
       return {
         tier: 0,
+        score: 0,
         message: 'The two prefer to play with other Pokémon.',
         color: '#8A9DBF',
       };
@@ -210,6 +213,7 @@ export class DayCareManager {
     if (isDitto1 && isDitto2) {
       return {
         tier: 0,
+        score: 0,
         message: 'The two prefer to play with other Pokémon.',
         color: '#8A9DBF',
       };
@@ -227,6 +231,7 @@ export class DayCareManager {
     if (!shareGroup || (!oppositeGenders && !isDitto1 && !isDitto2)) {
       return {
         tier: 0,
+        score: 0,
         message: 'The two prefer to play with other Pokémon.',
         color: '#8A9DBF',
       };
@@ -241,6 +246,7 @@ export class DayCareManager {
     if (isSameSpecies && isDifferentTrainer) {
       return {
         tier: 3,
+        score: 254,
         message: 'The two seem to get along very well!',
         color: '#48C774',
       };
@@ -249,6 +255,7 @@ export class DayCareManager {
     if (isSameSpecies || isDifferentTrainer) {
       return {
         tier: 2,
+        score: isSameSpecies ? 177 : 128,
         message: 'The two seem to get along.',
         color: '#2A75D3',
       };
@@ -256,6 +263,7 @@ export class DayCareManager {
 
     return {
       tier: 1,
+      score: 51,
       message: "The two don't seem to like each other much.",
       color: '#FFD028',
     };
@@ -290,11 +298,10 @@ export class DayCareManager {
     if (this.stepCounter % 256 === 0 && this.slot1 && this.slot2 && !this.hasEgg) {
       const compat = this.getCompatibility();
       if (compat && compat.tier > 0) {
-        let chance = 0.2;
-        if (compat.tier === 3) chance = 0.7;
-        else if (compat.tier === 2) chance = 0.5;
-
-        if (Math.random() < chance) {
+        // engine/events/happiness_egg.asm: a random byte below 80 / 40 / 30 / 10 for a score
+        // of 230+ / 170+ / 110+ / lower, i.e. 31% / 16% / 12% / 4%.
+        const limit = compat.score >= 230 ? 80 : compat.score >= 170 ? 40 : compat.score >= 110 ? 30 : 10;
+        if (Math.random() < limit / 256) {
           this.hasEgg = true;
           this.eggSpeciesId = DayCareManager.rollEggSpecies(this.slot1.pokemon, this.slot2.pokemon);
           this.eggMoves = DayCareManager.resolveEggMoveIds(
