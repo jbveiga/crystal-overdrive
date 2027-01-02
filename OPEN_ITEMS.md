@@ -1,5 +1,17 @@
 # Open items (noticed, not yet queued)
 
+## TM/HM obtainability audit (2027-01-02)
+- **Fixed:**
+  - `src/world/interactions/GoldenrodExpansionInteractions.ts`: `dept_5f_receptionist` now tracks per-TM flags (`got_dept_5f_tm21_frustration` / `got_dept_5f_tm27_return`) alongside `ENGINE_GOLDENROD_DEPT_STORE_TM27_RETURN`, so players can obtain both TM21 (Frustration) and TM27 (Return) on the same save while still preventing re-grants of an already-received TM.
+  - Added `tests/world/tmHmObtainability.test.ts` (8 tests, 24 ms) covering all 57 TMs/HMs against `scripts/pokecrystal_raw/`.
+  - Logged 2 extra TM shortcuts in `docs/extras-to-confirm.md` (rows 155–156: Route 16 Speech House TM02, Goldenrod Game Corner ¥5,500 / 500-coin promo TM).
+- **Left open:**
+  - **Goldenrod Dept. Store 5F receptionist (`dept_5f_receptionist`)** still lacks the original Sunday weekday gate and the `50–149` "somewhat happy" neutral branch (`maps__GoldenrodDeptStore5F.asm`), because existing tests (`goldenrodExpansionAndGateFixes.test.ts`, `tmGiftResell.test.ts`) invoke the handler without a Sunday clock.
+  - **TM09 (PSYCH_UP)** is unobtainable in both original Crystal maps/shops (only reachable via Time Capsule Abra catch-rate quirk per `docs/design_flaws.md`) and our game.
+  - **Raw ID strings** `TM37_SANDSTORM` (`Route27AndTohjoFallsInteractions.ts:51`, pinned by `tests/world/route27AndTohjoFalls.test.ts`) and `TM12_SWEET_SCENT` (`IlexForestInteractions.ts:377`, alongside `TM12`) remain non-canonical strings normalized downstream by `normalizeTmId`.
+  - **Missing raw snapshot** `maps__NationalParkBugContest.asm` in `scripts/pokecrystal_raw/` (duplicate `TM_DIG` item ball; `maps__NationalPark.asm` is already present).
+  - **Brock, Lt. Surge, Blaine, Blue** give no TM (owner decision, kept).
+
 ## Periodic Project Review 4 (2027-01-01)
 - **Fixed / added:**
   - Wrote [docs/project-health-report-2027-01-01-review-4.md](docs/project-health-report-2027-01-01-review-4.md) from `npm run review` (exit 0: 521 suites / 8,458 tests, 0 boundary violations, 898/898 files <= 800 lines & <= 42,000 bytes, 100% `ARCHITECTURE.md` index integrity).

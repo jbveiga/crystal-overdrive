@@ -193,7 +193,16 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
     {
       npcIds: ['dept_5f_receptionist'],
       handler: (targetNpc, _map, ctx) => {
-        if (ctx.storyFlags.has('ENGINE_GOLDENROD_DEPT_STORE_TM27_RETURN')) {
+        const lead = ctx.playerParty[0];
+        const friendship = lead?.friendship ?? 70;
+        const wantsFrustration = friendship < 50;
+        const tmFlag = wantsFrustration
+          ? 'got_dept_5f_tm21_frustration'
+          : 'got_dept_5f_tm27_return';
+
+        // Check per-TM flags so players can obtain both TM21 and TM27 on the same save
+        // while still blocking re-grants of an already-received (and possibly sold) TM.
+        if (ctx.storyFlags.has(tmFlag)) {
           ctx.openDialogue(
             ['RECEPTIONIST: Praise your POKéMON and treat them with kindness every day! Your bond will shine!'],
             targetNpc.speaker
@@ -201,13 +210,12 @@ export function getGoldenrodExpansionInteractions(): NpcInteractionRegistration[
           return true;
         }
 
-        const lead = ctx.playerParty[0];
-        const friendship = lead?.friendship ?? 70;
         if (!ctx.inventory.tms) ctx.inventory.tms = [];
         ctx.storyFlags.add('ENGINE_GOLDENROD_DEPT_STORE_TM27_RETURN');
+        ctx.storyFlags.add(tmFlag);
         BattleAudio.playOverworldSound('KEY_ITEM');
 
-        if (friendship < 50) {
+        if (wantsFrustration) {
           if (!ctx.inventory.tms.includes('TM21')) ctx.inventory.tms.push('TM21');
           ctx.openDialogue(
             [

@@ -219,6 +219,8 @@ Every item, person, sign, event, or feature that Crystal Overdrive has and the o
 | 152 | Vermilion Port (12, 10) | **Suicune** looking out across the ocean from the port. | Extra NPC / event spot. |
 | 154 | Celadon Game Corner Prize Room (0, 2) | The **Gentleman** is a second Pokémon prize vendor (`CELADON_PRIZE_MON_VENDOR`); in the original he only talks and the Pokémon counter is the bg_event at (4,1) (`maps__CeladonGameCornerPrizeRoom.asm:287-291`). Kept, not removed. | Extra vendor, awaiting decision. |
 | 153 | Lavender Radio Tower 1F (2, 3; 9, 2; 15, 3) | Not yet in the automated baseline scan (`LavRadioTower1F.asm` is not copied into `scripts/pokecrystal_raw/`). The game has a **Receptionist** (2, 3), **Director** (9, 2), and **Super Nerd** (15, 3) on different tiles from the original (`(6,6)`, `(9,1)`, `(14,6)`), alongside the **Officer** (15, 1) and **Super Nerd** (1, 3). | Manual comparison against `.pokecrystal-ref/maps/LavRadioTower1F.asm`. |
+| 155 | Route 16 Fuchsia Speech House (`route_16_recluse`) | The **Recluse** grants **TM02 HEADBUTT** (`CyclingRoadAndFuchsiaJanineInteractions.ts`). In the original (`maps__Route16FuchsiaSpeechHouse.asm`), the Super Nerd only says Cycling Road leads to Fuchsia City (TM02 comes from Ilex Forest and Goldenrod Dept. Store 5F). Kept, not removed. | Extra TM gift, awaiting decision. |
+| 156 | Goldenrod Game Corner TM Prize Clerk (`game_corner_tm_clerk`) | Accepts **¥5,500** directly when short on coins and offers a one-time **500-coin** promotional TM discount (`EVENT_GOT_GAME_CORNER_PROMO_TM`, `GoldenrodExpansionInteractions.ts`). In the original (`maps__GoldenrodGameCorner.asm`), TM14/TM25/TM38 cost 5,500 coins only. Kept, not removed. | Extra purchase shortcut, awaiting decision. |
 
 ---
 
